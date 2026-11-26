@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 16:33-0300\n"
+"POT-Creation-Date: 2026-11-26 17:04-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -268,28 +268,28 @@ msgid "no driver"
 msgstr "nema upravljačkog programa"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
 msgid "Graphics"
 msgstr "Grafika"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:945
 msgid "no display controller"
 msgstr "nema upravljača zaslona"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "Jezgre"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 msgid "none"
 msgstr "nema"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:931
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:951
 msgid "Virtual machine"
 msgstr "Virtualno računalo"
 
@@ -302,13 +302,13 @@ msgid "proprietary kernel module"
 msgstr "vlasnički modul jezgre"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:981
 msgid "NVIDIA driver"
 msgstr "NVIDIA upravljački program"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:956
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:948
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:976
 msgid "Hybrid"
 msgstr "Hibridno"
 
@@ -359,7 +359,7 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:783
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "Zapisano: {}"
@@ -430,14 +430,14 @@ msgstr "Vlasnički NVIDIA upravljački program je uklonjen."
 msgid "Removed {} (nouveau fallback)"
 msgstr "Uklonjeno: {} (pričuvni nouveau)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:725
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:741
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr ""
 "Upravitelj zaslona nije uspio dugo nakon pokretanja, a ne dok se upravljački "
 "program pokretao"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:743
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
@@ -445,17 +445,17 @@ msgstr ""
 "Zaslon za prijavu nije se pojavio ni sa softverskim iscrtavanjem; neće se "
 "ponovno pokretati."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:749
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
 msgid "Restarting the login screen with software rendering"
 msgstr "Ponovno pokretanje zaslona za prijavu sa softverskim iscrtavanjem"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:789
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "Ponovna izgradnja initramfs nije uspjela; pri sljedećem pokretanju NVIDIA se "
 "može ponovno učitati."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:776
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:796
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -463,7 +463,7 @@ msgstr ""
 "NVIDIA moduli se ne mogu isključiti; ponovno pokrenite računalo i odaberite "
 "unos za pokretanje bez vlasničkih upravljačkih programa."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:787
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:807
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -473,17 +473,17 @@ msgstr ""
 "neće ponovno pokrenuti. Ponovno izgradite initramfs (mkinitcpio -P) ili "
 "uklonite NVIDIA upravljački program iz tekstne konzole."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:795
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:815
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "Ponovna izgradnja initramfs nije uspjela; računalo se neće ponovno pokrenuti "
 "u isto stanje."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:798
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:818
 msgid "Restarting once to start with nouveau"
 msgstr "Jednokratno ponovno pokretanje radi pokretanja s nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:886
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -491,50 +491,50 @@ msgstr ""
 "Jedna jezgra još nema modul NVIDIA upravljačkog programa; pokrenula bi se "
 "bez NVIDIA upravljačkog programa."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:892
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:912
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "Instalirajte ga pomoću: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:905
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr "integrirani GPU iscrtava zaslon, NVIDIA na zahtjev (prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:926
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA iscrtava zaslon (Xorg sesije)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:907
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:927
 msgid "NVIDIA turned off"
 msgstr "NVIDIA isključena"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
 msgid "GPU status"
 msgstr "Stanje GPU-a"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:954
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:974
 msgid "not set"
 msgstr "nije postavljeno"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:955
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:975
 msgid "Mode"
 msgstr "Način rada"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:957
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:977
 msgid "NVIDIA GPU"
 msgstr "NVIDIA GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:984
 msgid "not installed"
 msgstr "nije instalirano"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:989
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Koristi se nouveau umjesto NVIDIA upravljačkog programa: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1018
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1013
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1038
 msgid "This needs administrator rights."
 msgstr "Za ovo su potrebna administratorska prava."
 
@@ -969,6 +969,22 @@ msgstr "{package} je potreban za {users}, koji bi prestao raditi."
 #, python-brace-format
 msgid "Installing {} driver"
 msgstr "Instaliranje upravljačkog programa {}"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:5
+msgid "Video in safe mode"
+msgstr "Video u sigurnom načinu"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:6
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Upravljački program za video nije se pokrenuo, pa se zaslon iscrtava bez "
+"ubrzanja i može biti spor. Popravite to Upraviteljem upravljačkih programa."
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:11
+msgid "Open the Driver Manager"
+msgstr "Otvori Upravitelj upravljačkih programa"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "prepiši datoteke u sukobu (promjena varijante Mesa)"

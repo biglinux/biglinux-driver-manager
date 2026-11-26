@@ -756,7 +756,7 @@ def _display_failed_locked(cause: str) -> int:
 def _safe_video(cause: str) -> int:
     """Start Plasma Login again with Mesa drawing in software, once per boot."""
     if DISPLAY_MANAGER.resolve().name != "plasmalogin.service":
-        return EXIT_OK  # only Plasma Login's units read the safe video settings
+        return EXIT_OK  # the black screen is detected for Plasma Login only
     if gpu_fallback.SAFE_VIDEO.exists():
         _error(
             _(

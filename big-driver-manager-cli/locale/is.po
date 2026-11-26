@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 16:33-0300\n"
+"POT-Creation-Date: 2026-11-26 17:04-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -263,28 +263,28 @@ msgid "no driver"
 msgstr "enginn rekill"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
 msgid "Graphics"
 msgstr "Grafík"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:945
 msgid "no display controller"
 msgstr "engin skjástýring"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "Kjarnar"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 msgid "none"
 msgstr "engir"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:931
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:951
 msgid "Virtual machine"
 msgstr "Sýndarvél"
 
@@ -297,13 +297,13 @@ msgid "proprietary kernel module"
 msgstr "séreignar-kjarnaeining"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:981
 msgid "NVIDIA driver"
 msgstr "NVIDIA-rekill"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:956
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:948
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:976
 msgid "Hybrid"
 msgstr "Blendingur"
 
@@ -352,7 +352,7 @@ msgstr "Endurheimti fyrri NVIDIA-rekil úr pakkaskyndiminninu"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:783
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "Skrifaði {}"
@@ -423,12 +423,12 @@ msgstr "Séreignarrekill NVIDIA fjarlægður."
 msgid "Removed {} (nouveau fallback)"
 msgstr "Fjarlægði {} (nouveau-varaleið)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:725
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:741
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr "Skjástjórinn brást löngu eftir ræsingu, ekki á meðan rekillinn ræstist"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:743
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
@@ -436,16 +436,16 @@ msgstr ""
 "Innskráningarskjárinn birtist ekki heldur með hugbúnaðarteiknun; hann verður "
 "ekki endurræstur aftur."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:749
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
 msgid "Restarting the login screen with software rendering"
 msgstr "Endurræsi innskráningarskjáinn með hugbúnaðarteiknun"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:789
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "Endurbygging initramfs mistókst; næsta ræsing gæti hlaðið NVIDIA inn aftur."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:776
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:796
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -453,7 +453,7 @@ msgstr ""
 "Ekki tókst að afhlaða NVIDIA-einingunum; endurræstu og veldu ræsifærsluna án "
 "séreignarrekla."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:787
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:807
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -463,15 +463,15 @@ msgstr ""
 "Endurbyggðu initramfs (mkinitcpio -P) eða fjarlægðu NVIDIA-rekilinn úr "
 "textaskjá."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:795
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:815
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr "Endurbygging initramfs mistókst; endurræsi ekki í sama ástand."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:798
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:818
 msgid "Restarting once to start with nouveau"
 msgstr "Endurræsi einu sinni til að ræsa með nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:886
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -479,50 +479,50 @@ msgstr ""
 "Kjarni hefur enn enga NVIDIA-rekileiningu; hann myndi ræsast án NVIDIA-"
 "reklsins."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:892
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:912
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "Settu hana upp með: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:905
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr "innbyggði GPU teiknar skjáinn, NVIDIA eftir þörfum (prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:926
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA teiknar skjáinn (Xorg-setur)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:907
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:927
 msgid "NVIDIA turned off"
 msgstr "Slökkt á NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
 msgid "GPU status"
 msgstr "Staða GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:954
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:974
 msgid "not set"
 msgstr "ekki stillt"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:955
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:975
 msgid "Mode"
 msgstr "Hamur"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:957
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:977
 msgid "NVIDIA GPU"
 msgstr "NVIDIA-GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:984
 msgid "not installed"
 msgstr "ekki uppsett"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:989
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Nota nouveau í stað NVIDIA-reklsins: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1018
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1013
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1038
 msgid "This needs administrator rights."
 msgstr "Þetta krefst kerfisstjóraréttinda."
 
@@ -955,6 +955,22 @@ msgstr "{package} er nauðsynlegur fyrir {users}, sem myndi hætta að virka."
 #, python-brace-format
 msgid "Installing {} driver"
 msgstr "Set upp rekilinn {}"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:5
+msgid "Video in safe mode"
+msgstr "Myndbirting í öruggum ham"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:6
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Skjákortsrekillinn ræstist ekki, svo skjárinn er teiknaður án hröðunar og "
+"getur verið hægur. Notaðu Reklastjórnun til að laga það."
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:11
+msgid "Open the Driver Manager"
+msgstr "Opna Reklastjórnun"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "skrifa yfir skrár sem stangast á (skipt um Mesa-útgáfu)"

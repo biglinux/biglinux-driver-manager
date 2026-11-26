@@ -180,9 +180,10 @@ def persisted_reason(root: Path) -> str | None:
 # When the login screen does not come up with any driver: draw it in software
 # --------------------------------------------------------------------------
 
-# For this boot only. Read by the units of Plasma Login's greeter
-# (EnvironmentFile=) and by the Control Center's repair session, so the user
-# can reach a working screen and change the driver or the kernel there.
+# For this boot only. Every user manager started while it exists passes it to
+# its services (a user environment generator), the login screen's and the
+# Plasma session's, and the Control Center's repair session reads it too, so
+# the user reaches a working screen and can change the driver or the kernel.
 SAFE_VIDEO = Path("/run/big-driver-manager/safe-video.env")
 SAFE_VIDEO_TEXT = (
     "LIBGL_ALWAYS_SOFTWARE=1\n"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 16:33-0300\n"
+"POT-Creation-Date: 2026-11-26 17:04-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -263,28 +263,28 @@ msgid "no driver"
 msgstr "드라이버 없음"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
 msgid "Graphics"
 msgstr "그래픽"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:945
 msgid "no display controller"
 msgstr "디스플레이 컨트롤러 없음"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "커널"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 msgid "none"
 msgstr "없음"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:931
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:951
 msgid "Virtual machine"
 msgstr "가상 머신"
 
@@ -297,13 +297,13 @@ msgid "proprietary kernel module"
 msgstr "독점 커널 모듈"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:981
 msgid "NVIDIA driver"
 msgstr "NVIDIA 드라이버"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:956
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:948
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:976
 msgid "Hybrid"
 msgstr "하이브리드"
 
@@ -352,7 +352,7 @@ msgstr "패키지 캐시에서 이전 NVIDIA 드라이버를 복원하는 중"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:783
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "{}을(를) 기록했습니다"
@@ -423,13 +423,13 @@ msgstr "NVIDIA 독점 드라이버를 제거했습니다."
 msgid "Removed {} (nouveau fallback)"
 msgstr "{}을(를) 제거했습니다(nouveau 대체)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:725
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:741
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr ""
 "디스플레이 관리자가 드라이버 시작 중이 아니라 부팅 후 한참 뒤에 실패했습니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:743
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
@@ -437,17 +437,17 @@ msgstr ""
 "소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않"
 "습니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:749
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
 msgid "Restarting the login screen with software rendering"
 msgstr "소프트웨어 렌더링으로 로그인 화면을 다시 시작하는 중"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:789
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "initramfs를 다시 빌드하지 못했습니다. 다음 부팅 시 NVIDIA가 다시 로드될 수 있"
 "습니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:776
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:796
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -455,7 +455,7 @@ msgstr ""
 "NVIDIA 모듈을 언로드할 수 없습니다. 다시 시작하고 독점 드라이버가 없는 부팅 "
 "항목을 선택하세요."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:787
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:807
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -465,15 +465,15 @@ msgstr ""
 "다. 텍스트 콘솔에서 initramfs를 다시 빌드(mkinitcpio -P)하거나 NVIDIA 드라이"
 "버를 제거하세요."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:795
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:815
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr "initramfs를 다시 빌드하지 못했습니다. 같은 상태로 재시작하지 않습니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:798
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:818
 msgid "Restarting once to start with nouveau"
 msgstr "nouveau로 시작하기 위해 한 번 재시작합니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:886
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -481,50 +481,50 @@ msgstr ""
 "아직 NVIDIA 드라이버 모듈이 없는 커널이 있습니다. NVIDIA 드라이버 없이 시작됩"
 "니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:892
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:912
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "다음으로 설치: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:905
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr "내장 GPU가 화면을 그리고 NVIDIA는 필요할 때 사용(prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:926
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA가 화면을 그림(Xorg 세션)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:907
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:927
 msgid "NVIDIA turned off"
 msgstr "NVIDIA 꺼짐"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
 msgid "GPU status"
 msgstr "GPU 상태"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:954
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:974
 msgid "not set"
 msgstr "설정 안 됨"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:955
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:975
 msgid "Mode"
 msgstr "모드"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:957
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:977
 msgid "NVIDIA GPU"
 msgstr "NVIDIA GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:984
 msgid "not installed"
 msgstr "설치 안 됨"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:989
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "NVIDIA 드라이버 대신 nouveau 사용 중: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1018
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1013
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1038
 msgid "This needs administrator rights."
 msgstr "관리자 권한이 필요합니다."
 
@@ -953,6 +953,22 @@ msgstr "{package}은(는) {users}에 필요하며, 그것이 작동하지 않게
 #, python-brace-format
 msgid "Installing {} driver"
 msgstr "{} 드라이버 설치 중"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:5
+msgid "Video in safe mode"
+msgstr "비디오 안전 모드"
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:6
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. "
+"드라이버 관리자로 문제를 해결하십시오."
+
+#: usr/share/big-driver-manager-cli/safe-video-notice:11
+msgid "Open the Driver Manager"
+msgstr "드라이버 관리자 열기"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "충돌하는 파일 덮어쓰기(Mesa 변형 전환)"
