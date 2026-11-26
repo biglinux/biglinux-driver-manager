@@ -15,6 +15,7 @@ modprobe.d's ``blacklist`` only the automatic one, so an explicit
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices
@@ -101,6 +102,9 @@ PERSIST_MODPROBE_TEXT = _PERSIST_HEADER + "".join(
 PERSIST_MODULES_LOAD_TEXT = _PERSIST_HEADER + "nouveau\n"
 
 GRAPHICAL_TYPES = frozenset({"x11", "wayland", "mir"})
+# Greeter accounts whose session draws only while their compositor runs:
+# Plasma Login keeps the session, and the screen black, when KWin crashes.
+GREETER_COMPOSITORS = {"plasmalogin": "kwin_wayland"}
 
 
 def nvidia_in_use(devices: list[PciDevice]) -> bool:
@@ -111,15 +115,32 @@ def nvidia_in_use(devices: list[PciDevice]) -> bool:
     )
 
 
-def graphical_session(sessions: list[dict[str, str]]) -> bool:
-    """A greeter or user session drawing on a display (logind properties)."""
-    return any(
-        s.get("Type") in GRAPHICAL_TYPES
-        and s.get("Class") in ("greeter", "user")
-        and s.get("State") in ("active", "online")
-        and s.get("Remote") != "yes"
-        for s in sessions
-    )
+def graphical_session(
+    sessions: list[dict[str, str]],
+    running: Callable[[str, str], bool] = lambda user, process: True,
+) -> bool:
+    """A greeter or user session drawing on a display (logind properties).
+
+    ``running(user, process)`` tells whether a greeter account's compositor
+    runs; without it, every greeter session counts.
+    """
+    for s in sessions:
+        if not (
+            s.get("Type") in GRAPHICAL_TYPES
+            and s.get("Class") in ("greeter", "user")
+            and s.get("State") in ("active", "online")
+            and s.get("Remote") != "yes"
+        ):
+            continue
+        compositor = GREETER_COMPOSITORS.get(s.get("Name", ""))
+        if (
+            s.get("Class") == "greeter"
+            and compositor
+            and not running(s["Name"], compositor)
+        ):
+            continue
+        return True
+    return False
 
 
 def persist(root: Path, reason: str) -> list[str]:
@@ -153,3 +174,31 @@ def persisted_reason(root: Path) -> str | None:
         return (root / PERSIST_REASON).read_text(encoding="utf-8").strip() or None
     except OSError:
         return None
+
+
+# --------------------------------------------------------------------------
+# When the login screen does not come up with any driver: draw it in software
+# --------------------------------------------------------------------------
+
+# For this boot only. Read by the units of Plasma Login's greeter
+# (EnvironmentFile=) and by the Control Center's repair session, so the user
+# can reach a working screen and change the driver or the kernel there.
+SAFE_VIDEO = Path("/run/big-driver-manager/safe-video.env")
+SAFE_VIDEO_TEXT = (
+    "LIBGL_ALWAYS_SOFTWARE=1\n"
+    # Mesa's EGL and GLX even where the NVIDIA driver is installed.
+    "__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json\n"
+    "__GLX_VENDOR_LIBRARY_NAME=mesa\n"
+)
+
+
+def enable_safe_video(reason: str, path: Path | None = None) -> None:
+    path = path or SAFE_VIDEO
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "# Written by big-driver-manager-cli for this boot: "
+        + reason
+        + "\n"
+        + SAFE_VIDEO_TEXT,
+        encoding="utf-8",
+    )

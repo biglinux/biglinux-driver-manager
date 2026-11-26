@@ -34,13 +34,22 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("gpu display-check", unit)
 
     def test_every_display_manager_reports_its_failure(self):
-        for dm in ("gdm", "sddm", "lightdm"):
+        for dm in ("gdm", "sddm", "lightdm", "plasmalogin"):
             drop_in = (UNITS / f"{dm}.service.d/big-driver-manager.conf").read_text()
             self.assertIn(
                 "OnFailure=big-driver-manager-display-failed.service", drop_in
             )
         failed = (UNITS / "big-driver-manager-display-failed.service").read_text()
         self.assertIn("gpu display-failed", failed)
+
+    def test_plasma_login_greeter_reads_the_safe_video_settings(self):
+        from core import gpu_fallback
+
+        for unit in ("plasma-login-kwin_wayland", "plasma-login", "plasma-wallpaper"):
+            drop_in = (
+                ROOT / f"usr/lib/systemd/user/{unit}.service.d/big-driver-manager.conf"
+            ).read_text()
+            self.assertIn(f"EnvironmentFile=-{gpu_fallback.SAFE_VIDEO}", drop_in)
 
     def test_install_hook_enables_the_guard(self):
         hook = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()

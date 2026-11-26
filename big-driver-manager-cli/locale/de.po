@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-10-24 23:46-0300\n"
+"POT-Creation-Date: 2026-11-26 16:33-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -268,28 +268,28 @@ msgid "no driver"
 msgstr "kein Treiber"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:867
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
 msgid "Graphics"
 msgstr "Grafik"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
 msgid "no display controller"
 msgstr "kein Anzeige-Controller"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "Kernel"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:929
 msgid "none"
 msgstr "keine"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:876
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:931
 msgid "Virtual machine"
 msgstr "Virtuelle Maschine"
 
@@ -302,13 +302,13 @@ msgid "proprietary kernel module"
 msgstr "proprietäres Kernelmodul"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
 msgid "NVIDIA driver"
 msgstr "NVIDIA-Treiber"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:873
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:901
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:956
 msgid "Hybrid"
 msgstr "Hybrid"
 
@@ -357,7 +357,7 @@ msgstr "Vorheriger NVIDIA-Treiber wird aus dem Paket-Cache wiederhergestellt"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:713
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "{} geschrieben"
@@ -428,20 +428,32 @@ msgstr "Proprietärer NVIDIA-Treiber entfernt."
 msgid "Removed {} (nouveau fallback)"
 msgstr "{} entfernt (nouveau-Rückfall)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:699
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:725
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr ""
 "Der Display-Manager ist lange nach dem Start fehlgeschlagen, nicht beim "
 "Start des Treibers"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:719
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:743
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Der Anmeldebildschirm erschien auch mit Software-Rendering nicht; er wird "
+"nicht erneut gestartet."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:749
+msgid "Restarting the login screen with software rendering"
+msgstr "Anmeldebildschirm wird mit Software-Rendering neu gestartet"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "Neuerstellung der initramfs fehlgeschlagen; der nächste Start lädt "
 "möglicherweise wieder NVIDIA."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:726
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:776
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -449,7 +461,7 @@ msgstr ""
 "Die NVIDIA-Module konnten nicht entladen werden; starten Sie neu und wählen "
 "Sie den Booteintrag ohne proprietäre Treiber."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:787
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -459,17 +471,17 @@ msgstr ""
 "Erstellen Sie die initramfs neu (mkinitcpio -P) oder entfernen Sie den "
 "NVIDIA-Treiber von einer Textkonsole aus."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:745
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:795
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "Neuerstellung der initramfs fehlgeschlagen; kein Neustart in denselben "
 "Zustand."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:798
 msgid "Restarting once to start with nouveau"
 msgstr "Einmaliger Neustart, um mit nouveau zu starten"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:886
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -477,51 +489,51 @@ msgstr ""
 "Ein Kernel hat noch kein NVIDIA-Treibermodul; er würde ohne den NVIDIA-"
 "Treiber starten."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:837
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:892
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "Installieren mit: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:850
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:905
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr ""
 "die integrierte GPU stellt den Bildschirm dar, NVIDIA bei Bedarf (prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:851
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA stellt den Bildschirm dar (Xorg-Sitzungen)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:907
 msgid "NVIDIA turned off"
 msgstr "NVIDIA abgeschaltet"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:894
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
 msgid "GPU status"
 msgstr "GPU-Status"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:899
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:954
 msgid "not set"
 msgstr "nicht gesetzt"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:900
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:955
 msgid "Mode"
 msgstr "Modus"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:902
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:957
 msgid "NVIDIA GPU"
 msgstr "NVIDIA-GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:909
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:914
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "nouveau wird statt des NVIDIA-Treibers verwendet: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:938
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:963
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1018
 msgid "This needs administrator rights."
 msgstr "Dafür sind Administratorrechte erforderlich."
 
@@ -730,7 +742,7 @@ msgid "Install these packages?"
 msgstr "Diese Pakete installieren?"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:430
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:490
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:493
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py:179
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py:183
 msgid "Nothing was changed."
@@ -761,7 +773,8 @@ msgstr "{} ist nicht installiert."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "{} wurde ohne Paket installiert; entfernen Sie seine Dateien manuell."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:473
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:477
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py:839
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -770,35 +783,35 @@ msgstr ""
 "{} ist der laufende Kernel. Starten Sie den Computer mit einem anderen "
 "Kernel, um ihn zu entfernen."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:483
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:487
 #, python-brace-format
 msgid "{} is the only installed kernel."
 msgstr "{} ist der einzige installierte Kernel."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:488
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:491
 msgid "Remove a kernel"
 msgstr "Einen Kernel entfernen"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:489
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:492
 msgid "Remove these packages?"
 msgstr "Diese Pakete entfernen?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:499
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:502
 #, python-brace-format
 msgid "Removing {name} failed (pacman exit code {code})."
 msgstr "Entfernen von {name} fehlgeschlagen (pacman-Exit-Code {code})."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py:507
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} entfernt."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:684
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py:730
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} ist in den konfigurierten Repositories nicht verfügbar."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:711
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py:757
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -815,7 +828,7 @@ msgstr ""
 "Ohne sie würde linux-big ohne diese Treiber starten (zum Beispiel ohne den "
 "NVIDIA-Treiber), daher wird es vorerst nicht angeboten."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py:770
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -823,7 +836,7 @@ msgstr ""
 "Die linux-big-Module für diese Version werden noch veröffentlicht. Versuchen "
 "Sie es in ein paar Minuten erneut."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:728
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py:774
 msgid "pacman reported:"
 msgstr "pacman meldete:"
 

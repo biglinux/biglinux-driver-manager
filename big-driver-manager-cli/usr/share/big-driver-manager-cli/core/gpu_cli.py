@@ -610,6 +610,10 @@ def _clear_persisted_fallback(root: Path) -> None:
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
 DISPLAY_POLL = 5
+# A greeter session left without its compositor longer than this is a black
+# screen, not one still starting.
+GREETER_GRACE = 20
+DISPLAY_MANAGER = Path("/etc/systemd/system/display-manager.service")
 
 
 def _logind_sessions() -> list[dict[str, str]]:
@@ -636,6 +640,8 @@ def _logind_sessions() -> list[dict[str, str]]:
             "State",
             "-p",
             "Remote",
+            "-p",
+            "Name",
         )
         sessions.append(
             dict(item.split("=", 1) for item in properties.splitlines() if "=" in item)
@@ -643,16 +649,38 @@ def _logind_sessions() -> list[dict[str, str]]:
     return sessions
 
 
+def _process_running(user: str, process: str) -> bool:
+    try:
+        return (
+            subprocess.run(
+                ["pgrep", "-u", user, "-x", process],
+                check=False,
+                capture_output=True,
+                timeout=10,
+            ).returncode
+            == 0
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def _display_check() -> int:
-    """After the display manager starts: when the proprietary driver drives an
-    NVIDIA card and no login screen nor session shows up, treat it as the
-    black screen it is."""
-    if not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
-        return EXIT_OK
+    """After the display manager starts: when no login screen nor session
+    shows up, treat it as the black screen it is."""
     deadline = time.monotonic() + DISPLAY_TIMEOUT
+    without_compositor_since = None
     while time.monotonic() < deadline:
-        if gpu_fallback.graphical_session(_logind_sessions()):
+        sessions = _logind_sessions()
+        if gpu_fallback.graphical_session(sessions, _process_running):
             return EXIT_OK
+        if gpu_fallback.graphical_session(sessions):
+            # The greeter's session is there but its compositor is not.
+            now = time.monotonic()
+            without_compositor_since = without_compositor_since or now
+            if now - without_compositor_since >= GREETER_GRACE:
+                return _display_failed("the login screen's compositor stopped")
+        else:
+            without_compositor_since = None
         time.sleep(DISPLAY_POLL)
     return _display_failed(
         f"no login screen or session appeared within {DISPLAY_TIMEOUT} s"
@@ -691,8 +719,6 @@ def _display_failed(cause: str = "the display manager failed") -> int:
 
 
 def _display_failed_locked(cause: str) -> int:
-    if gpu_fallback.recorded():
-        return EXIT_OK  # already fell back this boot: never loop
     if _uptime() > DISPLAY_FAILURE_WINDOW:
         _note(
             _(
@@ -700,8 +726,32 @@ def _display_failed_locked(cause: str) -> int:
             )
         )
         return EXIT_OK
-    if not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
-        return EXIT_OK  # not the NVIDIA driver's doing
+    # nouveau first, once per boot; when it is not the NVIDIA driver's doing,
+    # or nouveau did not help either, the login screen is drawn in software.
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+        return _safe_video(cause)
+    return _nouveau_fallback(cause)
+
+
+def _safe_video(cause: str) -> int:
+    """Start Plasma Login again with Mesa drawing in software, once per boot."""
+    if DISPLAY_MANAGER.resolve().name != "plasmalogin.service":
+        return EXIT_OK  # only Plasma Login's units read the safe video settings
+    if gpu_fallback.SAFE_VIDEO.exists():
+        _error(
+            _(
+                "The login screen did not come up in software rendering either; "
+                "not restarting it again."
+            )
+        )
+        return EXIT_FAILED
+    gpu_fallback.enable_safe_video(cause)
+    _print(term.step(_("Restarting the login screen with software rendering")))
+    _restart_display_manager()
+    return EXIT_OK
+
+
+def _nouveau_fallback(cause: str) -> int:
     live = LIVE_MARKER.exists()
     persisted_before = gpu_fallback.persisted_reason(Path("/"))
     reason = f"{cause} with the NVIDIA driver"

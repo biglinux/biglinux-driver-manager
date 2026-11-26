@@ -30,6 +30,30 @@ class TestHelpers(unittest.TestCase):
         self.assertFalse(gpu_fallback.graphical_session([tty, ssh]))
         self.assertFalse(gpu_fallback.graphical_session([]))
 
+    def test_plasma_login_greeter_counts_only_with_its_compositor(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+        }
+        plasma_login = greeter | {"Name": "plasmalogin"}
+        asked = []
+
+        def running(user, process):
+            asked.append((user, process))
+            return False
+
+        self.assertFalse(gpu_fallback.graphical_session([plasma_login], running))
+        self.assertEqual(asked, [("plasmalogin", "kwin_wayland")])
+        self.assertTrue(
+            gpu_fallback.graphical_session([plasma_login], lambda u, p: True)
+        )
+        # Other greeters keep counting by their session alone.
+        self.assertTrue(
+            gpu_fallback.graphical_session([greeter | {"Name": "sddm"}], running)
+        )
+
     def test_nvidia_in_use(self):
         self.assertTrue(gpu_fallback.nvidia_in_use(ON_NVIDIA))
         self.assertFalse(gpu_fallback.nvidia_in_use(ON_NOUVEAU))
@@ -61,6 +85,8 @@ class TestDisplayFailed(unittest.TestCase):
         uptime=60.0,
         persisted=None,
         failing=(),
+        display_manager="sddm.service",
+        safe_video=False,
     ):
         calls = []
 
@@ -69,7 +95,16 @@ class TestDisplayFailed(unittest.TestCase):
             return cmd not in failing
 
         with TemporaryDirectory() as t:
+            (Path(t) / display_manager).touch()
+            (Path(t) / "display-manager.service").symlink_to(display_manager)
+            safe = Path(t) / "safe-video.env"
+            if safe_video:
+                safe.write_text("earlier\n")
             with (
+                patch.object(
+                    gpu_cli, "DISPLAY_MANAGER", Path(t) / "display-manager.service"
+                ),
+                patch.object(gpu_fallback, "SAFE_VIDEO", safe),
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
@@ -85,6 +120,7 @@ class TestDisplayFailed(unittest.TestCase):
                 if live:
                     (Path(t) / "live").touch()
                 code = gpu_cli._display_failed()
+            self.safe_video = safe.read_text() if safe.exists() else None
         return code, calls, fb, persist
 
     def test_once_per_boot(self):
@@ -126,6 +162,43 @@ class TestDisplayFailed(unittest.TestCase):
         )
         persist.assert_not_called()
 
+    def test_plasma_login_restarts_drawn_in_software(self):
+        code, calls, fb, _ = self._run(
+            scans=[ON_NOUVEAU], display_manager="plasmalogin.service"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("LIBGL_ALWAYS_SOFTWARE=1\n", self.safe_video)
+        self.assertEqual(
+            calls,
+            [
+                ["systemctl", "reset-failed", "display-manager.service"],
+                ["systemctl", "restart", "--no-block", "display-manager.service"],
+            ],
+        )
+        fb.assert_not_called()
+
+    def test_software_after_nouveau_did_not_help(self):
+        code, calls, fb, _ = self._run(
+            recorded="earlier",
+            scans=[ON_NVIDIA],
+            display_manager="plasmalogin.service",
+        )
+        self.assertEqual(code, 0)
+        self.assertIsNotNone(self.safe_video)
+        self.assertIn(
+            ["systemctl", "restart", "--no-block", "display-manager.service"], calls
+        )
+        fb.assert_not_called()
+
+    def test_software_rendering_once_per_boot(self):
+        code, calls, _, _ = self._run(
+            scans=[ON_NOUVEAU],
+            display_manager="plasmalogin.service",
+            safe_video=True,
+        )
+        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        self.assertEqual(self.safe_video, "earlier\n")
+
     def test_nouveau_forbidden_stops_there(self):
         code, calls, _, persist = self._run(scans=[ON_NVIDIA], fall_back=False)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
@@ -153,13 +226,40 @@ class TestDisplayFailedSafety(TestDisplayFailed):
 
 
 class TestDisplayCheck(unittest.TestCase):
-    def test_no_nvidia_driver_no_wait(self):
+    def test_any_gpu_waits_for_a_login_screen(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "Name": "plasmalogin",
+        }
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NOUVEAU),
-            patch.object(gpu_cli, "_logind_sessions") as sessions,
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_process_running", return_value=True),
+            patch.object(gpu_cli, "_display_failed") as failed,
         ):
             self.assertEqual(gpu_cli._display_check(), 0)
-        sessions.assert_not_called()
+        failed.assert_not_called()
+
+    def test_greeter_without_its_compositor_fails_after_the_grace(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "Name": "plasmalogin",
+        }
+        with (
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_process_running", return_value=False),
+            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("compositor", failed.call_args.args[0])
 
     def test_session_found(self):
         greeter = {
