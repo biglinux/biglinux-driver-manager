@@ -87,6 +87,7 @@ class TestDisplayFailed(unittest.TestCase):
         failing=(),
         display_manager="sddm.service",
         safe_video=False,
+        sessions=(),
     ):
         calls = []
 
@@ -105,6 +106,8 @@ class TestDisplayFailed(unittest.TestCase):
                     gpu_cli, "DISPLAY_MANAGER", Path(t) / "display-manager.service"
                 ),
                 patch.object(gpu_fallback, "SAFE_VIDEO", safe),
+                patch.object(gpu_cli, "_logind_sessions", return_value=list(sessions)),
+                patch.object(gpu_cli, "_process_running", return_value=True),
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
@@ -190,6 +193,18 @@ class TestDisplayFailed(unittest.TestCase):
         )
         fb.assert_not_called()
 
+    def test_a_session_up_by_the_time_of_the_lock_is_left_alone(self):
+        user = {"Type": "wayland", "Class": "user", "State": "active", "Remote": "no"}
+        code, calls, fb, _ = self._run(
+            recorded="earlier",
+            scans=[ON_NVIDIA],
+            display_manager="plasmalogin.service",
+            sessions=[user],
+        )
+        self.assertEqual((code, calls), (0, []))
+        self.assertIsNone(self.safe_video)
+        fb.assert_not_called()
+
     def test_software_rendering_once_per_boot(self):
         code, calls, _, _ = self._run(
             scans=[ON_NOUVEAU],
@@ -256,10 +271,35 @@ class TestDisplayCheck(unittest.TestCase):
             patch.object(gpu_cli, "_process_running", return_value=False),
             patch.object(gpu_cli, "GREETER_GRACE", 0.03),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
             patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
         ):
             gpu_cli._display_check()
         self.assertIn("compositor", failed.call_args.args[0])
+
+    def test_watches_again_after_nouveau_took_over(self):
+        with TemporaryDirectory() as t:
+            with (
+                patch.object(
+                    gpu_cli, "_wait_for_display", side_effect=["first", "second"]
+                ),
+                patch.object(gpu_fallback, "recorded", return_value="nouveau"),
+                patch.object(gpu_fallback, "SAFE_VIDEO", Path(t) / "absent"),
+                patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            ):
+                self.assertEqual(gpu_cli._display_check(), 0)
+        self.assertEqual(
+            [c.args[0] for c in failed.call_args_list], ["first", "second"]
+        )
+
+    def test_one_failure_without_nouveau_is_the_last(self):
+        with (
+            patch.object(gpu_cli, "_wait_for_display", side_effect=["first", "second"]),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertEqual(failed.call_count, 1)
 
     def test_session_found(self):
         greeter = {
@@ -282,6 +322,7 @@ class TestDisplayCheck(unittest.TestCase):
             patch.object(gpu_cli, "_logind_sessions", return_value=[]),
             patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
             patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
         ):
             gpu_cli._display_check()

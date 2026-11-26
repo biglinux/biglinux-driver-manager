@@ -664,27 +664,43 @@ def _process_running(user: str, process: str) -> bool:
         return False
 
 
-def _display_check() -> int:
-    """After the display manager starts: when no login screen nor session
-    shows up, treat it as the black screen it is."""
+def _wait_for_display() -> str | None:
+    """None once a login screen or session draws; otherwise why not."""
     deadline = time.monotonic() + DISPLAY_TIMEOUT
     without_compositor_since = None
     while time.monotonic() < deadline:
         sessions = _logind_sessions()
         if gpu_fallback.graphical_session(sessions, _process_running):
-            return EXIT_OK
+            return None
         if gpu_fallback.graphical_session(sessions):
             # The greeter's session is there but its compositor is not.
             now = time.monotonic()
             without_compositor_since = without_compositor_since or now
             if now - without_compositor_since >= GREETER_GRACE:
-                return _display_failed("the login screen's compositor stopped")
+                return "the login screen's compositor stopped"
         else:
             without_compositor_since = None
         time.sleep(DISPLAY_POLL)
-    return _display_failed(
-        f"no login screen or session appeared within {DISPLAY_TIMEOUT} s"
-    )
+    return f"no login screen or session appeared within {DISPLAY_TIMEOUT} s"
+
+
+def _display_check() -> int:
+    """After the display manager starts: when no login screen nor session
+    shows up, treat it as the black screen it is. After nouveau took over it
+    watches once more, since Plasma Login does not fail on its own when the
+    new greeter's compositor stops too; the second step is software."""
+    code = EXIT_OK
+    for _attempt in range(2):
+        cause = _wait_for_display()
+        if cause is None:
+            return EXIT_OK
+        code = _display_failed(cause)
+        fell_back_to_nouveau = (
+            gpu_fallback.recorded() and not gpu_fallback.SAFE_VIDEO.exists()
+        )
+        if code != EXIT_OK or not fell_back_to_nouveau:
+            break
+    return code
 
 
 def _restart_display_manager() -> None:
@@ -725,6 +741,10 @@ def _display_failed_locked(cause: str) -> int:
                 "The display manager failed long after boot, not while the driver started"
             )
         )
+        return EXIT_OK
+    # Decided before the lock: a login screen or a session may have come up
+    # while another fallback held it, and restarting would end that session.
+    if gpu_fallback.graphical_session(_logind_sessions(), _process_running):
         return EXIT_OK
     # nouveau first, once per boot; when it is not the NVIDIA driver's doing,
     # or nouveau did not help either, the login screen is drawn in software.
