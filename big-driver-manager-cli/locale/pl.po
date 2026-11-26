@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 17:04-0300\n"
+"POT-Creation-Date: 2026-11-26 17:17-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -963,11 +963,11 @@ msgstr "{package} jest potrzebny dla {users}, który przestałby działać."
 msgid "Installing {} driver"
 msgstr "Instalowanie sterownika {}"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:5
+#: usr/share/big-driver-manager-cli/video-notice:23
 msgid "Video in safe mode"
 msgstr "Wideo w trybie awaryjnym"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:6
+#: usr/share/big-driver-manager-cli/video-notice:24
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -975,7 +975,21 @@ msgstr ""
 "Sterownik grafiki się nie uruchomił, więc ekran jest rysowany bez "
 "akceleracji i może działać wolno. Napraw to w Menedżerze sterowników."
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:11
+#: usr/share/big-driver-manager-cli/video-notice:26
+msgid "No video driver"
+msgstr "Brak sterownika grafiki"
+
+#: usr/share/big-driver-manager-cli/video-notice:27
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Nie załadowano sterownika grafiki: ekran korzysta z podstawowego wideo "
+"komputera, ze stałą rozdzielczością i bez akceleracji. Zainstaluj sterownik "
+"w Menedżerze sterowników."
+
+#: usr/share/big-driver-manager-cli/video-notice:37
 msgid "Open the Driver Manager"
 msgstr "Otwórz Menedżer sterowników"
 

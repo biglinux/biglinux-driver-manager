@@ -52,11 +52,11 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn(str(gpu_fallback.SAFE_VIDEO), generator)
         notice = ROOT / (
             "usr/lib/systemd/user/graphical-session.target.wants/"
-            "big-driver-manager-safe-video-notice.service"
+            "big-driver-manager-video-notice.service"
         )
-        self.assertIn(
-            f"ConditionPathExists={gpu_fallback.SAFE_VIDEO}", notice.read_text()
-        )
+        self.assertIn("video-notice", notice.read_text())
+        script = (ROOT / "usr/share/big-driver-manager-cli/video-notice").read_text()
+        self.assertIn(str(gpu_fallback.SAFE_VIDEO), script)
 
     def test_install_hook_enables_the_guard(self):
         hook = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()

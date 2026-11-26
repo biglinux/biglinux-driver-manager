@@ -1,0 +1,54 @@
+"""The login notice: which video setups count as running without a driver."""
+
+import os
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "usr/share/big-driver-manager-cli/video-notice"
+
+
+def notice(drivers: list[str]) -> str:
+    """What the notification shows for DRM cards bound to these drivers, or ""."""
+    with TemporaryDirectory() as t:
+        drm, bin_dir = Path(t) / "drm", Path(t) / "bin"
+        bin_dir.mkdir()
+        for index, driver in enumerate(drivers):
+            target = Path(t) / "bus" / driver
+            target.mkdir(parents=True, exist_ok=True)
+            device = drm / f"card{index}" / "device"
+            device.mkdir(parents=True)
+            (device / "driver").symlink_to(target)
+            # A connector: never a card of its own.
+            (drm / f"card{index}-HDMI-A-1").mkdir()
+        # notify-send stand-in: records what it would show. With the Driver
+        # Manager installed its output is the chosen action, so it cannot
+        # print there.
+        shown = Path(t) / "shown"
+        fake = bin_dir / "notify-send"
+        fake.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" >> {shown}\n')
+        fake.chmod(0o755)
+        env = os.environ | {
+            "PATH": f"{bin_dir}:/usr/bin",
+            "BIG_DRIVER_MANAGER_DRM": str(drm),
+            "LANGUAGE": "en",
+        }
+        subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
+        return shown.read_text() if shown.exists() else ""
+
+
+class TestVideoNotice(unittest.TestCase):
+    def test_firmware_framebuffer_only_is_no_driver(self):
+        for firmware in ("simple-framebuffer", "efi-framebuffer", "vesa-framebuffer"):
+            with self.subTest(firmware):
+                self.assertIn("No video driver", notice([firmware]))
+
+    def test_a_gpu_driver_says_nothing(self):
+        for drivers in (["vmwgfx"], ["amdgpu"], ["i915", "nouveau"], []):
+            with self.subTest(drivers):
+                self.assertEqual(notice(drivers), "")
+
+    def test_a_gpu_driver_beside_the_boot_framebuffer_says_nothing(self):
+        self.assertEqual(notice(["simple-framebuffer", "amdgpu"]), "")

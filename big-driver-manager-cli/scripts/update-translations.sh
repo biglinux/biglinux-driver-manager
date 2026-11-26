@@ -24,7 +24,7 @@ xgettext --language=Python --from-code=UTF-8 \
 xgettext --language=Shell --from-code=UTF-8 --join-existing --sort-by-file \
     --package-name="$domain" --msgid-bugs-address="https://github.com/biglinux/$domain" \
     --output="locale/$domain.pot" \
-    usr/share/big-driver-manager-cli/safe-video-notice
+    usr/share/big-driver-manager-cli/video-notice
 
 for po in locale/*.po; do
     lang=$(basename "$po" .po)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 17:04-0300\n"
+"POT-Creation-Date: 2026-11-26 17:17-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -967,11 +967,11 @@ msgstr "{package} is nodig voor {users}, dat dan niet meer zou werken."
 msgid "Installing {} driver"
 msgstr "Stuurprogramma {} wordt geïnstalleerd"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:5
+#: usr/share/big-driver-manager-cli/video-notice:23
 msgid "Video in safe mode"
 msgstr "Video in veilige modus"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:6
+#: usr/share/big-driver-manager-cli/video-notice:24
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -980,7 +980,21 @@ msgstr ""
 "versnelling getekend en kan traag zijn. Gebruik Stuurprogrammabeheer om dit "
 "op te lossen."
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:11
+#: usr/share/big-driver-manager-cli/video-notice:26
+msgid "No video driver"
+msgstr "Geen videostuurprogramma"
+
+#: usr/share/big-driver-manager-cli/video-notice:27
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo "
+"van de computer, met een vaste resolutie en zonder versnelling. Gebruik "
+"Stuurprogrammabeheer om er een te installeren."
+
+#: usr/share/big-driver-manager-cli/video-notice:37
 msgid "Open the Driver Manager"
 msgstr "Stuurprogrammabeheer openen"
 

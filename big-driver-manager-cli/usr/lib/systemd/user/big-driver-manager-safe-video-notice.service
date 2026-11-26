@@ -1,9 +1,0 @@
-[Unit]
-Description=Tell the user the session is drawn in software
-ConditionPathExists=/run/big-driver-manager/safe-video.env
-ConditionUser=!@system
-After=graphical-session.target
-PartOf=graphical-session.target
-
-[Service]
-ExecStart=/usr/share/big-driver-manager-cli/safe-video-notice

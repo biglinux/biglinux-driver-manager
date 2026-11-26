@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 17:04-0300\n"
+"POT-Creation-Date: 2026-11-26 17:17-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -954,11 +954,11 @@ msgstr "{package}은(는) {users}에 필요하며, 그것이 작동하지 않게
 msgid "Installing {} driver"
 msgstr "{} 드라이버 설치 중"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:5
+#: usr/share/big-driver-manager-cli/video-notice:23
 msgid "Video in safe mode"
 msgstr "비디오 안전 모드"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:6
+#: usr/share/big-driver-manager-cli/video-notice:24
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -966,7 +966,20 @@ msgstr ""
 "비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. "
 "드라이버 관리자로 문제를 해결하십시오."
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:11
+#: usr/share/big-driver-manager-cli/video-notice:26
+msgid "No video driver"
+msgstr "비디오 드라이버 없음"
+
+#: usr/share/big-driver-manager-cli/video-notice:27
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"로드된 비디오 드라이버가 없습니다. 화면이 컴퓨터의 기본 비디오를 사용하므로 "
+"해상도가 고정되고 가속이 없습니다. 드라이버 관리자로 드라이버를 설치하십시오."
+
+#: usr/share/big-driver-manager-cli/video-notice:37
 msgid "Open the Driver Manager"
 msgstr "드라이버 관리자 열기"
 

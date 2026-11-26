@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 17:04-0300\n"
+"POT-Creation-Date: 2026-11-26 17:17-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -941,11 +941,11 @@ msgstr "{users} 需要 {package}，否则将无法工作。"
 msgid "Installing {} driver"
 msgstr "正在安装 {} 驱动"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:5
+#: usr/share/big-driver-manager-cli/video-notice:23
 msgid "Video in safe mode"
 msgstr "视频处于安全模式"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:6
+#: usr/share/big-driver-manager-cli/video-notice:24
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -953,7 +953,20 @@ msgstr ""
 "视频驱动未能启动，因此屏幕在无加速的情况下绘制，可能较慢。请使用驱动管理器修"
 "复。"
 
-#: usr/share/big-driver-manager-cli/safe-video-notice:11
+#: usr/share/big-driver-manager-cli/video-notice:26
+msgid "No video driver"
+msgstr "没有视频驱动"
+
+#: usr/share/big-driver-manager-cli/video-notice:27
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"未加载视频驱动：屏幕使用计算机的基本视频，分辨率固定且没有加速。请使用驱动管"
+"理器安装驱动。"
+
+#: usr/share/big-driver-manager-cli/video-notice:37
 msgid "Open the Driver Manager"
 msgstr "打开驱动管理器"
 
