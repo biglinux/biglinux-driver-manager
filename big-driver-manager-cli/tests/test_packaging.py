@@ -171,7 +171,7 @@ class TestSafeGraphicsEntry(unittest.TestCase):
                 env={
                     "PATH": "/usr/bin",
                     "LANGUAGE": "C",
-                    "GRUB_CMDLINE_LINUX_DEFAULT": "quiet i915.modeset=1",
+                    "GRUB_CMDLINE_LINUX_DEFAULT": "quiet i915.modeset=1 nvidia_drm.modeset=1",
                 },
                 capture_output=True,
                 check=True,
@@ -186,9 +186,11 @@ class TestSafeGraphicsEntry(unittest.TestCase):
         self.assertNotIn("\tsavedefault", entry)
         cmdline = entry[1].split()
         # The last value of a module parameter wins.
-        self.assertGreater(
-            cmdline.index("i915.modeset=0"), cmdline.index("i915.modeset=1")
-        )
+        for driver in ("i915", "nvidia_drm"):
+            self.assertGreater(
+                cmdline.index(f"{driver}.modeset=0"),
+                cmdline.index(f"{driver}.modeset=1"),
+            )
         self.assertIn("nomodeset", cmdline)
         self.assertIn(
             "module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm", cmdline

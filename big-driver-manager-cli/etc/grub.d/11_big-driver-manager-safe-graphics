@@ -9,8 +9,11 @@ linux_entries="${0%/*}/10_linux"
 [ -x "$linux_entries" ] || exit 0
 
 # nomodeset alone leaves i915 and radeon running when the command line forces
-# their modeset=1, as BigLinux does, and the NVIDIA modules ignore it.
-safe_graphics="nomodeset i915.modeset=0 radeon.modeset=0 amdgpu.modeset=0 module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"
+# their modeset=1, as BigLinux does, and the NVIDIA modules ignore it. Arch's
+# kernel never creates simpledrm, the one display left, while the command
+# line holds nvidia_drm.modeset=1, as BigLinux's live media pass on; the
+# last value of a parameter wins.
+safe_graphics="nomodeset i915.modeset=0 radeon.modeset=0 amdgpu.modeset=0 nvidia_drm.modeset=0 module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"
 label=$(TEXTDOMAIN=big-driver-manager-cli gettext 'Safe graphics')
 
 # The first top-level entry is the newest kernel. It never saves itself as
