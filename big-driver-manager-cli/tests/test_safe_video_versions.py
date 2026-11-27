@@ -1,0 +1,82 @@
+"""The safe video memory across boots, in a sandbox holding its three paths."""
+
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+SCRIPT = (
+    Path(__file__).resolve().parent.parent
+    / "usr/lib/big-driver-manager/safe-video-versions"
+)
+SAFE_VIDEO = "# Written by big-driver-manager-cli: test\nLIBGL_ALWAYS_SOFTWARE=1\n"
+
+
+@unittest.skipUnless(shutil.which("bwrap"), "needs bwrap")
+class TestSafeVideoVersions(unittest.TestCase):
+    def setUp(self):
+        self.dir = TemporaryDirectory()
+        root = Path(self.dir.name)
+        self.state, self.run_dir, self.packages = (
+            root / name for name in ("state", "run", "packages")
+        )
+        for directory in (self.state, self.run_dir, self.packages):
+            directory.mkdir()
+        (self.packages / "mesa-1:26.2.7-1").mkdir()
+        self.safe_video = self.run_dir / "safe-video.env"
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def _call(self, action):
+        subprocess.run(
+            [
+                "bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                "--tmpfs", "/var/lib", "--dir", "/var/lib/pacman",
+                "--bind", self.packages, "/var/lib/pacman/local",
+                "--bind", self.state, "/var/lib/big-driver-manager",
+                "--tmpfs", "/run", "--bind", self.run_dir, "/run/big-driver-manager",
+                "--unshare-all", "--die-with-parent",
+                "bash", SCRIPT, action,
+            ],
+            check=True,
+        )  # fmt: skip
+
+    def _boot(self):
+        """A new boot: /run is empty again, then Plasma Login starts."""
+        self.safe_video.unlink(missing_ok=True)
+        self._call("restore")
+        return self.safe_video.read_text() if self.safe_video.exists() else None
+
+    def _remember_after_a_black_screen(self):
+        self.safe_video.write_text(SAFE_VIDEO)
+        self._call("remember")
+        self._call("restore")  # the guard restarts Plasma Login on that boot
+
+    def test_three_boots_in_software_then_the_driver(self):
+        self._remember_after_a_black_screen()
+        for boot in range(3):
+            with self.subTest(boot=boot):
+                self.assertEqual(self._boot(), SAFE_VIDEO)
+                # The login screen and the session read it as their own users.
+                self.assertEqual(self.safe_video.stat().st_mode & 0o777, 0o644)
+        self.assertIsNone(self._boot())
+        self.assertEqual(list(self.state.iterdir()), [])
+
+    def test_new_driver_version_forgets(self):
+        self._remember_after_a_black_screen()
+        (self.packages / "mesa-1:26.2.7-1").rename(self.packages / "mesa-1:26.2.8-1")
+        self.assertIsNone(self._boot())
+        self.assertEqual(list(self.state.iterdir()), [])
+
+    def test_damaged_memory_is_dropped(self):
+        self._remember_after_a_black_screen()
+        versions = self.state / "safe-video-versions"
+        versions.write_text(versions.read_text().split("boots=")[0])
+        self.assertIsNone(self._boot())
+        self.assertEqual(list(self.state.iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

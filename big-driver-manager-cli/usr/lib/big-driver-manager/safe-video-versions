@@ -17,9 +17,11 @@ versions() {
 }
 
 # Replaced whole: a power cut leaves the old file or the new one, never half.
+# Readable by all, since the login screen and the session read the settings
+# as their own users (mktemp creates 0600).
 replace() {
     local staged
-    staged=$(mktemp "$1.XXXXXX") && cat >"$staged" && mv -f "$staged" "$1"
+    staged=$(mktemp "$1.XXXXXX") && cat >"$staged" && chmod 644 "$staged" && mv -f "$staged" "$1"
 }
 
 case $1 in
@@ -29,6 +31,8 @@ remember)
     { versions; echo "boots=$BOOTS"; } | replace "$state/safe-video-versions"
     ;;
 restore)
+    # Already in software on this boot: a restart of Plasma Login is no boot.
+    [[ -e $safe_video ]] && exit 0
     [[ -f $state/safe-video-versions ]] || exit 0
     stored=$(<"$state/safe-video-versions")
     left=${stored##*boots=}
