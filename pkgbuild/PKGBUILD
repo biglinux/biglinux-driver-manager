@@ -20,8 +20,11 @@ md5sums=('SKIP')
 _install_tree() {
     cd "${srcdir}/${pkgbase}/${pkgname}"
 
-    # The directory mirrors the final install prefix (usr/...)
+    # The directory mirrors the final install tree (usr/, etc/)
     cp -a usr "${pkgdir}/"
+    if [[ -d etc ]]; then
+        cp -a etc "${pkgdir}/"
+    fi
 
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"

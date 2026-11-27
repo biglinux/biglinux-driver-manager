@@ -1,0 +1,11 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = etc/grub.d/11_big-driver-manager-safe-graphics
+
+[Action]
+Description = Updating the Safe graphics boot entry
+When = PostTransaction
+Exec = /usr/bin/update-grub
