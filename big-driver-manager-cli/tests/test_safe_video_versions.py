@@ -14,7 +14,26 @@ SAFE_VIDEO = "# Written by big-driver-manager-cli: test\nLIBGL_ALWAYS_SOFTWARE=1
 SDDM = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "needs bwrap")
+def _install(local: Path, name: str, version: str) -> None:
+    """A package in a pacman local database (format 9), owning Mesa's EGL
+    vendor file under a name other than mesa."""
+    (local / "ALPM_DB_VERSION").write_text("9\n")
+    for old in local.glob(f"{name}-*"):
+        shutil.rmtree(old)
+    package = local / f"{name}-{version}"
+    package.mkdir()
+    (package / "desc").write_text(f"%NAME%\n{name}\n\n%VERSION%\n{version}\n\n")
+    (package / "files").write_text(
+        "%FILES%\nusr/\nusr/share/\nusr/share/glvnd/\n"
+        "usr/share/glvnd/egl_vendor.d/\n"
+        "usr/share/glvnd/egl_vendor.d/50_mesa.json\n\n"
+    )
+
+
+@unittest.skipUnless(
+    shutil.which("bwrap") and Path("/usr/share/glvnd/egl_vendor.d").is_dir(),
+    "needs bwrap and libglvnd",
+)
 class TestSafeVideoVersions(unittest.TestCase):
     def setUp(self):
         self.dir = TemporaryDirectory()
@@ -24,7 +43,7 @@ class TestSafeVideoVersions(unittest.TestCase):
         )
         for directory in (self.state, self.run_dir, self.packages):
             directory.mkdir()
-        (self.packages / "mesa-1:26.2.7-1").mkdir()
+        _install(self.packages, "mesa-big", "26.3.0-1")
         self.safe_video = self.run_dir / "safe-video.env"
         self.sddm = self.run_dir / "sddm.conf"
 
@@ -60,6 +79,9 @@ class TestSafeVideoVersions(unittest.TestCase):
 
     def test_three_boots_in_software_then_the_driver(self):
         self._remember_after_a_black_screen()
+        self.assertIn(
+            "mesa-big 26.3.0-1", (self.state / "safe-video-versions").read_text()
+        )
         for boot in range(3):
             with self.subTest(boot=boot):
                 self.assertEqual(self._boot(), SAFE_VIDEO)
@@ -71,7 +93,7 @@ class TestSafeVideoVersions(unittest.TestCase):
 
     def test_new_driver_version_forgets(self):
         self._remember_after_a_black_screen()
-        (self.packages / "mesa-1:26.2.7-1").rename(self.packages / "mesa-1:26.2.8-1")
+        _install(self.packages, "mesa-big", "26.3.1-1")
         self.assertIsNone(self._boot())
         self.assertEqual(list(self.state.iterdir()), [])
 

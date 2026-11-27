@@ -13,9 +13,13 @@ safe_video=/run/big-driver-manager/safe-video.env
 sddm=/run/big-driver-manager/sddm.conf
 BOOTS=3
 
+# The kernel and the packages of every EGL driver: Mesa under any package
+# name (mesa, mesa-big, mesa-git) and NVIDIA's.
 versions() {
+    local drivers
     uname -r
-    cd /var/lib/pacman/local && ls -d mesa-[0-9]* nvidia-utils-[0-9]* nvidia-[0-9]*xx-utils-[0-9]* 2>/dev/null
+    mapfile -t drivers < <(LC_ALL=C pacman -Qqo /usr/share/glvnd/egl_vendor.d)
+    ((${#drivers[@]} == 0)) || LC_ALL=C pacman -Q "${drivers[@]}"
 }
 
 # Replaced whole: a power cut leaves the old file or the new one, never half.
