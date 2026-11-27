@@ -533,7 +533,7 @@ def _verify_nvidia() -> bool:
     """True when every NVIDIA card has a driver; otherwise fall back."""
     _settle()
     broken = gpu_fallback.driverless_nvidia(gpu.scan_pci())
-    if not broken:
+    if not broken or gpu_fallback.nvidia_forbidden(_cmdline_args()):
         return True
     slots = ", ".join(d.slot for d in broken)
     _fall_back(f"the NVIDIA driver did not take the GPU ({slots})")

@@ -54,6 +54,12 @@ def nouveau_forbidden(cmdline: list[str]) -> bool:
     return "nouveau" in _values(cmdline, "module_blacklist")
 
 
+def nvidia_forbidden(cmdline: list[str]) -> bool:
+    """module_blacklist=...nvidia...: this boot runs without the NVIDIA driver
+    on purpose (GRUB's Safe graphics entry), no failure to fall back from."""
+    return "nvidia" in _values(cmdline, "module_blacklist")
+
+
 def fallback_commands(cmdline: list[str]) -> list[list[str]]:
     """Unload the NVIDIA modules, then load nouveau with modesetting.
 
