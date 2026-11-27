@@ -657,6 +657,10 @@ def _logind_sessions() -> list[dict[str, str]] | None:
             "Remote",
             "-p",
             "Name",
+            "-p",
+            "User",
+            "-p",
+            "Id",
         )
         if properties is None:
             continue  # the session ended between the two queries
@@ -666,19 +670,29 @@ def _logind_sessions() -> list[dict[str, str]] | None:
     return sessions
 
 
-def _process_running(user: str, process: str) -> bool:
-    try:
-        return (
-            subprocess.run(
-                ["pgrep", "-u", user, "-x", process],
-                check=False,
-                capture_output=True,
-                timeout=10,
-            ).returncode
-            == 0
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+PROC = Path("/proc")
+
+
+def _drm_holders() -> dict[str, set[int]]:
+    """The processes of each account, root aside, holding a DRM card open:
+    the compositors, which take the card from logind."""
+    holders: dict[str, set[int]] = {}
+    for process in PROC.iterdir():
+        if not process.name.isdigit():
+            continue
+        try:
+            # The real uid: /proc/PID itself is root's for a non-dumpable process.
+            status = (process / "status").read_text(encoding="utf-8")
+            uid = int(status.split("\nUid:", 1)[1].split()[0])
+            if uid == 0:
+                continue
+            for fd in (process / "fd").iterdir():
+                if os.readlink(fd).startswith("/dev/dri/card"):
+                    holders.setdefault(str(uid), set()).add(int(process.name))
+                    break
+        except OSError:
+            continue  # the process ended while being read
+    return holders
 
 
 def _wait_for_display() -> str | None:
@@ -686,13 +700,25 @@ def _wait_for_display() -> str | None:
     asked; otherwise why the screen stayed black."""
     deadline = time.monotonic() + DISPLAY_TIMEOUT
     without_compositor_since = None
+    previous: dict[str, set[int]] = {}
+    seen: set[str] = set()
     while time.monotonic() < deadline:
         sessions = _logind_sessions()
+        holders = _drm_holders()
+        # The same session and compositor on two polls in a row: one crashing
+        # and started again by its display manager is no login screen.
+        steady = {
+            uid for uid, pids in holders.items() if pids & previous.get(uid, set())
+        }
+        previous = holders
+        lasting = [s for s in sessions or () if s.get("Id", "") in seen]
+        seen = {s.get("Id", "") for s in sessions or ()}
+        greeters = [s for s in sessions or () if s.get("Class") == "greeter"]
         if sessions is None:
             without_compositor_since = None
-        elif gpu_fallback.graphical_session(sessions, _process_running):
+        elif gpu_fallback.visible_session(lasting, steady.__contains__):
             return None
-        elif gpu_fallback.graphical_session(sessions):
+        elif gpu_fallback.visible_session(greeters):
             # The greeter's session is there but its compositor is not.
             now = time.monotonic()
             without_compositor_since = without_compositor_since or now
@@ -744,6 +770,14 @@ def _display_failed(cause: str = "the display manager failed") -> int:
         return _display_failed_locked(cause)
 
 
+# Display managers whose login screen reads the software settings: Plasma
+# Login and GDM through their accounts' user managers, SDDM through
+# GreeterEnvironment, greetd through the login shell it starts the greeter in.
+SAFE_VIDEO_DISPLAY_MANAGERS = frozenset(
+    {"plasmalogin.service", "gdm.service", "sddm.service", "greetd.service"}
+)
+
+
 def _display_failed_locked(cause: str) -> int:
     if _uptime() > DISPLAY_FAILURE_WINDOW:
         _note(
@@ -755,9 +789,11 @@ def _display_failed_locked(cause: str) -> int:
     # Decided before the lock, or by a unit's failure: a login screen or a
     # session may be up by now, and restarting would end that session.
     sessions = _logind_sessions()
-    if sessions is None or gpu_fallback.graphical_session(sessions, _process_running):
+    if sessions is None or gpu_fallback.visible_session(
+        sessions, _drm_holders().__contains__
+    ):
         return EXIT_OK
-    if DISPLAY_MANAGER.resolve().name == "plasmalogin.service":
+    if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS:
         return _safe_video(cause)
     # Other display managers do not read the software settings: there the
     # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
@@ -767,7 +803,7 @@ def _display_failed_locked(cause: str) -> int:
 
 
 def _safe_video(cause: str) -> int:
-    """Start Plasma Login again with Mesa drawing in software, once per boot."""
+    """Start the login screen again with Mesa drawing in software, once per boot."""
     if gpu_fallback.SAFE_VIDEO.exists():
         _error(
             _(
@@ -776,7 +812,18 @@ def _safe_video(cause: str) -> int:
             )
         )
         return EXIT_FAILED
-    gpu_fallback.enable_safe_video(cause)
+    sddm = None
+    if DISPLAY_MANAGER.resolve().name == "sddm.service":
+        sddm = gpu_fallback.sddm_greeter_config()
+        if sddm is None:
+            _error(
+                _(
+                    "A file SDDM reads after the software settings sets GreeterEnvironment; "
+                    "SDDM's login screen keeps the hardware driver."
+                )
+            )
+            return EXIT_FAILED
+    gpu_fallback.enable_safe_video(cause, sddm=sddm)
     # The next boots with these same kernel, Mesa and NVIDIA versions start in
     # software straight away; an update of any of them tries the driver again.
     # Not from live media, whose state the installed system could inherit.

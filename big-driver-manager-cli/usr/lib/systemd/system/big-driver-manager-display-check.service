@@ -1,5 +1,5 @@
-# Black screen guard: when no login screen nor session appears, start Plasma
-# Login again drawn in software, whatever the GPU.
+# Black screen guard: when no login screen nor session appears, start the
+# login screen again drawn in software, whatever the GPU.
 [Unit]
 Description=Big Driver Manager: draw the login screen in software if the display does not come up
 After=display-manager.service

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 22:09-0300\n"
+"POT-Creation-Date: 2026-11-26 22:59-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -272,28 +272,28 @@ msgid "no driver"
 msgstr "aucun pilote"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:958
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1005
 msgid "Graphics"
 msgstr "Graphiques"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1008
 msgid "no display controller"
 msgstr "aucun contrôleur d'affichage"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:965
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1012
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "Noyaux"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:965
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1012
 msgid "none"
 msgstr "aucun"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:967
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1014
 msgid "Virtual machine"
 msgstr "Machine virtuelle"
 
@@ -306,13 +306,13 @@ msgid "proprietary kernel module"
 msgstr "module noyau propriétaire"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:997
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1044
 msgid "NVIDIA driver"
 msgstr "pilote NVIDIA"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:992
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1011
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1039
 msgid "Hybrid"
 msgstr "Hybride"
 
@@ -361,7 +361,7 @@ msgstr "Restauration du pilote NVIDIA précédent depuis le cache des paquets"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:799
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:846
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "Écrit : {}"
@@ -432,14 +432,14 @@ msgstr "Pilote propriétaire NVIDIA supprimé."
 msgid "Removed {} (nouveau fallback)"
 msgstr "Supprimé : {} (repli sur nouveau)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:751
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:785
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr ""
 "Le gestionnaire d'affichage a échoué longtemps après le démarrage, pas "
 "pendant le lancement du pilote"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:774
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:810
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
@@ -447,17 +447,23 @@ msgstr ""
 "L'écran de connexion n'est pas apparu non plus avec le rendu logiciel ; il "
 "ne sera pas redémarré à nouveau."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:785
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:821
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr "Un fichier lu par SDDM après les réglages logiciels définit GreeterEnvironment ; l'écran de connexion de SDDM garde le pilote matériel."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:832
 msgid "Restarting the login screen with software rendering"
 msgstr "Redémarrage de l'écran de connexion avec le rendu logiciel"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:805
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "La reconstruction de l'initramfs a échoué ; le prochain démarrage pourrait "
 "recharger NVIDIA."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:812
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:859
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -465,7 +471,7 @@ msgstr ""
 "Impossible de décharger les modules NVIDIA ; redémarrez et choisissez "
 "l'entrée de démarrage sans pilotes propriétaires."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:823
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -475,17 +481,17 @@ msgstr ""
 "redémarrage. Reconstruisez l'initramfs (mkinitcpio -P) ou supprimez le "
 "pilote NVIDIA depuis une console texte."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:878
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "La reconstruction de l'initramfs a échoué ; pas de redémarrage dans le même "
 "état."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:834
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:881
 msgid "Restarting once to start with nouveau"
 msgstr "Redémarrage unique pour démarrer avec nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -493,50 +499,50 @@ msgstr ""
 "Un noyau n'a pas encore de module du pilote NVIDIA ; il démarrerait sans le "
 "pilote NVIDIA."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:975
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "Installez-le avec : {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:941
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:988
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr "le GPU intégré dessine l'écran, NVIDIA à la demande (prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:989
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA dessine l'écran (sessions Xorg)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:943
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
 msgid "NVIDIA turned off"
 msgstr "NVIDIA désactivé"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:985
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1032
 msgid "GPU status"
 msgstr "État du GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1037
 msgid "not set"
 msgstr "non défini"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:991
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1038
 msgid "Mode"
 msgstr "Mode"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1040
 msgid "NVIDIA GPU"
 msgstr "GPU NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1000
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1047
 msgid "not installed"
 msgstr "non installé"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1005
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1052
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Utilisation de nouveau au lieu du pilote NVIDIA : {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1029
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1054
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1076
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1101
 msgid "This needs administrator rights."
 msgstr "Cela nécessite les droits d'administrateur."
 

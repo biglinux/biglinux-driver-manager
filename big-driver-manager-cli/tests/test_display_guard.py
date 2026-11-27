@@ -11,6 +11,7 @@ from core.gpu import PciDevice
 
 VGA = 0x030000
 ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
+SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
 
 
@@ -27,44 +28,87 @@ def _leave_fallback_state(root: Path) -> None:
 
 
 class TestHelpers(unittest.TestCase):
-    def test_graphical_session(self):
-        greeter = {
-            "Type": "wayland",
-            "Class": "greeter",
-            "State": "online",
-            "Remote": "no",
-        }
-        user = {"Type": "x11", "Class": "user", "State": "active", "Remote": "no"}
-        tty = {"Type": "tty", "Class": "user", "State": "active", "Remote": "no"}
+    def test_remote_sessions_are_no_screen(self):
         ssh = {"Type": "x11", "Class": "user", "State": "active", "Remote": "yes"}
-        self.assertTrue(gpu_fallback.graphical_session([tty, greeter]))
-        self.assertTrue(gpu_fallback.graphical_session([user]))
-        self.assertFalse(gpu_fallback.graphical_session([tty, ssh]))
-        self.assertFalse(gpu_fallback.graphical_session([]))
+        closing = {"Type": "x11", "Class": "user", "State": "closing", "Remote": "no"}
+        self.assertFalse(gpu_fallback.visible_session([ssh, closing]))
+        self.assertFalse(gpu_fallback.visible_session([]))
 
-    def test_plasma_login_greeter_counts_only_with_its_compositor(self):
-        greeter = {
-            "Type": "wayland",
-            "Class": "greeter",
-            "State": "active",
-            "Remote": "no",
-        }
-        plasma_login = greeter | {"Name": "plasmalogin"}
-        asked = []
-
-        def running(user, process):
-            asked.append((user, process))
-            return False
-
-        self.assertFalse(gpu_fallback.graphical_session([plasma_login], running))
-        self.assertEqual(asked, [("plasmalogin", "kwin_wayland")])
-        self.assertTrue(
-            gpu_fallback.graphical_session([plasma_login], lambda u, p: True)
+    def test_sddm_keeps_its_greeter_environment(self):
+        # SDDM's order: /usr/lib/sddm/sddm.conf.d, then /etc/sddm.conf.d, each
+        # sorted, then /etc/sddm.conf; the last GreeterEnvironment wins.
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            for relative, text in (
+                ("usr/lib/sddm/sddm.conf.d/a.conf", "GreeterEnvironment=OLD=1\n"),
+                (
+                    "usr/lib/sddm/sddm.conf.d/b.conf",
+                    (
+                        "[General]\n"
+                        "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell, "
+                        "LIBGL_ALWAYS_SOFTWARE=0 # comment\n"
+                        "[Wayland]\nGreeterEnvironment=WRONG=1\n"
+                    ),
+                ),
+                (
+                    "etc/sddm.conf.d/10-wayland.conf",
+                    "[Theme]\n# coment\xe1rio\nCurrent=x\n",
+                ),
+                ("etc/sddm.conf.d/.hidden.conf", "GreeterEnvironment=HIDDEN=1\n"),
+                # BigLinux's autologin, sorted before the link.
+                ("etc/sddm.conf.d/zz-biglinux-autologin.conf", "[Autologin]\nUser=a\n"),
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_bytes(text.encode("latin-1"))
+            (root / "etc/sddm.conf.d" / gpu_fallback.SDDM_SAFE_VIDEO_LINK).write_text(
+                "GreeterEnvironment=STALE=1\n"
+            )
+            config = gpu_fallback.sddm_greeter_config(root)
+            # Read after the link, sddm.conf's GreeterEnvironment would win.
+            (root / "etc/sddm.conf").write_text("GreeterEnvironment=MINE=1\n")
+            self.assertIsNone(gpu_fallback.sddm_greeter_config(root))
+        self.assertEqual(
+            config.splitlines(),
+            [
+                "[General]",
+                "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell,"
+                + ",".join(gpu_fallback.SAFE_VIDEO_TEXT.splitlines()),
+            ],
         )
-        # Other greeters keep counting by their session alone.
-        self.assertTrue(
-            gpu_fallback.graphical_session([greeter | {"Name": "sddm"}], running)
-        )
+
+    def test_session_counts_while_its_compositor_draws(self):
+        def session(kind, role):
+            return {
+                "Type": kind,
+                "Class": role,
+                "State": "active",
+                "Remote": "no",
+                "User": "949",
+            }
+
+        for kind, role, drawing, shown in (
+            # Plasma Login, GDM, SDDM on Wayland, greetd's BigLinux greeter.
+            ("wayland", "greeter", True, True),
+            ("wayland", "greeter", False, False),
+            # Xorg draws as root; text shows on the console as it is, a
+            # compositor greetd starts from a text session included.
+            ("x11", "greeter", False, True),
+            ("tty", "greeter", False, True),
+            ("tty", "user", False, True),
+            ("wayland", "user", False, True),
+        ):
+            with self.subTest(kind=kind, role=role, drawing=drawing):
+                asked = []
+
+                def draws(uid, drawing=drawing, asked=asked):
+                    asked.append(uid)
+                    return drawing
+
+                self.assertEqual(
+                    gpu_fallback.visible_session([session(kind, role)], draws), shown
+                )
+                if asked:
+                    self.assertEqual(asked, ["949"])
 
     def test_nvidia_in_use(self):
         self.assertTrue(gpu_fallback.nvidia_in_use(ON_NVIDIA))
@@ -75,7 +119,7 @@ class TestHelpers(unittest.TestCase):
             root = Path(t)
             _leave_fallback_state(root)
             self.assertEqual(gpu_fallback.persisted_reason(root), "earlier")
-            self.assertEqual(len(gpu_fallback.clear_persisted(root)), 5)
+            self.assertEqual(len(gpu_fallback.clear_persisted(root)), 6)
             self.assertIsNone(gpu_fallback.persisted_reason(root))
             self.assertEqual(gpu_fallback.clear_persisted(root), [])
 
@@ -107,7 +151,10 @@ class TestDisplayFailed(unittest.TestCase):
                     "_logind_sessions",
                     return_value=None if sessions is None else list(sessions),
                 ),
-                patch.object(gpu_cli, "_process_running", return_value=True),
+                patch.object(gpu_cli, "_drm_holders", return_value={}),
+                patch.object(
+                    gpu_fallback, "sddm_greeter_config", return_value=SDDM_SETTINGS
+                ),
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=scans),
@@ -118,6 +165,8 @@ class TestDisplayFailed(unittest.TestCase):
             ):
                 code = gpu_cli._display_failed()
             self.safe_video = safe.read_text() if safe.exists() else None
+            sddm = safe.with_name("sddm.conf")
+            self.sddm = sddm.read_text() if sddm.exists() else None
         fb.assert_not_called()  # the driver is never unloaded for a black screen
         return code, calls
 
@@ -158,6 +207,16 @@ class TestDisplayFailed(unittest.TestCase):
     def test_a_late_failure_is_not_the_drivers_start(self):
         self.assertEqual(self._run(uptime=3600), (0, []))
 
+    def test_software_for_every_display_manager_reading_it(self):
+        for display_manager in ("sddm.service", "gdm.service", "greetd.service"):
+            with self.subTest(display_manager):
+                code, _ = self._run(display_manager=display_manager)
+                self.assertEqual(code, 0)
+                self.assertIn("LIBGL_ALWAYS_SOFTWARE=1\n", self.safe_video)
+                # SDDM's own file, written only for SDDM.
+                sddm = display_manager == "sddm.service"
+                self.assertEqual(self.sddm, SDDM_SETTINGS if sddm else None)
+
     def test_other_display_managers_blame_nvidia_alone(self):
         for scans, blamed in ((ON_NVIDIA, True), (ON_NOUVEAU, False)):
             with (
@@ -165,7 +224,7 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_fallback, "recorded", return_value=None),
                 patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
             ):
-                code, calls = self._run(scans=scans, display_manager="sddm.service")
+                code, calls = self._run(scans=scans, display_manager="lightdm.service")
                 self.assertEqual((code, calls), (0, []))
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
@@ -179,15 +238,74 @@ class TestDisplayCheck(unittest.TestCase):
             "State": "active",
             "Remote": "no",
             "Name": "plasmalogin",
+            "User": "949",
         }
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NOUVEAU),
             patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
-            patch.object(gpu_cli, "_process_running", return_value=True),
+            patch.object(gpu_cli, "_drm_holders", return_value={"949": {1336}}),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
             patch.object(gpu_cli, "_display_failed") as failed,
         ):
             self.assertEqual(gpu_cli._display_check(), 0)
         failed.assert_not_called()
+
+    def test_compositor_crash_loop_is_no_login_screen(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "User": "949",
+        }
+        restarted = ({"949": {pid}} for pid in range(1000, 2000))
+        with (
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_drm_holders", side_effect=lambda: next(restarted)),
+            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("compositor", failed.call_args.args[0])
+
+    def test_session_crash_loop_is_no_session(self):
+        def autologin():
+            for number in range(1000):
+                yield [{"Type": "wayland", "Class": "user", "State": "active",
+                        "Remote": "no", "Id": str(number)}]  # fmt: skip
+
+        sessions = autologin()
+        with (
+            patch.object(
+                gpu_cli, "_logind_sessions", side_effect=lambda: next(sessions)
+            ),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
+            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("no login screen", failed.call_args.args[0])
+
+    def test_drm_holders_by_real_uid(self):
+        with TemporaryDirectory() as t:
+            proc = Path(t)
+            for pid, uid, target in (
+                (1336, 949, "/dev/dri/card0"),  # a compositor
+                (862, 0, "/dev/dri/card0"),  # logind
+                (2000, 1000, "/dev/dri/renderD128"),  # a client
+            ):
+                (proc / str(pid) / "fd").mkdir(parents=True)
+                (proc / str(pid) / "status").write_text(
+                    f"Name:\tx\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\n"
+                )
+                (proc / str(pid) / "fd" / "3").symlink_to(target)
+            (proc / "self").mkdir()
+            with patch.object(gpu_cli, "PROC", proc):
+                self.assertEqual(gpu_cli._drm_holders(), {"949": {1336}})
 
     def test_greeter_without_its_compositor_fails_after_the_grace(self):
         greeter = {
@@ -199,7 +317,7 @@ class TestDisplayCheck(unittest.TestCase):
         }
         with (
             patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
-            patch.object(gpu_cli, "_process_running", return_value=False),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "GREETER_GRACE", 0.03),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),
@@ -218,15 +336,16 @@ class TestDisplayCheck(unittest.TestCase):
         self.assertEqual(failed.call_count, 1)
 
     def test_session_found(self):
-        greeter = {
+        session = {
             "Type": "wayland",
-            "Class": "greeter",
+            "Class": "user",
             "State": "online",
             "Remote": "no",
         }
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
-            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_logind_sessions", return_value=[session]),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "_display_failed") as failed,
         ):
             self.assertEqual(gpu_cli._display_check(), 0)
@@ -236,6 +355,7 @@ class TestDisplayCheck(unittest.TestCase):
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
             patch.object(gpu_cli, "_logind_sessions", return_value=[]),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),

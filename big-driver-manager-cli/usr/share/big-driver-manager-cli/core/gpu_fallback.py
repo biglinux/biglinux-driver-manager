@@ -107,9 +107,6 @@ PERSIST_MODPROBE_TEXT = _PERSIST_HEADER + "".join(
 PERSIST_MODULES_LOAD_TEXT = _PERSIST_HEADER + "nouveau\n"
 
 GRAPHICAL_TYPES = frozenset({"x11", "wayland", "mir"})
-# Greeter accounts whose session draws only while their compositor runs:
-# Plasma Login keeps the session, and the screen black, when KWin crashes.
-GREETER_COMPOSITORS = {"plasmalogin": "kwin_wayland"}
 
 
 def nvidia_in_use(devices: list[PciDevice]) -> bool:
@@ -120,31 +117,29 @@ def nvidia_in_use(devices: list[PciDevice]) -> bool:
     )
 
 
-def graphical_session(
+def visible_session(
     sessions: list[dict[str, str]],
-    running: Callable[[str, str], bool] = lambda user, process: True,
+    draws: Callable[[str], bool] = lambda uid: True,
 ) -> bool:
-    """A greeter or user session drawing on a display (logind properties).
+    """A login screen or user session the screen shows (logind properties).
 
-    ``running(user, process)`` tells whether a greeter account's compositor
-    runs; without it, every greeter session counts.
+    ``draws(uid)`` tells whether a process of that account holds a DRM card
+    open, as a compositor does; without it, every greeter session counts. A
+    graphical greeter session outlives its compositor: Plasma Login keeps it
+    when KWin crashes, greetd's BigLinux greeter falls back to text in it.
+    Xorg draws as root for an x11 one; a text login screen or session shows
+    on the console as it is.
     """
     for s in sessions:
-        if not (
-            s.get("Type") in GRAPHICAL_TYPES
-            and s.get("Class") in ("greeter", "user")
-            and s.get("State") in ("active", "online")
-            and s.get("Remote") != "yes"
-        ):
+        if s.get("State") not in ("active", "online") or s.get("Remote") == "yes":
             continue
-        compositor = GREETER_COMPOSITORS.get(s.get("Name", ""))
-        if (
-            s.get("Class") == "greeter"
-            and compositor
-            and not running(s["Name"], compositor)
-        ):
-            continue
-        return True
+        kind, role = s.get("Type"), s.get("Class")
+        if role == "user" and (kind in GRAPHICAL_TYPES or kind == "tty"):
+            return True
+        if role == "greeter" and kind in ("x11", "tty"):
+            return True
+        if role == "greeter" and kind in GRAPHICAL_TYPES and draws(s.get("User", "")):
+            return True
     return False
 
 
@@ -191,16 +186,30 @@ def persisted_reason(root: Path) -> str | None:
 # --------------------------------------------------------------------------
 
 # For this boot only. Every user manager started while it exists passes it to
-# its services (a user environment generator), the login screen's and the
-# Plasma session's, and the Control Center's repair session reads it too, so
-# the user reaches a working screen and can change the driver or the kernel.
+# its services (a user environment generator): Plasma Login's and GDM's login
+# screens and the sessions after them. Login shells read it too
+# (/etc/profile.d), which is how greetd starts its greeter and sessions, and
+# the Control Center's repair session, so the user reaches a working screen
+# and can change the driver or the kernel.
 SAFE_VIDEO = Path("/run/big-driver-manager/safe-video.env")
 SAFE_VIDEO_TEXT = (
     "LIBGL_ALWAYS_SOFTWARE=1\n"
     # Mesa's EGL and GLX even where the NVIDIA driver is installed.
     "__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json\n"
     "__GLX_VENDOR_LIBRARY_NAME=mesa\n"
+    # GTK draws with Vulkan by default, on the hardware driver.
+    "GSK_RENDERER=gl\n"
 )
+
+
+# SDDM builds its greeter's environment from nothing but GreeterEnvironment,
+# a key the last file setting it decides. /etc/sddm.conf.d holds a link to
+# this file, which exists only for safe video, named to sort last there both
+# by code point and by collation; /etc/sddm.conf is read after it.
+SAFE_VIDEO_SDDM = SAFE_VIDEO.with_name("sddm.conf")
+SDDM_SAFE_VIDEO_LINK = "zzz-big-driver-manager-safe-video.conf"
+SDDM_CONFIG_DIRS = ("usr/lib/sddm/sddm.conf.d", "etc/sddm.conf.d")
+SDDM_CONFIG = "etc/sddm.conf"
 
 
 # Kept by /usr/lib/big-driver-manager/safe-video-versions for the next boots
@@ -208,12 +217,61 @@ SAFE_VIDEO_TEXT = (
 SAFE_VIDEO_REMEMBERED = (
     "var/lib/big-driver-manager/safe-video-versions",
     "var/lib/big-driver-manager/safe-video.env",
+    "var/lib/big-driver-manager/sddm.conf",
 )
 
 
-def enable_safe_video(reason: str, path: Path | None = None) -> None:
+def _sddm_greeter_environment(path: Path) -> list[str] | None:
+    """GreeterEnvironment as one SDDM file sets it, None when it does not.
+    SDDM reads its files as UTF-8, replacing what does not decode."""
+    found = None
+    section = "General"
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        name, separator, value = line.partition("=")
+        if separator and section == "General" and name.strip() == "GreeterEnvironment":
+            found = [e.strip() for e in value.split(",") if e.strip()]
+    return found
+
+
+def sddm_greeter_config(root: Path = Path("/")) -> str | None:
+    """SDDM's settings for a login screen drawn in software: the
+    GreeterEnvironment of the files SDDM reads before the link, in its order
+    (each directory sorted, dotfiles skipped), with the software settings
+    added. None when a file read after the link sets GreeterEnvironment,
+    which would replace them."""
+    before, after = [], []
+    for directory in SDDM_CONFIG_DIRS:
+        for path in sorted((root / directory).glob("[!.]*")):
+            if path.name == SDDM_SAFE_VIDEO_LINK or not path.is_file():
+                continue
+            late = directory == "etc/sddm.conf.d" and path.name > SDDM_SAFE_VIDEO_LINK
+            (after if late else before).append(path)
+    after.append(root / SDDM_CONFIG)
+    if any(p.is_file() and _sddm_greeter_environment(p) is not None for p in after):
+        return None
+    configured: list[str] = []
+    for path in before:
+        configured = _sddm_greeter_environment(path) or configured
+    software = SAFE_VIDEO_TEXT.splitlines()
+    replaced = {e.partition("=")[0] for e in software}
+    kept = [e for e in configured if e.partition("=")[0] not in replaced]
+    return "[General]\nGreeterEnvironment=" + ",".join(kept + software) + "\n"
+
+
+def enable_safe_video(
+    reason: str, path: Path | None = None, sddm: str | None = None
+) -> None:
+    """Write this boot's software settings; ``sddm`` is SDDM's file, when SDDM
+    is the display manager. The settings themselves come last: they mark the
+    boot's one attempt."""
     path = path or SAFE_VIDEO
     path.parent.mkdir(parents=True, exist_ok=True)
+    if sddm is not None:
+        (path.parent / SAFE_VIDEO_SDDM.name).write_text(sddm, encoding="utf-8")
     path.write_text(
         "# Written by big-driver-manager-cli: " + reason + "\n" + SAFE_VIDEO_TEXT,
         encoding="utf-8",

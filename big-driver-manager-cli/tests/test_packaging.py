@@ -36,13 +36,24 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("gpu display-check", unit)
 
     def test_every_display_manager_reports_its_failure(self):
-        for dm in ("gdm", "sddm", "lightdm", "plasmalogin"):
+        for dm in ("gdm", "sddm", "greetd", "lightdm", "plasmalogin"):
             drop_in = (UNITS / f"{dm}.service.d/big-driver-manager.conf").read_text()
             self.assertIn(
                 "OnFailure=big-driver-manager-display-failed.service", drop_in
             )
         failed = (UNITS / "big-driver-manager-display-failed.service").read_text()
         self.assertIn("gpu display-failed", failed)
+
+    def test_remembered_safe_video_before_each_login_screen(self):
+        from core import gpu_cli
+
+        for unit in gpu_cli.SAFE_VIDEO_DISPLAY_MANAGERS:
+            with self.subTest(unit):
+                drop_in = (UNITS / f"{unit}.d/big-driver-manager.conf").read_text()
+                self.assertIn(
+                    "ExecStartPre=-/usr/lib/big-driver-manager/safe-video-versions restore",
+                    drop_in,
+                )
 
     def test_user_sessions_read_the_safe_video_settings(self):
         from core import gpu_fallback
@@ -59,6 +70,49 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("video-notice", notice.read_text())
         script = (ROOT / "usr/share/big-driver-manager-cli/video-notice").read_text()
         self.assertIn(str(gpu_fallback.SAFE_VIDEO), script)
+
+    def test_sddm_reads_the_safe_video_settings(self):
+        from core import gpu_fallback
+
+        link = ROOT / "etc/sddm.conf.d" / gpu_fallback.SDDM_SAFE_VIDEO_LINK
+        self.assertEqual(link.readlink(), gpu_fallback.SAFE_VIDEO_SDDM)
+        # Xorg takes SDDM's own environment, and GNOME Shell its unit's.
+        for drop_in in (
+            UNITS / "sddm.service.d/big-driver-manager.conf",
+            ROOT
+            / "usr/lib/systemd/user/org.gnome.Shell@.service.d/big-driver-manager.conf",
+        ):
+            self.assertIn(
+                f"EnvironmentFile=-{gpu_fallback.SAFE_VIDEO}", drop_in.read_text()
+            )
+
+    def test_seat_login_shells_read_the_safe_video_settings(self):
+        from core import gpu_fallback
+
+        script = (ROOT / "etc/profile.d/big-driver-manager-safe-video.sh").read_text()
+        with TemporaryDirectory() as t:
+            settings = Path(t) / "safe-video.env"
+            settings.write_text("# Written by test\n" + gpu_fallback.SAFE_VIDEO_TEXT)
+            profile = Path(t) / "profile.sh"
+            profile.write_text(
+                script.replace(str(gpu_fallback.SAFE_VIDEO), str(settings))
+            )
+
+            def login(**env):
+                return subprocess.run(
+                    ["/bin/sh", "-c", '. "$0"; env; set', profile],
+                    env={"PATH": "/usr/bin", **env},
+                    capture_output=True,
+                    check=True,
+                    encoding="utf-8",
+                ).stdout.splitlines()
+
+            seat = login(XDG_SEAT="seat0")
+            ssh = login(SSH_CONNECTION="10.0.0.1 1 10.0.0.2 22")
+        for setting in gpu_fallback.SAFE_VIDEO_TEXT.splitlines():
+            self.assertIn(setting, seat)
+            self.assertNotIn(setting, ssh)
+        self.assertFalse([line for line in seat if line.startswith("setting=")])
 
     def test_install_hook_enables_the_guard(self):
         hook = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()
