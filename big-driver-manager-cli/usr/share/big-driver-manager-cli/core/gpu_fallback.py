@@ -197,10 +197,12 @@ SAFE_VIDEO_TEXT = (
     # Mesa's EGL and GLX even where the NVIDIA driver is installed.
     "__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json\n"
     "__GLX_VENDOR_LIBRARY_NAME=mesa\n"
-    # Mesa's GBM too: on a card the NVIDIA kernel driver holds, libgbm loads
-    # NVIDIA's backend, which Mesa's EGL cannot use; Mesa's draws there in
-    # software on the driver's dumb buffers.
+    # Mesa's GBM too, in software: on a card the NVIDIA kernel driver holds,
+    # libgbm loads NVIDIA's backend, which Mesa's EGL cannot use; elsewhere
+    # GBM keeps the hardware driver, whose buffers Mutter then fails to lock
+    # for a software-drawn frame. Mesa draws on the card's dumb buffers.
     "GBM_BACKEND=dri\n"
+    "GBM_ALWAYS_SOFTWARE=1\n"
     # GTK draws with Vulkan by default, on the hardware driver.
     "GSK_RENDERER=gl\n"
 )
