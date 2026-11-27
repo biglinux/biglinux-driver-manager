@@ -32,4 +32,8 @@ pre_remove() {
 
 post_remove() {
     rm -rf /var/cache/big-driver-manager
+    # The Safe graphics boot entry: its update hook left with the package.
+    if [ -x /usr/bin/update-grub ]; then
+        update-grub
+    fi
 }
