@@ -474,8 +474,8 @@ def _install(args: argparse.Namespace) -> int:
 
     for path in gpu.write_files(plan.files, root):
         _print(term.info(_("Wrote {}").format(path)))
-    if nvidia:
-        _clear_persisted_fallback(root)
+    # Any driver installed: the earlier fallbacks give it its chance again.
+    _clear_persisted_fallback(root)
 
     # The running system (live session, GUI): load the new driver now, as
     # mhwd did, and make sure it took the card before anything else; another
@@ -591,9 +591,10 @@ def _remove(args: argparse.Namespace) -> int:
     for relative in change.removed:
         _print(term.info(_("Removed {}").format(f"/{relative}")))
     cleared = gpu_fallback.clear_persisted(Path("/"))
+    in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {}").format(f"/{relative}")))
-    if (change.needs_initramfs or cleared) and not LIVE_MARKER.exists():
+    if (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists():
         _run(["mkinitcpio", "-P"])
     _done(_("NVIDIA proprietary driver removed."))
     return EXIT_OK
@@ -602,31 +603,45 @@ def _remove(args: argparse.Namespace) -> int:
 def _clear_persisted_fallback(root: Path) -> None:
     """The NVIDIA driver was installed again: let it try at the next boot."""
     cleared = gpu_fallback.clear_persisted(root)
+    # Only the module blacklist reaches the initramfs, not the safe-video memory.
+    in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
-    if cleared and root == Path("/") and not LIVE_MARKER.exists():
+    if in_initramfs and root == Path("/") and not LIVE_MARKER.exists():
         _run(["mkinitcpio", "-P"])
 
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
 DISPLAY_POLL = 5
 # A greeter session left without its compositor longer than this is a black
-# screen, not one still starting.
-GREETER_GRACE = 20
+# screen, not one still starting on a slow disk.
+GREETER_GRACE = 45
 DISPLAY_MANAGER = Path("/etc/systemd/system/display-manager.service")
+SAFE_VIDEO_VERSIONS = Path("/usr/lib/big-driver-manager/safe-video-versions")
 
 
-def _logind_sessions() -> list[dict[str, str]]:
-    def run(*args: str) -> str:
+def _logind_sessions() -> list[dict[str, str]] | None:
+    """Graphical-session properties of every session; None when logind could
+    not be asked, which must never read as "no session"."""
+
+    def run(*args: str) -> str | None:
         try:
-            return subprocess.run(
-                ["loginctl", *args], capture_output=True, text=True, timeout=10
-            ).stdout
+            result = subprocess.run(
+                ["loginctl", *args],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
         except (OSError, subprocess.TimeoutExpired):
-            return ""
+            return None
+        return result.stdout if result.returncode == 0 else None
 
+    listing = run("list-sessions", "--no-legend")
+    if listing is None:
+        return None
     sessions = []
-    for line in run("list-sessions", "--no-legend").splitlines():
+    for line in listing.splitlines():
         if not line.split():
             continue
         properties = run(
@@ -643,6 +658,8 @@ def _logind_sessions() -> list[dict[str, str]]:
             "-p",
             "Name",
         )
+        if properties is None:
+            continue  # the session ended between the two queries
         sessions.append(
             dict(item.split("=", 1) for item in properties.splitlines() if "=" in item)
         )
@@ -665,14 +682,17 @@ def _process_running(user: str, process: str) -> bool:
 
 
 def _wait_for_display() -> str | None:
-    """None once a login screen or session draws; otherwise why not."""
+    """None once a login screen or session draws, or when logind cannot be
+    asked; otherwise why the screen stayed black."""
     deadline = time.monotonic() + DISPLAY_TIMEOUT
     without_compositor_since = None
     while time.monotonic() < deadline:
         sessions = _logind_sessions()
-        if gpu_fallback.graphical_session(sessions, _process_running):
+        if sessions is None:
+            without_compositor_since = None
+        elif gpu_fallback.graphical_session(sessions, _process_running):
             return None
-        if gpu_fallback.graphical_session(sessions):
+        elif gpu_fallback.graphical_session(sessions):
             # The greeter's session is there but its compositor is not.
             now = time.monotonic()
             without_compositor_since = without_compositor_since or now
@@ -681,26 +701,16 @@ def _wait_for_display() -> str | None:
         else:
             without_compositor_since = None
         time.sleep(DISPLAY_POLL)
+    if _logind_sessions() is None:
+        return None  # nothing known: never act on a failed query
     return f"no login screen or session appeared within {DISPLAY_TIMEOUT} s"
 
 
 def _display_check() -> int:
     """After the display manager starts: when no login screen nor session
-    shows up, treat it as the black screen it is. After nouveau took over it
-    watches once more, since Plasma Login does not fail on its own when the
-    new greeter's compositor stops too; the second step is software."""
-    code = EXIT_OK
-    for _attempt in range(2):
-        cause = _wait_for_display()
-        if cause is None:
-            return EXIT_OK
-        code = _display_failed(cause)
-        fell_back_to_nouveau = (
-            gpu_fallback.recorded() and not gpu_fallback.SAFE_VIDEO.exists()
-        )
-        if code != EXIT_OK or not fell_back_to_nouveau:
-            break
-    return code
+    shows up, treat it as the black screen it is."""
+    cause = _wait_for_display()
+    return EXIT_OK if cause is None else _display_failed(cause)
 
 
 def _restart_display_manager() -> None:
@@ -722,11 +732,11 @@ def _uptime() -> float:
 
 
 def _display_failed(cause: str = "the display manager failed") -> int:
-    """The display did not come up while the proprietary driver drove the GPU:
-    move to nouveau, once per boot. On an installed system the next boots
-    use nouveau too, until the NVIDIA driver is installed again; when the
-    NVIDIA modules cannot be unloaded now (the console holds nvidia_drm's
-    framebuffer), that takes one restart -- never a second one."""
+    """The display did not come up: start the login screen again drawn in
+    software, once per boot. Reversible and the same for every GPU: the
+    driver stays installed and loaded (NVIDIA's console keeps its modules in
+    use), and nouveau or removing the driver stay the user's choice in the
+    Driver Manager."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:
@@ -742,21 +752,22 @@ def _display_failed_locked(cause: str) -> int:
             )
         )
         return EXIT_OK
-    # Decided before the lock: a login screen or a session may have come up
-    # while another fallback held it, and restarting would end that session.
-    if gpu_fallback.graphical_session(_logind_sessions(), _process_running):
+    # Decided before the lock, or by a unit's failure: a login screen or a
+    # session may be up by now, and restarting would end that session.
+    sessions = _logind_sessions()
+    if sessions is None or gpu_fallback.graphical_session(sessions, _process_running):
         return EXIT_OK
-    # nouveau first, once per boot; when it is not the NVIDIA driver's doing,
-    # or nouveau did not help either, the login screen is drawn in software.
-    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+    if DISPLAY_MANAGER.resolve().name == "plasmalogin.service":
         return _safe_video(cause)
+    # Other display managers do not read the software settings: there the
+    # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+        return EXIT_OK
     return _nouveau_fallback(cause)
 
 
 def _safe_video(cause: str) -> int:
     """Start Plasma Login again with Mesa drawing in software, once per boot."""
-    if DISPLAY_MANAGER.resolve().name != "plasmalogin.service":
-        return EXIT_OK  # the black screen is detected for Plasma Login only
     if gpu_fallback.SAFE_VIDEO.exists():
         _error(
             _(
@@ -766,6 +777,11 @@ def _safe_video(cause: str) -> int:
         )
         return EXIT_FAILED
     gpu_fallback.enable_safe_video(cause)
+    # The next boots with these same kernel, Mesa and NVIDIA versions start in
+    # software straight away; an update of any of them tries the driver again.
+    # Not from live media, whose state the installed system could inherit.
+    if not LIVE_MARKER.exists():
+        _run([str(SAFE_VIDEO_VERSIONS), "remember"])
     _print(term.step(_("Restarting the login screen with software rendering")))
     _restart_display_manager()
     return EXIT_OK

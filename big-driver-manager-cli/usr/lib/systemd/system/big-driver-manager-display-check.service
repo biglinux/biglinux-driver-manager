@@ -1,8 +1,7 @@
-# Black screen guard: when no login screen nor session appears, fall back to
-# nouveau if the proprietary NVIDIA driver drives the card, and otherwise (or
-# when nouveau did not help) start Plasma Login again drawn in software.
+# Black screen guard: when no login screen nor session appears, start Plasma
+# Login again drawn in software, whatever the GPU.
 [Unit]
-Description=Big Driver Manager: fall back to a working driver if the display does not come up
+Description=Big Driver Manager: draw the login screen in software if the display does not come up
 After=display-manager.service
 ConditionPathExists=/etc/systemd/system/display-manager.service
 

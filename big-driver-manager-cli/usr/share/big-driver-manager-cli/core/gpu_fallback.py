@@ -7,6 +7,10 @@ display manager starts on a card nobody drives: a black screen. Before the
 display manager, the NVIDIA modules are unloaded and nouveau loaded instead.
 Nothing is uninstalled: the failure may be this boot's only.
 
+A card that has its driver but leaves the login screen black is not moved
+to nouveau: the login screen is started again drawn in software (Mesa's
+llvmpipe), which needs no module unloaded and works on every GPU.
+
 nouveau can only come back if the kernel command line does not forbid it:
 ``module_blacklist=nouveau`` refuses every load, ``modprobe.blacklist=`` and
 modprobe.d's ``blacklist`` only the automatic one, so an explicit
@@ -82,14 +86,15 @@ def recorded(marker: Path | None = None) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# When the display never comes up with the NVIDIA driver
+# Left by earlier versions, which moved to nouveau for good when the display
+# did not come up with the NVIDIA driver
 # --------------------------------------------------------------------------
 
-# Installed systems only: the next boots go straight to nouveau. Cleared when
-# the NVIDIA driver is installed, switched or removed again.
+# Cleared when the NVIDIA driver is installed, switched or removed again.
 PERSIST_REASON = "var/lib/big-driver-manager/nvidia-fallback"
 PERSIST_MODPROBE = "etc/modprobe.d/zz-big-driver-manager-nvidia-fallback.conf"
 PERSIST_MODULES_LOAD = "etc/modules-load.d/big-driver-manager-nouveau.conf"
+
 _PERSIST_HEADER = (
     "# Managed by big-driver-manager-cli: the display did not come up with the\n"
     "# NVIDIA driver, nouveau is used instead. Installing, switching or removing\n"
@@ -161,7 +166,12 @@ def persist(root: Path, reason: str) -> list[str]:
 def clear_persisted(root: Path) -> list[str]:
     """Give the NVIDIA driver its chance again. Returns the files removed."""
     removed = []
-    for relative in (PERSIST_MODPROBE, PERSIST_MODULES_LOAD, PERSIST_REASON):
+    for relative in (
+        PERSIST_MODPROBE,
+        PERSIST_MODULES_LOAD,
+        PERSIST_REASON,
+        *SAFE_VIDEO_REMEMBERED,
+    ):
         target = root / relative
         if target.is_file():
             target.unlink()
@@ -193,13 +203,18 @@ SAFE_VIDEO_TEXT = (
 )
 
 
+# Kept by /usr/lib/big-driver-manager/safe-video-versions for the next boots
+# with the same versions; a driver installed or removed again gets its chance.
+SAFE_VIDEO_REMEMBERED = (
+    "var/lib/big-driver-manager/safe-video-versions",
+    "var/lib/big-driver-manager/safe-video.env",
+)
+
+
 def enable_safe_video(reason: str, path: Path | None = None) -> None:
     path = path or SAFE_VIDEO
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        "# Written by big-driver-manager-cli for this boot: "
-        + reason
-        + "\n"
-        + SAFE_VIDEO_TEXT,
+        "# Written by big-driver-manager-cli: " + reason + "\n" + SAFE_VIDEO_TEXT,
         encoding="utf-8",
     )

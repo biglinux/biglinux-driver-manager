@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-26 17:17-0300\n"
+"POT-Creation-Date: 2026-11-26 21:07-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -265,28 +265,28 @@ msgid "no driver"
 msgstr "ei ajuria"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:958
 msgid "Graphics"
 msgstr "Grafiikka"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:945
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:961
 msgid "no display controller"
 msgstr "ei näytönohjainta"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:965
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
 msgid "Kernels"
 msgstr "Ytimet"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:949
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:965
 msgid "none"
 msgstr "ei mitään"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:951
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:967
 msgid "Virtual machine"
 msgstr "Virtuaalikone"
 
@@ -299,13 +299,13 @@ msgid "proprietary kernel module"
 msgstr "suljettu ydinmoduuli"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:981
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:997
 msgid "NVIDIA driver"
 msgstr "NVIDIA-ajuri"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:948
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:976
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:964
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:992
 msgid "Hybrid"
 msgstr "Hybridi"
 
@@ -354,7 +354,7 @@ msgstr "Palautetaan edellinen NVIDIA-ajuri pakettivälimuistista"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:783
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:799
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "Kirjoitettu: {}"
@@ -390,7 +390,7 @@ msgstr "{}: palataan nouveau-ajuriin, NVIDIAn avoimen lähdekoodin ajuriin"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:552
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:589
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py:592
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:595
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:596
 #, python-brace-format
 msgid "Removed {}"
 msgstr "Poistettu: {}"
@@ -416,23 +416,23 @@ msgstr "NVIDIAn suljettua ajuria ei ole asennettu"
 msgid "Removing the NVIDIA driver failed."
 msgstr "NVIDIA-ajurin poistaminen epäonnistui."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:598
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:599
 msgid "NVIDIA proprietary driver removed."
 msgstr "NVIDIAn suljettu ajuri poistettu."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:606
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:609
 #, python-brace-format
 msgid "Removed {} (nouveau fallback)"
 msgstr "Poistettu: {} (nouveau-varajärjestely)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:741
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:751
 msgid ""
 "The display manager failed long after boot, not while the driver started"
 msgstr ""
 "Näytönhallinta epäonnistui kauan käynnistyksen jälkeen, ei ajurin "
 "käynnistyessä"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:763
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:774
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
@@ -440,17 +440,17 @@ msgstr ""
 "Kirjautumisnäkymä ei ilmestynyt ohjelmistorenderöinnilläkään; sitä ei "
 "käynnistetä uudelleen."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:769
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:785
 msgid "Restarting the login screen with software rendering"
 msgstr "Käynnistetään kirjautumisnäkymä uudelleen ohjelmistorenderöinnillä"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:789
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:805
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
 "Initramfs-tiedoston uudelleenrakentaminen epäonnistui; seuraavalla "
 "käynnistyskerralla NVIDIA voi latautua uudelleen."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:796
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:812
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
@@ -458,7 +458,7 @@ msgstr ""
 "NVIDIA-moduuleja ei voitu poistaa muistista; käynnistä uudelleen ja valitse "
 "käynnistysvaihtoehto ilman suljettuja ajureita."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:807
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:823
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -468,17 +468,17 @@ msgstr ""
 "ei tehdä toista kertaa. Rakenna initramfs uudelleen (mkinitcpio -P) tai "
 "poista NVIDIA-ajuri tekstikonsolista."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:815
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "Initramfs-tiedoston uudelleenrakentaminen epäonnistui; samaan tilaan ei "
 "käynnistetä uudelleen."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:818
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:834
 msgid "Restarting once to start with nouveau"
 msgstr "Käynnistetään kerran uudelleen nouveau-ajurilla"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:922
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
@@ -486,50 +486,50 @@ msgstr ""
 "Yhdellä ytimellä ei vielä ole NVIDIA-ajurin moduulia; se käynnistyisi ilman "
 "NVIDIA-ajuria."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:912
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:928
 #, python-brace-format
 msgid "Install it with: {}"
 msgstr "Asenna se komennolla: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:925
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:941
 msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
 msgstr "integroitu GPU piirtää näytön, NVIDIA tarvittaessa (prime-run)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:926
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:942
 msgid "NVIDIA draws the screen (Xorg sessions)"
 msgstr "NVIDIA piirtää näytön (Xorg-istunnot)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:927
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:943
 msgid "NVIDIA turned off"
 msgstr "NVIDIA sammutettu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:969
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:985
 msgid "GPU status"
 msgstr "GPU:n tila"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:974
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
 msgid "not set"
 msgstr "ei asetettu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:975
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:991
 msgid "Mode"
 msgstr "Tila"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:977
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:993
 msgid "NVIDIA GPU"
 msgstr "NVIDIA-GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:984
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1000
 msgid "not installed"
 msgstr "ei asennettu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:989
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1005
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Käytetään nouveau-ajuria NVIDIA-ajurin sijaan: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1013
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1038
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1029
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1054
 msgid "This needs administrator rights."
 msgstr "Tämä vaatii pääkäyttäjän oikeudet."
 

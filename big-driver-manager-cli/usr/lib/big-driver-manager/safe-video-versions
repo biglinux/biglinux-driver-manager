@@ -1,0 +1,48 @@
+#!/bin/bash
+# remember: called by big-driver-manager-cli when the login screen only came
+#   up drawn in software; keeps that boot's settings and the versions of the
+#   kernel, Mesa and the NVIDIA driver it ran.
+# restore: before Plasma Login starts (ExecStartPre); on the next boots with
+#   those same versions, draws in software straight away instead of waiting
+#   for the black screen again. After BOOTS of them, or any update of those
+#   versions, the driver gets its chance again: a single slow start must not
+#   keep a working driver off for good.
+state=/var/lib/big-driver-manager
+safe_video=/run/big-driver-manager/safe-video.env
+BOOTS=3
+
+versions() {
+    uname -r
+    cd /var/lib/pacman/local && ls -d mesa-[0-9]* nvidia-utils-[0-9]* nvidia-[0-9]*xx-utils-[0-9]* 2>/dev/null
+}
+
+# Replaced whole: a power cut leaves the old file or the new one, never half.
+replace() {
+    local staged
+    staged=$(mktemp "$1.XXXXXX") && cat >"$staged" && mv -f "$staged" "$1"
+}
+
+case $1 in
+remember)
+    mkdir -p "$state"
+    replace "$state/safe-video.env" <"$safe_video"
+    { versions; echo "boots=$BOOTS"; } | replace "$state/safe-video-versions"
+    ;;
+restore)
+    [[ -f $state/safe-video-versions ]] || exit 0
+    stored=$(<"$state/safe-video-versions")
+    left=${stored##*boots=}
+    if [[ $(versions) != "${stored%$'\n'boots=*}" || $left != [1-9] ]] ||
+        ! grep -qx 'LIBGL_ALWAYS_SOFTWARE=1' "$state/safe-video.env" 2>/dev/null; then
+        rm -f "$state/safe-video-versions" "$state/safe-video.env"
+        exit 0
+    fi
+    mkdir -p "${safe_video%/*}"
+    replace "$safe_video" <"$state/safe-video.env"
+    { versions; echo "boots=$((left - 1))"; } | replace "$state/safe-video-versions"
+    ;;
+*)
+    echo "usage: ${0##*/} remember|restore" >&2
+    exit 2
+    ;;
+esac
