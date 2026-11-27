@@ -24,6 +24,10 @@ from pathlib import Path
 
 import pytest
 
+# Tests compare the program's English messages; gettext reads the language
+# from the environment when the modules under test are imported, below.
+os.environ["LANGUAGE"] = "C"
+
 # The core lives in big-driver-manager-cli; core_path finds it (installed, the
 # sibling clone, or $BDM_CLI_DIR) before any test imports from it.
 sys.path.insert(
