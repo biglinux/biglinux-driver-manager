@@ -159,6 +159,14 @@ class KernelManagerApplication(Adw.Application):
             _("Open the page of a driver package and offer to install it"),
             "PACKAGE",
         )
+        self.add_main_option(
+            "page",
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.STRING,
+            _("Open on a page, such as video, wifi or kernel"),
+            "PAGE",
+        )
 
         # Initialize logging
         self._logger = init_app_logging()
@@ -222,7 +230,10 @@ class KernelManagerApplication(Adw.Application):
         self.activate()
         options = command_line.get_options_dict().end().unpack()
         package = options.get("install")
+        page = options.get("page")
         window = self.get_active_window()
+        if page and window is not None and hasattr(window, "open_page"):
+            window.open_page(page)
         if package and window is not None and hasattr(window, "request_install"):
             window.request_install(package)
         return 0

@@ -848,6 +848,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     # Install request from the command line (driver notifications)
     # ------------------------------------------------------------------
 
+    def open_page(self, page_id: str) -> None:
+        """Show the sidebar page *page_id*, for ``--page PAGE``."""
+        if page_id not in self._sidebar_buttons:
+            self._logger.warning("Unknown page %s", page_id)
+            return
+        self._navigate_to(page_id)
+
     def request_install(self, package: str) -> None:
         """Open the page holding *package* and ask to install it.
 
