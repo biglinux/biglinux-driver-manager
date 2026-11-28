@@ -569,13 +569,17 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> None:
     # root boots it later. A module that does not load now is not fatal: the
     # next boot loads it.
     if load and root == Path("/") and not _integrated_mode(root):
-        for cmd in plan.load:
-            # Unloading a module that is not loaded "fails" too: not news.
-            if not _run(cmd) and "-r" not in cmd:
-                _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
+        _load_modules(plan.load)
         if plan.nvidia and plan.nvidia.branch:
             _verify_nvidia()
     _enable_services(plan, root)
+
+
+def _load_modules(commands: list[list[str]]) -> None:
+    for cmd in commands:
+        # Unloading a module that is not loaded "fails" too: not news.
+        if not _run(cmd) and "-r" not in cmd:
+            _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
 
 
 def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
@@ -706,7 +710,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
             )
             return EXIT_FAILED
     # An open source plan loads no NVIDIA module, even one installed before.
-    return _configure_as_root(load=bool(plan.nvidia and plan.nvidia.branch))
+    return _configure_as_root(load=not getattr(args, "free", False))
 
 
 def _remove() -> int:
@@ -760,6 +764,10 @@ def _configure(load: bool = True) -> int:
         _done(_("Graphics drivers ready."))
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
+    if load:
+        # The other drivers just installed (Broadcom wl); the plan's NVIDIA
+        # module is a recommendation, not installed.
+        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK

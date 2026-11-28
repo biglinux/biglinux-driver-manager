@@ -511,3 +511,39 @@ class TestPamacSteps(unittest.TestCase):
             out, _ = child.communicate(timeout=20)
         self.assertIn("cancelled", out)
         self.assertEqual(child.returncode, 3)
+
+    def test_configure_loads_broadcom_without_nvidia(self):
+        plan = gpu.GpuPlan(
+            load=[
+                ["modprobe", "-r", "b43"],
+                ["modprobe", "wl"],
+                ["modprobe", "nvidia_drm"],
+            ]
+        )
+        commands = []
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli, "_clean_up_nvidia"),
+            patch.object(gpu_cli, "_enable_services"),
+            patch.object(
+                gpu_cli, "_run", side_effect=lambda c: commands.append(c) or True
+            ),
+        ):
+            self.assertEqual(gpu_cli._configure(), 0)
+        self.assertEqual(commands, [["modprobe", "-r", "b43"], ["modprobe", "wl"]])
+
+    def test_nonfree_install_without_nvidia_loads_modules(self):
+        plan = gpu.GpuPlan(nvidia=None, install=["broadcom-wl"])
+        with (
+            patch.object(gpu_cli, "is_root", return_value=False),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli, "_describe_plan"),
+            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+        ):
+            args = argparse.Namespace(free=False, nvidia_branch=None)
+            self.assertEqual(gpu_cli._install_with_pamac(args), 0)
+        elevate.assert_called_once_with(["gpu", "configure"])
