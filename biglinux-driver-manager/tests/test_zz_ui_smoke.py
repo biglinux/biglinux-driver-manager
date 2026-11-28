@@ -893,6 +893,23 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertEqual(pamac.call_args.args, (["mesa-big", "lib32-mesa-big"],))
         self.assertNotIn("remove", pamac.call_args.kwargs)
 
+    def test_switch_counts_only_with_the_variant_in_use(self):
+        from core.mesa_manager import MesaSwitchPlan
+
+        mesa = build_mesa(self.mesa_mod)
+        mesa.mesa_manager = MagicMock()
+        mesa.progress_dialog = ProgressSpy()
+        plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big"])
+        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        done = mesa.mesa_manager.run_pamac_installer.call_args.kwargs[
+            "complete_callback"
+        ]
+        for active, expected in (("big", True), ("stable", False)):
+            mesa.mesa_manager._get_active_driver.return_value = active
+            with patch.object(self.mesa_mod.GLib, "idle_add") as idle_add:
+                done(True)
+            self.assertEqual(idle_add.call_args.args[1:], (expected,), active)
+
 
 class TestNvidiaProprietaryDetection(unittest.TestCase):
     def setUp(self):
