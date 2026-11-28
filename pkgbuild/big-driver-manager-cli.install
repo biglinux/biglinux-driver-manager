@@ -26,28 +26,10 @@ post_upgrade() {
     _build_cache
 }
 
-# What gpu mode and the nouveau fallback wrote outlives the package otherwise:
-# display manager drop-ins naming scripts the removal deletes (a black login
-# screen under LightDM) and modprobe.d files that keep NVIDIA off for good.
+# The GPU mode and nouveau fallback files are cleared by
+# big-driver-manager-cleanup.hook, which a replacing package does not trigger.
 pre_remove() {
     systemctl disable "${_units[@]}" 2>/dev/null || true
-    local removed
-    removed=$(python3 -I - <<'PY'
-import sys
-from pathlib import Path
-
-sys.path.insert(0, "/usr/share/big-driver-manager-cli")
-from core import gpu_fallback, gpu_mode
-
-for relative in gpu_mode.clear_mode().removed + gpu_fallback.clear_persisted(Path("/")):
-    print(relative)
-PY
-    ) || return 0
-    rmdir --ignore-fail-on-non-empty /etc/big-driver-manager /var/lib/big-driver-manager 2>/dev/null
-    if [[ $removed == *modprobe.d* ]]; then
-        echo "big-driver-manager-cli: rebuilding the initramfs without its NVIDIA blacklist"
-        mkinitcpio -P
-    fi
 }
 
 post_remove() {

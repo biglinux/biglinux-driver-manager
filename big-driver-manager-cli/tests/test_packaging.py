@@ -1,5 +1,6 @@
 """Units, hooks and the mhwd compatibility kept while mhwd is still around."""
 
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -117,6 +118,19 @@ class TestDisplayGuardUnits(unittest.TestCase):
     def test_install_hook_enables_the_guard(self):
         hook = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()
         self.assertIn("big-driver-manager-display-check.service", hook)
+
+
+class TestCleanupOnRemoval(unittest.TestCase):
+    def test_only_a_real_removal_clears_the_gpu_files(self):
+        hook = (HOOKS / "big-driver-manager-cleanup.hook").read_text()
+        # Path, not Package: a successor shipping the path is an upgrade.
+        self.assertIn("Type = Path", hook)
+        self.assertIn("Operation = Remove", hook)
+        self.assertIn("When = PreTransaction", hook)
+        target = hook.split("Target = ", 1)[1].split()[0]
+        self.assertTrue((ROOT / target).is_file())
+        script = hook.split("Exec = ", 1)[1].split()[0]
+        self.assertTrue(os.access(ROOT / script.lstrip("/"), os.X_OK))
 
 
 class TestPolkit(unittest.TestCase):
