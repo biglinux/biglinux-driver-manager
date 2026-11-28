@@ -280,10 +280,16 @@ class TestDriverInstallerRouting(unittest.TestCase):
 
     @patch("core.driver_installer.fetch_repo_package_set")
     def test_aur_non_dkms_is_only_built(self, mock_repo):
-        mock_repo.return_value = set()
+        mock_repo.return_value = {"mesa"}
         self.assertEqual(
             self._install("some-printer-driver"), ([], ["some-printer-driver"])
         )
+
+    @patch("core.driver_installer.fetch_repo_package_set")
+    def test_unreadable_repositories_build_nothing(self, mock_repo):
+        # pacman -Slq failed: Pamac resolves the name, never an AUR build.
+        mock_repo.return_value = set()
+        self.assertEqual(self._install("broadcom-wl"), (["broadcom-wl"], []))
 
     def test_removal_goes_through_pamac(self):
         from core.driver_installer import DriverInstaller
