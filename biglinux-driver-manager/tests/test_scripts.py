@@ -199,13 +199,11 @@ class TestUdevNotifyScript(ScriptTestCase):
         return len(self.systemd_run_log.read_text(encoding="utf-8").splitlines())
 
     def test_only_an_active_session_of_a_person_is_notified(self):
-        # A separate cooldown each: a skipped notification still starts one.
-        for n, extra in enumerate(
-            ({"FAKE_CLASS": "greeter"}, {"FAKE_STATE": "online"})
-        ):
+        # A device seen at the login screen is still offered once a person
+        # logs in: no cooldown starts without a dialog.
+        for extra in ({"FAKE_CLASS": "greeter"}, {"FAKE_STATE": "online"}):
             with self.subTest(extra=extra):
-                runtime = str(self.base / f"runtime-{n}")
-                self.assertEqual(self._notify(BDM_RUNTIME_DIR=runtime, **extra), 0)
+                self.assertEqual(self._notify(**extra), 0)
         self.assertEqual(self._notify(), 1)
 
     def test_an_installed_package_is_not_offered(self):
@@ -326,8 +324,13 @@ class TestLoginCheckScript(ScriptTestCase):
         self.blacklist_file.write_text(json.dumps(["fw:fw-package"]), encoding="utf-8")
         self.assertEqual(self._check(), [])
         self.blacklist_file.write_text("[]", encoding="utf-8")
-        self.shown_file.unlink()
+        self.shown_file.unlink(missing_ok=True)
         self.assertEqual(len(self._check()), 1)
+
+    def test_nothing_shown_holds_nothing_back(self):
+        self.cache_file.write_text("", encoding="utf-8")
+        self.assertEqual(self._check(), [])
+        self.assertFalse(self.shown_file.exists())
 
     def test_no_more_dialogs_than_the_limit(self):
         self._write_fake_bin(
@@ -435,10 +438,6 @@ class TestDialogTestScript(ScriptTestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestDriverDialog(unittest.TestCase):
     def test_hotplug_honours_the_ignore_list(self):
         import importlib.util
@@ -465,3 +464,7 @@ class TestDriverDialog(unittest.TestCase):
                 ):
                     dialog.main()
                 self.assertEqual(window.called, shown)
+
+
+if __name__ == "__main__":
+    unittest.main()

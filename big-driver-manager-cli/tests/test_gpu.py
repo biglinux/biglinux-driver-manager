@@ -7,14 +7,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from core import gpu
-
-
-def _umask() -> int:
-    mask = os.umask(0)
-    os.umask(mask)
-    return mask
-
-
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
 
 VGA = 0x030000
@@ -413,7 +405,20 @@ class TestApplyHelpers(unittest.TestCase):
                 gpu.write_atomically(target, "options nvidia x=1\n")
             self.assertEqual(target.read_text(), "blacklist nvidia\n")
             self.assertEqual(os.listdir(target.parent), ["x.conf"])
-            self.assertEqual(os.stat(target).st_mode & 0o777, 0o666 & ~_umask())
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
+
+    def test_files_are_readable_by_all_whatever_the_umask(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "etc/xdg/autostart/x.desktop"
+            previous = os.umask(0o077)
+            try:
+                gpu.write_atomically(target, "[Desktop Entry]\n")
+                gpu.write_atomically(target, "[Desktop Entry]\nName=x\n")
+            finally:
+                os.umask(previous)
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
+            for directory in (target.parent, target.parent.parent):
+                self.assertEqual(os.stat(directory).st_mode & 0o777, 0o755)
 
     def test_mode_and_fallback_files_are_replaced_whole(self):
         from core import gpu_fallback, gpu_mode

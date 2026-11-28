@@ -1,6 +1,10 @@
 """core.privileged: what the interface may ask root to do, and nothing else."""
 
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from core import privileged
@@ -158,21 +162,27 @@ class TestCommands(unittest.TestCase):
 
 class TestEnvironment(unittest.TestCase):
     def test_root_never_runs_another_command_line(self):
-        import importlib
-
-        try:
-            for euid, expected in (
-                (1000, "/tmp/cli"),
-                (0, "/usr/bin/big-driver-manager-cli"),
-            ):
-                with (
-                    self.subTest(euid=euid),
-                    patch.dict(privileged.os.environ, {"BDM_CLI_BIN": "/tmp/cli"}),
-                    patch.object(privileged.os, "geteuid", return_value=euid),
-                ):
-                    self.assertEqual(importlib.reload(privileged).CLI_BIN, expected)
-        finally:
-            importlib.reload(privileged)
+        # A child process: reloading core.privileged here would give the
+        # modules that imported it a second PrivilegedRequestError class.
+        probe = (
+            "import os, sys; sys.path.insert(0, sys.argv[1]); "
+            "os.geteuid = lambda: int(sys.argv[2]); "
+            "from core import privileged; print(privileged.CLI_BIN)"
+        )
+        share = str(Path(privileged.__file__).resolve().parent.parent)
+        for euid, expected in (
+            (1000, "/tmp/cli"),
+            (0, "/usr/bin/big-driver-manager-cli"),
+        ):
+            with self.subTest(euid=euid):
+                result = subprocess.run(
+                    [sys.executable, "-I", "-c", probe, share, str(euid)],
+                    env={**os.environ, "BDM_CLI_BIN": "/tmp/cli"},
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(result.stdout.strip(), expected)
 
 
 if __name__ == "__main__":

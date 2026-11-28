@@ -602,11 +602,20 @@ def write_atomically(target: Path, content: str) -> None:
     """Replace ``target`` whole: a crash leaves the old file or the new one,
     never a truncated modprobe.d or xorg.conf.d file. The staging name starts
     with a dot and does not end in .conf, which every reader of those
-    directories skips."""
-    target.parent.mkdir(parents=True, exist_ok=True)
+    directories skips. A symbolic link at ``target`` is replaced, not followed.
+    Files and new directories are readable by all, whatever the caller's umask:
+    sessions read the autostart entries, users run ``gpu status``."""
+    missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
+    for directory in reversed(missing):
+        directory.mkdir()
+        os.chmod(directory, 0o755)
     staged = target.with_name(f".{target.name}.{os.getpid()}")
+    staged.unlink(missing_ok=True)
     try:
-        staged.write_text(content, encoding="utf-8")
+        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as staging:
+            os.fchmod(staging.fileno(), 0o644)
+            staging.write(content)
         os.replace(staged, target)
     except OSError:
         staged.unlink(missing_ok=True)

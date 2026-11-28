@@ -90,8 +90,6 @@ if [[ "$recent_count" -ge "$MAX_CONCURRENT" ]]; then
     exit 0
 fi
 
-touch "$STATE_FILE"
-
 # Find active graphical session and launch dialog as that user
 while IFS= read -r session_id; do
     [[ -z "$session_id" ]] && continue
@@ -120,7 +118,9 @@ while IFS= read -r session_id; do
 
     # Launch the GTK dialog as the session user via systemd-run
     # (sudo -u does not reliably grant access to the Wayland socket)
-    "$SYSTEMD_RUN_BIN" --no-block --collect \
+    # The cooldown starts with a dialog shown, not with a device seen at the
+    # login screen.
+    if "$SYSTEMD_RUN_BIN" --no-block --collect \
         --uid="$USER_ID" --gid="$(id -g "$SESSION_USER")" \
         --setenv=HOME="$USER_HOME" \
         --setenv=DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_ID}/bus" \
@@ -129,7 +129,9 @@ while IFS= read -r session_id; do
         --setenv=DISPLAY="${DISPLAY_VAR:-:0}" \
         --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY_VAR:-wayland-0}" \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
-            "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"
+            "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
+        touch "$STATE_FILE"
+    fi
     break  # Only show on the first active graphical session
 
 done < <("$LOGINCTL_BIN" list-sessions --no-legend 2>/dev/null | awk '{print $1}')
