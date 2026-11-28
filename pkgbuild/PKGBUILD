@@ -33,8 +33,10 @@ _install_tree() {
 package_big-driver-manager-cli() {
     pkgdesc="Command line and core of Big Driver Manager: detects hardware and installs drivers, kernels and Mesa"
     license=('GPL-3.0-or-later')
-    depends=('python' 'pacman' 'pamac-cli' 'polkit' 'pciutils' 'usbutils' 'nvidia-driver-assistant'
-             'switcheroo-control')
+    # pamac-core: only the Pamac 11.99 rewrite provides it (pamac remove
+    # --unneeded, install --remove); Manjaro's pamac-cli 12 does not.
+    depends=('python' 'pacman' 'pamac-core>=11.99.0' 'polkit' 'pciutils' 'usbutils'
+             'nvidia-driver-assistant' 'switcheroo-control')
     optdepends=(
         'nvidia-prime: prime-run, render offload to the NVIDIA GPU'
         'xorg-xrandr: NVIDIA as the primary GPU in Xorg sessions'
@@ -54,7 +56,8 @@ package_big-driver-manager-cli() {
 package_biglinux-driver-manager() {
     depends=(
         'big-driver-manager-cli'
-        'pamac-gtk'
+        # The rewrite's pamac-gtk (pamac-installer with --remove and --build).
+        'pamac-manager>=11.99.0'
         'python>=3.10'
         'python-gobject'
         'gtk4'
