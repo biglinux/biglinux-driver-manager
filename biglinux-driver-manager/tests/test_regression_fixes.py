@@ -164,6 +164,17 @@ class TestPackagingMetadata(unittest.TestCase):
         self.assertTrue(link.resolve().is_file())
         hook = (PKGBUILD_DIR / "biglinux-driver-manager.install").read_text()
         self.assertNotIn("--user", hook)  # no unit enabled in anyone's home
+        # Checked at each run: never a login screen's account, only with a display.
+        service = (
+            REPO_ROOT / "usr/lib/systemd/user/big-driver-manager-check.service"
+        ).read_text()
+        for condition in (
+            "ConditionUser=!@system",
+            "ConditionEnvironment=!XDG_SESSION_CLASS=greeter",
+            "ConditionEnvironment=|WAYLAND_DISPLAY",
+            "ConditionEnvironment=|DISPLAY",
+        ):
+            self.assertIn(condition, service)
 
     def test_desktop_file_has_keywords_and_hardware_category(self):
         # L10: discoverability in GNOME Shell / KRunner.

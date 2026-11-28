@@ -27,6 +27,8 @@ class TestUnits(unittest.TestCase):
         unit = (UNITS / "big-driver-manager-gpu.service").read_text()
         self.assertIn("Before=display-manager.service", unit)
         self.assertIn("ExecStart=/usr/bin/big-driver-manager-cli gpu boot", unit)
+        # Only machines with an NVIDIA card make the display manager wait for it.
+        self.assertIn("grep -qsx 0x10de /sys/bus/pci/devices/*/vendor", unit)
 
 
 class TestDisplayGuardUnits(unittest.TestCase):
