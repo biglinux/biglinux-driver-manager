@@ -104,6 +104,8 @@ def build_tooltip_body(
         lines.append(f"{_('Status')}: {_('Detected — not yet installed')}")
     elif installed:
         lines.append(f"{_('Status')}: {_('Installed')} ✓")
+    elif getattr(item, "in_repo", None) is False:
+        lines.append(f"{_('Status')}: {_('Built from the AUR')}")
     else:
         lines.append(f"{_('Status')}: {_('Available in repository')}")
 

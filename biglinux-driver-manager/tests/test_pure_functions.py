@@ -319,6 +319,11 @@ class TestBuildTooltipBody(unittest.TestCase):
         # Should show some status text (locale-dependent)
         self.assertTrue(len(body) > 0)
 
+    def test_aur_package_is_not_called_a_repository_one(self):
+        body = self.build(self._make_driver(in_repo=False), "wifi")
+        self.assertIn("Built from the AUR", body)
+        self.assertNotIn("Available in repository", body)
+
     def test_device_name_shown(self):
         item = self._make_driver(
             detected=True,

@@ -326,18 +326,18 @@ class BaseManager:
     ) -> None:
         """Report operation result to callbacks."""
         if returncode == 0:
-            self._status(status_callback, _("{}  complete!").format(operation_name))
+            self._status(status_callback, _("{} complete!").format(operation_name))
             self._output(
                 output_callback,
-                _("{}  completed successfully.").format(operation_name),
+                _("{} completed successfully.").format(operation_name),
             )
             if complete_callback:
                 complete_callback(True)
         else:
-            self._status(status_callback, _("{}  failed.").format(operation_name))
+            self._status(status_callback, _("{} failed.").format(operation_name))
             self._output(
                 output_callback,
-                _("{}  failed (exit code: {})").format(operation_name, returncode),
+                _("{} failed (exit code: {})").format(operation_name, returncode),
             )
             self._suggest_error_recovery(output_callback)
             if complete_callback:
