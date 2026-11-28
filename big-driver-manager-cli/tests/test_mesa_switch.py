@@ -107,7 +107,7 @@ class TestCli(unittest.TestCase):
             patch.object(MesaManager, "plan_switch", return_value=plan),
             patch.object(MesaManager, "_get_active_driver", return_value=active),
             patch.object(
-                mesa_cli.kernel_cli, "_pamac", return_value=pamac_code
+                mesa_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(mesa_cli.kernel_cli, "elevate") as elevate,
             redirect_stdout(out),

@@ -398,7 +398,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
             patch.object(
-                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+                gpu_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(gpu_cli, "_print"),
@@ -435,7 +435,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
             patch.object(
-                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+                gpu_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(gpu_cli, "_describe_plan"),

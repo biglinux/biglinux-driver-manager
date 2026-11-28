@@ -108,7 +108,7 @@ def _describe(plan: MesaSwitchPlan) -> None:
 def _driver(manager: MesaManager, variant: str) -> dict | None:
     driver = manager.find_driver(variant)
     if driver is None:
-        kernel_cli._error(_("Driver not found: {}").format(variant))
+        kernel_cli.print_error(_("Driver not found: {}").format(variant))
         print(
             "  "
             + term.dim(_("See the variants with: "))
@@ -138,21 +138,21 @@ def _apply(args: argparse.Namespace) -> int:
 
     plan = manager.plan_switch(driver)
     _describe(plan)
-    if not kernel_cli._confirm(_("Switch Mesa?"), True, args):
+    if not kernel_cli.confirm(_("Switch Mesa?"), True, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = kernel_cli._pamac(["install", *plan.install])
+    code = kernel_cli.run_pamac(["install", *plan.install])
     print()
     if code != 0:
-        kernel_cli._error(
+        kernel_cli.print_error(
             _("Switching to {name} failed (Pamac exit code {code}).").format(
                 name=plan.name, code=code
             )
         )
         return EXIT_FAILED
     if manager._get_active_driver() != plan.driver_id:
-        kernel_cli._error(
+        kernel_cli.print_error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )
         return EXIT_FAILED

@@ -231,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     if args.verb != "mhwd" and command[0] != PACMAN:
         # Pamac as the caller: it shows the transaction, asks and authenticates.
-        if kernel_cli._pamac(command) != 0:
+        if kernel_cli.run_pamac(command) != 0:
             return 1
         if args.verb == "remove":
             # With --unneeded Pamac leaves a package others need and exits 0.

@@ -431,7 +431,7 @@ class TestPamacSteps(unittest.TestCase):
                 ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli, "_run", return_value=True) as run,
-                patch.object(gpu_cli.kernel_cli, "_pamac") as pamac,
+                patch.object(gpu_cli.kernel_cli, "run_pamac") as pamac,
                 patch.object(gpu_cli, "_configure", return_value=0),
             ):
                 self.assertEqual(gpu_cli._remove(), 0)
@@ -446,7 +446,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=True, nvidia_branch=None)
@@ -459,7 +459,7 @@ class TestPamacSteps(unittest.TestCase):
                 gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
             ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-            patch.object(gpu_cli.kernel_cli, "_pamac") as pamac,
+            patch.object(gpu_cli.kernel_cli, "run_pamac") as pamac,
             patch.object(gpu_cli.kernel_cli, "elevate") as elevate,
         ):
             args = argparse.Namespace(free=True, nvidia_branch=None)
@@ -510,7 +510,7 @@ class TestPamacSteps(unittest.TestCase):
             code = (
                 "import sys; sys.path.insert(0, sys.argv[1]);"
                 "from core import kernel_cli; kernel_cli.PAMAC = sys.argv[2];"
-                "sys.exit(kernel_cli._pamac([]))"
+                "sys.exit(kernel_cli.run_pamac([]))"
             )
             child = subprocess.Popen(
                 [sys.executable, "-c", code, str(core), str(stub)],
@@ -598,7 +598,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
             patch.object(gpu_cli, "_cmdline_args", return_value=["driver=free"]),
-            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=False, from_cmdline=True, nvidia_branch=None)
@@ -613,7 +613,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=False, nvidia_branch=None)

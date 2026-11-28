@@ -730,7 +730,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
         request = ["install", *plan.install]
         if replaced:
             request += ["--remove", *replaced]
-        code = kernel_cli._pamac(request)
+        code = kernel_cli.run_pamac(request)
         if code != 0:
             _error(
                 _("Installing the drivers failed (Pamac exit code {}).").format(code)
@@ -756,7 +756,7 @@ def _remove() -> int:
             _error(_("Removing the NVIDIA driver failed."))
             return EXIT_FAILED
         return _configure()
-    code = kernel_cli._pamac(["remove", *packages])
+    code = kernel_cli.run_pamac(["remove", *packages])
     if code != 0:
         _error(
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)
