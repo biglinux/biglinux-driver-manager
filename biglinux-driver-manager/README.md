@@ -138,6 +138,8 @@ BDM_CLI_BIN=$cli/usr/bin/big-driver-manager-cli \
 As root the command line never reads `BDM_CLI_DIR` and loads the installed
 core, so what runs through pkexec (`gpu configure`) is the installed code:
 test those steps on an installed build.
+Translations come from the installed catalogs (`/usr/share/locale`) too:
+messages added in the checkout read in English until a build is installed.
 
 ### Building the Package
 
