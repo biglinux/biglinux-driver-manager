@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 17:57-0300\n"
+"POT-Creation-Date: 2026-11-28 18:09-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -185,6 +185,35 @@ msgid ""
 msgstr ""
 "{} este nucleul în execuție. Porniți calculatorul cu alt nucleu pentru a-l "
 "elimina."
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} nu suportă acest GPU (compatibile: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} nu suportă Wayland: folosiți o sesiune X11"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "niciun GPU NVIDIA în acest computer"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "niciun pachet {module} pentru {kernels}: se compilează cu {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "niciunul"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: niciun driver NVIDIA suportat, se păstrează nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -498,10 +527,6 @@ msgid "no driver"
 msgstr "niciun driver"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "niciunul"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "not installed"
 msgstr "neinstalat"
 
@@ -592,6 +617,37 @@ msgstr ""
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: se revine la nouveau, driverul NVIDIA open source"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in "
+"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf setează display-setup-script, pe care LightDM îl "
+"rulează în locul celui al acestui mod: mutați acea linie într-un fișier din "
+"/etc/lightdm/lightdm.conf.d, unde acest mod îl rulează după al său"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "Modurile GPU necesită un GPU integrat și un GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"NVIDIA gestionează sesiunile Xorg după o repornire; în sesiunile Wayland, "
+"GPU-ul integrat continuă să deseneze ecranul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "initramfs trebuie reconstruit (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "mod GPU necunoscut: {mode} (folosiți {modes})"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."

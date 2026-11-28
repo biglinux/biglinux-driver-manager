@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 17:57-0300\n"
+"POT-Creation-Date: 2026-11-28 18:09-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -182,6 +182,35 @@ msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
 "it."
 msgstr "{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch}은(는) 이 GPU를 지원하지 않습니다(호환: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {}은(는) Wayland를 지원하지 않습니다: X11 세션을 사용하세요"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "이 컴퓨터에는 NVIDIA GPU가 없습니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "{kernels}용 {module} 패키지가 없습니다: {dkms}(으)로 빌드합니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: 지원되는 NVIDIA 드라이버가 없어 nouveau를 유지합니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -478,10 +507,6 @@ msgid "no driver"
 msgstr "드라이버 없음"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "not installed"
 msgstr "설치 안 됨"
 
@@ -572,6 +597,35 @@ msgstr ""
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: 오픈 소스 NVIDIA 드라이버인 nouveau로 대체합니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in "
+"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf에서 display-setup-script를 설정하고 있어 LightDM이 이 모드의 스크립트"
+" 대신 그것을 실행합니다: 해당 줄을 /etc/lightdm/lightdm.conf.d 안의 파일로 옮기세요. 그러면 이 모드가 자체 "
+"스크립트 다음에 그것을 실행합니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "GPU 모드에는 내장 GPU와 NVIDIA GPU가 필요합니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr "다시 시작한 후 Xorg 세션은 NVIDIA가 담당합니다. Wayland 세션에서는 내장 GPU가 계속 화면을 그립니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "initramfs를 다시 빌드해야 합니다(mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "알 수 없는 GPU 모드: {mode}({modes} 중 하나를 사용하세요)"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."

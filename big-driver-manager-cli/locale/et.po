@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 17:57-0300\n"
+"POT-Creation-Date: 2026-11-28 18:09-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -185,6 +185,36 @@ msgid ""
 "it."
 msgstr ""
 "Töötav kernel on {}. Selle eemaldamiseks käivita arvuti teise kerneliga."
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} ei toeta seda GPU-d (ühilduvad: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} ei toeta Waylandi: kasuta X11 seanssi"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "selles arvutis pole NVIDIA GPU-d"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr ""
+"kernelitele {kernels} pole paketti {module}: see ehitatakse paketiga {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "puudub"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: toetatud NVIDIA draiverit pole, jääb nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -497,10 +527,6 @@ msgid "no driver"
 msgstr "draiver puudub"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "puudub"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "not installed"
 msgstr "pole paigaldatud"
 
@@ -591,6 +617,38 @@ msgstr ""
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: lülitumine nouveau peale, NVIDIA avatud lähtekoodiga draiverile"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in "
+"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf määrab valiku display-setup-script, mille LightDM "
+"käivitab selle režiimi skripti asemel: tõsta see rida faili kataloogis "
+"/etc/lightdm/lightdm.conf.d, kus see režiim käivitab selle pärast enda "
+"skripti"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "GPU režiimid vajavad integreeritud GPU-d ja NVIDIA GPU-d"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"NVIDIA juhib pärast taaskäivitust Xorgi seansse; Waylandi seanssides jääb "
+"ekraani juhtima integreeritud GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "initramfs tuleb uuesti ehitada (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "tundmatu GPU režiim: {mode} (kasuta {modes})"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."

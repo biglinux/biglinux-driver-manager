@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 17:57-0300\n"
+"POT-Creation-Date: 2026-11-28 18:09-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -185,6 +185,38 @@ msgid ""
 msgstr ""
 "Το {} είναι ο τρέχων πυρήνας. Εκκινήστε τον υπολογιστή με άλλον πυρήνα για να"
 " το αφαιρέσετε."
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr ""
+"Ο οδηγός NVIDIA {branch} δεν υποστηρίζει αυτή τη GPU (συμβατοί: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr ""
+"Ο οδηγός NVIDIA {} δεν υποστηρίζει Wayland: χρησιμοποιήστε συνεδρία X11"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "δεν υπάρχει GPU NVIDIA σε αυτόν τον υπολογιστή"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr ""
+"δεν υπάρχει πακέτο {module} για {kernels}: μεταγλωττίζεται με το {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "κανένα"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: κανένας υποστηριζόμενος οδηγός NVIDIA, διατηρείται το nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -505,10 +537,6 @@ msgid "no driver"
 msgstr "χωρίς οδηγό"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "κανένα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "not installed"
 msgstr "δεν είναι εγκατεστημένο"
 
@@ -602,6 +630,38 @@ msgstr ""
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: επιστροφή στο nouveau, τον οδηγό ανοιχτού κώδικα για NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in "
+"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"Το /etc/lightdm/lightdm.conf ορίζει display-setup-script, το οποίο το LightDM"
+" εκτελεί αντί για αυτό της τρέχουσας λειτουργίας: μετακινήστε αυτή τη γραμμή "
+"σε ένα αρχείο στο /etc/lightdm/lightdm.conf.d, όπου αυτή η λειτουργία το "
+"εκτελεί μετά το δικό της"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "Οι λειτουργίες GPU απαιτούν ενσωματωμένη GPU και GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"Μετά από επανεκκίνηση η NVIDIA οδηγεί τις συνεδρίες Xorg· στις συνεδρίες "
+"Wayland η ενσωματωμένη GPU συνεχίζει να σχεδιάζει την οθόνη"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "το initramfs πρέπει να αναδημιουργηθεί (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "άγνωστη λειτουργία GPU: {mode} (χρησιμοποιήστε {modes})"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
