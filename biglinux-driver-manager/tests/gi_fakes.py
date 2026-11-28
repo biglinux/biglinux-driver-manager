@@ -174,7 +174,7 @@ class FakeWidget:
         self._attach_child(child)
 
     def add_breakpoint(self, bp) -> None:
-        self._attach_child(bp)
+        self.__dict__.setdefault("breakpoints", []).append(bp)
 
     def add_controller(self, controller) -> None:
         self._controllers.append(controller)
@@ -595,7 +595,14 @@ def install_fake_gi() -> None:
             "Breakpoint": type(
                 "Breakpoint",
                 (FakeWidget,),
-                {"new": classmethod(lambda cls, condition: cls(condition=condition))},
+                {
+                    "new": classmethod(lambda cls, condition: cls(condition=condition)),
+                    "add_setter": lambda self, target, prop, value: (
+                        self.__dict__.setdefault("setters", []).append(
+                            (target, prop, value)
+                        )
+                    ),
+                },
             ),
             "BreakpointCondition": type(
                 "BreakpointCondition",

@@ -620,3 +620,34 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             fake_window.present.assert_called()
             self.assertFalse(app_instance._on_window_close(fake_window))
             app_instance.show_error_dialog("boom")
+
+
+def build_window(window_mod):
+    """The main window with detection deferred, as the smoke test builds it."""
+    app = SimpleNamespace(add_action=MagicMock())
+    with (
+        patch.object(window_mod.GLib, "idle_add", return_value=1),
+        patch.object(
+            window_mod.MesaSection, "_detect_virtual_machine", return_value=False
+        ),
+    ):
+        return window_mod.KernelManagerWindow(application=app)
+
+
+class TestWindowLayout(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_narrow_breakpoints_collapse_sidebar(self):
+        # Adwaita applies only the last matching breakpoint, so each one must
+        # collapse the split view or the sidebar returns below its width.
+        window_mod = importlib.import_module("ui.window")
+        win = build_window(window_mod)
+        breakpoints = win.breakpoints
+        self.assertGreaterEqual(len(breakpoints), 2)
+        for breakpoint in breakpoints:
+            self.assertIn(
+                (win._split_view, "collapsed", True),
+                getattr(breakpoint, "setters", []),
+                breakpoint._kwargs["condition"]._kwargs["text"],
+            )

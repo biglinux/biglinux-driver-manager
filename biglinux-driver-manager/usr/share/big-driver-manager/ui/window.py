@@ -377,7 +377,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             bp1.add_setter(sec, "margin-end", 16)
         self.add_breakpoint(bp1)
 
+        # Only the last matching breakpoint applies: it repeats the collapse.
         bp2 = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
+        bp2.add_setter(self._split_view, "collapsed", True)
         for sec in sections:
             bp2.add_setter(sec, "margin-start", 8)
             bp2.add_setter(sec, "margin-end", 8)
