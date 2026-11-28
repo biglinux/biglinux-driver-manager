@@ -39,6 +39,9 @@ from ui.mesa_data import (
     _init_driver_notes,
     _init_mesa_names,
     _init_purpose_sections,
+    _intel_gen_from_name,
+    _intel_generation,
+    _section_packages,
     _visible_mesa_variants,
 )
 from utils.i18n import _
@@ -65,6 +68,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         # the UI construction blocking-free. Pessimistic default is False
         # (hides video-virtualmachine until detection confirms otherwise).
         self._is_vm = False
+        # Switch button whose plan is being computed; None when idle
+        self._mesa_plan_button: Gtk.Button | None = None
         # Packages available in the enabled repos; None = unknown
         self._repo_set: set[str] | None = None
         _init_mesa_names()
@@ -270,18 +275,18 @@ class MesaSection(PackageOperationMixin, BaseSection):
         except OSError:
             pass
 
+        # pacman -T resolves provides: the legacy branches (nvidia-580xx-utils,
+        # nvidia-470xx-utils) provide nvidia-utils under another name.
         try:
             result = subprocess.run(
-                ["pacman", "-Qs", "nvidia-utils"],
+                ["pacman", "-T", "nvidia-utils"],
                 capture_output=True,
                 text=True,
                 check=False,
                 env=env,
                 timeout=10,
             )
-            info["nvidia_pkg"] = (
-                result.returncode == 0 and "nvidia-utils" in result.stdout
-            )
+            info["nvidia_pkg"] = result.returncode == 0
         except OSError:
             pass
 
@@ -302,72 +307,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     is_intel = "intel" in name.lower()
                     gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
                     if is_intel:
-                        gpu_entry["intel_gen"] = MesaSection._detect_intel_gen(name)
+                        gpu_entry["intel_gen"] = _intel_gen_from_name(name)
                     info["gpus"].append(gpu_entry)
         except OSError:
             pass
 
         return info
-
-    @staticmethod
-    def _detect_intel_gen(gpu_name: str) -> int:
-        """Estimate Intel GPU generation from lspci name.
-
-        Returns the approximate Intel graphics generation number:
-          6 = Sandy Bridge, 7 = Ivy Bridge / Haswell,
-          8 = Broadwell, 9 = Skylake / Kaby Lake / Coffee Lake,
-          11 = Ice Lake, 12 = Alder Lake / Raptor Lake / Xe / Arc, etc.
-        Returns 0 if unrecognized.
-        """
-        low = gpu_name.lower()
-
-        # Arc discrete GPUs → Gen 12.7+
-        if "arc " in low:
-            return 12
-
-        # Xe branding → Gen 12+
-        if "xe" in low:
-            return 12
-
-        # UHD Graphics 7xx → Alder Lake / Raptor Lake (Gen 12)
-        m = re.search(r"uhd\s+graphics\s+(\d+)", low)
-        if m:
-            num = int(m.group(1))
-            if num >= 700:
-                return 12
-            # UHD 6xx → Coffee Lake / Comet Lake (Gen 9.5)
-            return 9
-
-        # Iris Plus / Iris Pro patterns
-        if "iris plus" in low or "iris pro" in low:
-            # Iris Plus G1/G4/G7 → Ice Lake (Gen 11)
-            if re.search(r"iris plus\s+g[147]", low):
-                return 11
-            # Iris Plus 6xx → Kaby Lake / Coffee Lake (Gen 9.5)
-            m2 = re.search(r"iris plus\s+(\d+)", low)
-            if m2:
-                num = int(m2.group(1))
-                if num >= 640:
-                    return 9
-                return 8
-            return 9
-
-        # HD Graphics with a number
-        m = re.search(r"hd\s+graphics\s+(\d+)", low)
-        if m:
-            num = int(m.group(1))
-            if num >= 5300:
-                return 8  # Broadwell
-            if num >= 4000:
-                return 7  # Haswell / Ivy Bridge
-            if num >= 2000:
-                return 6  # Sandy Bridge
-            # 3-digit low (510, 530, 610, 630) = Skylake+ Gen 9
-            if 500 <= num <= 699:
-                return 9
-            return 6
-
-        return 0
 
     def _update_gpu_card(self, gpu_info: dict) -> None:
         """Update the GPU info label and NVIDIA description in the header."""
@@ -396,18 +341,22 @@ class MesaSection(PackageOperationMixin, BaseSection):
                             break
         self._nvidia_desc_label.set_visible(show_nvidia_hint)
 
-        lines: list[str] = ["<b>" + _("Detected graphics cards:") + "</b>"]
+        lines: list[str] = [
+            "<b>" + GLib.markup_escape_text(_("Detected graphics cards:")) + "</b>"
+        ]
         for gpu in gpus:
             name = gpu["name"].split("[")[0].strip()
             if gpu["nvidia"] and nvidia_active:
                 driver_desc = _("NVIDIA proprietary driver (not Mesa)")
                 lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 {driver_desc}"
+                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
+                    f"{GLib.markup_escape_text(driver_desc)}"
                 )
             else:
                 driver_desc = _("Mesa driver")
                 lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 {driver_desc}"
+                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
+                    f"{GLib.markup_escape_text(driver_desc)}"
                 )
 
         self._gpu_info_label.set_markup("\n".join(lines))
@@ -418,33 +367,16 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # Data loading
     # ------------------------------------------------------------------
 
-    def _load_all_async(self) -> None:
-        import threading
-
-        threading.Thread(target=self._load_all_thread, daemon=True).start()
-
-    def _load_all_thread(self) -> None:
-        try:
-            drivers = self.mesa_manager.get_available_drivers()
-            gpu_info = self._detect_gpu_info()
-            mhwd_drivers = self.mhwd_manager.get_video_drivers()
-            GLib.idle_add(self._populate_all, drivers, gpu_info, mhwd_drivers)
-        except Exception as e:
-            GLib.idle_add(self._show_completion_dialog, _("Error"), str(e), "error")
-
     def _populate_all(
-        self, drivers: list[dict], gpu_info: dict | None, mhwd_drivers: list[VideoDriver]
+        self,
+        drivers: list[dict],
+        gpu_info: dict | None,
+        mhwd_drivers: list[VideoDriver],
     ) -> bool:
         self._hide_loading()
         self._update_gpu_card(gpu_info)
         self._gpu_vendors = self._extract_gpu_vendors(gpu_info)
-        # Detect Intel GPU generation for VAAPI driver filtering
-        self._intel_gen = 0
-        if gpu_info:
-            for gpu in gpu_info.get("gpus", []):
-                gen = gpu.get("intel_gen", 0)
-                if gen > self._intel_gen:
-                    self._intel_gen = gen
+        self._intel_gen = _intel_generation(gpu_info)
         # Detect active Mesa variant for package compatibility
         self._active_mesa = ""
         for d in drivers:
@@ -459,13 +391,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._update_mesa_list(drivers)
         self._build_vendor_sections(mhwd_drivers)
         return False
-
-    def _load_mesa_drivers(self) -> None:
-        drivers = self.mesa_manager.get_available_drivers()
-        self._update_mesa_list(drivers)
-
-    def _load_mesa_drivers_async(self) -> None:
-        self._load_all_async()
 
     # ------------------------------------------------------------------
     # Mesa driver list
@@ -551,9 +476,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
             btn.set_valign(Gtk.Align.CENTER)
             btn.set_tooltip_text(_("Switch to {}").format(human_title))
             btn.connect("clicked", self._on_mesa_switch_clicked, driver)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()]
-            )
             row.append(btn)
 
         return row
@@ -567,22 +489,47 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # ------------------------------------------------------------------
 
     def _on_mesa_switch_clicked(self, button: Gtk.Button, driver: dict) -> None:
-        if driver.get("active", False):
-            return  # already active, nothing to do
+        if driver.get("active", False) or self._mesa_plan_button is not None:
+            return  # already active, or another plan is on its way
         human = _MESA_HUMAN_NAMES.get(driver.get("id", ""), {})
         name = human.get("title", driver["name"])
         driver_id = driver.get("id", driver["name"])
 
-        # The plan queries pacman: off the main loop.
+        # The plan queries pacman for seconds: off the main loop, with the
+        # button showing the wait.
+        self._mesa_plan_button = button
+        button.set_sensitive(False)
+        button.set_child(Adw.Spinner())
         import threading
 
         def plan_thread() -> None:
-            plan = self.mesa_manager.plan_switch(driver_id)
+            try:
+                plan = self.mesa_manager.plan_switch(driver_id)
+            except Exception as exc:  # noqa: BLE001 - shown in place of the dialog
+                GLib.idle_add(self._mesa_plan_failed, name, str(exc))
+                return
             GLib.idle_add(self._present_mesa_dialog, driver_id, name, plan)
 
         threading.Thread(target=plan_thread, daemon=True).start()
 
+    def _end_mesa_plan(self) -> None:
+        button, self._mesa_plan_button = self._mesa_plan_button, None
+        if button is not None:
+            button.set_label(_("Switch"))
+            button.set_sensitive(True)
+
+    def _mesa_plan_failed(self, name: str, error: str) -> bool:
+        self._end_mesa_plan()
+        self._show_completion_dialog(
+            _("Change Video Driver"),
+            _("{} cannot be applied now:").format(name) + "\n\n" + error,
+            "error",
+        )
+        return False
+
     def _present_mesa_dialog(self, driver_id: str, name: str, plan) -> bool:
+        self._end_mesa_plan()
+
         def packages(items: list[str]) -> str:
             return ", ".join(GLib.markup_escape_text(p) for p in items)
 
@@ -656,7 +603,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     _("Driver change failed.\nCheck the terminal output for details.")
                 )
         self._show_loading()
-        self._load_all_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -783,34 +730,15 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._vendor_container.append(card)
         self._apply_mhwd_visibility()
 
-    def _filter_purpose_packages(self, section: dict) -> list[dict]:
-        """Filter packages for a purpose section based on detected GPU vendors."""
-        nvidia_prop = self._has_nvidia_proprietary
-        has_amd_or_nouveau = "amd" in self._gpu_vendors or (
-            "nvidia" in self._gpu_vendors and not nvidia_prop
-        )
-        intel_gen = self._intel_gen
-        relevant: list[dict] = []
-        for pkg in section["packages"]:
-            if not (self._show_all or pkg["vendors"] & self._gpu_vendors):
-                continue
-            if pkg["name"] == "vulkan-nouveau" and nvidia_prop:
-                continue
-            if pkg["name"] == "mesa-vdpau" and not has_amd_or_nouveau:
-                continue
-            if pkg["name"] == "libva-mesa-driver" and not has_amd_or_nouveau:
-                continue
-            if not self._show_all and intel_gen > 0:
-                if pkg["name"] == "intel-media-driver" and intel_gen < 8:
-                    continue
-                if pkg["name"] == "libva-intel-driver" and intel_gen >= 8:
-                    continue
-            relevant.append(pkg)
-        return relevant
-
     def _build_purpose_section(self, section: dict) -> None:
         """Build a card-wrapped section for a purpose (gaming, video, compute)."""
-        relevant = self._filter_purpose_packages(section)
+        relevant = _section_packages(
+            section,
+            self._gpu_vendors,
+            self._has_nvidia_proprietary,
+            self._intel_gen,
+            self._show_all,
+        )
         if not relevant:
             return
 
@@ -950,9 +878,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                 btn.add_css_class("suggested-action")
                 btn.set_tooltip_text(_("Install {}").format(name))
                 btn.connect("clicked", self._on_gpu_pkg_install_clicked, compat_pkg)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()]
-            )
             row.append(btn)
 
         return row
@@ -1107,10 +1032,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
             rm_btn = Gtk.Button(label=_("Remove"))
             rm_btn.add_css_class("destructive-action")
             rm_btn.set_valign(Gtk.Align.CENTER)
-            rm_btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove {}").format(driver.display_name)],
-            )
+            rm_btn.set_tooltip_text(_("Remove {}").format(driver.display_name))
             rm_btn.connect("clicked", self._on_mhwd_remove_clicked, driver)
             row.append(rm_btn)
         elif self._nvidia_installed_name and driver.is_nvidia and driver.compatible:
@@ -1123,10 +1045,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     driver.display_name,
                 )
             )
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Switch to {}").format(driver.display_name)],
-            )
             btn.connect("clicked", self._on_mhwd_switch_clicked, driver)
             row.append(btn)
         else:
@@ -1135,24 +1053,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
             btn.set_valign(Gtk.Align.CENTER)
             if allowed:
                 btn.add_css_class("suggested-action")
-                btn.update_property(
-                    [Gtk.AccessibleProperty.LABEL],
-                    [_("Install {}").format(driver.display_name)],
-                )
+                btn.set_tooltip_text(_("Install {}").format(driver.display_name))
                 btn.connect("clicked", self._on_mhwd_install_clicked, driver)
             else:
                 btn.set_sensitive(False)
                 btn.set_tooltip_text(reason)
-                btn.update_property(
-                    [
-                        Gtk.AccessibleProperty.LABEL,
-                        Gtk.AccessibleProperty.DESCRIPTION,
-                    ],
-                    [
-                        _("Install {} unavailable").format(driver.display_name),
-                        reason,
-                    ],
-                )
             row.append(btn)
 
         # 470xx warning style
@@ -1176,7 +1081,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # MHWD actions
     # ------------------------------------------------------------------
 
-    def _on_mhwd_install_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
+    def _on_mhwd_install_clicked(
+        self, _button: Gtk.Button, driver: VideoDriver
+    ) -> None:
         free_label = _("open-source") if driver.free_driver else _("proprietary")
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Install Driver"))
@@ -1185,7 +1092,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
             _(
                 "Install <b>{}</b> ({} driver)?\n\n"
                 "A system reboot may be required after installation."
-            ).format(driver.display_name, free_label)
+            ).format(
+                GLib.markup_escape_text(driver.display_name),
+                GLib.markup_escape_text(free_label),
+            )
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("install", _("Install"))
@@ -1263,7 +1173,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
         dialog.set_body(
             _(
                 "Remove <b>{}</b>?\n\nA system reboot may be required after removal."
-            ).format(driver.display_name)
+            ).format(GLib.markup_escape_text(driver.display_name))
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
@@ -1318,7 +1228,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     )
                 )
         self._show_loading()
-        self._load_all_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -1447,7 +1357,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                 "32-bit (lib32) packages require the multilib repository."
             )
         )
-        btn.update_property([Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()])
 
     def _on_gpu_pkg_install_confirm(
         self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
@@ -1506,7 +1415,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self, name: str, action: str, success: bool, hint: str | None
     ) -> None:
         if success:
-            self.pkg_manager.invalidate_cache()
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
@@ -1517,8 +1425,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
             _("Package operation failed."),
             hint,
         )
-        # Rebuild vendor sections to refresh installed statuses
-        self._build_vendor_sections(self._mhwd_all_drivers)
+        self._request_refresh()
 
     # ------------------------------------------------------------------
     # Progress callbacks

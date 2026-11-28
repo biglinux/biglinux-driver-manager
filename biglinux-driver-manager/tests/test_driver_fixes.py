@@ -394,7 +394,7 @@ class TestRecommendationsAvailability(unittest.TestCase):
 
         pkg_manager = MagicMock()
         all_missing, _ = _get_recommendations(
-            {"amd"}, pkg_manager, "stable", False, installed_set=set()
+            {"amd"}, pkg_manager, "stable", False, intel_gen=0, installed_set=set()
         )
         self.assertTrue(all_missing)
         keep = all_missing[0]["name"]
@@ -403,10 +403,109 @@ class TestRecommendationsAvailability(unittest.TestCase):
             pkg_manager,
             "stable",
             False,
+            intel_gen=0,
             installed_set=set(),
             available_set={keep},
         )
         self.assertEqual([p["name"] for p in filtered], [keep])
+
+
+class TestVideoPackageRules(unittest.TestCase):
+    """Home recommends exactly the packages the Video page lists for the GPU.
+
+    Oracles: intel-media-driver is "VAAPI for Broadwell+ iGPUs" and
+    libva-intel-driver covers the older Intel GPUs (pacman -Si descriptions);
+    libva-nvidia-driver, cuda and opencl-nvidia need the proprietary driver.
+    """
+
+    def _both(self, vendors, proprietary, intel_gen):
+        from ui.mesa_data import (
+            _PURPOSE_SECTIONS,
+            _get_recommendations,
+            _init_purpose_sections,
+            _section_packages,
+        )
+
+        _init_purpose_sections()
+        missing, _ = _get_recommendations(
+            vendors,
+            MagicMock(),
+            "stable",
+            proprietary,
+            intel_gen=intel_gen,
+            installed_set=set(),
+        )
+        listed = {
+            pkg["name"]
+            for section in _PURPOSE_SECTIONS
+            for pkg in _section_packages(
+                section, vendors, proprietary, intel_gen, show_all=False
+            )
+            if pkg.get("recommend", True)
+        }
+        return {pkg["name"] for pkg in missing}, listed
+
+    def test_intel_gen12_gets_media_driver_only(self):
+        home, page = self._both({"intel"}, False, 12)
+        self.assertIn("intel-media-driver", home)
+        self.assertNotIn("libva-intel-driver", home)
+        self.assertEqual(home, page)
+
+    def test_nouveau_gets_no_proprietary_packages(self):
+        home, page = self._both({"nvidia"}, False, 0)
+        for name in ("cuda", "opencl-nvidia", "libva-nvidia-driver"):
+            self.assertNotIn(name, page)
+        # libva-mesa-driver comes with Mesa Stable: listed, not recommended
+        self.assertEqual(home, page - {"libva-mesa-driver"})
+
+
+class TestIntelGeneration(unittest.TestCase):
+    """Names are pci.ids device names (lspci); generations are Intel's: Sandy
+    Bridge 6, Ivy Bridge and Haswell 7, Skylake to Coffee Lake 9, Xe 12."""
+
+    def test_generation_from_lspci_name(self):
+        from ui.mesa_data import _intel_gen_from_name
+
+        table = [
+            ("2nd Generation Core Processor Family Integrated Graphics Controller", 6),
+            (
+                "Xeon E3-1200/2nd Generation Core Processor Family Integrated Graphics Controller",
+                6,
+            ),
+            ("Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller", 7),
+            (
+                "Xeon E3-1200 v3/4th Gen Core Processor Integrated Graphics Controller",
+                7,
+            ),
+            ("HD Graphics 620", 9),
+            ("Alder Lake-P GT2 [Iris Xe Graphics]", 12),
+            ("Unknown Graphics Controller", 0),
+        ]
+        for name, gen in table:
+            with self.subTest(name=name):
+                self.assertEqual(_intel_gen_from_name(f"Intel Corporation {name}"), gen)
+
+    def test_generation_limits_vulkan_and_compute(self):
+        # Oracles: Mesa's Vulkan drivers start at Gen 7 (hasvk: Ivy Bridge to
+        # Broadwell; anv: Skylake on); compute-runtime supports Gen 12 on and
+        # moved Gen 8 to 11 to legacy packages (intel/compute-runtime README).
+        from ui.mesa_data import _get_recommendations
+
+        def recommended(gen):
+            missing, _ = _get_recommendations(
+                {"intel"},
+                MagicMock(),
+                "stable",
+                False,
+                intel_gen=gen,
+                installed_set=set(),
+            )
+            return {pkg["name"] for pkg in missing}
+
+        self.assertFalse({"vulkan-intel", "intel-compute-runtime"} & recommended(6))
+        self.assertIn("vulkan-intel", recommended(9))
+        self.assertNotIn("intel-compute-runtime", recommended(9))
+        self.assertIn("intel-compute-runtime", recommended(12))
 
 
 class TestKernelCoveredDrivers(unittest.TestCase):

@@ -31,7 +31,11 @@ from core.hardware_detect import (
     match_network_printers,
     update_peripheral_install_status,
 )
-from core.package_manager import fetch_repo_package_set, last_sync_age_days
+from core.package_manager import (
+    PackageManager,
+    fetch_repo_package_set,
+    last_sync_age_days,
+)
 from core.kernel_manager import KernelManager
 from core.logging_config import get_logger
 from core.mesa_manager import MesaManager
@@ -325,7 +329,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
             self._stack.set_transition_duration(0)
 
-        self._home = HomePage(on_navigate=self._navigate_to)
+        self._home = HomePage(
+            on_navigate=self._navigate_to, on_refresh=self.refresh_data_async
+        )
         self._stack.add_titled(
             self._wrap_scroll(self._home, clamp=900), "welcome", _("Home")
         )
@@ -377,7 +383,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             bp1.add_setter(sec, "margin-end", 16)
         self.add_breakpoint(bp1)
 
+        # Only the last matching breakpoint applies: it repeats the collapse.
         bp2 = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
+        bp2.add_setter(self._split_view, "collapsed", True)
         for sec in sections:
             bp2.add_setter(sec, "margin-start", 8)
             bp2.add_setter(sec, "margin-end", 8)
@@ -522,6 +530,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         from concurrent.futures import ThreadPoolExecutor
 
         category_errors: set[str] = set()
+        # Kernel and video lists read the shared installed-package cache
+        PackageManager.get_default().invalidate_cache()
         try:
             try:
                 db = DriverDatabase.get_default()
@@ -795,7 +805,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         sync_age: float | None = None,
     ) -> None:
         """Populate the home dashboard with video recs, driver suggestions, and alerts."""
-        from ui.mesa_data import _get_recommendations
+        from ui.mesa_data import _get_recommendations, _intel_generation
         from ui.mesa_page import MesaSection as _Mesa
 
         home = self._home
@@ -813,6 +823,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self.mesa_section.pkg_manager,
             active_mesa_id,
             has_nvidia_prop,
+            intel_gen=_intel_generation(gpu_info),
             installed_set=installed_pkgs,
             available_set=repo_pkgs,
         )
@@ -921,7 +932,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             version=APP_VERSION,
             developer_name=APP_AUTHOR,
             website=APP_WEBSITE,
-            issue_url="https://github.com/communitybig/big-driver-manager/issues",
+            issue_url="https://github.com/biglinux/biglinux-driver-manager/issues",
             copyright="© 2024-2025 BigLinux Team",
             license_type=Gtk.License.MIT_X11,
             developers=[APP_AUTHOR],
