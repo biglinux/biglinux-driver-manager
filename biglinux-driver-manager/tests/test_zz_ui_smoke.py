@@ -764,19 +764,37 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
 
-    def test_request_waits_for_the_result_closed(self):
+    def test_request_waits_for_open_dialogs(self):
         window_mod = importlib.import_module("ui.window")
+        adw = importlib.import_module("gi.repository.Adw")
         win = build_window(window_mod)
         section = MagicMock()
         win._category_sections = {"wifi": section}
         win._categories_ready = True
-        win.progress_dialog.show_progress("Installing")
         with patch.object(win, "_navigate_to"):
-            win.request_install("broadcom-wl")
-            section.prompt_install.assert_not_called()
-            # The person closes the finished operation's result.
-            win.progress_dialog._emit("closed")
-        section.prompt_install.assert_called_once_with(section.find_item.return_value)
+            # A confirmation open, then the operation it starts.
+            for dialog in (adw.AlertDialog(), win.progress_dialog):
+                dialog.present(win)
+                win.request_install("broadcom-wl")
+                section.prompt_install.assert_not_called()
+                dialog.close()
+                section.prompt_install.assert_called_once()
+                section.prompt_install.reset_mock()
+
+
+class TestProgressDialogFocus(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_focus_stays_in_the_dialog(self):
+        # Without a focus inside, Escape reached the window behind it.
+        progress_mod = importlib.import_module("ui.progress_dialog")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        dialog = progress_mod.ProgressDialog(gtk.Window())
+        dialog.show_progress("Installing")
+        self.assertIs(dialog.get_focus(), dialog._terminal_expander)
+        dialog._show_result_idle(True, "done")
+        self.assertIs(dialog.get_focus(), dialog._close_btn)
 
 
 def action_buttons(widget, label: str) -> list:

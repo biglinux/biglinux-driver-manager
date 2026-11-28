@@ -31,8 +31,6 @@ class ProgressDialog(Adw.Dialog):
         self._parent_window = parent_window
         self._is_complete = False
         self._success = False
-        self._busy = False
-        self.connect("closed", self._on_closed)
 
         self.set_title("")
         self.set_content_width(550)
@@ -180,7 +178,6 @@ class ProgressDialog(Adw.Dialog):
         """Present the dialog in progress state."""
         self._is_complete = False
         self._success = False
-        self._busy = True
         self.set_can_close(False)
 
         self._title_label.set_text(title)
@@ -193,6 +190,9 @@ class ProgressDialog(Adw.Dialog):
         self._spinner.start()
 
         self.present(self._parent_window)
+        # Nothing else takes focus while it runs: without a focus here, Escape
+        # reaches the window behind the modal dialog.
+        self.set_focus(self._terminal_expander)
 
     def set_status(self, text: str) -> None:
         """Show what the operation is doing now; callable from any thread."""
@@ -337,6 +337,7 @@ class ProgressDialog(Adw.Dialog):
         self.update_property([Gtk.AccessibleProperty.LABEL], [message])
 
         self._close_btn.set_visible(True)
+        self.set_focus(self._close_btn)
         return False
 
     def hide_dialog(self) -> None:
@@ -344,13 +345,6 @@ class ProgressDialog(Adw.Dialog):
         self._spinner.stop()
         self.set_can_close(True)
         self.close()
-
-    def _on_closed(self, _dialog: Adw.Dialog) -> None:
-        self._busy = False
-
-    def busy(self) -> bool:
-        """An operation or its result is on screen."""
-        return self._busy
 
     def is_visible(self) -> bool:
         """Check if dialog is currently presented."""

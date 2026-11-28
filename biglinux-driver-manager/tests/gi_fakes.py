@@ -343,9 +343,16 @@ class FakeWidget:
     def present(self, parent=None) -> None:
         self._visible = True
         self._presented_with = parent
+        if isinstance(parent, FakeWindow) and isinstance(self, FakeDialog):
+            parent._visible_dialog = self
+            parent._emit("notify::visible-dialog", None)
 
     def close(self) -> None:
         self._visible = False
+        parent = getattr(self, "_presented_with", None)
+        if isinstance(parent, FakeWindow) and parent.get_visible_dialog() is self:
+            parent._visible_dialog = None
+            parent._emit("notify::visible-dialog", None)
 
     def popup(self) -> None:
         self._visible = True
@@ -403,7 +410,14 @@ class FakeWidget:
 
 
 class FakeWindow(FakeWidget):
-    pass
+    def set_focus(self, widget) -> None:
+        self._focus = widget
+
+    def get_focus(self):
+        return getattr(self, "_focus", None)
+
+    def get_visible_dialog(self):
+        return getattr(self, "_visible_dialog", None)
 
 
 class FakeDialog(FakeWindow):

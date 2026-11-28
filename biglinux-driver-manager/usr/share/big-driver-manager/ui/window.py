@@ -222,7 +222,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
         # Progress dialog
         self.progress_dialog = ProgressDialog(self)
-        self.progress_dialog.connect("closed", self._on_progress_closed)
+        self.connect("notify::visible-dialog", self._on_visible_dialog_changed)
         self._installed_page.set_progress_dialog(self.progress_dialog)
         self.mesa_section.set_progress_dialog(self.progress_dialog)
         self.kernel_section.set_progress_dialog(self.progress_dialog)
@@ -874,18 +874,19 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         """Open the page holding *package* and ask to install it.
 
         Called by the application for ``--install PACKAGE``; while detection
-        or another operation runs, the request waits for it to finish.
+        runs or a dialog is open (a confirmation, an operation and its
+        result), the request waits for it.
         """
         self._pending_install = package
         if self._categories_ready:
             self._handle_pending_install()
 
-    def _on_progress_closed(self, _dialog: ProgressDialog) -> None:
+    def _on_visible_dialog_changed(self, *_args) -> None:
         if self._categories_ready:
             self._handle_pending_install()
 
     def _handle_pending_install(self) -> None:
-        if self.progress_dialog.busy():
+        if self.get_visible_dialog() is not None:
             return
         package, self._pending_install = self._pending_install, None
         if not package:
