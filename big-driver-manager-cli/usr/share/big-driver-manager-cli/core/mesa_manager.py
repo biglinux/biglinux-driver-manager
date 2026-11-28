@@ -197,10 +197,6 @@ class MesaManager(BaseManager):
                 return actual_name == package_name
         return False
 
-    def _package_available(self, package_name: str) -> bool:
-        """Check if a single package is available in the repositories."""
-        return package_name in self._packages_available([package_name])
-
     def _packages_available(self, package_names: list[str]) -> set[str]:
         """Return the subset of package names that exist in the repositories.
 

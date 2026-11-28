@@ -1,10 +1,11 @@
 """Video drivers for the interface, decided by core.gpu instead of mhwd.
 
 The video page lists them (get_video_drivers) and acts on them
-(install/switch/remove_driver, can_install_nvidia). The packages change in
-one Pamac transaction, from ``big-driver-manager-cli gpu plan --json``; then
-``gpu configure`` sets up the system files as root, through pkexec. Live
-media keep ``gpu install``, which installs with pacman.
+(install/switch/remove_driver). The packages change in one Pamac
+transaction, from ``big-driver-manager-cli gpu plan --json``; after an
+install ``gpu configure`` sets up the system files as root, through pkexec,
+and loads the module. Live media keep ``gpu install`` and ``gpu remove``,
+which use pacman.
 """
 
 from __future__ import annotations
@@ -147,29 +148,6 @@ class GpuDriverManager(BaseManager):
             gpu.detect_virtualization(),
             _versions([b.utils[0] for b in gpu.BRANCHES.values()]),
         )
-
-    def get_all_drivers(self) -> list[VideoDriver]:
-        return self.get_video_drivers()
-
-    def get_installed_drivers(self) -> list[VideoDriver]:
-        return [d for d in self.get_video_drivers() if d.installed]
-
-    def has_nvidia_installed(self) -> str | None:
-        branch = gpu.installed_branch(gpu.installed_packages())
-        return driver_name(branch) if branch else None
-
-    def can_install_nvidia(self, name: str) -> tuple[bool, str]:
-        """Kept for the interface. Switching branches is safe now (the old one
-        is replaced in the same command), so only the remove-first rule of
-        mhwd is kept for parity."""
-        if "nvidia" not in name.lower():
-            return True, ""
-        existing = self.has_nvidia_installed()
-        if existing and existing != name:
-            return False, _("Remove the installed NVIDIA driver ({}) first.").format(
-                existing
-            )
-        return True, ""
 
     def install_driver(
         self,
