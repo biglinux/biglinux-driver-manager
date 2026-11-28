@@ -882,3 +882,26 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         )
         self.assertTrue(self.button._sensitive)
         self.assertEqual(self.button.get_label(), "Switch")
+
+
+class TestNvidiaProprietaryDetection(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_legacy_branch_counts_as_proprietary(self):
+        # Oracle: pacman -Si nvidia-580xx-utils provides nvidia-utils=580.x,
+        # so pacman resolves the dependency; its name and description never
+        # contain "nvidia-utils".
+        mesa_mod = importlib.import_module("ui.mesa_page")
+
+        def fake_pacman(argv, **_kwargs):
+            out, code = "", 0
+            if argv[:2] == ["pacman", "-Qs"]:
+                out = "local/nvidia-580xx-utils 580.126.18-1\n    NVIDIA 580 drivers utilities\n"
+            elif argv[:2] == ["pacman", "-T"]:
+                code = 0 if argv[2:] == ["nvidia-utils"] else 127
+            return SimpleNamespace(returncode=code, stdout=out, stderr="")
+
+        with patch.object(mesa_mod.subprocess, "run", side_effect=fake_pacman):
+            info = mesa_mod.MesaSection._detect_gpu_info()
+        self.assertTrue(info["nvidia_pkg"])

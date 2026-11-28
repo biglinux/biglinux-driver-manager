@@ -272,18 +272,18 @@ class MesaSection(PackageOperationMixin, BaseSection):
         except OSError:
             pass
 
+        # pacman -T resolves provides: the legacy branches (nvidia-580xx-utils,
+        # nvidia-470xx-utils) provide nvidia-utils under another name.
         try:
             result = subprocess.run(
-                ["pacman", "-Qs", "nvidia-utils"],
+                ["pacman", "-T", "nvidia-utils"],
                 capture_output=True,
                 text=True,
                 check=False,
                 env=env,
                 timeout=10,
             )
-            info["nvidia_pkg"] = (
-                result.returncode == 0 and "nvidia-utils" in result.stdout
-            )
+            info["nvidia_pkg"] = result.returncode == 0
         except OSError:
             pass
 
