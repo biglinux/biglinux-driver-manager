@@ -2051,11 +2051,11 @@ msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
 msgstr[0] ""
-"De pakketdatabase is voor het laatst bijgewerkt {} dag geleden. Werk uw "
+"De pakketdatabase is {} dag geleden voor het laatst bijgewerkt. Werk uw "
 "systeem bij voordat u stuurprogramma's installeert om downloadfouten en "
 "ontbrekende pakketten te voorkomen."
 msgstr[1] ""
-"De pakketdatabase is voor het laatst bijgewerkt {} dagen geleden. Werk uw "
+"De pakketdatabase is {} dagen geleden voor het laatst bijgewerkt. Werk uw "
 "systeem bij voordat u stuurprogramma's installeert om downloadfouten en "
 "ontbrekende pakketten te voorkomen."
 
@@ -2678,3 +2678,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Niet compatibel met uw grafische kaart"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA-stuurprogramma {}"

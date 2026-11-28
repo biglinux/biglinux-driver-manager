@@ -918,7 +918,7 @@ msgstr[0] "インストール済みドライバー {} 個"
 #, python-brace-format
 msgid "{} category"
 msgid_plural "{} categories"
-msgstr[0] "{} カテゴリ"
+msgstr[0] "カテゴリー {} 個"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -2638,3 +2638,8 @@ msgstr "Pamac は置き換えられるものを表示し、変更前に確認を
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "お使いのグラフィックカードとは互換性がありません"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} ドライバー"

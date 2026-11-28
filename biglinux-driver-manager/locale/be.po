@@ -784,9 +784,10 @@ msgid_plural ""
 msgstr[0] ""
 "Усталяваны {total} рэкамендаваны відэапакет для абсталявання {vendor}."
 msgstr[1] ""
-"Усталяваны ўсе {total} рэкамендаваныя відэапакеты для абсталявання {vendor}."
+"Усталяваныя ўсе {total} рэкамендаваныя відэапакеты для абсталявання {vendor}."
 msgstr[2] ""
-"Усталяваны ўсе {total} рэкамендаваных відэапакетаў для абсталявання {vendor}."
+"Усталяваныя ўсе {total} рэкамендаваных відэапакетаў для абсталявання "
+"{vendor}."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -2693,3 +2694,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Несумяшчальны з вашай відэакартай"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "Драйвер NVIDIA {}"

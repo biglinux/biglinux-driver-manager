@@ -2072,12 +2072,12 @@ msgid_plural ""
 "installing drivers to avoid download failures and missing packages."
 msgstr[0] ""
 "Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρα πριν. "
-"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
-"αποτυχίες λήψης και ελλείποντα πακέτα."
+"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τα προγράμματα οδήγησης για να "
+"αποφύγετε αποτυχίες λήψης και ελλείποντα πακέτα."
 msgstr[1] ""
 "Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρες πριν. "
-"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
-"αποτυχίες λήψης και ελλείποντα πακέτα."
+"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τα προγράμματα οδήγησης για να "
+"αποφύγετε αποτυχίες λήψης και ελλείποντα πακέτα."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2698,3 +2698,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Μη συμβατό με την κάρτα γραφικών σας"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "Οδηγός NVIDIA {}"

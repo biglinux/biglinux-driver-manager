@@ -779,9 +779,9 @@ msgid "The recommended video package for your {vendor} hardware is installed."
 msgid_plural ""
 "All {total} recommended video packages for your {vendor} hardware are "
 "installed."
-msgstr[0] "Laitteistollesi {vendor} suositeltu videopaketti on asennettu."
+msgstr[0] "Laitteistollesi ({vendor}) suositeltu videopaketti on asennettu."
 msgstr[1] ""
-"Kaikki {total} laitteistollesi {vendor} suositeltua videopakettia on "
+"Kaikki {total} laitteistollesi ({vendor}) suositeltua videopakettia on "
 "asennettu."
 
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -2667,3 +2667,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Ei yhteensopiva näytönohjaimesi kanssa"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} -ajuri"

@@ -611,7 +611,7 @@ msgstr "Eemalda {}"
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Driver"
-msgstr "Eemalda draiver"
+msgstr "Paigalda draiver"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -2038,13 +2038,11 @@ msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
 msgstr[0] ""
-"Paketi andmebaas viimane uuendus {} päev tagasi. Uuendage oma süsteemi enne "
-"draiverite installimist, et vältida allalaadimise tõrkeid ja puuduvaid "
-"pakette."
+"Paketiandmebaasi uuendati viimati {} päev tagasi. Uuendage süsteemi enne "
+"draiverite paigaldamist, et vältida allalaadimistõrkeid ja puuduvaid pakette."
 msgstr[1] ""
-"Paketi andmebaas viimane uuendus {} päeva tagasi. Uuendage oma süsteemi enne "
-"draiverite installimist, et vältida allalaadimise tõrkeid ja puuduvaid "
-"pakette."
+"Paketiandmebaasi uuendati viimati {} päeva tagasi. Uuendage süsteemi enne "
+"draiverite paigaldamist, et vältida allalaadimistõrkeid ja puuduvaid pakette."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2660,3 +2658,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Ei ühildu teie graafikakaardiga"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} draiver"

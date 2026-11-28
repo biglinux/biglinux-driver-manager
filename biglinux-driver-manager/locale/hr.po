@@ -832,9 +832,9 @@ msgstr[2] ""
 #, python-brace-format
 msgid "Installing {} package"
 msgid_plural "Installing {} packages"
-msgstr[0] "Instaliranje paketa: {}"
-msgstr[1] "Instaliranje paketa: {}"
-msgstr[2] "Instaliranje paketa: {}"
+msgstr[0] "Instaliranje {} paketa"
+msgstr[1] "Instaliranje {} paketa"
+msgstr[2] "Instaliranje {} paketa"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -1181,7 +1181,7 @@ msgstr "Real-Time (Napredno)"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
-msgstr "Sakrij dostupne kernele"
+msgstr "Sakrij dostupne jezgre"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
@@ -2699,3 +2699,8 @@ msgstr "Pamac prikazuje što oni zamjenjuju i pita prije bilo kakve promjene."
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Nije kompatibilan s vašom grafičkom karticom"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} upravljački program"

@@ -1293,8 +1293,8 @@ msgstr "Какво ново в Linux {}"
 #, python-brace-format
 msgid "Show {} available kernel"
 msgid_plural "Show {} available kernels"
-msgstr[0] "Покажи {} налично ядро"
-msgstr[1] "Покажи {} налични ядра"
+msgstr[0] "Показване на {} налично ядро"
+msgstr[1] "Показване на {} налични ядра"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2047,13 +2047,13 @@ msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
 msgstr[0] ""
-"Базата данни на пакетите беше актуализирана преди {} ден. Актуализирайте "
-"системата си преди да инсталирате драйвери, за да избегнете неуспехи при "
-"изтеглянето и липсващи пакети."
+"Базата данни на пакетите беше актуализирана за последно преди {} ден. "
+"Актуализирайте системата си, преди да инсталирате драйвери, за да избегнете "
+"неуспехи при изтеглянето и липсващи пакети."
 msgstr[1] ""
-"Базата данни на пакетите беше актуализирана преди {} дни. Актуализирайте "
-"системата си преди да инсталирате драйвери, за да избегнете неуспехи при "
-"изтеглянето и липсващи пакети."
+"Базата данни на пакетите беше актуализирана за последно преди {} дни. "
+"Актуализирайте системата си, преди да инсталирате драйвери, за да избегнете "
+"неуспехи при изтеглянето и липсващи пакети."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2670,3 +2670,8 @@ msgstr "Pamac показва какво заменят и пита, преди �
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Несъвместим с вашата графична карта"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "Драйвер на NVIDIA {}"

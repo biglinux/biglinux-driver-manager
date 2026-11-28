@@ -568,7 +568,7 @@ msgstr "Oppdaget"
 #: usr/share/big-driver-manager/ui/window.py
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Installed"
-msgstr "Operasjonen er fullført."
+msgstr "Installert"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
@@ -2654,3 +2654,8 @@ msgstr "Pamac viser hva de erstatter, og spør før noe endres."
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Ikke kompatibel med grafikkortet ditt"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA-driver {}"

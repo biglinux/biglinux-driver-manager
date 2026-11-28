@@ -2069,13 +2069,13 @@ msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
 msgstr[0] ""
-"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
-"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
-"és a hiányzó csomagokat."
+"A csomagadatbázist utoljára {} napja frissítették. Frissítse a rendszert az "
+"illesztőprogramok telepítése előtt, hogy elkerülje a letöltési hibákat és a "
+"hiányzó csomagokat."
 msgstr[1] ""
-"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
-"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
-"és a hiányzó csomagokat."
+"A csomagadatbázist utoljára {} napja frissítették. Frissítse a rendszert az "
+"illesztőprogramok telepítése előtt, hogy elkerülje a letöltési hibákat és a "
+"hiányzó csomagokat."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2695,3 +2695,8 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Not compatible with your graphics card"
 msgstr "Nem kompatibilis a grafikus kártyájával"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} illesztőprogram"
