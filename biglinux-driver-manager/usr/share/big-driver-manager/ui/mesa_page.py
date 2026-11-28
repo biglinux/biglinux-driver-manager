@@ -594,10 +594,6 @@ class MesaSection(BaseSection):
         )
 
     def _mesa_complete(self, success: bool, hint: str | None) -> None:
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         self._report_operation_result(
             success,
             _(
@@ -606,6 +602,7 @@ class MesaSection(BaseSection):
             ),
             _("Driver change failed.\nCheck the terminal output for details."),
             hint,
+            reboot=True,
         )
         self._show_loading()
         self._request_refresh()
@@ -1190,10 +1187,6 @@ class MesaSection(BaseSection):
     def _mhwd_complete(
         self, name: str, action: str, success: bool, hint: str | None
     ) -> None:
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         if action == "switch":
             verb = _("activated")
         elif action == "install":
@@ -1207,6 +1200,7 @@ class MesaSection(BaseSection):
             ),
             _("Driver operation failed.\nCheck the terminal output for details."),
             hint,
+            reboot=True,
         )
         self._show_loading()
         self._request_refresh()
@@ -1292,16 +1286,13 @@ class MesaSection(BaseSection):
     def _gpu_pkg_complete(
         self, name: str, action: str, success: bool, hint: str | None
     ) -> None:
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         verb = _("installed") if action == "install" else _("removed")
         self._report_operation_result(
             success,
             _("{} was {} successfully!").format(name, verb),
             _("Package operation failed."),
             hint,
+            reboot=False,
         )
         self._request_refresh()
 

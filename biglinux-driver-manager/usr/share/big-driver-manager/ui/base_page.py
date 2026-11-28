@@ -11,6 +11,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 
@@ -41,6 +42,12 @@ def create_aur_badge() -> Gtk.Box:
     box = create_badge("AUR", "warning")
     box.set_tooltip_text(AUR_NOTICE)
     return box
+
+
+def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
+    """A kernel module or firmware takes effect on the next boot; a printer
+    or scanner driver at once."""
+    return not isinstance(item, PeripheralEntry)
 
 
 def install_confirm_body(
@@ -116,9 +123,16 @@ class PackageOperationMixin:
         success: bool,
         success_msg: str,
         failure_msg: str,
-        hint: str | None = None,
+        hint: str | None,
+        *,
+        reboot: bool,
     ) -> None:
-        """Show the final state, including the known cause of a failure."""
+        """Show the final state, including the known cause of a failure;
+        *reboot* when the change takes effect only on the next boot."""
+        if success and reboot:
+            window = self.get_root()
+            if hasattr(window, "show_reboot_banner"):
+                window.show_reboot_banner()
         if not self.progress_dialog:
             return
         if success:

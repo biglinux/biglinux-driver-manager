@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from functools import partial
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -258,7 +259,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
         section.get_root = lambda: root
         section._refresh_installed_status = MagicMock()
         section._request_refresh = MagicMock()
-        section._on_complete(True, None)
+        section._on_complete(flat_items[0], True, None)
         self.assertTrue(root.reboot_shown)
         section._refresh_installed_status.assert_called_once()
         section._request_refresh.assert_called_once()
@@ -757,6 +758,46 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         window_mod = importlib.import_module("ui.window")
         win = build_window(window_mod)
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+class TestRebootBanner(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_banner_only_after_boot_changes(self):
+        from core.driver_database import FirmwareEntry, PeripheralEntry
+
+        category_mod = importlib.import_module("ui.category_page")
+        section = category_mod.CategorySection(
+            title="Other", description="", icon_name="printer", category_id="other"
+        )
+        section._refresh_installed_status = MagicMock()
+        section.progress_dialog = ProgressSpy()
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa.pkg_manager = MagicMock()
+        mesa.progress_dialog = ProgressSpy()
+        printer = PeripheralEntry(name="brlaser", description="", package="brlaser")
+        firmware = FirmwareEntry(
+            name="wd719x-firmware", category="other", description="", package="fw"
+        )
+        cases = (
+            ("printer driver", partial(section._on_complete, printer), False),
+            ("firmware", partial(section._on_complete, firmware), True),
+            ("Vulkan package", partial(mesa._gpu_pkg_complete, "vk", "install"), False),
+            ("NVIDIA driver", partial(mesa._mhwd_complete, "NVIDIA", "install"), True),
+        )
+        for name, complete, expected in cases:
+            root = RebootRoot()
+            section.get_root = mesa.get_root = lambda root=root: root
+            complete(True, None)
+            self.assertEqual(root.reboot_shown, expected, name)
+
+    def test_banner_can_be_dismissed(self):
+        win = build_window(importlib.import_module("ui.window"))
+        win.show_reboot_banner()
+        self.assertTrue(win._reboot_banner.get_revealed())
+        win._reboot_banner._emit("button-clicked")
+        self.assertFalse(win._reboot_banner.get_revealed())
 
 
 class TestInstallRequestDuringOperation(unittest.TestCase):

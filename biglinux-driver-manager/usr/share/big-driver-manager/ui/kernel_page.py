@@ -858,11 +858,9 @@ class KernelSection(BaseSection):
         hint: str | None,
     ) -> None:
         """The result of a kernel operation; every page refreshes."""
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        self._report_operation_result(success, success_message, failure_message, hint)
+        self._report_operation_result(
+            success, success_message, failure_message, hint, reboot=True
+        )
         self._request_refresh()
 
     # ------------------------------------------------------------------

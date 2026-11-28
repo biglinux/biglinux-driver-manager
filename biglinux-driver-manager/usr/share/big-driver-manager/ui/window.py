@@ -316,12 +316,14 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._content_header = self._create_content_header()
         content_toolbar.add_top_bar(self._content_header)
 
-        # Persistent reboot banner
         self._reboot_banner = Adw.Banner()
         self._reboot_banner.set_title(
             _("A system reboot is recommended to apply changes.")
         )
-        self._reboot_banner.set_button_label("")
+        self._reboot_banner.set_button_label(_("Dismiss"))
+        self._reboot_banner.connect(
+            "button-clicked", lambda banner: banner.set_revealed(False)
+        )
         self._reboot_banner.set_revealed(False)
         content_toolbar.add_top_bar(self._reboot_banner)
 
@@ -906,7 +908,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
 
     def show_reboot_banner(self) -> None:
-        """Reveal the persistent reboot-recommended banner."""
+        """Reveal the reboot-recommended banner until it is dismissed."""
         self._reboot_banner.set_revealed(True)
 
     # ------------------------------------------------------------------

@@ -18,7 +18,7 @@ from utils.desc_translate import translate_description
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection
+from ui.base_page import BaseSection, needs_reboot
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -380,12 +380,10 @@ class InstalledPage(BaseSection):
             self._remove_item_from_groups(item)
             self._rebuild_ui()
             self._request_refresh()
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         self._report_operation_result(
             success,
             _("Operation completed successfully."),
             _("Operation failed. Check logs for details."),
             hint,
+            reboot=needs_reboot(item),
         )

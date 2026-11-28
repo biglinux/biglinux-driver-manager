@@ -544,6 +544,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("All recommended packages installed successfully!"),
             _("Package installation failed."),
             hint,
+            reboot=False,
         )
         self._on_refresh()
 
@@ -586,6 +587,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("{} installed successfully!").format(pkg_name),
             _("Installation of {} failed.").format(pkg_name),
             hint,
+            reboot=False,
         )
         self._on_refresh()
 

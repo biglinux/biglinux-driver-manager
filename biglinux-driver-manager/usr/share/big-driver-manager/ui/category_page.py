@@ -25,6 +25,7 @@ from ui.base_page import (
     BaseSection,
     create_aur_badge,
     install_confirm_body,
+    needs_reboot,
 )
 
 # Threshold above which items are grouped by brand instead of flat list.
@@ -730,7 +731,7 @@ class CategorySection(BaseSection):
             self._installer,
             _("Installing {}").format(pkg),
             partial(self._installer.install_package, pkg),
-            self._on_complete,
+            partial(self._on_complete, item),
         )
 
     def _on_remove_clicked(
@@ -763,21 +764,24 @@ class CategorySection(BaseSection):
             self._installer,
             _("Removing {}").format(pkg),
             partial(self._installer.remove_package, pkg),
-            self._on_complete,
+            partial(self._on_complete, item),
         )
 
-    def _on_complete(self, success: bool, hint: str | None) -> None:
+    def _on_complete(
+        self,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        success: bool,
+        hint: str | None,
+    ) -> None:
         if success:
             self._refresh_installed_status()
             self._request_refresh()
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         self._report_operation_result(
             success,
             _("Operation completed successfully."),
             _("Operation failed. Check logs for details."),
             hint,
+            reboot=needs_reboot(item),
         )
 
     def _refresh_installed_status(self) -> None:
