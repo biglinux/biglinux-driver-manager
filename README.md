@@ -220,7 +220,10 @@ replaces is only what the new packages conflict with.
   change, `gpu install` on live media) is one of a few verbs of the command
   line, which refuses anything outside that list.
 - The live session and the installer, already root, install the graphics
-  drivers with pacman through the same command.
+  drivers with pacman through the same command, and so do the generic
+  `install` and `remove` verbs run as root on live media: nobody is there to
+  answer Pamac. What the person does in the live session (kernels, Mesa, the
+  interface's package changes) goes through Pamac, which asks.
 - systemd services run `gpu boot` before the display manager, install drivers
   on live media and guard against a display manager that never comes up.
 
