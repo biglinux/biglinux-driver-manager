@@ -37,7 +37,12 @@ from core.package_manager import (
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from utils.accessibility import animations_enabled
 from utils.i18n import _
-from utils.ui_constants import WINDOW_DEFAULT_HEIGHT, WINDOW_DEFAULT_WIDTH
+from utils.ui_constants import (
+    WINDOW_DEFAULT_HEIGHT,
+    WINDOW_DEFAULT_WIDTH,
+    WINDOW_MIN_HEIGHT,
+    WINDOW_MIN_WIDTH,
+)
 
 from ui.category_page import CategorySection
 from ui.home_page import HomePage
@@ -179,7 +184,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._refresh_pending = False
         self.set_title(APP_NAME)
         self.set_default_size(WINDOW_DEFAULT_WIDTH, WINDOW_DEFAULT_HEIGHT)
-        self.set_size_request(360, 480)
+        # Collapsed, the widest page needs 524 px (measured with pt_BR text).
+        self.set_size_request(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
         self.set_resizable(True)
         self._category_sections: dict[str, CategorySection] = {}
         # Package requested from the command line (driver notification),
