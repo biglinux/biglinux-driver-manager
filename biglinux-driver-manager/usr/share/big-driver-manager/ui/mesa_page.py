@@ -1123,7 +1123,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         dialog.set_body(
             _(
                 "Switch from <b>{}</b> to <b>{}</b>?\n\n"
-                "The current driver will be replaced automatically.\n"
+                "Pamac replaces the current driver in the same transaction "
+                "and asks before applying it.\n"
                 "A system reboot will be required."
             ).format(
                 GLib.markup_escape_text(current_name),
