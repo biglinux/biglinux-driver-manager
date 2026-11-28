@@ -418,20 +418,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # Data loading
     # ------------------------------------------------------------------
 
-    def _load_all_async(self) -> None:
-        import threading
-
-        threading.Thread(target=self._load_all_thread, daemon=True).start()
-
-    def _load_all_thread(self) -> None:
-        try:
-            drivers = self.mesa_manager.get_available_drivers()
-            gpu_info = self._detect_gpu_info()
-            mhwd_drivers = self.mhwd_manager.get_video_drivers()
-            GLib.idle_add(self._populate_all, drivers, gpu_info, mhwd_drivers)
-        except Exception as e:
-            GLib.idle_add(self._show_completion_dialog, _("Error"), str(e), "error")
-
     def _populate_all(
         self,
         drivers: list[dict],
@@ -462,13 +448,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._update_mesa_list(drivers)
         self._build_vendor_sections(mhwd_drivers)
         return False
-
-    def _load_mesa_drivers(self) -> None:
-        drivers = self.mesa_manager.get_available_drivers()
-        self._update_mesa_list(drivers)
-
-    def _load_mesa_drivers_async(self) -> None:
-        self._load_all_async()
 
     # ------------------------------------------------------------------
     # Mesa driver list
@@ -659,7 +638,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     _("Driver change failed.\nCheck the terminal output for details.")
                 )
         self._show_loading()
-        self._load_all_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -1323,7 +1302,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     )
                 )
         self._show_loading()
-        self._load_all_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -1511,7 +1490,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self, name: str, action: str, success: bool, hint: str | None
     ) -> None:
         if success:
-            self.pkg_manager.invalidate_cache()
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
@@ -1522,8 +1500,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
             _("Package operation failed."),
             hint,
         )
-        # Rebuild vendor sections to refresh installed statuses
-        self._build_vendor_sections(self._mhwd_all_drivers)
+        self._request_refresh()
 
     # ------------------------------------------------------------------
     # Progress callbacks

@@ -33,11 +33,15 @@ if TYPE_CHECKING:
 class HomePage(PackageOperationMixin, Gtk.Box):
     """Dashboard landing page with status banner, summary cards, and alerts."""
 
-    def __init__(self, on_navigate: Callable[[str], None]) -> None:
+    def __init__(
+        self, on_navigate: Callable[[str], None], on_refresh: Callable[[], None]
+    ) -> None:
+        """*on_refresh* reloads every page after an install changed the system."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.set_margin_top(24)
         self.set_margin_bottom(24)
         self._on_navigate = on_navigate
+        self._on_refresh = on_refresh
 
         self._alerts: list[dict] = []
         self._video_missing_count: int = 0
@@ -565,6 +569,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("Package installation failed."),
             hint,
         )
+        self._on_refresh()
 
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
@@ -614,6 +619,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("Installation of {} failed.").format(pkg_name),
             hint,
         )
+        self._on_refresh()
 
     # ------------------------------------------------------------------
     # Private

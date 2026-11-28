@@ -31,7 +31,11 @@ from core.hardware_detect import (
     match_network_printers,
     update_peripheral_install_status,
 )
-from core.package_manager import fetch_repo_package_set, last_sync_age_days
+from core.package_manager import (
+    PackageManager,
+    fetch_repo_package_set,
+    last_sync_age_days,
+)
 from core.kernel_manager import KernelManager
 from core.logging_config import get_logger
 from core.mesa_manager import MesaManager
@@ -325,7 +329,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
             self._stack.set_transition_duration(0)
 
-        self._home = HomePage(on_navigate=self._navigate_to)
+        self._home = HomePage(
+            on_navigate=self._navigate_to, on_refresh=self.refresh_data_async
+        )
         self._stack.add_titled(
             self._wrap_scroll(self._home, clamp=900), "welcome", _("Home")
         )
@@ -524,6 +530,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         from concurrent.futures import ThreadPoolExecutor
 
         category_errors: set[str] = set()
+        # Kernel and video lists read the shared installed-package cache
+        PackageManager.get_default().invalidate_cache()
         try:
             try:
                 db = DriverDatabase.get_default()

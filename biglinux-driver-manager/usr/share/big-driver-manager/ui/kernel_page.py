@@ -141,29 +141,6 @@ class KernelSection(BaseSection):
     # Data loading
     # ------------------------------------------------------------------
 
-    def _load_kernels_async(self) -> None:
-        import threading
-
-        self.kernel_manager.package_manager.invalidate_cache()
-        threading.Thread(target=self._load_kernels_thread, daemon=True).start()
-
-    def _load_kernels_thread(self) -> None:
-        try:
-            kernels = self.kernel_manager.get_available_kernels()
-            running_pkg = self.kernel_manager.get_running_kernel_package()
-            installed = self.kernel_manager.get_installed_kernels()
-            obsolete = KernelManager.compute_obsolete_kernels(
-                installed, kernels, running_pkg
-            )
-            GLib.idle_add(self._update_kernel_list, kernels, running_pkg, obsolete)
-        except Exception as e:
-            GLib.idle_add(
-                self._show_completion_dialog,
-                _("Error"),
-                str(e),
-                "error",
-            )
-
     def _update_kernel_list(
         self,
         kernels: list[dict],
@@ -176,11 +153,6 @@ class KernelSection(BaseSection):
         self._obsolete_kernels = obsolete or []
         self._rebuild_ui()
         return False
-
-    def _load_kernels(self) -> None:
-        kernels = self.kernel_manager.get_available_kernels()
-        running_pkg = self.kernel_manager.get_running_kernel_package()
-        self._update_kernel_list(kernels, running_pkg)
 
     # ------------------------------------------------------------------
     # UI rebuild
@@ -776,7 +748,7 @@ class KernelSection(BaseSection):
                         "Check the terminal output for details."
                     )
                 )
-        self._load_kernels_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -878,7 +850,7 @@ class KernelSection(BaseSection):
                 self.progress_dialog.show_error(
                     _("Kernel removal failed.\nCheck the terminal output for details.")
                 )
-        self._load_kernels_async()
+        self._request_refresh()
         return False
 
     # ------------------------------------------------------------------
@@ -915,7 +887,7 @@ class KernelSection(BaseSection):
 
     def _remove_sequence(self, kernels: list, index: int) -> None:
         if index >= len(kernels):
-            self._load_kernels_async()
+            self._request_refresh()
             return
         kernel = kernels[index]
         if not self.progress_dialog:
@@ -942,7 +914,7 @@ class KernelSection(BaseSection):
                 self.progress_dialog.show_error(
                     _("Failed to remove {}. Stopping.").format(kernels[index]["name"])
                 )
-            self._load_kernels_async()
+            self._request_refresh()
             return False
         next_idx = index + 1
         if next_idx >= len(kernels):
@@ -953,7 +925,7 @@ class KernelSection(BaseSection):
                 self.progress_dialog.show_success(
                     _("All obsolete kernels removed successfully.")
                 )
-            self._load_kernels_async()
+            self._request_refresh()
         else:
             self._remove_sequence(kernels, next_idx)
         return False

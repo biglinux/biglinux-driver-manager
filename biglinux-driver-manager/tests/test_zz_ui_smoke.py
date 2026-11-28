@@ -152,7 +152,7 @@ class TestHomePageSmoke(unittest.TestCase):
 
     def test_home_page_updates_cards_alerts_and_install_flows(self):
         home_mod = importlib.import_module("ui.home_page")
-        page = home_mod.HomePage(lambda _page: None)
+        page = home_mod.HomePage(lambda _page: None, MagicMock())
 
         working = make_item(
             "rtl8xxxu",
@@ -411,7 +411,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         progress = ProgressSpy()
         section.progress_dialog = progress
         section.kernel_manager = MagicMock()
-        section._load_kernels_async = MagicMock()
         root = RebootRoot()
         section.get_root = lambda: root
         button = MagicMock()
@@ -507,7 +506,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         mesa.set_show_all(True)
         mesa.progress_dialog = progress
         mesa.get_root = lambda: root
-        mesa._load_all_async = MagicMock()
         root.reboot_shown = False
         mesa._mesa_complete(True)
         self.assertTrue(root.reboot_shown)
@@ -732,3 +730,53 @@ class TestCategoryVisibility(unittest.TestCase):
         section._search_entry.set_text("model-3")
         section._search_entry._emit("stop-search")
         self.assertEqual(section._search_entry.get_text(), "")
+
+
+class TestOperationsRefreshEveryPage(unittest.TestCase):
+    """A finished operation reloads every page, not only the one that ran it."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_kernel_operations_request_refresh(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.progress_dialog = ProgressSpy()
+        section.get_root = lambda: RebootRoot()
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        button = MagicMock()
+        section._install_complete(button, True)
+        section._remove_complete(button, False)
+        section._sequence_step_done([{"name": "linux66"}], 0, True)
+        self.assertEqual(refresh.call_count, 3)
+
+    def test_video_operations_request_refresh(self):
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        with patch.object(
+            mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
+        ):
+            mesa = mesa_mod.MesaSection()
+        mesa.progress_dialog = ProgressSpy()
+        mesa.get_root = lambda: RebootRoot()
+        mesa.pkg_manager = MagicMock()
+        refresh = MagicMock()
+        mesa.set_refresh_handler(refresh)
+        mesa._mesa_complete(True)
+        mesa._mhwd_complete(True, "video-nvidia", "remove")
+        mesa._gpu_pkg_complete("cuda", "install", True, None)
+        self.assertEqual(refresh.call_count, 3)
+
+    def test_home_install_requests_refresh(self):
+        home_mod = importlib.import_module("ui.home_page")
+        refresh = MagicMock()
+        page = home_mod.HomePage(lambda _page: None, refresh)
+        page.set_install_handler(ProgressSpy())
+        page._on_single_install_done("vulkan-radeon", MagicMock(), True, None)
+        page._on_rec_install_done(True, None)
+        self.assertEqual(refresh.call_count, 2)
+
+    def test_window_refreshes_after_home_install(self):
+        window_mod = importlib.import_module("ui.window")
+        win = build_window(window_mod)
+        self.assertEqual(win._home._on_refresh, win.refresh_data_async)
