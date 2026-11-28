@@ -1025,7 +1025,7 @@ class TestInstallRequestFeedback(unittest.TestCase):
         message.assert_called_once()
         self.assertIn("no-such-driver", message.call_args.args[2])
 
-    def test_firmware_of_no_page_is_under_other(self):
+    def test_unlisted_firmware_under_other(self):
         from core.driver_database import FirmwareEntry
 
         db = self.window_mod._empty_database_view()
@@ -1210,7 +1210,9 @@ class TestMainLoopWork(unittest.TestCase):
             section = printer_section(category_mod, items)
             popover.assert_not_called()
             row = section._row_data[0][0]
-            row._controllers[-1]._emit("enter", 1.0, 1.0)
+            motion = row._controllers[-1]
+            motion._widget = row
+            motion._emit("enter", 1.0, 1.0)
         popover.assert_called_once()
 
 

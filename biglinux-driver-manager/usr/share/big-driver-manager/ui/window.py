@@ -562,7 +562,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
     def _on_retry_detection(self, _button: Gtk.Button) -> None:
         self._content_state.set_visible_child_name("pages")
-        self._select_sidebar_page(self._stack.get_visible_child_name())
+        self._select_sidebar_page(self._stack.get_visible_child_name() or "welcome")
         self.refresh_data_async()
 
     def _detect_hardware(self) -> None:

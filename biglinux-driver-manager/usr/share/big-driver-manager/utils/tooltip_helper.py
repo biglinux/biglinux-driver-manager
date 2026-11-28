@@ -9,6 +9,7 @@ does not flash on quick mouse moves.
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 
 import gi
 
@@ -223,8 +224,11 @@ class TooltipHelper:
         icon_name: str,
     ) -> None:
         self.hide()
+        widget = ctrl.get_widget()
+        if widget is None:
+            return
         self._timer = GLib.timeout_add(
-            200, self._show_popover, ctrl.get_widget(), title, body, icon_name
+            200, partial(self._show_popover, widget, title, body, icon_name)
         )
 
     def _show_popover(

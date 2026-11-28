@@ -498,7 +498,7 @@ class MesaSection(BaseSection):
         if driver.get("active", False):
             return
         human = _MESA_HUMAN_NAMES.get(driver.get("id", ""), {})
-        name = human.get("title", driver["name"])
+        name = human.get("title") or driver["name"]
         self._plan_in_background(
             button,
             partial(self.mesa_manager.plan_switch, driver),

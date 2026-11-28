@@ -250,7 +250,9 @@ class InstalledPage(BaseSection):
         # Put the count in the group description slot so it aligns with the
         # standard Adwaita group layout instead of a bespoke header bar.
         group.set_description(
-            ngettext("{} installed", "{} installed", len(items)).format(len(items))
+            GLib.markup_escape_text(
+                ngettext("{} installed", "{} installed", len(items)).format(len(items))
+            )
         )
         # Left-edge accent for visual parity with kernel/mesa/purpose cards.
         group.add_css_class("installed-group")

@@ -51,7 +51,7 @@ def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
     return not isinstance(item, PeripheralEntry)
 
 
-def present_message(parent: Gtk.Widget, heading: str, body: str) -> None:
+def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
     """Tell the person something that needs no decision."""
     dialog = Adw.AlertDialog()
     dialog.set_heading(heading)
@@ -88,6 +88,8 @@ class PackageOperationMixin:
     """
 
     progress_dialog = None
+    # Provided by the Gtk.Widget the mixin is combined with.
+    get_root: Callable[[], Gtk.Root | None]
 
     def set_progress_dialog(self, dialog) -> None:
         self.progress_dialog = dialog
@@ -223,7 +225,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         A second click while a plan runs does nothing."""
         if self._planning_button is not None:
             return
-        label = button.get_label()
+        label = button.get_label() or ""
         self._planning_button = button
         button.set_sensitive(False)
         button.set_child(Adw.Spinner())
