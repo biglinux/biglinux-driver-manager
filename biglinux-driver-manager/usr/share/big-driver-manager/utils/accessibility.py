@@ -21,7 +21,7 @@ def animations_enabled() -> bool:
 
     try:
         settings = get_default()
-    except Exception:
+    except Exception:  # noqa: BLE001 - no settings object means the default, animations on
         return True
 
     if settings is None:

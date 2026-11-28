@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Regression tests guarding the audit-driven fixes.
 
 Each test asserts a single invariant established by a specific audit item
@@ -18,8 +15,8 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
-
 
 # Source roots
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -363,6 +360,7 @@ class TestNoPycacheTracked(unittest.TestCase):
                 text=True,
                 cwd=str(REPO_ROOT),
                 timeout=15,
+                check=False,
             )
         except (FileNotFoundError, subprocess.TimeoutExpired):
             self.skipTest("git not available")
@@ -597,7 +595,7 @@ class TestGtkHelpersModule(unittest.TestCase):
 
 
 class TestShellScriptsValid(unittest.TestCase):
-    SCRIPTS = [
+    SCRIPTS: ClassVar = [
         REPO_ROOT / "usr" / "bin" / "big-driver-manager",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "login-check-drivers.sh",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "udev-notify.sh",
@@ -613,6 +611,7 @@ class TestShellScriptsValid(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     timeout=10,
+                    check=False,
                 )
                 self.assertEqual(result.returncode, 0, msg=result.stderr)
 
@@ -678,6 +677,7 @@ class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 timeout=10,
+                check=False,
             )
             self.assertEqual(probe.returncode, 0, msg=probe.stderr)
             # The probe prints the install directory on stdout; we require

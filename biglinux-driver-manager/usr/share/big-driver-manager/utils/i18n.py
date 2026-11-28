@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Internationalization support for Big Driver Manager."""
 
 import gettext

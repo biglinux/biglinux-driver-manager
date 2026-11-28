@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Standalone GTK4/Adw dialog for driver availability notifications.
 
 Launched by udev-notify.sh (hotplug) or login-check-drivers.sh (timer).

@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Video Drivers Page
 
@@ -10,9 +7,9 @@ List-based layout:
   - MHWD drivers as separate boxed-list section
 """
 
-import subprocess
 import os
 import re
+import subprocess
 from functools import partial
 from pathlib import Path
 
@@ -20,13 +17,14 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
-from core.mesa_manager import MesaManager
 from core.gpu_drivers import GpuDriverManager, VideoDriver
+from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
 from core.subprocess_env import subprocess_env
+from gi.repository import Adw, GLib, Gtk
+from utils.i18n import _
+from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
+
 from ui.base_page import BaseSection, PackageOperationMixin
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
@@ -44,7 +42,6 @@ from ui.mesa_data import (
     _section_packages,
     _visible_mesa_variants,
 )
-from utils.i18n import _
 
 
 class MesaSection(PackageOperationMixin, BaseSection):
@@ -87,6 +84,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
                 text=True,
                 timeout=5,
                 env=subprocess_env(),
+                check=False,
             )
             return result.returncode == 0
         except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -267,7 +265,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
 
         try:
             result = subprocess.run(
-                ["lsmod"], capture_output=True, text=True, env=env, timeout=10
+                ["lsmod"],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=10,
+                check=False,
             )
             info["nvidia_loaded"] = any(
                 line.startswith("nvidia ") for line in result.stdout.splitlines()
@@ -292,7 +295,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
 
         try:
             result = subprocess.run(
-                ["lspci"], capture_output=True, text=True, env=env, timeout=10
+                ["lspci"],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=10,
+                check=False,
             )
             for line in result.stdout.splitlines():
                 low = line.lower()
@@ -957,9 +965,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
         """Toggle MHWD driver row visibility based on show_all flag."""
         visible_nvidia_count = 0
         for row, drv in self._mhwd_row_widgets:
-            if self._show_all:
-                show = True
-            elif drv.installed:
+            if self._show_all or drv.installed:
                 show = True
             elif drv.compatible:
                 if drv.is_nvidia:

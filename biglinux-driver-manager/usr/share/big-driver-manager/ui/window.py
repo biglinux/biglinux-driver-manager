@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Main Window
 
@@ -15,11 +12,9 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Gio, Adw, GLib, Gdk, Pango
-
 from core.constants import APP_NAME
-from utils.ui_constants import WINDOW_DEFAULT_WIDTH, WINDOW_DEFAULT_HEIGHT
 from core.driver_database import DriverDatabase
+from core.gpu_drivers import GpuDriverManager
 from core.hardware_detect import (
     detect_all_devices,
     detect_network_printers,
@@ -31,23 +26,25 @@ from core.hardware_detect import (
     match_network_printers,
     update_peripheral_install_status,
 )
+from core.kernel_manager import KernelManager
+from core.logging_config import get_logger
+from core.mesa_manager import MesaManager
 from core.package_manager import (
     PackageManager,
     fetch_repo_package_set,
     last_sync_age_days,
 )
-from core.kernel_manager import KernelManager
-from core.logging_config import get_logger
-from core.mesa_manager import MesaManager
-from core.gpu_drivers import GpuDriverManager
-from ui.home_page import HomePage
-from ui.installed_page import InstalledPage
-from ui.mesa_page import MesaSection
-from ui.kernel_page import KernelSection
-from ui.category_page import CategorySection
-from ui.progress_dialog import ProgressDialog
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from utils.accessibility import animations_enabled
 from utils.i18n import _
+from utils.ui_constants import WINDOW_DEFAULT_HEIGHT, WINDOW_DEFAULT_WIDTH
+
+from ui.category_page import CategorySection
+from ui.home_page import HomePage
+from ui.installed_page import InstalledPage
+from ui.kernel_page import KernelSection
+from ui.mesa_page import MesaSection
+from ui.progress_dialog import ProgressDialog
 
 try:
     from big_gnome_center_material import attach_window_material
@@ -152,7 +149,7 @@ def _future_result_or_fallback(future, fallback, logger, label: str):
     """Return a future result or a safe fallback while logging the failure."""
     try:
         return future.result()
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
         logger.warning("%s failed: %s", label, exc)
         return fallback
 
@@ -535,7 +532,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         try:
             try:
                 db = DriverDatabase.get_default()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.error("Driver database load failed: %s", exc)
                 db = _empty_database_view()
                 category_errors.update(
@@ -588,29 +585,29 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             try:
                 match_modules(db, devices, installed_cache=installed_pkgs)
                 mark_repo_availability(db, repo_pkgs)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Module matching failed: %s", exc)
                 category_errors.update(_MODULE_ERROR_CATEGORIES)
             try:
                 match_firmware(db, installed_cache=installed_pkgs)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Firmware matching failed: %s", exc)
                 category_errors.update(_FIRMWARE_ERROR_CATEGORIES)
             try:
                 update_peripheral_install_status(db, installed_cache=installed_pkgs)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Peripheral status update failed: %s", exc)
                 category_errors.update(_PERIPHERAL_ERROR_CATEGORIES)
 
             # Kernel info
             try:
                 running_pkg = km.get_running_kernel_package()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Running kernel detection failed: %s", exc)
                 running_pkg = ""
             try:
                 installed_kernels = km.get_installed_kernels()
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Installed kernel scan failed: %s", exc)
                 installed_kernels = []
             obsolete_kernels = KernelManager.compute_obsolete_kernels(
@@ -620,7 +617,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             try:
                 mesa = MesaManager()
                 mesa_drivers = mesa.get_available_drivers(installed_set=installed_pkgs)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Mesa driver scan failed: %s", exc)
                 mesa_drivers = []
 
@@ -679,7 +676,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 return False
 
             GLib.idle_add(_populate_phase1)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
             self._logger.error("Hardware detection failed: %s", exc)
 
             def _show_error() -> bool:
@@ -716,7 +713,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 return False
 
             GLib.idle_add(_update_ui)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
             self._logger.warning("Network printer discovery failed: %s", exc)
 
             def _hide_scan() -> bool:
@@ -924,7 +921,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self.get_application().add_action(about_action)
 
     def _on_about_activated(self, _action, _param) -> None:
-        from core.constants import APP_VERSION, APP_AUTHOR, APP_WEBSITE
+        from core.constants import APP_AUTHOR, APP_VERSION, APP_WEBSITE
 
         about = Adw.AboutDialog(
             application_name=APP_NAME,

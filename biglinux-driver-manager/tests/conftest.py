@@ -17,8 +17,8 @@ can be audited afterwards.
 
 import os
 import shlex
-import sys
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -33,7 +33,7 @@ os.environ["LANGUAGE"] = "C"
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager")
 )
-import core_path  # noqa: E402,F401
+import core_path  # noqa: F401
 
 # Always refused, whatever the arguments
 _ALWAYS_BLOCKED = frozenset(

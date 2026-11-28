@@ -1,7 +1,7 @@
 """Tests for pure functions from the UI layer (no GTK dependency)."""
 
-import sys
 import os
+import sys
 import unittest
 
 sys.path.insert(
@@ -10,7 +10,6 @@ sys.path.insert(
 )
 
 from ui.kernel_card_builder import classify_kernel, version_sort_key
-
 
 # ------------------------------------------------------------------
 # classify_kernel
@@ -160,7 +159,7 @@ class TestMesaHumanNames(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from ui.mesa_data import _init_mesa_names, _MESA_HUMAN_NAMES
+        from ui.mesa_data import _MESA_HUMAN_NAMES, _init_mesa_names
 
         _init_mesa_names()
         cls._names = _MESA_HUMAN_NAMES
@@ -284,23 +283,23 @@ class TestBuildTooltipBody(unittest.TestCase):
     def _make_driver(self, **kw):
         from core.driver_database import DriverModule
 
-        defaults = dict(
-            name="rtl8821cu-dkms",
-            category="wifi",
-            description="Driver for Realtek RTL8821CU",
-            package="rtl8821cu-dkms",
-        )
+        defaults = {
+            "name": "rtl8821cu-dkms",
+            "category": "wifi",
+            "description": "Driver for Realtek RTL8821CU",
+            "package": "rtl8821cu-dkms",
+        }
         defaults.update(kw)
         return DriverModule(**defaults)
 
     def _make_peripheral(self, **kw):
         from core.driver_database import PeripheralEntry
 
-        defaults = dict(
-            name="brother-dcp-t310",
-            description="Printing driver for Brother DCP-T310",
-            package="brother-dcp-t310",
-        )
+        defaults = {
+            "name": "brother-dcp-t310",
+            "description": "Printing driver for Brother DCP-T310",
+            "package": "brother-dcp-t310",
+        }
         defaults.update(kw)
         return PeripheralEntry(**defaults)
 

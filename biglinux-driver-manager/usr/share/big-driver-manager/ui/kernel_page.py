@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Kernel Management Page
 
@@ -11,20 +8,22 @@ List-based layout with:
   - Available kernels grouped by type (LTS / Standard / Performance)
 """
 
-import gi
 import os
 import re
+from typing import ClassVar
+
+import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 from core.kernel_manager import KernelManager
-from ui.base_page import BaseSection
-from ui.kernel_card_builder import KernelTypeInfo, classify_kernel, version_sort_key
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _
+from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
+
+from ui.base_page import BaseSection
+from ui.kernel_card_builder import KernelTypeInfo, classify_kernel, version_sort_key
 
 _ICONS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -427,7 +426,7 @@ class KernelSection(BaseSection):
 
         return row
 
-    _GROUP_DESCRIPTIONS = {
+    _GROUP_DESCRIPTIONS: ClassVar = {
         "kernel-group-big": _(
             "The BigCommunity kernel (big-kernel), optimized for gaming and general "
             "use (BORE, Clang ThinLTO, Intel fixes). It is installed alongside "
@@ -452,7 +451,7 @@ class KernelSection(BaseSection):
         ),
     }
 
-    _GROUP_ICONS = {
+    _GROUP_ICONS: ClassVar = {
         "kernel-group-big": "icon_kernel_xanmod.svg",
         "kernel-group-lts": "icon_kernel_lts.svg",
         "kernel-group-standard": "icon_kernel_standard.svg",

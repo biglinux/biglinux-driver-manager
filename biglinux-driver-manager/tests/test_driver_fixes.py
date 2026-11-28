@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Tests for driver detection and installation fixes: USB driver bindings,
 wired link diagnostics, category normalization, repo/AUR routing,
@@ -13,6 +10,7 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(
@@ -22,7 +20,7 @@ sys.path.insert(
 
 # The driver data moved to big-driver-manager-cli (installed, the sibling
 # clone, or $BDM_CLI_DIR); conftest put core_path on the path.
-import core_path  # noqa: E402
+import core_path
 
 _ASSETS = core_path.core_dir() / "assets"
 _APP_DIR = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager"
@@ -181,7 +179,7 @@ class TestAssetDatabase(unittest.TestCase):
     """The shipped asset files must only use categories the UI shows."""
 
     # Firmware categories that have a page (see Window._populate_category_sections)
-    _FIRMWARE_PAGES = {
+    _FIRMWARE_PAGES: ClassVar = {
         "wifi",
         "bluetooth",
         "dvb",
@@ -988,7 +986,7 @@ class TestBigKernel(unittest.TestCase):
             obsolete = KernelManager.compute_obsolete_kernels(
                 km.get_installed_kernels(), available, "linux612"
             )
-        big = [k for k in available if k["name"] == "linux-big"][0]
+        big = next(k for k in available if k["name"] == "linux-big")
         self.assertEqual(big["source"], "local")
         self.assertEqual(obsolete, [])
 
