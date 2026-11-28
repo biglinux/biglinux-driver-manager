@@ -33,14 +33,13 @@ _install_tree() {
 package_big-driver-manager-cli() {
     pkgdesc="Command line and core of Big Driver Manager: detects hardware and installs drivers, kernels and Mesa"
     license=('GPL-3.0-or-later')
-    depends=('python' 'pacman' 'polkit' 'pciutils' 'usbutils' 'nvidia-driver-assistant'
+    depends=('python' 'pacman' 'pamac-cli' 'polkit' 'pciutils' 'usbutils' 'nvidia-driver-assistant'
              'switcheroo-control')
     optdepends=(
         'nvidia-prime: prime-run, render offload to the NVIDIA GPU'
         'xorg-xrandr: NVIDIA as the primary GPU in Xorg sessions'
         'mhwd: install or remove mhwd configurations (big-drivers mhwd)'
         'avahi: discover network printers and scanners'
-        'pamac-gtk: build drivers that only exist in the AUR'
     )
     # Graphics drivers and hybrid GPU modes moved here from mhwd-biglinux
     # (biglinux-gpu-manager, nvidia-manager-verify.service).
@@ -55,6 +54,7 @@ package_big-driver-manager-cli() {
 package_biglinux-driver-manager() {
     depends=(
         'big-driver-manager-cli'
+        'pamac-gtk'
         'python>=3.10'
         'python-gobject'
         'gtk4'
