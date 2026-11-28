@@ -73,7 +73,9 @@ def cli_to_pacman(verb: str, flags: list[str], packages: list[str]) -> list[str]
 
 
 def _form(
-    forms: dict[tuple[str, tuple[str, ...]], tuple[str, ...]], verb: str, flags: list[str]
+    forms: dict[tuple[str, tuple[str, ...]], tuple[str, ...]],
+    verb: str,
+    flags: list[str],
 ) -> tuple[str, ...]:
     options = forms.get((verb, tuple(flags)))
     if options is None:
