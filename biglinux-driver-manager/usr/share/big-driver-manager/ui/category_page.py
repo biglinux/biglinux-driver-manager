@@ -577,20 +577,14 @@ class CategorySection(BaseSection):
             btn.connect("clicked", self._on_install_clicked, item)
 
         btn.set_valign(Gtk.Align.CENTER)
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [
-                _("Install {}").format(item.name)
-                if not installed
-                else _("Remove {}").format(item.name)
-            ],
+        # The visible label names the button; the tooltip, read as its
+        # description, names the package.
+        btn.set_tooltip_text(
+            _("Remove {}").format(item.name)
+            if installed
+            else _("Install {}").format(item.name)
         )
         row.append(btn)
-
-        row.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [f"{item.name}: {'installed' if installed else 'not installed'}"],
-        )
 
         # Rich tooltip on hover
         display_name = item.name.replace("-", " ").title()

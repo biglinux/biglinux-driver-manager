@@ -780,3 +780,64 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         window_mod = importlib.import_module("ui.window")
         win = build_window(window_mod)
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+def action_buttons(widget, label: str) -> list:
+    """Buttons showing *label* anywhere below *widget*."""
+    found = []
+    for child in getattr(widget, "_children", []):
+        if type(child).__name__ == "Button" and child.get_label() == label:
+            found.append(child)
+        found.extend(action_buttons(child, label))
+    return found
+
+
+class TestActionButtonsNameTheirPackage(unittest.TestCase):
+    """GTK names a labelled button from its label alone, so the package a row
+    button acts on must reach assistive technology as its description (the
+    tooltip): an accessible label set on it is never read."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def assert_described(self, buttons, package: str) -> None:
+        self.assertTrue(buttons)
+        for button in buttons:
+            self.assertIn(package, button.get_tooltip_text() or "")
+
+    def test_category_rows(self):
+        category_mod = importlib.import_module("ui.category_page")
+        installed = make_item("rtl8821ce", category="wifi", installed=True)
+        missing = make_item("rtl8852au", category="wifi", detected=True)
+        section = printer_section(category_mod, [installed, missing])
+        self.assert_described(action_buttons(section, "Remove"), "rtl8821ce")
+        self.assert_described(action_buttons(section, "Install"), "rtl8852au")
+
+    def test_kernel_rows(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data(
+            [
+                {"name": "linux612", "version": "6.12.10-1", "installed": True},
+                {"name": "linux66", "version": "6.6.70-1", "installed": True},
+            ],
+            "linux612",
+            [{"name": "linux66", "version": "6.6.70-1"}],
+        )
+        self.assert_described(action_buttons(section, "Remove"), "linux66")
+
+    def test_installed_rows(self):
+        installed_mod = importlib.import_module("ui.installed_page")
+        page = installed_mod.InstalledPage()
+        firmware = make_item("bt-firmware", category="bluetooth", installed=True)
+        page.set_installed_data(
+            modules=[],
+            firmware=[firmware],
+            printers=[],
+            scanners=[],
+            kernels=[],
+            running_kernel="",
+            mhwd_video=[],
+            mesa_drivers=[],
+        )
+        self.assert_described(action_buttons(page, "Remove"), "bt-firmware")

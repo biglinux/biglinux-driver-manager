@@ -340,10 +340,7 @@ class KernelSection(BaseSection):
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove kernel {}").format(k["name"])],
-            )
+            btn.set_tooltip_text(_("Remove kernel {}").format(k["name"]))
             btn.connect("clicked", self._on_remove_clicked, k)
             card.append(btn)
 
@@ -418,10 +415,7 @@ class KernelSection(BaseSection):
         btn = Gtk.Button(label=_("Remove"))
         btn.add_css_class("destructive-action")
         btn.set_valign(Gtk.Align.CENTER)
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [_("Remove kernel {}").format(kernel["name"])],
-        )
+        btn.set_tooltip_text(_("Remove kernel {}").format(kernel["name"]))
         btn.connect("clicked", self._on_remove_clicked, kernel)
         row.append(btn)
 
@@ -651,10 +645,6 @@ class KernelSection(BaseSection):
         btn.add_css_class("suggested-action")
         btn.set_valign(Gtk.Align.CENTER)
         btn.set_tooltip_text(_("Install kernel {}").format(kernel["name"]))
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [_("Install kernel {}").format(kernel["name"])],
-        )
         btn.connect("clicked", self._on_install_clicked, kernel)
         row.append(btn)
 

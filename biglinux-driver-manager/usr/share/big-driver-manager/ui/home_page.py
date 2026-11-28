@@ -335,10 +335,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         pkg_btn.add_css_class("suggested-action")
         pkg_btn.set_valign(Gtk.Align.CENTER)
         pkg_btn.set_tooltip_text(_("Install {}").format(pkg["name"]))
-        pkg_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [pkg_btn.get_tooltip_text()],
-        )
         pkg_name = pkg["name"]
         pkg_btn.connect(
             "clicked",
@@ -606,10 +602,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if success:
             btn.set_label(_("Installed"))
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Installed {}").format(pkg_name)],
-            )
+            btn.set_tooltip_text(_("Installed {}").format(pkg_name))
             btn.set_sensitive(False)
             btn.remove_css_class("pill")
             btn.add_css_class("success")

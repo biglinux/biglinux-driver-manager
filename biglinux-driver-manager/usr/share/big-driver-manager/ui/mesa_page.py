@@ -533,9 +533,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
             btn.set_valign(Gtk.Align.CENTER)
             btn.set_tooltip_text(_("Switch to {}").format(human_title))
             btn.connect("clicked", self._on_mesa_switch_clicked, driver)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()]
-            )
             row.append(btn)
 
         return row
@@ -932,9 +929,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                 btn.add_css_class("suggested-action")
                 btn.set_tooltip_text(_("Install {}").format(name))
                 btn.connect("clicked", self._on_gpu_pkg_install_clicked, compat_pkg)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()]
-            )
             row.append(btn)
 
         return row
@@ -1089,10 +1083,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
             rm_btn = Gtk.Button(label=_("Remove"))
             rm_btn.add_css_class("destructive-action")
             rm_btn.set_valign(Gtk.Align.CENTER)
-            rm_btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove {}").format(driver.display_name)],
-            )
+            rm_btn.set_tooltip_text(_("Remove {}").format(driver.display_name))
             rm_btn.connect("clicked", self._on_mhwd_remove_clicked, driver)
             row.append(rm_btn)
         elif self._nvidia_installed_name and driver.is_nvidia and driver.compatible:
@@ -1105,10 +1096,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     driver.display_name,
                 )
             )
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Switch to {}").format(driver.display_name)],
-            )
             btn.connect("clicked", self._on_mhwd_switch_clicked, driver)
             row.append(btn)
         else:
@@ -1117,24 +1104,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
             btn.set_valign(Gtk.Align.CENTER)
             if allowed:
                 btn.add_css_class("suggested-action")
-                btn.update_property(
-                    [Gtk.AccessibleProperty.LABEL],
-                    [_("Install {}").format(driver.display_name)],
-                )
+                btn.set_tooltip_text(_("Install {}").format(driver.display_name))
                 btn.connect("clicked", self._on_mhwd_install_clicked, driver)
             else:
                 btn.set_sensitive(False)
                 btn.set_tooltip_text(reason)
-                btn.update_property(
-                    [
-                        Gtk.AccessibleProperty.LABEL,
-                        Gtk.AccessibleProperty.DESCRIPTION,
-                    ],
-                    [
-                        _("Install {} unavailable").format(driver.display_name),
-                        reason,
-                    ],
-                )
             row.append(btn)
 
         # 470xx warning style
@@ -1431,7 +1405,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
                 "32-bit (lib32) packages require the multilib repository."
             )
         )
-        btn.update_property([Gtk.AccessibleProperty.LABEL], [btn.get_tooltip_text()])
 
     def _on_gpu_pkg_install_confirm(
         self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
