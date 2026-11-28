@@ -56,7 +56,7 @@ def present_message(parent: Gtk.Widget, heading: str, body: str) -> None:
     dialog = Adw.AlertDialog()
     dialog.set_heading(heading)
     dialog.set_body(body)
-    dialog.add_response("ok", "OK")
+    dialog.add_response("ok", _("OK"))
     dialog.set_default_response("ok")
     dialog.set_close_response("ok")
     dialog.present(parent)

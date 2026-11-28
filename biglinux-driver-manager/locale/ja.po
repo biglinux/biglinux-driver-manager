@@ -480,6 +480,10 @@ msgstr "読み込み中"
 msgid "This is taking longer than usual…"
 msgstr "通常より時間がかかっています…"
 
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "OK"
+
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/window.py
@@ -2566,6 +2570,11 @@ msgstr[0] "{} 個検出"
 msgid "{} installed"
 msgid_plural "{} installed"
 msgstr[0] "{} 個インストール済み"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbps"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

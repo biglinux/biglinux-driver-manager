@@ -658,6 +658,24 @@ class TestOperationProgressOwner(unittest.TestCase):
         self.assertEqual(callers, [])
 
 
+class TestDialogLabelsTranslated(unittest.TestCase):
+    def test_response_labels_reach_gettext(self):
+        """Guards: regression: a dialog button label written as a bare literal
+        shows in English in every language."""
+        import ast
+
+        bare = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and getattr(node.func, "attr", "") == "add_response"
+                    and isinstance(node.args[1], ast.Constant)
+                ):
+                    bare.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(bare, [])
+
+
 class TestPluralCatalogs(unittest.TestCase):
     def test_counts_take_the_language_form(self):
         """Each catalog's msgstr[i] must be the form its own Plural-Forms

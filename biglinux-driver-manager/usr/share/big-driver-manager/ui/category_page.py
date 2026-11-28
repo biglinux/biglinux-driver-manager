@@ -317,7 +317,7 @@ class CategorySection(BaseSection):
             if link.carrier:
                 state = _("Cable connected")
                 if link.speed_mbps:
-                    state += f" · {link.speed_mbps} Mb/s"
+                    state += " · " + _("{} Mb/s").format(link.speed_mbps)
             elif link.carrier is None:
                 state = _("Interface disabled")
             else:
