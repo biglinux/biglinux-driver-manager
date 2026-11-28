@@ -8,7 +8,6 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
-
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -309,12 +308,6 @@ class InstalledPage(BaseSection):
         icon.set_pixel_size(ICON_SIZE_ITEM)
         row.add_prefix(icon)
 
-        raw_name = item["name"] if isinstance(item, dict) else item.name
-        row.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            ["{}: {}".format(raw_name, "installed")],
-        )
-
         # Remove button — skip for kernel/mesa/mhwd (managed via their own pages).
         if not isinstance(item, dict):
             pkg = getattr(item, "package", item.name)
@@ -322,10 +315,7 @@ class InstalledPage(BaseSection):
             btn.add_css_class("destructive-action")
             btn.add_css_class("flat")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove {}").format(pkg)],
-            )
+            btn.set_tooltip_text(_("Remove {}").format(pkg))
             btn.connect("clicked", self._on_remove_clicked, item)
             row.add_suffix(btn)
             self._row_data.append((row, item))

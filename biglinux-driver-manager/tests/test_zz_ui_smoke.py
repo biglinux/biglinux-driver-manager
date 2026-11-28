@@ -152,7 +152,7 @@ class TestHomePageSmoke(unittest.TestCase):
 
     def test_home_page_updates_cards_alerts_and_install_flows(self):
         home_mod = importlib.import_module("ui.home_page")
-        page = home_mod.HomePage(lambda _page: None)
+        page = home_mod.HomePage(lambda _page: None, MagicMock())
 
         working = make_item(
             "rtl8xxxu",
@@ -206,7 +206,9 @@ class TestHomePageSmoke(unittest.TestCase):
 
         page._on_rec_install_confirm(None, "install", ["vulkan-radeon"])
         installer.install_repo_packages.assert_called_once()
-        self.assertEqual(installer.install_repo_packages.call_args.args[0], ["vulkan-radeon"])
+        self.assertEqual(
+            installer.install_repo_packages.call_args.args[0], ["vulkan-radeon"]
+        )
         self.assertTrue(progress.success)
         self.assertFalse(page._rec_card.get_visible())
         # The cancel button is wired to the installer that runs the operation
@@ -257,7 +259,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
         self.assertFalse(section._is_grouped)
         self.assertTrue(section._search_entry.get_visible())
         section._search_entry.set_text("wifi-driver-0")
-        section._apply_search_filter(section._search_entry)
+        section._apply_search_filter()
         section.set_show_all(True)
 
         progress = ProgressSpy()
@@ -409,7 +411,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         progress = ProgressSpy()
         section.progress_dialog = progress
         section.kernel_manager = MagicMock()
-        section._load_kernels_async = MagicMock()
         root = RebootRoot()
         section.get_root = lambda: root
         button = MagicMock()
@@ -505,7 +506,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         mesa.set_show_all(True)
         mesa.progress_dialog = progress
         mesa.get_root = lambda: root
-        mesa._load_all_async = MagicMock()
         root.reboot_shown = False
         mesa._mesa_complete(True)
         self.assertTrue(root.reboot_shown)
@@ -618,3 +618,290 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             fake_window.present.assert_called()
             self.assertFalse(app_instance._on_window_close(fake_window))
             app_instance.show_error_dialog("boom")
+
+
+def build_window(window_mod):
+    """The main window with detection deferred, as the smoke test builds it."""
+    app = SimpleNamespace(add_action=MagicMock())
+    with (
+        patch.object(window_mod.GLib, "idle_add", return_value=1),
+        patch.object(
+            window_mod.MesaSection, "_detect_virtual_machine", return_value=False
+        ),
+    ):
+        return window_mod.KernelManagerWindow(application=app)
+
+
+class TestWindowLayout(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_narrow_breakpoints_collapse_sidebar(self):
+        # Adwaita applies only the last matching breakpoint, so each one must
+        # collapse the split view or the sidebar returns below its width.
+        window_mod = importlib.import_module("ui.window")
+        win = build_window(window_mod)
+        breakpoints = win.breakpoints
+        self.assertGreaterEqual(len(breakpoints), 2)
+        for breakpoint in breakpoints:
+            self.assertIn(
+                (win._split_view, "collapsed", True),
+                getattr(breakpoint, "setters", []),
+                breakpoint._kwargs["condition"]._kwargs["text"],
+            )
+
+
+def printer_section(category_mod, items):
+    section = category_mod.CategorySection(
+        title="Printers",
+        description="Printer drivers",
+        icon_name="printer-symbolic",
+        category_id="printer",
+    )
+    section.set_items(items)
+    return section
+
+
+def shown_names(section) -> set[str]:
+    return {item.name for row, item in section._row_data if row.get_visible()}
+
+
+class TestCategoryVisibility(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+        self.category_mod = importlib.import_module("ui.category_page")
+
+    def test_grouped_brand_hides_unrelated_drivers(self):
+        # One installed Brother driver must not reveal every Brother driver
+        # while the page shows only detected or installed ones.
+        items = [
+            make_item(f"brother-model-{idx}", category="printer", installed=idx == 0)
+            for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._is_grouped)
+        self.assertEqual(shown_names(section), {"brother-model-0"})
+        section.set_show_all(True)
+        self.assertEqual(len(shown_names(section)), 25)
+
+    def test_search_reaches_hidden_drivers(self):
+        # A page with no compatible driver hides its list; a search must still
+        # show the drivers it matches, and say so when it matches none.
+        items = [
+            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+        ]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._empty_status.get_visible())
+
+        section._search_entry.set_text("model-3")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), {"scanner-model-3"})
+        self.assertTrue(section._list_box.get_visible())
+        self.assertFalse(section._empty_status.get_visible())
+
+        section.set_show_all(True)
+        self.assertEqual(shown_names(section), {"scanner-model-3"})
+
+        section._search_entry.set_text("no-such-driver")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), set())
+        self.assertTrue(section._empty_status.get_visible())
+        self.assertFalse(section._list_box.get_visible())
+        self.assertFalse(section._empty_show_all_btn.get_visible())
+
+        section._search_entry.set_text("")
+        section._apply_search_filter()
+        self.assertEqual(len(shown_names(section)), 8)
+
+    def test_grouped_search_reaches_hidden_drivers(self):
+        items = [
+            make_item(f"brother-model-{idx}", category="printer") for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._is_grouped)
+        section._search_entry.set_text("epson-model-4")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), {"epson-model-4"})
+        self.assertTrue(section._list_box.get_visible())
+
+    def test_escape_clears_search(self):
+        items = [make_item(f"wifi-model-{idx}", category="wifi") for idx in range(8)]
+        section = printer_section(self.category_mod, items)
+        section._search_entry.set_text("model-3")
+        section._search_entry._emit("stop-search")
+        self.assertEqual(section._search_entry.get_text(), "")
+
+
+class TestOperationsRefreshEveryPage(unittest.TestCase):
+    """A finished operation reloads every page, not only the one that ran it."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_kernel_operations_request_refresh(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.progress_dialog = ProgressSpy()
+        section.get_root = lambda: RebootRoot()
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        button = MagicMock()
+        section._install_complete(button, True)
+        section._remove_complete(button, False)
+        section._sequence_step_done([{"name": "linux66"}], 0, True)
+        self.assertEqual(refresh.call_count, 3)
+
+    def test_video_operations_request_refresh(self):
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        with patch.object(
+            mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
+        ):
+            mesa = mesa_mod.MesaSection()
+        mesa.progress_dialog = ProgressSpy()
+        mesa.get_root = lambda: RebootRoot()
+        mesa.pkg_manager = MagicMock()
+        refresh = MagicMock()
+        mesa.set_refresh_handler(refresh)
+        mesa._mesa_complete(True)
+        mesa._mhwd_complete(True, "video-nvidia", "remove")
+        mesa._gpu_pkg_complete("cuda", "install", True, None)
+        self.assertEqual(refresh.call_count, 3)
+
+    def test_home_install_requests_refresh(self):
+        home_mod = importlib.import_module("ui.home_page")
+        refresh = MagicMock()
+        page = home_mod.HomePage(lambda _page: None, refresh)
+        page.set_install_handler(ProgressSpy())
+        page._on_single_install_done("vulkan-radeon", MagicMock(), True, None)
+        page._on_rec_install_done(True, None)
+        self.assertEqual(refresh.call_count, 2)
+
+    def test_window_refreshes_after_home_install(self):
+        window_mod = importlib.import_module("ui.window")
+        win = build_window(window_mod)
+        self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+def action_buttons(widget, label: str) -> list:
+    """Buttons showing *label* anywhere below *widget*."""
+    found = []
+    for child in getattr(widget, "_children", []):
+        if type(child).__name__ == "Button" and child.get_label() == label:
+            found.append(child)
+        found.extend(action_buttons(child, label))
+    return found
+
+
+class TestActionButtonsNameTheirPackage(unittest.TestCase):
+    """GTK names a labelled button from its label alone, so the package a row
+    button acts on must reach assistive technology as its description (the
+    tooltip): an accessible label set on it is never read."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def assert_described(self, buttons, package: str) -> None:
+        self.assertTrue(buttons)
+        for button in buttons:
+            self.assertIn(package, button.get_tooltip_text() or "")
+
+    def test_category_rows(self):
+        category_mod = importlib.import_module("ui.category_page")
+        installed = make_item("rtl8821ce", category="wifi", installed=True)
+        missing = make_item("rtl8852au", category="wifi", detected=True)
+        section = printer_section(category_mod, [installed, missing])
+        self.assert_described(action_buttons(section, "Remove"), "rtl8821ce")
+        self.assert_described(action_buttons(section, "Install"), "rtl8852au")
+
+    def test_kernel_rows(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data(
+            [
+                {"name": "linux612", "version": "6.12.10-1", "installed": True},
+                {"name": "linux66", "version": "6.6.70-1", "installed": True},
+            ],
+            "linux612",
+            [{"name": "linux66", "version": "6.6.70-1"}],
+        )
+        self.assert_described(action_buttons(section, "Remove"), "linux66")
+
+    def test_installed_rows(self):
+        installed_mod = importlib.import_module("ui.installed_page")
+        page = installed_mod.InstalledPage()
+        firmware = make_item("bt-firmware", category="bluetooth", installed=True)
+        page.set_installed_data(
+            modules=[],
+            firmware=[firmware],
+            printers=[],
+            scanners=[],
+            kernels=[],
+            running_kernel="",
+            mhwd_video=[],
+            mesa_drivers=[],
+        )
+        self.assert_described(action_buttons(page, "Remove"), "bt-firmware")
+
+
+def build_mesa(mesa_mod):
+    with patch.object(
+        mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
+    ):
+        return mesa_mod.MesaSection()
+
+
+class TestMesaSwitchPlanning(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+        self.mesa_mod = importlib.import_module("ui.mesa_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        self.button = gtk.Button(label="Switch")
+        self.driver = {"id": "big", "name": "mesa-big", "active": False}
+
+    def test_second_click_waits_for_the_plan(self):
+        # Planning takes seconds; a second click must not stack a second
+        # confirmation dialog, and the button shows the wait.
+        mesa = build_mesa(self.mesa_mod)
+        with patch("threading.Thread") as thread:
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+        self.assertEqual(thread.call_count, 1)
+        self.assertFalse(self.button._sensitive)
+
+    def test_failed_plan_is_reported(self):
+        mesa = build_mesa(self.mesa_mod)
+        mesa.mesa_manager = MagicMock()
+        mesa.mesa_manager.plan_switch.side_effect = OSError("pacman not found")
+        mesa._show_completion_dialog = MagicMock()
+        with patch("threading.Thread") as thread:
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+        thread.call_args.kwargs["target"]()
+        mesa._show_completion_dialog.assert_called_once()
+        self.assertIn(
+            "pacman not found", mesa._show_completion_dialog.call_args.args[1]
+        )
+        self.assertTrue(self.button._sensitive)
+        self.assertEqual(self.button.get_label(), "Switch")
+
+
+class TestNvidiaProprietaryDetection(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_legacy_branch_counts_as_proprietary(self):
+        # Oracle: pacman -Si nvidia-580xx-utils provides nvidia-utils=580.x,
+        # so pacman resolves the dependency; its name and description never
+        # contain "nvidia-utils".
+        mesa_mod = importlib.import_module("ui.mesa_page")
+
+        def fake_pacman(argv, **_kwargs):
+            out, code = "", 0
+            if argv[:2] == ["pacman", "-Qs"]:
+                out = "local/nvidia-580xx-utils 580.126.18-1\n    NVIDIA 580 drivers utilities\n"
+            elif argv[:2] == ["pacman", "-T"]:
+                code = 0 if argv[2:] == ["nvidia-utils"] else 127
+            return SimpleNamespace(returncode=code, stdout=out, stderr="")
+
+        with patch.object(mesa_mod.subprocess, "run", side_effect=fake_pacman):
+            info = mesa_mod.MesaSection._detect_gpu_info()
+        self.assertTrue(info["nvidia_pkg"])

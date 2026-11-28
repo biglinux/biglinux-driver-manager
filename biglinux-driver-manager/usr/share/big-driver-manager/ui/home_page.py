@@ -33,11 +33,15 @@ if TYPE_CHECKING:
 class HomePage(PackageOperationMixin, Gtk.Box):
     """Dashboard landing page with status banner, summary cards, and alerts."""
 
-    def __init__(self, on_navigate: Callable[[str], None]) -> None:
+    def __init__(
+        self, on_navigate: Callable[[str], None], on_refresh: Callable[[], None]
+    ) -> None:
+        """*on_refresh* reloads every page after an install changed the system."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.set_margin_top(24)
         self.set_margin_bottom(24)
         self._on_navigate = on_navigate
+        self._on_refresh = on_refresh
 
         self._alerts: list[dict] = []
         self._video_missing_count: int = 0
@@ -331,10 +335,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         pkg_btn.add_css_class("suggested-action")
         pkg_btn.set_valign(Gtk.Align.CENTER)
         pkg_btn.set_tooltip_text(_("Install {}").format(pkg["name"]))
-        pkg_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [pkg_btn.get_tooltip_text()],
-        )
         pkg_name = pkg["name"]
         pkg_btn.connect(
             "clicked",
@@ -565,6 +565,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("Package installation failed."),
             hint,
         )
+        self._on_refresh()
 
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
@@ -601,10 +602,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if success:
             btn.set_label(_("Installed"))
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Installed {}").format(pkg_name)],
-            )
+            btn.set_tooltip_text(_("Installed {}").format(pkg_name))
             btn.set_sensitive(False)
             btn.remove_css_class("pill")
             btn.add_css_class("success")
@@ -614,6 +612,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("Installation of {} failed.").format(pkg_name),
             hint,
         )
+        self._on_refresh()
 
     # ------------------------------------------------------------------
     # Private
