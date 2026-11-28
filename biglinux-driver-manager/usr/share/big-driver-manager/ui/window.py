@@ -932,7 +932,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             version=APP_VERSION,
             developer_name=APP_AUTHOR,
             website=APP_WEBSITE,
-            issue_url="https://github.com/communitybig/big-driver-manager/issues",
+            issue_url="https://github.com/biglinux/biglinux-driver-manager/issues",
             copyright="© 2024-2025 BigLinux Team",
             license_type=Gtk.License.MIT_X11,
             developers=[APP_AUTHOR],
