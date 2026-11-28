@@ -77,9 +77,7 @@ class TestExecution(unittest.TestCase):
             patch.object(cli, "is_root", return_value=False),
             patch.object(cli.os, "execve") as execve,
         ):
-            self.assertEqual(
-                cli.main(["mhwd", "remove", "pci", "x"]), cli.EXIT_NOT_ROOT
-            )
+            self.assertEqual(cli.main(["mhwd", "remove", "pci", "x"]), 77)
         execve.assert_not_called()
 
     def test_cascade_and_overwrite_are_gone(self):
@@ -120,7 +118,7 @@ class TestAsProcess(unittest.TestCase):
     @unittest.skipIf(os.geteuid() == 0, "needs an unprivileged user")
     def test_refuses_to_run_unprivileged(self):
         result = self._run("mhwd", "remove", "pci", "x")
-        self.assertEqual(result.returncode, cli.EXIT_NOT_ROOT)
+        self.assertEqual(result.returncode, 77)
 
 
 class TestPolkitPolicy(unittest.TestCase):

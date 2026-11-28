@@ -193,8 +193,8 @@ a removal.
 3. **Check**: after the transaction, the variant in use must be the one asked
    for; otherwise the switch is reported as failed.
 
-Removing in cascade (`pacman -Rc`) is not possible through the privileged
-interface at all.
+No command of this program removes in cascade (`pacman -Rc`,
+`pamac remove --cascade`).
 
 ## Architecture
 

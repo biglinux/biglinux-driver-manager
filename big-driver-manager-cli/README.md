@@ -68,9 +68,9 @@ big-drivers gpu install                 # the drivers this machine needs
 
 ## Usage
 
-The generic package verbs are for scripts and compatibility; Big Driver
-Manager's own package changes go through Pamac. As root they run pacman
-directly:
+The generic package verbs are for scripts and compatibility. They run Pamac
+as the calling user, which shows the transaction, asks and authenticates;
+`mhwd` runs as root, through pkexec when needed:
 
 ```bash
 big-driver-manager-cli install [--reinstall] -- PACKAGE...
@@ -78,17 +78,20 @@ big-driver-manager-cli remove  [--recursive] -- PACKAGE...
 big-driver-manager-cli mhwd install|remove pci|usb CONFIG [--force]
 ```
 
-| Verb | pacman |
+| Verb | Pamac |
 |---|---|
-| `install` | `-S --noconfirm --needed` |
-| `install --reinstall` | `-S --noconfirm` |
-| `remove` | `-R --noconfirm` |
-| `remove --recursive` | `-Rns --noconfirm` |
+| `install` | `pamac install` |
+| `install --reinstall` | `pamac reinstall` |
+| `remove` | `pamac remove` |
+| `remove --recursive` | `pamac remove --recursive` |
 
-There is no cascade form (`-Rc`): with `--noconfirm` it removes everything
-that depends on the packages, the whole desktop when the package is `mesa`.
+There is no cascade form: it removes everything that depends on the
+packages, the whole desktop when the package is `mesa`.
 
-Exit codes: `2` invalid request, `77` not running as root.
+Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
+request, `77` no root and no terminal to ask for the password in. Through
+pkexec, `126` means the password prompt was dismissed and `127` not
+authorized; `mhwd` returns its own.
 
 ## Mesa variants
 
