@@ -11,47 +11,41 @@ from core import privileged
 from core.privileged import (
     PrivilegedRequestError,
     cli_command,
-    cli_to_pacman,
+    cli_to_pamac,
     mhwd_args,
 )
 
-# Each form of the install and remove verbs, and the pacman arguments it runs.
+# Each form of the install and remove verbs, and the Pamac arguments it runs.
 VERB_FORMS = [
-    (("install", [], ["a", "b"]), ["-S", "--noconfirm", "--needed", "a", "b"]),
-    (("install", ["--reinstall"], ["linux-big"]), ["-S", "--noconfirm", "linux-big"]),
-    (("remove", [], ["pkg"]), ["-R", "--noconfirm", "pkg"]),
-    (("remove", ["--recursive"], ["pkg"]), ["-Rns", "--noconfirm", "pkg"]),
+    (("install", [], ["a", "b"]), ["install", "a", "b"]),
+    (("install", ["--reinstall"], ["linux-big"]), ["reinstall", "linux-big"]),
+    (("remove", [], ["pkg"]), ["remove", "pkg"]),
+    (("remove", ["--recursive"], ["pkg"]), ["remove", "--recursive", "pkg"]),
 ]
 
 
-class TestPacmanForms(unittest.TestCase):
-    def test_verb_forms_give_pacman_arguments(self):
+class TestPamacForms(unittest.TestCase):
+    def test_verb_forms_give_pamac_arguments(self):
         for (verb, flags, packages), args in VERB_FORMS:
             with self.subTest(verb=verb, flags=flags):
-                self.assertEqual(cli_to_pacman(verb, flags, packages), args)
+                self.assertEqual(cli_to_pamac(verb, flags, packages), args)
 
-    def test_cascade_removal_is_refused(self):
-        # -Rc with --noconfirm removes everything that depends on the
-        # packages: for mesa, the whole desktop.
-        with self.assertRaises(PrivilegedRequestError):
-            cli_to_pacman("remove", ["--cascade"], ["mesa"])
-
-    def test_no_form_removes_in_cascade_or_overwrites_files(self):
-        for options in privileged._PACMAN_FORMS.values():
+    def test_no_form_answers_for_the_user(self):
+        # Pamac must ask: no form may force its answers or remove in cascade.
+        for options in privileged._PAMAC_FORMS.values():
             with self.subTest(options=options):
-                self.assertNotIn("--overwrite", options)
-                if options[0].startswith("-R"):
-                    self.assertNotIn("c", options[0][2:])
+                for forced in ("--no-confirm", "--cascade", "--overwrite"):
+                    self.assertNotIn(forced, options)
 
     def test_unknown_verbs_are_refused(self):
         for verb in ("upgrade", "sync", "-U", ""):
             with self.subTest(verb=verb), self.assertRaises(PrivilegedRequestError):
-                cli_to_pacman(verb, [], ["x"])
+                cli_to_pamac(verb, [], ["x"])
 
     def test_package_names_cannot_become_options(self):
         for name in ("-x", "--root=/", ".hidden", "a b", "a;b", "a/b", "", "linux\n"):
             with self.subTest(name=name), self.assertRaises(PrivilegedRequestError):
-                cli_to_pacman("install", [], [name])
+                cli_to_pamac("install", [], [name])
 
     def test_real_package_names_are_accepted(self):
         names = [
@@ -62,17 +56,17 @@ class TestPacmanForms(unittest.TestCase):
             "python3.14",
             "r8168-dkms",
         ]
-        self.assertEqual(cli_to_pacman("install", [], names)[-len(names) :], names)
+        self.assertEqual(cli_to_pamac("install", [], names)[-len(names) :], names)
 
     def test_no_packages_is_refused(self):
         with self.assertRaises(PrivilegedRequestError):
-            cli_to_pacman("remove", [], [])
+            cli_to_pamac("remove", [], [])
 
     def test_flag_combinations_outside_the_table_are_refused(self):
         with self.assertRaises(PrivilegedRequestError):
-            cli_to_pacman("install", ["--recursive"], ["x"])
+            cli_to_pamac("install", ["--recursive"], ["x"])
         with self.assertRaises(PrivilegedRequestError):
-            cli_to_pacman("install", ["--overwrite-all"], ["x"])
+            cli_to_pamac("install", ["--overwrite-all"], ["x"])
 
 
 class TestMhwd(unittest.TestCase):

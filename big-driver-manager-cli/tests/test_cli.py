@@ -33,37 +33,30 @@ class TestExecution(unittest.TestCase):
             code = cli.main(argv)
         return code, execve
 
-    def test_install_executes_pacman_with_the_mapped_options(self):
-        _, execve = self._run_as_root(
-            ["install", "--", "linux-big", "linux-big-nvidia-open"]
-        )
-        path, argv, env = execve.call_args.args
-        self.assertEqual(path, "/usr/bin/pacman")
-        self.assertEqual(
-            argv,
-            [
-                "/usr/bin/pacman",
-                "-S",
-                "--noconfirm",
-                "--needed",
-                "linux-big",
-                "linux-big-nvidia-open",
-            ],
-        )
-        # The interface parses pacman's English output for progress.
-        self.assertEqual(env["LC_ALL"], "C")
-        self.assertEqual(env["LANG"], "C")
-
-    def test_each_mode(self):
+    def test_package_verbs_ask_pamac_as_the_caller(self):
         cases = {
-            ("install", "--reinstall", "x"): ["-S", "--noconfirm", "x"],
-            ("remove", "x"): ["-R", "--noconfirm", "x"],
-            ("remove", "--recursive", "x"): ["-Rns", "--noconfirm", "x"],
+            ("install", "--", "linux-big", "nvidia-utils"): [
+                "install",
+                "linux-big",
+                "nvidia-utils",
+            ],
+            ("install", "--reinstall", "x"): ["reinstall", "x"],
+            ("remove", "x"): ["remove", "x"],
+            ("remove", "--recursive", "x"): ["remove", "--recursive", "x"],
         }
         for argv, expected in cases.items():
-            with self.subTest(argv=argv):
-                _, execve = self._run_as_root(list(argv))
-                self.assertEqual(execve.call_args.args[1][1:], expected)
+            for root in (False, True):
+                with (
+                    self.subTest(argv=argv, root=root),
+                    patch.object(cli, "is_root", return_value=root),
+                    patch.object(cli.kernel_cli, "_pamac", return_value=0) as pamac,
+                    patch.object(cli.kernel_cli, "elevate") as elevate,
+                    patch.object(cli.os, "execve") as execve,
+                ):
+                    self.assertEqual(cli.main(list(argv)), 0)
+                pamac.assert_called_once_with(expected)
+                elevate.assert_not_called()
+                execve.assert_not_called()
 
     def test_mhwd(self):
         _, execve = self._run_as_root(
@@ -84,7 +77,9 @@ class TestExecution(unittest.TestCase):
             patch.object(cli, "is_root", return_value=False),
             patch.object(cli.os, "execve") as execve,
         ):
-            self.assertEqual(cli.main(["remove", "x"]), cli.EXIT_NOT_ROOT)
+            self.assertEqual(
+                cli.main(["mhwd", "remove", "pci", "x"]), cli.EXIT_NOT_ROOT
+            )
         execve.assert_not_called()
 
     def test_cascade_and_overwrite_are_gone(self):
@@ -124,7 +119,7 @@ class TestAsProcess(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, "needs an unprivileged user")
     def test_refuses_to_run_unprivileged(self):
-        result = self._run("remove", "x")
+        result = self._run("mhwd", "remove", "pci", "x")
         self.assertEqual(result.returncode, cli.EXIT_NOT_ROOT)
 
 

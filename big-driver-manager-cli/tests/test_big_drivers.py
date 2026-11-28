@@ -343,17 +343,6 @@ class TestCommandLine(unittest.TestCase):
         args = parser.parse_args(["gpu"])
         self.assertIsNone(args.gpu_action)
 
-    def test_package_verbs_elevate_with_the_same_request_when_not_root(self):
-        with (
-            patch.object(cli, "is_root", return_value=False),
-            patch.object(cli.kernel_cli, "elevate", return_value=77) as elevate,
-            patch.object(cli.os, "execve") as execve,
-        ):
-            code = cli.main(["install", "--", "linux612"])
-        self.assertEqual(code, 77)
-        elevate.assert_called_once_with(["install", "--", "linux612"])
-        execve.assert_not_called()
-
     def test_elevate_needs_a_terminal(self):
         with (
             patch.object(kernel_cli.sys.stdin, "isatty", return_value=False),

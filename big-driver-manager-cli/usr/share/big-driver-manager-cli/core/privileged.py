@@ -5,9 +5,8 @@ service. What else needs root runs through ``big-driver-manager-cli``: the
 interface asks polkit for one of a few verbs, and the command line accepts
 nothing else.
 
-``_PACMAN_FORMS`` describes what the generic ``install`` and ``remove`` verbs
-run; ``cli_to_pacman`` turns a verb into pacman arguments on the root side,
-after validating it.
+``_PAMAC_FORMS`` describes what the generic ``install`` and ``remove`` verbs
+run; ``cli_to_pamac`` turns a verb into Pamac arguments after validating it.
 """
 
 import os
@@ -19,7 +18,6 @@ CLI_BIN = (os.geteuid() != 0 and os.environ.get("BDM_CLI_BIN")) or (
     "/usr/bin/big-driver-manager-cli"
 )
 PKEXEC = "pkexec"
-PACMAN = "/usr/bin/pacman"
 PAMAC = "/usr/bin/pamac"
 MHWD = "/usr/bin/mhwd"
 
@@ -29,15 +27,13 @@ _PACKAGE_RE = re.compile(r"[A-Za-z0-9@_+][A-Za-z0-9@._+-]*")
 _MHWD_CONFIG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
 MHWD_BUSES = ("pci", "usb")
 
-# (verb, flags) -> pacman options. The package names follow the options.
-_PACMAN_FORMS: dict[tuple[str, tuple[str, ...]], tuple[str, ...]] = {
-    ("install", ()): ("-S", "--noconfirm", "--needed"),
-    ("install", ("--reinstall",)): ("-S", "--noconfirm"),
-    ("remove", ()): ("-R", "--noconfirm"),
-    ("remove", ("--recursive",)): ("-Rns", "--noconfirm"),
-    # No cascade (-Rc) form: with --noconfirm it removes everything that
-    # depends on the packages, the whole desktop for mesa. Mesa variants
-    # are switched by ``mesa apply``.
+# (verb, flags) -> Pamac arguments, run as the caller: Pamac shows the
+# transaction and asks. The package names follow.
+_PAMAC_FORMS: dict[tuple[str, tuple[str, ...]], tuple[str, ...]] = {
+    ("install", ()): ("install",),
+    ("install", ("--reinstall",)): ("reinstall",),
+    ("remove", ()): ("remove",),
+    ("remove", ("--recursive",)): ("remove", "--recursive"),
 }
 
 
@@ -54,9 +50,9 @@ def validate_packages(packages: list[str]) -> list[str]:
     return packages
 
 
-def cli_to_pacman(verb: str, flags: list[str], packages: list[str]) -> list[str]:
-    """pacman arguments for a verb received on the root side."""
-    options = _PACMAN_FORMS.get((verb, tuple(flags)))
+def cli_to_pamac(verb: str, flags: list[str], packages: list[str]) -> list[str]:
+    """Pamac arguments for a generic install or remove request."""
+    options = _PAMAC_FORMS.get((verb, tuple(flags)))
     if options is None:
         raise PrivilegedRequestError(f"unsupported request: {verb} {' '.join(flags)}")
     return [*options, *validate_packages(packages)]
