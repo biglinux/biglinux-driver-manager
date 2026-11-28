@@ -740,19 +740,17 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             {"name": "linux-big73", "version": "7.3.1-1", "installed": True},
         ]
         km.get_modules_for_remove = lambda name: [f"{name}-headers"]
-        args = argparse.Namespace(
-            name="linux-big72", yes=True, confirmed=True, json=False
-        )
+        args = argparse.Namespace(name="linux-big72", yes=True, json=False)
         err = io.StringIO()
         with (
             patch.object(kernel_cli, "KernelManager", return_value=km),
-            patch.object(kernel_cli, "_pacman") as pacman,
+            patch.object(kernel_cli, "_pamac") as pamac,
             redirect_stdout(io.StringIO()),
             redirect_stderr(err),
         ):
             code = kernel_cli._remove(args)
         self.assertNotEqual(code, 0)
-        pacman.assert_not_called()
+        pamac.assert_not_called()
         self.assertIn("running kernel", err.getvalue())
 
 

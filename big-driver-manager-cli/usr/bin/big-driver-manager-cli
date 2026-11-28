@@ -2,10 +2,11 @@
 """big-drivers (big-driver-manager-cli) - the part of Big Driver Manager that
 changes the system.
 
-Runs as root, directly (live session, installer) or through pkexec from the
-graphical interface; from a terminal, a request that needs root asks for the
-password through pkexec itself. Every request is validated before pacman or
-mhwd runs.
+From a terminal, kernel, Mesa and graphics driver changes hand their packages
+to pamac as the calling user; a request that needs root asks for the password
+through pkexec itself. The graphical interface runs its root requests through
+pkexec, the live session and the installer directly as root. Every request is
+validated before pacman or mhwd runs.
 """
 
 import argparse
