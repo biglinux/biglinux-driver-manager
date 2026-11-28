@@ -393,19 +393,29 @@ class TestDisplayCheck(unittest.TestCase):
     def test_drm_holders_by_real_uid(self):
         with TemporaryDirectory() as t:
             proc = Path(t)
-            for pid, uid, target in (
-                (1336, 949, "/dev/dri/card0"),  # a compositor
-                (862, 0, "/dev/dri/card0"),  # logind
-                (2000, 1000, "/dev/dri/renderD128"),  # a client
+            for pid, uid, target, name in (
+                (1336, 949, "/dev/dri/card0", b"kwin_wayland"),  # a compositor
+                (862, 0, "/dev/dri/card0", b"systemd-logind"),
+                (2000, 1000, "/dev/dri/renderD128", b"client"),
+                # Any user can give a process a name that is not UTF-8.
+                (2100, 1000, "/dev/dri/card1", b"x\xff\xfe"),
             ):
                 (proc / str(pid) / "fd").mkdir(parents=True)
-                (proc / str(pid) / "status").write_text(
-                    f"Name:\tx\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\n"
+                (proc / str(pid) / "status").write_bytes(
+                    b"Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, uid, uid, uid, uid)
                 )
                 (proc / str(pid) / "fd" / "3").symlink_to(target)
             (proc / "self").mkdir()
             with patch.object(gpu_cli, "PROC", proc):
-                self.assertEqual(gpu_cli._drm_holders(), {"949": {1336}})
+                self.assertEqual(
+                    gpu_cli._drm_holders(), {"949": {1336}, "1000": {2100}}
+                )
+
+    def test_a_command_line_that_is_not_utf8_is_read(self):
+        with TemporaryDirectory() as t:
+            cmdline = Path(t) / "cmdline"
+            cmdline.write_bytes(b"quiet module_blacklist=nvidia title=\xe9t\xe9\n")
+            self.assertIn("module_blacklist=nvidia", gpu_cli._cmdline_args(cmdline))
 
     def test_greeter_without_its_compositor_fails_after_the_grace(self):
         greeter = {

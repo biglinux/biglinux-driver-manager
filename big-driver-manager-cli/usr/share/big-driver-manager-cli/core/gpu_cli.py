@@ -124,7 +124,7 @@ def _done(text: str) -> None:
 
 def _cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
     try:
-        return path.read_text(encoding="utf-8").split()
+        return path.read_text(encoding="utf-8", errors="replace").split()
     except OSError:
         return []
 
@@ -733,8 +733,9 @@ def _drm_holders() -> dict[str, set[int]]:
             continue
         try:
             # The real uid: /proc/PID itself is root's for a non-dumpable process.
-            status = (process / "status").read_text(encoding="utf-8")
-            uid = int(status.split("\nUid:", 1)[1].split()[0])
+            # Bytes: a process names itself, in any encoding.
+            status = (process / "status").read_bytes()
+            uid = int(status.split(b"\nUid:", 1)[1].split()[0])
             if uid == 0:
                 continue
             for fd in (process / "fd").iterdir():
