@@ -1,6 +1,7 @@
 """Regressions for the review of the GPU stack (2026-10-19)."""
 
 import argparse
+import contextlib
 import os
 import subprocess
 import unittest
@@ -222,6 +223,21 @@ if __name__ == "__main__":
     unittest.main()
 
 
+def mounts(*extra: str):
+    """/proc/self/mountinfo with a root file system and ``extra`` lines."""
+    text = "1 0 0:1 / / rw,relatime shared:1 - btrfs /dev/sda2 rw\n" + "".join(extra)
+    directory = TemporaryDirectory()
+    path = Path(directory.name) / "mountinfo"
+    path.write_text(text)
+
+    @contextlib.contextmanager
+    def patched():
+        with directory, patch.object(gpu_cli, "MOUNTINFO", path):
+            yield
+
+    return patched()
+
+
 class TestRootRedirection(unittest.TestCase):
     def _refusal(self, modes, owners=None, hooks=False):
         """modes/owners by absolute path; anything else: root, 0755 directory."""
@@ -238,6 +254,7 @@ class TestRootRedirection(unittest.TestCase):
             root=Path("/run/media/user/stick/root"), pmconfig=None
         )
         with (
+            mounts(),
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os.path, "lexists", return_value=hooks),
         ):
@@ -286,9 +303,38 @@ class TestRootRedirection(unittest.TestCase):
             return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
         args = argparse.Namespace(root=None, pmconfig=Path("/opt/mhwd/x.conf"))
-        with patch.object(gpu_cli.os, "lstat", side_effect=lstat):
+        with mounts(), patch.object(gpu_cli.os, "lstat", side_effect=lstat):
             reason = gpu_cli._refuse_redirection(args)
         self.assertIn("/opt/mhwd is writable", reason)
+
+    def test_a_name_through_a_symlink_or_dotdot_is_refused(self):
+        with TemporaryDirectory() as t:
+            link = Path(t) / "x"
+            link.symlink_to("/usr")
+            for args in (
+                argparse.Namespace(root=link, pmconfig=None),
+                argparse.Namespace(root=link / "..", pmconfig=None),
+                argparse.Namespace(root=None, pmconfig=link / "../etc/pacman.conf"),
+            ):
+                with self.subTest(args=args):
+                    reason = gpu_cli._refuse_redirection(args)
+                    self.assertRegex(reason, "resolves to|contains [.][.]")
+
+    def test_removable_media_and_pseudo_files_are_refused(self):
+        stick = "/run/media/user/stick"
+        with mounts(f"2 1 8:17 / {stick} rw,nosuid,nodev - ext4 /dev/sdb1 rw\n"):
+            for args in (
+                argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None),
+                argparse.Namespace(root=None, pmconfig=Path(f"{stick}/pacman.conf")),
+            ):
+                with self.subTest(args=args):
+                    reason = gpu_cli._refuse_redirection(args)
+                    self.assertIn("nosuid mount", reason)
+        # Root-owned, mode 0444, in a 0555 directory: content of the caller's argv.
+        args = argparse.Namespace(
+            root=None, pmconfig=Path(f"/proc/{os.getpid()}/cmdline")
+        )
+        self.assertIn("proc file system", gpu_cli._refuse_redirection(args))
 
 
 class TestPrivilegedEntry(unittest.TestCase):
