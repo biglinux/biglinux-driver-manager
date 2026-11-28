@@ -4,11 +4,13 @@ Generic Category Page — reusable section for any driver/peripheral category.
 Uses Gtk.Box rows with .purpose-pkg-row for each driver, with search and status text.
 """
 
+from collections.abc import Sequence
+from functools import partial
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from collections.abc import Sequence
 
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
@@ -127,7 +129,6 @@ class CategorySection(BaseSection):
                 list[tuple[Gtk.Box, DriverModule | FirmwareEntry | PeripheralEntry]],
             ]
         ] = []
-        self.progress_dialog = None
         self._search_timeout_id: int = 0
         self._tooltip = TooltipHelper()
         self._create_content()
@@ -725,13 +726,11 @@ class CategorySection(BaseSection):
         if response != "install":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Installing {}").format(pkg))
-        self._installer.install_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=self._on_complete,
+        self._start_package_operation(
+            self._installer,
+            _("Installing {}").format(pkg),
+            partial(self._installer.install_package, pkg),
+            self._on_complete,
         )
 
     def _on_remove_clicked(
@@ -760,45 +759,26 @@ class CategorySection(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Removing {}").format(pkg))
-        self._installer.remove_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=self._on_complete,
+        self._start_package_operation(
+            self._installer,
+            _("Removing {}").format(pkg),
+            partial(self._installer.remove_package, pkg),
+            self._on_complete,
         )
 
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_output(self, line: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.append_terminal_output(line)
-
-    def _on_complete(self, success: bool) -> None:
-        def _update() -> bool:
-            if success:
-                self._refresh_installed_status()
-                self._request_refresh()
-                window = self.get_root()
-                if hasattr(window, "show_reboot_banner"):
-                    window.show_reboot_banner()
-            if self.progress_dialog:
-                if success:
-                    self.progress_dialog.show_success(
-                        _("Operation completed successfully.")
-                    )
-                else:
-                    message = _("Operation failed. Check logs for details.")
-                    hint = self._installer.last_error_hint
-                    self.progress_dialog.show_error(
-                        f"{message}\n\n{hint}" if hint else message
-                    )
-            return False
-
-        GLib.idle_add(_update)
+    def _on_complete(self, success: bool, hint: str | None) -> None:
+        if success:
+            self._refresh_installed_status()
+            self._request_refresh()
+            window = self.get_root()
+            if hasattr(window, "show_reboot_banner"):
+                window.show_reboot_banner()
+        self._report_operation_result(
+            success,
+            _("Operation completed successfully."),
+            _("Operation failed. Check logs for details."),
+            hint,
+        )
 
     def _refresh_installed_status(self) -> None:
         """Re-check installed state for all items and rebuild list."""

@@ -5,6 +5,8 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
+from functools import partial
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -44,7 +46,6 @@ class InstalledPage(BaseSection):
         self._installer = DriverInstaller()
         self._groups: dict[str, list] = {}
         self._row_data: list[tuple[Adw.ActionRow, object]] = []
-        self.progress_dialog = None
         self._create_content()
         self._show_loading()
 
@@ -348,22 +349,12 @@ class InstalledPage(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Removing {}").format(pkg))
-        self._installer.remove_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=lambda success: self._on_complete(success, item),
+        self._start_package_operation(
+            self._installer,
+            _("Removing {}").format(pkg),
+            partial(self._installer.remove_package, pkg),
+            partial(self._on_complete, item),
         )
-
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_output(self, line: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.append_terminal_output(line)
 
     def _remove_item_from_groups(
         self, item: DriverModule | FirmwareEntry | PeripheralEntry
@@ -381,29 +372,20 @@ class InstalledPage(BaseSection):
 
     def _on_complete(
         self,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
         success: bool,
-        item: DriverModule | FirmwareEntry | PeripheralEntry | None = None,
+        hint: str | None,
     ) -> None:
-        def _update() -> bool:
-            if success:
-                if item is not None:
-                    self._remove_item_from_groups(item)
-                    self._rebuild_ui()
-                self._request_refresh()
-                window = self.get_root()
-                if hasattr(window, "show_reboot_banner"):
-                    window.show_reboot_banner()
-            if self.progress_dialog:
-                if success:
-                    self.progress_dialog.show_success(
-                        _("Operation completed successfully.")
-                    )
-                else:
-                    message = _("Operation failed. Check logs for details.")
-                    hint = self._installer.last_error_hint
-                    self.progress_dialog.show_error(
-                        f"{message}\n\n{hint}" if hint else message
-                    )
-            return False
-
-        GLib.idle_add(_update)
+        if success:
+            self._remove_item_from_groups(item)
+            self._rebuild_ui()
+            self._request_refresh()
+            window = self.get_root()
+            if hasattr(window, "show_reboot_banner"):
+                window.show_reboot_banner()
+        self._report_operation_result(
+            success,
+            _("Operation completed successfully."),
+            _("Operation failed. Check logs for details."),
+            hint,
+        )

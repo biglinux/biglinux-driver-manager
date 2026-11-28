@@ -181,7 +181,7 @@ class TestHomePageSmoke(unittest.TestCase):
         self.assertEqual(page._alerts, [])
 
         progress = ProgressSpy()
-        page.set_install_handler(progress)
+        page.set_progress_dialog(progress)
         installer = MagicMock()
         installer.last_error_hint = None
         installer.run_pamac_installer.side_effect = (
@@ -258,7 +258,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
         section.get_root = lambda: root
         section._refresh_installed_status = MagicMock()
         section._request_refresh = MagicMock()
-        section._on_complete(True)
+        section._on_complete(True, None)
         self.assertTrue(root.reboot_shown)
         section._refresh_installed_status.assert_called_once()
         section._request_refresh.assert_called_once()
@@ -348,7 +348,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         root = RebootRoot()
         page.get_root = lambda: root
         page._request_refresh = MagicMock()
-        page._on_complete(True, module)
+        page._on_complete(module, True, None)
         self.assertTrue(root.reboot_shown)
         page._request_refresh.assert_called_once()
 
@@ -402,7 +402,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             ["linux619", "linux619-headers"],
         )
         section.kernel_manager.install_kernel.assert_called_once()
-        section._install_complete(button, True)
+        section._install_complete(button, True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
@@ -414,7 +414,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             ["linux66"],
         )
         section.kernel_manager.remove_kernels.assert_called_once()
-        section._remove_complete(button, True)
+        section._remove_complete(button, True, None)
         self.assertTrue(root.reboot_shown)
 
         # Every obsolete kernel leaves in one Pamac transaction.
@@ -423,8 +423,8 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
         )
-        section._on_status("half")
-        section._on_terminal_output("line")
+        section._op_status("half")
+        section._op_output("line")
         self.assertTrue(progress.statuses)
         self.assertTrue(progress.output)
 
@@ -485,10 +485,10 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         mesa.progress_dialog = progress
         mesa.get_root = lambda: root
         root.reboot_shown = False
-        mesa._mesa_complete(True)
+        mesa._mesa_complete(True, None)
         self.assertTrue(root.reboot_shown)
-        mesa._on_status("installing")
-        mesa._on_terminal_output("mesa line")
+        mesa._op_status("installing")
+        mesa._op_output("mesa line")
         self.assertGreaterEqual(len(progress.output), 2)
 
         window_mod = importlib.import_module("ui.window")
@@ -723,9 +723,9 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         refresh = MagicMock()
         section.set_refresh_handler(refresh)
         button = MagicMock()
-        section._install_complete(button, True)
-        section._remove_complete(button, False)
-        section._bulk_remove_complete(True)
+        section._install_complete(button, True, None)
+        section._remove_complete(button, False, None)
+        section._bulk_remove_complete(True, None)
         self.assertEqual(refresh.call_count, 3)
 
     def test_video_operations_request_refresh(self):
@@ -739,8 +739,8 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         mesa.pkg_manager = MagicMock()
         refresh = MagicMock()
         mesa.set_refresh_handler(refresh)
-        mesa._mesa_complete(True)
-        mesa._mhwd_complete(True, "video-nvidia", "remove")
+        mesa._mesa_complete(True, None)
+        mesa._mhwd_complete("video-nvidia", "remove", True, None)
         mesa._gpu_pkg_complete("cuda", "install", True, None)
         self.assertEqual(refresh.call_count, 3)
 
@@ -748,7 +748,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         home_mod = importlib.import_module("ui.home_page")
         refresh = MagicMock()
         page = home_mod.HomePage(lambda _page: None, refresh)
-        page.set_install_handler(ProgressSpy())
+        page.set_progress_dialog(ProgressSpy())
         page._on_single_install_done("vulkan-radeon", MagicMock(), True, None)
         page._on_rec_install_done(True, None)
         self.assertEqual(refresh.call_count, 2)
@@ -928,6 +928,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
 
         mesa = build_mesa(self.mesa_mod)
         mesa.mesa_manager = MagicMock()
+        mesa.mesa_manager.last_error_hint = None
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big"])
         mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
@@ -936,9 +937,11 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         ]
         for active, expected in (("big", True), ("stable", False)):
             mesa.mesa_manager._get_active_driver.return_value = active
-            with patch.object(self.mesa_mod.GLib, "idle_add") as idle_add:
-                done(True)
-            self.assertEqual(idle_add.call_args.args[1:], (expected,), active)
+            mesa.progress_dialog.success.clear()
+            mesa.progress_dialog.errors.clear()
+            done(True)
+            self.assertEqual(bool(mesa.progress_dialog.success), expected, active)
+            self.assertEqual(bool(mesa.progress_dialog.errors), not expected, active)
         # The report names the variant as the confirmation did.
         self.assertIn("Big", mesa.progress_dialog.output[-1])
         self.assertNotIn("mesa-big", mesa.progress_dialog.output[-1])

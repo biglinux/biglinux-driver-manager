@@ -637,6 +637,27 @@ class TestI18NSmoke(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 
+class TestOperationProgressOwner(unittest.TestCase):
+    def test_pages_report_through_the_mixin(self):
+        """Guards: regression: only PackageOperationMixin drives the progress
+        dialog, so every page reports a result and its cause the same way."""
+        import ast
+
+        callers = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            if path.name == "base_page.py":
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Attribute)
+                    and node.func.value.attr == "progress_dialog"
+                ):
+                    callers.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(callers, [])
+
+
 class TestGitignoreSanity(unittest.TestCase):
     def test_ruff_toml_not_ignored(self):
         text = (REPO_ROOT.parent / ".gitignore").read_text(encoding="utf-8")

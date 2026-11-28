@@ -232,7 +232,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         for sec in self._category_sections.values():
             sec.set_progress_dialog(self.progress_dialog)
             sec.set_refresh_handler(self.refresh_data_async)
-        self._home.set_install_handler(self.progress_dialog)
+        self._home.set_progress_dialog(self.progress_dialog)
 
         # Initial state — select Home
         self._select_sidebar_page("welcome")

@@ -65,10 +65,13 @@ def install_confirm_body(
 
 class PackageOperationMixin:
     """Progress and result handling shared by pages that run package
-    operations. Hosts provide ``self.progress_dialog`` (or None).
+    operations, the only code that drives the progress dialog.
     """
 
     progress_dialog = None
+
+    def set_progress_dialog(self, dialog) -> None:
+        self.progress_dialog = dialog
 
     def _start_package_operation(
         self,
@@ -126,7 +129,7 @@ class PackageOperationMixin:
             )
 
 
-class BaseSection(Gtk.Box):
+class BaseSection(PackageOperationMixin, Gtk.Box):
     """Base class for management sections with shared UI functionality."""
 
     def __init__(self, orientation=Gtk.Orientation.VERTICAL, spacing=12):
@@ -199,9 +202,6 @@ class BaseSection(Gtk.Box):
                 return widget
             widget = widget.get_parent()
         return None
-
-    def set_progress_dialog(self, dialog) -> None:
-        self.progress_dialog = dialog
 
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler

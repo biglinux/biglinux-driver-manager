@@ -25,7 +25,7 @@ from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, PackageOperationMixin
+from ui.base_page import BaseSection
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
     _DRIVER_NOTES,
@@ -44,7 +44,7 @@ from ui.mesa_data import (
 )
 
 
-class MesaSection(PackageOperationMixin, BaseSection):
+class MesaSection(BaseSection):
     """Video driver management page — list-based layout."""
 
     def __init__(self) -> None:
@@ -53,7 +53,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         # Video drivers through big-driver-manager-cli (no mhwd)
         self.video_drivers = GpuDriverManager()
         self.pkg_manager = PackageManager.get_default()
-        self.progress_dialog = None
         self._show_all = False
         self._mhwd_all_drivers: list[VideoDriver] = []
         self._mhwd_row_widgets: list[tuple[Gtk.Box, VideoDriver]] = []
@@ -564,51 +563,52 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_mesa_confirm_response(
         self, _dialog: Adw.AlertDialog, response: str, name: str, plan
     ) -> None:
-        if response != "apply" or not self.progress_dialog:
+        if response != "apply":
             return
-
-        self.progress_dialog.show_progress(_("Applying {}").format(name))
-        self.mesa_manager.run_pamac_installer(
-            plan.install,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: self._mesa_applied(success, plan, name),
+        self._start_package_operation(
+            self.mesa_manager,
+            _("Applying {}").format(name),
+            partial(self._switch_mesa, plan, name),
+            self._mesa_complete,
         )
 
-    def _mesa_applied(self, success: bool, plan, name: str) -> None:
-        """Worker thread: Pamac's success counts once the plan's Mesa is the
-        one in use, as the command line checks it."""
-        if success and self.mesa_manager._get_active_driver() != plan.driver_id:
-            self._on_terminal_output(
-                _("{} is not the Mesa in use after the switch.").format(name)
-            )
-            success = False
-        GLib.idle_add(self._mesa_complete, success)
+    def _switch_mesa(
+        self, plan, name: str, *, status_callback, output_callback, complete_callback
+    ) -> None:
+        """Pamac's success counts once the plan's Mesa is the one in use, as
+        the command line checks it (on the worker thread)."""
 
-    def _mesa_complete(self, success: bool) -> bool:
+        def applied(success: bool) -> None:
+            if success and self.mesa_manager._get_active_driver() != plan.driver_id:
+                output_callback(
+                    _("{} is not the Mesa in use after the switch.").format(name)
+                )
+                success = False
+            complete_callback(success)
+
+        self.mesa_manager.run_pamac_installer(
+            plan.install,
+            status_callback=status_callback,
+            output_callback=output_callback,
+            complete_callback=applied,
+        )
+
+    def _mesa_complete(self, success: bool, hint: str | None) -> None:
         if success:
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(
-                    _(
-                        "Video driver changed successfully!\n\n"
-                        "You must reboot your system for the new driver to become active."
-                    )
-                )
-            else:
-                message = _(
-                    "Driver change failed.\nCheck the terminal output for details."
-                )
-                hint = self.mesa_manager.last_error_hint
-                self.progress_dialog.show_error(
-                    f"{message}\n\n{hint}" if hint else message
-                )
+        self._report_operation_result(
+            success,
+            _(
+                "Video driver changed successfully!\n\n"
+                "You must reboot your system for the new driver to become active."
+            ),
+            _("Driver change failed.\nCheck the terminal output for details."),
+            hint,
+        )
         self._show_loading()
         self._request_refresh()
-        return False
 
     # ------------------------------------------------------------------
     # Per-vendor sections (replaces old MHWD + GPU packages sections)
@@ -1113,18 +1113,13 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_mhwd_install_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
-        if response != "install" or not self.progress_dialog:
+        if response != "install":
             return
-        self.progress_dialog.show_progress(
-            _("Installing {}").format(driver.display_name)
-        )
-        self.video_drivers.install_driver(
-            driver,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._mhwd_complete, success, driver.display_name, "install"
-            ),
+        self._start_package_operation(
+            self.video_drivers,
+            _("Installing {}").format(driver.display_name),
+            partial(self.video_drivers.install_driver, driver),
+            partial(self._mhwd_complete, driver.display_name, "install"),
         )
 
     def _on_mhwd_switch_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
@@ -1154,18 +1149,13 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_mhwd_switch_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
-        if response != "switch" or not self.progress_dialog:
+        if response != "switch":
             return
-        self.progress_dialog.show_progress(
-            _("Switching to {}").format(driver.display_name)
-        )
-        self.video_drivers.switch_driver(
-            driver,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._mhwd_complete, success, driver.display_name, "switch"
-            ),
+        self._start_package_operation(
+            self.video_drivers,
+            _("Switching to {}").format(driver.display_name),
+            partial(self.video_drivers.switch_driver, driver),
+            partial(self._mhwd_complete, driver.display_name, "switch"),
         )
 
     def _on_mhwd_remove_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
@@ -1188,47 +1178,38 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_mhwd_remove_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
-        if response != "remove" or not self.progress_dialog:
+        if response != "remove":
             return
-        self.progress_dialog.show_progress(_("Removing {}").format(driver.display_name))
-        self.video_drivers.remove_driver(
-            driver,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._mhwd_complete, success, driver.display_name, "remove"
-            ),
+        self._start_package_operation(
+            self.video_drivers,
+            _("Removing {}").format(driver.display_name),
+            partial(self.video_drivers.remove_driver, driver),
+            partial(self._mhwd_complete, driver.display_name, "remove"),
         )
 
-    def _mhwd_complete(self, success: bool, name: str, action: str) -> bool:
+    def _mhwd_complete(
+        self, name: str, action: str, success: bool, hint: str | None
+    ) -> None:
         if success:
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                if action == "switch":
-                    verb = _("activated")
-                elif action == "install":
-                    verb = _("installed")
-                else:
-                    verb = _("removed")
-                self.progress_dialog.show_success(
-                    _(
-                        "{} was {} successfully!\n\nA system reboot may be required."
-                    ).format(name, verb)
-                )
-            else:
-                message = _(
-                    "Driver operation failed.\nCheck the terminal output for details."
-                )
-                hint = self.video_drivers.last_error_hint
-                self.progress_dialog.show_error(
-                    f"{message}\n\n{hint}" if hint else message
-                )
+        if action == "switch":
+            verb = _("activated")
+        elif action == "install":
+            verb = _("installed")
+        else:
+            verb = _("removed")
+        self._report_operation_result(
+            success,
+            _("{} was {} successfully!\n\nA system reboot may be required.").format(
+                name, verb
+            ),
+            _("Driver operation failed.\nCheck the terminal output for details."),
+            hint,
+        )
         self._show_loading()
         self._request_refresh()
-        return False
 
     def _on_gpu_pkg_install_clicked(
         self, _button: Gtk.Button, pkg: dict[str, str]
@@ -1268,7 +1249,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_gpu_pkg_install_confirm(
         self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
     ) -> None:
-        if response != "install" or not self.progress_dialog:
+        if response != "install":
             return
         name = pkg["name"]
         self._start_package_operation(
@@ -1298,7 +1279,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
     def _on_gpu_pkg_remove_confirm(
         self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
     ) -> None:
-        if response != "remove" or not self.progress_dialog:
+        if response != "remove":
             return
         name = pkg["name"]
         self._start_package_operation(
@@ -1323,18 +1304,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
             hint,
         )
         self._request_refresh()
-
-    # ------------------------------------------------------------------
-    # Progress callbacks
-    # ------------------------------------------------------------------
-
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_terminal_output(self, text: str) -> None:
-        if self.progress_dialog and text:
-            self.progress_dialog.append_terminal_output(text)
 
     # ------------------------------------------------------------------
     # Helpers

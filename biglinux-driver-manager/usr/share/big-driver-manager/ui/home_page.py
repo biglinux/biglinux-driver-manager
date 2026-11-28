@@ -25,8 +25,6 @@ from ui.base_page import PackageOperationMixin
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
 
-    from ui.progress_dialog import ProgressDialog
-
 
 class HomePage(PackageOperationMixin, Gtk.Box):
     """Dashboard landing page with status banner, summary cards, and alerts."""
@@ -44,7 +42,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._alerts: list[dict] = []
         self._video_missing_pkgs: list[dict] = []
         self._installer = DriverInstaller()
-        self.progress_dialog = None
 
         self._build_ui()
 
@@ -485,14 +482,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         card.append(lbl_desc)
 
         return card
-
-    # ------------------------------------------------------------------
-    # Install handler
-    # ------------------------------------------------------------------
-
-    def set_install_handler(self, progress_dialog: "ProgressDialog") -> None:
-        """Set the progress dialog used for installing packages."""
-        self.progress_dialog = progress_dialog
 
     def _on_rec_toggle(self, _btn: Gtk.Button) -> None:
         """Toggle the installed packages revealer."""

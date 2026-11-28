@@ -10,6 +10,7 @@ List-based layout with:
 
 import os
 import re
+from functools import partial
 from typing import ClassVar
 
 import gi
@@ -49,7 +50,6 @@ class KernelSection(BaseSection):
         self._running_kernel_package = ""
         self._all_kernels: list = []
         self._obsolete_kernels: list[dict] = []
-        self.progress_dialog = None
         self._selected_for_removal: set[str] = set()
         self._build_page()
         self._show_loading()
@@ -697,29 +697,26 @@ class KernelSection(BaseSection):
         button: Gtk.Button,
         packages: list[str],
     ) -> None:
-        if response != "install" or not self.progress_dialog:
+        if response != "install":
             return
-
-        self.progress_dialog.show_progress(_("Installing {}").format(kernel["name"]))
         button.set_sensitive(False)
-        self.kernel_manager.install_kernel(
-            kernel,
-            packages=packages,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._install_complete, button, success
-            ),
+        self._start_package_operation(
+            self.kernel_manager,
+            _("Installing {}").format(kernel["name"]),
+            partial(self.kernel_manager.install_kernel, kernel, packages=packages),
+            partial(self._install_complete, button),
         )
 
-    def _install_complete(self, button: Gtk.Button, success: bool) -> bool:
+    def _install_complete(
+        self, button: Gtk.Button, success: bool, hint: str | None
+    ) -> None:
         button.set_sensitive(True)
         self._finish(
             success,
             _("Kernel installed successfully.\nYou may need to reboot to use it."),
             _("Kernel installation failed.\nCheck the terminal output for details."),
+            hint,
         )
-        return False
 
     # ------------------------------------------------------------------
     # Actions — remove (with undo countdown)
@@ -788,29 +785,26 @@ class KernelSection(BaseSection):
         button: Gtk.Button,
         packages: list[str],
     ) -> None:
-        if response != "remove" or not self.progress_dialog:
+        if response != "remove":
             return
-
         button.set_sensitive(False)
-        self.progress_dialog.show_progress(_("Removing {}").format(kernel["name"]))
-        self.kernel_manager.remove_kernels(
-            [kernel],
-            packages=packages,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._remove_complete, button, success
-            ),
+        self._start_package_operation(
+            self.kernel_manager,
+            _("Removing {}").format(kernel["name"]),
+            partial(self.kernel_manager.remove_kernels, [kernel], packages=packages),
+            partial(self._remove_complete, button),
         )
 
-    def _remove_complete(self, button: Gtk.Button, success: bool) -> bool:
+    def _remove_complete(
+        self, button: Gtk.Button, success: bool, hint: str | None
+    ) -> None:
         button.set_sensitive(True)
         self._finish(
             success,
             _("Kernel removed successfully."),
             _("Kernel removal failed.\nCheck the terminal output for details."),
+            hint,
         )
-        return False
 
     # ------------------------------------------------------------------
     # Bulk remove obsolete
@@ -839,56 +833,37 @@ class KernelSection(BaseSection):
 
     def _on_bulk_remove_response(self, _dialog: Adw.AlertDialog, response: str) -> None:
         kernels = list(self._obsolete_kernels)
-        if response != "remove" or not kernels or not self.progress_dialog:
+        if response != "remove" or not kernels:
             return
-        self.progress_dialog.show_progress(_("Remove Obsolete Kernels"))
-        self.kernel_manager.remove_kernels(
-            kernels,
-            status_callback=self._on_status,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._bulk_remove_complete, success
-            ),
+        self._start_package_operation(
+            self.kernel_manager,
+            _("Remove Obsolete Kernels"),
+            partial(self.kernel_manager.remove_kernels, kernels),
+            self._bulk_remove_complete,
         )
 
-    def _bulk_remove_complete(self, success: bool) -> bool:
+    def _bulk_remove_complete(self, success: bool, hint: str | None) -> None:
         self._finish(
             success,
             _("All obsolete kernels removed successfully."),
             _("Kernel removal failed.\nCheck the terminal output for details."),
+            hint,
         )
-        return False
-
-    # ------------------------------------------------------------------
-    # Progress callbacks
-    # ------------------------------------------------------------------
 
     def _finish(
-        self, success: bool, success_message: str, failure_message: str
+        self,
+        success: bool,
+        success_message: str,
+        failure_message: str,
+        hint: str | None,
     ) -> None:
-        """The result of a kernel operation; a failure with its known cause
-        (Pamac did not apply it, a pacman error). Every page refreshes."""
+        """The result of a kernel operation; every page refreshes."""
         if success:
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(success_message)
-            else:
-                hint = self.kernel_manager.last_error_hint
-                self.progress_dialog.show_error(
-                    f"{failure_message}\n\n{hint}" if hint else failure_message
-                )
+        self._report_operation_result(success, success_message, failure_message, hint)
         self._request_refresh()
-
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_terminal_output(self, text: str) -> None:
-        if self.progress_dialog and text:
-            self.progress_dialog.append_terminal_output(text)
 
     # ------------------------------------------------------------------
     # Helpers
