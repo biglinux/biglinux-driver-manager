@@ -188,9 +188,37 @@ def apply_mode(
             "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep "
             "the integrated GPU on the screen"
         )
+        if (root / LIGHTDM_DROPIN).is_file() and _lightdm_conf_sets_setup_script(root):
+            change.notes.append(
+                "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM "
+                "runs instead of this mode's: move that line into a file in "
+                "/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+            )
     if change.needs_initramfs:
         change.notes.append("the initramfs must be rebuilt (mkinitcpio -P)")
     return change
+
+
+def _lightdm_conf_sets_setup_script(root: Path) -> bool:
+    """lightdm.conf, read after lightdm.conf.d, sets a seat's display-setup-script."""
+    try:
+        text = (root / "etc/lightdm/lightdm.conf").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    section = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            section = line
+            continue
+        key, _, value = line.partition("=")
+        if (
+            section.startswith("[Seat")
+            and key.strip() == "display-setup-script"
+            and value.strip()
+        ):
+            return True
+    return False
 
 
 def clear_mode(root: Path = Path("/")) -> ModeChange:
