@@ -572,15 +572,15 @@ class MesaSection(PackageOperationMixin, BaseSection):
             plan.install,
             status_callback=self._on_status,
             output_callback=self._on_terminal_output,
-            complete_callback=lambda success: self._mesa_applied(success, plan),
+            complete_callback=lambda success: self._mesa_applied(success, plan, name),
         )
 
-    def _mesa_applied(self, success: bool, plan) -> None:
+    def _mesa_applied(self, success: bool, plan, name: str) -> None:
         """Worker thread: Pamac's success counts once the plan's Mesa is the
         one in use, as the command line checks it."""
         if success and self.mesa_manager._get_active_driver() != plan.driver_id:
             self._on_terminal_output(
-                _("{} is not the Mesa in use after the switch.").format(plan.name)
+                _("{} is not the Mesa in use after the switch.").format(name)
             )
             success = False
         GLib.idle_add(self._mesa_complete, success)

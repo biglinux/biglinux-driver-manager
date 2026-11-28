@@ -927,6 +927,9 @@ class TestMesaSwitchPlanning(unittest.TestCase):
             with patch.object(self.mesa_mod.GLib, "idle_add") as idle_add:
                 done(True)
             self.assertEqual(idle_add.call_args.args[1:], (expected,), active)
+        # The report names the variant as the confirmation did.
+        self.assertIn("Big", mesa.progress_dialog.output[-1])
+        self.assertNotIn("mesa-big", mesa.progress_dialog.output[-1])
 
 
 class TestNvidiaProprietaryDetection(unittest.TestCase):
