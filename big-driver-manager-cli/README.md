@@ -90,6 +90,11 @@ the whole desktop when the package is `mesa`. Both forms pass `--unneeded`,
 so Pamac leaves a package that others need; the verb then names it and
 exits `1`.
 
+As root on live media, where nobody is there to answer Pamac, both verbs run
+pacman instead (`-S --noconfirm --needed`, `-S --noconfirm`, `-R --noconfirm`,
+`-Rns --noconfirm`; no cascade form). `remove` refuses the running kernel's
+package, as `kernel remove` does.
+
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through
 pkexec, `126` means the password prompt was dismissed and `127` not

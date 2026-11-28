@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +79,45 @@ class TestExecution(unittest.TestCase):
         with patch.object(cli.subprocess, "run", return_value=result):
             self.assertEqual(cli._still_installed(["libgl"]), [])
             self.assertEqual(cli._still_installed(["libglvnd"]), ["libglvnd"])
+
+    def test_live_root_requests_use_pacman(self):
+        # Live media, as root: nobody there to answer Pamac.
+        cases = {
+            ("install", "x"): ["/usr/bin/pacman", "-S", "--noconfirm", "--needed", "x"],
+            ("remove", "--recursive", "x"): [
+                "/usr/bin/pacman",
+                "-Rns",
+                "--noconfirm",
+                "x",
+            ],
+        }
+        with TemporaryDirectory() as t:
+            marker = Path(t) / "livefs-pkgs.txt"
+            marker.touch()
+            for argv, expected in cases.items():
+                with (
+                    self.subTest(argv=argv),
+                    patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
+                    patch.object(
+                        cli.KernelManager, "running_kernel_in", return_value=""
+                    ),
+                    patch.object(cli.kernel_cli, "_pamac") as pamac,
+                ):
+                    _code, execve = self._run_as_root(list(argv))
+                pamac.assert_not_called()
+                self.assertEqual(execve.call_args.args[1], expected)
+
+    def test_remove_refuses_the_running_kernel(self):
+        with (
+            patch.object(
+                cli.KernelManager, "running_kernel_in", return_value="linux72"
+            ),
+            patch.object(cli.kernel_cli, "_pamac") as pamac,
+            patch.object(cli.os, "execve") as execve,
+        ):
+            self.assertEqual(cli.main(["remove", "linux72"]), 1)
+        pamac.assert_not_called()
+        execve.assert_not_called()
 
     def test_mhwd(self):
         _, execve = self._run_as_root(

@@ -33,10 +33,13 @@ else:
 from core import gpu_cli, kernel_cli, mesa_cli, term  # noqa: E402
 from core.constants import APP_NAME, APP_VERSION  # noqa: E402
 from core.i18n import _, use_for_argparse  # noqa: E402
+from core.kernel_manager import KernelManager  # noqa: E402
 from core.privileged import (  # noqa: E402
     MHWD,
     MHWD_BUSES,
+    PACMAN,
     PrivilegedRequestError,
+    cli_to_pacman,
     cli_to_pamac,
     is_root,
     mhwd_args,
@@ -165,6 +168,9 @@ def _flags(args: argparse.Namespace) -> list[str]:
 def _command(args: argparse.Namespace) -> list[str]:
     if args.verb == "mhwd":
         return [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
+    if is_root() and gpu_cli.LIVE_MARKER.exists():
+        # Live media, as root: nobody there to answer Pamac's questions.
+        return cli_to_pacman(args.verb, _flags(args), args.packages)
     return cli_to_pamac(args.verb, _flags(args), args.packages)
 
 
@@ -211,7 +217,19 @@ def main(argv: list[str] | None = None) -> int:
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
-    if args.verb != "mhwd":
+    if args.verb == "remove":
+        in_use = KernelManager().running_kernel_in(args.packages)
+        if in_use:
+            print(
+                term.fail(
+                    _(
+                        "{} is the running kernel. Start the computer with another kernel to remove it."
+                    ).format(in_use)
+                ),
+                file=sys.stderr,
+            )
+            return 1
+    if args.verb != "mhwd" and command[0] != PACMAN:
         # Pamac as the caller: it shows the transaction, asks and authenticates.
         if kernel_cli._pamac(command) != 0:
             return 1
@@ -231,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not is_root():
         return kernel_cli.elevate(argv)
-    # mhwd's output in plain English, for logs and the interface.
+    # mhwd's and pacman's output in plain English, for logs and the interface.
     env = {key: value for key, value in os.environ.items() if not key.startswith("LC_")}
     env.update(LANG="C", LC_ALL="C")
     sys.stdout.flush()
