@@ -1,7 +1,6 @@
 """Regressions for the review of the GPU stack (2026-10-19)."""
 
 import argparse
-import contextlib
 import os
 import subprocess
 import unittest
@@ -223,19 +222,15 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def mounts(*extra: str):
-    """/proc/self/mountinfo with a root file system and ``extra`` lines."""
-    text = "1 0 0:1 / / rw,relatime shared:1 - btrfs /dev/sda2 rw\n" + "".join(extra)
-    directory = TemporaryDirectory()
-    path = Path(directory.name) / "mountinfo"
-    path.write_text(text)
+def mounts(nosuid: tuple[str, ...] = ()):
+    """os.statvfs that reports a nosuid mount for paths under ``nosuid``."""
 
-    @contextlib.contextmanager
-    def patched():
-        with directory, patch.object(gpu_cli, "MOUNTINFO", path):
-            yield
+    def statvfs(path):
+        inside = any(str(path).startswith(prefix) for prefix in nosuid)
+        flags = os.ST_NOSUID if inside else 0
+        return os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, flags, 255))
 
-    return patched()
+    return patch.object(gpu_cli.os, "statvfs", side_effect=statvfs)
 
 
 class TestRootRedirection(unittest.TestCase):
@@ -322,7 +317,7 @@ class TestRootRedirection(unittest.TestCase):
 
     def test_removable_media_and_pseudo_files_are_refused(self):
         stick = "/run/media/user/stick"
-        with mounts(f"2 1 8:17 / {stick} rw,nosuid,nodev - ext4 /dev/sdb1 rw\n"):
+        with mounts(nosuid=(stick,)):
             for args in (
                 argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None),
                 argparse.Namespace(root=None, pmconfig=Path(f"{stick}/pacman.conf")),
@@ -334,7 +329,7 @@ class TestRootRedirection(unittest.TestCase):
         args = argparse.Namespace(
             root=None, pmconfig=Path(f"/proc/{os.getpid()}/cmdline")
         )
-        self.assertIn("proc file system", gpu_cli._refuse_redirection(args))
+        self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
 
 
 class TestPrivilegedEntry(unittest.TestCase):

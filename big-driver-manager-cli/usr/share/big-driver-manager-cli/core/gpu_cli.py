@@ -14,7 +14,6 @@ import argparse
 import fcntl
 import json
 import os
-import re
 import stat
 import subprocess
 import sys
@@ -195,38 +194,17 @@ def _unresolved(path: Path) -> str | None:
     return None
 
 
-MOUNTINFO = Path("/proc/self/mountinfo")
-# What a user decides the content of, whoever owns the files: pseudo file
-# systems (/proc/PID/cmdline of their own process) and the mounts that ignore
-# setuid bits, as udisks mounts removable media and FUSE mounts user trees.
-_USER_FILESYSTEMS = frozenset(
-    {"proc", "sysfs", "devtmpfs", "devpts", "fuse", "fuseblk"}
-)
-
-
 def _untrusted_mount(path: Path) -> str | None:
-    """The mount holding ``path`` when its files need not be root's to trust."""
+    """A mount that ignores setuid bits holds files whose content a user
+    decides, whoever owns them: removable media (udisks), FUSE (fusermount),
+    /proc (a process's own cmdline), /sys, /dev and /run. The kernel says
+    which mount holds the path."""
     try:
-        lines = MOUNTINFO.read_text(encoding="utf-8", errors="replace").splitlines()
+        flags = os.statvfs(path).f_flag
     except OSError as error:
-        return f"{MOUNTINFO}: {error.strerror}"
-    target = os.path.abspath(path)
-    point, options, kind = "", [], ""
-    for line in lines:
-        fields = line.split()
-        if "-" not in fields:
-            continue
-        # Octal escapes (\040 for a space) as the kernel writes mount points.
-        mounted = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), fields[4])
-        inside = mounted == "/" or target == mounted or target.startswith(mounted + "/")
-        # The longest mount point holds the path; a later line mounted over it.
-        if inside and len(mounted) >= len(point):
-            separator = fields.index("-")
-            point, options, kind = mounted, fields[5].split(","), fields[separator + 1]
-    if kind in _USER_FILESYSTEMS or kind.startswith("fuse."):
-        return f"{path} is on a {kind} file system"
-    if "nosuid" in options:
-        return f"{path} is on a nosuid mount ({point})"
+        return f"{path}: {error.strerror}"
+    if flags & os.ST_NOSUID:
+        return f"{path} is on a nosuid mount"
     return None
 
 

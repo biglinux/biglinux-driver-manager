@@ -130,8 +130,14 @@ class TestCli(unittest.TestCase):
         def lstat(path):
             return os.stat_result((stat.S_IFDIR | 0o755, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
+        def statvfs(path):
+            return os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, 0, 255))
+
         args = argparse.Namespace(root=Path("/mnt"), pmconfig=Path("/opt/mhwd/x.conf"))
-        with patch.object(gpu_cli.os, "lstat", side_effect=lstat):
+        with (
+            patch.object(gpu_cli.os, "lstat", side_effect=lstat),
+            patch.object(gpu_cli.os, "statvfs", side_effect=statvfs),
+        ):
             self.assertIsNone(gpu_cli._refuse_redirection(args))
 
     def test_group_writable_or_symlinked_paths_are_refused(self):
