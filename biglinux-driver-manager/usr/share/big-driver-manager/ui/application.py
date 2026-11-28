@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Application Class
 
@@ -10,38 +7,40 @@ This module defines the main application class for the Big Driver Manager.
 import json
 import os
 import tempfile
+from typing import ClassVar
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gdk, Gio, GLib, Gtk, Adw
-
 from core.constants import (
     APP_ID,
     APP_NAME,
     CONFIG_DIR,
     SETTINGS_FILE,
 )
-from core.logging_config import init_app_logging, get_logger
+from core.logging_config import get_logger, init_app_logging
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from utils import _
+from utils.style_manager import StyleManager
 from utils.ui_constants import (
     WINDOW_DEFAULT_HEIGHT,
     WINDOW_DEFAULT_WIDTH,
     WINDOW_MIN_HEIGHT,
     WINDOW_MIN_WIDTH,
 )
-from utils.style_manager import StyleManager
+
 from ui.window import KernelManagerWindow
 
 
 class SettingsManager:
     """Settings manager for the Big Driver Manager application."""
 
-    _INT_SETTINGS = {
+    _INT_SETTINGS: ClassVar = {
         "window_width": (WINDOW_MIN_WIDTH, 7680),
         "window_height": (WINDOW_MIN_HEIGHT, 4320),
     }
-    _BOOL_SETTINGS = {"window_maximized"}
+    _BOOL_SETTINGS: ClassVar = {"window_maximized"}
 
     def __init__(self):
         """Initialize the settings manager."""
@@ -98,7 +97,7 @@ class SettingsManager:
             try:
                 with open(self.settings_file, "r", encoding="utf-8") as f:
                     return self._sanitize_settings(json.load(f))
-            except Exception as e:
+            except (OSError, ValueError, TypeError) as e:
                 self._logger.error("Error loading settings: %s", e)
         return {}
 
@@ -127,7 +126,7 @@ class SettingsManager:
                     pass
                 raise
             return True
-        except Exception as e:
+        except (OSError, ValueError, TypeError) as e:
             self._logger.error("Error saving settings: %s", e)
             return False
 

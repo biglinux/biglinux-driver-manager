@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Generic Category Page — reusable section for any driver/peripheral category.
 
@@ -11,22 +8,22 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, GLib, Adw
-
 from collections.abc import Sequence
 
-from utils.ui_constants import ICON_SIZE_ITEM
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
 from core.hardware_detect import WiredLink
+from gi.repository import Adw, GLib, Gtk
+from utils.desc_translate import translate_description
+from utils.i18n import _
+from utils.tooltip_helper import TooltipHelper, build_tooltip_body
+from utils.ui_constants import ICON_SIZE_ITEM
+
 from ui.base_page import (
     BaseSection,
     create_aur_badge,
     install_confirm_body,
 )
-from utils.desc_translate import translate_description
-from utils.i18n import _
-from utils.tooltip_helper import TooltipHelper, build_tooltip_body
 
 # Threshold above which items are grouped by brand instead of flat list.
 _GROUP_THRESHOLD = 20

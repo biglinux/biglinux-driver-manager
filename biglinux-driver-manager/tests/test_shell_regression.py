@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Behaviour tests for the packaged shell scripts.
 
 These tests run the scripts inside a sandboxed environment built from
@@ -22,7 +19,6 @@ import textwrap
 import unittest
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "usr" / "share" / "big-driver-manager"
 LOGIN_CHECK = SCRIPTS_DIR / "login-check-drivers.sh"
@@ -41,7 +37,7 @@ class TestLoginCheckBlacklist(unittest.TestCase):
         cache = tmp / "ids_cache.txt"
         cache.write_text(
             "".join(
-                "\t".join([vid, cat, drv, pkg, desc]) + "\n"
+                f"{vid}\t{cat}\t{drv}\t{pkg}\t{desc}" + "\n"
                 for vid, cat, drv, pkg, desc in cache_rows
             ),
             encoding="utf-8",
@@ -135,6 +131,7 @@ class TestLoginCheckBlacklist(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         if state["dialog_log"].exists():

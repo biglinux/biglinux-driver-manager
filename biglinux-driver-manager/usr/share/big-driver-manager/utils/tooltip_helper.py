@@ -11,10 +11,9 @@ from __future__ import annotations
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, GLib
+from gi.repository import GLib, Gtk
 
 from utils.i18n import _
-
 
 # ------------------------------------------------------------------
 # Didactic tips per category — shown in every tooltip of that type

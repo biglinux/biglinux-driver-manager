@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Base Section
 
@@ -14,10 +11,8 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
+from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
-
 
 AUR_NOTICE = _(
     "This package is not in the official repositories. It will be built "
@@ -189,7 +184,7 @@ class BaseSection(Gtk.Box):
         self,
         title: str,
         message: str,
-        status: str = "success",  # noqa: ARG002
+        status: str = "success",
     ) -> bool:
         dialog = Adw.AlertDialog()
         dialog.set_heading(title)

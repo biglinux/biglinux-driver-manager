@@ -7,9 +7,8 @@ import os
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk
-
 from core.logging_config import get_logger
+from gi.repository import Gdk, GLib, Gtk
 
 _logger = get_logger("StyleManager")
 
@@ -20,7 +19,7 @@ class StyleManager:
     _instance: StyleManager | None = None
     _provider: Gtk.CssProvider | None = None
 
-    def __new__(cls) -> StyleManager:
+    def __new__(cls):
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
@@ -40,7 +39,7 @@ class StyleManager:
         provider = Gtk.CssProvider()
         try:
             provider.load_from_path(css_path)
-        except Exception as exc:
+        except GLib.Error as exc:
             _logger.warning("Failed to load CSS from %s: %s", css_path, exc)
             return False
 

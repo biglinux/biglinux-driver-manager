@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Mesa / Video driver data definitions and utility functions.
 
@@ -12,7 +9,6 @@ import re
 
 from core.package_manager import PackageManager
 from utils.i18n import _
-
 
 # Human-readable names and descriptions for Mesa driver variants
 _MESA_HUMAN_NAMES: dict[str, dict[str, str]] = {}

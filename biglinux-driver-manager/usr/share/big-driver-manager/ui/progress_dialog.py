@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Progress Dialog
 
@@ -12,14 +9,14 @@ Modal Adw.Dialog with:
 """
 
 import re
+from typing import ClassVar
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, GLib, Adw
-
 from core.logging_config import get_logger
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _
 
@@ -272,7 +269,7 @@ class ProgressDialog(Adw.Dialog):
         GLib.idle_add(self._append_terminal_idle, text)
 
     # Terminal coloring heuristics
-    _PREFIX_TAGS: list[tuple[str, str]] = [
+    _PREFIX_TAGS: ClassVar[list[tuple[str, str]]] = [
         ("❌", "error"),
         ("✅", "success"),
         ("⚠️", "warning"),
@@ -280,7 +277,7 @@ class ProgressDialog(Adw.Dialog):
     # Word-boundary keyword matching. Patterns are precompiled at import time
     # and avoid false-positives like "no errors found" being tagged as error,
     # or "unsuccessful" matching as success.
-    _KEYWORD_TAGS_RAW: list[tuple[str, str]] = [
+    _KEYWORD_TAGS_RAW: ClassVar[list[tuple[str, str]]] = [
         (r"\berror:", "error"),
         (r"\bfatal\b", "error"),
         (r"\bfailed\b", "error"),
@@ -288,10 +285,10 @@ class ProgressDialog(Adw.Dialog):
         (r"\binstalled successfully\b", "success"),
         (r"\bwarning:", "warning"),
     ]
-    _KEYWORD_TAGS = [
+    _KEYWORD_TAGS: ClassVar = [
         (re.compile(pat, re.IGNORECASE), tag) for pat, tag in _KEYWORD_TAGS_RAW
     ]
-    _STARTSWITH_TAGS: list[tuple[tuple[str, ...], str]] = [
+    _STARTSWITH_TAGS: ClassVar[list[tuple[tuple[str, ...], str]]] = [
         (
             (
                 "Starting",
@@ -320,7 +317,7 @@ class ProgressDialog(Adw.Dialog):
                 return tag
         return None
 
-    _TAG_TEXT_PREFIX: dict[str, str] = {
+    _TAG_TEXT_PREFIX: ClassVar[dict[str, str]] = {
         "error": "[ERROR] ",
         "success": "[OK] ",
         "warning": "[WARNING] ",
@@ -352,7 +349,7 @@ class ProgressDialog(Adw.Dialog):
             vadj = self._terminal_view.get_vadjustment()
             if vadj:
                 vadj.set_value(vadj.get_upper() - vadj.get_page_size())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a drawing failure must not reach the pacman thread
             # Never propagate UI-rendering errors back to the pacman thread;
             # log them so the failure is greppable in the app log.
             _logger.debug("terminal buffer update failed: %s", exc)
@@ -431,7 +428,7 @@ class ProgressDialog(Adw.Dialog):
             # cancel_operation() returns False when the process can't be
             # stopped safely (pacman running as root after pkexec)
             stopped = self._cancel_callback() is not False
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - a drawing failure must not reach the pacman thread
             _logger.warning("cancel callback raised: %s", exc)
             stopped = False
 

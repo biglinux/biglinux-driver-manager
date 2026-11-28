@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Installed Drivers Page — consolidated view of all installed drivers.
 
@@ -12,14 +9,14 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, GLib, Adw
-
-from utils.ui_constants import ICON_SIZE_ITEM
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
-from ui.base_page import BaseSection
+from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
 from utils.i18n import _
+from utils.ui_constants import ICON_SIZE_ITEM
+
+from ui.base_page import BaseSection
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [

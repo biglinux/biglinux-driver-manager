@@ -1,16 +1,13 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Tests for driver database, hardware detection, and driver installer modules.
 """
 
-import sys
 import os
+import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(
     0,
@@ -190,8 +187,8 @@ class TestHardwareDetect(unittest.TestCase):
     @patch("core.hardware_detect.check_installed_packages")
     @patch("core.hardware_detect.detect_all_devices")
     def test_match_modules(self, mock_devices, mock_installed):
-        from core.hardware_detect import match_modules, DetectedDevice
         from core.driver_database import DriverModule
+        from core.hardware_detect import DetectedDevice, match_modules
 
         mock_devices.return_value = [
             DetectedDevice(
@@ -218,8 +215,8 @@ class TestHardwareDetect(unittest.TestCase):
 
     @patch("core.hardware_detect.check_installed_packages")
     def test_match_firmware(self, mock_installed):
-        from core.hardware_detect import match_firmware
         from core.driver_database import FirmwareEntry
+        from core.hardware_detect import match_firmware
 
         mock_installed.return_value = {"test-fw": True}
 
@@ -274,9 +271,11 @@ class TestHardwareDetect(unittest.TestCase):
                     raise OSError("device disappeared")
                 return original_read_text(path_obj, *args, **kwargs)
 
-            with patch("core.hardware_detect.Path", side_effect=fake_path):
-                with patch("pathlib.Path.read_text", new=flaky_read_text):
-                    devices = detect_sdio_devices()
+            with (
+                patch("core.hardware_detect.Path", side_effect=fake_path),
+                patch("pathlib.Path.read_text", new=flaky_read_text),
+            ):
+                devices = detect_sdio_devices()
 
         self.assertEqual(len(devices), 1)
         self.assertEqual(devices[0].vendor_id, "024C")
@@ -288,8 +287,8 @@ class TestDriverInstaller(unittest.TestCase):
 
     def test_inherits_base_manager(self):
         with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
             from core.base_manager import BaseManager
+            from core.driver_installer import DriverInstaller
 
             installer = DriverInstaller()
             self.assertIsInstance(installer, BaseManager)

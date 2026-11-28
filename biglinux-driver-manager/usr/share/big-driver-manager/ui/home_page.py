@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Home Page (Dashboard)
 
@@ -8,25 +5,26 @@ System health dashboard that answers "Is everything OK?"
 without requiring the user to click anything.
 """
 
+import os
 from collections.abc import Callable
 from functools import partial
-import os
 from typing import TYPE_CHECKING
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 from core.driver_installer import DriverInstaller
-from ui.base_page import PackageOperationMixin
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _
+from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
+
+from ui.base_page import PackageOperationMixin
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
+
     from ui.progress_dialog import ProgressDialog
 
 
