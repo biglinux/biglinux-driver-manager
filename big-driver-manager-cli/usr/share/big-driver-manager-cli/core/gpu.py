@@ -176,6 +176,7 @@ def detect_virtualization() -> str | None:
             capture_output=True,
             text=True,
             timeout=5,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -577,7 +578,9 @@ def repo_packages(
     if root:
         cmd += ["--root", str(root)]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired) as error:
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
@@ -587,7 +590,9 @@ def repo_packages(
 def installed_packages(root: Path | None = None) -> set[str]:
     cmd = ["pacman", "-Qq"] + (["--root", str(root)] if root else [])
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired):
         return set()
     return set(result.stdout.split())

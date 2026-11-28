@@ -149,9 +149,11 @@ class TestCommands(unittest.TestCase):
             )
 
     def test_root_still_refuses_unknown_forms(self):
-        with patch.object(privileged, "is_root", return_value=True):
-            with self.assertRaises(PrivilegedRequestError):
-                pacman_command(["-U", "/tmp/x.pkg.tar.zst"])
+        with (
+            patch.object(privileged, "is_root", return_value=True),
+            self.assertRaises(PrivilegedRequestError),
+        ):
+            pacman_command(["-U", "/tmp/x.pkg.tar.zst"])
 
 
 class TestEnvironment(unittest.TestCase):

@@ -178,16 +178,15 @@ def _apply(args: argparse.Namespace) -> int:
     if not plan.allowed:
         kernel_cli._error(_("Nothing was changed."))
         return EXIT_FAILED
-    if not args.confirmed:
-        if not kernel_cli._confirm(_("Switch Mesa?"), True, args):
-            print(term.info(_("Nothing was changed.")))
-            return EXIT_FAILED
+    if not args.confirmed and not kernel_cli._confirm(_("Switch Mesa?"), True, args):
+        print(term.info(_("Nothing was changed.")))
+        return EXIT_FAILED
     if not is_root():
         return kernel_cli.elevate(["mesa", "apply", args.variant, "--confirmed"])
 
     if _switch(plan) != EXIT_OK:
         return EXIT_FAILED
-    if manager._get_active_driver() != plan.driver_id:  # noqa: SLF001
+    if manager._get_active_driver() != plan.driver_id:
         kernel_cli._error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )

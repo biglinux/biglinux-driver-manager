@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """
 MHWD Manager — lists, installs and removes hardware drivers via MHWD.
@@ -11,14 +10,14 @@ Prevents installing multiple conflicting NVIDIA driver versions.
 import re
 import subprocess
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from core.base_manager import BaseManager
+from core.i18n import _
 from core.logging_config import get_logger
 from core.privileged import mhwd_command
 from core.subprocess_env import subprocess_env
-from core.i18n import _
 
 _logger = get_logger("MhwdManager")
 
@@ -80,6 +79,7 @@ class MhwdManager(BaseManager):
                 text=True,
                 timeout=timeout,
                 env=subprocess_env(),
+                check=False,
             )
             return result.stdout
         except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as exc:
@@ -163,6 +163,7 @@ class MhwdManager(BaseManager):
                 text=True,
                 timeout=10,
                 env=subprocess_env(),
+                check=False,
             )
             output = result.stdout
         except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
