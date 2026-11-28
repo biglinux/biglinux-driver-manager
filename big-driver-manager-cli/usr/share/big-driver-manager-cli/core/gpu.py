@@ -644,7 +644,7 @@ def write_atomically(target: Path, content: str) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as staging:
             os.fchmod(staging.fileno(), 0o644)  # system files: 0644 whatever the umask
             staging.write(content)
-        os.replace(staged, target)
+        os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
     except OSError:
         staged.unlink(missing_ok=True)
         raise

@@ -477,7 +477,7 @@ class TestSettingsManager(unittest.TestCase):
 
         mgr = self._make_manager()
         with (
-            patch("os.replace", wraps=os.replace) as replace,
+            patch("os.replace", wraps=os.replace) as replace,  # noqa: TID251 - observes the owner's replace
             patch("os.fsync", side_effect=AssertionError("fsync")),
         ):
             self.assertTrue(

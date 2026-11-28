@@ -19,7 +19,7 @@ def replace_file(path: str, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
-        os.replace(tmp_path, path)
+        os.replace(tmp_path, path)  # noqa: TID251 - the owner of program-state replaces
     except BaseException:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(tmp_path)
