@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/libadwaita-1.x-4A86CF" alt="libadwaita">
   <img src="https://img.shields.io/badge/Platform-BigLinux%20%7C%20Arch-1793D1?logo=archlinux&logoColor=white" alt="BigLinux | Arch">
   <img src="https://img.shields.io/badge/CLI-big--drivers-2E3440?logo=gnubash&logoColor=white" alt="CLI: big-drivers">
-  <img src="https://img.shields.io/badge/Translations-32%20locales-2EA44F" alt="32 locales">
+  <img src="https://img.shields.io/badge/Translations-30%20locales-2EA44F" alt="30 locales">
   <a href="biglinux-driver-manager/LICENSE"><img src="https://img.shields.io/badge/Interface-MIT-blue.svg" alt="Interface: MIT"></a>
   <a href="big-driver-manager-cli/LICENSE"><img src="https://img.shields.io/badge/CLI-GPL--3.0--or--later-blue.svg" alt="CLI: GPL-3.0-or-later"></a>
 </p>
@@ -100,7 +100,7 @@ the same version.
 
 ### Everywhere
 - **One password prompt per operation**, through polkit.
-- **Translated** into 32 locales: the interface, the command line and the
+- **Translated** into 30 locales: the interface, the command line and the
   polkit prompts.
 - **Accessible output**: colors only on a terminal; plain English for logs,
   pipes and the interface.
