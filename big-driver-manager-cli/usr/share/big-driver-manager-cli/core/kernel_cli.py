@@ -163,6 +163,10 @@ def _pamac(arguments: list[str]) -> int:
     print(term.dim("$ " + " ".join(cmd)), flush=True)
     try:
         return subprocess.run(cmd, check=False).returncode
+    except KeyboardInterrupt:
+        # Ctrl+C at Pamac's question reaches both; Pamac says what it did.
+        print(file=sys.stderr)
+        return EXIT_FAILED
     except OSError as error:
         _error(str(error))
         return EXIT_FAILED
