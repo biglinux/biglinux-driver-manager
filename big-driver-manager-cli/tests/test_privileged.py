@@ -69,7 +69,7 @@ class TestPacmanForms(unittest.TestCase):
                 pacman_to_cli(args)
 
     def test_package_names_cannot_become_options(self):
-        for name in ("-x", "--root=/", ".hidden", "a b", "a;b", "a/b", ""):
+        for name in ("-x", "--root=/", ".hidden", "a b", "a;b", "a/b", "", "linux\n"):
             with self.subTest(name=name), self.assertRaises(PrivilegedRequestError):
                 cli_to_pacman("install", [], [name])
 
@@ -112,6 +112,7 @@ class TestMhwd(unittest.TestCase):
             lambda: mhwd_args("install", "isa", "x"),
             lambda: mhwd_args("install", "pci", "x;reboot"),
             lambda: mhwd_args("install", "pci", "-f"),
+            lambda: mhwd_args("install", "pci", "video-nvidia\n"),
             lambda: mhwd_args("remove", "pci", "x", force=True),
         ):
             with self.assertRaises(PrivilegedRequestError):
@@ -151,6 +152,25 @@ class TestCommands(unittest.TestCase):
         with patch.object(privileged, "is_root", return_value=True):
             with self.assertRaises(PrivilegedRequestError):
                 pacman_command(["-U", "/tmp/x.pkg.tar.zst"])
+
+
+class TestEnvironment(unittest.TestCase):
+    def test_root_never_runs_another_command_line(self):
+        import importlib
+
+        try:
+            for euid, expected in (
+                (1000, "/tmp/cli"),
+                (0, "/usr/bin/big-driver-manager-cli"),
+            ):
+                with (
+                    self.subTest(euid=euid),
+                    patch.dict(privileged.os.environ, {"BDM_CLI_BIN": "/tmp/cli"}),
+                    patch.object(privileged.os, "geteuid", return_value=euid),
+                ):
+                    self.assertEqual(importlib.reload(privileged).CLI_BIN, expected)
+        finally:
+            importlib.reload(privileged)
 
 
 if __name__ == "__main__":
