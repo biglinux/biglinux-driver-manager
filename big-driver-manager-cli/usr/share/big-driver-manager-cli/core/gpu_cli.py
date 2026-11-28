@@ -657,10 +657,13 @@ def _uses_pacman(args: argparse.Namespace) -> bool:
     return bool(args.root or args.pmconfig) or LIVE_MARKER.exists()
 
 
-def _configure_as_root() -> int:
+def _configure_as_root(load: bool = True) -> int:
     if is_root():
-        return _configure()
-    return kernel_cli.elevate(["gpu", "configure"])
+        return _configure(load)
+    command = ["gpu", "configure"]
+    if not load:
+        command.append("--no-load")
+    return kernel_cli.elevate(command)
 
 
 def _install_with_pamac(args: argparse.Namespace) -> int:
@@ -695,7 +698,8 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
                 _("Installing the drivers failed (Pamac exit code {}).").format(code)
             )
             return EXIT_FAILED
-    return _configure_as_root()
+    # An open source plan loads no NVIDIA module, even one installed before.
+    return _configure_as_root(load=bool(plan.nvidia and plan.nvidia.branch))
 
 
 def _remove() -> int:

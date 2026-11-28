@@ -434,3 +434,20 @@ class TestPamacSteps(unittest.TestCase):
                 self.assertEqual(gpu_cli._remove(), 0)
         pamac.assert_not_called()
         self.assertEqual(run.call_args.args[0][:3], ["pacman", "-Rns", "--noconfirm"])
+
+    def test_free_install_loads_no_nvidia_module(self):
+        plan = gpu.GpuPlan(nvidia=None, install=["mesa"])
+        with (
+            patch.object(gpu_cli, "is_root", return_value=False),
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli, "_describe_plan"),
+            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+        ):
+            args = argparse.Namespace(free=True, nvidia_branch=None)
+            self.assertEqual(gpu_cli._install_with_pamac(args), 0)
+        elevate.assert_called_once_with(["gpu", "configure", "--no-load"])
