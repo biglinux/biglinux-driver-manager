@@ -157,6 +157,8 @@ if [[ -f "$FW_CACHE" ]] && [[ $dialog_count -lt $MAX_DIALOGS ]]; then
     fi
 fi
 
-# Mark as shown for this session
-mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
-touch "$SHOWN_FILE"
+# Only a run that showed something holds the next one back for an hour.
+if ((dialog_count > 0)); then
+    mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
+    touch "$SHOWN_FILE"
+fi
