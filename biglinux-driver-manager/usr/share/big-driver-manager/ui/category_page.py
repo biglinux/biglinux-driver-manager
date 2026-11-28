@@ -52,6 +52,17 @@ def _is_suggested(item) -> bool:
     return getattr(item, "detected", False) and not _covered_by_kernel(item)
 
 
+def _search_text(item) -> str:
+    """The lowercase text a search query is matched against."""
+    parts = [
+        item.name,
+        getattr(item, "description", ""),
+        getattr(item, "package", ""),
+        getattr(item, "detected_device_name", "") or "",
+    ]
+    return " ".join(parts).lower()
+
+
 def _init_brand_prefixes() -> None:
     if _BRAND_PREFIXES:
         return
@@ -227,28 +238,20 @@ class CategorySection(BaseSection):
 
         self.append(self._show_all_footer)
 
-        # Empty state
+        # Empty state, filled by _show_empty
         self._empty_status = Adw.StatusPage()
-        self._empty_status.set_icon_name("dialog-information-symbolic")
-        self._empty_status.set_title(_("No drivers needed for this category"))
-        self._empty_status.set_description(
-            _(
-                "No drivers in this category were automatically detected "
-                "as compatible with your hardware."
-            )
-        )
         self._empty_status.set_valign(Gtk.Align.CENTER)
         self._empty_status.set_vexpand(True)
         self._empty_status.set_visible(False)
 
-        show_all_btn = Gtk.Button(
+        self._empty_show_all_btn = Gtk.Button(
             label=_("Show drivers without detected compatibility")
         )
-        show_all_btn.add_css_class("suggested-action")
-        show_all_btn.add_css_class("pill")
-        show_all_btn.set_halign(Gtk.Align.CENTER)
-        show_all_btn.connect("clicked", self._on_show_all_request)
-        self._empty_status.set_child(show_all_btn)
+        self._empty_show_all_btn.add_css_class("suggested-action")
+        self._empty_show_all_btn.add_css_class("pill")
+        self._empty_show_all_btn.set_halign(Gtk.Align.CENTER)
+        self._empty_show_all_btn.connect("clicked", self._on_show_all_request)
+        self._empty_status.set_child(self._empty_show_all_btn)
 
         self.append(self._empty_status)
 
@@ -350,13 +353,23 @@ class CategorySection(BaseSection):
     def show_error(self, message: str) -> None:
         """Display an error message in place of the items list."""
         self._hide_loading()
-        self._empty_status.set_icon_name("dialog-error-symbolic")
-        self._empty_status.set_title(_("Detection Error"))
-        self._empty_status.set_description(message)
+        self._show_empty(
+            "dialog-error-symbolic", _("Detection Error"), message, offer_show_all=False
+        )
+        self._search_entry.set_visible(False)
+
+    def _show_empty(
+        self, icon_name: str, title: str, description: str, *, offer_show_all: bool
+    ) -> None:
+        """Replace the list with a status page."""
+        self._empty_status.set_icon_name(icon_name)
+        self._empty_status.set_title(title)
+        self._empty_status.set_description(description)
+        self._empty_show_all_btn.set_visible(offer_show_all)
         self._empty_status.set_visible(True)
         self._list_box.set_visible(False)
         self._status_label.set_visible(False)
-        self._search_entry.set_visible(False)
+        self._show_all_footer.set_visible(False)
 
     def _rebuild_list(self) -> None:
         """Rebuild the entire list from self._items."""
@@ -371,17 +384,15 @@ class CategorySection(BaseSection):
         self._is_grouped = False
 
         if not self._items:
-            self._empty_status.set_icon_name("dialog-information-symbolic")
-            self._empty_status.set_title(_("No drivers needed for this category"))
-            self._empty_status.set_description(
+            self._show_empty(
+                "dialog-information-symbolic",
+                _("No drivers needed for this category"),
                 _(
                     "No drivers in this category were detected as necessary "
                     "for your hardware."
-                )
+                ),
+                offer_show_all=False,
             )
-            self._empty_status.set_visible(True)
-            self._list_box.set_visible(False)
-            self._status_label.set_visible(False)
             self._search_entry.set_visible(False)
             return
 
@@ -587,41 +598,72 @@ class CategorySection(BaseSection):
         return row
 
     def _show_row(
-        self, row: Gtk.Box, item: DriverModule | FirmwareEntry | PeripheralEntry
+        self,
+        row: Gtk.Box,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        query: str,
+        brand_match: bool = False,
     ) -> bool:
-        """Show *row* when its driver is relevant or all drivers are asked for."""
-        show = (
-            self._show_all or _is_suggested(item) or getattr(item, "installed", False)
-        )
+        """Show *row* when it matches the search or, with no search, when its
+        driver is relevant or all drivers are asked for."""
+        if query:
+            show = brand_match or query in _search_text(item)
+        else:
+            show = (
+                self._show_all
+                or _is_suggested(item)
+                or getattr(item, "installed", False)
+            )
         row.set_visible(show)
         return show
 
     def _apply_visibility(self) -> None:
-        """Show/hide rows based on _show_all flag."""
+        """Show the rows the search, or else the Show all switch, selects."""
+        query = self._search_entry.get_text().strip().lower()
         if self._is_grouped:
             shown = []
-            for expander, _brand, rows in self._brand_expanders:
-                group = [item for row, item in rows if self._show_row(row, item)]
+            for expander, brand, rows in self._brand_expanders:
+                brand_match = bool(query) and query in brand.lower()
+                group = [
+                    item
+                    for row, item in rows
+                    if self._show_row(row, item, query, brand_match)
+                ]
                 expander.set_visible(bool(group))
                 expander.set_expanded(
-                    any(
+                    bool(query)
+                    or any(
                         _is_suggested(i) or getattr(i, "installed", False)
                         for i in group
                     )
                 )
                 shown.extend(group)
         else:
-            shown = [item for row, item in self._row_data if self._show_row(row, item)]
+            shown = [
+                item for row, item in self._row_data if self._show_row(row, item, query)
+            ]
 
         visible_count = len(shown)
         installed_count = sum(1 for i in shown if getattr(i, "installed", False))
         detected_count = sum(1 for i in shown if _is_suggested(i))
 
-        if visible_count == 0:
-            self._empty_status.set_visible(True)
-            self._list_box.set_visible(False)
-            self._status_label.set_visible(False)
-            self._show_all_footer.set_visible(False)
+        if visible_count == 0 and query:
+            self._show_empty(
+                "system-search-symbolic",
+                _("No matching drivers"),
+                _("No driver in this category matches the search."),
+                offer_show_all=False,
+            )
+        elif visible_count == 0:
+            self._show_empty(
+                "dialog-information-symbolic",
+                _("No drivers needed for this category"),
+                _(
+                    "No drivers in this category were automatically detected "
+                    "as compatible with your hardware."
+                ),
+                offer_show_all=True,
+            )
         else:
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
@@ -637,51 +679,23 @@ class CategorySection(BaseSection):
             self._status_label.set_visible(True)
 
             # Show footer "Show all" button when not all items are visible
-            has_hidden = not self._show_all and visible_count < len(self._row_data)
+            has_hidden = (
+                not query and not self._show_all and visible_count < len(self._row_data)
+            )
             self._show_all_footer.set_visible(has_hidden)
 
     # ------------------------------------------------------------------
     # Search
     # ------------------------------------------------------------------
 
-    def _on_search_changed(self, entry: Gtk.SearchEntry) -> None:
+    def _on_search_changed(self, _entry: Gtk.SearchEntry) -> None:
         if self._search_timeout_id:
             GLib.source_remove(self._search_timeout_id)
-        self._search_timeout_id = GLib.timeout_add(
-            300, self._apply_search_filter, entry
-        )
+        self._search_timeout_id = GLib.timeout_add(300, self._apply_search_filter)
 
-    def _apply_search_filter(self, entry: Gtk.SearchEntry) -> bool:
+    def _apply_search_filter(self) -> bool:
         self._search_timeout_id = 0
-        query = entry.get_text().strip().lower()
-        if not query:
-            self._apply_visibility()
-            return False
-
-        def _searchable(item) -> str:
-            parts = [
-                item.name,
-                getattr(item, "description", ""),
-                getattr(item, "package", ""),
-                getattr(item, "detected_device_name", "") or "",
-            ]
-            return " ".join(parts).lower()
-
-        if self._is_grouped:
-            for expander, brand_name, rows in self._brand_expanders:
-                brand_match = query in brand_name.lower()
-                group_visible = False
-                for row, item in rows:
-                    match = brand_match or query in _searchable(item)
-                    row.set_visible(match)
-                    if match:
-                        group_visible = True
-                expander.set_visible(group_visible)
-                if group_visible:
-                    expander.set_expanded(True)
-        else:
-            for row, item in self._row_data:
-                row.set_visible(query in _searchable(item))
+        self._apply_visibility()
         return False
 
     # ------------------------------------------------------------------

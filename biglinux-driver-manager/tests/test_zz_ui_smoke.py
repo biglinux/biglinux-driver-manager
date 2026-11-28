@@ -259,7 +259,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
         self.assertFalse(section._is_grouped)
         self.assertTrue(section._search_entry.get_visible())
         section._search_entry.set_text("wifi-driver-0")
-        section._apply_search_filter(section._search_entry)
+        section._apply_search_filter()
         section.set_show_all(True)
 
         progress = ProgressSpy()
@@ -685,3 +685,43 @@ class TestCategoryVisibility(unittest.TestCase):
         self.assertEqual(shown_names(section), {"brother-model-0"})
         section.set_show_all(True)
         self.assertEqual(len(shown_names(section)), 25)
+
+    def test_search_reaches_hidden_drivers(self):
+        # A page with no compatible driver hides its list; a search must still
+        # show the drivers it matches, and say so when it matches none.
+        items = [
+            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+        ]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._empty_status.get_visible())
+
+        section._search_entry.set_text("model-3")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), {"scanner-model-3"})
+        self.assertTrue(section._list_box.get_visible())
+        self.assertFalse(section._empty_status.get_visible())
+
+        section.set_show_all(True)
+        self.assertEqual(shown_names(section), {"scanner-model-3"})
+
+        section._search_entry.set_text("no-such-driver")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), set())
+        self.assertTrue(section._empty_status.get_visible())
+        self.assertFalse(section._list_box.get_visible())
+        self.assertFalse(section._empty_show_all_btn.get_visible())
+
+        section._search_entry.set_text("")
+        section._apply_search_filter()
+        self.assertEqual(len(shown_names(section)), 8)
+
+    def test_grouped_search_reaches_hidden_drivers(self):
+        items = [
+            make_item(f"brother-model-{idx}", category="printer") for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._is_grouped)
+        section._search_entry.set_text("epson-model-4")
+        section._apply_search_filter()
+        self.assertEqual(shown_names(section), {"epson-model-4"})
+        self.assertTrue(section._list_box.get_visible())
