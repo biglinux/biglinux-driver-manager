@@ -841,3 +841,44 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
             mesa_drivers=[],
         )
         self.assert_described(action_buttons(page, "Remove"), "bt-firmware")
+
+
+def build_mesa(mesa_mod):
+    with patch.object(
+        mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
+    ):
+        return mesa_mod.MesaSection()
+
+
+class TestMesaSwitchPlanning(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+        self.mesa_mod = importlib.import_module("ui.mesa_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        self.button = gtk.Button(label="Switch")
+        self.driver = {"id": "big", "name": "mesa-big", "active": False}
+
+    def test_second_click_waits_for_the_plan(self):
+        # Planning takes seconds; a second click must not stack a second
+        # confirmation dialog, and the button shows the wait.
+        mesa = build_mesa(self.mesa_mod)
+        with patch("threading.Thread") as thread:
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+        self.assertEqual(thread.call_count, 1)
+        self.assertFalse(self.button._sensitive)
+
+    def test_failed_plan_is_reported(self):
+        mesa = build_mesa(self.mesa_mod)
+        mesa.mesa_manager = MagicMock()
+        mesa.mesa_manager.plan_switch.side_effect = OSError("pacman not found")
+        mesa._show_completion_dialog = MagicMock()
+        with patch("threading.Thread") as thread:
+            mesa._on_mesa_switch_clicked(self.button, self.driver)
+        thread.call_args.kwargs["target"]()
+        mesa._show_completion_dialog.assert_called_once()
+        self.assertIn(
+            "pacman not found", mesa._show_completion_dialog.call_args.args[1]
+        )
+        self.assertTrue(self.button._sensitive)
+        self.assertEqual(self.button.get_label(), "Switch")

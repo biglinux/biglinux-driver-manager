@@ -65,6 +65,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         # the UI construction blocking-free. Pessimistic default is False
         # (hides video-virtualmachine until detection confirms otherwise).
         self._is_vm = False
+        # Switch button whose plan is being computed; None when idle
+        self._mesa_plan_button: Gtk.Button | None = None
         # Packages available in the enabled repos; None = unknown
         self._repo_set: set[str] | None = None
         _init_mesa_names()
@@ -546,22 +548,47 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # ------------------------------------------------------------------
 
     def _on_mesa_switch_clicked(self, button: Gtk.Button, driver: dict) -> None:
-        if driver.get("active", False):
-            return  # already active, nothing to do
+        if driver.get("active", False) or self._mesa_plan_button is not None:
+            return  # already active, or another plan is on its way
         human = _MESA_HUMAN_NAMES.get(driver.get("id", ""), {})
         name = human.get("title", driver["name"])
         driver_id = driver.get("id", driver["name"])
 
-        # The plan queries pacman: off the main loop.
+        # The plan queries pacman for seconds: off the main loop, with the
+        # button showing the wait.
+        self._mesa_plan_button = button
+        button.set_sensitive(False)
+        button.set_child(Adw.Spinner())
         import threading
 
         def plan_thread() -> None:
-            plan = self.mesa_manager.plan_switch(driver_id)
+            try:
+                plan = self.mesa_manager.plan_switch(driver_id)
+            except Exception as exc:  # noqa: BLE001 - shown in place of the dialog
+                GLib.idle_add(self._mesa_plan_failed, name, str(exc))
+                return
             GLib.idle_add(self._present_mesa_dialog, driver_id, name, plan)
 
         threading.Thread(target=plan_thread, daemon=True).start()
 
+    def _end_mesa_plan(self) -> None:
+        button, self._mesa_plan_button = self._mesa_plan_button, None
+        if button is not None:
+            button.set_label(_("Switch"))
+            button.set_sensitive(True)
+
+    def _mesa_plan_failed(self, name: str, error: str) -> bool:
+        self._end_mesa_plan()
+        self._show_completion_dialog(
+            _("Change Video Driver"),
+            _("{} cannot be applied now:").format(name) + "\n\n" + error,
+            "error",
+        )
+        return False
+
     def _present_mesa_dialog(self, driver_id: str, name: str, plan) -> bool:
+        self._end_mesa_plan()
+
         def packages(items: list[str]) -> str:
             return ", ".join(GLib.markup_escape_text(p) for p in items)
 
