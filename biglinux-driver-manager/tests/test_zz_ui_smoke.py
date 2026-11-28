@@ -771,15 +771,25 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         section = MagicMock()
         win._category_sections = {"wifi": section}
         win._categories_ready = True
-        with patch.object(win, "_navigate_to"):
-            # A confirmation open, then the operation it starts.
-            for dialog in (adw.AlertDialog(), win.progress_dialog):
-                dialog.present(win)
-                win.request_install("broadcom-wl")
-                section.prompt_install.assert_not_called()
-                dialog.close()
-                section.prompt_install.assert_called_once()
-                section.prompt_install.reset_mock()
+        idle = []
+        confirmation = adw.AlertDialog()
+        with (
+            patch.object(win, "_navigate_to"),
+            patch.object(window_mod.GLib, "idle_add", side_effect=idle.append),
+        ):
+            confirmation.present(win)
+            win.request_install("broadcom-wl")
+            # The confirmation closes, then its response starts the operation.
+            confirmation.close()
+            win.progress_dialog.present(win)
+            for callback in idle:
+                callback()
+            section.prompt_install.assert_not_called()
+            idle.clear()
+            win.progress_dialog.close()
+            for callback in idle:
+                callback()
+        section.prompt_install.assert_called_once()
 
 
 class TestProgressDialogFocus(unittest.TestCase):

@@ -882,8 +882,10 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self._handle_pending_install()
 
     def _on_visible_dialog_changed(self, *_args) -> None:
+        # A confirmation closes before its response handler opens the
+        # progress dialog: look again once that handler has run.
         if self._categories_ready:
-            self._handle_pending_install()
+            GLib.idle_add(self._handle_pending_install)
 
     def _handle_pending_install(self) -> None:
         if self.get_visible_dialog() is not None:
