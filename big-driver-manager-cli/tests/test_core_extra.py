@@ -32,6 +32,20 @@ class TestNetworkPrinters(unittest.TestCase):
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
 
+    def test_announced_manufacturers_reach_their_packages(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = "".join(
+            f'=;eth0;IPv4;P{i};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"usb_MFG={mfg}" "ty=M"\n'
+            for i, mfg in enumerate(
+                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme")
+            )
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual(
+            [p.manufacturer for p in printers], ["Hp", "Konica", "Fuji", "Acme"]
+        )
+
     def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
 

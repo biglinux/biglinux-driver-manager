@@ -526,6 +526,15 @@ _MDNS_MFG_KEYWORDS: dict[str, list[str]] = {
 }
 
 
+def _manufacturer_key(text: str) -> str:
+    """The table's key for a manufacturer as printers announce it ("KONICA
+    MINOLTA", "FUJI XEROX", "Hewlett-Packard"), or "" for one it lacks."""
+    words = re.split(r"[\s-]+", text.strip().lower())
+    if words[0] == "hewlett":
+        return "hp"
+    return next((key for key in _MDNS_MFG_KEYWORDS if words[0].startswith(key)), "")
+
+
 def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
     """Discover printers on the local network using avahi-browse (mDNS/DNS-SD).
 
@@ -596,7 +605,8 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
                 k, v = entry.split("=", 1)
                 txt_dict[k.strip().lower()] = v.strip()
 
-        manufacturer = txt_dict.get("usb_mfg", "")
+        announced = txt_dict.get("usb_mfg", "")
+        manufacturer = _manufacturer_key(announced).capitalize() or announced
         model = txt_dict.get("usb_mdl", "") or txt_dict.get("ty", "")
         if not model:
             # Try product field: product=(Model Name)
@@ -605,13 +615,7 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
                 model = product[1:-1]
 
         if not manufacturer and friendly_name:
-            # Guess manufacturer from the friendly name
-            words = friendly_name.split()
-            first_word = words[0].lower() if words else ""
-            for mfg_key in _MDNS_MFG_KEYWORDS:
-                if first_word.startswith(mfg_key):
-                    manufacturer = mfg_key.capitalize()
-                    break
+            manufacturer = _manufacturer_key(friendly_name).capitalize()
 
         printers.append(
             NetworkPrinter(
