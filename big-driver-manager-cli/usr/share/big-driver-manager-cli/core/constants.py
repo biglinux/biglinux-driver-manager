@@ -13,7 +13,7 @@ APP_NAME = "Big Driver Manager"
 APP_ID = "br.com.biglinux.drivermanager"
 APP_VERSION = "2.0.1"
 APP_AUTHOR = "BigLinux Team"
-APP_WEBSITE = "https://github.com/communitybig/big-driver-manager"
+APP_WEBSITE = "https://github.com/biglinux/biglinux-driver-manager"
 
 # Paths
 CONFIG_DIR = os.path.expanduser("~/.config/big-driver-manager")

@@ -113,11 +113,11 @@ sudo pacman -S big-driver-manager
 
 ```bash
 # Clone the repository
-git clone https://github.com/communitybig/big-driver-manager.git
-cd big-driver-manager
+git clone https://github.com/biglinux/biglinux-driver-manager.git
+cd biglinux-driver-manager/biglinux-driver-manager
 
 # Run directly (requires dependencies installed). The core comes from
-# big-driver-manager-cli: installed, cloned next to this repository,
+# big-driver-manager-cli: installed, the directory next to this one,
 # or pointed at with BDM_CLI_DIR=/path/to/usr/share/big-driver-manager-cli
 python usr/share/big-driver-manager/main.py
 ```
