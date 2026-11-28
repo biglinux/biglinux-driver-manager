@@ -20,6 +20,7 @@ CLI_BIN = (os.geteuid() != 0 and os.environ.get("BDM_CLI_BIN")) or (
 )
 PKEXEC = "pkexec"
 PACMAN = "/usr/bin/pacman"
+PAMAC = "/usr/bin/pamac"
 MHWD = "/usr/bin/mhwd"
 
 # Package names as pacman accepts them. A leading "-" or "." is refused so a

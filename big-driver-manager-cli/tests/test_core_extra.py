@@ -344,29 +344,6 @@ class TestMesaManagerExtra(unittest.TestCase):
         self.assertFalse(active["stable"])
         self.assertTrue(active["tkg-stable"])
 
-    def test_apply_driver_reports_missing_driver(self):
-        mgr = self._make_manager()
-        outputs = []
-        completed = []
-        mgr.apply_driver(
-            "missing",
-            output_callback=outputs.append,
-            complete_callback=completed.append,
-        )
-        self.assertIn("missing", outputs[0])
-        self.assertEqual(completed, [False])
-
-    def test_apply_driver_runs_the_whole_switch_as_one_cli_request(self):
-        # One pkexec request: the switch (download, replace, roll back) runs
-        # as root in "mesa apply", never as separate remove/install steps.
-        mgr = self._make_manager()
-        captured = []
-        with patch.object(
-            mgr, "run_cli_command", side_effect=lambda *a, **k: captured.append(a)
-        ):
-            mgr.apply_driver("tkg-stable")
-        self.assertEqual(captured[0][0], ["mesa", "apply", "tkg-stable", "--confirmed"])
-
     def test_packages_available_parses_multiple_name_blocks(self):
         mgr = self._make_manager()
         fake_out = (

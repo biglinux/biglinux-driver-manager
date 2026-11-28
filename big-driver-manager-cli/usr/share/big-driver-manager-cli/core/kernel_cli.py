@@ -24,6 +24,7 @@ from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
     CLI_BIN,
     PACMAN,
+    PAMAC,
     PKEXEC,
     PrivilegedRequestError,
     is_root,
@@ -120,7 +121,7 @@ def elevate(argv: list[str]) -> int:
 
 
 def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
-    if args.yes or args.confirmed:
+    if args.yes or getattr(args, "confirmed", False):
         return True
     if not sys.stdin.isatty():
         _error(_("There is no terminal to confirm in: add --yes."))
@@ -137,6 +138,18 @@ def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     # Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
     # letter is compared. English "y" is always accepted too.
     return answer[0] in {"y", _("y")[:1].lower()}
+
+
+def _pamac(arguments: list[str]) -> int:
+    """pamac as the calling user, in the terminal: it shows the transaction
+    and asks its own questions there."""
+    cmd = [PAMAC, *arguments]
+    print(term.dim("$ " + " ".join(cmd)), flush=True)
+    try:
+        return subprocess.run(cmd, check=False).returncode
+    except OSError as error:
+        _error(str(error))
+        return EXIT_FAILED
 
 
 def _pacman(arguments: list[str]) -> int:

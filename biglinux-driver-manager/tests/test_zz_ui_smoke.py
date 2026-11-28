@@ -861,6 +861,19 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertTrue(self.button._sensitive)
         self.assertEqual(self.button.get_label(), "Switch")
 
+    def test_confirmed_switch_asks_pamac_to_install_the_variant_only(self):
+        from core.mesa_manager import MesaSwitchPlan
+
+        mesa = build_mesa(self.mesa_mod)
+        mesa.mesa_manager = MagicMock()
+        mesa.progress_dialog = ProgressSpy()
+        plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big", "lib32-mesa-big"])
+        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        pamac = mesa.mesa_manager.run_pamac_installer
+        pamac.assert_called_once()
+        self.assertEqual(pamac.call_args.args, (["mesa-big", "lib32-mesa-big"],))
+        self.assertNotIn("remove", pamac.call_args.kwargs)
+
 
 class TestNvidiaProprietaryDetection(unittest.TestCase):
     def setUp(self):
