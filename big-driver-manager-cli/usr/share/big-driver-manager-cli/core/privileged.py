@@ -106,17 +106,6 @@ def pacman_command(args: list[str]) -> list[str]:
     return [PKEXEC, CLI_BIN, *verb]
 
 
-def mhwd_command(action: str, bus: str, config: str, force: bool = False) -> list[str]:
-    """The command to install or remove an mhwd configuration."""
-    args = mhwd_args(action, bus, config, force)
-    if is_root():
-        return [MHWD, *args]
-    verb = ["mhwd", action, bus, config]
-    if force:
-        verb.append("--force")
-    return [PKEXEC, CLI_BIN, *verb]
-
-
 def cli_command(args: list[str]) -> list[str]:
     """The command line itself (it validates its arguments): directly when
     already root, through pkexec otherwise."""

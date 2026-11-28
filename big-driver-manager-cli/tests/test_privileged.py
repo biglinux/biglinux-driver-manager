@@ -12,7 +12,6 @@ from core.privileged import (
     PrivilegedRequestError,
     cli_to_pacman,
     mhwd_args,
-    mhwd_command,
     pacman_command,
     pacman_to_cli,
 )
@@ -129,27 +128,12 @@ class TestCommands(unittest.TestCase):
             cmd = pacman_command(["-R", "--noconfirm", "x"])
             self.assertEqual(cmd[:2], ["pkexec", privileged.CLI_BIN])
             self.assertNotIn("pacman", cmd)
-            self.assertEqual(
-                mhwd_command("install", "pci", "video-nvidia", force=True),
-                [
-                    "pkexec",
-                    privileged.CLI_BIN,
-                    "mhwd",
-                    "install",
-                    "pci",
-                    "video-nvidia",
-                    "--force",
-                ],
-            )
 
     def test_root_runs_the_tools_directly(self):
         with patch.object(privileged, "is_root", return_value=True):
             self.assertEqual(
                 pacman_command(["-R", "--noconfirm", "x"]),
                 [privileged.PACMAN, "-R", "--noconfirm", "x"],
-            )
-            self.assertEqual(
-                mhwd_command("remove", "pci", "x"), [privileged.MHWD, "-r", "pci", "x"]
             )
 
     def test_root_still_refuses_unknown_forms(self):
