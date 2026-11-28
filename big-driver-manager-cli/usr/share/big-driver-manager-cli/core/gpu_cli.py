@@ -710,7 +710,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
             )
             return EXIT_FAILED
     # An open source plan loads no NVIDIA module, even one installed before.
-    return _configure_as_root(load=not getattr(args, "free", False))
+    return _configure_as_root(load=_nonfree(args))
 
 
 def _remove() -> int:
@@ -764,9 +764,10 @@ def _configure(load: bool = True) -> int:
         _done(_("Graphics drivers ready."))
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
-    if load:
-        # The other drivers just installed (Broadcom wl); the plan's NVIDIA
-        # module is a recommendation, not installed.
+    # Broadcom wl once installed; the plan's commands are recommendations, and
+    # without the package they would only unload the open Wi-Fi drivers.
+    wl = any(p == "broadcom-wl-dkms" or p.endswith("-broadcom-wl") for p in installed)
+    if load and wl:
         _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))

@@ -520,18 +520,46 @@ class TestPamacSteps(unittest.TestCase):
                 ["modprobe", "nvidia_drm"],
             ]
         )
-        commands = []
-        with (
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
-            patch.object(gpu_cli, "_build_plan", return_value=plan),
-            patch.object(gpu_cli, "_clean_up_nvidia"),
-            patch.object(gpu_cli, "_enable_services"),
-            patch.object(
-                gpu_cli, "_run", side_effect=lambda c: commands.append(c) or True
+        for installed, expected in (
+            (
+                {"mesa", "linux612-broadcom-wl"},
+                [["modprobe", "-r", "b43"], ["modprobe", "wl"]],
             ),
+            # Without broadcom-wl the open Wi-Fi drivers stay loaded.
+            ({"mesa"}, []),
         ):
-            self.assertEqual(gpu_cli._configure(), 0)
-        self.assertEqual(commands, [["modprobe", "-r", "b43"], ["modprobe", "wl"]])
+            commands = []
+            with (
+                patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+                patch.object(gpu_cli, "_build_plan", return_value=plan),
+                patch.object(gpu_cli, "_clean_up_nvidia"),
+                patch.object(gpu_cli, "_enable_services"),
+                patch.object(
+                    gpu_cli,
+                    "_run",
+                    side_effect=lambda c, out=commands: out.append(c) or True,
+                ),
+            ):
+                self.assertEqual(gpu_cli._configure(), 0)
+            self.assertEqual(commands, expected, installed)
+
+    def test_cmdline_free_install_loads_nothing(self):
+        plan = gpu.GpuPlan(nvidia=None)
+        with (
+            patch.object(gpu_cli, "is_root", return_value=False),
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli, "_describe_plan"),
+            patch.object(gpu_cli, "_cmdline_args", return_value=["driver=free"]),
+            patch.object(gpu_cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+        ):
+            args = argparse.Namespace(free=False, from_cmdline=True, nvidia_branch=None)
+            self.assertEqual(gpu_cli._install_with_pamac(args), 0)
+        elevate.assert_called_once_with(["gpu", "configure", "--no-load"])
 
     def test_nonfree_install_without_nvidia_loads_modules(self):
         plan = gpu.GpuPlan(nvidia=None, install=["broadcom-wl"])
