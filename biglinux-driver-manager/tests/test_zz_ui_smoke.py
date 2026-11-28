@@ -651,3 +651,37 @@ class TestWindowLayout(unittest.TestCase):
                 getattr(breakpoint, "setters", []),
                 breakpoint._kwargs["condition"]._kwargs["text"],
             )
+
+
+def printer_section(category_mod, items):
+    section = category_mod.CategorySection(
+        title="Printers",
+        description="Printer drivers",
+        icon_name="printer-symbolic",
+        category_id="printer",
+    )
+    section.set_items(items)
+    return section
+
+
+def shown_names(section) -> set[str]:
+    return {item.name for row, item in section._row_data if row.get_visible()}
+
+
+class TestCategoryVisibility(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+        self.category_mod = importlib.import_module("ui.category_page")
+
+    def test_grouped_brand_hides_unrelated_drivers(self):
+        # One installed Brother driver must not reveal every Brother driver
+        # while the page shows only detected or installed ones.
+        items = [
+            make_item(f"brother-model-{idx}", category="printer", installed=idx == 0)
+            for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        section = printer_section(self.category_mod, items)
+        self.assertTrue(section._is_grouped)
+        self.assertEqual(shown_names(section), {"brother-model-0"})
+        section.set_show_all(True)
+        self.assertEqual(len(shown_names(section)), 25)

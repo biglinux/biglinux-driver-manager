@@ -114,7 +114,9 @@ class CategorySection(BaseSection):
         ] = []
         self._brand_expanders: list[
             tuple[
-                Gtk.Expander, str, list[DriverModule | FirmwareEntry | PeripheralEntry]
+                Gtk.Expander,
+                str,
+                list[tuple[Gtk.Box, DriverModule | FirmwareEntry | PeripheralEntry]],
             ]
         ] = []
         self.progress_dialog = None
@@ -466,10 +468,12 @@ class CategorySection(BaseSection):
             header_box.append(title_lbl)
 
             items_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+            rows = []
             for item in items:
                 child = self._build_row(item)
                 items_box.append(child)
-                self._row_data.append((child, item))
+                rows.append((child, item))
+            self._row_data.extend(rows)
 
             expander = Gtk.Expander()
             expander.set_label_widget(header_box)
@@ -478,7 +482,7 @@ class CategorySection(BaseSection):
             expander.set_margin_bottom(4)
 
             self._list_box.append(expander)
-            self._brand_expanders.append((expander, brand, items))
+            self._brand_expanders.append((expander, brand, rows))
 
         self._list_box.set_visible(True)
         self._search_entry.set_visible(True)
@@ -582,44 +586,36 @@ class CategorySection(BaseSection):
 
         return row
 
+    def _show_row(
+        self, row: Gtk.Box, item: DriverModule | FirmwareEntry | PeripheralEntry
+    ) -> bool:
+        """Show *row* when its driver is relevant or all drivers are asked for."""
+        show = (
+            self._show_all or _is_suggested(item) or getattr(item, "installed", False)
+        )
+        row.set_visible(show)
+        return show
+
     def _apply_visibility(self) -> None:
         """Show/hide rows based on _show_all flag."""
-        visible_count = 0
-        installed_count = 0
-        detected_count = 0
-
         if self._is_grouped:
-            for expander, _brand, items in self._brand_expanders:
-                has_relevant = any(
-                    _is_suggested(i) or getattr(i, "installed", False) for i in items
+            shown = []
+            for expander, _brand, rows in self._brand_expanders:
+                group = [item for row, item in rows if self._show_row(row, item)]
+                expander.set_visible(bool(group))
+                expander.set_expanded(
+                    any(
+                        _is_suggested(i) or getattr(i, "installed", False)
+                        for i in group
+                    )
                 )
-                show = self._show_all or has_relevant
-                expander.set_visible(show)
-                expander.set_expanded(has_relevant)
-                if show:
-                    # Restore individual row visibility
-                    for row, item in self._row_data:
-                        if item in items:
-                            row.set_visible(True)
-                    for i in items:
-                        if getattr(i, "installed", False):
-                            installed_count += 1
-                        if _is_suggested(i):
-                            detected_count += 1
-                    visible_count += len(items)
+                shown.extend(group)
         else:
-            # Flat mode: toggle individual rows
-            for row, item in self._row_data:
-                detected = _is_suggested(item)
-                installed = getattr(item, "installed", False)
-                show = self._show_all or detected or installed
-                row.set_visible(show)
-                if show:
-                    visible_count += 1
-                    if installed:
-                        installed_count += 1
-                    if detected:
-                        detected_count += 1
+            shown = [item for row, item in self._row_data if self._show_row(row, item)]
+
+        visible_count = len(shown)
+        installed_count = sum(1 for i in shown if getattr(i, "installed", False))
+        detected_count = sum(1 for i in shown if _is_suggested(i))
 
         if visible_count == 0:
             self._empty_status.set_visible(True)
@@ -641,12 +637,7 @@ class CategorySection(BaseSection):
             self._status_label.set_visible(True)
 
             # Show footer "Show all" button when not all items are visible
-            total_items = (
-                len(self._row_data)
-                if not self._is_grouped
-                else sum(len(items) for _, _, items in self._brand_expanders)
-            )
-            has_hidden = not self._show_all and visible_count < total_items
+            has_hidden = not self._show_all and visible_count < len(self._row_data)
             self._show_all_footer.set_visible(has_hidden)
 
     # ------------------------------------------------------------------
@@ -677,12 +668,10 @@ class CategorySection(BaseSection):
             return " ".join(parts).lower()
 
         if self._is_grouped:
-            for expander, brand_name, items in self._brand_expanders:
+            for expander, brand_name, rows in self._brand_expanders:
                 brand_match = query in brand_name.lower()
                 group_visible = False
-                for row, item in self._row_data:
-                    if item not in items:
-                        continue
+                for row, item in rows:
                     match = brand_match or query in _searchable(item)
                     row.set_visible(match)
                     if match:
