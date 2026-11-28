@@ -451,3 +451,16 @@ class TestPamacSteps(unittest.TestCase):
             args = argparse.Namespace(free=True, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
         elevate.assert_called_once_with(["gpu", "configure", "--no-load"])
+
+    def test_configure_without_the_card_changes_nothing(self):
+        with (
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL]),
+            patch.object(gpu_cli, "_set_up") as set_up,
+            patch.object(gpu_cli, "_clean_up_nvidia") as clean_up,
+        ):
+            self.assertEqual(gpu_cli._configure(load=False), 0)
+        set_up.assert_not_called()
+        clean_up.assert_not_called()

@@ -168,6 +168,10 @@ def display_devices(devices: list[PciDevice]) -> list[PciDevice]:
     return [d for d in devices if d.is_display]
 
 
+def nvidia_gpus(devices: list[PciDevice]) -> list[PciDevice]:
+    return [d for d in display_devices(devices) if d.vendor == VENDOR_NVIDIA]
+
+
 def detect_virtualization() -> str | None:
     """systemd-detect-virt's answer for a VM ("oracle", "vmware", "kvm"...)."""
     try:
@@ -484,7 +488,7 @@ def build_plan(
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
     """
     display = display_devices(devices)
-    nvidia = [d for d in display if d.vendor == VENDOR_NVIDIA]
+    nvidia = nvidia_gpus(devices)
     # Hybrid means an Intel or AMD GPU next to the NVIDIA one; a server's BMC
     # VGA (ASPEED, Matrox) is no second GPU to switch to.
     others = [d for d in display if d.vendor in (VENDOR_INTEL, VENDOR_AMD)]

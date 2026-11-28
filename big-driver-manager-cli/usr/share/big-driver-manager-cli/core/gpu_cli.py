@@ -737,6 +737,11 @@ def _configure(load: bool = True) -> int:
         _error(_("The installed packages could not be read; nothing was changed."))
         return EXIT_FAILED
     branch = gpu.installed_branch(installed)
+    if branch and not gpu.nvidia_gpus(gpu.scan_pci()):
+        # The driver without its card (CUDA, an external GPU unplugged): its
+        # files wait for the card, untouched.
+        _print(term.info(_("No NVIDIA GPU in this computer: nothing to set up.")))
+        return EXIT_OK
     args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch=branch)
     try:
         plan = _build_plan(args, installed)
@@ -1186,9 +1191,7 @@ def _status_info() -> dict:
         "nvidia_fallback": gpu_fallback.recorded(),
         "nvidia_fallback_persisted": gpu_fallback.persisted_reason(Path("/")),
         "hybrid": gpu_mode.is_hybrid(devices),
-        "nvidia": any(
-            d.vendor == gpu.VENDOR_NVIDIA for d in gpu.display_devices(devices)
-        ),
+        "nvidia": bool(gpu.nvidia_gpus(devices)),
         "nvidia_driver": gpu.installed_branch(gpu.installed_packages()),
     }
 
