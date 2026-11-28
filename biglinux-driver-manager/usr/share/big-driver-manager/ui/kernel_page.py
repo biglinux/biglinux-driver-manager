@@ -373,7 +373,7 @@ class KernelSection(BaseSection):
             title_row.append(self._create_badge(badge_text, badge_style))
         text_col.append(title_row)
 
-        subtitle_parts = [kernel["version"]]
+        subtitle_parts = [kernel.get("installed_version") or kernel["version"]]
         if ktype.type_desc:
             subtitle_parts.append(ktype.type_desc)
         sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))

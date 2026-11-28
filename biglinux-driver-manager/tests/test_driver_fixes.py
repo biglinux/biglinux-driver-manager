@@ -603,6 +603,14 @@ class TestKernelDetectionByModules(unittest.TestCase):
         self.assertNotIn("source", page["linux618"])
         self.assertEqual(obsolete, [])
 
+    def test_installed_kernel_keeps_its_version(self):
+        with TemporaryDirectory() as t:
+            available = self._real_system(Path(t)).get_available_kernels()
+        page = {k["name"]: k for k in available}
+        self.assertEqual(page["linux618"]["installed_version"], "6.18.50-1")
+        self.assertEqual(page["linux618"]["version"], "1.0-1")
+        self.assertNotIn("installed_version", page["linux612"])
+
     def test_eol_official_kernel_is_still_obsolete(self):
         from core.kernel_manager import KernelManager
 

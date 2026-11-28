@@ -53,6 +53,8 @@ class KernelInfo(TypedDict, total=False):
     source: str
     kver: str
     big: bool
+    # An installed kernel the repositories offer: ``version`` is theirs.
+    installed_version: str
 
 
 @dataclass(frozen=True)
@@ -352,7 +354,7 @@ class KernelManager(BaseManager):
 
         # Get installed kernels to mark them
         installed_kernels = self.get_installed_kernels()
-        installed_names = [k["name"] for k in installed_kernels]
+        installed_versions = {k["name"]: k["version"] for k in installed_kernels}
 
         # Filter out duplicates and excluded patterns
         filtered_kernels = []
@@ -374,7 +376,9 @@ class KernelManager(BaseManager):
                 continue
 
             seen_kernels.add(kernel_name)
-            kernel["installed"] = kernel_name in installed_names
+            kernel["installed"] = kernel_name in installed_versions
+            if kernel["installed"]:
+                kernel["installed_version"] = installed_versions[kernel_name]
             self._add_kernel_flags(kernel)
             filtered_kernels.append(kernel)
 
