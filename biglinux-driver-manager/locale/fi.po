@@ -562,25 +562,6 @@ msgstr ""
 "Tältä luokalta ei havaittu laitteistosi kannalta tarpeellisia ajureita."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 ajuri"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} ohjainta"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} havaittu"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} asennettu"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Havaittu"
@@ -631,11 +612,6 @@ msgstr "Asenna {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Poista {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} ohjainta · {detected} havaittu · {installed} asennettu"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -732,23 +708,6 @@ msgstr "Siirry ohjaimiin"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Kaikki {} suositellut video-ohjelmistopaketit laitteistollesi {} on "
-"asennettu."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} / {} suositellusta paketista ei ole asennettu."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Asenna kaikki {} suositellut"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Jo asennettu ({})"
 
@@ -765,24 +724,8 @@ msgid "Install Recommended Packages"
 msgstr "Asenna suositellut paketit"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Asennetaanko <b>{}</b> pakettia?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Asenna kaikki"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Asennetaan {} pakettia"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -824,6 +767,57 @@ msgstr "Tiedot"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Varoitus"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing}/{total} suositellusta paketista ei ole asennettu."
+msgstr[1] "{missing}/{total} suositellusta paketista ei ole asennettu."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "Laitteistollesi {vendor} suositeltu videopaketti on asennettu."
+msgstr[1] ""
+"Kaikki {total} laitteistollesi {vendor} suositeltua videopakettia on "
+"asennettu."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Asenna kaikki suositellut ({})"
+msgstr[1] "Asenna kaikki suositellut ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Asennetaanko <b>{}</b> paketti?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Asennetaanko <b>{}</b> pakettia?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Asennetaan {} paketti"
+msgstr[1] "Asennetaan {} pakettia"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -905,16 +899,6 @@ msgid "Your system is using only default drivers."
 msgstr "Järjestelmäsi käyttää vain oletusajureita."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} asennettua ajuria {cats} kategoriassa"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} asennettu"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Käynnissä"
 
@@ -926,6 +910,20 @@ msgstr "MHWD-ajuri"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktiivinen"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} asennettu ohjain"
+msgstr[1] "{} asennettua ohjainta"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} luokka"
+msgstr[1] "{} luokkaa"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1146,11 +1144,6 @@ msgid "Real-Time (Advanced)"
 msgstr "Reaaliaikainen (Edistynyt)"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Näytä {} saatavilla"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "Piilota käytettävissä olevat ytimet"
 
@@ -1278,6 +1271,13 @@ msgstr "Kaikki vanhentuneet ytimet poistettu onnistuneesti."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Mitä uutta Linuxissa {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Näytä {} käytettävissä oleva ydin"
+msgstr[1] "Näytä {} käytettävissä olevaa ydintä"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1991,16 +1991,6 @@ msgid "Manage"
 msgstr "Hallitse"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Pakettitietokanta päivitettiin viimeksi {} päivää sitten. Päivitä "
-"järjestelmäsi ennen ohjainten asentamista, jotta vältät latausvirheet ja "
-"puuttuvat paketit."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "Näytetään kaikki ajurit, myös yhteensopimattomat"
 
@@ -2016,6 +2006,23 @@ msgstr "Yritä uudelleen"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} ei ole tämän ohjelman tarjoamien ohjainten joukossa."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"Pakettitietokanta päivitettiin viimeksi {} päivä sitten. Päivitä "
+"järjestelmäsi ennen ohjainten asentamista, jotta vältät latausvirheet ja "
+"puuttuvat paketit."
+msgstr[1] ""
+"Pakettitietokanta päivitettiin viimeksi {} päivää sitten. Päivitä "
+"järjestelmäsi ennen ohjainten asentamista, jotta vältät latausvirheet ja "
+"puuttuvat paketit."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2544,6 +2551,27 @@ msgstr "Mikään tämän luokan ajuri ei vastaa hakua."
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} on jo asennettu."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} ohjain"
+msgstr[1] "{} ohjainta"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} havaittu"
+msgstr[1] "{} havaittu"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} asennettu"
+msgstr[1] "{} asennettu"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

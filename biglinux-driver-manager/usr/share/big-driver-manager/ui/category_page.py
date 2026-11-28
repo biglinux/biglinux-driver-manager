@@ -17,7 +17,7 @@ from core.driver_installer import DriverInstaller
 from core.hardware_detect import WiredLink
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.tooltip_helper import TooltipHelper, build_tooltip_body
 from utils.ui_constants import ICON_SIZE_ITEM
 
@@ -51,6 +51,18 @@ def _covered_by_kernel(item) -> bool:
 def _is_suggested(item) -> bool:
     """Detected hardware that still needs this driver."""
     return getattr(item, "detected", False) and not _covered_by_kernel(item)
+
+
+def _driver_count(n: int) -> str:
+    return ngettext("{} driver", "{} drivers", n).format(n)
+
+
+def _detected_count(n: int) -> str:
+    return ngettext("{} detected", "{} detected", n).format(n)
+
+
+def _installed_count(n: int) -> str:
+    return ngettext("{} installed", "{} installed", n).format(n)
 
 
 def _search_text(item) -> str:
@@ -494,13 +506,11 @@ class CategorySection(BaseSection):
             installed = sum(1 for i in items if getattr(i, "installed", False))
 
             # Brand header with counts
-            count_parts = []
-            n = len(items)
-            count_parts.append(_("1 driver") if n == 1 else _("{} drivers").format(n))
+            count_parts = [_driver_count(len(items))]
             if detected:
-                count_parts.append(_("{} detected").format(detected))
+                count_parts.append(_detected_count(detected))
             if installed:
-                count_parts.append(_("{} installed").format(installed))
+                count_parts.append(_installed_count(installed))
 
             header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             icon = Gtk.Image.new_from_icon_name(self._icon_name)
@@ -698,12 +708,12 @@ class CategorySection(BaseSection):
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
             self._status_label.set_text(
-                _(
-                    "{total} drivers · {detected} detected · {installed} installed"
-                ).format(
-                    total=visible_count,
-                    detected=detected_count,
-                    installed=installed_count,
+                " · ".join(
+                    (
+                        _driver_count(visible_count),
+                        _detected_count(detected_count),
+                        _installed_count(installed_count),
+                    )
                 )
             )
             self._status_label.set_visible(True)

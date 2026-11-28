@@ -133,6 +133,61 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
         self.assertTrue(dialog._close_btn.get_visible())
 
 
+class TestCountedText(unittest.TestCase):
+    """Counts read as English does (the suite runs with LANGUAGE=C), and the
+    Home card lists the installed recommendations in every state."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_home_lists_installed_recommendations(self):
+        home_mod = importlib.import_module("ui.home_page")
+        page = home_mod.HomePage(lambda _page: None, MagicMock())
+        mesa = {"name": "mesa", "short": "OpenGL"}
+        vulkan = {"name": "vulkan-radeon", "short": "Vulkan"}
+
+        def installed_names():
+            return [
+                row.get_first_child().get_next_sibling().get_first_child().get_label()
+                for row in page._rec_installed_box._children[1:]
+            ]
+
+        page.set_video_recommendations([], [mesa], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(),
+            "The recommended video package for your AMD hardware is installed.",
+        )
+        self.assertTrue(page._rec_toggle_btn.get_visible())
+        self.assertEqual(installed_names(), ["mesa"])
+
+        page.set_video_recommendations([vulkan], [mesa], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(), "1 of 2 recommended packages is not installed."
+        )
+        # The install completes and the refresh finds everything installed.
+        page.set_video_recommendations([], [mesa, vulkan], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(),
+            "All 2 recommended video packages for your AMD hardware are installed.",
+        )
+        self.assertEqual(installed_names(), ["mesa", "vulkan-radeon"])
+        self.assertIsNone(page._rec_rows_box.get_first_child())
+
+    def test_category_counts(self):
+        category_mod = importlib.import_module("ui.category_page")
+        section = printer_section(
+            category_mod,
+            [
+                make_item(
+                    "rtl8821ce", category="wifi", detected=True, device_has_driver=False
+                )
+            ],
+        )
+        self.assertEqual(
+            section._status_label.get_text(), "1 driver · 1 detected · 0 installed"
+        )
+
+
 class TestHomePageSmoke(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()

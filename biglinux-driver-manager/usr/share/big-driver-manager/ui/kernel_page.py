@@ -20,7 +20,7 @@ gi.require_version("Adw", "1")
 from core.kernel_manager import KernelManager
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui.base_page import BaseSection, present_message
@@ -559,7 +559,11 @@ class KernelSection(BaseSection):
         toggle_btn.set_halign(Gtk.Align.START)
         toggle_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         toggle_icon = Gtk.Image.new_from_icon_name("pan-end-symbolic")
-        toggle_lbl = Gtk.Label(label=_("Show {} available").format(count))
+        toggle_lbl = Gtk.Label(
+            label=ngettext(
+                "Show {} available kernel", "Show {} available kernels", count
+            ).format(count)
+        )
         toggle_box.append(toggle_icon)
         toggle_box.append(toggle_lbl)
         toggle_btn.set_child(toggle_box)
@@ -587,7 +591,11 @@ class KernelSection(BaseSection):
             rev.set_reveal_child(not revealed)
             if revealed:
                 ico.set_from_icon_name("pan-end-symbolic")
-                lbl.set_label(_("Show {} available").format(cnt))
+                lbl.set_label(
+                    ngettext(
+                        "Show {} available kernel", "Show {} available kernels", cnt
+                    ).format(cnt)
+                )
             else:
                 ico.set_from_icon_name("pan-down-symbolic")
                 lbl.set_label(_("Hide available kernels"))

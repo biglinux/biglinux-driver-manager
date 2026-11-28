@@ -542,25 +542,6 @@ msgid ""
 msgstr "此类别中未检测到您的硬件所需的驱动程序。"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 个驱动程序"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} 个驱动程序"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "检测到 {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "已安装 {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "已检测"
@@ -611,11 +592,6 @@ msgstr "安装 {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "移除 {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} 个驱动程序 · {detected} 已检测 · {installed} 已安装"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -711,21 +687,6 @@ msgstr "前往驱动程序"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "已为您的硬件安装全部 {} 个推荐视频软件包（硬件：{}）。"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "有 {} 个推荐软件包尚未安装（共 {} 个）。"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "安装全部 {} 个推荐软件包"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "已安装（{}）"
 
@@ -742,24 +703,8 @@ msgid "Install Recommended Packages"
 msgstr "安装推荐的软件包"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"安装 <b>{}</b> 个软件包？\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "全部安装"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "正在安装 {} 个软件包"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -801,6 +746,47 @@ msgstr "信息"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "警告"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{total} 个推荐软件包中有 {missing} 个尚未安装。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "已为您的 {vendor} 硬件安装全部 {total} 个推荐视频软件包。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "安装全部 {} 个推荐软件包"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"安装 <b>{}</b> 个软件包？\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "正在安装 {} 个软件包"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -880,16 +866,6 @@ msgid "Your system is using only default drivers."
 msgstr "您的系统仅使用默认驱动程序。"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats} 个类别中已安装 {total} 个驱动程序"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "已安装 {n}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "运行中"
 
@@ -901,6 +877,18 @@ msgstr "MHWD 驱动程序"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "已启用"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "已安装 {} 个驱动程序"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} 个类别"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1107,11 +1095,6 @@ msgid "Real-Time (Advanced)"
 msgstr "实时（高级）"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "显示 {} 个可用内核"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "隐藏可用内核"
 
@@ -1237,6 +1220,12 @@ msgstr "所有过时的内核均已成功删除。"
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Linux {} 的新功能"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "显示 {} 个可用内核"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1910,15 +1899,6 @@ msgid "Manage"
 msgstr "管理"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"软件包数据库上次更新是在 {} 天前。请在安装驱动程序之前更新系统，以避免下载失"
-"败或找不到软件包。"
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "显示所有驱动，包括不兼容的驱动"
 
@@ -1934,6 +1914,18 @@ msgstr "重试"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} 不在本程序提供的驱动程序之中。"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"软件包数据库上次更新是在 {} 天前。请在安装驱动程序之前更新系统，以避免下载失"
+"败或找不到软件包。"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2447,6 +2439,24 @@ msgstr "此类别中没有与搜索匹配的驱动程序。"
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} 已安装。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} 个驱动程序"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "已检测 {} 个"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "已安装 {} 个"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

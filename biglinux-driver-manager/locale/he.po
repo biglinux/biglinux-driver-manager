@@ -549,25 +549,6 @@ msgid ""
 msgstr "לא זוהו מנהלי התקנים בקטגוריה זו שנדרשים לחומרה שלך."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "מנהל התקן אחד"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} מנהלי התקנים"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} זוהו"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} הותקנו"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "זוהו"
@@ -618,11 +599,6 @@ msgstr "התקן {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "הסר את {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} מנהלי התקנים · {detected} זוהו · {installed} הותקנו"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -718,21 +694,6 @@ msgstr "מעבר למנהלי התקנים"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "כל חבילות הווידאו המומלצות {} עבור החומרה שלך {} מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} מתוך {} חבילות מומלצות אינן מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "התקן את כל {} המומלצות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "כבר מותקן ({})"
 
@@ -749,24 +710,8 @@ msgid "Install Recommended Packages"
 msgstr "התקן חבילות מומלצות"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"להתקין <b>{}</b> חבילות?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "התקן הכל"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "מתקין חבילות {}"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -808,6 +753,74 @@ msgstr "מידע"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "אזהרה"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} מתוך {total} החבילות המומלצות אינה מותקנת."
+msgstr[1] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
+msgstr[2] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
+msgstr[3] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "חבילת הווידאו המומלצת עבור החומרה {vendor} שלך מותקנת."
+msgstr[1] ""
+"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
+msgstr[2] ""
+"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
+msgstr[3] ""
+"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "התקן את כל {} המומלצות"
+msgstr[1] "התקן את כל {} המומלצות"
+msgstr[2] "התקן את כל {} המומלצות"
+msgstr[3] "התקן את כל {} המומלצות"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"להתקין <b>{}</b> חבילה?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"להתקין <b>{}</b> חבילות?\n"
+"\n"
+"{}"
+msgstr[2] ""
+"להתקין <b>{}</b> חבילות?\n"
+"\n"
+"{}"
+msgstr[3] ""
+"להתקין <b>{}</b> חבילות?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "התקנת {} חבילה"
+msgstr[1] "התקנת {} חבילות"
+msgstr[2] "התקנת {} חבילות"
+msgstr[3] "התקנת {} חבילות"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -887,16 +900,6 @@ msgid "Your system is using only default drivers."
 msgstr "המערכת שלך משתמשת רק במנהלי התקן ברירת מחדל."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} מנהלי התקן מותקנים ב-{cats} קטגוריות"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "הותקנו {n}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "פועל"
 
@@ -908,6 +911,24 @@ msgstr "מנהל התקן MHWD"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "פעיל"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} מנהל התקן מותקן"
+msgstr[1] "{} מנהלי התקן מותקנים"
+msgstr[2] "{} מנהלי התקן מותקנים"
+msgstr[3] "{} מנהלי התקן מותקנים"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} קטגוריה"
+msgstr[1] "{} קטגוריות"
+msgstr[2] "{} קטגוריות"
+msgstr[3] "{} קטגוריות"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1123,11 +1144,6 @@ msgid "Real-Time (Advanced)"
 msgstr "זמן אמת (מתקדם)"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "הצג {} זמינים"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "Available ליבהs"
 
@@ -1253,6 +1269,15 @@ msgstr "The kernel was removed successfully."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "מה חדש ב-Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "הצג {} ליבה זמינה"
+msgstr[1] "הצג {} ליבות זמינות"
+msgstr[2] "הצג {} ליבות זמינות"
+msgstr[3] "הצג {} ליבות זמינות"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1941,15 +1966,6 @@ msgid "Manage"
 msgstr "ניהול"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "מציג את כל מנהלי ההתקנים, כולל אלה שאינם תואמים"
 
@@ -1965,6 +1981,27 @@ msgstr "ניסיון חוזר"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} אינו בין מנהלי ההתקן שתוכנה זו מציעה."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"מאגר החבילות עודכן לאחרונה לפני {} יום. עדכן את המערכת שלך לפני התקנת מנהלי "
+"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
+msgstr[1] ""
+"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
+"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
+msgstr[2] ""
+"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
+"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
+msgstr[3] ""
+"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
+"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2487,6 +2524,33 @@ msgstr "אף מנהל התקן בקטגוריה זו אינו תואם לחיפ�
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} כבר מותקן."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} מנהל התקן"
+msgstr[1] "{} מנהלי התקן"
+msgstr[2] "{} מנהלי התקן"
+msgstr[3] "{} מנהלי התקן"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} זוהה"
+msgstr[1] "{} זוהו"
+msgstr[2] "{} זוהו"
+msgstr[3] "{} זוהו"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} מותקן"
+msgstr[1] "{} מותקנים"
+msgstr[2] "{} מותקנים"
+msgstr[3] "{} מותקנים"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

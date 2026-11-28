@@ -15,7 +15,7 @@ from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
 from ui.base_page import BaseSection, needs_reboot
@@ -226,11 +226,11 @@ class InstalledPage(BaseSection):
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
             n_cats = len([c for c in _INSTALLED_CATEGORIES if c[0] in self._groups])
-            self._summary_label.set_text(
-                _("{total} installed drivers across {cats} categories").format(
-                    total=total_installed, cats=n_cats
-                )
-            )
+            drivers = ngettext(
+                "{} installed driver", "{} installed drivers", total_installed
+            ).format(total_installed)
+            categories = ngettext("{} category", "{} categories", n_cats).format(n_cats)
+            self._summary_label.set_text(f"{drivers} · {categories}")
             self._summary_label.set_visible(True)
 
     def _build_category_group(
@@ -249,7 +249,9 @@ class InstalledPage(BaseSection):
         group.set_title(cat_label)
         # Put the count in the group description slot so it aligns with the
         # standard Adwaita group layout instead of a bespoke header bar.
-        group.set_description(_("{n} installed").format(n=len(items)))
+        group.set_description(
+            ngettext("{} installed", "{} installed", len(items)).format(len(items))
+        )
         # Left-edge accent for visual parity with kernel/mesa/purpose cards.
         group.add_css_class("installed-group")
 

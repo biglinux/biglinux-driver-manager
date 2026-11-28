@@ -566,25 +566,6 @@ msgstr ""
 "でした。"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1つのドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} ドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{}が検出されました"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{}がインストールされました"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "検出されました"
@@ -635,11 +616,6 @@ msgstr "インストール {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "{}を削除"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} ドライバー · {detected} 検出 · {installed} インストール済み"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -739,23 +715,6 @@ msgstr "ドライバーに移動"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"推奨される {} 個のビデオパッケージは、お使いの {} ハードウェア用にすべてイン"
-"ストール済みです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "推奨パッケージのうち {} 個（全 {} 個）が未インストールです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "すべての{}推奨パッケージをインストール"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "すでにインストール済み（{}）"
 
@@ -772,24 +731,8 @@ msgid "Install Recommended Packages"
 msgstr "推奨パッケージをインストール"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b>パッケージをインストールしますか？\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "すべてインストール"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} パッケージをインストール中"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -831,6 +774,49 @@ msgstr "情報"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "警告"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "推奨パッケージ {total} 個のうち {missing} 個が未インストールです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"お使いの {vendor} ハードウェアに推奨されるビデオパッケージ {total} 個はすべて"
+"インストール済みです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "推奨パッケージ {} 個をすべてインストール"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"<b>{}</b> 個のパッケージをインストールしますか？\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "{} 個のパッケージをインストール中"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -912,16 +898,6 @@ msgid "Your system is using only default drivers."
 msgstr "システムはデフォルトのドライバーのみを使用しています。"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats} カテゴリに {total} 個のドライバーがインストールされています"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} インストール済み"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "実行中"
 
@@ -933,6 +909,18 @@ msgstr "MHWDドライバー"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "アクティブ"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "インストール済みドライバー {} 個"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} カテゴリ"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1153,11 +1141,6 @@ msgid "Real-Time (Advanced)"
 msgstr "リアルタイム（上級者向け）"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "利用可能な {} を表示"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "利用可能なカーネルを非表示にする"
 
@@ -1285,6 +1268,12 @@ msgstr "すべての古いカーネルが正常に削除されました。"
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Linux {} の新機能"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "利用可能なカーネル {} 個を表示"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1979,16 +1968,6 @@ msgid "Manage"
 msgstr "管理"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストー"
-"ルする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてく"
-"ださい。"
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "互換性のないドライバーも含めてすべてのドライバーを表示"
 
@@ -2004,6 +1983,19 @@ msgstr "再試行"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} はこのプログラムが提供するドライバーに含まれていません。"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストー"
+"ルする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてく"
+"ださい。"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2532,6 +2524,24 @@ msgstr "このカテゴリーには検索に一致するドライバーがあり
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} はすでにインストールされています。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} 個のドライバー"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} 個検出"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} 個インストール済み"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

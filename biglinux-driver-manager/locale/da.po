@@ -559,25 +559,6 @@ msgstr ""
 "hardware."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 driver"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} drivere"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} registreret"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} installeret"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Opdaget"
@@ -628,11 +609,6 @@ msgstr "Installer {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Fjern {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} drivere · {detected} fundet · {installed} installeret"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -729,21 +705,6 @@ msgstr "Gå til drivere"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Alle {} anbefalede grafikpakker til din {}-hardware er installeret."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} af {} anbefalede pakker er ikke installeret."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Installer alle {} anbefalede"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Allerede installeret ({})"
 
@@ -760,24 +721,8 @@ msgid "Install Recommended Packages"
 msgstr "Installer anbefalede pakker"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Installer <b>{}</b> pakker?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Installer alle"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Installerer {} pakker"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -819,6 +764,58 @@ msgstr "Information"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Advarsel"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} af {total} anbefalede pakker er ikke installeret."
+msgstr[1] "{missing} af {total} anbefalede pakker er ikke installeret."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Den anbefalede grafikpakke til din {vendor}-hardware er installeret."
+msgstr[1] ""
+"Alle {total} anbefalede grafikpakker til din {vendor}-hardware er "
+"installeret."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Installer alle {} anbefalede"
+msgstr[1] "Installer alle {} anbefalede"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Installer <b>{}</b> pakke?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Installer <b>{}</b> pakker?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Installerer {} pakke"
+msgstr[1] "Installerer {} pakker"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -900,16 +897,6 @@ msgid "Your system is using only default drivers."
 msgstr "Dit system bruger kun standarddrivere."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} installerede drivere i {cats} kategorier"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} installeret"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Kører"
 
@@ -921,6 +908,20 @@ msgstr "MHWD-driver"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktiv"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} installeret driver"
+msgstr[1] "{} installerede drivere"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategori"
+msgstr[1] "{} kategorier"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1140,11 +1141,6 @@ msgid "Real-Time (Advanced)"
 msgstr "Realtid (avanceret)"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Vis {} tilgængelig"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "Skjul tilgængelige kerner"
 
@@ -1272,6 +1268,13 @@ msgstr "Alle forældede kerner blev fjernet."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Hvad er nyt i Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Vis {} tilgængelig kerne"
+msgstr[1] "Vis {} tilgængelige kerner"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1971,15 +1974,6 @@ msgid "Manage"
 msgstr "Administrer"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Pakkedatabasen blev sidst opdateret for {} dage siden. Opdater dit system, "
-"før du installerer drivere for at undgå downloadfejl og manglende pakker."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "Viser alle drivere, inklusive inkompatible ones"
 
@@ -1995,6 +1989,21 @@ msgstr "Prøv igen"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} er ikke blandt de drivere, som dette program tilbyder."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"Pakkedatabasen blev sidst opdateret for {} dag siden. Opdater dit system, "
+"før du installerer drivere for at undgå downloadfejl og manglende pakker."
+msgstr[1] ""
+"Pakkedatabasen blev sidst opdateret for {} dage siden. Opdater dit system, "
+"før du installerer drivere for at undgå downloadfejl og manglende pakker."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2524,6 +2533,27 @@ msgstr "Ingen driver i denne kategori matcher søgningen."
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} er allerede installeret."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} driver"
+msgstr[1] "{} drivere"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} fundet"
+msgstr[1] "{} fundet"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} installeret"
+msgstr[1] "{} installeret"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

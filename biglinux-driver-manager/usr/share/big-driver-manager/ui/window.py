@@ -36,7 +36,7 @@ from core.package_manager import (
 )
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from utils.accessibility import animations_enabled
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.ui_constants import (
     WINDOW_DEFAULT_HEIGHT,
     WINDOW_DEFAULT_WIDTH,
@@ -894,12 +894,17 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 action_page="kernel",
             )
         if sync_age is not None and sync_age >= _STALE_SYNC_DAYS:
+            days = int(sync_age)
             home.add_alert(
-                _(
+                ngettext(
+                    "The package database was last updated {} day ago. "
+                    "Update your system before installing drivers to avoid "
+                    "download failures and missing packages.",
                     "The package database was last updated {} days ago. "
                     "Update your system before installing drivers to avoid "
-                    "download failures and missing packages."
-                ).format(int(sync_age)),
+                    "download failures and missing packages.",
+                    days,
+                ).format(days),
                 alert_type="info",
             )
         home.update_banner()

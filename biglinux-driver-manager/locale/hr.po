@@ -568,25 +568,6 @@ msgstr ""
 "vaš hardver."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 upravljački program"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} upravljačkih programa"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} otkriven"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} instaliran"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Otkriveno"
@@ -637,13 +618,6 @@ msgstr "Instaliraj {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Ukloni {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} upravljačkih programa · {detected} otkriveno · {installed} "
-"instalirano"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -743,21 +717,6 @@ msgstr "Idi na upravljačke programe"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Svi {} preporučeni video paketi za vaš {} hardver su instalirani."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} od {} preporučenih paketa nije instalirano."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Instaliraj sve {} preporučene"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Već instalirano ({})"
 
@@ -774,24 +733,8 @@ msgid "Install Recommended Packages"
 msgstr "Instaliraj preporučene pakete"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Instalirati <b>{}</b> paketa?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Instaliraj sve"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Instaliranje {} paketa"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -833,6 +776,67 @@ msgstr "Informacija"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Upozorenje"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} od {total} preporučenih paketa nije instaliran."
+msgstr[1] "{missing} od {total} preporučenih paketa nisu instalirana."
+msgstr[2] "{missing} od {total} preporučenih paketa nije instalirano."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Instaliran je {total} preporučeni video paket za vaš {vendor} hardver."
+msgstr[1] ""
+"Instalirana su sva {total} preporučena video paketa za vaš {vendor} hardver."
+msgstr[2] ""
+"Instalirano je svih {total} preporučenih video paketa za vaš {vendor} "
+"hardver."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Instaliraj sve preporučene ({})"
+msgstr[1] "Instaliraj sve preporučene ({})"
+msgstr[2] "Instaliraj sve preporučene ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Instalirati <b>{}</b> paket?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Instalirati <b>{}</b> paketa?\n"
+"\n"
+"{}"
+msgstr[2] ""
+"Instalirati <b>{}</b> paketa?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Instaliranje paketa: {}"
+msgstr[1] "Instaliranje paketa: {}"
+msgstr[2] "Instaliranje paketa: {}"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -914,16 +918,6 @@ msgid "Your system is using only default drivers."
 msgstr "Vaš sustav koristi samo zadane upravljačke programe."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} instaliranih upravljačkih programa u {cats} kategorija"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} instalirano"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Pokrenut"
 
@@ -935,6 +929,22 @@ msgstr "MHWD upravljački program"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktivan"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} instalirani upravljački program"
+msgstr[1] "{} instalirana upravljačka programa"
+msgstr[2] "{} instaliranih upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategorija"
+msgstr[1] "{} kategorije"
+msgstr[2] "{} kategorija"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1154,11 +1164,6 @@ msgid "Real-Time (Advanced)"
 msgstr "Real-Time (Napredno)"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Prikaži {} dostupno"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "Sakrij dostupne kernele"
 
@@ -1286,6 +1291,14 @@ msgstr "Sve zastarjele jezgre uspješno su uklonjene."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Što je novo u Linuxu {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Prikaži {} dostupnu jezgru"
+msgstr[1] "Prikaži {} dostupne jezgre"
+msgstr[2] "Prikaži {} dostupnih jezgri"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -2002,16 +2015,6 @@ msgid "Manage"
 msgstr "Upravljaj"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Baza podataka paketa posljednji put je ažurirana prije {} dana. Ažurirajte "
-"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
-"neuspjehe preuzimanja i nedostajuće pakete."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "Prikaz svih upravljačkih programa, uključujući i nekompatibilne"
 
@@ -2027,6 +2030,27 @@ msgstr "Pokušaj ponovno"
 #, python-brace-format
 msgid "{} is not among the drivers this program offers."
 msgstr "{} nije među upravljačkim programima koje ovaj program nudi."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"Baza podataka paketa posljednji put je ažurirana prije {} dan. Ažurirajte "
+"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
+"neuspjehe preuzimanja i nedostajuće pakete."
+msgstr[1] ""
+"Baza podataka paketa posljednji put je ažurirana prije {} dana. Ažurirajte "
+"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
+"neuspjehe preuzimanja i nedostajuće pakete."
+msgstr[2] ""
+"Baza podataka paketa posljednji put je ažurirana prije {} dana. Ažurirajte "
+"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
+"neuspjehe preuzimanja i nedostajuće pakete."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2556,6 +2580,30 @@ msgstr "Nijedan upravljački program u ovoj kategoriji ne odgovara pretrazi."
 #, python-brace-format
 msgid "{} is already installed."
 msgstr "{} je već instaliran."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} upravljački program"
+msgstr[1] "{} upravljačka programa"
+msgstr[2] "{} upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} otkriven"
+msgstr[1] "{} otkrivena"
+msgstr[2] "{} otkriveno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} instaliran"
+msgstr[1] "{} instalirana"
+msgstr[2] "{} instalirano"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

@@ -26,5 +26,5 @@ if "APPIMAGE" in os.environ or "APPDIR" in os.environ:
 gettext.bindtextdomain("biglinux-driver-manager", locale_dir)
 gettext.textdomain("biglinux-driver-manager")
 
-# Export _ directly as the translation function
 _ = gettext.gettext
+ngettext = gettext.ngettext
