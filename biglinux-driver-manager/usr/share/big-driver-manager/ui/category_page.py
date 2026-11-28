@@ -165,6 +165,8 @@ class CategorySection(BaseSection):
         self._search_entry.set_placeholder_text(_("Search drivers..."))
         self._search_entry.set_margin_bottom(8)
         self._search_entry.connect("search-changed", self._on_search_changed)
+        # Escape: the entry takes the key, so it clears the query itself
+        self._search_entry.connect("stop-search", lambda entry: entry.set_text(""))
         self._search_entry.update_property(
             [Gtk.AccessibleProperty.LABEL], [_("Search drivers")]
         )

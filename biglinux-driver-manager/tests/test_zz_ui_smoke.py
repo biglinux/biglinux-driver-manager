@@ -725,3 +725,10 @@ class TestCategoryVisibility(unittest.TestCase):
         section._apply_search_filter()
         self.assertEqual(shown_names(section), {"epson-model-4"})
         self.assertTrue(section._list_box.get_visible())
+
+    def test_escape_clears_search(self):
+        items = [make_item(f"wifi-model-{idx}", category="wifi") for idx in range(8)]
+        section = printer_section(self.category_mod, items)
+        section._search_entry.set_text("model-3")
+        section._search_entry._emit("stop-search")
+        self.assertEqual(section._search_entry.get_text(), "")
