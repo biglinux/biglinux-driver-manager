@@ -501,10 +501,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
             return  # already active, or another plan is on its way
         human = _MESA_HUMAN_NAMES.get(driver.get("id", ""), {})
         name = human.get("title", driver["name"])
-        driver_id = driver.get("id", driver["name"])
 
-        # The plan queries pacman for seconds: off the main loop, with the
-        # button showing the wait.
+        # The plan queries pacman: off the main loop, with the button
+        # showing the wait.
         self._mesa_plan_button = button
         button.set_sensitive(False)
         button.set_child(Adw.Spinner())
@@ -512,11 +511,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
 
         def plan_thread() -> None:
             try:
-                plan = self.mesa_manager.plan_switch(driver_id)
+                plan = self.mesa_manager.plan_switch(driver)
             except Exception as exc:  # noqa: BLE001 - shown in place of the dialog
                 GLib.idle_add(self._mesa_plan_failed, name, str(exc))
                 return
-            GLib.idle_add(self._present_mesa_dialog, driver_id, name, plan)
+            GLib.idle_add(self._present_mesa_dialog, name, plan)
 
         threading.Thread(target=plan_thread, daemon=True).start()
 
@@ -535,27 +534,15 @@ class MesaSection(PackageOperationMixin, BaseSection):
         )
         return False
 
-    def _present_mesa_dialog(self, driver_id: str, name: str, plan) -> bool:
+    def _present_mesa_dialog(self, name: str, plan) -> bool:
         self._end_mesa_plan()
 
-        def packages(items: list[str]) -> str:
-            return ", ".join(GLib.markup_escape_text(p) for p in items)
-
-        if not plan.allowed:
-            self._show_completion_dialog(
-                _("Change Video Driver"),
-                _("{} cannot be applied now:").format(name)
-                + "\n\n"
-                + "\n".join(plan.problems),
-                "error",
-            )
-            return False
-
+        packages = ", ".join(GLib.markup_escape_text(p) for p in plan.install)
         body = _("Switch to <b>{}</b>?").format(GLib.markup_escape_text(name))
-        body += "\n\n" + _("Install: {}").format(packages(plan.install))
-        replaced = plan.replaced + plan.remove_first
-        if replaced:
-            body += "\n" + _("Replaced: {}").format(packages(replaced))
+        body += "\n\n" + _("Install: {}").format(packages)
+        body += "\n\n" + _(
+            "Pamac shows what they replace and asks before changing anything."
+        )
         body += "\n\n" + _(
             "A system reboot will be required for the change to take effect."
         )
@@ -569,24 +556,20 @@ class MesaSection(PackageOperationMixin, BaseSection):
         dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_mesa_confirm_response, driver_id)
+        dialog.connect("response", self._on_mesa_confirm_response, name, plan)
         dialog.present(self.get_root())
         return False
 
     def _on_mesa_confirm_response(
-        self, _dialog: Adw.AlertDialog, response: str, driver_id: str
+        self, _dialog: Adw.AlertDialog, response: str, name: str, plan
     ) -> None:
         if response != "apply" or not self.progress_dialog:
             return
 
-        self.progress_dialog.show_progress(
-            _("Applying {}").format(driver_id),
-            _("Preparing to apply driver..."),
-            cancel_callback=self.mesa_manager.cancel_operation,
-        )
-        self.mesa_manager.apply_driver(
-            driver_id,
-            progress_callback=self._on_progress_update,
+        self.progress_dialog.show_progress(_("Applying {}").format(name))
+        self.mesa_manager.run_pamac_installer(
+            plan.install,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mesa_complete, success
@@ -607,8 +590,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     )
                 )
             else:
+                message = _(
+                    "Driver change failed.\nCheck the terminal output for details."
+                )
+                hint = self.mesa_manager.last_error_hint
                 self.progress_dialog.show_error(
-                    _("Driver change failed.\nCheck the terminal output for details.")
+                    f"{message}\n\n{hint}" if hint else message
                 )
         self._show_loading()
         self._request_refresh()
@@ -1117,13 +1104,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
         if response != "install" or not self.progress_dialog:
             return
         self.progress_dialog.show_progress(
-            _("Installing {}").format(driver.display_name),
-            _("Preparing installation..."),
-            cancel_callback=self.video_drivers.cancel_operation,
+            _("Installing {}").format(driver.display_name)
         )
         self.video_drivers.install_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "install"
@@ -1138,7 +1123,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         dialog.set_body(
             _(
                 "Switch from <b>{}</b> to <b>{}</b>?\n\n"
-                "The current driver will be replaced automatically.\n"
+                "Pamac replaces the current driver in the same transaction "
+                "and asks before applying it.\n"
                 "A system reboot will be required."
             ).format(
                 GLib.markup_escape_text(current_name),
@@ -1159,13 +1145,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
         if response != "switch" or not self.progress_dialog:
             return
         self.progress_dialog.show_progress(
-            _("Switching to {}").format(driver.display_name),
-            _("Replacing current NVIDIA driver..."),
-            cancel_callback=self.video_drivers.cancel_operation,
+            _("Switching to {}").format(driver.display_name)
         )
         self.video_drivers.switch_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "switch"
@@ -1194,14 +1178,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
     ) -> None:
         if response != "remove" or not self.progress_dialog:
             return
-        self.progress_dialog.show_progress(
-            _("Removing {}").format(driver.display_name),
-            _("Preparing removal..."),
-            cancel_callback=self.video_drivers.cancel_operation,
-        )
+        self.progress_dialog.show_progress(_("Removing {}").format(driver.display_name))
         self.video_drivers.remove_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "remove"
@@ -1227,11 +1207,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     ).format(name, verb)
                 )
             else:
+                message = _(
+                    "Driver operation failed.\nCheck the terminal output for details."
+                )
+                hint = self.video_drivers.last_error_hint
                 self.progress_dialog.show_error(
-                    _(
-                        "Driver operation failed.\n"
-                        "Check the terminal output for details."
-                    )
+                    f"{message}\n\n{hint}" if hint else message
                 )
         self._show_loading()
         self._request_refresh()
@@ -1373,13 +1354,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._start_package_operation(
             self.video_drivers,
             _("Installing {}").format(name),
-            partial(
-                self.video_drivers.install_repo_packages,
-                [name],
-                operation_name=_("Installing {}").format(name),
-            ),
+            partial(self.video_drivers.run_pamac_installer, [name]),
             partial(self._gpu_pkg_complete, name, "install"),
-            subtitle=_("Downloading package..."),
         )
 
     def _on_gpu_pkg_remove_clicked(
@@ -1408,13 +1384,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._start_package_operation(
             self.video_drivers,
             _("Removing {}").format(name),
-            partial(
-                self.video_drivers.remove_packages,
-                [name],
-                operation_name=_("Removing {}").format(name),
-            ),
+            partial(self.video_drivers.run_pamac_installer, remove=[name]),
             partial(self._gpu_pkg_complete, name, "remove"),
-            subtitle=_("Removing package..."),
         )
 
     def _gpu_pkg_complete(
@@ -1437,9 +1408,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # Progress callbacks
     # ------------------------------------------------------------------
 
-    def _on_progress_update(self, fraction: float, text: str | None = None) -> None:
+    def _on_status(self, text: str) -> None:
         if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
+            self.progress_dialog.set_status(text)
 
     def _on_terminal_output(self, text: str) -> None:
         if self.progress_dialog and text:

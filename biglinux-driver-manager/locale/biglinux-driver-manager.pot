@@ -1608,7 +1608,8 @@ msgstr ""
 msgid ""
 "Switch from <b>{}</b> to <b>{}</b>?\n"
 "\n"
-"The current driver will be replaced automatically.\n"
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it.\n"
 "A system reboot will be required."
 msgstr ""
 
@@ -2318,15 +2319,18 @@ msgstr ""
 msgid "Device"
 msgstr ""
 
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 msgid "NVIDIA proprietary driver"
 msgstr ""
 
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 msgid "NVIDIA proprietary driver, X11 only"
 msgstr ""
 
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 msgid "Virtual machine guest tools"
 msgstr ""
 
@@ -2355,7 +2359,9 @@ msgid "BigCommunity"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:311
-msgid "The latest official Mesa release, built by BigCommunity with its own LLVM. New drivers sooner than the regular release, without extra patches."
+msgid ""
+"The latest official Mesa release, built by BigCommunity with its own LLVM. "
+"New drivers sooner than the regular release, without extra patches."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:316
@@ -2372,4 +2378,56 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Graphics driver setup"
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac did not apply the changes: they were cancelled in its window or failed"
+" there."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Still working..."
+msgstr ""
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:544
+msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""

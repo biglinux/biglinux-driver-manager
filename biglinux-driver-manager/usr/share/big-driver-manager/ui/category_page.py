@@ -726,21 +726,13 @@ class CategorySection(BaseSection):
         if response != "install":
             return
         pkg = getattr(item, "package", item.name)
-        plan = self._installer.build_install_plan(pkg)
         if self.progress_dialog:
-            self.progress_dialog.show_progress(
-                _("Installing {}").format(pkg),
-                plan.initial_message,
-                cancel_callback=(
-                    self._installer.cancel_operation if plan.cancelable else None
-                ),
-            )
+            self.progress_dialog.show_progress(_("Installing {}").format(pkg))
         self._installer.install_package(
             package=pkg,
-            progress_callback=self._on_progress,
+            status_callback=self._on_status,
             output_callback=self._on_output,
             complete_callback=self._on_complete,
-            plan=plan,
         )
 
     def _on_remove_clicked(
@@ -770,21 +762,17 @@ class CategorySection(BaseSection):
             return
         pkg = getattr(item, "package", item.name)
         if self.progress_dialog:
-            self.progress_dialog.show_progress(
-                _("Removing {}").format(pkg),
-                _("Please wait..."),
-                cancel_callback=self._installer.cancel_operation,
-            )
+            self.progress_dialog.show_progress(_("Removing {}").format(pkg))
         self._installer.remove_package(
             package=pkg,
-            progress_callback=self._on_progress,
+            status_callback=self._on_status,
             output_callback=self._on_output,
             complete_callback=self._on_complete,
         )
 
-    def _on_progress(self, fraction: float, text: str) -> None:
+    def _on_status(self, text: str) -> None:
         if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
+            self.progress_dialog.set_status(text)
 
     def _on_output(self, line: str) -> None:
         if self.progress_dialog:

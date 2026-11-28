@@ -633,17 +633,17 @@ class KernelManager(BaseManager):
     def install_kernel(
         self,
         kernel: KernelInfo,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
         packages: list[str] | None = None,
     ) -> None:
         """
-        Install a kernel and its associated modules.
+        Install a kernel and its associated modules through Pamac.
 
         Args:
             kernel: The kernel to install (dict with at least "name").
-            progress_callback: Callback function for progress updates.
+            status_callback: Callback function for status updates.
             output_callback: Callback function for command output.
             complete_callback: Callback function for completion notification.
             packages: Pre-computed package list. When provided, skips module detection.
@@ -654,15 +654,11 @@ class KernelManager(BaseManager):
             packages = [kernel_name] + modules
 
         self._logger.info(f"Installing kernel: {kernel_name}")
-
-        # Use base manager's run_pacman_command
-        args = ["-S", "--noconfirm"] + packages
-        self.run_pacman_command(
-            args=args,
-            progress_callback=progress_callback,
+        self.run_pamac_installer(
+            packages,
+            status_callback=status_callback,
             output_callback=output_callback,
             complete_callback=complete_callback,
-            operation_name=f"Installing {kernel_name}",
         )
 
     def _get_installed_kernel_modules(self, kernel_name: str) -> list[str]:
@@ -803,32 +799,37 @@ class KernelManager(BaseManager):
         ]
         return "\n".join(lines[:6])
 
-    def remove_kernel(
+    def remove_kernels(
         self,
-        kernel: KernelInfo,
-        progress_callback: Callable | None = None,
+        kernels: list[KernelInfo],
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
         packages: list[str] | None = None,
     ) -> None:
         """
-        Remove a kernel and its modules.
+        Remove kernels and their modules in one Pamac transaction.
 
         Args:
-            kernel: The kernel to remove (dict with at least "name").
-            progress_callback: Callback function for progress updates.
+            kernels: The kernels to remove (dicts with at least "name").
+            status_callback: Callback function for status updates.
             output_callback: Callback function for command output.
             complete_callback: Callback function for completion notification.
             packages: Pre-computed package list. When provided, skips module detection.
         """
-        kernel_name = kernel["name"]
         if packages is None:
-            modules = self._get_installed_kernel_modules(kernel_name)
-            packages = [kernel_name] + modules
+            packages = [
+                package
+                for kernel in kernels
+                for package in (
+                    kernel["name"],
+                    *self._get_installed_kernel_modules(kernel["name"]),
+                )
+            ]
 
-        # Checked here, where pacman is run, and not only by the callers: the
+        # Checked here, where Pamac is opened, and not only by the callers: the
         # kernel page and the bulk removal of obsolete kernels both end up
-        # here (the command line checks it in kernel_cli before pacman).
+        # here (the command line checks it in kernel_cli before Pamac).
         running = self.running_kernel_in(packages)
         if running:
             self._logger.warning("Refusing to remove the running kernel: %s", running)
@@ -848,14 +849,10 @@ class KernelManager(BaseManager):
                 complete_callback(True)
             return
 
-        self._logger.info(f"Removing kernel: {kernel_name}")
-
-        # Use base manager's run_pacman_command
-        args = ["-R", "--noconfirm"] + packages
-        self.run_pacman_command(
-            args=args,
-            progress_callback=progress_callback,
+        self._logger.info("Removing kernels: %s", [k["name"] for k in kernels])
+        self.run_pamac_installer(
+            remove=packages,
+            status_callback=status_callback,
             output_callback=output_callback,
             complete_callback=complete_callback,
-            operation_name=f"Removing {kernel_name}",
         )

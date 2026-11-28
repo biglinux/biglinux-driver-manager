@@ -65,8 +65,9 @@
 The interface only draws. Detection, the driver database and everything that
 changes the system live in [big-driver-manager-cli](https://github.com/biglinux/big-driver-manager-cli),
 which this package depends on: `core/` is imported from
-`/usr/share/big-driver-manager-cli`, and every operation that needs root runs
-as `pkexec big-driver-manager-cli <verb>`.
+`/usr/share/big-driver-manager-cli`. Every package change opens
+`pamac-installer` as the user, for one transaction that Pamac reviews and
+confirms; what else needs root runs as `pkexec big-driver-manager-cli <verb>`.
 
 ```
 usr/share/big-driver-manager/
@@ -137,7 +138,7 @@ Launch from your application menu or via terminal:
 big-driver-manager
 ```
 
-> **Note:** Kernel and driver operations require administrator privileges. The application asks for them through `pkexec big-driver-manager-cli`, never for pacman itself.
+> **Note:** Every package change opens Pamac's window, which shows the transaction, asks before applying it and authenticates through its own service. Setting up an NVIDIA driver afterwards asks for administrator rights through `pkexec big-driver-manager-cli`, never for pacman itself.
 
 ## Translation
 

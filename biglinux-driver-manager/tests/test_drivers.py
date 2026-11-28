@@ -293,65 +293,6 @@ class TestDriverInstaller(unittest.TestCase):
             installer = DriverInstaller()
             self.assertIsInstance(installer, BaseManager)
 
-    @patch("core.driver_installer._is_in_repo", return_value=True)
-    def test_build_install_plan_for_repo_package(self, _mock_repo):
-        with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
-
-            installer = DriverInstaller()
-            plan = installer.build_install_plan("test-pkg")
-
-        self.assertEqual(plan.source, "repo")
-        self.assertTrue(plan.cancelable)
-
-    @patch("core.driver_installer._is_in_repo", return_value=False)
-    def test_build_install_plan_for_aur_package(self, _mock_repo):
-        with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
-
-            installer = DriverInstaller()
-            plan = installer.build_install_plan("aur-pkg")
-
-        self.assertEqual(plan.source, "aur")
-        self.assertFalse(plan.cancelable)
-        self.assertIn("pamac", plan.initial_message.lower())
-
-    @patch("core.driver_installer._is_in_repo", return_value=True)
-    @patch("core.base_manager.BaseManager.run_pacman_command")
-    def test_install_package_calls_pacman(self, mock_run, _mock_repo):
-        with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
-
-            installer = DriverInstaller()
-            installer.install_package("test-pkg")
-            mock_run.assert_called_once()
-            args = mock_run.call_args[1]["args"]
-            self.assertIn("-S", args)
-            self.assertIn("test-pkg", args)
-
-    @patch("core.driver_installer.DriverInstaller._launch_pamac")
-    @patch("core.driver_installer._is_in_repo", return_value=False)
-    def test_install_package_uses_pamac_for_aur(self, _mock_repo, mock_pamac):
-        with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
-
-            installer = DriverInstaller()
-            installer.install_package("aur-pkg")
-
-        mock_pamac.assert_called_once()
-
-    @patch("core.base_manager.BaseManager.run_pacman_command")
-    def test_remove_package_calls_pacman(self, mock_run):
-        with patch("core.driver_installer.get_logger"):
-            from core.driver_installer import DriverInstaller
-
-            installer = DriverInstaller()
-            installer.remove_package("test-pkg")
-            mock_run.assert_called_once()
-            args = mock_run.call_args[1]["args"]
-            self.assertIn("-R", args)
-            self.assertIn("test-pkg", args)
-
 
 class TestNetworkPrinterDiscovery(unittest.TestCase):
     """Tests for mDNS network printer discovery and matching."""

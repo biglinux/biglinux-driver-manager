@@ -34,48 +34,10 @@ sys.path.insert(0, str(APP_SRC))
 class TestMesaApplyIsSafe(unittest.TestCase):
     """C1 + C2: a Mesa switch never removes what depends on Mesa.
 
-    The interface hands the whole switch to ``big-driver-manager-cli mesa
-    apply`` (one pkexec request); it never runs a removal itself. The old
-    flow's ``pacman -Rnc --noconfirm mesa`` (-c = cascade) removed the whole
-    Plasma desktop.
+    The interface asks Pamac to install the variant and never asks for a
+    removal itself. The old flow's ``pacman -Rnc --noconfirm mesa``
+    (-c = cascade) removed the whole Plasma desktop.
     """
-
-    def _make_manager(self):
-        with patch("core.mesa_manager.get_logger"):
-            from core.mesa_manager import MesaManager
-
-            mgr = MesaManager()
-            mgr.drivers = [
-                {"id": "stable", "name": "mesa", "packages": ["mesa"], "conflicts": []},
-                {
-                    "id": "tkg-stable",
-                    "name": "mesa-tkg-stable",
-                    "detect_package": "mesa-tkg-stable",
-                    "packages": ["mesa-tkg-stable"],
-                    "conflicts": ["mesa"],
-                },
-            ]
-            return mgr
-
-    def test_apply_is_one_cli_request(self):
-        mgr = self._make_manager()
-        mgr.run_cli_command = MagicMock()
-        mgr.run_pacman_command = MagicMock()
-        mgr.apply_driver("tkg-stable")
-        mgr.run_cli_command.assert_called_once()
-        self.assertEqual(
-            mgr.run_cli_command.call_args.args[0],
-            ["mesa", "apply", "tkg-stable", "--confirmed"],
-        )
-        mgr.run_pacman_command.assert_not_called()
-
-    def test_unknown_driver_fails_without_running_anything(self):
-        mgr = self._make_manager()
-        mgr.run_cli_command = MagicMock()
-        completed: list[bool] = []
-        mgr.apply_driver("nope", complete_callback=completed.append)
-        self.assertEqual(completed, [False])
-        mgr.run_cli_command.assert_not_called()
 
     def test_no_cascade_removal_anywhere_in_the_core(self):
         from core import mesa_cli, mesa_manager, privileged
@@ -235,43 +197,6 @@ class TestAnimationsEnabledHeadless(unittest.TestCase):
 
         with patch.object(accessibility.Gtk, "Settings", FakeSettings):
             self.assertFalse(accessibility.animations_enabled())
-
-
-# ---------------------------------------------------------------------------
-# H1 — Public run_pacman_command API
-# ---------------------------------------------------------------------------
-
-
-class TestRunPacmanCommandIsPublic(unittest.TestCase):
-    """H1: ``run_pacman_command`` is public; UI must not touch underscore APIs."""
-
-    def test_base_manager_exposes_public_method(self):
-        from core.base_manager import BaseManager
-
-        self.assertTrue(hasattr(BaseManager, "run_pacman_command"))
-        self.assertTrue(callable(BaseManager.run_pacman_command))
-
-    def test_ui_modules_do_not_call_private_run_pacman(self):
-        for name in ("home_page.py", "mesa_page.py", "kernel_page.py"):
-            src = (APP_SRC / "ui" / name).read_text(encoding="utf-8")
-            self.assertNotIn(
-                "_run_pacman_command",
-                src,
-                f"{name} still references private _run_pacman_command",
-            )
-
-    def test_old_private_alias_is_removed(self):
-        from core.base_manager import BaseManager
-
-        self.assertFalse(
-            hasattr(BaseManager, "_run_pacman_command"),
-            "_run_pacman_command alias should be removed after migration",
-        )
-
-
-# ---------------------------------------------------------------------------
-# H2 / H3 — Shared PackageManager and cached DriverDatabase
-# ---------------------------------------------------------------------------
 
 
 class TestSharedPackageManager(unittest.TestCase):

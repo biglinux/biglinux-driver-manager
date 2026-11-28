@@ -10,46 +10,29 @@ from unittest.mock import patch
 from core import privileged
 from core.privileged import (
     PrivilegedRequestError,
+    cli_command,
     cli_to_pacman,
     mhwd_args,
-    pacman_command,
-    pacman_to_cli,
 )
 
-# Every pacman invocation the managers make today, as they make it.
-MANAGER_FORMS = [
-    (["-S", "--noconfirm", "--needed", "a", "b"], ["install", "--", "a", "b"]),
-    (["-S", "--noconfirm", "linux-big"], ["install", "--reinstall", "--", "linux-big"]),
-    (["-R", "--noconfirm", "pkg"], ["remove", "--", "pkg"]),
-    (["-Rns", "--noconfirm", "pkg"], ["remove", "--recursive", "--", "pkg"]),
+# Each form of the install and remove verbs, and the pacman arguments it runs.
+VERB_FORMS = [
+    (("install", [], ["a", "b"]), ["-S", "--noconfirm", "--needed", "a", "b"]),
+    (("install", ["--reinstall"], ["linux-big"]), ["-S", "--noconfirm", "linux-big"]),
+    (("remove", [], ["pkg"]), ["-R", "--noconfirm", "pkg"]),
+    (("remove", ["--recursive"], ["pkg"]), ["-Rns", "--noconfirm", "pkg"]),
 ]
 
 
 class TestPacmanForms(unittest.TestCase):
-    def test_every_manager_form_maps_to_a_verb(self):
-        for args, verb in MANAGER_FORMS:
-            with self.subTest(args=args):
-                self.assertEqual(pacman_to_cli(args), verb)
-
-    def test_round_trip_gives_back_the_same_pacman_arguments(self):
-        for args, verb in MANAGER_FORMS:
-            with self.subTest(args=args):
-                name, *rest = verb
-                split = rest.index("--")
-                self.assertEqual(
-                    cli_to_pacman(name, rest[:split], rest[split + 1 :]), args
-                )
+    def test_verb_forms_give_pacman_arguments(self):
+        for (verb, flags, packages), args in VERB_FORMS:
+            with self.subTest(verb=verb, flags=flags):
+                self.assertEqual(cli_to_pacman(verb, flags, packages), args)
 
     def test_cascade_removal_is_refused(self):
         # -Rc with --noconfirm removes everything that depends on the
         # packages: for mesa, the whole desktop.
-        for args in (
-            ["-Rnc", "--noconfirm", "mesa"],
-            ["-Rc", "--noconfirm", "mesa"],
-            ["-Rcns", "--noconfirm", "mesa"],
-        ):
-            with self.subTest(args=args), self.assertRaises(PrivilegedRequestError):
-                pacman_to_cli(args)
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pacman("remove", ["--cascade"], ["mesa"])
 
@@ -60,16 +43,10 @@ class TestPacmanForms(unittest.TestCase):
                 if options[0].startswith("-R"):
                     self.assertNotIn("c", options[0][2:])
 
-    def test_unknown_forms_are_refused(self):
-        for args in (
-            ["-Syu", "--noconfirm"],
-            ["-U", "--noconfirm", "/tmp/evil.pkg.tar.zst"],
-            ["-S", "--noconfirm", "--needed", "--root", "/mnt", "x"],
-            ["-S", "x"],
-            ["-Rdd", "--noconfirm", "glibc"],
-        ):
-            with self.subTest(args=args), self.assertRaises(PrivilegedRequestError):
-                pacman_to_cli(args)
+    def test_unknown_verbs_are_refused(self):
+        for verb in ("upgrade", "sync", "-U", ""):
+            with self.subTest(verb=verb), self.assertRaises(PrivilegedRequestError):
+                cli_to_pacman(verb, [], ["x"])
 
     def test_package_names_cannot_become_options(self):
         for name in ("-x", "--root=/", ".hidden", "a b", "a;b", "a/b", "", "linux\n"):
@@ -125,23 +102,17 @@ class TestMhwd(unittest.TestCase):
 class TestCommands(unittest.TestCase):
     def test_unprivileged_goes_through_pkexec_and_the_cli(self):
         with patch.object(privileged, "is_root", return_value=False):
-            cmd = pacman_command(["-R", "--noconfirm", "x"])
-            self.assertEqual(cmd[:2], ["pkexec", privileged.CLI_BIN])
-            self.assertNotIn("pacman", cmd)
-
-    def test_root_runs_the_tools_directly(self):
-        with patch.object(privileged, "is_root", return_value=True):
             self.assertEqual(
-                pacman_command(["-R", "--noconfirm", "x"]),
-                [privileged.PACMAN, "-R", "--noconfirm", "x"],
+                cli_command(["gpu", "install"]),
+                ["pkexec", privileged.CLI_BIN, "gpu", "install"],
             )
 
-    def test_root_still_refuses_unknown_forms(self):
-        with (
-            patch.object(privileged, "is_root", return_value=True),
-            self.assertRaises(PrivilegedRequestError),
-        ):
-            pacman_command(["-U", "/tmp/x.pkg.tar.zst"])
+    def test_root_runs_the_cli_directly(self):
+        with patch.object(privileged, "is_root", return_value=True):
+            self.assertEqual(
+                cli_command(["gpu", "install"]),
+                [privileged.CLI_BIN, "gpu", "install"],
+            )
 
 
 class TestEnvironment(unittest.TestCase):

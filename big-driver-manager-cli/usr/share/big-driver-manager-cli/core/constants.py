@@ -21,10 +21,6 @@ SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 LOG_DIR = os.path.expanduser("~/.local/share/big-driver-manager/logs")
 LOG_FILE = os.path.join(LOG_DIR, "app.log")
 
-# Package Manager Settings
-SUDO_COMMAND = "pkexec"
-PACMAN_COMMAND = "pacman"
-
 # Kernel Patterns - True kernel packages (not modules)
 KERNEL_PATTERNS = [
     r"^linux\d*$",  # Standard kernels (linux, linux59, etc.)
@@ -97,6 +93,5 @@ KERNEL_ORG_FEED_URL = "https://www.kernel.org/feeds/kdist.xml"
 # sync with https://www.kernel.org/category/releases.html.
 DEFAULT_LTS_VERSIONS = ["61", "66", "510", "515", "612", "618"]
 
-# Progress update intervals (seconds)
-PROGRESS_UPDATE_INTERVAL = 0.5
+# Seconds without output before a command is reported as still working
 STATUS_UPDATE_INTERVAL = 5.0

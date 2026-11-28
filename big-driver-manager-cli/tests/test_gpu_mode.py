@@ -393,30 +393,188 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertEqual(commands, [])
 
-    def test_remove_takes_prime_along_and_clears_the_mode(self):
-        installed = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime", "mesa"}
+    def _remove(self, installed, pamac_code=0):
         with (
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
-            patch.object(gpu_cli.gpu_mode, "clear_mode") as clear,
+            patch.object(
+                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+            ) as pamac,
+            patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
+            patch.object(gpu_cli, "_print"),
+            patch.object(gpu_cli, "_error"),
+        ):
+            code = gpu_cli._remove()
+        return code, pamac, configure
+
+    def test_remove_takes_prime_then_configures(self):
+        installed = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime", "mesa"}
+        code, pamac, configure = self._remove(installed)
+        self.assertEqual(code, 0)
+        pamac.assert_called_once_with(
+            ["remove", "linux-big-nvidia-open", "nvidia-utils", "nvidia-prime"]
+        )
+        configure.assert_called_once()
+
+    def test_failed_removal_keeps_system_files(self):
+        code, _pamac, configure = self._remove({"nvidia-utils"}, pamac_code=1)
+        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        configure.assert_not_called()
+
+    def test_nothing_to_remove_runs_nothing(self):
+        code, pamac, configure = self._remove({"mesa", "nvidia-prime"})
+        self.assertEqual(code, 0)
+        pamac.assert_not_called()
+        configure.assert_not_called()
+
+    def _install_with_pamac(self, plan, installed, pamac_code=0):
+        args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch="580xx")
+        with (
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+            ) as pamac,
+            patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
+            patch.object(gpu_cli, "_describe_plan"),
+            patch.object(gpu_cli, "_error"),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
-            run.return_value.returncode = 0
-            clear.return_value = gpu_mode.ModeChange(mode="none")
-            code = gpu_cli._remove(argparse.Namespace())
+            code = gpu_cli._install_with_pamac(args)
+        run.assert_not_called()  # no pacman on an installed system
+        return code, pamac, configure
+
+    def test_branch_swap_is_one_transaction(self):
+        plan = self._plan()
+        code, pamac, configure = self._install_with_pamac(plan, {"nvidia-utils"})
         self.assertEqual(code, 0)
-        self.assertEqual(
-            run.call_args_list[0].args[0],
-            [
-                "pacman",
-                "-Rns",
-                "--noconfirm",
-                "linux-big-nvidia-open",
-                "nvidia-utils",
-                "nvidia-prime",
-            ],
+        pamac.assert_called_once_with(
+            ["install", *plan.install, "--remove", "nvidia-utils"]
         )
-        clear.assert_called_once()
+        configure.assert_called_once()
+
+    def test_pamac_failure_leaves_the_system_files(self):
+        code, _pamac, configure = self._install_with_pamac(
+            self._plan(), {"nvidia-utils"}, pamac_code=1
+        )
+        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        configure.assert_not_called()
+
+    def test_incomplete_driver_never_reaches_pamac(self):
+        plan = self._plan()
+        plan.unavailable = ["linux-xanmod-nvidia-580xx"]
+        code, pamac, configure = self._install_with_pamac(plan, {"nvidia-utils"})
+        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        pamac.assert_not_called()
+        configure.assert_not_called()
+
+    def test_only_live_media_keep_pacman(self):
+        for live, root, expected in (
+            (False, None, "_install_with_pamac"),
+            (True, None, "_install"),
+        ):
+            args = argparse.Namespace(
+                gpu_action="install", argv=["gpu", "install"], root=root, pmconfig=None
+            )
+            with (
+                TemporaryDirectory() as t,
+                patch.object(gpu_cli, "LIVE_MARKER", Path(t) / ("x" if live else "-")),
+                patch.object(gpu_cli, "is_root", return_value=True),
+                patch.object(gpu_cli, "_install_with_pamac", return_value=0) as pamac,
+                patch.object(gpu_cli, "_install", return_value=0) as pacman,
+            ):
+                if live:
+                    (Path(t) / "x").touch()
+                gpu_cli.run(args)
+            with self.subTest(live=live):
+                called = {"_install_with_pamac": pamac, "_install": pacman}
+                called.pop(expected).assert_called_once()
+                called.popitem()[1].assert_not_called()
+
+    def test_plan_json_names_install_and_replace(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+
+        plan = self._plan()
+        plan.services = ["switcheroo-control.service"]
+        args = argparse.Namespace(
+            gpu_action="plan", json=True, root=None, pmconfig=None
+        )
+        out = io.StringIO()
+        with (
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            redirect_stdout(out),
+        ):
+            self.assertEqual(gpu_cli.run(args), 0)
+        info = json.loads(out.getvalue())
+        self.assertEqual(info["install"], plan.install)
+        self.assertEqual(info["replace"], ["nvidia-utils"])
+        self.assertEqual(info["missing"], [])
+        self.assertEqual(info["services"], ["switcheroo-control.service"])
+
+    def _configure(self, installed, plan=None):
+        from core import gpu
+
+        plan = plan or gpu.GpuPlan(services=["switcheroo-control.service"])
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+            patch.object(gpu_cli, "_build_plan", return_value=plan) as build,
+            patch.object(gpu_cli, "_set_up") as set_up,
+            patch.object(gpu_cli, "_clean_up_nvidia") as clean_up,
+            patch.object(gpu_cli, "_enable_services") as services,
+            patch.object(gpu_cli, "_print"),
+        ):
+            code = gpu_cli._configure()
+        return code, build, set_up, clean_up, services
+
+    def test_configure_sets_up_the_installed_branch(self):
+        code, build, set_up, clean_up, _services = self._configure(
+            {"nvidia-580xx-utils", "linux-big-nvidia-580xx"}
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(build.call_args.args[0].nvidia_branch, "580xx")
+        set_up.assert_called_once()
+        clean_up.assert_not_called()
+
+    def test_configure_without_nvidia_cleans_up(self):
+        code, _build, set_up, clean_up, services = self._configure({"mesa"})
+        self.assertEqual(code, 0)
+        set_up.assert_not_called()
+        clean_up.assert_called_once_with(Path("/"))
+        services.assert_called_once()
+
+    def test_unreadable_packages_change_nothing(self):
+        with patch.object(gpu_cli, "_error"):
+            code, build, set_up, clean_up, _services = self._configure(set())
+        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        build.assert_not_called()
+        set_up.assert_not_called()
+        clean_up.assert_not_called()
+
+    def test_clean_up_removes_nvidia_files(self):
+        from core import gpu, gpu_fallback
+
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            _with_display_managers(root, "lightdm")
+            gpu_mode.apply_mode("nvidia", HYBRID, root)
+            gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            with (
+                patch.object(gpu_cli, "_print"),
+                patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                patch.object(gpu_cli, "_run") as run,
+                patch.object(gpu_fallback, "clear_persisted", return_value=[]),
+            ):
+                gpu_cli._clean_up_nvidia(root)
+            self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
+            self.assertIsNone(gpu_mode.read_mode(root))
+        run.assert_called_once_with(["mkinitcpio", "-P"])
 
     def test_clear_mode_removes_every_mode_file(self):
         with TemporaryDirectory() as t:

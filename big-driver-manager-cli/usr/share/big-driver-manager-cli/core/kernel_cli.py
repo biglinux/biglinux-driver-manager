@@ -6,6 +6,9 @@ install   a kernel, its headers and the modules the running kernel uses
 remove    a kernel and its modules, never the running one
 obsolete  installed kernels that left the repositories
 
+install and remove refuse what they must before anything runs, ask, and
+then hand the packages to ``pamac`` as the calling user.
+
 mhwd-kernel's options keep working: -l, -li, -i NAME, -r NAME.
 """
 
@@ -23,10 +26,9 @@ from core.i18n import _
 from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
     CLI_BIN,
-    PACMAN,
+    PAMAC,
     PKEXEC,
     PrivilegedRequestError,
-    is_root,
     validate_packages,
 )
 
@@ -58,16 +60,31 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     listing.add_argument("--json", action="store_true", help=_("JSON output"))
 
     install = actions.add_parser(
-        "install", help=_("install a kernel with its headers and modules")
+        "install",
+        help=_("install a kernel with its headers and modules, through Pamac"),
+        description=_(
+            "Install a kernel with its headers and the modules the running "
+            "kernel uses. After this program's question, pamac install shows "
+            "the transaction and asks its own."
+        ),
     )
-    remove = actions.add_parser("remove", help=_("remove a kernel and its modules"))
+    remove = actions.add_parser(
+        "remove",
+        help=_("remove a kernel and its modules, through Pamac"),
+        description=_(
+            "Remove a kernel and its modules, never the running one. After "
+            "this program's question, pamac remove shows the transaction and "
+            "asks its own."
+        ),
+    )
     for sub in (install, remove):
         sub.add_argument("name", metavar=_("KERNEL"))
         sub.add_argument(
-            "-y", "--yes", action="store_true", help=_("do not ask for confirmation")
+            "-y",
+            "--yes",
+            action="store_true",
+            help=_("do not ask this program's question; Pamac still asks its own"),
         )
-        # The request was already shown and confirmed before pkexec.
-        sub.add_argument("--confirmed", action="store_true", help=argparse.SUPPRESS)
 
     obsolete = actions.add_parser(
         "obsolete", help=_("installed kernels that left the repositories")
@@ -120,7 +137,7 @@ def elevate(argv: list[str]) -> int:
 
 
 def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
-    if args.yes or args.confirmed:
+    if args.yes:
         return True
     if not sys.stdin.isatty():
         _error(_("There is no terminal to confirm in: add --yes."))
@@ -139,19 +156,13 @@ def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     return answer[0] in {"y", _("y")[:1].lower()}
 
 
-def _pacman(arguments: list[str]) -> int:
-    """pacman with its output on the terminal, in the user's language
-    there; plain English for logs and pipes."""
-    cmd = [PACMAN, *arguments]
-    if not term.enabled():
-        cmd[1:1] = ["--color", "never"]
-    env = dict(os.environ)
-    if not sys.stdout.isatty():
-        env = {k: v for k, v in env.items() if not k.startswith("LC_")}
-        env.update(LANG="C", LC_ALL="C")
+def _pamac(arguments: list[str]) -> int:
+    """pamac as the calling user, in the terminal: it shows the transaction
+    and asks its own questions there."""
+    cmd = [PAMAC, *arguments]
     print(term.dim("$ " + " ".join(cmd)), flush=True)
     try:
-        return subprocess.run(cmd, env=env, check=False).returncode
+        return subprocess.run(cmd, check=False).returncode
     except OSError as error:
         _error(str(error))
         return EXIT_FAILED
@@ -382,13 +393,10 @@ def _install(args: argparse.Namespace) -> int:
         _error(str(error))
         return EXIT_USAGE
     manager = KernelManager()
-    if not args.confirmed:
-        print(
-            term.step(
-                _("Looking for {} in the repositories...").format(term.bold(name))
-            ),
-            flush=True,
-        )
+    print(
+        term.step(_("Looking for {} in the repositories...").format(term.bold(name))),
+        flush=True,
+    )
     available = {
         k["name"]: k
         for k in manager.get_available_kernels()
@@ -424,19 +432,16 @@ def _install(args: argparse.Namespace) -> int:
         return EXIT_OK
 
     running = manager.get_running_kernel_package()
-    if not args.confirmed:
-        _summary(_("Install a kernel"), kernel, packages, running)
-        if not _confirm(_("Install these packages?"), True, args):
-            print(term.info(_("Nothing was changed.")))
-            return EXIT_FAILED
-    if not is_root():
-        return elevate(["kernel", "install", name, "--confirmed"])
+    _summary(_("Install a kernel"), kernel, packages, running)
+    if not _confirm(_("Install these packages?"), True, args):
+        print(term.info(_("Nothing was changed.")))
+        return EXIT_FAILED
 
-    code = _pacman(["-S", "--noconfirm", "--needed", *packages])
+    code = _pamac(["install", *packages])
     print()
     if code != 0:
         _error(
-            _("Installing {name} failed (pacman exit code {code}).").format(
+            _("Installing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             )
         )
@@ -487,19 +492,16 @@ def _remove(args: argparse.Namespace) -> int:
         _error(_("{} is the only installed kernel.").format(name))
         return EXIT_FAILED
 
-    if not args.confirmed:
-        _summary(_("Remove a kernel"), kernel, packages, running)
-        if not _confirm(_("Remove these packages?"), False, args):
-            print(term.info(_("Nothing was changed.")))
-            return EXIT_FAILED
-    if not is_root():
-        return elevate(["kernel", "remove", name, "--confirmed"])
+    _summary(_("Remove a kernel"), kernel, packages, running)
+    if not _confirm(_("Remove these packages?"), False, args):
+        print(term.info(_("Nothing was changed.")))
+        return EXIT_FAILED
 
-    code = _pacman(["-R", "--noconfirm", *packages])
+    code = _pamac(["remove", *packages])
     print()
     if code != 0:
         _error(
-            _("Removing {name} failed (pacman exit code {code}).").format(
+            _("Removing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             )
         )
