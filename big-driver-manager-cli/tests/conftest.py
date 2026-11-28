@@ -17,8 +17,8 @@ can be audited afterwards.
 
 import os
 import shlex
-import sys
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 

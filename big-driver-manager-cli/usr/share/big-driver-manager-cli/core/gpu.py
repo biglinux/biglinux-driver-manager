@@ -14,7 +14,7 @@ Three questions decide what a machine needs:
   of kernel names to keep up to date.
 
 ``build_plan`` combines the three into the packages, services and
-configuration files to install; ``apply_plan`` carries it out as root.
+configuration files to install; ``gpu_cli`` carries it out as root.
 """
 
 from __future__ import annotations
@@ -176,6 +176,7 @@ def detect_virtualization() -> str | None:
             capture_output=True,
             text=True,
             timeout=5,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -577,7 +578,9 @@ def repo_packages(
     if root:
         cmd += ["--root", str(root)]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired) as error:
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
@@ -587,10 +590,36 @@ def repo_packages(
 def installed_packages(root: Path | None = None) -> set[str]:
     cmd = ["pacman", "-Qq"] + (["--root", str(root)] if root else [])
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired):
         return set()
     return set(result.stdout.split())
+
+
+def write_atomically(target: Path, content: str) -> None:
+    """Replace ``target`` whole: a crash leaves the old file or the new one,
+    never a truncated modprobe.d or xorg.conf.d file. The staging name starts
+    with a dot and does not end in .conf, which every reader of those
+    directories skips. A symbolic link at ``target`` is replaced, not followed.
+    Files and new directories are readable by all, whatever the caller's umask:
+    sessions read the autostart entries, users run ``gpu status``."""
+    missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
+    for directory in reversed(missing):
+        directory.mkdir()
+        os.chmod(directory, 0o755)
+    staged = target.with_name(f".{target.name}.{os.getpid()}")
+    staged.unlink(missing_ok=True)
+    try:
+        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as staging:
+            os.fchmod(staging.fileno(), 0o644)
+            staging.write(content)
+        os.replace(staged, target)
+    except OSError:
+        staged.unlink(missing_ok=True)
+        raise
 
 
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
@@ -599,8 +628,7 @@ def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
         target = root / relative
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(target, content)
         written.append(target)
     return written
 

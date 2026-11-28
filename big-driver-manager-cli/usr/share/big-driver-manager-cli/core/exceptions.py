@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Custom Exceptions
 
@@ -11,8 +8,6 @@ throughout the application.
 
 class KernelManagerError(Exception):
     """Base exception for all Kernel Manager errors."""
-
-    pass
 
 
 class PackageNotFoundError(KernelManagerError):

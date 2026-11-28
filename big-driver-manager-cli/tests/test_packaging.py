@@ -119,6 +119,32 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("big-driver-manager-display-check.service", hook)
 
 
+class TestPolkit(unittest.TestCase):
+    def test_every_request_needs_an_administrator(self):
+        from xml.etree import ElementTree
+
+        policy = (
+            ROOT / "usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy"
+        )
+        actions = ElementTree.parse(policy).getroot().findall("action")
+        self.assertEqual(
+            [a.get("id") for a in actions], ["br.com.biglinux.drivermanager.cli"]
+        )
+        defaults = {d.tag: d.text for d in actions[0].find("defaults")}
+        self.assertEqual(
+            defaults,
+            {
+                "allow_any": "auth_admin",
+                "allow_inactive": "auth_admin",
+                "allow_active": "auth_admin_keep",
+            },
+        )
+        exec_path = actions[0].find(
+            "annotate[@key='org.freedesktop.policykit.exec.path']"
+        )
+        self.assertEqual(exec_path.text, "/usr/bin/big-driver-manager-cli")
+
+
 class TestHooks(unittest.TestCase):
     def test_kernel_hook_checks_every_kernel_install(self):
         hook = (HOOKS / "big-driver-manager-kernel.hook").read_text()

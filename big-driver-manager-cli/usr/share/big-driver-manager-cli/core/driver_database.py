@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Driver Database — loads device-ids, firmware, printer, and scanner databases.
 
@@ -10,6 +7,7 @@ typed data objects for the UI and detection layers.
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 from core.logging_config import get_logger
 
@@ -123,7 +121,7 @@ class DriverDatabase:
 
     # Shared cache keyed by assets directory. Loading the flat-file DB is
     # I/O heavy (thousands of files) so we memoize by path.
-    _cache: "dict[str, DriverDatabase]" = {}
+    _cache: ClassVar[dict[str, "DriverDatabase"]] = {}
 
     @classmethod
     def get_default(cls, assets_dir: Path | None = None) -> "DriverDatabase":

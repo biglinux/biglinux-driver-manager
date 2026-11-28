@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Driver Installer — installs and removes driver/firmware/peripheral packages.
 
@@ -9,18 +6,17 @@ For AUR packages, launches pamac-installer --build (BigLinux standard),
 after installing the build prerequisites DKMS modules need.
 """
 
-import subprocess
 import shutil
+import subprocess
 import threading
-
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from core.base_manager import BaseManager
 from core.hardware_detect import fetch_installed_set
+from core.i18n import _
 from core.logging_config import get_logger
 from core.package_manager import fetch_repo_package_set
-from core.i18n import _
 
 _logger = get_logger("DriverInstaller")
 
@@ -205,8 +201,8 @@ class DriverInstaller(BaseManager):
                 _logger.error("Failed to launch pamac-installer: %s", exc)
                 if output_callback:
                     output_callback(str(exc))
-            except Exception as exc:  # noqa: BLE001
-                _logger.exception("Unexpected error waiting on pamac: %s", exc)
+            except Exception as exc:
+                _logger.exception("Unexpected error waiting on pamac")
                 if output_callback:
                     output_callback(str(exc))
             finally:

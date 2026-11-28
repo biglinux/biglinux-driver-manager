@@ -222,6 +222,17 @@ if __name__ == "__main__":
     unittest.main()
 
 
+def mounts(nosuid: tuple[str, ...] = ()):
+    """os.statvfs that reports a nosuid mount for paths under ``nosuid``."""
+
+    def statvfs(path):
+        inside = any(str(path).startswith(prefix) for prefix in nosuid)
+        flags = os.ST_NOSUID if inside else 0
+        return os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, flags, 255))
+
+    return patch.object(gpu_cli.os, "statvfs", side_effect=statvfs)
+
+
 class TestRootRedirection(unittest.TestCase):
     def _refusal(self, modes, owners=None, hooks=False):
         """modes/owners by absolute path; anything else: root, 0755 directory."""
@@ -238,6 +249,7 @@ class TestRootRedirection(unittest.TestCase):
             root=Path("/run/media/user/stick/root"), pmconfig=None
         )
         with (
+            mounts(),
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os.path, "lexists", return_value=hooks),
         ):
@@ -268,3 +280,107 @@ class TestRootRedirection(unittest.TestCase):
             hooks=True,
         )
         self.assertIn("pacman.d/hooks", reason)
+
+    def test_a_target_owned_by_another_user_is_refused(self):
+        reason = self._refusal({}, owners={"/run/media/user/stick/root": 1000})
+        self.assertIn("root is not owned by root", reason)
+
+    def test_a_pacman_conf_in_a_user_writable_directory_is_refused(self):
+        import stat as st
+
+        modes = {
+            "/opt/mhwd": st.S_IFDIR | 0o777,
+            "/opt/mhwd/x.conf": st.S_IFREG | 0o644,
+        }
+
+        def lstat(path):
+            mode = modes.get(str(path), st.S_IFDIR | 0o755)
+            return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+
+        args = argparse.Namespace(root=None, pmconfig=Path("/opt/mhwd/x.conf"))
+        with mounts(), patch.object(gpu_cli.os, "lstat", side_effect=lstat):
+            reason = gpu_cli._refuse_redirection(args)
+        self.assertIn("/opt/mhwd is writable", reason)
+
+    def test_a_name_through_a_symlink_or_dotdot_is_refused(self):
+        with TemporaryDirectory() as t:
+            link = Path(t) / "x"
+            link.symlink_to("/usr")
+            for args in (
+                argparse.Namespace(root=link, pmconfig=None),
+                argparse.Namespace(root=link / "..", pmconfig=None),
+                argparse.Namespace(root=None, pmconfig=link / "../etc/pacman.conf"),
+            ):
+                with self.subTest(args=args):
+                    reason = gpu_cli._refuse_redirection(args)
+                    self.assertRegex(reason, "resolves to|contains [.][.]")
+
+    def test_removable_media_and_pseudo_files_are_refused(self):
+        stick = "/run/media/user/stick"
+        with mounts(nosuid=(stick,)):
+            for args in (
+                argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None),
+                argparse.Namespace(root=None, pmconfig=Path(f"{stick}/pacman.conf")),
+            ):
+                with self.subTest(args=args):
+                    reason = gpu_cli._refuse_redirection(args)
+                    self.assertIn("nosuid mount", reason)
+        # Root-owned, mode 0444, in a 0555 directory: content of the caller's argv.
+        args = argparse.Namespace(
+            root=None, pmconfig=Path(f"/proc/{os.getpid()}/cmdline")
+        )
+        self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
+
+
+class TestPrivilegedEntry(unittest.TestCase):
+    """What gpu_cli.run refuses before an action runs, whoever calls it."""
+
+    ACTIONS = ("_install", "_build_plan", "_apply_mode", "_boot", "_remove")
+
+    def _run(self, root_user: bool, **fields):
+        args = argparse.Namespace(json=False, argv=None, root=None, pmconfig=None)
+        vars(args).update(fields)
+        with (
+            patch.object(gpu_cli, "is_root", return_value=root_user),
+            patch.object(gpu_cli.kernel_cli, "elevate", return_value=77) as elevate,
+            patch.multiple(
+                gpu_cli, **{name: unittest.mock.DEFAULT for name in self.ACTIONS}
+            ) as actions,
+            patch.object(gpu_cli, "_display_check") as display_check,
+            patch.object(gpu_cli, "_display_failed") as display_failed,
+        ):
+            code = gpu_cli.run(args)
+        called = [name for name, mock in actions.items() if mock.called]
+        called += [
+            m
+            for m, mock in (("check", display_check), ("failed", display_failed))
+            if mock.called
+        ]
+        return code, called, elevate.called
+
+    def test_a_user_prepared_target_is_refused_before_any_action(self):
+        with TemporaryDirectory() as user_tree:  # owned by the user running the tests
+            for action, extra in (
+                ("install", {}),
+                ("plan", {}),
+                ("mode", {"mode": "hybrid"}),
+            ):
+                for target in (
+                    {"root": Path(user_tree)},
+                    {"pmconfig": Path(user_tree) / "pacman.conf"},
+                ):
+                    with self.subTest(action=action, target=target):
+                        code, called, elevated = self._run(
+                            True, gpu_action=action, **extra, **target
+                        )
+                        self.assertEqual(code, gpu_cli.EXIT_USAGE)
+                        self.assertEqual(called, [])
+                        self.assertFalse(elevated)
+
+    def test_boot_and_the_display_guard_need_root(self):
+        for action in ("boot", "display-check", "display-failed"):
+            with self.subTest(action=action):
+                code, called, elevated = self._run(False, gpu_action=action)
+                self.assertEqual(code, gpu_cli.EXIT_NOT_ROOT)
+                self.assertEqual(called, [])
+                self.assertFalse(elevated)

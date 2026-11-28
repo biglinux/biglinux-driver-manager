@@ -174,7 +174,7 @@ class TestKernelInstall(unittest.TestCase):
         self.assertIn("linux612-nvidia", out)
 
     def test_only_what_is_missing(self):
-        code, out, _err, pacman, _e = _run(
+        code, _out, _err, pacman, _e = _run(
             kernel_cli._install,
             _args(name="linux618", yes=True),
             FakeKernels(),
@@ -185,7 +185,7 @@ class TestKernelInstall(unittest.TestCase):
 
     def test_blocked_plan_is_refused(self):
         plan = KernelInstallPlan("linux-big", ["linux-big"], "modules still publishing")
-        code, _out, err, pacman, _e = _run(
+        code, _out, _err, pacman, _e = _run(
             kernel_cli._install, _args(name="linux-big", yes=True), FakeKernels(plan)
         )
         self.assertEqual(code, 1)
@@ -260,8 +260,15 @@ class TestKernelRemove(unittest.TestCase):
             ["-R", "--noconfirm", "linux618", "linux618-headers", "linux618-nvidia"]
         )
 
+    def test_invalid_name_is_a_usage_error(self):
+        code, _out, _err, pacman, _e = _run(
+            kernel_cli._remove, _args(name="--root=/tmp", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 2)
+        pacman.assert_not_called()
+
     def test_never_the_running_kernel(self):
-        code, _out, err, pacman, _e = _run(
+        code, _out, _err, pacman, _e = _run(
             kernel_cli._remove, _args(name="linux-big", yes=True), FakeKernels()
         )
         self.assertEqual(code, 1)

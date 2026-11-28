@@ -14,11 +14,9 @@ readonly RUNTIME_BASE="${RUNTIME_DIRECTORY:-${BDM_RUNTIME_DIR:-/run/big-driver-m
 readonly STATE_DIR="${RUNTIME_BASE}/notify-state"
 readonly GLOBAL_LOCK_FILE="${RUNTIME_BASE}/notify.lock"
 readonly COOLDOWN="${BDM_COOLDOWN:-30}"  # seconds between notifications for the same device
-# Global cap: how many dialogs can be open concurrently for a session.
-# Matches login-check-drivers.sh MAX_DIALOGS so hotplug storms (hub plug)
-# don't flood the user.
+# At most this many notifications in 5 minutes, whatever the device, as
+# login-check-drivers.sh MAX_DIALOGS: a hub plugged in must not flood the user.
 readonly MAX_CONCURRENT="${BDM_MAX_CONCURRENT:-3}"
-readonly CONCURRENT_FILE="${RUNTIME_BASE}/concurrent"
 readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly LOGINCTL_BIN="${BDM_LOGINCTL_BIN:-loginctl}"
 readonly SYSTEMD_RUN_BIN="${BDM_SYSTEMD_RUN_BIN:-systemd-run}"
@@ -87,16 +85,10 @@ if [[ -f "$STATE_FILE" ]]; then
     [[ $LOCK_AGE -lt $COOLDOWN ]] && exit 0
 fi
 
-# Global concurrency cap: count recently-created state files (within the
-# current session-ish window of 5 minutes). If we're at the cap, skip.
 recent_count=$(find "$STATE_DIR" -maxdepth 1 -type f -mmin -5 2>/dev/null | wc -l)
 if [[ "$recent_count" -ge "$MAX_CONCURRENT" ]]; then
     exit 0
 fi
-
-touch "$STATE_FILE"
-# Maintain a small counter file for observability.
-printf '%s\n' "$recent_count" > "$CONCURRENT_FILE" 2>/dev/null || true
 
 # Find active graphical session and launch dialog as that user
 while IFS= read -r session_id; do
@@ -105,10 +97,13 @@ while IFS= read -r session_id; do
     SESSION_USER=$("$LOGINCTL_BIN" show-session "$session_id" -p Name --value 2>/dev/null || true)
     SESSION_TYPE=$("$LOGINCTL_BIN" show-session "$session_id" -p Type --value 2>/dev/null || true)
     SESSION_STATE=$("$LOGINCTL_BIN" show-session "$session_id" -p State --value 2>/dev/null || true)
+    SESSION_CLASS=$("$LOGINCTL_BIN" show-session "$session_id" -p Class --value 2>/dev/null || true)
 
-    # Only target graphical sessions that are active
+    # The active graphical session of a person: never the login screen's
+    # account, whose dialog would open the Driver Manager on the login screen.
     [[ "$SESSION_TYPE" == "x11" || "$SESSION_TYPE" == "wayland" ]] || continue
     [[ "$SESSION_STATE" == "active" ]] || continue
+    [[ "$SESSION_CLASS" == "user" ]] || continue
     [[ -n "$SESSION_USER" ]] || continue
 
     USER_ID=$(id -u "$SESSION_USER" 2>/dev/null || true)
@@ -123,7 +118,9 @@ while IFS= read -r session_id; do
 
     # Launch the GTK dialog as the session user via systemd-run
     # (sudo -u does not reliably grant access to the Wayland socket)
-    "$SYSTEMD_RUN_BIN" --no-block --collect \
+    # The cooldown starts with a dialog shown, not with a device seen at the
+    # login screen.
+    if "$SYSTEMD_RUN_BIN" --no-block --collect \
         --uid="$USER_ID" --gid="$(id -g "$SESSION_USER")" \
         --setenv=HOME="$USER_HOME" \
         --setenv=DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_ID}/bus" \
@@ -132,7 +129,9 @@ while IFS= read -r session_id; do
         --setenv=DISPLAY="${DISPLAY_VAR:-:0}" \
         --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY_VAR:-wayland-0}" \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
-            "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"
+            "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
+        touch "$STATE_FILE"
+    fi
     break  # Only show on the first active graphical session
 
 done < <("$LOGINCTL_BIN" list-sessions --no-legend 2>/dev/null | awk '{print $1}')

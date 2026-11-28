@@ -14,7 +14,8 @@ _APP_DIR = Path(__file__).resolve().parent
 
 def _candidates() -> list[Path]:
     paths = []
-    if os.environ.get("BDM_CLI_DIR"):
+    # Never as root, where a kept environment (sudo -E) would load a user's code.
+    if os.geteuid() != 0 and os.environ.get("BDM_CLI_DIR"):
         paths.append(Path(os.environ["BDM_CLI_DIR"]))
     paths.append(Path("/usr/share/big-driver-manager-cli"))
     # Development: the two repositories cloned side by side.

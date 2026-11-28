@@ -128,10 +128,12 @@ installation fails.
 
 `--root` and `--pmconfig` are for the live session and the installer. pacman
 runs install scriptlets inside `--root`, as root, so both are honoured only when
-they belong to root alone (the target and its `etc`, `usr`, `usr/bin`, `usr/lib`;
-the configuration file and its directory: owned by root, not group/other
-writable, not symbolic links) -- a tree or repository a user prepared is refused,
-whoever runs the command.
+they belong to root alone: named without a symbolic link or `..`, on a mount
+that honours setuid bits (not removable media, FUSE or `/proc`), every directory
+above them owned by root, and the target and its `etc`, `usr`, `usr/bin`,
+`usr/lib` (the configuration file and its directory) owned by root and not
+group/other writable. A tree or repository a user prepared is refused, whoever
+runs the command.
 
 GPU modes on an integrated + NVIDIA machine: `hybrid` (default: the integrated
 GPU drives the screen, NVIDIA on demand and asleep otherwise), `nvidia` (NVIDIA
@@ -159,19 +161,28 @@ kept in `/run/big-driver-manager/nvidia-fallback` and shown by `gpu status`.
 It needs nouveau to be loadable: `modprobe.blacklist=nouveau` (and modprobe.d)
 allow an explicit load, `module_blacklist=nouveau` does not.
 
-The driver can also take the card and the display still never come up (the
-compositor or the greeter fails with it). Two guards cover that, both only
-when the proprietary driver drives an NVIDIA card and at most once per boot:
-`big-driver-manager-display-check.service` waits up to 2 minutes after the
-display manager for a login screen or session in logind, and drop-ins add
-`OnFailure=big-driver-manager-display-failed.service` to GDM, SDDM and LightDM.
-Either moves the card to nouveau and restarts the display manager. On an
-installed system the next boots use nouveau too (modprobe.d blocks the NVIDIA
-modules, modules-load.d loads nouveau, the reason is in
-`/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
-installed, switched or removed again; when the NVIDIA modules cannot be
-unloaded right away (the console holds nvidia_drm's framebuffer) the system
-restarts once. In the live session nothing persists and it never restarts.
+A driver can also take the card and the display still never come up (the
+compositor or the greeter fails with it), with any GPU. Two guards notice it,
+at most once per boot: `big-driver-manager-display-check.service` waits up to
+2 minutes after the display manager for a login screen or session in logind,
+and drop-ins add `OnFailure=big-driver-manager-display-failed.service` to
+Plasma Login, GDM, SDDM, greetd and LightDM.
+
+- Plasma Login, GDM, SDDM and greetd start their login screen again drawn in
+  software (Mesa's llvmpipe), whatever the GPU: the driver stays installed and
+  loaded, and the session after that login screen is drawn in software too,
+  with a notice that opens the Driver Manager. The next 3 boots with the same
+  kernel, Mesa and NVIDIA versions start in software straight away
+  (`/usr/lib/big-driver-manager/safe-video-versions`); an update of any of
+  them, or installing a driver, gives the driver its chance again.
+- Other display managers (LightDM) do not read those settings: there only the
+  NVIDIA proprietary driver is blamed, and the card moves to nouveau. On an
+  installed system the next boots use nouveau too (modprobe.d blocks the
+  NVIDIA modules, modules-load.d loads nouveau, the reason is in
+  `/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
+  installed, switched or removed again; when the NVIDIA modules cannot be
+  unloaded right away (the console holds nvidia_drm's framebuffer) the system
+  restarts once. In the live session nothing persists and it never restarts.
 
 A pacman hook (`big-driver-manager-kernel.hook`) runs `gpu check` whenever a
 kernel is installed or upgraded: on machines using the NVIDIA proprietary

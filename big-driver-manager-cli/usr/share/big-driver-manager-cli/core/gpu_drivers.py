@@ -10,8 +10,8 @@ through pkexec.
 from __future__ import annotations
 
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from core import gpu
 from core.base_manager import BaseManager
@@ -66,6 +66,7 @@ def _versions(packages: list[str]) -> dict[str, str]:
             text=True,
             timeout=15,
             env=subprocess_env(),
+            check=False,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return {}

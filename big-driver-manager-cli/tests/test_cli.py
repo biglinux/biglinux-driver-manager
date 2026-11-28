@@ -109,6 +109,7 @@ class TestAsProcess(unittest.TestCase):
             capture_output=True,
             text=True,
             env=env,
+            check=False,
         )
 
     def test_version(self):

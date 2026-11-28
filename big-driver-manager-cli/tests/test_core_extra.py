@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Additional unit coverage for core and logging modules."""
 
 from __future__ import annotations
@@ -13,13 +10,38 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-
 sys.path.insert(
     0,
     os.path.join(
         os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager-cli"
     ),
 )
+
+
+class TestNetworkPrinters(unittest.TestCase):
+    def test_a_printer_without_a_manufacturer_names_no_other(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+        )
+        found = [
+            NetworkPrinter("Office", "", "LaserJet 9000", "192.168.1.99", "_ipp._tcp"),
+            NetworkPrinter("HL", "Brother", "HL-1210W", "192.168.1.5", "_ipp._tcp"),
+        ]
+        match_network_printers(db, found)
+        self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
+
+    def test_a_blank_name_does_not_end_the_scan(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = (
+            '=;eth0;IPv4;\\032;_ipp._tcp;local;h.local;10.0.0.7;631;"ty=X"\n'
+            '=;eth0;IPv4;Epson L3150;_ipp._tcp;local;e.local;10.0.0.8;631;"ty=L3150"\n'
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
 
 
 class TestBaseManagerExtra(unittest.TestCase):
@@ -37,6 +59,32 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(captured[0][0], "_execute_command_thread")
         self.assertEqual(captured[0][1][0], ["-S", "mesa"])
         self.assertEqual(captured[0][1][-1], "Install")
+
+    def test_pacman_requests_go_through_the_privileged_command_line(self):
+        from core import base_manager, privileged
+
+        mgr = base_manager.BaseManager(
+            thread_launcher=lambda target, args: target(*args)
+        )
+        commands, results = [], []
+        with (
+            patch.object(privileged, "is_root", return_value=False),
+            patch.object(
+                mgr,
+                "_run_single_attempt",
+                side_effect=lambda cmd, *rest: commands.append(cmd) or True,
+            ),
+        ):
+            mgr.run_pacman_command(
+                ["-R", "--noconfirm", "x"], complete_callback=results.append
+            )
+            mgr.run_pacman_command(
+                ["-Rdd", "--noconfirm", "glibc"], complete_callback=results.append
+            )
+        self.assertEqual(
+            commands, [["pkexec", privileged.CLI_BIN, "remove", "--", "x"]]
+        )
+        self.assertEqual(results, [True, False])
 
     def test_cancel_operation_kills_process_after_timeout(self):
         from core.base_manager import BaseManager

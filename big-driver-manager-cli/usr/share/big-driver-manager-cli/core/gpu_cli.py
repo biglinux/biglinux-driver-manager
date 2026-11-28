@@ -123,7 +123,7 @@ def _done(text: str) -> None:
 
 def _cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
     try:
-        return path.read_text(encoding="utf-8").split()
+        return path.read_text(encoding="utf-8", errors="replace").split()
     except OSError:
         return []
 
@@ -183,15 +183,42 @@ def _untrusted_ancestor(path: Path) -> str | None:
     return None
 
 
+def _unresolved(path: Path) -> str | None:
+    """A name the kernel resolves through a symbolic link or "..": what is
+    checked now need not be what pacman opens later."""
+    if ".." in path.parts:
+        return f"{path} contains .."
+    real = os.path.realpath(path)
+    if real != os.path.abspath(path):
+        return f"{path} resolves to {real}"
+    return None
+
+
+def _untrusted_mount(path: Path) -> str | None:
+    """A mount that ignores setuid bits holds files whose content a user
+    decides, whoever owns them: removable media (udisks), FUSE (fusermount),
+    /proc (a process's own cmdline), /sys, /dev and /run. The kernel says
+    which mount holds the path."""
+    try:
+        flags = os.statvfs(path).f_flag
+    except OSError as error:
+        return f"{path}: {error.strerror}"
+    if flags & os.ST_NOSUID:
+        return f"{path} is on a nosuid mount"
+    return None
+
+
 def _refuse_redirection(args: argparse.Namespace) -> str | None:
     """--root and --pmconfig let pacman install, as root, from a configuration
     and into a tree chosen by the caller. They are honoured only when both are
     root's alone -- the installer's target, the live medium's /opt/mhwd --
     whoever asks (pkexec reaches here too, and so does the installer, which
-    the live session starts through pkexec)."""
+    the live session starts through pkexec): named without a symbolic link or
+    "..", on a mount that honours setuid bits, owned by root up to /."""
     root = getattr(args, "root", None)
     if root:
-        reason = _untrusted_ancestor(root)
+        reason = _unresolved(root) or _untrusted_mount(root)
+        reason = reason or _untrusted_ancestor(root)
         for relative in _ROOT_SKELETON:
             reason = reason or _untrusted(root / relative)
         for relative in _ROOT_HOOK_DIRS:
@@ -201,10 +228,12 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
             return f"--root refused: {reason}"
     pmconfig = getattr(args, "pmconfig", None)
     if pmconfig:
+        reason = _unresolved(pmconfig) or _untrusted_mount(pmconfig)
+        reason = reason or _untrusted_ancestor(pmconfig)
         for path in (pmconfig, pmconfig.parent):
-            reason = _untrusted(path)
-            if reason:
-                return f"--pmconfig refused: {reason}"
+            reason = reason or _untrusted(path)
+        if reason:
+            return f"--pmconfig refused: {reason}"
     return None
 
 
@@ -289,6 +318,7 @@ def device_name(slot: str) -> str:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
@@ -364,7 +394,7 @@ def _describe_plan(plan: gpu.GpuPlan) -> None:
 def _run(cmd: list[str]) -> bool:
     _print(term.dim("$ " + " ".join(cmd)))
     try:
-        return subprocess.run(cmd, env=_env()).returncode == 0
+        return subprocess.run(cmd, env=_env(), check=False).returncode == 0
     except OSError as error:
         _error(str(error))
         return False
@@ -467,7 +497,15 @@ def _install(args: argparse.Namespace) -> int:
                     _("Restoring the previous NVIDIA driver from the package cache")
                 )
             )
-            _run(gpu.pacman_install_command(replaced, args.pmconfig, pacman_root))
+            restore = gpu.pacman_install_command(replaced, args.pmconfig, pacman_root)
+            if not _run(restore):
+                _error(
+                    _(
+                        "Could not put back: {}. Install them again with pacman -S."
+                    ).format(" ".join(replaced))
+                )
+                if running:
+                    _fall_back_if_driverless("the NVIDIA driver could not be put back")
         elif running and nvidia:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED
@@ -500,7 +538,7 @@ def _install(args: argparse.Namespace) -> int:
 
 def _settle() -> None:
     try:
-        subprocess.run(["udevadm", "settle", "--timeout=15"], timeout=20)
+        subprocess.run(["udevadm", "settle", "--timeout=15"], timeout=20, check=False)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
@@ -682,8 +720,9 @@ def _drm_holders() -> dict[str, set[int]]:
             continue
         try:
             # The real uid: /proc/PID itself is root's for a non-dumpable process.
-            status = (process / "status").read_text(encoding="utf-8")
-            uid = int(status.split("\nUid:", 1)[1].split()[0])
+            # Bytes: a process names itself, in any encoding.
+            status = (process / "status").read_bytes()
+            uid = int(status.split(b"\nUid:", 1)[1].split()[0])
             if uid == 0:
                 continue
             for fd in (process / "fd").iterdir():
@@ -758,11 +797,11 @@ def _uptime() -> float:
 
 
 def _display_failed(cause: str = "the display manager failed") -> int:
-    """The display did not come up: start the login screen again drawn in
-    software, once per boot. Reversible and the same for every GPU: the
-    driver stays installed and loaded (NVIDIA's console keeps its modules in
-    use), and nouveau or removing the driver stay the user's choice in the
-    Driver Manager."""
+    """The display did not come up, once per boot: where the display manager
+    reads the software settings, start its login screen again drawn in
+    software, the same for every GPU, with the driver left installed and
+    loaded (NVIDIA's console keeps its modules in use); elsewhere the NVIDIA
+    driver is blamed and nouveau takes the card."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:
@@ -980,7 +1019,7 @@ def _check() -> int:
     return EXIT_OK
 
 
-def N_(text: str) -> str:  # noqa: N802 - marks a string for xgettext only
+def N_(text: str) -> str:
     return text
 
 

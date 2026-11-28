@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Kernel Manager
 
@@ -13,28 +10,29 @@ import os
 import platform
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.request import urlopen, Request
+from typing import TypedDict
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree
-from typing import Callable, TypedDict
 
 from core.base_manager import BaseManager
-from core.package_manager import PackageManager, fetch_repo_package_set
-from core.subprocess_env import subprocess_env
 from core.constants import (
     BIG_KERNEL,
     BIG_KERNEL_RELEASE_SUFFIX,
-    is_big_kernel,
-    REQUIRED_MODULE_SUFFIX_RE,
-    KERNEL_PATTERNS,
+    CACHYOS_PATTERNS,
+    DEFAULT_LTS_VERSIONS,
     EXCLUDED_PATTERNS,
     KERNEL_ORG_FEED_URL,
-    DEFAULT_LTS_VERSIONS,
-    CACHYOS_PATTERNS,
+    KERNEL_PATTERNS,
+    REQUIRED_MODULE_SUFFIX_RE,
+    is_big_kernel,
 )
-from core.logging_config import get_logger
 from core.i18n import _
+from core.logging_config import get_logger
+from core.package_manager import PackageManager, fetch_repo_package_set
+from core.subprocess_env import subprocess_env
 
 
 class KernelInfo(TypedDict, total=False):
@@ -792,6 +790,7 @@ class KernelManager(BaseManager):
                 timeout=30,
                 stdin=subprocess.DEVNULL,
                 env=subprocess_env(),
+                check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             return str(exc)
@@ -828,8 +827,8 @@ class KernelManager(BaseManager):
             packages = [kernel_name] + modules
 
         # Checked here, where pacman is run, and not only by the callers: the
-        # CLI, the kernel page and the bulk removal of obsolete kernels all
-        # end up here.
+        # kernel page and the bulk removal of obsolete kernels both end up
+        # here (the command line checks it in kernel_cli before pacman).
         running = self.running_kernel_in(packages)
         if running:
             self._logger.warning("Refusing to remove the running kernel: %s", running)

@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Base Manager
 
@@ -13,17 +10,18 @@ import re
 import subprocess
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable
+from typing import ClassVar
 
 from core.constants import (
-    SUDO_COMMAND,
     PROGRESS_UPDATE_INTERVAL,
     STATUS_UPDATE_INTERVAL,
+    SUDO_COMMAND,
 )
-from core.privileged import cli_command, pacman_command
-from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
 from core.i18n import _
+from core.logging_config import get_logger
+from core.privileged import cli_command, pacman_command
+from core.subprocess_env import subprocess_env
 
 _logger = get_logger("BaseManager")
 
@@ -287,7 +285,7 @@ class BaseManager:
             success = self._finalize_process(process)
             return success
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - any failure is shown to the user
             self._current_process = None
             error_msg = _("Error: {}").format(str(e))
             self._progress(progress_callback, 0.0, error_msg)
@@ -393,7 +391,7 @@ class BaseManager:
                 complete_callback(False)
 
     # Common pacman error patterns mapped to user-friendly suggestions
-    _ERROR_SUGGESTIONS: list[tuple[str, str]] = [
+    _ERROR_SUGGESTIONS: ClassVar[list[tuple[str, str]]] = [
         (
             "target not found",
             _(
@@ -483,7 +481,7 @@ class BaseManager:
                 return
 
     # Keyword → fixed progress mapping for pacman output phases
-    _PROGRESS_KEYWORDS: list[tuple[str, float, str]] = [
+    _PROGRESS_KEYWORDS: ClassVar[list[tuple[str, float, str]]] = [
         ("generating grub configuration", 0.9, _("Generating GRUB configuration...")),
         ("running post-transaction hooks", 0.8, _("Running post-transaction hooks...")),
         ("installing", 0.5, _("Installing packages...")),

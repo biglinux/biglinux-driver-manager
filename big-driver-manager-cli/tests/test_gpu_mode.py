@@ -130,8 +130,14 @@ class TestCli(unittest.TestCase):
         def lstat(path):
             return os.stat_result((stat.S_IFDIR | 0o755, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
+        def statvfs(path):
+            return os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, 0, 255))
+
         args = argparse.Namespace(root=Path("/mnt"), pmconfig=Path("/opt/mhwd/x.conf"))
-        with patch.object(gpu_cli.os, "lstat", side_effect=lstat):
+        with (
+            patch.object(gpu_cli.os, "lstat", side_effect=lstat),
+            patch.object(gpu_cli.os, "statvfs", side_effect=statvfs),
+        ):
             self.assertIsNone(gpu_cli._refuse_redirection(args))
 
     def test_group_writable_or_symlinked_paths_are_refused(self):
@@ -275,7 +281,7 @@ class TestCli(unittest.TestCase):
 
 
 class TestBranchSwitching(unittest.TestCase):
-    KERNELS = ["linux-big", "linux-xanmod"]
+    KERNELS = ("linux-big", "linux-xanmod")
 
     def _plan(self, branch="580xx", install=None):
         from core import gpu
@@ -367,6 +373,16 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertEqual(commands[3][-1], "nvidia-utils")
         self.assertEqual(commands[3][:2], ["pacman", "-S"])
+
+    def test_a_failed_restore_is_reported_and_falls_back(self):
+        with (
+            patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
+            patch.object(gpu_cli, "_error") as error,
+        ):
+            code, commands = self._install(self._plan(), {"nvidia-utils"}, [0, 0, 1, 1])
+        self.assertEqual((code, len(commands)), (gpu_cli.EXIT_FAILED, 4))
+        self.assertIn("nvidia-utils", error.call_args.args[0])
+        fall_back.assert_called_once()
 
     def test_no_swap_when_the_new_driver_is_not_available(self):
         plan = self._plan()

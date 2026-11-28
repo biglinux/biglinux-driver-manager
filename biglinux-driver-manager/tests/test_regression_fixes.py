@@ -12,6 +12,7 @@ fails.
 from __future__ import annotations
 
 import configparser
+import os
 import re
 import subprocess
 import sys
@@ -158,6 +159,14 @@ class TestPackagingMetadata(unittest.TestCase):
             first_line.startswith("#!"),
             f"pkgbuild.install missing shebang (got {first_line!r})",
         )
+
+    def test_login_check_timer_runs_for_every_user(self):
+        wants = REPO_ROOT / "usr/lib/systemd/user/timers.target.wants"
+        link = wants / "big-driver-manager-check.timer"
+        self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")
+        self.assertTrue(link.resolve().is_file())
+        hook = (PKGBUILD_DIR / "biglinux-driver-manager.install").read_text()
+        self.assertNotIn("--user", hook)  # no unit enabled in anyone's home
 
     def test_desktop_file_has_keywords_and_hardware_category(self):
         # L10: discoverability in GNOME Shell / KRunner.

@@ -35,4 +35,4 @@ if ! command -v big-driver-manager >/dev/null; then
     exec "${notice[@]}"
 fi
 choice=$("${notice[@]}" --wait --action="open=$(gettext "Open the Driver Manager")")
-[[ $choice == open ]] && exec big-driver-manager
+[[ $choice == open ]] && exec big-driver-manager --page video
