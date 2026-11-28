@@ -407,14 +407,15 @@ class TestBranchSwitching(unittest.TestCase):
             code = gpu_cli._remove()
         return code, pamac, configure
 
-    def test_remove_takes_prime_then_configures(self):
+    def test_remove_takes_prime_in_pamac(self):
         installed = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime", "mesa"}
         code, pamac, configure = self._remove(installed)
         self.assertEqual(code, 0)
         pamac.assert_called_once_with(
             ["remove", "linux-big-nvidia-open", "nvidia-utils", "nvidia-prime"]
         )
-        configure.assert_called_once()
+        # The package hook clears the files: no second password.
+        configure.assert_not_called()
 
     def test_failed_removal_keeps_system_files(self):
         code, _pamac, configure = self._remove({"nvidia-utils"}, pamac_code=1)

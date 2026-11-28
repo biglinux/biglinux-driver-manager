@@ -1,10 +1,10 @@
-# Whatever installs, upgrades or removes the NVIDIA driver (Pamac, pacman),
-# the system files follow inside the same transaction, as root: the files,
-# the nouveau fallback and the GPU mode never wait for a second password.
+# Whatever installs, switches or removes the NVIDIA driver (Pamac, pacman),
+# the system files follow inside the same transaction, as root: they never
+# wait for a second password. An upgrade keeps them, and keeps the nouveau
+# fallback until the driver is installed, switched or removed again.
 [Trigger]
 Type = Package
 Operation = Install
-Operation = Upgrade
 Operation = Remove
 Target = nvidia-utils
 Target = nvidia-580xx-utils

@@ -202,7 +202,7 @@ class TestActions(unittest.TestCase):
             ["gpu", "install", "--nvidia-branch", "580xx"],
         )
 
-    def test_remove_nvidia_through_pamac_then_configure(self):
+    def test_remove_nvidia_in_pamac_alone(self):
         driver = VideoDriver(name="video-nvidia", branch="current")
         _manager, commands, root_request, _live, _done = self._run(
             "remove_driver", driver
@@ -219,7 +219,8 @@ class TestActions(unittest.TestCase):
                 ]
             ],
         )
-        self.assertEqual(root_request.call_args.args[0][2:], ["gpu", "configure"])
+        # The package hook clears the files: no second password.
+        root_request.assert_not_called()
 
     def test_vm_tools_leave_through_pamac(self):
         vm = VideoDriver(name="video-virtualmachine", packages=("open-vm-tools",))

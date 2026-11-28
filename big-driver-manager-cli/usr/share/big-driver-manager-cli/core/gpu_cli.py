@@ -263,9 +263,16 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
     return None
 
 
+# Set for the pacman transactions of a switch this program runs itself: the
+# package hook leaves the set-up to it, which follows the last transaction.
+# Between a removal and the install after it, the hook would clear the GPU mode.
+SETUP_FOLLOWS = "BDM_GPU_SETUP_FOLLOWS"
+
+
 def _env() -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.startswith("LC_")}
     env.update(LANG="C", LC_ALL="C")
+    env[SETUP_FOLLOWS] = "1"
     return env
 
 
@@ -704,7 +711,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
 
 def _remove() -> int:
     """The NVIDIA proprietary driver out through Pamac, as the calling user;
-    then the system files as root."""
+    the package hook clears its files inside the transaction."""
     packages = nvidia_removal(gpu.installed_packages(), gpu.installed_kernels())
     if not packages:
         _print(term.info(_("The NVIDIA proprietary driver is not installed")))
@@ -724,7 +731,7 @@ def _remove() -> int:
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)
         )
         return EXIT_FAILED
-    return _configure_as_root()
+    return EXIT_OK
 
 
 def _configure(load: bool = True) -> int:
@@ -1283,6 +1290,8 @@ def run(args: argparse.Namespace) -> int:
     if action == "install":
         return _install(args)
     if action == "configure":
+        if args.no_load and os.environ.get(SETUP_FOLLOWS):
+            return EXIT_OK
         return _configure(load=not args.no_load)
     if action == "mode":
         return _apply_mode(args.mode, _target_root(args), LIVE_MARKER.exists())

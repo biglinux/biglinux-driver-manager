@@ -147,13 +147,14 @@ class TestNvidiaHook(unittest.TestCase):
         for line in (
             "Type = Package",
             "Operation = Install",
-            "Operation = Upgrade",
             "Operation = Remove",
             "Target = nvidia-utils",
             "When = PostTransaction",
             "Exec = /usr/bin/big-driver-manager-cli gpu configure --no-load",
         ):
             self.assertIn(line, hook)
+        # An upgrade keeps the files and a persisted nouveau fallback.
+        self.assertNotIn("Operation = Upgrade", hook)
 
 
 class TestPolkit(unittest.TestCase):

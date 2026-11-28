@@ -464,3 +464,17 @@ class TestPamacSteps(unittest.TestCase):
             self.assertEqual(gpu_cli._configure(load=False), 0)
         set_up.assert_not_called()
         clean_up.assert_not_called()
+
+    def test_hook_leaves_our_own_switch_alone(self):
+        # The pacman transactions of a switch carry the variable to the hook.
+        self.assertEqual(gpu_cli._env()[gpu_cli.SETUP_FOLLOWS], "1")
+        args = argparse.Namespace(
+            gpu_action="configure", no_load=True, root=None, pmconfig=None
+        )
+        with (
+            patch.dict(gpu_cli.os.environ, {gpu_cli.SETUP_FOLLOWS: "1"}),
+            patch.object(gpu_cli, "is_root", return_value=True),
+            patch.object(gpu_cli, "_configure") as configure,
+        ):
+            self.assertEqual(gpu_cli.run(args), 0)
+        configure.assert_not_called()

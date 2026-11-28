@@ -288,12 +288,7 @@ class GpuDriverManager(BaseManager):
         packages = gpu_cli.nvidia_removal(
             gpu.installed_packages(), gpu.installed_kernels()
         )
+        # The package hook clears the driver's files inside the transaction.
         self._pamac_transaction(
-            [],
-            packages,
-            [],
-            status_callback,
-            output_callback,
-            complete_callback,
-            configure_gpu=True,
+            [], packages, [], status_callback, output_callback, complete_callback
         )

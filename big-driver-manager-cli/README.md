@@ -82,11 +82,13 @@ big-driver-manager-cli mhwd install|remove pci|usb CONFIG [--force]
 |---|---|
 | `install` | `pamac install` |
 | `install --reinstall` | `pamac reinstall` |
-| `remove` | `pamac remove` |
-| `remove --recursive` | `pamac remove --recursive` |
+| `remove` | `pamac remove --unneeded` |
+| `remove --recursive` | `pamac remove --unneeded --recursive` |
 
-There is no cascade form: it removes everything that depends on the
-packages, the whole desktop when the package is `mesa`.
+Pamac's `remove` takes everything that depends on the packages with them,
+the whole desktop when the package is `mesa`. Both forms pass `--unneeded`,
+so Pamac leaves a package that others need; the verb then names it and
+exits `1`.
 
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through
@@ -139,9 +141,9 @@ What `install` decides, and from where:
 On an installed system, `install` hands the plan's packages to Pamac in one
 transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
-applied it runs `gpu configure` as root. `remove` does the same with
-`pamac remove` and every package of the installed NVIDIA branch, plus
-`nvidia-prime`. `gpu plan --json` gives what both need: `install`, `replace`
+applied it runs `gpu configure` as root, which also loads the module. `remove`
+hands `pamac remove` every package of the installed NVIDIA branch, plus
+`nvidia-prime`, and needs nothing after it. `gpu plan --json` gives what both need: `install`, `replace`
 (the installed NVIDIA packages the plan does not keep: another branch, or the
 other module flavour), `missing` (driver packages the repositories lack, which
 stop the install before Pamac runs) and `services`.
@@ -152,7 +154,17 @@ nouveau fallback, loads the module (unless the mode is `integrated`), checks
 that the card took it and enables the plan's services; with none installed it
 removes the NVIDIA files, the GPU mode and the fallback, rebuilds the
 initramfs (not on live media) and enables the plan's services (the virtual
-machine tools, switcheroo-control).
+machine tools, switcheroo-control). With a branch installed and no NVIDIA card
+(CUDA, an external GPU unplugged) it changes nothing.
+
+`big-driver-manager-nvidia.hook` runs `gpu configure` without loading the
+module after any transaction that installs or removes an NVIDIA userspace
+package, whoever made it (Pamac, pacman): the files follow the packages even
+when the user changed the driver in Pamac or dismissed the password prompt
+after it. Upgrades leave the files and a persisted nouveau fallback alone. The
+pacman transactions of a switch this program runs itself (live media, the
+installer) skip it: the switch removes the old branch before installing the
+new one, and sets the files up after both.
 
 On live media and with `--root` or `--pmconfig` (the installer), `install`
 runs pacman as root: choosing another NVIDIA branch (or the other
