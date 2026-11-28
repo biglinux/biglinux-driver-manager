@@ -19,7 +19,7 @@ sys.path.insert(
 
 
 class TestNetworkPrinters(unittest.TestCase):
-    def test_a_printer_without_a_manufacturer_names_no_other(self):
+    def test_unbranded_printer_names_no_other(self):
         from core.driver_database import PeripheralEntry
         from core.hardware_detect import NetworkPrinter, match_network_printers
 
@@ -33,7 +33,7 @@ class TestNetworkPrinters(unittest.TestCase):
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
 
-    def test_a_blank_name_does_not_end_the_scan(self):
+    def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
 
         output = (
@@ -60,7 +60,7 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(captured[0][1][0], ["-S", "mesa"])
         self.assertEqual(captured[0][1][-1], "Install")
 
-    def test_pacman_requests_go_through_the_privileged_command_line(self):
+    def test_pacman_requests_use_the_cli(self):
         from core import base_manager, privileged
 
         mgr = base_manager.BaseManager(

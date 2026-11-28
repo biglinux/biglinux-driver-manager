@@ -234,7 +234,7 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
 
-    def test_sddm_reading_settings_after_ours_is_not_restarted(self):
+    def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)
         self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
         self.assertIsNone(self.safe_video)
@@ -244,7 +244,7 @@ class TestDisplayFailed(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn([str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"], calls)
 
-    def test_nouveau_once_per_boot_under_other_display_managers(self):
+    def test_nouveau_once_per_boot(self):
         with (
             patch.object(gpu_fallback, "recorded", return_value="earlier"),
             patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
@@ -288,31 +288,31 @@ class TestNouveauFallback(unittest.TestCase):
                 code = gpu_cli._nouveau_fallback("no login screen")
         return code, calls, persist.called, restart.called
 
-    def test_switched_restarts_the_display_manager_and_persists(self):
+    def test_switch_restarts_and_persists(self):
         code, calls, persisted, restarted = self._run(switched=True)
         self.assertEqual((code, persisted, restarted), (0, True, True))
         self.assertEqual(calls, [["mkinitcpio", "-P"]])
 
-    def test_switched_in_the_live_session_persists_nothing(self):
+    def test_live_switch_persists_nothing(self):
         code, calls, persisted, restarted = self._run(switched=True, live=True)
         self.assertEqual((code, calls, persisted, restarted), (0, [], False, True))
 
-    def test_stuck_once_rebuilds_and_restarts_the_computer_once(self):
+    def test_stuck_once_reboots_once(self):
         code, calls, _, restarted = self._run(switched=False)
         self.assertEqual(code, 0)
         self.assertEqual(calls, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])
         self.assertFalse(restarted)
 
-    def test_stuck_again_after_the_fallback_never_reboots(self):
+    def test_stuck_again_never_reboots(self):
         code, calls, _, _ = self._run(switched=False, persisted="earlier")
         self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
 
-    def test_no_reboot_when_the_initramfs_cannot_be_rebuilt(self):
+    def test_failed_initramfs_blocks_reboot(self):
         code, calls, _, _ = self._run(switched=False, initramfs=False)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertNotIn(["systemctl", "reboot"], calls)
 
-    def test_stuck_in_the_live_session_never_reboots(self):
+    def test_live_session_never_reboots(self):
         code, calls, persisted, _ = self._run(switched=False, live=True)
         self.assertEqual((code, calls, persisted), (gpu_cli.EXIT_FAILED, [], False))
 
@@ -324,7 +324,7 @@ class TestNouveauFallback(unittest.TestCase):
 
 
 class TestDisplayCheck(unittest.TestCase):
-    def test_a_failed_last_logind_query_never_acts(self):
+    def test_failed_logind_query_never_acts(self):
         with (
             patch.object(gpu_cli, "_logind_sessions", return_value=None),
             patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0),
@@ -411,7 +411,7 @@ class TestDisplayCheck(unittest.TestCase):
                     gpu_cli._drm_holders(), {"949": {1336}, "1000": {2100}}
                 )
 
-    def test_a_command_line_that_is_not_utf8_is_read(self):
+    def test_latin1_cmdline_is_read(self):
         with TemporaryDirectory() as t:
             cmdline = Path(t) / "cmdline"
             cmdline.write_bytes(b"quiet module_blacklist=nvidia title=\xe9t\xe9\n")

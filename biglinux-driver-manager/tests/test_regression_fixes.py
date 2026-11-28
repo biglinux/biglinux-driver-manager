@@ -157,7 +157,7 @@ class TestPackagingMetadata(unittest.TestCase):
             f"pkgbuild.install missing shebang (got {first_line!r})",
         )
 
-    def test_login_check_timer_runs_for_every_user(self):
+    def test_check_timer_for_every_user(self):
         wants = REPO_ROOT / "usr/lib/systemd/user/timers.target.wants"
         link = wants / "big-driver-manager-check.timer"
         self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")

@@ -376,7 +376,7 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(commands[3][-1], "nvidia-utils")
         self.assertEqual(commands[3][:2], ["pacman", "-S"])
 
-    def test_a_failed_restore_is_reported_and_falls_back(self):
+    def test_failed_restore_reported(self):
         with (
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli, "_error") as error,

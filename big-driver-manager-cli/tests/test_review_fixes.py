@@ -281,11 +281,11 @@ class TestRootRedirection(unittest.TestCase):
         )
         self.assertIn("pacman.d/hooks", reason)
 
-    def test_a_target_owned_by_another_user_is_refused(self):
+    def test_user_owned_target_refused(self):
         reason = self._refusal({}, owners={"/run/media/user/stick/root": 1000})
         self.assertIn("root is not owned by root", reason)
 
-    def test_a_pacman_conf_in_a_user_writable_directory_is_refused(self):
+    def test_writable_config_directory_refused(self):
         import stat as st
 
         modes = {
@@ -304,7 +304,7 @@ class TestRootRedirection(unittest.TestCase):
             reason = gpu_cli._refuse_redirection(args)
         self.assertIn("/opt/mhwd is writable", reason)
 
-    def test_a_name_through_a_symlink_or_dotdot_is_refused(self):
+    def test_symlink_or_dotdot_refused(self):
         with TemporaryDirectory() as t:
             link = Path(t) / "x"
             link.symlink_to("/usr")
@@ -317,13 +317,13 @@ class TestRootRedirection(unittest.TestCase):
                     reason = gpu_cli._refuse_redirection(args)
                     self.assertRegex(reason, "resolves to|contains [.][.]|only /opt")
 
-    def test_a_target_on_removable_media_is_refused(self):
+    def test_removable_media_target_refused(self):
         stick = "/run/media/user/stick"
         with mounts(nosuid=(stick,)):
             args = argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None)
             self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
 
-    def test_only_the_offline_repository_configuration_is_accepted(self):
+    def test_only_offline_repository_config_accepted(self):
         for path in (
             # Root-owned, mode 0444, in a 0555 directory: the caller's argv,
             # on a /proc mounted without nosuid in the installer's target.
@@ -363,7 +363,7 @@ class TestPrivilegedEntry(unittest.TestCase):
         ]
         return code, called, elevate.called
 
-    def test_a_user_prepared_target_is_refused_before_any_action(self):
+    def test_user_tree_refused_before_action(self):
         with TemporaryDirectory() as user_tree:  # owned by the user running the tests
             for action, extra in (
                 ("install", {}),
@@ -382,7 +382,7 @@ class TestPrivilegedEntry(unittest.TestCase):
                         self.assertEqual(called, [])
                         self.assertFalse(elevated)
 
-    def test_boot_and_the_display_guard_need_root(self):
+    def test_boot_and_guard_need_root(self):
         for action in ("boot", "display-check", "display-failed"):
             with self.subTest(action=action):
                 code, called, elevated = self._run(False, gpu_action=action)

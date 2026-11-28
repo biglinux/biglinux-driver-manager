@@ -198,7 +198,7 @@ class TestUdevNotifyScript(ScriptTestCase):
             return 0
         return len(self.systemd_run_log.read_text(encoding="utf-8").splitlines())
 
-    def test_only_an_active_session_of_a_person_is_notified(self):
+    def test_only_active_person_notified(self):
         # A device seen at the login screen is still offered once a person
         # logs in: no cooldown starts without a dialog.
         for extra in ({"FAKE_CLASS": "greeter"}, {"FAKE_STATE": "online"}):
@@ -206,7 +206,7 @@ class TestUdevNotifyScript(ScriptTestCase):
                 self.assertEqual(self._notify(**extra), 0)
         self.assertEqual(self._notify(), 1)
 
-    def test_an_installed_package_is_not_offered(self):
+    def test_installed_package_skipped(self):
         self._write_fake_bin("pacman", "#!/bin/sh\nexit 0\n")
         self.assertEqual(self._notify(), 0)
 
@@ -314,7 +314,7 @@ class TestLoginCheckScript(ScriptTestCase):
             return []
         return self.dialog_log.read_text(encoding="utf-8").splitlines()
 
-    def test_ignored_firmware_is_not_offered(self):
+    def test_ignored_firmware_skipped(self):
         self._write_fake_bin(
             "dmesg",
             "#!/bin/sh\necho 'Direct firmware load for vendor/fw.bin failed with error -2'\n",

@@ -392,7 +392,7 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
-    def test_a_failed_write_keeps_the_old_file_whole(self):
+    def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"
             gpu.write_atomically(target, "blacklist nvidia\n")
@@ -407,7 +407,7 @@ class TestApplyHelpers(unittest.TestCase):
             self.assertEqual(os.listdir(target.parent), ["x.conf"])
             self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
 
-    def test_files_are_readable_by_all_whatever_the_umask(self):
+    def test_files_readable_under_any_umask(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/xdg/autostart/x.desktop"
             previous = os.umask(0o077)
@@ -420,7 +420,7 @@ class TestApplyHelpers(unittest.TestCase):
             for directory in (target.parent, target.parent.parent):
                 self.assertEqual(os.stat(directory).st_mode & 0o777, 0o755)
 
-    def test_mode_and_fallback_files_are_replaced_whole(self):
+    def test_mode_files_replaced_whole(self):
         from core import gpu_fallback, gpu_mode
 
         hybrid = [
