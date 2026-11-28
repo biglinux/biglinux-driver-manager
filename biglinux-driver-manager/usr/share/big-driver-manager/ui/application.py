@@ -6,7 +6,6 @@ This module defines the main application class for the Big Driver Manager.
 
 import json
 import os
-import tempfile
 from typing import ClassVar
 
 import gi
@@ -22,6 +21,7 @@ from core.constants import (
 from core.logging_config import get_logger, init_app_logging
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from utils import _
+from utils.state_file import replace_file
 from utils.style_manager import StyleManager
 from utils.ui_constants import (
     WINDOW_DEFAULT_HEIGHT,
@@ -102,28 +102,13 @@ class SettingsManager:
         return {}
 
     def _save_settings(self) -> bool:
-        """Replace the settings file atomically; as program state it needs
-        no fsync, and a crash keeps the previous file."""
+        """Replace the settings file; False when it could not be written."""
         sanitized = self._sanitize_settings(self._settings)
         self._settings = sanitized
         try:
-            settings_dir = os.path.dirname(self.settings_file) or CONFIG_DIR
-            os.makedirs(settings_dir, exist_ok=True)
-            fd, tmp_path = tempfile.mkstemp(
-                prefix="settings.",
-                suffix=".tmp",
-                dir=settings_dir,
+            replace_file(
+                self.settings_file, json.dumps(sanitized, indent=2, ensure_ascii=False)
             )
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    json.dump(sanitized, f, indent=2, ensure_ascii=False)
-                os.replace(tmp_path, self.settings_file)
-            except Exception:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-                raise
             return True
         except (OSError, ValueError, TypeError) as e:
             self._logger.error("Error saving settings: %s", e)

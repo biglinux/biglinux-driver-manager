@@ -25,6 +25,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
+from utils.state_file import replace_file
 
 # Use the same app ID as the main desktop file so Wayland taskbar/dock
 # resolves the proper icon instead of a generic fallback.
@@ -52,22 +53,19 @@ def _blacklist_path() -> str:
 
 
 def _load_blacklist() -> list[str]:
-    path = _blacklist_path()
-    if not os.path.isfile(path):
-        return []
+    """The ignored device keys; ValueError when the file is not a list."""
     try:
-        with open(path, encoding="utf-8") as fh:
+        with open(_blacklist_path(), encoding="utf-8") as fh:
             data = json.load(fh)
-            return data if isinstance(data, list) else []
-    except (json.JSONDecodeError, OSError):
+    except FileNotFoundError:
         return []
+    if not isinstance(data, list):
+        raise ValueError(f"{_blacklist_path()}: not a list of device keys")  # noqa: TRY004 - damaged content, not an argument type
+    return data
 
 
 def _save_blacklist(entries: list[str]) -> None:
-    path = _blacklist_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(sorted(set(entries)), fh, indent=2)
+    replace_file(_blacklist_path(), json.dumps(sorted(set(entries)), indent=2))
 
 
 def _blacklist_key(category: str, vid: str, did: str, package: str) -> str:
@@ -82,7 +80,12 @@ def _is_blacklisted(key: str) -> bool:
     Checked here because udev-notify.sh (hotplug) runs as root and never
     reads the user's list — only the login check did.
     """
-    return key.upper() in {entry.upper() for entry in _load_blacklist()}
+    try:
+        ignored = _load_blacklist()
+    except (OSError, ValueError) as error:
+        print(f"Ignored devices not read: {error}", file=sys.stderr)
+        return False
+    return key.upper() in {entry.upper() for entry in ignored}
 
 
 # --- Parse CLI args ---
@@ -229,7 +232,12 @@ class DriverDialog(Adw.Application):
 
     def _maybe_blacklist(self) -> None:
         if self._ignore_switch.get_active():
-            bl = _load_blacklist()
+            try:
+                bl = _load_blacklist()
+            except (OSError, ValueError) as error:
+                # Entries that cannot be read cannot be kept either.
+                print(f"Ignored devices not read: {error}", file=sys.stderr)
+                bl = []
             bl.append(self._blacklist_key())
             _save_blacklist(bl)
 
