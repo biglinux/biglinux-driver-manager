@@ -752,7 +752,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
         err = io.StringIO()
         with (
             patch.object(kernel_cli, "KernelManager", return_value=km),
-            patch.object(kernel_cli, "_pamac") as pamac,
+            patch.object(kernel_cli, "run_pamac") as pamac,
             redirect_stdout(io.StringIO()),
             redirect_stderr(err),
         ):
