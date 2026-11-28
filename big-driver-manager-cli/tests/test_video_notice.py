@@ -52,3 +52,26 @@ class TestVideoNotice(unittest.TestCase):
 
     def test_a_gpu_driver_beside_the_boot_framebuffer_says_nothing(self):
         self.assertEqual(notice(["simple-framebuffer", "amdgpu"]), "")
+
+    def test_the_action_opens_the_video_page(self):
+        with TemporaryDirectory() as t:
+            drm, bin_dir = Path(t) / "drm", Path(t) / "bin"
+            (drm / "card0" / "device").mkdir(parents=True)
+            (Path(t) / "efi-framebuffer").mkdir()
+            (drm / "card0" / "device" / "driver").symlink_to(
+                Path(t) / "efi-framebuffer"
+            )
+            bin_dir.mkdir()
+            opened = Path(t) / "opened"
+            for name, body in (
+                ("notify-send", "echo open"),  # the user chose the action
+                ("big-driver-manager", f'printf "%s\\n" "$*" > {opened}'),
+            ):
+                (bin_dir / name).write_text(f"#!/bin/sh\n{body}\n")
+                (bin_dir / name).chmod(0o755)
+            env = os.environ | {
+                "PATH": f"{bin_dir}:/usr/bin",
+                "BIG_DRIVER_MANAGER_DRM": str(drm),
+            }
+            subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
+            self.assertEqual(opened.read_text(), "--page video\n")
