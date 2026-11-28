@@ -760,6 +760,25 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
 
 
+class TestInstallRequestDuringOperation(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_request_waits_for_the_result_closed(self):
+        window_mod = importlib.import_module("ui.window")
+        win = build_window(window_mod)
+        section = MagicMock()
+        win._category_sections = {"wifi": section}
+        win._categories_ready = True
+        win.progress_dialog.show_progress("Installing")
+        with patch.object(win, "_navigate_to"):
+            win.request_install("broadcom-wl")
+            section.prompt_install.assert_not_called()
+            # The person closes the finished operation's result.
+            win.progress_dialog._emit("closed")
+        section.prompt_install.assert_called_once_with(section.find_item.return_value)
+
+
 def action_buttons(widget, label: str) -> list:
     """Buttons showing *label* anywhere below *widget*."""
     found = []
