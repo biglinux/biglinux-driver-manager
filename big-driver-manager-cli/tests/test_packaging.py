@@ -265,7 +265,12 @@ class TestSafeGraphicsEntry(unittest.TestCase):
     def test_update_grub_follows_the_entry(self):
         hook = (HOOKS / "big-driver-manager-safe-graphics.hook").read_text()
         self.assertIn(f"Target = {SAFE_GRAPHICS.relative_to(ROOT)}", hook)
-        self.assertIn("Exec = /usr/bin/update-grub", hook)
+        # Only where GRUB is set up: elsewhere every install reported a failure.
+        self.assertIn(
+            "if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ]; "
+            "then exec /usr/bin/update-grub; fi",
+            hook,
+        )
 
 
 if __name__ == "__main__":
