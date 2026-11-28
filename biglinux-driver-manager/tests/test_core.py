@@ -301,7 +301,9 @@ class TestGetLtsKernelVersions(unittest.TestCase):
         """On network error, returns DEFAULT_LTS_VERSIONS."""
         mock_urlopen.side_effect = OSError("Connection refused")
         mgr = self._make_manager()
-        mgr._lts_cache_file = Path(tempfile.mkdtemp()) / "none.json"  # no cache
+        mgr._lts_cache_file = (
+            Path(self.enterContext(tempfile.TemporaryDirectory())) / "none.json"
+        )  # no cache
         versions = mgr._get_lts_kernel_versions()
         from core.constants import DEFAULT_LTS_VERSIONS
 
@@ -318,7 +320,7 @@ class TestGetLtsKernelVersions(unittest.TestCase):
     def test_offline_uses_last_fetched_list(self, mock_urlopen):
         """A friend's machine offline showed 6.18 without the LTS badge
         because the hardcoded fallback was stale; the cache avoids that."""
-        cache = Path(tempfile.mkdtemp()) / "lts.json"
+        cache = Path(self.enterContext(tempfile.TemporaryDirectory())) / "lts.json"
         self._feed(
             mock_urlopen,
             b"<rss><channel><item><title>6.18.53: longterm</title></item>"
@@ -341,7 +343,9 @@ class TestGetLtsKernelVersions(unittest.TestCase):
             b"<rss><channel><item><title>login</title></item></channel></rss>",
         )
         mgr = self._make_manager()
-        mgr._lts_cache_file = Path(tempfile.mkdtemp()) / "none.json"
+        mgr._lts_cache_file = (
+            Path(self.enterContext(tempfile.TemporaryDirectory())) / "none.json"
+        )
         from core.constants import DEFAULT_LTS_VERSIONS
 
         self.assertEqual(mgr._get_lts_kernel_versions(), DEFAULT_LTS_VERSIONS)
