@@ -209,6 +209,26 @@ class TestActions(unittest.TestCase):
         )
         self.assertEqual(commands, [])
         self.assertEqual(live_request.call_args.args[0], ["gpu", "remove"])
+        # Named for the progress dialog, never the untranslated "Operation".
+        _ = gpu_drivers._
+        self.assertEqual(
+            live_request.call_args.args[4], _("Removing {}").format(_("NVIDIA driver"))
+        )
+
+    def test_drivers_have_names_people_read(self):
+        _ = gpu_drivers._
+        for driver, name in (
+            (VideoDriver(name="video-nvidia", branch="current"), _("NVIDIA driver")),
+            (
+                VideoDriver(name="video-nvidia-580xx", branch="580xx"),
+                _("NVIDIA {} driver").format("580xx"),
+            ),
+            (
+                VideoDriver(name="video-virtualmachine"),
+                _("Virtual machine guest tools"),
+            ),
+        ):
+            self.assertEqual(driver.display_name, name)
 
     def test_remove_nvidia_in_pamac_alone(self):
         driver = VideoDriver(name="video-nvidia", branch="current")
@@ -246,7 +266,7 @@ class TestActions(unittest.TestCase):
         launched = []
         manager._thread_launcher = lambda target, args: launched.append((target, args))
         with patch("core.privileged.is_root", return_value=False):
-            manager.run_cli_command(["gpu", "install"])
+            manager.run_cli_command(["gpu", "install"], None, None, None, "Install")
         target, args = launched[0]
         self.assertEqual(target.__name__, "_run_command")
         self.assertEqual(args[0][0], "pkexec")

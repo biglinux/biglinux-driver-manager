@@ -57,6 +57,13 @@ class VideoDriver:
 
     @property
     def display_name(self) -> str:
+        """The name people read: the NVIDIA branch, or the guest tools."""
+        if self.branch == "current":
+            return _("NVIDIA driver")
+        if self.branch:
+            return _("NVIDIA {} driver").format(self.branch)
+        if self.name == VM_DRIVER:
+            return _("Virtual machine guest tools")
         return self.name.replace("-", " ")
 
 
@@ -248,9 +255,10 @@ class GpuDriverManager(BaseManager):
             # Live media stay on pacman: the root command line removes it.
             self.run_cli_command(
                 ["gpu", "remove"],
-                status_callback=status_callback,
-                output_callback=output_callback,
-                complete_callback=complete_callback,
+                status_callback,
+                output_callback,
+                complete_callback,
+                _("Removing {}").format(driver.display_name),
             )
             return
         self._thread_launcher(

@@ -170,10 +170,10 @@ class BaseManager:
     def run_cli_command(
         self,
         args: list[str],
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-        operation_name: str = "Operation",
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+        operation_name: str,
     ) -> None:
         """Run a big-driver-manager-cli request as root (e.g. ``["gpu",
         "configure"]``) in the background, its output and result reported

@@ -68,7 +68,7 @@ class TestBaseManagerExtra(unittest.TestCase):
 
         mgr = base_manager.BaseManager(thread_launcher=launcher)
         with patch.object(privileged, "is_root", return_value=False):
-            mgr.run_cli_command(["gpu", "configure"], operation_name="Setup")
+            mgr.run_cli_command(["gpu", "configure"], None, None, None, "Setup")
 
         self.assertEqual(captured[0][0], "_run_command")
         self.assertEqual(
