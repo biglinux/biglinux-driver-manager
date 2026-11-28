@@ -60,6 +60,70 @@ INSTALLED_INFO = {
 
 INSTALLED = set(INSTALLED_INFO)
 
+# mesa-big's split packages and Manjaro's, as their PKGBUILDs declare them:
+# vulkan-<part>-big provides and conflicts with vulkan-<part>, and so on.
+VULKAN_PARTS = ("intel", "nouveau", "radeon", "swrast", "virtio")
+LAYER_PARTS = ("mesa-implicit-layers", "mesa-layers")
+VERSION = "=1:26.3.1-3"
+
+
+def _big_info() -> dict:
+    info = {}
+    for prefix in ("", "lib32-"):
+        mesa = [
+            f"{prefix}{name}" for name in ("mesa", "mesa-libgl", "libva-mesa-driver")
+        ]
+        info[f"{prefix}mesa-big"] = {
+            "Provides": [n + VERSION for n in mesa]
+            + [f"{prefix}libva-driver", f"{prefix}opengl-driver"],
+            "Conflicts With": mesa,
+        }
+        for part in VULKAN_PARTS + LAYER_PARTS:
+            name = f"{prefix}vulkan-{part}"
+            provides = [name + VERSION]
+            if part in VULKAN_PARTS:
+                provides.append(f"{prefix}vulkan-driver")
+            info[f"{name}-big"] = {"Provides": provides, "Conflicts With": [name]}
+    return info
+
+
+BIG_INFO = _big_info()
+BIG_INSTALLED = BIG_INFO
+
+
+def _manjaro_info() -> dict:
+    """Manjaro's mesa as the Stable row installs it."""
+    info = {"mesa-utils": {}}
+    for prefix in ("", "lib32-"):
+        info[f"{prefix}mesa"] = {
+            "Provides": [f"{prefix}libva-mesa-driver", f"{prefix}opengl-driver"]
+        }
+        for part in ("intel", "nouveau", "radeon", "swrast"):
+            info[f"{prefix}vulkan-{part}"] = {"Provides": [f"{prefix}vulkan-driver"]}
+    return info
+
+
+MANJARO_INFO = _manjaro_info()
+# Every Manjaro package a mesa-big package replaces.
+MANJARO_MESA = [
+    f"{prefix}{name}"
+    for prefix in ("", "lib32-")
+    for name in ("mesa", *(f"vulkan-{part}" for part in VULKAN_PARTS + LAYER_PARTS))
+]
+
+# What needs Vulkan on a BigLinux desktop (pacman -Si render-menu-options,
+# umu-launcher).
+USERS_OF_VULKAN = {
+    "render-menu-options": {"Depends On": ["vulkan-swrast"]},
+    "umu-launcher": {"Depends On": ["vulkan-driver", "lib32-vulkan-driver"]},
+}
+
+
+def _manjaro_installed() -> dict:
+    info = {name: MANJARO_INFO.get(name, {}) for name in MANJARO_MESA}
+    info.update(USERS_OF_VULKAN)
+    return info
+
 
 def _plan(**overrides):
     kwargs = {
@@ -172,50 +236,50 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(plan.remove_first, [])
 
     def test_big_replaces_both_halves_of_mesa(self):
-        # mesa-big and lib32-mesa-big declare what they replace, so pacman
-        # swaps the 64-bit and 32-bit stacks in one transaction.
+        # Each mesa-big package declares the Manjaro package it replaces, so
+        # pacman swaps the 64-bit and 32-bit stacks in one transaction, and
+        # vulkan-swrast-big keeps render-menu-options' dependency.
         big = next(d for d in MESA_DRIVERS if d["id"] == "big")
-        names = ("mesa", "vulkan-intel", "vulkan-mesa-implicit-layers")
-        lib32 = tuple("lib32-" + n for n in names)
-        big_info = {
-            "mesa-big": {
-                "Provides": [f"{n}=1:26.2.5-1" for n in names] + ["vulkan-driver"],
-                "Conflicts With": list(names),
-            },
-            "lib32-mesa-big": {
-                "Provides": [f"{n}=1:26.2.5-1" for n in lib32],
-                "Conflicts With": list(lib32),
-            },
-        }
-        info = dict(INSTALLED_INFO)
-        info["lib32-vulkan-intel"] = {"Depends On": ["vulkan-intel"]}
-        info["lib32-vulkan-mesa-implicit-layers"] = {}
-        info["vulkan-swrast"] = {"Depends On": ["vulkan-mesa-implicit-layers"]}
-        info["steam"] = {"Depends On": ["lib32-vulkan-driver", "lib32-mesa"]}
-        info["lib32-vulkan-swrast"] = {
-            "Provides": ["lib32-vulkan-driver"],
-            "Depends On": ["lib32-vulkan-mesa-implicit-layers"],
-        }
+        info = _manjaro_installed()
+        plan = plan_mesa_switch(big, set(info), set(BIG_INFO), BIG_INFO, info)
+        self.assertTrue(plan.allowed, plan.problems)
+        self.assertEqual(sorted(plan.install), sorted(BIG_INFO))
+        self.assertEqual(sorted(plan.replaced), sorted(MANJARO_MESA))
+        self.assertEqual(plan.remove_first, [])
+
+    def test_stable_takes_back_every_big_package(self):
+        # Back to Manjaro's mesa: nothing of mesa-big stays, and what needs
+        # vulkan-swrast or a vulkan-driver is satisfied by Manjaro's.
+        stable = next(d for d in MESA_DRIVERS if d["id"] == "stable")
+        installed = {**BIG_INSTALLED, **USERS_OF_VULKAN}
         plan = plan_mesa_switch(
-            big, set(info), {"mesa-big", "lib32-mesa-big"}, big_info, info
+            stable, set(installed), set(MANJARO_INFO), MANJARO_INFO, installed
         )
         self.assertTrue(plan.allowed, plan.problems)
-        self.assertEqual(plan.install, ["mesa-big", "lib32-mesa-big"])
-        self.assertEqual(sorted(plan.replaced), sorted(names + lib32))
-        self.assertEqual(plan.remove_first, [])
+        self.assertEqual(
+            sorted(plan.replaced + plan.remove_first), sorted(BIG_INSTALLED)
+        )
+        # The Stable row names no virtio driver and no layers (pacman brings
+        # Manjaro's implicit layers as a dependency): those go first.
+        self.assertEqual(
+            sorted(plan.remove_first),
+            sorted(
+                f"{prefix}vulkan-{part}-big"
+                for prefix in ("", "lib32-")
+                for part in ("virtio", "mesa-implicit-layers", "mesa-layers")
+            ),
+        )
 
     def test_big_without_multilib_skips_the_32_bit_package(self):
         big = next(d for d in MESA_DRIVERS if d["id"] == "big")
         installed = {p for p in INSTALLED if not p.startswith("lib32-")}
         info = {p: INSTALLED_INFO[p] for p in installed}
-        plan = plan_mesa_switch(
-            big,
-            installed,
-            {"mesa-big"},
-            {"mesa-big": {"Provides": ["mesa=1:26.2.5-1"], "Conflicts With": ["mesa"]}},
-            info,
+        available = {p for p in BIG_INFO if not p.startswith("lib32-")}
+        plan = plan_mesa_switch(big, installed, available, BIG_INFO, info)
+        self.assertTrue(plan.allowed, plan.problems)
+        self.assertEqual(
+            sorted(plan.skipped), sorted(p for p in BIG_INFO if p.startswith("lib32-"))
         )
-        self.assertEqual(plan.skipped, ["lib32-mesa-big"])
 
     def test_unknown_driver(self):
         mgr = MesaManager()
@@ -255,9 +319,9 @@ class TestDriversJson(unittest.TestCase):
                 packages = drivers[variant]["packages"]
                 self.assertIn("lib32-mesa-" + variant, packages)
 
-    def test_big_brings_its_32_bit_package(self):
+    def test_big_brings_every_split_package(self):
         drivers = {d["id"]: d for d in MESA_DRIVERS}
-        self.assertEqual(drivers["big"]["packages"], ["mesa-big", "lib32-mesa-big"])
+        self.assertEqual(sorted(drivers["big"]["packages"]), sorted(BIG_INFO))
 
     def test_every_variant_conflicts_with_the_32_bit_packages_of_the_others(self):
         drivers = {d["id"]: d for d in MESA_DRIVERS}

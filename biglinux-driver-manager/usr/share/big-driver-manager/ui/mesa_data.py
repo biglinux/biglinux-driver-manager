@@ -244,9 +244,10 @@ def _init_purpose_sections() -> None:
 # Packages bundled (provided) by each Mesa variant.
 _MESA_BUNDLED: dict[str, frozenset[str]] = {
     "stable": frozenset({"libva-mesa-driver"}),
-    # mesa-big and lib32-mesa-big carry these, and provide their names:
-    # pacman -Q answers for them, so without this they would look installed
-    # and offer a Remove that has nothing to remove.
+    # mesa-big's packages (vulkan-intel-big and the others) carry these and
+    # provide their names: pacman -Q answers for them, so without this they
+    # would look like extras and offer a Remove that mesa-big, which depends
+    # on them, refuses.
     "big": frozenset(
         {
             "vulkan-intel",
