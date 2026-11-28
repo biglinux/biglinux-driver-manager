@@ -652,3 +652,18 @@ class TestAtomicWriteLeftovers(unittest.TestCase):
             self.assertFalse(dead.exists())
             self.assertTrue(alive.exists())
             self.assertTrue(other.exists())
+
+    def test_forgetting_software_keeps_the_nouveau_fallback(self):
+        from core import gpu_fallback
+
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            for relative in (
+                *gpu_fallback.SAFE_VIDEO_REMEMBERED,
+                gpu_fallback.PERSIST_REASON,
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_text("x\n")
+            removed = gpu_fallback.forget_safe_video(root)
+            self.assertEqual(removed, list(gpu_fallback.SAFE_VIDEO_REMEMBERED))
+            self.assertTrue((root / gpu_fallback.PERSIST_REASON).exists())

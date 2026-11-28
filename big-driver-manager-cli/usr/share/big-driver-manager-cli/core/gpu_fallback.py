@@ -168,17 +168,12 @@ def persist(root: Path, reason: str) -> list[str]:
 def clear_persisted(root: Path) -> list[str]:
     """Give the NVIDIA driver its chance again. Returns the files removed."""
     removed = []
-    for relative in (
-        PERSIST_MODPROBE,
-        PERSIST_MODULES_LOAD,
-        PERSIST_REASON,
-        *SAFE_VIDEO_REMEMBERED,
-    ):
+    for relative in (PERSIST_MODPROBE, PERSIST_MODULES_LOAD, PERSIST_REASON):
         target = root / relative
         if target.is_file():
             target.unlink()
             removed.append(relative)
-    return removed
+    return removed + forget_safe_video(root)
 
 
 def persisted_reason(root: Path) -> str | None:
@@ -232,6 +227,17 @@ SAFE_VIDEO_REMEMBERED = (
     "var/lib/big-driver-manager/safe-video.env",
     "var/lib/big-driver-manager/sddm.conf",
 )
+
+
+def forget_safe_video(root: Path) -> list[str]:
+    """The next boots try the hardware driver again. Returns the files removed."""
+    removed = []
+    for relative in SAFE_VIDEO_REMEMBERED:
+        target = root / relative
+        if target.is_file():
+            target.unlink()
+            removed.append(relative)
+    return removed
 
 
 def _sddm_greeter_environment(path: Path) -> list[str] | None:

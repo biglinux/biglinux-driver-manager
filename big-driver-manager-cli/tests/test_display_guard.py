@@ -196,8 +196,11 @@ class TestDisplayFailed(unittest.TestCase):
                 )
 
     def test_software_rendering_once_per_boot(self):
-        code, calls = self._run(safe_video=True)
+        with patch.object(gpu_fallback, "forget_safe_video") as forget:
+            code, calls = self._run(safe_video=True)
         self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        # Software failed too: the next boots try the hardware driver again.
+        forget.assert_called_once_with(Path("/"))
         self.assertEqual(self.safe_video, "earlier\n")
 
     def test_a_session_up_by_the_time_of_the_lock_is_left_alone(self):

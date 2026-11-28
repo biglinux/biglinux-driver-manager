@@ -1031,6 +1031,9 @@ def _safe_video(cause: str) -> int:
                 "not restarting it again."
             )
         )
+        # Remembered before it was known to work: the next boots try the
+        # hardware driver again instead of software that fails too.
+        gpu_fallback.forget_safe_video(Path("/"))
         return EXIT_FAILED
     sddm = None
     if DISPLAY_MANAGER.resolve().name == "sddm.service":
