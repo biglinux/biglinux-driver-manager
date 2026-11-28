@@ -14,269 +14,284 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py:131
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Installing packages"
 msgstr "Csomagok telepítése"
 
-#: usr/share/big-driver-manager/core/base_manager.py:148
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Removing packages"
 msgstr "Csomagok eltávolítása"
 
-#: usr/share/big-driver-manager/core/base_manager.py:196
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Várakozás {} másodpercre az újrapróbálkozás előtt..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:201
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Waiting {} s before retry..."
 msgstr "Várakozás {} mp-et az újrapróbálkozás előtt..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:206
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Retry attempt {} of {}..."
 msgstr "Újrapróbálkozás {} / {}..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:236
-#: usr/share/big-driver-manager/core/base_manager.py:239
-#: usr/share/big-driver-manager/core/mhwd_manager.py:312
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mhwd_manager.py
 #, python-brace-format
 msgid "Starting {}..."
 msgstr "Indítás: {}..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:237
-#: usr/share/big-driver-manager/core/mhwd_manager.py:310
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mhwd_manager.py
 #, python-brace-format
 msgid "Command: {}"
 msgstr "Parancs: {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:261
-#: usr/share/big-driver-manager/core/mesa_manager.py:202
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Hiba: {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:289
-#: usr/share/big-driver-manager/ui/progress_dialog.py:454
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation cancelled by user."
 msgstr "A műveletet a felhasználó törölte."
 
-#: usr/share/big-driver-manager/core/base_manager.py:312
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Still working... ({:.0%} complete)"
 msgstr "Még dolgozik... ({:.0%} kész)"
 
-#: usr/share/big-driver-manager/core/base_manager.py:338
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Operation cancelled"
 msgstr "Művelet megszakítva"
 
-#: usr/share/big-driver-manager/core/base_manager.py:339
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Operation was cancelled."
 msgstr "A műveletet törölték."
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "{}  complete!"
 msgstr "{}  kész!"
 
-#: usr/share/big-driver-manager/core/base_manager.py:348
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "{}  completed successfully."
 msgstr "{} sikeresen befejeződött."
 
-#: usr/share/big-driver-manager/core/base_manager.py:354
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "{}  failed."
 msgstr "{} nem sikerült."
 
-#: usr/share/big-driver-manager/core/base_manager.py:358
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "{}  failed (exit code: {})"
 msgstr "{} sikertelen (kilépési kód: {})"
 
-#: usr/share/big-driver-manager/core/base_manager.py:369
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, belong to a disabled repository (such as multilib), or the package database may be outdated.\n"
+"Package not available in the enabled repositories. It may come from the AUR, "
+"belong to a disabled repository (such as multilib), or the package database "
+"may be outdated.\n"
 "Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
 msgstr ""
-"A csomag nem elérhető az engedélyezett tárolókban. Lehet, hogy az AUR-ból származik, egy letiltott tárolóhoz (például multilib) tartozik, vagy a csomagadatbázis elavult.\n"
-"Javaslat: Frissítse az egész rendszert a 'sudo pacman -Syu' paranccsal, és próbálja újra."
+"A csomag nem elérhető az engedélyezett tárolókban. Lehet, hogy az AUR-ból "
+"származik, egy letiltott tárolóhoz (például multilib) tartozik, vagy a "
+"csomagadatbázis elavult.\n"
+"Javaslat: Frissítse az egész rendszert a 'sudo pacman -Syu' paranccsal, és "
+"próbálja újra."
 
-#: usr/share/big-driver-manager/core/base_manager.py:379
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
+"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
+"'sudo pacman -Syyu'."
 msgstr ""
 "Ütközés miatt a művelet nem fejeződött be.\n"
-"Javaslat: Tisztítsa meg a gyorsítótárat és frissítsen a 'sudo pacman -Scc' majd 'sudo pacman -Syyu' parancsokkal."
+"Javaslat: Tisztítsa meg a gyorsítótárat és frissítsen a 'sudo pacman -Scc' "
+"majd 'sudo pacman -Syyu' parancsokkal."
 
-#: usr/share/big-driver-manager/core/base_manager.py:387
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' and resolve the conflict."
+"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
+"and resolve the conflict."
 msgstr ""
 "A csomag néhány fájlja már létezik a rendszeren.\n"
-"Javaslat: Ellenőrizze, melyik csomag birtokolja a fájlt a 'pacman -Qo <file_path>' paranccsal, és oldja fel az ütközést."
+"Javaslat: Ellenőrizze, melyik csomag birtokolja a fájlt a 'pacman -Qo "
+"<file_path>' paranccsal, és oldja fel az ütközést."
 
-#: usr/share/big-driver-manager/core/base_manager.py:395
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Required dependencies could not be resolved.\n"
 "Suggestion: Update the full system first with 'sudo pacman -Syu'."
 msgstr ""
 "A szükséges függőségek nem oldhatók meg.\n"
-"Javaslat: Először frissítse a teljes rendszert a 'sudo pacman -Syu' paranccsal."
+"Javaslat: Először frissítse a teljes rendszert a 'sudo pacman -Syu' "
+"paranccsal."
 
-#: usr/share/big-driver-manager/core/base_manager.py:402
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring manjaro-keyring'."
+"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
+"manjaro-keyring'."
 msgstr ""
 "A csomag aláírása nem ellenőrizhető.\n"
-"Javaslat: Frissítse a kulcstartókat a 'sudo pacman -S archlinux-keyring manjaro-keyring' paranccsal."
+"Javaslat: Frissítse a kulcstartókat a 'sudo pacman -S archlinux-keyring "
+"manjaro-keyring' paranccsal."
 
-#: usr/share/big-driver-manager/core/base_manager.py:410
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/lib/pacman/db.lck'."
+"If no other package manager is running, remove the lock with 'sudo rm /var/"
+"lib/pacman/db.lck'."
 msgstr ""
 "A csomagadatbázist egy másik folyamat zárolja.\n"
-"Ha nincs más csomagkezelő futtatva, távolítsa el a zárolást a 'sudo rm /var/lib/pacman/db.lck' paranccsal."
+"Ha nincs más csomagkezelő futtatva, távolítsa el a zárolást a 'sudo rm /var/"
+"lib/pacman/db.lck' paranccsal."
 
-#: usr/share/big-driver-manager/core/base_manager.py:418
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Not enough disk space to complete the operation.\n"
 "Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
 msgstr ""
 "Nincs elegendő lemezterület a művelet befejezéséhez.\n"
-"Javaslat: Szabadítson fel helyet a csomaggyorsítótár törlésével a 'sudo pacman -Scc' paranccsal."
+"Javaslat: Szabadítson fel helyet a csomaggyorsítótár törlésével a 'sudo "
+"pacman -Scc' paranccsal."
 
-#: usr/share/big-driver-manager/core/base_manager.py:426
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try updating your mirror list."
+"Suggestion: Check your internet connection. If the problem persists, try "
+"updating your mirror list."
 msgstr ""
 "Nem sikerült letölteni a szükséges fájlokat.\n"
-"Javaslat: Ellenőrizze az internetkapcsolatát. Ha a probléma továbbra is fennáll, próbálja meg frissíteni a tükörlistát."
+"Javaslat: Ellenőrizze az internetkapcsolatát. Ha a probléma továbbra is "
+"fennáll, próbálja meg frissíteni a tükörlistát."
 
-#: usr/share/big-driver-manager/core/base_manager.py:434
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "A downloaded package is corrupted.\n"
 "Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
 msgstr ""
 "A letöltött csomag sérült.\n"
-"Javaslat: Törölje a gyorsítótárat a 'sudo pacman -Scc' paranccsal, majd próbálja újra."
+"Javaslat: Törölje a gyorsítótárat a 'sudo pacman -Scc' paranccsal, majd "
+"próbálja újra."
 
-#: usr/share/big-driver-manager/core/base_manager.py:456
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Generating GRUB configuration..."
 msgstr "GRUB konfiguráció generálása..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:457
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Running post-transaction hooks..."
 msgstr "Tranzakció utáni műveletek futtatása..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:458
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Installing packages..."
 msgstr "Csomagok telepítése..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:459
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Removing packages..."
 msgstr "Csomagok eltávolítása..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:460
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Checking for file conflicts..."
 msgstr "Fájlütközések keresése..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:461
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Checking dependencies..."
 msgstr "Függőségek ellenőrzése..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:465
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Synchronizing package databases..."
 msgstr "Csomagadatbázisok szinkronizálása..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:488
-#: usr/share/big-driver-manager/ui/home_page.py:553
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Downloading packages..."
 msgstr "Csomagok letöltése..."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:75
-#: usr/share/big-driver-manager/ui/base_page.py:95
-#: usr/share/big-driver-manager/ui/category_page.py:779
-#: usr/share/big-driver-manager/ui/installed_page.py:368
-#: usr/share/big-driver-manager/ui/progress_dialog.py:221
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Please wait..."
 msgstr "Kérjük, várjon..."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:82
+#: usr/share/big-driver-manager/core/driver_installer.py
 msgid "Continue the installation in the pamac window that was opened."
 msgstr "Folytassa a telepítést a megnyílt pamac ablakban."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:105
-#: usr/share/big-driver-manager/ui/category_page.py:736
-#: usr/share/big-driver-manager/ui/home_page.py:589
-#: usr/share/big-driver-manager/ui/home_page.py:593
-#: usr/share/big-driver-manager/ui/kernel_page.py:740
-#: usr/share/big-driver-manager/ui/mesa_page.py:1174
-#: usr/share/big-driver-manager/ui/mesa_page.py:1430
-#: usr/share/big-driver-manager/ui/mesa_page.py:1434
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Installing {}"
 msgstr "{} telepítése"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:136
+#: usr/share/big-driver-manager/core/driver_installer.py
 #, python-brace-format
 msgid "Installing build prerequisites: {}"
 msgstr "A build előfeltételeinek telepítése: {}"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:143
+#: usr/share/big-driver-manager/core/driver_installer.py
 msgid "Installing build prerequisites"
 msgstr "A build előfeltételeinek telepítése"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:160
-#: usr/share/big-driver-manager/ui/category_page.py:778
-#: usr/share/big-driver-manager/ui/installed_page.py:367
-#: usr/share/big-driver-manager/ui/kernel_page.py:847
-#: usr/share/big-driver-manager/ui/kernel_page.py:917
-#: usr/share/big-driver-manager/ui/mesa_page.py:1252
-#: usr/share/big-driver-manager/ui/mesa_page.py:1465
-#: usr/share/big-driver-manager/ui/mesa_page.py:1469
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Removing {}"
 msgstr "{} eltávolítása"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:174
+#: usr/share/big-driver-manager/core/driver_installer.py
 #, python-brace-format
 msgid "pamac-installer not found. Cannot install AUR package {}."
 msgstr ""
 "A pamac-installer nem található. Nem lehet telepíteni az AUR csomagot {}."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:190
+#: usr/share/big-driver-manager/core/driver_installer.py
 msgid ""
 "Continue the installation in the pamac window that was opened. This dialog "
 "is only monitoring the result."
 msgstr ""
-"Folytassa a telepítést a megnyitott pamac ablakban. Ez a párbeszédablak csak"
-" az eredményt figyeli."
+"Folytassa a telepítést a megnyitott pamac ablakban. Ez a párbeszédablak csak "
+"az eredményt figyeli."
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:681
+#: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "A(z) {} nem érhető el a beállított tárolókban."
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:708
+#: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"A jelenleg használt kernel olyan illesztőmodulokat használ, amelyek még nem érhetők el a linux-big számára:\n"
+"A jelenleg használt kernel olyan illesztőmodulokat használ, amelyek még nem "
+"érhetők el a linux-big számára:\n"
 "{}\n"
 "\n"
-"Ezek nélkül a linux-big ezen illesztőprogramok nélkül indulna (például NVIDIA illesztőprogram nélkül), ezért egyelőre nem kínáljuk fel."
+"Ezek nélkül a linux-big ezen illesztőprogramok nélkül indulna (például "
+"NVIDIA illesztőprogram nélkül), ezért egyelőre nem kínáljuk fel."
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:721
+#: usr/share/big-driver-manager/core/kernel_manager.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -284,166 +299,165 @@ msgstr ""
 "Ehhez a verzióhoz tartozó linux-big modulok még közzététel alatt vannak. "
 "Próbálja újra néhány perc múlva."
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:725
+#: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "A pacman a következőt jelentette:"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:141
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "Illesztőprogram nem található: {}"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:191
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Applying {} driver..."
 msgstr "{} illesztőprogram alkalmazása..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:195
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Starting {} driver installation..."
 msgstr "{} illesztőprogram telepítésének indítása..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:203
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "❌ Error: {}"
 msgstr "❌ Hiba: {}"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:222
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "Failed to remove conflicting packages."
 msgstr "Nem sikerült eltávolítani az ütköző csomagokat."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:238
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Removing conflicts: {}"
 msgstr "Ütközések eltávolítása: {}"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:243
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "Removing conflicting packages..."
 msgstr "Ütköző csomagok eltávolítása..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:253
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "Removing conflicting packages"
 msgstr "Ütköző csomagok eltávolítása"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:278
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "Checking for conflicting packages..."
 msgstr "Ütköző csomagok keresése..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:289
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Checking {} packages..."
 msgstr "{} csomag ellenőrzése..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:294
-#: usr/share/big-driver-manager/core/mesa_manager.py:305
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "❌ No packages available to install."
 msgstr "❌ Nincs telepíthető csomag."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:301
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "⚠️ Package {} not available, skipping..."
 msgstr "⚠️ A(z) {} csomag nem elérhető, kihagyás..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:326
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Installing: {}"
 msgstr "Telepítés: {}"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:331
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Installing {} driver..."
 msgstr "{} illesztőprogram telepítése..."
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:352
+#: usr/share/big-driver-manager/core/mesa_manager.py
 msgid "Driver applied successfully!"
 msgstr "Illesztőprogram sikeresen alkalmazva!"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:356
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "✅ {} driver applied successfully!"
 msgstr "✅ {} illesztőprogram sikeresen alkalmazva!"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:366
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Installing {} driver"
 msgstr "{} illesztőprogram telepítése"
 
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
+#: usr/share/big-driver-manager/core/mhwd_manager.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Remove the installed NVIDIA driver ({}) first."
 msgstr "Először távolítsa el a telepített NVIDIA illesztőprogramot ({})!"
 
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
+#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Befejezve"
 
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
-#: usr/share/big-driver-manager/ui/progress_dialog.py:399
+#: usr/share/big-driver-manager/core/mhwd_manager.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Failed"
 msgstr "Sikertelen"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:108
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
 msgstr "Firmware elérhető"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:109
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Printer driver available"
 msgstr "Nyomtató illesztőprogram elérhető"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:110
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Scanner driver available"
 msgstr "Szkenner illesztőprogram elérhető"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:112
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Driver available"
 msgstr "Illesztőprogram elérhető"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:117
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager to review and install this firmware."
 msgstr ""
 "Nyissa meg a Vezérlőprogram-kezelőt ennek a firmware-nek a "
 "felülvizsgálatához és telepítéséhez."
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:118
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager to review and install this driver."
 msgstr ""
 "Nyissa meg a Vezérlőprogram-kezelőt ennek a vezérlőprogramnak a "
 "felülvizsgálatához és telepítéséhez."
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:147
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Driver Manager"
 msgstr "Illesztőprogram-kezelő"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:200
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Don't alert for this firmware again"
 msgstr "Ne figyelmeztessen erre a firmware-re többé."
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:202
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Don't alert for this device again"
 msgstr "Ne figyelmeztessen erre az eszközre újra"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:216
-#: usr/share/big-driver-manager/ui/progress_dialog.py:164
+#: usr/share/big-driver-manager/udev-driver-dialog.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Close"
 msgstr "Bezárás"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:220
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager"
 msgstr "Nyisd meg a Vezérlőprogram-kezelőt"
 
-#: usr/share/big-driver-manager/ui/application.py:157
+#: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
 msgstr ""
 "Nyissa meg egy illesztőprogram-csomag oldalát, és ajánlja fel a telepítését."
 
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
+#: usr/share/big-driver-manager/ui/application.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Error"
 msgstr "Hiba"
 
-#: usr/share/big-driver-manager/ui/base_page.py:23
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
 "AUR on your computer, which can take several minutes and is not reviewed by "
@@ -453,13 +467,13 @@ msgstr ""
 "a számítógépeden, ami több percet is igénybe vehet, és nem lett átnézve a "
 "disztribúció által."
 
-#: usr/share/big-driver-manager/ui/base_page.py:58
-#: usr/share/big-driver-manager/ui/home_page.py:573
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "Telepíti a {}-t?"
 
-#: usr/share/big-driver-manager/ui/base_page.py:61
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid ""
 "Your device already works with the built-in driver {}, which is the "
@@ -468,63 +482,58 @@ msgid ""
 msgstr ""
 "Az eszköze már működik a beépített illesztőprogrammal {}, amely a javasolt "
 "lehetőség. Csak akkor telepítse ezt a harmadik féltől származó "
-"illesztőprogramot, ha egy konkrét problémát szeretne megkerülni — ütközhet a"
-" beépített illesztőprogrammal."
+"illesztőprogramot, ha egy konkrét problémát szeretne megkerülni — ütközhet a "
+"beépített illesztőprogrammal."
 
-#: usr/share/big-driver-manager/ui/base_page.py:159
-#: usr/share/big-driver-manager/ui/base_page.py:164
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Betöltés..."
 
-#: usr/share/big-driver-manager/ui/base_page.py:160
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading"
 msgstr "Terhelés"
 
-#: usr/share/big-driver-manager/ui/base_page.py:175
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Still loading… Check your network connection."
 msgstr "Még mindig betöltés… Ellenőrizze a hálózati kapcsolatot."
 
-#: usr/share/big-driver-manager/ui/category_page.py:90
-#: usr/share/big-driver-manager/ui/category_page.py:389
-#: usr/share/big-driver-manager/ui/installed_page.py:39
-#: usr/share/big-driver-manager/ui/window.py:126
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Other"
 msgstr "Egyéb"
 
-#: usr/share/big-driver-manager/ui/category_page.py:152
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Search drivers..."
 msgstr "Illesztőprogramok keresése..."
 
-#: usr/share/big-driver-manager/ui/category_page.py:156
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Search drivers"
 msgstr "Illesztőprogramok keresése"
 
-#: usr/share/big-driver-manager/ui/category_page.py:186
-#: usr/share/big-driver-manager/ui/category_page.py:189
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Searching for printers on the network"
 msgstr "Nyomtatók keresése a hálózaton"
 
-#: usr/share/big-driver-manager/ui/category_page.py:192
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Searching for printers on the network…"
 msgstr "Nyomtatók keresése a hálózaton…"
 
-#: usr/share/big-driver-manager/ui/category_page.py:211
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "No more automatically detected compatible drivers in this category."
 msgstr ""
 "Nincs több automatikusan észlelt kompatibilis illesztőprogram ebben a "
 "kategóriában."
 
-#: usr/share/big-driver-manager/ui/category_page.py:219
-#: usr/share/big-driver-manager/ui/category_page.py:243
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Show drivers without detected compatibility"
 msgstr "Kompatibilitás nélküli meghajtók megjelenítése"
 
-#: usr/share/big-driver-manager/ui/category_page.py:231
-#: usr/share/big-driver-manager/ui/category_page.py:373
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "No drivers needed for this category"
 msgstr "Ehhez a kategóriához nem szükséges illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/category_page.py:234
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No drivers in this category were automatically detected as compatible with "
 "your hardware."
@@ -532,210 +541,174 @@ msgstr ""
 "Ehhez a kategóriához nem észleltünk automatikusan kompatibilis "
 "illesztőprogramot az Ön hardveréhez."
 
-#: usr/share/big-driver-manager/ui/category_page.py:281
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "Adapter {} — working (driver {})"
 msgstr "Adapter {} — működik (illesztőprogram {})"
 
-#: usr/share/big-driver-manager/ui/category_page.py:282
-#: usr/share/big-driver-manager/ui/category_page.py:529
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "unknown"
 msgstr "ismeretlen"
 
-#: usr/share/big-driver-manager/ui/category_page.py:290
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
 msgstr "Kábel csatlakoztatva"
 
-#: usr/share/big-driver-manager/ui/category_page.py:294
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Interface disabled"
 msgstr "Felület letiltva"
 
-#: usr/share/big-driver-manager/ui/category_page.py:297
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No cable or link detected. Check the cable and the router/switch port — no "
 "extra driver is needed."
 msgstr ""
-"Nincs kábel vagy kapcsolat észlelve. Ellenőrizze a kábelt és a router/switch"
-" portot — nincs szükség extra illesztőprogramra."
+"Nincs kábel vagy kapcsolat észlelve. Ellenőrizze a kábelt és a router/switch "
+"portot — nincs szükség extra illesztőprogramra."
 
-#: usr/share/big-driver-manager/ui/category_page.py:352
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Detection Error"
 msgstr "Észlelési hiba"
 
-#: usr/share/big-driver-manager/ui/category_page.py:376
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No drivers in this category were detected as necessary for your hardware."
 msgstr ""
 "Ehhez a kategóriához nem észleltünk szükséges illesztőprogramot az Ön "
 "hardveréhez."
 
-#: usr/share/big-driver-manager/ui/category_page.py:450
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "1 driver"
 msgstr "1 illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/category_page.py:450
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "{} drivers"
 msgstr "{} illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/category_page.py:452
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "{} detected"
 msgstr "{} észlelve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:454
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "{} installed"
 msgstr "{} telepítve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:516
-#: usr/share/big-driver-manager/ui/installed_page.py:290
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Észlelve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:518
-#: usr/share/big-driver-manager/ui/home_page.py:386
-#: usr/share/big-driver-manager/ui/home_page.py:402
-#: usr/share/big-driver-manager/ui/home_page.py:603
-#: usr/share/big-driver-manager/ui/installed_page.py:275
-#: usr/share/big-driver-manager/ui/installed_page.py:278
-#: usr/share/big-driver-manager/ui/installed_page.py:281
-#: usr/share/big-driver-manager/ui/installed_page.py:288
-#: usr/share/big-driver-manager/ui/window.py:263
-#: usr/share/big-driver-manager/ui/window.py:336
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:107
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Installed"
 msgstr "Telepítve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:520
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
 msgstr "Nincs telepítve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:528
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "Not needed: device already works with built-in driver {}"
-msgstr ""
-"Nem szükséges: az eszköz már működik a beépített illesztőprogrammal {}"
+msgstr "Nem szükséges: az eszköz már működik a beépített illesztőprogrammal {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py:553
-#: usr/share/big-driver-manager/ui/category_page.py:760
-#: usr/share/big-driver-manager/ui/installed_page.py:321
-#: usr/share/big-driver-manager/ui/installed_page.py:349
-#: usr/share/big-driver-manager/ui/kernel_page.py:368
-#: usr/share/big-driver-manager/ui/kernel_page.py:446
-#: usr/share/big-driver-manager/ui/kernel_page.py:827
-#: usr/share/big-driver-manager/ui/mesa_page.py:912
-#: usr/share/big-driver-manager/ui/mesa_page.py:1077
-#: usr/share/big-driver-manager/ui/mesa_page.py:1239
-#: usr/share/big-driver-manager/ui/mesa_page.py:1359
-#: usr/share/big-driver-manager/ui/mesa_page.py:1450
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove"
 msgstr "Eltávolítás"
 
-#: usr/share/big-driver-manager/ui/category_page.py:557
-#: usr/share/big-driver-manager/ui/category_page.py:717
-#: usr/share/big-driver-manager/ui/home_page.py:330
-#: usr/share/big-driver-manager/ui/home_page.py:575
-#: usr/share/big-driver-manager/ui/kernel_page.py:675
-#: usr/share/big-driver-manager/ui/kernel_page.py:721
-#: usr/share/big-driver-manager/ui/mesa_page.py:919
-#: usr/share/big-driver-manager/ui/mesa_page.py:1104
-#: usr/share/big-driver-manager/ui/mesa_page.py:1161
-#: usr/share/big-driver-manager/ui/mesa_page.py:1374
-#: usr/share/big-driver-manager/ui/mesa_page.py:1399
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install"
 msgstr "Telepítés"
 
-#: usr/share/big-driver-manager/ui/category_page.py:566
-#: usr/share/big-driver-manager/ui/home_page.py:333
-#: usr/share/big-driver-manager/ui/kernel_page.py:706
-#: usr/share/big-driver-manager/ui/mesa_page.py:921
-#: usr/share/big-driver-manager/ui/mesa_page.py:1110
-#: usr/share/big-driver-manager/ui/mesa_page.py:1379
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Install {}"
 msgstr "{} telepítése"
 
-#: usr/share/big-driver-manager/ui/category_page.py:568
-#: usr/share/big-driver-manager/ui/installed_page.py:327
-#: usr/share/big-driver-manager/ui/kernel_page.py:808
-#: usr/share/big-driver-manager/ui/mesa_page.py:914
-#: usr/share/big-driver-manager/ui/mesa_page.py:1082
-#: usr/share/big-driver-manager/ui/mesa_page.py:1364
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Eltávolítás {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py:634
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "{total} drivers · {detected} detected · {installed} installed"
 msgstr "{total} illesztőprogram · {detected} észlelve · {installed} telepítve"
 
-#: usr/share/big-driver-manager/ui/category_page.py:709
-#: usr/share/big-driver-manager/ui/home_page.py:572
-#: usr/share/big-driver-manager/ui/mesa_page.py:1152
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Driver"
 msgstr "Illesztőprogram telepítése"
 
-#: usr/share/big-driver-manager/ui/category_page.py:716
-#: usr/share/big-driver-manager/ui/category_page.py:759
-#: usr/share/big-driver-manager/ui/home_page.py:529
-#: usr/share/big-driver-manager/ui/home_page.py:574
-#: usr/share/big-driver-manager/ui/installed_page.py:348
-#: usr/share/big-driver-manager/ui/kernel_page.py:720
-#: usr/share/big-driver-manager/ui/kernel_page.py:826
-#: usr/share/big-driver-manager/ui/kernel_page.py:894
-#: usr/share/big-driver-manager/ui/mesa_page.py:581
-#: usr/share/big-driver-manager/ui/mesa_page.py:1160
-#: usr/share/big-driver-manager/ui/mesa_page.py:1202
-#: usr/share/big-driver-manager/ui/mesa_page.py:1238
-#: usr/share/big-driver-manager/ui/mesa_page.py:1398
-#: usr/share/big-driver-manager/ui/mesa_page.py:1449
-#: usr/share/big-driver-manager/ui/progress_dialog.py:158
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Cancel"
 msgstr "Mégse"
 
-#: usr/share/big-driver-manager/ui/category_page.py:757
-#: usr/share/big-driver-manager/ui/installed_page.py:346
-#: usr/share/big-driver-manager/ui/mesa_page.py:1231
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove Driver"
 msgstr "Távolítsa el az illesztőprogramot"
 
-#: usr/share/big-driver-manager/ui/category_page.py:758
-#: usr/share/big-driver-manager/ui/installed_page.py:347
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
 msgid "Remove {}?"
 msgstr "Eltávolítja a(z) {}-t?"
 
-#: usr/share/big-driver-manager/ui/category_page.py:808
-#: usr/share/big-driver-manager/ui/installed_page.py:417
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Operation completed successfully."
 msgstr "A művelet sikeresen befejeződött."
 
-#: usr/share/big-driver-manager/ui/category_page.py:811
-#: usr/share/big-driver-manager/ui/installed_page.py:420
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Operation failed. Check logs for details."
 msgstr "A művelet sikertelen. Részletekért ellenőrizze a naplókat."
 
-#: usr/share/big-driver-manager/ui/home_page.py:73
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "What is Kernel?"
 msgstr "Mi az a rendszermag?"
 
-#: usr/share/big-driver-manager/ui/home_page.py:75
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
 "The kernel is the heart of your operating system. It controls your "
-"processor, memory, and all hardware. Most drivers already come built-in with"
-" the kernel."
+"processor, memory, and all hardware. Most drivers already come built-in with "
+"the kernel."
 msgstr ""
 "A kernel az operációs rendszer szíve. Ez vezérli a processzort, a memóriát "
 "és az összes hardvert. A legtöbb illesztőprogram már be van építve a "
 "kernellel."
 
-#: usr/share/big-driver-manager/ui/home_page.py:86
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "What are Drivers?"
 msgstr "Mik azok a driverek?"
 
-#: usr/share/big-driver-manager/ui/home_page.py:88
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
 "Drivers allow each device — like your video card, Wi-Fi, or sound — to "
 "communicate with the system. If everything is already working, you probably "
@@ -745,74 +718,70 @@ msgstr ""
 "Fi vagy hangkártya — kommunikáljon a rendszerrel. Ha minden már működik, "
 "valószínűleg nincs szükség semmilyen változtatásra."
 
-#: usr/share/big-driver-manager/ui/home_page.py:113
-#: usr/share/big-driver-manager/ui/home_page.py:116
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Checking your system"
 msgstr "A rendszered ellenőrzése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:120
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Checking your system…"
 msgstr "A rendszer ellenőrzése…"
 
-#: usr/share/big-driver-manager/ui/home_page.py:126
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Detecting hardware and installed drivers."
 msgstr "Hardver és telepített illesztőprogramok észlelése."
 
-#: usr/share/big-driver-manager/ui/home_page.py:156
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Recommended for your hardware"
 msgstr "Hardveréhez ajánlott"
 
-#: usr/share/big-driver-manager/ui/home_page.py:209
-#: usr/share/big-driver-manager/ui/home_page.py:213
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install recommended"
 msgstr "Ajánlott telepítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:239
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "{} has no driver loaded. A compatible driver is available: {}"
 msgstr ""
 "{}-nak nincs betöltve illesztőprogramja. Egy kompatibilis illesztőprogram "
 "elérhető: {}"
 
-#: usr/share/big-driver-manager/ui/home_page.py:242
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Go to drivers"
 msgstr "Ugrás az illesztőprogramokhoz"
 
-#: usr/share/big-driver-manager/ui/home_page.py:271
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "All {} recommended video packages for your {} hardware are installed."
 msgstr "Az összes {} ajánlott videócsomag a {} hardverhez telepítve van."
 
-#: usr/share/big-driver-manager/ui/home_page.py:281
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "{} of {} recommended packages are not installed."
 msgstr "{} a(z) {} ajánlott csomagból nincs telepítve."
 
-#: usr/share/big-driver-manager/ui/home_page.py:291
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Install all {} recommended"
 msgstr "Az összes {} ajánlott telepítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:356
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Already installed ({})"
 msgstr "Már telepítve ({})"
 
-#: usr/share/big-driver-manager/ui/home_page.py:368
-#: usr/share/big-driver-manager/ui/home_page.py:371
-#: usr/share/big-driver-manager/ui/home_page.py:509
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Show installed packages"
 msgstr "Telepített csomagok megjelenítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:506
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Hide installed packages"
 msgstr "Telepített csomagok elrejtése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:521
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install Recommended Packages"
 msgstr "Ajánlott csomagok telepítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:524
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid ""
 "Install <b>{}</b> packages?\n"
@@ -823,120 +792,120 @@ msgstr ""
 "\n"
 "{}"
 
-#: usr/share/big-driver-manager/ui/home_page.py:530
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Összes telepítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:546
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Installing {} packages"
 msgstr "{} csomag telepítése folyamatban"
 
-#: usr/share/big-driver-manager/ui/home_page.py:550
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
 msgstr "Ajánlott csomagok telepítése"
 
-#: usr/share/big-driver-manager/ui/home_page.py:564
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Minden ajánlott csomag sikeresen telepítve!"
 
-#: usr/share/big-driver-manager/ui/home_page.py:565
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "A csomag telepítése meghiúsult."
 
-#: usr/share/big-driver-manager/ui/home_page.py:596
-#: usr/share/big-driver-manager/ui/mesa_page.py:1437
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Downloading package..."
 msgstr "Csomag letöltése..."
 
-#: usr/share/big-driver-manager/ui/home_page.py:606
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Installed {}"
 msgstr "Telepítve {}"
 
-#: usr/share/big-driver-manager/ui/home_page.py:613
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "{} installed successfully!"
 msgstr "{} sikeresen telepítve!"
 
-#: usr/share/big-driver-manager/ui/home_page.py:614
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Installation of {} failed."
 msgstr "A(z) {} telepítése nem sikerült."
 
-#: usr/share/big-driver-manager/ui/home_page.py:644
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Information"
 msgstr "Információ"
 
-#: usr/share/big-driver-manager/ui/home_page.py:644
-#: usr/share/big-driver-manager/ui/kernel_page.py:348
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Figyelmeztetés"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:27
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
 msgstr "Kernelek"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:28
-#: usr/share/big-driver-manager/ui/window.py:60
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Video / GPU"
 msgstr "Videó / GPU"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:29
-#: usr/share/big-driver-manager/ui/window.py:66
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:30
-#: usr/share/big-driver-manager/ui/window.py:72
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Ethernet"
 msgstr "Ethernet"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:31
-#: usr/share/big-driver-manager/ui/window.py:78
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:32
-#: usr/share/big-driver-manager/ui/window.py:84
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "DVB / TV"
 msgstr "DVB / TV"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:33
-#: usr/share/big-driver-manager/ui/window.py:90
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Audio"
 msgstr "Hang"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:34
-#: usr/share/big-driver-manager/ui/window.py:96
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Webcam"
 msgstr "Webkamera"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:35
-#: usr/share/big-driver-manager/ui/window.py:102
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen"
 msgstr "Érintőképernyő"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:36
-#: usr/share/big-driver-manager/ui/window.py:108
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Printers"
 msgstr "Nyomtatók"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:37
-#: usr/share/big-driver-manager/ui/window.py:114
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "3D Printers"
 msgstr "3D nyomtatók"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:38
-#: usr/share/big-driver-manager/ui/window.py:120
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Scanners"
 msgstr "Szkennerek"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:64
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Installed Drivers"
 msgstr "Telepített illesztőprogramok"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:74
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid ""
 "All drivers and firmware currently installed on your system, grouped by "
 "category."
@@ -944,69 +913,68 @@ msgstr ""
 "A rendszerére telepített összes illesztőprogram és firmware, kategóriánként "
 "csoportosítva."
 
-#: usr/share/big-driver-manager/ui/installed_page.py:102
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "No extra drivers installed"
 msgstr "Nincsenek további illesztőprogramok telepítve"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:104
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Your system is using only default drivers."
 msgstr "A rendszere csak az alapértelmezett illesztőprogramokat használja."
 
-#: usr/share/big-driver-manager/ui/installed_page.py:234
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
 msgid "{total} installed drivers across {cats} categories"
 msgstr "{total} telepített illesztőprogram {cats} kategóriában"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:256
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
 msgid "{n} installed"
 msgstr "{n} telepítve"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:273
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Fut"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:278
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "MHWD driver"
 msgstr "MHWD illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:281
-#: usr/share/big-driver-manager/ui/mesa_page.py:536
-#: usr/share/big-driver-manager/ui/mesa_page.py:542
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktív"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:44
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
 msgstr "Stabil, hosszú távú támogatás"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:47
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Receives security updates for years. Best choice for most users — reliable "
 "and well-tested."
 msgstr ""
-"Évekig kap biztonsági frissítéseket. A legtöbb felhasználó számára a legjobb"
-" választás — megbízható és jól tesztelt."
+"Évekig kap biztonsági frissítéseket. A legtöbb felhasználó számára a legjobb "
+"választás — megbízható és jól tesztelt."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:53
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Low-latency, real-time"
 msgstr "Alacsony késleltetésű, valós idejű"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:56
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be"
-" incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced"
-" users."
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
 msgstr ""
 "Hang- és videógyártásra, valamint pontos időzítést igénylő feladatokra "
 "tervezve. Előfordulhat, hogy nem kompatibilis bizonyos illesztőprogramokkal "
 "(pl. NVIDIA). Csak haladó felhasználóknak ajánlott."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:63
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Gaming & performance optimized"
 msgstr "Játékra és teljesítményre optimalizálva"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:66
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Tuned for faster gaming and a more responsive desktop. Great for daily use "
 "if you want extra performance."
@@ -1014,19 +982,19 @@ msgstr ""
 "Gyorsabb játékra és érzékenyebb asztali élményre hangolva. Napi használatra "
 "is kiváló, ha extra teljesítményt szeretne."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:72
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Performance optimized by CachyOS"
 msgstr "Teljesítmény optimalizálva a CachyOS által"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:75
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for"
-" gaming and desktop responsiveness."
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
 msgstr ""
 "EEVDF ütemező LTO-val, AutoFDO-val és Propeller optimalizációkkal. Kiváló "
 "játékhoz és asztali válaszkészséghez."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigCommunity kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes)"
@@ -1034,21 +1002,21 @@ msgstr ""
 "BigCommunity kernel (big-kernel), játékokra és általános használatra "
 "optimalizálva (BORE, Clang ThinLTO, Intel javítások)"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:90
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Official kernel.org kernel with Manjaro's configuration and patches, plus "
 "the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
 "(Arrow Lake / Meteor Lake)."
 msgstr ""
 "Hivatalos kernel.org kernel a Manjaro konfigurációjával és patch-eivel, "
-"valamint a BORE ütemezővel, Clang + ThinLTO buildel és javításokkal az újabb"
-" Intel GPU-khoz (Arrow Lake / Meteor Lake)."
+"valamint a BORE ütemezővel, Clang + ThinLTO buildel és javításokkal az újabb "
+"Intel GPU-khoz (Arrow Lake / Meteor Lake)."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:100
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Package from outside the official repositories"
 msgstr "Csomag a hivatalos tárolókon kívülről"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:103
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Installed from a package that the enabled repositories don't provide "
 "(community or self-built). It is updated by whoever provides the package, "
@@ -1058,15 +1026,15 @@ msgstr ""
 "(közösségi vagy saját fordítású). A csomag biztosítója frissíti, nem a "
 "rendszerfrissítések."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:108
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Local"
 msgstr "Helyi"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:110
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Installed manually, outside the package manager"
 msgstr "Kézzel telepítve, a csomagkezelőn kívül"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:113
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "This kernel was not installed by a package, so it can't be updated or "
 "removed here. Manage it the same way it was installed."
@@ -1074,69 +1042,68 @@ msgstr ""
 "Ez a kernel nem csomagból lett telepítve, ezért itt nem frissíthető vagy "
 "távolítható el. Kezelje ugyanúgy, ahogy telepítve lett."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:117
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Manual"
 msgstr "Kézi"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:119
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Latest features & drivers"
 msgstr "Legújabb szolgáltatások és illesztőprogramok"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:123
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Mindig naprakész a legújabb funkciókkal és hardvertámogatással."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:108
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Telepített rendszermagok"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:120
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove all obsolete kernels"
 msgstr "Az összes elavult kernel eltávolítása"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:262
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel in use"
 msgstr "Használt kernel"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:268
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "In Use"
 msgstr "Használatban"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:332
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Obsolete Kernels — Removal Recommended"
 msgstr "Elavult kernelfájlok – eltávolítás javasolt"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:361
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "No longer receives security updates"
 msgstr "Már nem kap biztonsági frissítéseket"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:373
-#: usr/share/big-driver-manager/ui/kernel_page.py:451
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Remove kernel {}"
 msgstr "Kernel eltávolítása {}"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:422
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Last backup"
 msgstr "Utolsó tartalék rendszermag"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:426
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "At least one backup kernel must remain installed"
 msgstr "Legalább egy tartalék rendszermagnak telepítve kell maradnia"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:433
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Not removable here"
 msgstr "Itt nem távolítható el"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:438
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Installed outside the package manager. Remove its files from /boot and "
-"/usr/lib/modules the same way it was installed."
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
 msgstr ""
-"A csomagkezelőn kívül telepítve. Távolítsa el a fájljait a /boot és "
-"/usr/lib/modules mappákból ugyanúgy, ahogy telepítve lett."
+"A csomagkezelőn kívül telepítve. Távolítsa el a fájljait a /boot és /usr/lib/"
+"modules mappákból ugyanúgy, ahogy telepítve lett."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigCommunity kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -1146,91 +1113,91 @@ msgstr ""
 "optimalizálva (BORE, Clang ThinLTO, Intel javítások). A jelenlegi kernel "
 "mellett kerül telepítésre."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:465
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Recommended for most users. These kernels receive security updates for years"
-" and are thoroughly tested."
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
 msgstr ""
 "Ajánlott a legtöbb felhasználónak. Ezek a kernel verziók évekig kapnak "
 "biztonsági frissítéseket és alaposan teszteltek."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:469
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Always up to date with the latest features and hardware support. Good if you"
-" need the newest drivers."
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
 msgstr ""
 "Mindig naprakész a legújabb funkciókkal és hardvertámogatással. Jó "
 "választás, ha a legújabb driverekre van szükséged."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:473
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Tuned for gaming and desktop responsiveness. A good option for daily use "
 "with extra performance."
 msgstr ""
-"Játékra és asztali válaszkészségre hangolva. Jó opció napi használatra extra"
-" teljesítménnyel."
+"Játékra és asztali válaszkészségre hangolva. Jó opció napi használatra extra "
+"teljesítménnyel."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:477
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Built for audio/video production needing precise timing. May be incompatible"
-" with some drivers (e.g. NVIDIA). Only for advanced users."
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
 msgstr ""
 "Hang- és videóprodukcióhoz készült, pontos időzítéssel. Előfordulhat, hogy "
 "néhány driverrel (pl. NVIDIA) inkompatibilis. Csak haladó felhasználóknak."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:523
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "LTS — Long Term Support (Recommended)"
 msgstr "LTS — Hosszú távú támogatás (Ajánlott)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:524
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Standard"
 msgstr "Szokásos"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:525
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Xanmod (Performance)"
 msgstr "Xanmod (Teljesítmény)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:526
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Valós idejű (Haladó)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Show {} available"
 msgstr "{} megjelenítése elérhető"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:628
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "Az elérhető kernelek elrejtése"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:678
-#: usr/share/big-driver-manager/ui/kernel_page.py:681
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Install kernel {}"
 msgstr "Kernel telepítése {}"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:697
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "{} can't be installed yet"
 msgstr "A(z) {} még nem telepíthető"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:709
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Your current kernel stays installed; you can choose between them in the boot menu (GRUB).\n"
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB).\n"
 "\n"
 "The following packages will be installed:"
 msgstr ""
-"A jelenleg használt kernel telepítve marad; a rendszerindító menüben (GRUB) választhat közöttük.\n"
+"A jelenleg használt kernel telepítve marad; a rendszerindító menüben (GRUB) "
+"választhat közöttük.\n"
 "\n"
 "A következő csomagok kerülnek telepítésre:"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:741
-#: usr/share/big-driver-manager/ui/mesa_page.py:1175
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Preparing installation..."
 msgstr "Telepítés előkészítése..."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:765
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1238,7 +1205,7 @@ msgstr ""
 "A kernel sikeresen telepítve.\n"
 "A használathoz újraindítás szükséges lehet."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:772
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installation failed.\n"
 "Check the terminal output for details."
@@ -1246,39 +1213,41 @@ msgstr ""
 "A kernel telepítése sikertelen.\n"
 "Részletekért nézd meg a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:786
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Cannot Remove Running Kernel"
 msgstr "A futó rendszermag nem távolítható el"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:788
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "This kernel is currently in use. Boot into a different kernel first."
 msgstr ""
 "Ez a kernel jelenleg használatban van. Először indíts be egy másik kernel "
 "verziót."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:813
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will have no fallback.\n"
+"⚠ This is your last backup kernel. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""
-"⚠ Ez az utolsó biztonsági mentési kernelje. Ha a futó kernel meghibásodik, nem lesz visszaesési lehetősége.\n"
+"⚠ Ez az utolsó biztonsági mentési kernelje. Ha a futó kernel meghibásodik, "
+"nem lesz visszaesési lehetősége.\n"
 "\n"
 "A következő csomagok kerülnek eltávolításra:"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:819
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The following packages will be removed:"
 msgstr "A következő csomagok kerülnek eltávolításra:"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:848
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Preparing removal…"
 msgstr "Eltávolítás előkészítése…"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:869
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "A kernel sikeresen eltávolítva."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:872
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel removal failed.\n"
 "Check the terminal output for details."
@@ -1286,11 +1255,11 @@ msgstr ""
 "A kernel eltávolítása sikertelen.\n"
 "Részletekért nézd meg a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:886
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "Távolítsa el az elavult kerneleket"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:890
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid ""
 "Remove all obsolete kernels?\n"
@@ -1305,143 +1274,142 @@ msgstr ""
 "\n"
 "Ezek a kernelfájlok már nem kapnak biztonsági frissítéseket."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:895
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Összes eltávolítása"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:918
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Removing kernel {} ({}/{})..."
 msgstr "A(z) {} ({}/{}) kernel eltávolítása..."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:936
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Failed to remove {}. Stopping."
 msgstr "Újdonságok a Linuxban {}"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:947
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
 msgstr "Minden elavult kernel sikeresen eltávolítva."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:986
-#: usr/share/big-driver-manager/ui/kernel_page.py:989
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Mi újság a Linux {} verzióban"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:37
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
 msgstr ""
 "Legújabb NVIDIA illesztőprogram — legjobb teljesítmény és legújabb funkciók"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:40
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA 575 series — use if the latest driver causes issues"
 msgstr ""
 "NVIDIA 575 sorozat — használja, ha a legújabb illesztőprogram problémákat "
 "okoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:43
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA 570 series — use if the latest driver causes issues"
 msgstr ""
 "NVIDIA 570 sorozat — használja, ha a legújabb illesztőprogram problémákat "
 "okoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:47
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
 msgstr ""
 "Intel + NVIDIA laptopokhoz — vált a GPU-k között az akkumulátor "
 "megtakarításához"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:50
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
 msgstr "Intel + NVIDIA laptopokhoz — NVIDIA 575 sorozat"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:53
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
 msgstr "Intel + NVIDIA laptopokhoz — NVIDIA 570 sorozat"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:56
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
 msgstr ""
 "Intel + NVIDIA laptopokhoz — NVIDIA 470 (régi, nem támogatja a Waylandot)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:59
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
 msgstr "Intel + NVIDIA laptopokhoz — NVIDIA 390 (csak nagyon régi GPU-k)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:63
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
 msgstr ""
 "AMD + NVIDIA laptopokhoz — GPU-k közötti váltás az akkumulátor kímélése "
 "érdekében"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:66
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
 msgstr "AMD + NVIDIA laptopokhoz — NVIDIA 575 sorozat"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:69
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
 msgstr "AMD + NVIDIA laptopokhoz — NVIDIA 570 sorozat"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:72
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
 msgstr ""
 "AMD + NVIDIA laptopokhoz — NVIDIA 470 (régi, nem támogatja a Waylandot)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:76
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
 msgstr ""
 "Optimalizált megjelenítés virtuális gépekhez (VirtualBox, VMware, QEMU/KVM)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:90
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Gaming & 3D Graphics"
 msgstr "Játék és 3D grafika"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:93
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
 "applications."
 msgstr ""
-"Vulkan és OpenGL könyvtárak, amelyek elengedhetetlenek játékokhoz, Steamhez,"
-" Wine/Protonhoz és 3D alkalmazásokhoz."
+"Vulkan és OpenGL könyvtárak, amelyek elengedhetetlenek játékokhoz, Steamhez, "
+"Wine/Protonhoz és 3D alkalmazásokhoz."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:99
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Vulkan for AMD Radeon GPUs"
 msgstr "Vulkan AMD Radeon GPU-khoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:106
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
 msgstr ""
 "32-bites Vulkan (AMD) — szükséges a Steamhez, Wine/Protonhoz és régebbi "
 "játékokhoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:114
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Vulkan for Intel GPUs"
 msgstr "Vulkan Intel GPU-khoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:121
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
 msgstr ""
 "32-bites Vulkan (Intel) — szükséges a Steamhez, Wine/Protonhoz és régebbi "
 "játékokhoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:130
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
 msgstr ""
 "Nyílt forráskódú Vulkan NVIDIA-hoz (Nouveau) — nem szükséges tulajdonosi "
 "illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:139
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
 msgstr ""
 "32-bites OpenGL — szükséges a Steamhez, Wine/Protonhoz és régebbi 32-bites "
 "játékokhoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:149
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Video Playback"
 msgstr "Videó lejátszás"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:152
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
 "and video calls smoother while reducing CPU and power usage."
@@ -1450,23 +1418,23 @@ msgstr ""
 "videókat, a streamelést és a videóhívásokat, miközben csökkenti a CPU és az "
 "energiafogyasztást."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:159
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI NVIDIA tulajdonosi illesztőprogramhoz"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:165
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
 msgstr "VAAPI Intelhez (Broadwell / Gen 8 és újabb)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:172
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
 msgstr "VAAPI régebbi Intel (Haswell-től Coffee Lake-ig / Gen 4–9) számára"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:179
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
 msgstr "VAAPI AMD és NVIDIA nyílt forráskódú (Nouveau) számára"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:186
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
 "Vulkan. Probably not needed."
@@ -1474,50 +1442,50 @@ msgstr ""
 "VDPAU AMD/NVIDIA nyílt forráskódúhoz — régi API, melyet a VAAPI és Vulkan "
 "vált fel. Valószínűleg nincs rá szükség."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:197
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "GPU Compute (AI / ML)"
 msgstr "GPU számítás (AI / ML)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:200
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Your graphics card can do more than display images — it can also help with "
 "heavy processing tasks. These libraries allow programs to use the GPU for "
 "things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants"
-" (Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
 "Blender, applying filters in GIMP or Darktable, generating images with "
 "Stable Diffusion, and running physics simulations."
 msgstr ""
-"A grafikus kártyája nemcsak képek megjelenítésére képes — nehéz feldolgozási"
-" feladatokban is segíthet. Ezek a könyvtárak lehetővé teszik a programok "
+"A grafikus kártyája nemcsak képek megjelenítésére képes — nehéz feldolgozási "
+"feladatokban is segíthet. Ezek a könyvtárak lehetővé teszik a programok "
 "számára, hogy a GPU-t használják olyan feladatokra, mint a mesterséges "
-"intelligencia, videószerkesztés, 3D renderelés, képfeldolgozás és tudományos"
-" szimulációk. Példák: helyi AI asszisztensek futtatása (Ollama, LocalAI), "
+"intelligencia, videószerkesztés, 3D renderelés, képfeldolgozás és tudományos "
+"szimulációk. Példák: helyi AI asszisztensek futtatása (Ollama, LocalAI), "
 "hang átirat készítése Whisper-rel, 3D jelenetek renderelése Blenderben, "
 "szűrők alkalmazása GIMP-ben vagy Darktable-ben, képgenerálás Stable "
 "Diffusion-nel, és fizikai szimulációk futtatása."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:215
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA CUDA — Ollama, Whisper, Stable Diffusion, Blender"
 msgstr "NVIDIA CUDA — Ollama, Whisper, Stable Diffusion, Blender"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:222
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
 msgstr "OpenCL NVIDIA-hoz — Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:228
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for AMD — Blender, GIMP, Darktable"
 msgstr "OpenCL AMD-hez — Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:234
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for Intel — Blender, GIMP, Darktable"
 msgstr "OpenCL Intelhez — Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:279
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Stable"
 msgstr "Stabil"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:281
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Officially tested by the Mesa team. The safest and most reliable choice for "
 "everyday use, gaming, and video playback."
@@ -1526,16 +1494,15 @@ msgstr ""
 "legmegbízhatóbb választás mindennapi használatra, játékhoz és "
 "videólejátszáshoz."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:284
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Recommended"
 msgstr "Ajánlott"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:288
-#: usr/share/big-driver-manager/ui/mesa_data.py:294
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Performance"
 msgstr "Teljesítmény"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:290
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Modified version with gaming optimizations for extra performance. Reliable "
 "for most users but may rarely cause instabilities."
@@ -1543,26 +1510,24 @@ msgstr ""
 "Módosított verzió játékoptimalizációkkal a jobb teljesítményért. Többnyire "
 "megbízható a legtöbb felhasználó számára, de ritkán okozhat instabilitást."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:298
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Development"
 msgstr "Fejlesztés"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:300
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Built from the very latest source code with cutting-edge features. Offers "
 "the best gaming performance but is the least tested — only for advanced "
 "users."
 msgstr ""
 "A legfrissebb forráskódból építve, élvonalbeli funkciókkal. A legjobb "
-"játékélményt nyújtja, de a legkevésbé tesztelt — csak haladó "
-"felhasználóknak."
+"játékélményt nyújtja, de a legkevésbé tesztelt — csak haladó felhasználóknak."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:308
-#: usr/share/big-driver-manager/ui/mesa_data.py:314
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Legacy"
 msgstr "Régi"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
 "install this if newer Mesa versions don't work with your hardware."
@@ -1571,11 +1536,11 @@ msgstr ""
 "verziót támogatnak. Csak akkor telepítse, ha az újabb Mesa verziók nem "
 "működnek a hardverével."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:135
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Video Drivers"
 msgstr "Videó illesztőprogramok"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:147
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
 "are built into a single project called <b>Mesa</b>. Below you can choose a "
@@ -1587,7 +1552,7 @@ msgstr ""
 "választhat egy Mesa változatot, és kezelheti a játékhoz, videólejátszáshoz, "
 "számításhoz és AI-hoz szükséges extra csomagokat."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:170
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Your computer has an <b>NVIDIA</b> graphics card. You can install the "
 "official proprietary driver for the best performance in gaming, AI and "
@@ -1598,57 +1563,54 @@ msgstr ""
 "professzionális alkalmazásokban telepítheti a hivatalos, zárt forráskódú "
 "illesztőprogramot."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:203
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Mesa Variant"
 msgstr "Mesa-változat"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:214
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Choose which Mesa build to use. Only one variant can be active at a time."
 msgstr ""
 "Válassza ki, melyik Mesa buildet szeretné használni. Egyszerre csak egy "
 "változat lehet aktív."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:227
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant"
-" — other versions will not improve performance and may cause instabilities."
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
+"— other versions will not improve performance and may cause instabilities."
 msgstr ""
-"<b>Megjegyzés:</b> Az NVIDIA saját meghajtóját használja. Ebben az esetben a"
-" Mesa csak kisebb feladatokhoz kerül használatra. Ajánljuk a <b>Stabil</b> "
+"<b>Megjegyzés:</b> Az NVIDIA saját meghajtóját használja. Ebben az esetben a "
+"Mesa csak kisebb feladatokhoz kerül használatra. Ajánljuk a <b>Stabil</b> "
 "változat megtartását — a többi verzió nem javítja a teljesítményt, és "
 "instabilitást okozhat."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:397
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Detected graphics cards:"
 msgstr "Felismert grafikus kártyák:"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:401
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "NVIDIA proprietary driver (not Mesa)"
 msgstr "NVIDIA saját meghajtó (nem Mesa)"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:406
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Mesa driver"
 msgstr "Mesa meghajtó"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:546
-#: usr/share/big-driver-manager/ui/mesa_page.py:1087
-#: usr/share/big-driver-manager/ui/mesa_page.py:1203
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Switch"
 msgstr "Váltás"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:549
-#: usr/share/big-driver-manager/ui/mesa_page.py:1098
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switch to {}"
 msgstr "Váltás {}-re"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:573
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Change Video Driver"
 msgstr "Videó illesztőprogram módosítása"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:577
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Switch to <b>{}</b>?\n"
@@ -1659,20 +1621,20 @@ msgstr ""
 "\n"
 "A változtatás érvénybe lépéséhez a rendszer újraindítása szükséges."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:582
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Alkalmazás"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:598
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Alkalmazás {}"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:599
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Preparing to apply driver..."
 msgstr "Felkészülés az illesztőprogram alkalmazására..."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:620
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Video driver changed successfully!\n"
 "\n"
@@ -1682,7 +1644,7 @@ msgstr ""
 "\n"
 "A változások érvénybe lépéséhez újra kell indítania a rendszert."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:626
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Driver change failed.\n"
 "Check the terminal output for details."
@@ -1690,11 +1652,11 @@ msgstr ""
 "Az illesztőprogram váltása sikertelen volt.\n"
 "Részletekért ellenőrizze a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:706
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "NVIDIA Proprietary Driver"
 msgstr "Zárt forráskódú NVIDIA-illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:718
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Official closed-source driver with the best performance for gaming, AI, and "
 "professional workloads."
@@ -1702,77 +1664,73 @@ msgstr ""
 "Hivatalos zárt forráskódú meghajtó, amely a legjobb teljesítményt nyújtja "
 "játékhoz, AI-hoz és professzionális munkákhoz."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:730
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Only one version can be active at a time."
 msgstr "Egyszerre csak egy verzió lehet aktív."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:827
-#: usr/share/big-driver-manager/ui/mesa_page.py:830
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "All recommended packages installed"
 msgstr "Minden ajánlott csomag telepítve"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:836
-#: usr/share/big-driver-manager/ui/mesa_page.py:839
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Some packages not installed"
 msgstr "Néhány csomag nincs telepítve"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:897
-#: usr/share/big-driver-manager/ui/mesa_page.py:1352
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Included"
 msgstr "Tartalmazza"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:904
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Already included in your Mesa version ({})"
 msgstr "Már szerepel a Mesa verziójában ({})"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:948
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Other Drivers"
 msgstr "Egyéb illesztőprogramok"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:960
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
-"Additional drivers for special hardware configurations like virtual "
-"machines."
+"Additional drivers for special hardware configurations like virtual machines."
 msgstr ""
 "További illesztőprogramok speciális hardverkonfigurációkhoz, például "
 "virtuális gépekhez."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1054
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Compatible"
 msgstr "Kompatibilis"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1055
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Open Source"
 msgstr "Nyílt forráskódú"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1055
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Proprietary"
 msgstr "Zárt forráskódú"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1062
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "⚠ No Wayland support · No longer maintained"
 msgstr "⚠ Nincs Wayland támogatás · Már nem karbantartott"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1091
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switch from {} to {}"
 msgstr "Váltás {}-ról {}-ra"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1122
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Install {} unavailable"
 msgstr "A {} telepítése nem elérhető"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1150
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "nyílt forráskódú"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1150
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "proprietary"
 msgstr "zárt forráskódú"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1156
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Install <b>{}</b> ({} driver)?\n"
@@ -1783,33 +1741,35 @@ msgstr ""
 "\n"
 "A telepítés után szükség lehet a rendszer újraindítására."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1190
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Switch NVIDIA Driver"
 msgstr "Válts NVIDIA illesztőprogramot"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Switch from <b>{}</b> to <b>{}</b>?\n"
 "\n"
-"The current driver will be replaced automatically.\n"
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it.\n"
 "A system reboot will be required."
 msgstr ""
 "Átváltás <b>{}</b>-ről <b>{}</b>-re?\n"
 "\n"
-"A jelenlegi illesztőprogram automatikusan lecserélődik.\n"
+"A Pamac ugyanabban a tranzakcióban lecseréli a jelenlegi illesztőprogramot, "
+"és alkalmazás előtt rákérdez.\n"
 "A rendszer újraindítása szükséges lesz."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1216
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switching to {}"
 msgstr "Váltás erre: {}"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1217
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Replacing current NVIDIA driver..."
 msgstr "A jelenlegi NVIDIA illesztőprogram cseréje..."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1235
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1820,25 +1780,23 @@ msgstr ""
 "\n"
 "Az eltávolítás után szükség lehet a rendszer újraindítására."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1253
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Preparing removal..."
 msgstr "Eltávolítás előkészítése..."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1273
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
 msgstr "aktiválva"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1275
-#: usr/share/big-driver-manager/ui/mesa_page.py:1483
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "installed"
 msgstr "telepítve"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1277
-#: usr/share/big-driver-manager/ui/mesa_page.py:1483
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "removed"
 msgstr "eltávolítva"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1280
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "{} was {} successfully!\n"
@@ -1849,7 +1807,7 @@ msgstr ""
 "\n"
 "A rendszer újraindítása szükséges lehet."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1286
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Driver operation failed.\n"
 "Check the terminal output for details."
@@ -1857,15 +1815,15 @@ msgstr ""
 "Az illesztőprogram művelete sikertelen.\n"
 "Részletekért ellenőrizze a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Already included in your Mesa version"
 msgstr "Már szerepel a Mesa verziójában"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1390
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Csomag telepítése"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1393
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Install <b>{}</b>?\n"
@@ -1876,11 +1834,11 @@ msgstr ""
 "\n"
 "{}"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1412
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Unavailable"
 msgstr "Nem elérhető"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1416
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Not available in the enabled repositories. 32-bit (lib32) packages require "
 "the multilib repository."
@@ -1888,556 +1846,549 @@ msgstr ""
 "Nem elérhető a bekapcsolt tárolókban. A 32 bites (lib32) csomagokhoz a "
 "multilib tároló szükséges."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1444
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove Package"
 msgstr "Csomag eltávolítása"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1447
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Remove <b>{}</b>?"
 msgstr "Eltávolítja a <b>{}</b>-t?"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1472
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Removing package..."
 msgstr "Csomag eltávolítása..."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1486
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} sikeresen {}!"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1487
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Package operation failed."
 msgstr "A csomag művelet nem sikerült."
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:81
-#: usr/share/big-driver-manager/ui/progress_dialog.py:84
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation in progress"
 msgstr "Művelet folyamatban"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:130
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Technical details"
 msgstr "Műszaki részletek"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:144
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Terminal output"
 msgstr "Terminál kimenet"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:244
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 #, python-brace-format
 msgid "Step {} of {}: {}"
 msgstr "{}. lépés a(z) {} közül: {}"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:246
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 #, python-brace-format
 msgid "Step {} of {}"
 msgstr "{}. lépés a(z) {} közül"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:363
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "A művelet sikeresen befejeződött!"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:368
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "A művelet sikertelen. Részletekért ellenőrizze a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:396
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Completed!"
 msgstr "Befejezve!"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:442
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
 msgstr "Ez a lépés már nem törölhető biztonságosan. Várakozás a befejezésére…"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:455
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Cancelled"
 msgstr "Megszakítva"
 
-#: usr/share/big-driver-manager/ui/window.py:61
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
 msgstr "Mesa, NVIDIA és GPU illesztőprogramok."
 
-#: usr/share/big-driver-manager/ui/window.py:67
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wireless network adapter drivers."
 msgstr "Vezeték nélküli hálózati adapter illesztőprogramok."
 
-#: usr/share/big-driver-manager/ui/window.py:73
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wired network adapter drivers."
 msgstr "Vezetékes hálózati adapter illesztőprogramok."
 
-#: usr/share/big-driver-manager/ui/window.py:79
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Bluetooth adapter drivers."
 msgstr "Bluetooth adapter illesztőprogramok."
 
-#: usr/share/big-driver-manager/ui/window.py:85
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Digital TV tuner firmware."
 msgstr "Digitális TV tuner firmware."
 
-#: usr/share/big-driver-manager/ui/window.py:91
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Audio device firmware."
 msgstr "Hangkészülék firmware."
 
-#: usr/share/big-driver-manager/ui/window.py:97
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Webcam device firmware."
 msgstr "Webkamera firmware."
 
-#: usr/share/big-driver-manager/ui/window.py:103
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
 msgstr "Érintőképernyő eszköz firmware."
 
-#: usr/share/big-driver-manager/ui/window.py:109
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Printer drivers and support packages."
 msgstr "Nyomtató-illesztőprogramok és támogatási csomagok."
 
-#: usr/share/big-driver-manager/ui/window.py:115
+#: usr/share/big-driver-manager/ui/window.py
 msgid "3D printer firmware."
 msgstr "3D nyomtató firmware."
 
-#: usr/share/big-driver-manager/ui/window.py:121
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Scanner drivers and SANE backends."
 msgstr "Szkenner illesztőprogramok és SANE háttérrendszerek."
 
-#: usr/share/big-driver-manager/ui/window.py:127
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Additional firmware packages."
 msgstr "További firmware csomagok."
 
-#: usr/share/big-driver-manager/ui/window.py:258
-#: usr/share/big-driver-manager/ui/window.py:300
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
 msgstr "Kategóriák"
 
-#: usr/share/big-driver-manager/ui/window.py:262
-#: usr/share/big-driver-manager/ui/window.py:329
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Home"
 msgstr "Kezdőlap"
 
-#: usr/share/big-driver-manager/ui/window.py:264
-#: usr/share/big-driver-manager/ui/window.py:343
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Kernel"
 msgstr "Rendszermag"
 
-#: usr/share/big-driver-manager/ui/window.py:265
-#: usr/share/big-driver-manager/ui/window.py:350
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Video"
 msgstr "Videó"
 
-#: usr/share/big-driver-manager/ui/window.py:313
+#: usr/share/big-driver-manager/ui/window.py
 msgid "A system reboot is recommended to apply changes."
 msgstr "A változtatások alkalmazásához a rendszer újraindítása javasolt."
 
-#: usr/share/big-driver-manager/ui/window.py:368
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Content"
 msgstr "Tartalom"
 
-#: usr/share/big-driver-manager/ui/window.py:421
-#: usr/share/big-driver-manager/ui/window.py:892
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing drivers detected as compatible with your computer"
 msgstr ""
 "A számítógépével kompatibilisnek észlelt illesztőprogramok megjelenítése"
 
-#: usr/share/big-driver-manager/ui/window.py:431
-#: usr/share/big-driver-manager/ui/window.py:433
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Show all drivers"
 msgstr "Az összes illesztőprogram megjelenítése"
 
-#: usr/share/big-driver-manager/ui/window.py:445
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Menu"
 msgstr "Menü"
 
-#: usr/share/big-driver-manager/ui/window.py:447
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Application menu"
 msgstr "Alkalmazás menü"
 
-#: usr/share/big-driver-manager/ui/window.py:450
+#: usr/share/big-driver-manager/ui/window.py
 msgid "About"
 msgstr "Rólunk"
 
-#: usr/share/big-driver-manager/ui/window.py:677
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Hardware detection failed. Check system logs for details."
 msgstr ""
 "Hardverészlelés sikertelen. Részletekért ellenőrizze a rendszer naplóit."
 
-#: usr/share/big-driver-manager/ui/window.py:736
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Hardware detection for this category failed. Try refreshing later."
 msgstr ""
 "A hardver észlelése ebben a kategóriában meghiúsult. Próbálja meg később "
 "frissíteni."
 
-#: usr/share/big-driver-manager/ui/window.py:828
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Elavult kernel: {} — már nem kap biztonsági frissítéseket"
 
-#: usr/share/big-driver-manager/ui/window.py:832
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Manage"
 msgstr "Kezelés"
 
-#: usr/share/big-driver-manager/ui/window.py:838
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
-"The package database was last updated {} days ago. Update your system before"
-" installing drivers to avoid download failures and missing packages."
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
 msgstr ""
 "A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
 "rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
 "és a hiányzó csomagokat."
 
-#: usr/share/big-driver-manager/ui/window.py:888
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr ""
 "Az összes illesztőprogram megjelenítése, beleértve a nem kompatibiliseket is"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:173
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Nyomtató illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:174
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printer driver for"
 msgstr "Nyomtató illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:175
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver for the"
 msgstr "Illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:176
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver for"
 msgstr "Illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:177
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver set (printing and scanning) for"
 msgstr "Illesztőprogram készlet (nyomtatás és szkennelés) a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:178
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Complete stand-alone driver set (printing and scanning) for"
 msgstr ""
 "Teljes önálló illesztőprogram készlet (nyomtatás és szkennelés) a "
 "következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:179
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR and CUPS driver for the"
 msgstr "LPR és CUPS illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:180
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR and CUPS driver for"
 msgstr "LPR és CUPS illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:181
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR driver and CUPS wrapper for"
 msgstr "LPR illesztőprogram és CUPS csomagoló a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:182
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR driver for"
 msgstr "LPR illesztőprogram a(z)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:183
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS wrapper for"
 msgstr "CUPS csomagoló a(z)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:184
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver for the"
 msgstr "CUPS illesztőprogram a(z)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:185
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver for"
 msgstr "CUPS illesztőprogram a(z)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:186
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS and LPR drivers for the"
 msgstr "CUPS és LPR illesztőprogramok a(z)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:187
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS printer driver"
 msgstr "CUPS nyomtató illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:188
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver"
 msgstr "CUPS illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:189
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "color multifunction printer"
 msgstr "színes multifunkciós nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:190
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction printer"
 msgstr "multifunkciós nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:191
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "ink tank multifunction printer"
 msgstr "tartályos tintasugaras multifunkciós nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:192
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi multifunction printer"
 msgstr "Wi-Fi multifunkciós nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:193
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "color laser printer"
 msgstr "színes lézernyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:194
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printer driver"
 msgstr "lézernyomtató illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:195
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printer"
 msgstr "lézernyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:196
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printer driver"
 msgstr "tintasugaras nyomtató illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:197
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printer"
 msgstr "tintasugaras nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:198
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printers"
 msgstr "tintasugaras nyomtatók"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:199
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "label and receipt printer"
 msgstr "címke- és blokknyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:200
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "label printer"
 msgstr "címkenyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:201
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printers"
 msgstr "lézernyomtatók"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:202
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printer communication"
 msgstr "nyomtató kommunikáció"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:203
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "print system integration"
 msgstr "nyomtatórendszer integráció"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:204
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "series inkjet printer"
 msgstr "soros tintasugaras nyomtató"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:205
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction inkjet"
 msgstr "többfunkciós tintasugaras"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:206
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(printer communication)"
 msgstr "(nyomtató kommunikáció)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:207
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(print system integration)"
 msgstr "(nyomtatórendszer integráció)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:208
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi driver for"
 msgstr "Wi-Fi illesztőprogram a(z) számára"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:209
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "DKMS driver for"
 msgstr "DKMS illesztőprogram a(z) számára"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:210
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "Vezetékes hálózati illesztőprogram a(z) számára"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:211
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
 msgstr "Bluetooth illesztőprogram a(z) számára"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:212
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Kernel driver module for"
 msgstr "Kernel illesztőmodul a"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:213
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless driver"
 msgstr "vezeték nélküli illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:214
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless adapters"
 msgstr "vezeték nélküli adapterek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:215
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB wireless adapters"
 msgstr "USB vezeték nélküli adapterek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:216
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB dual-band wireless adapters"
 msgstr "USB két sávos vezeték nélküli adapterek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:217
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB tri-band wireless adapters"
 msgstr "USB három sávos vezeték nélküli adapterek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:218
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Ethernet driver"
 msgstr "Ethernet illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:219
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "monitor mode & frame injection support"
 msgstr "monitor mód és keretbefecskendezés támogatás"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:220
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Firmware for"
 msgstr "Firmware a következőhöz:"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:221
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth firmware for"
 msgstr "Bluetooth firmware a következőhöz:"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:222
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Firmware files for"
 msgstr "Firmware fájlok a következőhöz:"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:223
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV (DVB) receivers"
 msgstr "digitális TV (DVB) vevők"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:224
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV (DVB) tuners"
 msgstr "digitális TV (DVB) hangolók"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:225
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV tuner"
 msgstr "digitális TV hangoló"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:226
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless networking chips"
 msgstr "vezeték nélküli hálózati chipek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:227
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi chips"
 msgstr "Wi-Fi chipek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:228
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless cards"
 msgstr "vezeték nélküli kártyák"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:229
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "network adapters"
 msgstr "hálózati adapterek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:230
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "touchscreen controllers"
 msgstr "érintőképernyő-vezérlők"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:231
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB audio interfaces"
 msgstr "USB hanginterfészek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:232
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB logic analyzers"
 msgstr "USB logikai analizátorok"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:233
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB MIDI interfaces"
 msgstr "USB MIDI interfészek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:234
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "controller cards"
 msgstr "vezérlőkártyák"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:235
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "controller chips"
 msgstr "vezérlő chipek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:236
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "SCSI controllers"
 msgstr "SCSI vezérlők"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:237
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "legacy devices only"
 msgstr "csak régi eszközök"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:238
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "stable tested version"
 msgstr "stabil, tesztelt verzió"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:239
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "latest release"
 msgstr "legújabb kiadás"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:240
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Scanner software for"
 msgstr "Szkenner szoftver a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:241
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Scanner driver for"
 msgstr "Szkenner illesztőprogram a következőhöz"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:242
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "SANE scanner driver for"
 msgstr "SANE szkenner illesztőprogram"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:243
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanner plugin for Image Scan!"
 msgstr "szkenner plugin az Image Scan! számára"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:244
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Image Scan! plugin for"
 msgstr "Image Scan! plugin"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:245
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Image Scan! frontend for"
 msgstr "Image Scan! felület"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:246
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Data files required by"
 msgstr "Adatfájlok, amelyeket igényel a"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:247
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanners and multifunction printers"
 msgstr "szkennerek és multifunkciós nyomtatók"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:248
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction printers"
 msgstr "multifunkciós nyomtatók"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:249
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "flatbed and all-in-one scanners"
 msgstr "lapolvasó és multifunkciós szkennerek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:250
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB and network scanners"
 msgstr "USB és hálózati szkennerek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:251
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "network and USB scanners"
 msgstr "hálózati és USB szkennerek"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:252
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "portable document scanner"
 msgstr "hordozható dokumentumszkenner"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:253
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "one-touch scanning"
 msgstr "egyérintéses szkennelés"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:254
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanner panel button"
 msgstr "szkenner panel gomb"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:255
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers, supplied by"
 msgstr "nyomtatók, amelyeket biztosít"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:256
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "PPD files for"
 msgstr "PPD fájlok"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:257
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Administration tool for managing"
 msgstr "Hálózati nyomtatók kezelőeszköze"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:258
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers on your network"
 msgstr "Nyomtatók a hálózatodon"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:259
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(proprietary)"
 msgstr "(proprietárius)"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:28
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "If your Wi-Fi is already working, the built-in kernel driver is usually the "
 "best option. Install an alternative only if you have connection problems."
@@ -2445,23 +2396,23 @@ msgstr ""
 "Ha a Wi-Fi már működik, a beépített kernel-illesztő általában a legjobb "
 "választás. Csak akkor telepíts alternatívát, ha kapcsolatproblémáid vannak."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:33
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is"
-" only needed for very new or rare hardware."
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
 msgstr ""
 "A vezetékes hálózati adapterek szinte mindig azonnal működnek. Extra "
 "illesztő csak nagyon új vagy ritka hardverhez szükséges."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:37
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Some Bluetooth adapters need extra firmware to work. If pairing fails, "
 "installing the firmware for your adapter may solve the problem."
 msgstr ""
-"Néhány Bluetooth adapterhez extra firmware kell a működéshez. Ha a párosítás"
-" sikertelen, az adapter firmware-ének telepítése megoldhatja a problémát."
+"Néhány Bluetooth adapterhez extra firmware kell a működéshez. Ha a párosítás "
+"sikertelen, az adapter firmware-ének telepítése megoldhatja a problémát."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:42
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Digital TV tuners usually need specific firmware. Without it the device "
 "won't be recognized by the system."
@@ -2469,23 +2420,23 @@ msgstr ""
 "A digitális TV tuner-ek általában speciális firmware-t igényelnek. Enélkül "
 "az eszközt a rendszer nem ismeri fel."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:46
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Most audio devices work with ALSA built into the kernel. Extra firmware is "
 "only needed for specific USB audio interfaces."
 msgstr ""
-"A legtöbb hangkészülék az ALSA kernelbe épített támogatásával működik. Extra"
-" firmware csak bizonyos USB hanginterfészekhez szükséges."
+"A legtöbb hangkészülék az ALSA kernelbe épített támogatásával működik. Extra "
+"firmware csak bizonyos USB hanginterfészekhez szükséges."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:50
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or"
-" enable additional features."
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
 msgstr ""
 "A legtöbb webkamera automatikusan működik. Extra firmware javíthatja a "
 "képminőséget vagy engedélyezhet további funkciókat."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:54
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "If your touchscreen doesn't respond, installing the matching firmware "
 "usually fixes it."
@@ -2493,25 +2444,25 @@ msgstr ""
 "Ha az érintőképernyőd nem reagál, a megfelelő firmware telepítése általában "
 "megoldja a problémát."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:58
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Printer drivers let the system communicate with your model. If the printer "
 "was detected on your network or USB, installing the matching driver is "
 "recommended."
 msgstr ""
 "A nyomtató-illesztők lehetővé teszik a rendszer számára, hogy kommunikáljon "
-"a modelleddel. Ha a nyomtatót észlelte a hálózatodon vagy USB-n, a megfelelő"
-" illesztő telepítése ajánlott."
+"a modelleddel. Ha a nyomtatót észlelte a hálózatodon vagy USB-n, a megfelelő "
+"illesztő telepítése ajánlott."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:63
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"3D printer firmware enables communication between the slicer and the printer"
-" hardware."
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
 msgstr ""
 "A 3D nyomtató firmware-je lehetővé teszi a szeletelő és a nyomtató hardver "
 "közötti kommunikációt."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:67
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Scanner drivers (SANE backends) allow scanning applications to communicate "
 "with your scanner model."
@@ -2519,34 +2470,31 @@ msgstr ""
 "A szkenner-illesztők (SANE backend-ek) lehetővé teszik a szkennelő "
 "alkalmazások számára, hogy kommunikáljanak a szkenner modelleddel."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:70
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Additional firmware packages for specialized hardware."
 msgstr "További firmware csomagok speciális hardverekhez."
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:97
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
 msgstr "Csomag"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:103
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Detected and installed"
 msgstr "Felfedezve és telepítve"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:103
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:105
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:107
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:109
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Status"
 msgstr "Állapot"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:105
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Detected — not yet installed"
 msgstr "Felfedezve — még nincs telepítve"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:109
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Available in repository"
 msgstr "Elérhető a tárolóban"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:114
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Device"
 msgstr "Eszköz"
 
@@ -2562,18 +2510,110 @@ msgstr "Zárt forrású NVIDIA illesztőprogram, csak X11"
 msgid "Virtual machine guest tools"
 msgstr "Virtuálisgép-vendégeszközök"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Switch to <b>{}</b>?"
+msgstr "Váltás erre: <b>{}</b>?"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Install: {}"
+msgstr "Telepítendő: {}"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Replaced: {}"
+msgstr "Lecserélve: {}"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "A system reboot will be required for the change to take effect."
+msgstr "A változtatás érvénybe lépéséhez a rendszer újraindítása szükséges."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "{} cannot be applied now:"
+msgstr "{} most nem alkalmazható:"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigCommunity"
 msgstr "BigCommunity"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
-msgid "The latest official Mesa release, built by BigCommunity with its own LLVM. New drivers sooner than the regular release, without extra patches."
-msgstr "A legújabb hivatalos Mesa-kiadás, amelyet a BigCommunity saját LLVM-mel fordított. Új illesztőprogramok hamarabb, mint a szokásos kiadásban, extra javítások nélkül."
+#: usr/share/big-driver-manager/ui/mesa_data.py
+msgid ""
+"The latest official Mesa release, built by BigCommunity with its own LLVM. "
+"New drivers sooner than the regular release, without extra patches."
+msgstr ""
+"A legújabb hivatalos Mesa-kiadás, amelyet a BigCommunity saját LLVM-mel "
+"fordított. Új illesztőprogramok hamarabb, mint a szokásos kiadásban, extra "
+"javítások nélkül."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:316
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
 msgstr "Új"
 
-#: usr/share/big-driver-manager/ui/application.py:167
+#: usr/share/big-driver-manager/ui/application.py
 msgid "Open on a page, such as video, wifi or kernel"
 msgstr "Megnyitás egy oldalon, például video, wifi vagy kernel"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No matching drivers"
+msgstr "Nincs megfelelő illesztőprogram"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No driver in this category matches the search."
+msgstr ""
+"Ebben a kategóriában egyetlen illesztőprogram sem felel meg a keresésnek."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"A grafikus illesztőprogram beállítása sikertelen: a befejezéshez futtassa "
+"rendszergazdaként a 'big-drivers gpu configure' parancsot."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Graphics driver setup"
+msgstr "Grafikus illesztőprogram beállítása"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "A pamac-installer nem található: telepítse a pamac-gtk csomagot."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Folytassa a Pamac ablakában: megmutatja, mi fog változni, és bármilyen "
+"módosítás előtt rákérdez."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac did not apply the changes: they were cancelled in its window or failed "
+"there."
+msgstr ""
+"A Pamac nem alkalmazta a módosításokat: a Pamac ablakában megszakították "
+"őket, vagy ott meghiúsultak."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "A pamac-installer {} kilépési kóddal fejeződött be."
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Still working..."
+msgstr "Még folyamatban..."
+
+#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "A tárolókból hiányzó NVIDIA illesztőprogram-csomagok: {}"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"A Pamac megmutatja, mit cserélnek le, és bármilyen módosítás előtt rákérdez."
