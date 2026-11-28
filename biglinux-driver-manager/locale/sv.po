@@ -481,8 +481,8 @@ msgid "Loading"
 msgstr "Belastning"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Laddar fortfarande... Kontrollera din nätverksanslutning."
+msgid "This is taking longer than usual…"
+msgstr "Det här tar längre tid än vanligt…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1973,12 +1973,6 @@ msgstr ""
 "Hårdvaruidentifiering misslyckades. Kontrollera systemloggar för detaljer."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Hårdvaruidentifiering för denna kategori misslyckades. Försök att uppdatera "
-"senare."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Föråldrad kärna: {} — får inte längre säkerhetsuppdateringar"
@@ -2004,6 +1998,10 @@ msgstr "Visar alla drivrutiner, inklusive inkompatibla"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Dölj"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Försök igen"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

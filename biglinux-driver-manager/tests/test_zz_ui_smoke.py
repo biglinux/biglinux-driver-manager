@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+from contextlib import ExitStack
 from functools import partial
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -109,7 +110,7 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
 
         self.assertEqual(
             section._loading_label.get_text(),
-            _("Still loading… Check your network connection."),
+            _("This is taking longer than usual…"),
         )
         badge = section._create_badge("LTS", "success")
         self.assertIsNotNone(badge)
@@ -798,6 +799,94 @@ class TestRebootBanner(unittest.TestCase):
         self.assertTrue(win._reboot_banner.get_revealed())
         win._reboot_banner._emit("button-clicked")
         self.assertFalse(win._reboot_banner.get_revealed())
+
+
+def detect_without_system(win, window_mod, **failures):
+    """Run *win*'s detection on the test thread, every system probe stubbed;
+    *failures* name window methods or KernelManager members that raise."""
+    kernels = MagicMock()
+    kernels.compute_obsolete_kernels.return_value = []
+    gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
+    with ExitStack() as stack:
+        for name, value in (
+            ("detect_all_devices", list),
+            ("fetch_installed_set", set),
+            ("fetch_repo_package_set", set),
+            ("detect_wired_links", list),
+            ("last_sync_age_days", lambda: None),
+            ("GpuDriverManager", MagicMock()),
+            ("MesaManager", MagicMock()),
+            ("KernelManager", kernels),
+        ):
+            stack.enter_context(patch.object(window_mod, name, value))
+        stack.enter_context(
+            patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
+        )
+        stack.enter_context(
+            patch.object(
+                window_mod.DriverDatabase,
+                "get_default",
+                return_value=window_mod._empty_database_view(),
+            )
+        )
+        for name, error in failures.items():
+            target = kernels if name == "compute_obsolete_kernels" else win
+            stack.enter_context(patch.object(target, name, side_effect=error))
+        win._detect_hardware()
+
+
+class TestDetectionFailure(unittest.TestCase):
+    """A failed detection ends in an error with a retry on every page."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.window_mod = importlib.import_module("ui.window")
+
+    def test_failures_end_on_every_page(self):
+        for failure in ("compute_obsolete_kernels", "_populate_home_dashboard"):
+            with self.subTest(failure=failure):
+                win = build_window(self.window_mod)
+                detect_without_system(
+                    win, self.window_mod, **{failure: RuntimeError("boom")}
+                )
+                self.assertEqual(win._content_state.get_visible_child_name(), "failed")
+                win._start_detection = MagicMock()
+                [retry] = action_buttons(win._content_state, "Try Again")
+                retry._emit("clicked")
+                self.assertEqual(win._content_state.get_visible_child_name(), "pages")
+                win._start_detection.assert_called_once()
+
+    def test_detection_success_shows_the_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(win._content_state.get_visible_child_name(), "pages")
+        self.assertTrue(win._home._content_box.get_visible())
+
+    def test_category_failure_offers_retry_and_stays(self):
+        category_mod = importlib.import_module("ui.category_page")
+        section = category_mod.CategorySection(
+            title="Wi-Fi", description="", icon_name="wifi", category_id="wifi"
+        )
+        # Detection is running: the page says so instead of showing nothing.
+        self.assertIsNotNone(section._loading_box)
+        section.show_error("Hardware detection failed.")
+        self.assertIsNone(section._loading_box)
+        self.assertTrue(section._empty_retry_btn.get_visible())
+        section.set_show_all(True)
+        self.assertEqual(section._empty_status.get_title(), "Detection Error")
+        self.assertFalse(section._empty_show_all_btn.get_visible())
+
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        section._empty_retry_btn._emit("clicked")
+        refresh.assert_called_once()
+        self.assertFalse(section._empty_status.get_visible())
+        self.assertIsNotNone(section._loading_box)
+
+        section.set_items([make_item("rtl8821ce", category="wifi", detected=True)])
+        self.assertIsNone(section._loading_box)
+        self.assertFalse(section._empty_status.get_visible())
+        self.assertEqual(shown_names(section), {"rtl8821ce"})
 
 
 class TestInstallRequestDuringOperation(unittest.TestCase):

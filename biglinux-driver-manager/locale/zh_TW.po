@@ -465,8 +465,8 @@ msgid "Loading"
 msgstr "載入中"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "仍在載入...檢查您的網路連線。"
+msgid "This is taking longer than usual…"
+msgstr "耗時比平常更久…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1906,10 +1906,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "硬體偵測失敗。請檢查系統紀錄以取得詳細資訊。"
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "此類別的硬體偵測失敗。請稍後重新整理。"
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "過時的核心：{} — 不再接收安全更新"
@@ -1934,6 +1930,10 @@ msgstr "顯示所有驅動程式，包括不相容的驅動程式"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "隱藏"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "重試"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

@@ -476,8 +476,8 @@ msgid "Loading"
 msgstr "Yükleniyor"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Hala yükleniyor… Ağ bağlantınızı kontrol edin."
+msgid "This is taking longer than usual…"
+msgstr "Bu işlem normalden uzun sürüyor…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1976,12 +1976,6 @@ msgstr ""
 "edin."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Bu kategori için donanım tespiti başarısız oldu. Lütfen daha sonra "
-"yenilemeyi deneyin."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Eski çekirdek: {} — artık güvenlik güncellemeleri almıyor"
@@ -2007,6 +2001,10 @@ msgstr "Tüm sürücüler gösteriliyor, uyumsuz olanlar dahil"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Gizle"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Yeniden dene"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

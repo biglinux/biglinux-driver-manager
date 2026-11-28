@@ -483,8 +483,8 @@ msgid "Loading"
 msgstr "Завантаження"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Застарілі ядра — рекомендовано видалення"
+msgid "This is taking longer than usual…"
+msgstr "Це триває довше, ніж зазвичай…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1978,12 +1978,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "Не вдалося виявити обладнання. Перевірте системні журнали для деталей."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Виявлення апаратного забезпечення для цієї категорії не вдалося. Спробуйте "
-"оновити пізніше."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Застаріле ядро: {} — більше не отримує оновлення безпеки"
@@ -2009,6 +2003,10 @@ msgstr "Показати всі драйвери, включно з несумі
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Сховати"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Спробувати ще раз"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

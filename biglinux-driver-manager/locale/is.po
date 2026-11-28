@@ -478,8 +478,8 @@ msgid "Loading"
 msgstr "Hleðsla"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Enn að hlaða... Athugaðu nettenginguna þína."
+msgid "This is taking longer than usual…"
+msgstr "Þetta tekur lengri tíma en venjulega…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1967,11 +1967,6 @@ msgstr ""
 "Uppgötvun vélbúnaðar mistókst. Skoðaðu kerfisskrár fyrir nánari upplýsingar."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Greining vélbúnaðar í þessum flokki mistókst. Reyndu að endurnýja síðar."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Úreltur kjarni: {} — fær ekki lengur öryggisuppfærslur"
@@ -1997,6 +1992,10 @@ msgstr "Sýni alla rekla, þar á meðal ósamhæfa"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Fela"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Reyna aftur"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

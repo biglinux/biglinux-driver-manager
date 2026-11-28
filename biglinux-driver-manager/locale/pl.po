@@ -483,8 +483,8 @@ msgid "Loading"
 msgstr "Załadunek"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Trwa ładowanie… Sprawdź połączenie sieciowe."
+msgid "This is taking longer than usual…"
+msgstr "Trwa to dłużej niż zwykle…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1987,12 +1987,6 @@ msgstr ""
 "uzyskać szczegóły."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Wykrywanie sprzętu dla tej kategorii nie powiodło się. Spróbuj odświeżyć "
-"później."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Przestarzałe jądro: {} — nie otrzymuje już aktualizacji zabezpieczeń"
@@ -2018,6 +2012,10 @@ msgstr "Wyświetlanie wszystkich sterowników, w tym niekompatybilnych"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Ukryj"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Spróbuj ponownie"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

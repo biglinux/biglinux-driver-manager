@@ -476,8 +476,8 @@ msgid "Loading"
 msgstr "로드 중"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "아직 로드 중입니다... 네트워크 연결을 확인하세요."
+msgid "This is taking longer than usual…"
+msgstr "평소보다 시간이 오래 걸리고 있습니다…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1947,11 +1947,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "하드웨어 감지 실패. 자세한 내용은 시스템 로그를 확인하세요."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"이 카테고리에 대한 하드웨어 감지가 실패했습니다. 나중에 새로 고쳐보세요."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "구식 커널: {} — 더 이상 보안 업데이트를 받지 않습니다"
@@ -1977,6 +1972,10 @@ msgstr "호환되지 않는 드라이버를 포함한 모든 드라이버 표시
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "숨기기"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "다시 시도"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

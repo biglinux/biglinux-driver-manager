@@ -483,8 +483,8 @@ msgid "Loading"
 msgstr "Încărcare"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Încă se încarcă... Verificați conexiunea la rețea."
+msgid "This is taking longer than usual…"
+msgstr "Durează mai mult decât de obicei…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1997,12 +1997,6 @@ msgstr ""
 "Detectarea hardware a eșuat. Verificați jurnalele sistemului pentru detalii."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Detectarea hardware-ului pentru această categorie a eșuat. Încercați să "
-"reîmprospătați mai târziu."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Kernel învechit: {} — nu mai primește actualizări de securitate"
@@ -2028,6 +2022,10 @@ msgstr "Afișează toți driverii, inclusiv cei incompatibili"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Ascunde"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Încearcă din nou"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

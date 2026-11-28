@@ -131,8 +131,11 @@ class CategorySection(BaseSection):
             ]
         ] = []
         self._search_timeout_id: int = 0
+        # Detection for this page failed; its error stays until new items.
+        self._failed = False
         self._tooltip = TooltipHelper()
         self._create_content()
+        self._show_loading()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -247,11 +250,16 @@ class CategorySection(BaseSection):
         self._empty_show_all_btn = Gtk.Button(
             label=_("Show drivers without detected compatibility")
         )
-        self._empty_show_all_btn.add_css_class("suggested-action")
-        self._empty_show_all_btn.add_css_class("pill")
-        self._empty_show_all_btn.set_halign(Gtk.Align.CENTER)
+        self._empty_retry_btn = Gtk.Button(label=_("Try Again"))
+        self._empty_retry_btn.connect("clicked", self._on_retry_clicked)
+        empty_actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        empty_actions.set_halign(Gtk.Align.CENTER)
+        for btn in (self._empty_show_all_btn, self._empty_retry_btn):
+            btn.add_css_class("suggested-action")
+            btn.add_css_class("pill")
+            empty_actions.append(btn)
         self._empty_show_all_btn.connect("clicked", self._on_show_all_request)
-        self._empty_status.set_child(self._empty_show_all_btn)
+        self._empty_status.set_child(empty_actions)
 
         self.append(self._empty_status)
 
@@ -263,6 +271,8 @@ class CategorySection(BaseSection):
         self, items: Sequence[DriverModule | FirmwareEntry | PeripheralEntry]
     ) -> None:
         """Set the items to display. Called after detection completes."""
+        self._hide_loading()
+        self._failed = False
         self._items = list(items)
         self._rebuild_list()
 
@@ -342,7 +352,8 @@ class CategorySection(BaseSection):
         if self._show_all == show_all:
             return
         self._show_all = show_all
-        self._apply_visibility()
+        if not self._failed:
+            self._apply_visibility()
 
     def _on_show_all_request(self, _btn: Gtk.Button) -> None:
         """Handle click on 'Show all' button inside the empty state."""
@@ -351,21 +362,38 @@ class CategorySection(BaseSection):
             root._show_all_switch.set_active(True)
 
     def show_error(self, message: str) -> None:
-        """Display an error message in place of the items list."""
+        """Display an error message, and a retry, in place of the items list."""
         self._hide_loading()
+        self._failed = True
         self._show_empty(
-            "dialog-error-symbolic", _("Detection Error"), message, offer_show_all=False
+            "dialog-error-symbolic",
+            _("Detection Error"),
+            message,
+            offer_show_all=False,
+            offer_retry=True,
         )
         self._search_entry.set_visible(False)
 
+    def _on_retry_clicked(self, _btn: Gtk.Button) -> None:
+        self._empty_status.set_visible(False)
+        self._show_loading()
+        self._request_refresh()
+
     def _show_empty(
-        self, icon_name: str, title: str, description: str, *, offer_show_all: bool
+        self,
+        icon_name: str,
+        title: str,
+        description: str,
+        *,
+        offer_show_all: bool,
+        offer_retry: bool = False,
     ) -> None:
         """Replace the list with a status page."""
         self._empty_status.set_icon_name(icon_name)
         self._empty_status.set_title(title)
         self._empty_status.set_description(description)
         self._empty_show_all_btn.set_visible(offer_show_all)
+        self._empty_retry_btn.set_visible(offer_retry)
         self._empty_status.set_visible(True)
         self._list_box.set_visible(False)
         self._status_label.set_visible(False)

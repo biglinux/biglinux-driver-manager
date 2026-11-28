@@ -471,8 +471,8 @@ msgid "Loading"
 msgstr "טוען..."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "טוען עדיין… בדוק את חיבור הרשת שלך"
+msgid "This is taking longer than usual…"
+msgstr "זה לוקח יותר זמן מהרגיל…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1932,10 +1932,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "זיהוי חומרה נכשל. בדוק את יומני המערכת לפרטים."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "זיהוי חומרה עבור קטגוריה זו נכשל. נסה לרענן מאוחר יותר."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "ליבה מיושנת: {} — אינה מקבלת עוד עדכוני אבטחה"
@@ -1960,6 +1956,10 @@ msgstr "מציג את כל מנהלי ההתקנים, כולל אלה שאינם
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "הסתר"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "ניסיון חוזר"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

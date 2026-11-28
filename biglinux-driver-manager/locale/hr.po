@@ -484,8 +484,8 @@ msgid "Loading"
 msgstr "Učitavanje"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Još uvijek se učitava... Provjerite mrežnu vezu."
+msgid "This is taking longer than usual…"
+msgstr "Ovo traje dulje nego obično…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1993,12 +1993,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "Neuspjelo otkrivanje hardvera. Provjerite sistemske zapise za detalje."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Otkrivanje hardvera za ovu kategoriju nije uspjelo. Pokušajte osvježiti "
-"kasnije."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Zastarjeli kernel: {} — više ne prima sigurnosna ažuriranja"
@@ -2024,6 +2018,10 @@ msgstr "Prikaz svih upravljačkih programa, uključujući i nekompatibilne"
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Dismiss"
 msgstr "Sakriti"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Pokušaj ponovno"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"

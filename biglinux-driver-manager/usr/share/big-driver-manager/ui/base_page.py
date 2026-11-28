@@ -178,9 +178,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
     def _on_loading_timeout(self) -> bool:
         self._loading_timeout_id = None
         if self._loading_box is not None and self._loading_label is not None:
-            self._loading_label.set_text(
-                _("Still loading… Check your network connection.")
-            )
+            self._loading_label.set_text(_("This is taking longer than usual…"))
         return False
 
     def _hide_loading(self) -> None:
