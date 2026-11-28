@@ -202,6 +202,14 @@ class TestActions(unittest.TestCase):
             ["gpu", "install", "--nvidia-branch", "580xx"],
         )
 
+    def test_live_media_keep_the_pacman_removal(self):
+        driver = VideoDriver(name="video-nvidia", branch="current")
+        _manager, commands, _root, live_request, _done = self._run(
+            "remove_driver", driver, live=True
+        )
+        self.assertEqual(commands, [])
+        self.assertEqual(live_request.call_args.args[0], ["gpu", "remove"])
+
     def test_remove_nvidia_in_pamac_alone(self):
         driver = VideoDriver(name="video-nvidia", branch="current")
         _manager, commands, root_request, _live, _done = self._run(
