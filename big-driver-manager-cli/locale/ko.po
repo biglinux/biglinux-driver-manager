@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 15:27-0300\n"
+"POT-Creation-Date: 2026-11-28 16:18-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -17,978 +17,976 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: etc/grub.d/11_big-driver-manager-safe-graphics:17
+#: etc/grub.d/11_big-driver-manager-safe-graphics
 msgid "Safe graphics"
 msgstr "안전 그래픽"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "사용법: "
-
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "위치 인수"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "옵션"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "이 도움말을 표시하고 종료"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "다음 인수가 필요합니다: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "인식할 수 없는 인수: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "잘못된 선택: %(value)r (%(choices)s 중에서 선택)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "인수 %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "인수 %s와(과) 함께 사용할 수 없음"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "인수 %s 중 하나가 필요합니다"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "인수 하나가 필요합니다"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "모호한 옵션: %(option)s은(는) %(matches)s와(과) 일치할 수 있습니다"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: 오류: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "드라이버, 커널 및 Mesa 설치 또는 제거"
-
-#: locale/extra_msgids.py:29
+#: locale/extra_msgids.py
 msgid "Authentication is required to install or remove drivers"
 msgstr "드라이버를 설치하거나 제거하려면 인증이 필요합니다"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "kernels you can install"
-msgstr "설치할 수 있는 커널"
+#: locale/extra_msgids.py
+msgid "Install or remove drivers, kernels and Mesa"
+msgstr "드라이버, 커널 및 Mesa 설치 또는 제거"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel with its modules"
-msgstr "커널과 해당 모듈"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "모호한 옵션: %(option)s은(는) %(matches)s와(과) 일치할 수 있습니다"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "a kernel and its modules"
-msgstr "커널과 해당 모듈"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "인수 %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "graphics cards and their drivers"
-msgstr "그래픽 카드와 해당 드라이버"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "인수 하나가 필요합니다"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "the drivers this machine needs"
-msgstr "이 컴퓨터에 필요한 드라이버"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "잘못된 선택: %(value)r (%(choices)s 중에서 선택)"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "which GPU draws the screen"
-msgstr "화면을 그리는 GPU"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "인수 %s와(과) 함께 사용할 수 없음"
 
-#: usr/bin/big-driver-manager-cli:60
-msgid "switch the Mesa variant"
-msgstr "Mesa 변형 전환"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "인수 %s 중 하나가 필요합니다"
 
-#: usr/bin/big-driver-manager-cli:67
-msgid "examples:"
-msgstr "예시:"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "옵션"
 
-#: usr/bin/big-driver-manager-cli:84
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "위치 인수"
+
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "이 도움말을 표시하고 종료"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "다음 인수가 필요합니다: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "인식할 수 없는 인수: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "사용법: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "명령"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
 msgstr ""
-"BigLinux 및 BigCommunity용 드라이버와 커널: 하드웨어를 감지하고, 그래픽 드라이버를 설치하며, 커널을 해당 모듈과 함께 "
-"설치합니다."
+"BigLinux 및 BigCommunity용 드라이버와 커널: 하드웨어를 감지하고, 그래픽 드라"
+"이버를 설치하며, 커널을 해당 모듈과 함께 설치합니다."
 
-#: usr/bin/big-driver-manager-cli:96
-msgid "show the version and exit"
-msgstr "버전을 표시하고 종료"
-
-#: usr/bin/big-driver-manager-cli:102
-msgid "colors: auto (terminal only), always or never; also --no-color"
-msgstr "색상: auto(터미널에서만), always 또는 never; --no-color도 가능"
-
-#: usr/bin/big-driver-manager-cli:104
-msgid "COMMAND"
-msgstr "명령"
-
-#: usr/bin/big-driver-manager-cli:111
-msgid "install packages from the repositories"
-msgstr "저장소에서 패키지 설치"
-
-#: usr/bin/big-driver-manager-cli:116
-msgid "reinstall packages that are already installed"
-msgstr "이미 설치된 패키지 재설치"
-
-#: usr/bin/big-driver-manager-cli:118 usr/bin/big-driver-manager-cli:126
+#: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
 msgstr "패키지"
 
-#: usr/bin/big-driver-manager-cli:120
-msgid "remove packages"
-msgstr "패키지 제거"
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "커널과 해당 모듈"
 
-#: usr/bin/big-driver-manager-cli:124
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "커널과 해당 모듈"
+
+#: usr/bin/big-driver-manager-cli
 msgid "also remove dependencies nothing else needs"
 msgstr "다른 곳에서 필요하지 않은 의존성도 제거"
 
-#: usr/bin/big-driver-manager-cli:128
+#: usr/bin/big-driver-manager-cli
+msgid "colors: auto (terminal only), always or never; also --no-color"
+msgstr "색상: auto(터미널에서만), always 또는 never; --no-color도 가능"
+
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "예시:"
+
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "그래픽 카드와 해당 드라이버"
+
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "mhwd 구성 설치 또는 제거"
 
-#: usr/bin/big-driver-manager-cli:133
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "저장소에서 패키지 설치"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "설치할 수 있는 커널"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "이미 설치된 패키지 재설치"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "패키지 제거"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "충돌하는 구성 교체"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:43
-msgid "graphics drivers (replaces mhwd)"
-msgstr "그래픽 드라이버(mhwd 대체)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "버전을 표시하고 종료"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:44
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:52
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:35
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "Mesa 변형 전환"
+
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "이 컴퓨터에 필요한 드라이버"
+
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "화면을 그리는 GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"SDDM이 소프트웨어 설정 다음에 읽는 파일이 GreeterEnvironment를 설정합니다. "
+"SDDM 로그인 화면은 하드웨어 드라이버를 계속 사용합니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"아직 NVIDIA 드라이버 모듈이 없는 커널이 있습니다. NVIDIA 드라이버 없이 시작됩"
+"니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "동작"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:47
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:104
-msgid "target system (installer)"
-msgstr "대상 시스템(설치 프로그램)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:51
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "pacman 구성, 예: 라이브 미디어의 오프라인 저장소"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "open source drivers only"
-msgstr "오픈 소스 드라이버만"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:62
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "커널 명령줄의 driver=free|nonfree(라이브 미디어)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:65
-msgid "show the hardware"
-msgstr "하드웨어 표시"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:71
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:107
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:60
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:92
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:38
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "JSON 출력"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:68
-msgid "show what install would do"
-msgstr "install이 수행할 작업 표시"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:75
-msgid "install the drivers this machine needs"
-msgstr "이 컴퓨터에 필요한 드라이버 설치"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
-msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
-"administrator; on live media and with --root or --pmconfig, pacman installs "
-"them."
-msgstr ""
-"이 컴퓨터에 필요한 드라이버를 설치합니다. 설치된 시스템에서는 Pamac이 설치하고 터미널에서 확인을 요청한 뒤 관리자 권한으로 시스템 "
-"파일을 설정합니다. 라이브 미디어에서나 --root 또는 --pmconfig를 사용하면 pacman이 설치합니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "권장 NVIDIA 드라이버 대신 사용(GPU를 지원해야 함)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "remove the NVIDIA proprietary driver, through Pamac"
-msgstr "Pamac을 통해 NVIDIA 독점 드라이버 제거"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "set up the system files for the installed graphics driver"
-msgstr "설치된 그래픽 드라이버에 맞게 시스템 파일 설정"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "choose which GPU drives a hybrid machine"
-msgstr "하이브리드 컴퓨터에서 사용할 GPU 선택"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:106
-msgid "recorded GPU mode and hardware"
-msgstr "기록된 GPU 모드와 하드웨어"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:109
-msgid "run by big-driver-manager-gpu.service"
-msgstr "big-driver-manager-gpu.service가 실행"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:111
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "NVIDIA 모듈이 없는 커널 경고(pacman 훅)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:115
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "로그인 화면이 나타나지 않으면 nouveau로 대체(서비스)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:119
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "디스플레이 관리자가 실패한 후 nouveau로 대체(OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
-msgid "no"
-msgstr "아니요"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
-msgid "yes"
-msgstr "예"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:375
-msgid "boot display"
-msgstr "부팅 디스플레이"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:385
-msgid "no driver"
-msgstr "드라이버 없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:393
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1155
-msgid "Graphics"
-msgstr "그래픽"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:395
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1158
-msgid "no display controller"
-msgstr "디스플레이 컨트롤러 없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "Kernels"
-msgstr "커널"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-msgid "none"
-msgstr "없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:400
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1164
-msgid "Virtual machine"
-msgstr "가상 머신"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:403
-msgid "open kernel module"
-msgstr "오픈 커널 모듈"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:405
-msgid "proprietary kernel module"
-msgstr "독점 커널 모듈"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:409
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1194
-msgid "NVIDIA driver"
-msgstr "NVIDIA 드라이버"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:413
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1161
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1189
-msgid "Hybrid"
-msgstr "하이브리드"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Install"
-msgstr "설치"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "nothing"
-msgstr "없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:419
-msgid "Not in the repositories"
-msgstr "저장소에 없음"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:478
-msgid "Reading the offline repository failed."
-msgstr "오프라인 저장소를 읽지 못했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:680
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "저장소에 없는 NVIDIA 드라이버 패키지: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:510
-msgid "Downloading the drivers failed."
-msgstr "드라이버를 다운로드하지 못했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:517
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "교체 중: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "설치된 NVIDIA 드라이버를 제거하지 못했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:526
-msgid "Installing the drivers failed."
-msgstr "드라이버를 설치하지 못했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:530
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "패키지 캐시에서 이전 NVIDIA 드라이버를 복원하는 중"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:537
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Could not put back: {}. Install them again with pacman -S."
 msgstr "복원할 수 없습니다: {}. pacman -S로 다시 설치하세요."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:547
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:733
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Downloading the drivers failed."
+msgstr "드라이버를 다운로드하지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "GPU 모드: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "GPU 상태"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "그래픽"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Graphics drivers ready."
 msgstr "그래픽 드라이버가 준비되었습니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:554
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:629
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1004
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "하이브리드"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "설치"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "다음으로 설치: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
+"administrator; on live media and with --root or --pmconfig, pacman installs "
+"them."
+msgstr ""
+"이 컴퓨터에 필요한 드라이버를 설치합니다. 설치된 시스템에서는 Pamac이 설치하"
+"고 터미널에서 확인을 요청한 뒤 관리자 권한으로 시스템 파일을 설정합니다. 라이"
+"브 미디어에서나 --root 또는 --pmconfig를 사용하면 pacman이 설치합니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "드라이버를 설치하지 못했습니다(Pamac 종료 코드 {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "드라이버를 설치하지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "JSON 출력"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "커널"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "모드"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA가 화면을 그림(Xorg 세션)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA 드라이버"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "저장소에 없는 NVIDIA 드라이버 패키지: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"NVIDIA still loads although the fallback blocks it; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
+msgstr ""
+"대체 설정이 차단하는데도 NVIDIA가 여전히 로드됩니다. 다시 재시작하지 않습니"
+"다. 텍스트 콘솔에서 initramfs를 다시 빌드(mkinitcpio -P)하거나 NVIDIA 드라이"
+"버를 제거하세요."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA 꺼짐"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "이 컴퓨터에는 NVIDIA GPU가 없습니다: 설정할 것이 없습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr "설치된 NVIDIA 독점 드라이버가 없습니다: 해당 설정을 제거했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "저장소에 없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "오프라인 저장소를 읽지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "initramfs를 다시 빌드하지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr "initramfs를 다시 빌드하지 못했습니다. 같은 상태로 재시작하지 않습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"initramfs를 다시 빌드하지 못했습니다. 다음 부팅 시 NVIDIA가 다시 로드될 수 있"
+"습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "{}을(를) 제거했습니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "{}을(를) 제거했습니다(nouveau 대체)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "NVIDIA 드라이버를 제거하지 못했습니다(Pamac 종료 코드 {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "NVIDIA 드라이버를 제거하지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "설치된 NVIDIA 드라이버를 제거하지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "교체 중: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting once to start with nouveau"
+msgstr "nouveau로 시작하기 위해 한 번 재시작합니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "소프트웨어 렌더링으로 로그인 화면을 다시 시작하는 중"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "패키지 캐시에서 이전 NVIDIA 드라이버를 복원하는 중"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"NVIDIA 모듈을 언로드할 수 없습니다. 다시 시작하고 독점 드라이버가 없는 부팅 "
+"항목을 선택하세요."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "NVIDIA 독점 드라이버가 설치되어 있지 않습니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"디스플레이 관리자가 드라이버 시작 중이 아니라 부팅 후 한참 뒤에 실패했습니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "여기서는 initramfs를 다시 빌드하지 않습니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "설치된 NVIDIA 드라이버를 설정할 수 없습니다: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr "설치된 패키지를 읽을 수 없습니다. 변경된 사항이 없습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않"
+"습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "관리자 권한이 필요합니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "NVIDIA 드라이버 대신 nouveau 사용 중: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "가상 머신"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "{}을(를) 기록했습니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:566
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} 실패; 다음 부팅 시 로드됩니다"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "부팅 디스플레이"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "하이브리드 컴퓨터에서 사용할 GPU 선택"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "커널 명령줄의 driver=free|nonfree(라이브 미디어)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau after the display manager failed (OnFailure)"
+msgstr "디스플레이 관리자가 실패한 후 nouveau로 대체(OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau when no login screen appears (service)"
+msgstr "로그인 화면이 나타나지 않으면 nouveau로 대체(서비스)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "그래픽 드라이버(mhwd 대체)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "이 컴퓨터에 필요한 드라이버 설치"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr "권장 NVIDIA 드라이버 대신 사용(GPU를 지원해야 함)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "아니요"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "디스플레이 컨트롤러 없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "드라이버 없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "설치 안 됨"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "설정 안 됨"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "없음"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "오픈 커널 모듈"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "오픈 소스 드라이버만"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "pacman 구성, 예: 라이브 미디어의 오프라인 저장소"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "독점 커널 모듈"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "기록된 GPU 모드와 하드웨어"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "Pamac을 통해 NVIDIA 독점 드라이버 제거"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "big-driver-manager-gpu.service가 실행"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "설치된 그래픽 드라이버에 맞게 시스템 파일 설정"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "하드웨어 표시"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "install이 수행할 작업 표시"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "대상 시스템(설치 프로그램)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "내장 GPU가 화면을 그리고 NVIDIA는 필요할 때 사용(prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr "NVIDIA 모듈이 없는 커널 경고(pacman 훅)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "예"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{} could not be enabled"
 msgstr "{}을(를) 활성화할 수 없습니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:593
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "{} 실패; 다음 부팅 시 로드됩니다"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
 msgstr ""
-"{}, 그리고 커널 명령줄의 module_blacklist=가 nouveau를 금지합니다: 이번 부팅에서는 NVIDIA GPU용 드라이버가"
-" 없습니다"
+"{}, 그리고 커널 명령줄의 module_blacklist=가 nouveau를 금지합니다: 이번 부팅"
+"에서는 NVIDIA GPU용 드라이버가 없습니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:599
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: 오픈 소스 NVIDIA 드라이버인 nouveau로 대체합니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:631
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:751
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:755
-#, python-brace-format
-msgid "Removed {}"
-msgstr "{}을(를) 제거했습니다"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "'rmc'는 무시됩니다: 실행 중인 커널은 절대 제거되지 않습니다."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:642
-msgid "The initramfs is not rebuilt here"
-msgstr "여기서는 initramfs를 다시 빌드하지 않습니다"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "관리자 권한이 필요합니다. 비밀번호를 요청하는 중..."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:644
-msgid "Rebuilding the initramfs failed."
-msgstr "initramfs를 다시 빌드하지 못했습니다."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "커널 설치"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:648
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "GPU 모드: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:693
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "드라이버를 설치하지 못했습니다(Pamac 종료 코드 {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:704
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "NVIDIA 독점 드라이버가 설치되어 있지 않습니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:709
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "NVIDIA 드라이버를 제거하지 못했습니다(Pamac 종료 코드 {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:722
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "설치된 패키지를 읽을 수 없습니다. 변경된 사항이 없습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:729
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "설치된 NVIDIA 드라이버를 설정할 수 없습니다: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "설치된 NVIDIA 독점 드라이버가 없습니다: 해당 설정을 제거했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:766
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "{}을(를) 제거했습니다(nouveau 대체)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:943
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr "디스플레이 관리자가 드라이버 시작 중이 아니라 부팅 후 한참 뒤에 실패했습니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:968
-msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
-msgstr "소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:979
-msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
-msgstr ""
-"SDDM이 소프트웨어 설정 다음에 읽는 파일이 GreeterEnvironment를 설정합니다. SDDM 로그인 화면은 하드웨어 드라이버를 "
-"계속 사용합니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
-msgid "Restarting the login screen with software rendering"
-msgstr "소프트웨어 렌더링으로 로그인 화면을 다시 시작하는 중"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1010
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr "initramfs를 다시 빌드하지 못했습니다. 다음 부팅 시 NVIDIA가 다시 로드될 수 있습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1017
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr "NVIDIA 모듈을 언로드할 수 없습니다. 다시 시작하고 독점 드라이버가 없는 부팅 항목을 선택하세요."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1028
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
-msgstr ""
-"대체 설정이 차단하는데도 NVIDIA가 여전히 로드됩니다. 다시 재시작하지 않습니다. 텍스트 콘솔에서 initramfs를 다시 "
-"빌드(mkinitcpio -P)하거나 NVIDIA 드라이버를 제거하세요."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1036
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr "initramfs를 다시 빌드하지 못했습니다. 같은 상태로 재시작하지 않습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1039
-msgid "Restarting once to start with nouveau"
-msgstr "nouveau로 시작하기 위해 한 번 재시작합니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1119
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr "아직 NVIDIA 드라이버 모듈이 없는 커널이 있습니다. NVIDIA 드라이버 없이 시작됩니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1125
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "다음으로 설치: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1138
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "내장 GPU가 화면을 그리고 NVIDIA는 필요할 때 사용(prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1139
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA가 화면을 그림(Xorg 세션)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1140
-msgid "NVIDIA turned off"
-msgstr "NVIDIA 꺼짐"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1182
-msgid "GPU status"
-msgstr "GPU 상태"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1187
-msgid "not set"
-msgstr "설정 안 됨"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1188
-msgid "Mode"
-msgstr "모드"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1190
-msgid "NVIDIA GPU"
-msgstr "NVIDIA GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1197
-msgid "not installed"
-msgstr "설치 안 됨"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1202
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "NVIDIA 드라이버 대신 nouveau 사용 중: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1226
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1262
-msgid "This needs administrator rights."
-msgstr "관리자 권한이 필요합니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
-msgid "list, install and remove kernels with their modules"
-msgstr "커널을 모듈과 함께 나열, 설치 및 제거"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:48
-msgid ""
-"Install and remove kernels together with the modules the running kernel uses "
-"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-msgstr ""
-"실행 중인 커널이 사용하는 모듈(NVIDIA, Broadcom Wi-Fi, VirtualBox...)과 함께 커널을 설치하고 제거합니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:55
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "저장소의 커널(설치된 커널은 표시됨)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-msgid "only the installed kernels"
-msgstr "설치된 커널만"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:64
-msgid "install a kernel with its headers and modules, through Pamac"
-msgstr "Pamac을 통해 커널을 헤더 및 모듈과 함께 설치"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:66
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install a kernel with its headers and the modules the running kernel uses. "
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"커널을 헤더 및 실행 중인 커널이 사용하는 모듈과 함께 설치합니다. 이 프로그램의 확인 후 pamac install이 트랜잭션을 표시하고 "
-"자체 확인을 요청합니다."
+"커널을 헤더 및 실행 중인 커널이 사용하는 모듈과 함께 설치합니다. 이 프로그램"
+"의 확인 후 pamac install이 트랜잭션을 표시하고 자체 확인을 요청합니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "remove a kernel and its modules, through Pamac"
-msgstr "Pamac을 통해 커널과 해당 모듈 제거"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
-"Remove a kernel and its modules, never the running one. After this program's "
-"question, pamac remove shows the transaction and asks its own."
+"Install and remove kernels together with the modules the running kernel uses "
+"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 msgstr ""
-"커널과 해당 모듈을 제거하며, 실행 중인 커널은 제거하지 않습니다. 이 프로그램의 확인 후 pamac remove가 트랜잭션을 표시하고 "
-"자체 확인을 요청합니다."
+"실행 중인 커널이 사용하는 모듈(NVIDIA, Broadcom Wi-Fi, VirtualBox...)과 함께 "
+"커널을 설치하고 제거합니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:81
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:326
-msgid "KERNEL"
-msgstr "커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:86
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:54
-msgid "do not ask this program's question; Pamac still asks its own"
-msgstr "이 프로그램의 확인을 묻지 않음. Pamac은 여전히 자체 확인을 요청함"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "installed kernels that left the repositories"
-msgstr "저장소에서 빠진 설치된 커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:107
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "'rmc'는 무시됩니다: 실행 중인 커널은 절대 제거되지 않습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:127
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "관리자 권한이 필요합니다: sudo 또는 pkexec로 실행하세요."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:130
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "관리자 권한이 필요합니다. 비밀번호를 요청하는 중..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:143
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "확인할 터미널이 없습니다: --yes를 추가하세요."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[Y/n]"
-msgstr "[Y/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[y/N]"
-msgstr "[y/N]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:156
-msgid "y"
-msgstr "y"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:179
-msgid "running"
-msgstr "실행 중"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:185
-msgid "real-time"
-msgstr "실시간"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:193
-msgid "left the repositories"
-msgstr "저장소에서 빠짐"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:195
-msgid "not from the repositories"
-msgstr "저장소 외"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:197
-msgid "installed without a package"
-msgstr "패키지 없이 설치됨"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:371
-msgid "Kernel"
-msgstr "커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:373
-msgid "Version"
-msgstr "버전"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:213
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:375
-msgid "Repository"
-msgstr "저장소"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "Installed kernels"
-msgstr "설치된 커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-msgid "No kernels found."
-msgstr "커널을 찾을 수 없습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:307
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:377
-msgid "Running"
-msgstr "실행 중"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "available"
-msgstr "사용 가능"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "installed"
-msgstr "설치"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:311
-msgid "Legend"
-msgstr "범례"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "더 이상 저장소에 없음: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:316
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:348
-msgid "They receive no updates; remove them with:"
-msgstr "업데이트를 받지 않습니다. 다음으로 제거하세요:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:325
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
 msgstr "다음으로 설치: "
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:341
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr "오래된 커널이 없습니다: 설치된 모든 커널이 저장소에 있습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:345
-msgid "Kernels that left the repositories"
-msgstr "저장소에서 빠진 커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:363
-msgid "kernel"
-msgstr "커널"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:365
-msgid "headers, to build modules (DKMS)"
-msgstr "헤더, 모듈 빌드용(DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "module the running kernel uses"
-msgstr "실행 중인 커널이 사용하는 모듈"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:379
-msgid "Packages:"
-msgstr "패키지:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:397
-#, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "저장소에서 {}을(를) 찾는 중..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:407
-#, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{}은(는) 구성된 저장소의 커널이 아닙니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:410
-msgid "See the kernels you can install with: "
-msgstr "설치할 수 있는 커널 보기: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:417
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "{}은(는) 지금 설치할 수 없습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:427
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "{}은(는) 모든 모듈과 함께 이미 설치되어 있습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:435
-msgid "Install a kernel"
-msgstr "커널 설치"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:436
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install these packages?"
 msgstr "이 패키지를 설치하시겠습니까?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:437
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:497
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:142
-msgid "Nothing was changed."
-msgstr "변경된 사항이 없습니다."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "설치된 커널"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "Installing {name} failed (Pamac exit code {code})."
 msgstr "{name} 설치에 실패했습니다(Pamac 종료 코드 {code})."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:449
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "커널"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "커널"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels that left the repositories"
+msgstr "저장소에서 빠진 커널"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "범례"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} installed."
-msgstr "{}을(를) 설치했습니다."
+msgid "Looking for {} in the repositories..."
+msgstr "저장소에서 {}을(를) 찾는 중..."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:450
-msgid "Restart to use it; the other kernels stay in the boot menu."
-msgstr "사용하려면 다시 시작하세요. 다른 커널은 부팅 메뉴에 남아 있습니다."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "커널을 찾을 수 없습니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:465
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not installed."
-msgstr "{}은(는) 설치되어 있지 않습니다."
+msgid "No longer in the repositories: {}"
+msgstr "더 이상 저장소에 없음: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:469
-#, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "{}은(는) 패키지 없이 설치되었습니다. 파일을 직접 제거하세요."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr "오래된 커널이 없습니다: 설치된 모든 커널이 저장소에 있습니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:482
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:839
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr "{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Nothing was changed."
+msgstr "변경된 사항이 없습니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:492
-#, python-brace-format
-msgid "{} is the only installed kernel."
-msgstr "{}은(는) 유일하게 설치된 커널입니다."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "패키지:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:495
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "커널 제거"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:496
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Remove a kernel and its modules, never the running one. After this program's "
+"question, pamac remove shows the transaction and asks its own."
+msgstr ""
+"커널과 해당 모듈을 제거하며, 실행 중인 커널은 제거하지 않습니다. 이 프로그램"
+"의 확인 후 pamac remove가 트랜잭션을 표시하고 자체 확인을 요청합니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
 msgstr "이 패키지를 제거하시겠습니까?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "Removing {name} failed (Pamac exit code {code})."
 msgstr "{name} 제거에 실패했습니다(Pamac 종료 코드 {code})."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:509
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "저장소"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Restart to use it; the other kernels stay in the boot menu."
+msgstr "사용하려면 다시 시작하세요. 다른 커널은 부팅 메뉴에 남아 있습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "실행 중"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "설치할 수 있는 커널 보기: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "확인할 터미널이 없습니다: --yes를 추가하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "업데이트를 받지 않습니다. 다음으로 제거하세요:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "관리자 권한이 필요합니다: sudo 또는 pkexec로 실행하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "버전"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[Y/n]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[y/N]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "사용 가능"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr "이 프로그램의 확인을 묻지 않음. Pamac은 여전히 자체 확인을 요청함"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "헤더, 모듈 빌드용(DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "Pamac을 통해 커널을 헤더 및 모듈과 함께 설치"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "설치"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "저장소에서 빠진 설치된 커널"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "패키지 없이 설치됨"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "커널"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "저장소의 커널(설치된 커널은 표시됨)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "저장소에서 빠짐"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "커널을 모듈과 함께 나열, 설치 및 제거"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "실행 중인 커널이 사용하는 모듈"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "저장소 외"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "설치된 커널만"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "실시간"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "Pamac을 통해 커널과 해당 모듈 제거"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "실행 중"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "y"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "{}은(는) 지금 설치할 수 없습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "{}을(를) 설치했습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "{}은(는) 모든 모듈과 함께 이미 설치되어 있습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "{}은(는) 구성된 저장소의 커널이 아닙니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not installed."
+msgstr "{}은(는) 설치되어 있지 않습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is the only installed kernel."
+msgstr "{}은(는) 유일하게 설치된 커널입니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{}을(를) 제거했습니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "{}은(는) 패키지 없이 설치되었습니다. 파일을 직접 제거하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
+"The linux-big modules for this version are still being published. Try again "
+"in a few minutes."
+msgstr ""
+"이 버전의 linux-big 모듈이 아직 게시 중입니다. 몇 분 후 다시 시도하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
+"{}\n"
+"\n"
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
+msgstr ""
+"현재 커널은 아직 linux-big에서 사용할 수 없는 드라이버 모듈을 사용하고 있습니"
+"다:\n"
+"{}\n"
+"\n"
+"이 모듈이 없으면 linux-big은 이러한 드라이버(예: NVIDIA 드라이버) 없이 시작되"
+"므로 현재는 제공되지 않습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid "pacman reported:"
+msgstr "pacman 보고:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{}은(는) 구성된 저장소에서 사용할 수 없습니다."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:751
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"현재 커널은 아직 linux-big에서 사용할 수 없는 드라이버 모듈을 사용하고 있습니다:\n"
-"{}\n"
-"\n"
-"이 모듈이 없으면 linux-big은 이러한 드라이버(예: NVIDIA 드라이버) 없이 시작되므로 현재는 제공되지 않습니다."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:764
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr "이 버전의 linux-big 모듈이 아직 게시 중입니다. 몇 분 후 다시 시도하세요."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:768
-msgid "pacman reported:"
-msgstr "pacman 보고:"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:28
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "Mesa 변형 간 전환 (stable, tkg, amber)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
-msgid ""
-"Switch the Mesa graphics stack between its variants. Pamac installs the "
-"variant's packages and shows what they replace before anything changes."
-msgstr ""
-"Mesa 그래픽 스택을 변형 간에 전환합니다. Pamac이 변형의 패키지를 설치하며, 변경하기 전에 무엇을 교체하는지 표시합니다."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "the variants, the one in use marked"
-msgstr "변형 목록, 사용 중인 것은 표시됨"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:41
-msgid "show the packages switching would install"
-msgstr "전환 시 설치될 패키지 표시"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "VARIANT"
-msgstr "변형"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "switch to a variant, through Pamac (pamac install)"
-msgstr "Pamac을 통해 변형으로 전환(pamac install)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:70
-msgid "Variant"
-msgstr "변형"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:71
-msgid "Package"
-msgstr "패키지"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:82
-msgid "in use"
-msgstr "사용 중"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-#, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Mesa를 {}(으)로 전환"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:93
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "건너뜀 (32비트 Mesa 미설치)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:102
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac이 교체될 항목을 표시하고 변경하기 전에 확인을 요청합니다."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:111
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "드라이버를 찾을 수 없음: {}"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:114
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "패키지"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr "Pamac이 교체될 항목을 표시하고 변경하기 전에 확인을 요청합니다."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "사용하려면 컴퓨터를 다시 시작하세요."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
 msgstr "변형 확인: "
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:141
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "건너뜀 (32비트 Mesa 미설치)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Mesa를 {}(으)로 전환"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Switch Mesa?"
 msgstr "Mesa를 전환할까요?"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid ""
+"Switch the Mesa graphics stack between its variants. Pamac installs the "
+"variant's packages and shows what they replace before anything changes."
+msgstr ""
+"Mesa 그래픽 스택을 변형 간에 전환합니다. Pamac이 변형의 패키지를 설치하며, 변"
+"경하기 전에 무엇을 교체하는지 표시합니다."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Switching to {name} failed (Pamac exit code {code})."
 msgstr "{name}(으)로 전환하지 못했습니다(Pamac 종료 코드 {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "변형"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "변형"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "사용 중"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "전환 시 설치될 패키지 표시"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, tkg, amber)"
+msgstr "Mesa 변형 간 전환 (stable, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "Pamac을 통해 변형으로 전환(pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "변형 목록, 사용 중인 것은 표시됨"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "전환 후 {}이(가) 사용 중인 Mesa가 아닙니다."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:159
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "✅ {} driver applied successfully!"
 msgstr "✅ {} 드라이버가 적용되었습니다!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:160
-msgid "Restart the computer to use it."
-msgstr "사용하려면 컴퓨터를 다시 시작하세요."
-
-#: usr/share/big-driver-manager-cli/video-notice:23
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
 msgstr "비디오 안전 모드"
 
-#: usr/share/big-driver-manager-cli/video-notice:24
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
-msgstr "비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. 드라이버 관리자로 문제를 해결하십시오."
+msgstr ""
+"비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. "
+"드라이버 관리자로 문제를 해결하십시오."
 
-#: usr/share/big-driver-manager-cli/video-notice:26
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
 msgstr "비디오 드라이버 없음"
 
-#: usr/share/big-driver-manager-cli/video-notice:27
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
-"로드된 비디오 드라이버가 없습니다. 화면이 컴퓨터의 기본 비디오를 사용하므로 해상도가 고정되고 가속이 없습니다. 드라이버 관리자로 "
-"드라이버를 설치하십시오."
+"로드된 비디오 드라이버가 없습니다. 화면이 컴퓨터의 기본 비디오를 사용하므로 "
+"해상도가 고정되고 가속이 없습니다. 드라이버 관리자로 드라이버를 설치하십시오."
 
-#: usr/share/big-driver-manager-cli/video-notice:37
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "드라이버 관리자 열기"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "NVIDIA 독점 드라이버 제거"
-
-#~ msgid "Removing the NVIDIA driver failed."
-#~ msgstr "NVIDIA 드라이버를 제거하지 못했습니다."
 
 #~ msgid "NVIDIA proprietary driver removed."
 #~ msgstr "NVIDIA 독점 드라이버를 제거했습니다."
@@ -1014,7 +1012,8 @@ msgstr "드라이버 관리자 열기"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Mesa 그래픽 스택을 변형 간에 전환합니다. 이전 변형은 단일 트랜잭션으로 교체되며 Mesa에 의존하는 것은 아무것도 제거되지 않습니다."
+#~ "Mesa 그래픽 스택을 변형 간에 전환합니다. 이전 변형은 단일 트랜잭션으로 교"
+#~ "체되며 Mesa에 의존하는 것은 아무것도 제거되지 않습니다."
 
 #~ msgid "show what switching would do"
 #~ msgstr "전환 시 수행될 작업 표시"

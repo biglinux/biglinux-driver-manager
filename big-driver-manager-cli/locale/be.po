@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 15:27-0300\n"
+"POT-Creation-Date: 2026-11-28 16:18-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -15,113 +15,86 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: etc/grub.d/11_big-driver-manager-safe-graphics:17
+#: etc/grub.d/11_big-driver-manager-safe-graphics
 msgid "Safe graphics"
 msgstr "Бяспечная графіка"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "выкарыстанне: "
-
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "пазіцыйныя аргументы"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "параметры"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "паказаць гэтую даведку і выйсці"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "патрабуюцца наступныя аргументы: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "нераспазнаныя аргументы: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "недапушчальны варыянт: %(value)r (выберыце з %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "аргумент %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "нельга выкарыстоўваць разам з аргументам %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "патрабуецца адзін з аргументаў %s"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "чакаецца адзін аргумент"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "неадназначны параметр: %(option)s можа адпавядаць %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: памылка: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Усталяванне або выдаленне драйвераў, ядраў і Mesa"
-
-#: locale/extra_msgids.py:29
+#: locale/extra_msgids.py
 msgid "Authentication is required to install or remove drivers"
 msgstr "Для ўсталявання або выдалення драйвераў патрабуецца аўтэнтыфікацыя"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "kernels you can install"
-msgstr "ядры, даступныя для ўсталявання"
+#: locale/extra_msgids.py
+msgid "Install or remove drivers, kernels and Mesa"
+msgstr "Усталяванне або выдаленне драйвераў, ядраў і Mesa"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel with its modules"
-msgstr "ядро з яго модулямі"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "неадназначны параметр: %(option)s можа адпавядаць %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "a kernel and its modules"
-msgstr "ядро і яго модулі"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "аргумент %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "graphics cards and their drivers"
-msgstr "відэакарты і іх драйверы"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "чакаецца адзін аргумент"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "the drivers this machine needs"
-msgstr "драйверы, патрэбныя гэтаму камп’ютару"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "недапушчальны варыянт: %(value)r (выберыце з %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "which GPU draws the screen"
-msgstr "які GPU выводзіць выяву"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "нельга выкарыстоўваць разам з аргументам %s"
 
-#: usr/bin/big-driver-manager-cli:60
-msgid "switch the Mesa variant"
-msgstr "змяніць варыянт Mesa"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "патрабуецца адзін з аргументаў %s"
 
-#: usr/bin/big-driver-manager-cli:67
-msgid "examples:"
-msgstr "прыклады:"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "параметры"
 
-#: usr/bin/big-driver-manager-cli:84
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "пазіцыйныя аргументы"
+
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "паказаць гэтую даведку і выйсці"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "патрабуюцца наступныя аргументы: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "нераспазнаныя аргументы: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "выкарыстанне: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "КАМАНДА"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -129,100 +102,141 @@ msgstr ""
 "Драйверы і ядры для BigLinux і BigCommunity: выяўленне абсталявання, "
 "усталяванне графічных драйвераў, усталяванне ядраў разам з іх модулямі."
 
-#: usr/bin/big-driver-manager-cli:96
-msgid "show the version and exit"
-msgstr "паказаць версію і выйсці"
+#: usr/bin/big-driver-manager-cli
+msgid "PACKAGE"
+msgstr "ПАКЕТ"
 
-#: usr/bin/big-driver-manager-cli:102
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "ядро і яго модулі"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "ядро з яго модулямі"
+
+#: usr/bin/big-driver-manager-cli
+msgid "also remove dependencies nothing else needs"
+msgstr "таксама выдаліць залежнасці, якія больш нічому не патрэбныя"
+
+#: usr/bin/big-driver-manager-cli
 msgid "colors: auto (terminal only), always or never; also --no-color"
 msgstr ""
 "колеры: auto (толькі ў тэрмінале), always або never; таксама --no-color"
 
-#: usr/bin/big-driver-manager-cli:104
-msgid "COMMAND"
-msgstr "КАМАНДА"
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "прыклады:"
 
-#: usr/bin/big-driver-manager-cli:111
-msgid "install packages from the repositories"
-msgstr "усталяваць пакеты з рэпазіторыяў"
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "відэакарты і іх драйверы"
 
-#: usr/bin/big-driver-manager-cli:116
-msgid "reinstall packages that are already installed"
-msgstr "пераўсталяваць ужо ўсталяваныя пакеты"
-
-#: usr/bin/big-driver-manager-cli:118 usr/bin/big-driver-manager-cli:126
-msgid "PACKAGE"
-msgstr "ПАКЕТ"
-
-#: usr/bin/big-driver-manager-cli:120
-msgid "remove packages"
-msgstr "выдаліць пакеты"
-
-#: usr/bin/big-driver-manager-cli:124
-msgid "also remove dependencies nothing else needs"
-msgstr "таксама выдаліць залежнасці, якія больш нічому не патрэбныя"
-
-#: usr/bin/big-driver-manager-cli:128
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "усталяваць або выдаліць канфігурацыю mhwd"
 
-#: usr/bin/big-driver-manager-cli:133
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "усталяваць пакеты з рэпазіторыяў"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "ядры, даступныя для ўсталявання"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "пераўсталяваць ужо ўсталяваныя пакеты"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "выдаліць пакеты"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "замяніць канфліктную канфігурацыю"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:43
-msgid "graphics drivers (replaces mhwd)"
-msgstr "графічныя драйверы (замена mhwd)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "паказаць версію і выйсці"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:44
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:52
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:35
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "змяніць варыянт Mesa"
+
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "драйверы, патрэбныя гэтаму камп’ютару"
+
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "які GPU выводзіць выяву"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Файл, які SDDM чытае пасля праграмных налад, задае GreeterEnvironment; экран "
+"уваходу SDDM застаецца на апаратным драйверы."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Для аднаго з ядраў яшчэ няма модуля драйвера NVIDIA; яно запусціцца без "
+"драйвера NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "ДЗЕЯННЕ"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:47
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:104
-msgid "target system (installer)"
-msgstr "мэтавая сістэма (усталёўшчык)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Не ўдалося вярнуць: {}. Усталюйце іх зноў з дапамогай pacman -S."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:51
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "канфігурацыя pacman, напрыклад афлайн-рэпазіторый live-носьбіта"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Downloading the drivers failed."
+msgstr "Не ўдалося спампаваць драйверы."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "open source drivers only"
-msgstr "толькі драйверы з адкрытым кодам"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "Рэжым GPU: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:62
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree з каманднага радка ядра (live-носьбіт)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "Стан GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:65
-msgid "show the hardware"
-msgstr "паказаць абсталяванне"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Графіка"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:71
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:107
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:60
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:92
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:38
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "вывад у JSON"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "Графічныя драйверы гатовыя."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:68
-msgid "show what install would do"
-msgstr "паказаць, што зробіць install"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Гібрыдная графіка"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:75
-msgid "install the drivers this machine needs"
-msgstr "усталяваць драйверы, патрэбныя гэтаму камп’ютару"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Усталяваць"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Усталюйце яго камандай: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -231,175 +245,317 @@ msgstr ""
 "файлы наладжваюцца з правамі адміністратара; на live-носьбіце і з --root або "
 "--pmconfig іх усталёўвае pacman."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "замест рэкамендаванага драйвера NVIDIA (павінен падтрымліваць GPU)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Не ўдалося ўсталяваць драйверы (код выхаду Pamac {})."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "remove the NVIDIA proprietary driver, through Pamac"
-msgstr "выдаліць прапрыетарны драйвер NVIDIA праз Pamac"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Не ўдалося ўсталяваць драйверы."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "set up the system files for the installed graphics driver"
-msgstr "наладзіць сістэмныя файлы для ўсталяванага графічнага драйвера"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "вывад у JSON"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "choose which GPU drives a hybrid machine"
-msgstr "выбраць, які GPU працуе на гібрыдным камп’ютары"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:106
-msgid "recorded GPU mode and hardware"
-msgstr "захаваны рэжым GPU і абсталяванне"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:109
-msgid "run by big-driver-manager-gpu.service"
-msgstr "запускаецца службай big-driver-manager-gpu.service"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:111
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "папярэджваць пра ядры без модуля NVIDIA (хук pacman)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:115
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "перайсці на nouveau, калі экран уваходу не з’явіўся (служба)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:119
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "перайсці на nouveau пасля збою менеджара дысплея (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
-msgid "no"
-msgstr "не"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
-msgid "yes"
-msgstr "так"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:375
-msgid "boot display"
-msgstr "экран загрузкі"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:385
-msgid "no driver"
-msgstr "няма драйвера"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:393
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1155
-msgid "Graphics"
-msgstr "Графіка"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:395
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1158
-msgid "no display controller"
-msgstr "няма кантролера дысплея"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "Ядры"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-msgid "none"
-msgstr "няма"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Рэжым"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:400
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1164
-msgid "Virtual machine"
-msgstr "Віртуальная машына"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "GPU NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:403
-msgid "open kernel module"
-msgstr "адкрыты модуль ядра"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "выяву выводзіць NVIDIA (сеансы Xorg)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:405
-msgid "proprietary kernel module"
-msgstr "прапрыетарны модуль ядра"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:409
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1194
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA driver"
 msgstr "Драйвер NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:413
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1161
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1189
-msgid "Hybrid"
-msgstr "Гібрыдная графіка"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Install"
-msgstr "Усталяваць"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "nothing"
-msgstr "нічога"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:419
-msgid "Not in the repositories"
-msgstr "Няма ў рэпазіторыях"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:478
-msgid "Reading the offline repository failed."
-msgstr "Не ўдалося прачытаць афлайн-рэпазіторый."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:680
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "Пакеты драйвера NVIDIA адсутнічаюць у рэпазіторыях: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:510
-msgid "Downloading the drivers failed."
-msgstr "Не ўдалося спампаваць драйверы."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"NVIDIA still loads although the fallback blocks it; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
+msgstr ""
+"NVIDIA усё яшчэ загружаецца, хоць рэзервовы рэжым яе блакуе; паўторнага "
+"перазапуску не будзе. Перазбярыце initramfs (mkinitcpio -P) або выдаліце "
+"драйвер NVIDIA з тэкставай кансолі."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:517
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA выключана"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "У гэтым камп'ютары няма GPU NVIDIA: няма чаго наладжваць."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr "Прапрыетарны драйвер NVIDIA не ўсталяваны: яго налады выдалены."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Няма ў рэпазіторыях"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Не ўдалося прачытаць афлайн-рэпазіторый."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Не ўдалося перазабраць initramfs."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr ""
+"Не ўдалося перазабраць initramfs; перазапуск у той самы стан скасаваны."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Не ўдалося перазабраць initramfs; пры наступным запуску NVIDIA можа зноў "
+"загрузіцца."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "Выдалена: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "Выдалена: {} (пераход на nouveau)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "Не ўдалося выдаліць драйвер NVIDIA (код выхаду Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Не ўдалося выдаліць драйвер NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Не ўдалося выдаліць усталяваны драйвер NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Replacing: {}"
 msgstr "Замена: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Не ўдалося выдаліць усталяваны драйвер NVIDIA."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting once to start with nouveau"
+msgstr "Аднаразовы перазапуск для старту з nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:526
-msgid "Installing the drivers failed."
-msgstr "Не ўдалося ўсталяваць драйверы."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Перазапуск экрана ўваходу з праграмным рэндэрынгам"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:530
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Restoring the previous NVIDIA driver from the package cache"
 msgstr "Аднаўленне папярэдняга драйвера NVIDIA з кэша пакетаў"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:537
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"Не ўдалося выгрузіць модулі NVIDIA; перазапусціце камп’ютар і выберыце пункт "
+"загрузкі без прапрыетарных драйвераў."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Прапрыетарны драйвер NVIDIA не ўсталяваны"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"Менеджар дысплея даў збой праз доўгі час пасля запуску, а не падчас старту "
+"драйвера"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "Initramfs тут не перазбіраецца"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Не ўдалося вярнуць: {}. Усталюйце іх зноў з дапамогай pacman -S."
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Немагчыма наладзіць усталяваны драйвер NVIDIA: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:547
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:733
-msgid "Graphics drivers ready."
-msgstr "Графічныя драйверы гатовыя."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr "Не ўдалося прачытаць усталяваныя пакеты; нічога не зменена."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:554
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:629
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1004
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Экран уваходу не з'явіўся і з праграмным рэндэрынгам; больш не "
+"перазапускаецца."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Для гэтага патрэбныя правы адміністратара."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "Выкарыстоўваецца nouveau замест драйвера NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Віртуальная машына"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Wrote {}"
 msgstr "Запісана: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:566
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{}: збой; загрузіцца пры наступным запуску сістэмы"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "экран загрузкі"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "выбраць, які GPU працуе на гібрыдным камп’ютары"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree з каманднага радка ядра (live-носьбіт)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau after the display manager failed (OnFailure)"
+msgstr "перайсці на nouveau пасля збою менеджара дысплея (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau when no login screen appears (service)"
+msgstr "перайсці на nouveau, калі экран уваходу не з’явіўся (служба)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "графічныя драйверы (замена mhwd)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "усталяваць драйверы, патрэбныя гэтаму камп’ютару"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr "замест рэкамендаванага драйвера NVIDIA (павінен падтрымліваць GPU)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "не"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "няма кантролера дысплея"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "няма драйвера"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "няма"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "не ўсталяваны"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "не зададзены"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "нічога"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "адкрыты модуль ядра"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "толькі драйверы з адкрытым кодам"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "канфігурацыя pacman, напрыклад афлайн-рэпазіторый live-носьбіта"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "прапрыетарны модуль ядра"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "захаваны рэжым GPU і абсталяванне"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "выдаліць прапрыетарны драйвер NVIDIA праз Pamac"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "запускаецца службай big-driver-manager-gpu.service"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "наладзіць сістэмныя файлы для ўсталяванага графічнага драйвера"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "паказаць абсталяванне"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "паказаць, што зробіць install"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "мэтавая сістэма (усталёўшчык)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "выяву выводзіць убудаваны GPU, NVIDIA па запыце (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr "папярэджваць пра ядры без модуля NVIDIA (хук pacman)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "так"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{} could not be enabled"
 msgstr "Не ўдалося ўключыць: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:593
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "{}: збой; загрузіцца пры наступным запуску сістэмы"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -408,204 +564,24 @@ msgstr ""
 "{}, а module_blacklist= у камандным радку ядра забараняе nouveau: пры гэтым "
 "запуску для GPU NVIDIA няма драйвера"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:599
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: пераход на nouveau, адкрыты драйвер NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:631
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:751
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:755
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Выдалена: {}"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "'rmc' ігнаруецца: бягучае ядро ніколі не выдаляецца."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:642
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs тут не перазбіраецца"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Патрэбныя правы адміністратара; запыт пароля..."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:644
-msgid "Rebuilding the initramfs failed."
-msgstr "Не ўдалося перазабраць initramfs."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Усталяванне ядра"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:648
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "Рэжым GPU: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:693
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "Не ўдалося ўсталяваць драйверы (код выхаду Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:704
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Прапрыетарны драйвер NVIDIA не ўсталяваны"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:709
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "Не ўдалося выдаліць драйвер NVIDIA (код выхаду Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:722
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "Не ўдалося прачытаць усталяваныя пакеты; нічога не зменена."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:729
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Немагчыма наладзіць усталяваны драйвер NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "Прапрыетарны драйвер NVIDIA не ўсталяваны: яго налады выдалены."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:766
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Выдалена: {} (пераход на nouveau)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:943
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr ""
-"Менеджар дысплея даў збой праз доўгі час пасля запуску, а не падчас старту "
-"драйвера"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:968
-msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
-msgstr ""
-"Экран уваходу не з'явіўся і з праграмным рэндэрынгам; больш не "
-"перазапускаецца."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:979
-msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
-msgstr ""
-"Файл, які SDDM чытае пасля праграмных налад, задае GreeterEnvironment; экран "
-"уваходу SDDM застаецца на апаратным драйверы."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
-msgid "Restarting the login screen with software rendering"
-msgstr "Перазапуск экрана ўваходу з праграмным рэндэрынгам"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1010
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Не ўдалося перазабраць initramfs; пры наступным запуску NVIDIA можа зноў "
-"загрузіцца."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1017
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Не ўдалося выгрузіць модулі NVIDIA; перазапусціце камп’ютар і выберыце пункт "
-"загрузкі без прапрыетарных драйвераў."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1028
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
-msgstr ""
-"NVIDIA усё яшчэ загружаецца, хоць рэзервовы рэжым яе блакуе; паўторнага "
-"перазапуску не будзе. Перазбярыце initramfs (mkinitcpio -P) або выдаліце "
-"драйвер NVIDIA з тэкставай кансолі."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1036
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr ""
-"Не ўдалося перазабраць initramfs; перазапуск у той самы стан скасаваны."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1039
-msgid "Restarting once to start with nouveau"
-msgstr "Аднаразовы перазапуск для старту з nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1119
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"Для аднаго з ядраў яшчэ няма модуля драйвера NVIDIA; яно запусціцца без "
-"драйвера NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1125
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Усталюйце яго камандай: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1138
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "выяву выводзіць убудаваны GPU, NVIDIA па запыце (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1139
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "выяву выводзіць NVIDIA (сеансы Xorg)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1140
-msgid "NVIDIA turned off"
-msgstr "NVIDIA выключана"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1182
-msgid "GPU status"
-msgstr "Стан GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1187
-msgid "not set"
-msgstr "не зададзены"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1188
-msgid "Mode"
-msgstr "Рэжым"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1190
-msgid "NVIDIA GPU"
-msgstr "GPU NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1197
-msgid "not installed"
-msgstr "не ўсталяваны"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1202
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "Выкарыстоўваецца nouveau замест драйвера NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1226
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1262
-msgid "This needs administrator rights."
-msgstr "Для гэтага патрэбныя правы адміністратара."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
-msgid "list, install and remove kernels with their modules"
-msgstr "прагляд, усталяванне і выдаленне ядраў з іх модулямі"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:48
-msgid ""
-"Install and remove kernels together with the modules the running kernel uses "
-"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-msgstr ""
-"Усталяванне і выдаленне ядраў разам з модулямі, якія выкарыстоўвае бягучае "
-"ядро (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:55
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "ядры ў рэпазіторыях, усталяваныя пазначаны"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-msgid "only the installed kernels"
-msgstr "толькі ўсталяваныя ядры"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:64
-msgid "install a kernel with its headers and modules, through Pamac"
-msgstr "усталяваць ядро з загалоўкамі і модулямі праз Pamac"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:66
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install a kernel with its headers and the modules the running kernel uses. "
 "After this program's question, pamac install shows the transaction and asks "
@@ -614,11 +590,79 @@ msgstr ""
 "Усталёўвае ядро з загалоўкамі і модулямі, якія выкарыстоўвае працуючае ядро. "
 "Пасля пытання гэтай праграмы pamac install паказвае транзакцыю і задае сваё."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "remove a kernel and its modules, through Pamac"
-msgstr "выдаліць ядро і яго модулі праз Pamac"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install and remove kernels together with the modules the running kernel uses "
+"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
+msgstr ""
+"Усталяванне і выдаленне ядраў разам з модулямі, якія выкарыстоўвае бягучае "
+"ядро (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install one with: "
+msgstr "Усталюйце ядро камандай: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Усталяваць гэтыя пакеты?"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "Усталяваныя ядры"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "Не ўдалося ўсталяваць {name} (код выхаду Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "ЯДРО"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Ядро"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels that left the repositories"
+msgstr "Ядры, выдаленыя з рэпазіторыяў"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "Абазначэнні"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Looking for {} in the repositories..."
+msgstr "Пошук {} у рэпазіторыях..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Ядры не знойдзены."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "No longer in the repositories: {}"
+msgstr "Больш няма ў рэпазіторыях: {}"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr "Састарэлых ядраў няма: усе ўсталяваныя ядры ёсць у рэпазіторыях."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Nothing was changed."
+msgstr "Нічога не зменена."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Пакеты:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Выдаленне ядра"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
@@ -626,215 +670,165 @@ msgstr ""
 "Выдаляе ядро і яго модулі, але ніколі не працуючае ядро. Пасля пытання гэтай "
 "праграмы pamac remove паказвае транзакцыю і задае сваё."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:81
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:326
-msgid "KERNEL"
-msgstr "ЯДРО"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Выдаліць гэтыя пакеты?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:86
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:54
-msgid "do not ask this program's question; Pamac still asks its own"
-msgstr "не задаваць пытанне гэтай праграмы; Pamac усё роўна задасць сваё"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Не ўдалося выдаліць {name} (код выхаду Pamac {code})."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "installed kernels that left the repositories"
-msgstr "усталяваныя ядры, выдаленыя з рэпазіторыяў"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:107
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "'rmc' ігнаруецца: бягучае ядро ніколі не выдаляецца."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:127
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr ""
-"Для гэтага патрэбныя правы адміністратара: запусціце праз sudo або pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:130
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Патрэбныя правы адміністратара; запыт пароля..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:143
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Няма тэрмінала для пацвярджэння: дадайце --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[Y/n]"
-msgstr "[Т/н]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[y/N]"
-msgstr "[т/Н]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:156
-msgid "y"
-msgstr "т"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:179
-msgid "running"
-msgstr "працуе"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:185
-msgid "real-time"
-msgstr "рэальнага часу"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:193
-msgid "left the repositories"
-msgstr "выдалена з рэпазіторыяў"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:195
-msgid "not from the repositories"
-msgstr "не з рэпазіторыяў"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:197
-msgid "installed without a package"
-msgstr "усталявана без пакета"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:371
-msgid "Kernel"
-msgstr "Ядро"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:373
-msgid "Version"
-msgstr "Версія"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:213
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:375
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Repository"
 msgstr "Рэпазіторый"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "Installed kernels"
-msgstr "Усталяваныя ядры"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-msgid "No kernels found."
-msgstr "Ядры не знойдзены."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:307
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:377
-msgid "Running"
-msgstr "Працуе"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "available"
-msgstr "даступна"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "installed"
-msgstr "усталяваны"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:311
-msgid "Legend"
-msgstr "Абазначэнні"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "Больш няма ў рэпазіторыях: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:316
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:348
-msgid "They receive no updates; remove them with:"
-msgstr "Яны не атрымліваюць абнаўленняў; выдаліце іх камандай:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:325
-msgid "Install one with: "
-msgstr "Усталюйце ядро камандай: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:341
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr "Састарэлых ядраў няма: усе ўсталяваныя ядры ёсць у рэпазіторыях."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:345
-msgid "Kernels that left the repositories"
-msgstr "Ядры, выдаленыя з рэпазіторыяў"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:363
-msgid "kernel"
-msgstr "ядро"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:365
-msgid "headers, to build modules (DKMS)"
-msgstr "загалоўкі для зборкі модуляў (DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "module the running kernel uses"
-msgstr "модуль, які выкарыстоўвае бягучае ядро"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:379
-msgid "Packages:"
-msgstr "Пакеты:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:397
-#, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Пошук {} у рэпазіторыях..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:407
-#, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} — не ядро з наладжаных рэпазіторыяў."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:410
-msgid "See the kernels you can install with: "
-msgstr "Ядры, даступныя для ўсталявання, можна паглядзець камандай: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:417
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "Зараз немагчыма ўсталяваць: {}."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:427
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "Ужо ўсталявана з усімі модулямі: {}."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:435
-msgid "Install a kernel"
-msgstr "Усталяванне ядра"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:436
-msgid "Install these packages?"
-msgstr "Усталяваць гэтыя пакеты?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:437
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:497
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:142
-msgid "Nothing was changed."
-msgstr "Нічога не зменена."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "Installing {name} failed (Pamac exit code {code})."
-msgstr "Не ўдалося ўсталяваць {name} (код выхаду Pamac {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:449
-#, python-brace-format
-msgid "{} installed."
-msgstr "Усталявана: {}."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:450
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Restart to use it; the other kernels stay in the boot menu."
 msgstr ""
 "Перазапусціце камп’ютар, каб выкарыстоўваць яго; астатнія ядры застануцца ў "
 "меню загрузкі."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:465
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Працуе"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "Ядры, даступныя для ўсталявання, можна паглядзець камандай: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Няма тэрмінала для пацвярджэння: дадайце --yes."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Яны не атрымліваюць абнаўленняў; выдаліце іх камандай:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr ""
+"Для гэтага патрэбныя правы адміністратара: запусціце праз sudo або pkexec."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Версія"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[Т/н]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[т/Н]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "даступна"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr "не задаваць пытанне гэтай праграмы; Pamac усё роўна задасць сваё"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "загалоўкі для зборкі модуляў (DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "усталяваць ядро з загалоўкамі і модулямі праз Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "усталяваны"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "усталяваныя ядры, выдаленыя з рэпазіторыяў"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "усталявана без пакета"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "ядро"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "ядры ў рэпазіторыях, усталяваныя пазначаны"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "выдалена з рэпазіторыяў"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "прагляд, усталяванне і выдаленне ядраў з іх модулямі"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "модуль, які выкарыстоўвае бягучае ядро"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "не з рэпазіторыяў"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "толькі ўсталяваныя ядры"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "рэальнага часу"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "выдаліць ядро і яго модулі праз Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "працуе"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "т"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "Зараз немагчыма ўсталяваць: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "Усталявана: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "Ужо ўсталявана з усімі модулямі: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "{} — не ядро з наладжаных рэпазіторыяў."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "Не ўсталявана: {}."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:469
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "Ядро {} усталявана без пакета; выдаліце яго файлы ўручную."
+msgid "{} is the only installed kernel."
+msgstr "{} — адзінае ўсталяванае ядро."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:482
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:839
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -842,48 +836,17 @@ msgid ""
 msgstr ""
 "{} — бягучае ядро. Запусціце камп’ютар з іншым ядром, каб выдаліць яго."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:492
-#, python-brace-format
-msgid "{} is the only installed kernel."
-msgstr "{} — адзінае ўсталяванае ядро."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:495
-msgid "Remove a kernel"
-msgstr "Выдаленне ядра"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:496
-msgid "Remove these packages?"
-msgstr "Выдаліць гэтыя пакеты?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
-#, python-brace-format
-msgid "Removing {name} failed (Pamac exit code {code})."
-msgstr "Не ўдалося выдаліць {name} (код выхаду Pamac {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:509
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "Выдалена: {}."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} недаступны ў наладжаных рэпазіторыях."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "Ядро {} усталявана без пакета; выдаліце яго файлы ўручную."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:751
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"Ваша бягучае ядро выкарыстоўвае модулі драйвераў, якія пакуль недаступныя для linux-big:\n"
-"{}\n"
-"\n"
-"Без іх linux-big запусціўся б без гэтых драйвераў (напрыклад, без драйвера NVIDIA), таму ён пакуль не прапануецца."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:764
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -891,15 +854,68 @@ msgstr ""
 "Модулі linux-big для гэтай версіі яшчэ публікуюцца. Паўтарыце спробу праз "
 "некалькі хвілін."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:768
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
+"{}\n"
+"\n"
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
+msgstr ""
+"Ваша бягучае ядро выкарыстоўвае модулі драйвераў, якія пакуль недаступныя "
+"для linux-big:\n"
+"{}\n"
+"\n"
+"Без іх linux-big запусціўся б без гэтых драйвераў (напрыклад, без драйвера "
+"NVIDIA), таму ён пакуль не прапануецца."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman паведаміў:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:28
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "пераключэнне паміж варыянтамі Mesa (stable, tkg, amber)"
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid "{} is not available in the configured repositories."
+msgstr "{} недаступны ў наладжаных рэпазіторыях."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Driver not found: {}"
+msgstr "Драйвер не знойдзены: {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Пакет"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"Pamac паказвае, што яны заменяць, і пытае пацвярджэння перад любымі зменамі."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Перазапусціце камп'ютар, каб выкарыстоўваць яго."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "See the variants with: "
+msgstr "Спіс варыянтаў: "
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Прапушчаны (32-бітны Mesa не ўсталяваны)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Пераключыць Mesa на {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Switch Mesa?"
+msgstr "Пераключыць Mesa?"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
@@ -907,86 +923,54 @@ msgstr ""
 "Пераключае графічны стэк Mesa паміж варыянтамі. Pamac усталёўвае пакеты "
 "варыянта і паказвае, што яны заменяць, перш чым нешта зменіцца."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "the variants, the one in use marked"
-msgstr "варыянты, выкарыстоўваны пазначаны"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:41
-msgid "show the packages switching would install"
-msgstr "паказаць пакеты, якія ўсталюе пераключэнне"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "VARIANT"
-msgstr "ВАРЫЯНТ"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "switch to a variant, through Pamac (pamac install)"
-msgstr "пераключыцца на варыянт праз Pamac (pamac install)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:70
-msgid "Variant"
-msgstr "Варыянт"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:71
-msgid "Package"
-msgstr "Пакет"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:82
-msgid "in use"
-msgstr "выкарыстоўваецца"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-#, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Пераключыць Mesa на {}"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:93
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Прапушчаны (32-бітны Mesa не ўсталяваны)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:102
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr ""
-"Pamac паказвае, што яны заменяць, і пытае пацвярджэння перад любымі зменамі."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:111
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Драйвер не знойдзены: {}"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:114
-msgid "See the variants with: "
-msgstr "Спіс варыянтаў: "
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:141
-msgid "Switch Mesa?"
-msgstr "Пераключыць Mesa?"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Switching to {name} failed (Pamac exit code {code})."
 msgstr "Не ўдалося пераключыцца на {name} (код выхаду Pamac {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "ВАРЫЯНТ"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Варыянт"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "выкарыстоўваецца"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "паказаць пакеты, якія ўсталюе пераключэнне"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, tkg, amber)"
+msgstr "пераключэнне паміж варыянтамі Mesa (stable, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "пераключыцца на варыянт праз Pamac (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "варыянты, выкарыстоўваны пазначаны"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} не з'яўляецца выкарыстоўваным Mesa пасля пераключэння."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:159
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "✅ {} driver applied successfully!"
 msgstr "✅ Драйвер {} паспяхова ўжыты!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:160
-msgid "Restart the computer to use it."
-msgstr "Перазапусціце камп'ютар, каб выкарыстоўваць яго."
-
-#: usr/share/big-driver-manager-cli/video-notice:23
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
 msgstr "Відэа ў бяспечным рэжыме"
 
-#: usr/share/big-driver-manager-cli/video-notice:24
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -994,28 +978,26 @@ msgstr ""
 "Відэадрайвер не запусціўся, таму экран малюецца без паскарэння і можа "
 "працаваць павольна. Выкарыстайце Кіраўнік драйвераў, каб выправіць гэта."
 
-#: usr/share/big-driver-manager-cli/video-notice:26
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
 msgstr "Няма відэадрайвера"
 
-#: usr/share/big-driver-manager-cli/video-notice:27
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Відэадрайвер не загружаны: экран выкарыстоўвае базавае відэа камп'ютара з "
 "фіксаваным раздзяленнем і без паскарэння. Усталюйце драйвер праз Кіраўнік "
 "драйвераў."
 
-#: usr/share/big-driver-manager-cli/video-notice:37
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Адкрыць Кіраўнік драйвераў"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "выдаліць прапрыетарны драйвер NVIDIA"
-
-#~ msgid "Removing the NVIDIA driver failed."
-#~ msgstr "Не ўдалося выдаліць драйвер NVIDIA."
 
 #~ msgid "NVIDIA proprietary driver removed."
 #~ msgstr "Прапрыетарны драйвер NVIDIA выдалены."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 15:27-0300\n"
+"POT-Creation-Date: 2026-11-28 16:18-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -17,112 +17,84 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: etc/grub.d/11_big-driver-manager-safe-graphics:17
+#: etc/grub.d/11_big-driver-manager-safe-graphics
 msgid "Safe graphics"
 msgstr "Veilige grafische modus"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "gebruik: "
-
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "positionele argumenten"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "opties"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "dit helpbericht tonen en afsluiten"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "de volgende argumenten zijn vereist: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "onbekende argumenten: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "ongeldige keuze: %(value)r (kies uit %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "argument %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "niet toegestaan met argument %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "een van de argumenten %s is vereist"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "één argument verwacht"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "dubbelzinnige optie: %(option)s kan overeenkomen met %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: fout: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Stuurprogramma's, kernels en Mesa installeren of verwijderen"
-
-#: locale/extra_msgids.py:29
+#: locale/extra_msgids.py
 msgid "Authentication is required to install or remove drivers"
 msgstr ""
 "Authenticatie is vereist om stuurprogramma's te installeren of te verwijderen"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "kernels you can install"
-msgstr "kernels die je kunt installeren"
+#: locale/extra_msgids.py
+msgid "Install or remove drivers, kernels and Mesa"
+msgstr "Stuurprogramma's, kernels en Mesa installeren of verwijderen"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel with its modules"
-msgstr "een kernel met zijn modules"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "dubbelzinnige optie: %(option)s kan overeenkomen met %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "a kernel and its modules"
-msgstr "een kernel en zijn modules"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "argument %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "graphics cards and their drivers"
-msgstr "grafische kaarten en hun stuurprogramma's"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "één argument verwacht"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "the drivers this machine needs"
-msgstr "de stuurprogramma's die deze computer nodig heeft"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "ongeldige keuze: %(value)r (kies uit %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "which GPU draws the screen"
-msgstr "welke GPU het scherm tekent"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "niet toegestaan met argument %s"
 
-#: usr/bin/big-driver-manager-cli:60
-msgid "switch the Mesa variant"
-msgstr "de Mesa-variant wisselen"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "een van de argumenten %s is vereist"
 
-#: usr/bin/big-driver-manager-cli:67
-msgid "examples:"
-msgstr "voorbeelden:"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "opties"
 
-#: usr/bin/big-driver-manager-cli:84
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "positionele argumenten"
+
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "dit helpbericht tonen en afsluiten"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "de volgende argumenten zijn vereist: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "onbekende argumenten: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "gebruik: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "OPDRACHT"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -131,99 +103,141 @@ msgstr ""
 "detecteren, de grafische stuurprogramma's installeren, kernels samen met hun "
 "modules installeren."
 
-#: usr/bin/big-driver-manager-cli:96
-msgid "show the version and exit"
-msgstr "de versie tonen en afsluiten"
-
-#: usr/bin/big-driver-manager-cli:102
-msgid "colors: auto (terminal only), always or never; also --no-color"
-msgstr "kleuren: auto (alleen terminal), always of never; ook --no-color"
-
-#: usr/bin/big-driver-manager-cli:104
-msgid "COMMAND"
-msgstr "OPDRACHT"
-
-#: usr/bin/big-driver-manager-cli:111
-msgid "install packages from the repositories"
-msgstr "pakketten uit de repository's installeren"
-
-#: usr/bin/big-driver-manager-cli:116
-msgid "reinstall packages that are already installed"
-msgstr "pakketten die al geïnstalleerd zijn opnieuw installeren"
-
-#: usr/bin/big-driver-manager-cli:118 usr/bin/big-driver-manager-cli:126
+#: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
 msgstr "PAKKET"
 
-#: usr/bin/big-driver-manager-cli:120
-msgid "remove packages"
-msgstr "pakketten verwijderen"
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "een kernel en zijn modules"
 
-#: usr/bin/big-driver-manager-cli:124
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "een kernel met zijn modules"
+
+#: usr/bin/big-driver-manager-cli
 msgid "also remove dependencies nothing else needs"
 msgstr "ook afhankelijkheden verwijderen die verder niets nodig heeft"
 
-#: usr/bin/big-driver-manager-cli:128
+#: usr/bin/big-driver-manager-cli
+msgid "colors: auto (terminal only), always or never; also --no-color"
+msgstr "kleuren: auto (alleen terminal), always of never; ook --no-color"
+
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "voorbeelden:"
+
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "grafische kaarten en hun stuurprogramma's"
+
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "een mhwd-configuratie installeren of verwijderen"
 
-#: usr/bin/big-driver-manager-cli:133
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "pakketten uit de repository's installeren"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "kernels die je kunt installeren"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "pakketten die al geïnstalleerd zijn opnieuw installeren"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "pakketten verwijderen"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "een conflicterende configuratie vervangen"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:43
-msgid "graphics drivers (replaces mhwd)"
-msgstr "grafische stuurprogramma's (vervangt mhwd)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "de versie tonen en afsluiten"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:44
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:52
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:35
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "de Mesa-variant wisselen"
+
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "de stuurprogramma's die deze computer nodig heeft"
+
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "welke GPU het scherm tekent"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Een bestand dat SDDM na de software-instellingen leest, stelt "
+"GreeterEnvironment in; het aanmeldscherm van SDDM houdt het "
+"hardwarestuurprogramma."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten "
+"zonder het NVIDIA-stuurprogramma."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "ACTIE"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:47
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:104
-msgid "target system (installer)"
-msgstr "doelsysteem (installatieprogramma)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Kon niet terugzetten: {}. Installeer ze opnieuw met pacman -S."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:51
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "pacman-configuratie, bijv. de offline repository van het live-medium"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Downloading the drivers failed."
+msgstr "Het downloaden van de stuurprogramma's is mislukt."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "open source drivers only"
-msgstr "alleen opensource-stuurprogramma's"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "GPU-modus: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:62
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree van de kernelopdrachtregel (live-media)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "GPU-status"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:65
-msgid "show the hardware"
-msgstr "de hardware tonen"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Grafisch"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:71
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:107
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:60
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:92
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:38
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "JSON-uitvoer"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "Grafische stuurprogramma's gereed."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:68
-msgid "show what install would do"
-msgstr "tonen wat install zou doen"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Hybride"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:75
-msgid "install the drivers this machine needs"
-msgstr "de stuurprogramma's installeren die deze computer nodig heeft"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Installeren"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Installeer het met: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -232,179 +246,329 @@ msgstr ""
 "bevestiging, daarna worden de systeembestanden als beheerder ingesteld; op "
 "live-media en met --root of --pmconfig installeert pacman ze."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr ""
+"Het installeren van de stuurprogramma's is mislukt (Pamac-afsluitcode {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Het installeren van de stuurprogramma's is mislukt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "JSON-uitvoer"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Kernels"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Modus"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA-GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA tekent het scherm (Xorg-sessies)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA-stuurprogramma"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "NVIDIA-stuurprogrammapakketten ontbreken in de repository's: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"NVIDIA still loads although the fallback blocks it; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
+msgstr ""
+"NVIDIA wordt nog steeds geladen, hoewel de terugval het blokkeert; er wordt "
+"niet opnieuw herstart. Bouw de initramfs opnieuw op (mkinitcpio -P) of "
+"verwijder het NVIDIA-stuurprogramma vanuit een tekstconsole."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA uitgeschakeld"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Geen NVIDIA-GPU in deze computer: niets in te stellen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Geen propriëtair NVIDIA-stuurprogramma geïnstalleerd: de instellingen ervan "
+"zijn verwijderd."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Niet in de repository's"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Het lezen van de offline repository is mislukt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Het opnieuw opbouwen van de initramfs is mislukt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr ""
+"Het opnieuw opbouwen van de initramfs is mislukt; er wordt niet herstart in "
+"dezelfde toestand."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Het opnieuw opbouwen van de initramfs is mislukt; bij de volgende start kan "
+"NVIDIA opnieuw worden geladen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "{} verwijderd"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "{} verwijderd (nouveau-terugval)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr ""
+"Het verwijderen van het NVIDIA-stuurprogramma is mislukt (Pamac-afsluitcode "
+"{})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Het verwijderen van het NVIDIA-stuurprogramma is mislukt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr ""
+"Het verwijderen van het geïnstalleerde NVIDIA-stuurprogramma is mislukt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Vervangen: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting once to start with nouveau"
+msgstr "Eenmalig herstarten om met nouveau te starten"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Aanmeldscherm wordt opnieuw gestart met softwarematige weergave"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Het vorige NVIDIA-stuurprogramma wordt hersteld uit de pakketcache"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"De NVIDIA-modules konden niet worden ontladen; herstart en kies het "
+"opstartitem zonder propriëtaire stuurprogramma's."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Het propriëtaire NVIDIA-stuurprogramma is niet geïnstalleerd"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"De displaymanager mislukte lang na het opstarten, niet tijdens het starten "
+"van het stuurprogramma"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "De initramfs wordt hier niet opnieuw opgebouwd"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Het geïnstalleerde NVIDIA-stuurprogramma kan niet worden ingesteld: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr ""
+"De geïnstalleerde pakketten konden niet worden gelezen; er is niets "
+"gewijzigd."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Het aanmeldscherm verscheen ook niet met softwarematige weergave; het wordt "
+"niet opnieuw gestart."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Hiervoor zijn beheerdersrechten nodig."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "nouveau wordt gebruikt in plaats van het NVIDIA-stuurprogramma: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Virtuele machine"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "{} geschreven"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "opstartscherm"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "kiezen welke GPU een hybride computer aanstuurt"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree van de kernelopdrachtregel (live-media)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau after the display manager failed (OnFailure)"
+msgstr "terugvallen op nouveau nadat de displaymanager is mislukt (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "fall back to nouveau when no login screen appears (service)"
+msgstr "terugvallen op nouveau als er geen inlogscherm verschijnt (service)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "grafische stuurprogramma's (vervangt mhwd)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "de stuurprogramma's installeren die deze computer nodig heeft"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
 msgstr ""
 "in plaats van het aanbevolen NVIDIA-stuurprogramma (moet de GPU aansturen)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "nee"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "geen beeldschermcontroller"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "geen stuurprogramma"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "geen"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "niet geïnstalleerd"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "niet ingesteld"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "niets"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "open kernelmodule"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "alleen opensource-stuurprogramma's"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "pacman-configuratie, bijv. de offline repository van het live-medium"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "propriëtaire kernelmodule"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "vastgelegde GPU-modus en hardware"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "remove the NVIDIA proprietary driver, through Pamac"
 msgstr "het propriëtaire NVIDIA-stuurprogramma verwijderen, via Pamac"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "uitgevoerd door big-driver-manager-gpu.service"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "set up the system files for the installed graphics driver"
 msgstr ""
 "de systeembestanden voor het geïnstalleerde grafische stuurprogramma "
 "instellen"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "choose which GPU drives a hybrid machine"
-msgstr "kiezen welke GPU een hybride computer aanstuurt"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "de hardware tonen"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:106
-msgid "recorded GPU mode and hardware"
-msgstr "vastgelegde GPU-modus en hardware"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "tonen wat install zou doen"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:109
-msgid "run by big-driver-manager-gpu.service"
-msgstr "uitgevoerd door big-driver-manager-gpu.service"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "doelsysteem (installatieprogramma)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:111
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "de geïntegreerde GPU tekent het scherm, NVIDIA op aanvraag (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
 msgstr "waarschuwen voor kernels zonder hun NVIDIA-module (pacman-hook)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:115
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "terugvallen op nouveau als er geen inlogscherm verschijnt (service)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:119
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "terugvallen op nouveau nadat de displaymanager is mislukt (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
-msgid "no"
-msgstr "nee"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:364
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "ja"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:375
-msgid "boot display"
-msgstr "opstartscherm"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:385
-msgid "no driver"
-msgstr "geen stuurprogramma"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:393
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1155
-msgid "Graphics"
-msgstr "Grafisch"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:395
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1158
-msgid "no display controller"
-msgstr "geen beeldschermcontroller"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "Kernels"
-msgstr "Kernels"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:398
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1162
-msgid "none"
-msgstr "geen"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:400
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1164
-msgid "Virtual machine"
-msgstr "Virtuele machine"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:403
-msgid "open kernel module"
-msgstr "open kernelmodule"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:405
-msgid "proprietary kernel module"
-msgstr "propriëtaire kernelmodule"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:409
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1194
-msgid "NVIDIA driver"
-msgstr "NVIDIA-stuurprogramma"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:413
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1161
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1189
-msgid "Hybrid"
-msgstr "Hybride"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Install"
-msgstr "Installeren"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "nothing"
-msgstr "niets"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:419
-msgid "Not in the repositories"
-msgstr "Niet in de repository's"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:478
-msgid "Reading the offline repository failed."
-msgstr "Het lezen van de offline repository is mislukt."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:680
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "NVIDIA-stuurprogrammapakketten ontbreken in de repository's: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:510
-msgid "Downloading the drivers failed."
-msgstr "Het downloaden van de stuurprogramma's is mislukt."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:517
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Vervangen: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-msgid "Removing the installed NVIDIA driver failed."
-msgstr ""
-"Het verwijderen van het geïnstalleerde NVIDIA-stuurprogramma is mislukt."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:526
-msgid "Installing the drivers failed."
-msgstr "Het installeren van de stuurprogramma's is mislukt."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:530
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Het vorige NVIDIA-stuurprogramma wordt hersteld uit de pakketcache"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:537
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Kon niet terugzetten: {}. Installeer ze opnieuw met pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:547
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:733
-msgid "Graphics drivers ready."
-msgstr "Grafische stuurprogramma's gereed."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:554
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:629
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1004
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "{} geschreven"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:566
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} mislukt; wordt bij de volgende start geladen"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{} could not be enabled"
 msgstr "{} kon niet worden ingeschakeld"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:593
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "{} mislukt; wordt bij de volgende start geladen"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -413,227 +577,107 @@ msgstr ""
 "{}, en module_blacklist= op de kernelopdrachtregel verbiedt nouveau: geen "
 "stuurprogramma voor de NVIDIA-GPU tijdens deze start"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:599
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: terugvallen op nouveau, het opensource-NVIDIA-stuurprogramma"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:631
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:751
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:755
-#, python-brace-format
-msgid "Removed {}"
-msgstr "{} verwijderd"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "'rmc' wordt genegeerd: de actieve kernel wordt nooit verwijderd."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:642
-msgid "The initramfs is not rebuilt here"
-msgstr "De initramfs wordt hier niet opnieuw opgebouwd"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Beheerdersrechten zijn nodig; het wachtwoord wordt gevraagd..."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:644
-msgid "Rebuilding the initramfs failed."
-msgstr "Het opnieuw opbouwen van de initramfs is mislukt."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Een kernel installeren"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:648
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "GPU-modus: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:693
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr ""
-"Het installeren van de stuurprogramma's is mislukt (Pamac-afsluitcode {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:704
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Het propriëtaire NVIDIA-stuurprogramma is niet geïnstalleerd"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:709
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr ""
-"Het verwijderen van het NVIDIA-stuurprogramma is mislukt (Pamac-afsluitcode "
-"{})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:722
-msgid "The installed packages could not be read; nothing was changed."
-msgstr ""
-"De geïnstalleerde pakketten konden niet worden gelezen; er is niets "
-"gewijzigd."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:729
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Het geïnstalleerde NVIDIA-stuurprogramma kan niet worden ingesteld: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Geen propriëtair NVIDIA-stuurprogramma geïnstalleerd: de instellingen ervan "
-"zijn verwijderd."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:766
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "{} verwijderd (nouveau-terugval)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:943
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr ""
-"De displaymanager mislukte lang na het opstarten, niet tijdens het starten "
-"van het stuurprogramma"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:968
-msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
-msgstr ""
-"Het aanmeldscherm verscheen ook niet met softwarematige weergave; het wordt "
-"niet opnieuw gestart."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:979
-msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
-msgstr ""
-"Een bestand dat SDDM na de software-instellingen leest, stelt "
-"GreeterEnvironment in; het aanmeldscherm van SDDM houdt het "
-"hardwarestuurprogramma."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:990
-msgid "Restarting the login screen with software rendering"
-msgstr "Aanmeldscherm wordt opnieuw gestart met softwarematige weergave"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1010
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Het opnieuw opbouwen van de initramfs is mislukt; bij de volgende start kan "
-"NVIDIA opnieuw worden geladen."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1017
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"De NVIDIA-modules konden niet worden ontladen; herstart en kies het "
-"opstartitem zonder propriëtaire stuurprogramma's."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1028
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
-msgstr ""
-"NVIDIA wordt nog steeds geladen, hoewel de terugval het blokkeert; er wordt "
-"niet opnieuw herstart. Bouw de initramfs opnieuw op (mkinitcpio -P) of "
-"verwijder het NVIDIA-stuurprogramma vanuit een tekstconsole."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1036
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr ""
-"Het opnieuw opbouwen van de initramfs is mislukt; er wordt niet herstart in "
-"dezelfde toestand."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1039
-msgid "Restarting once to start with nouveau"
-msgstr "Eenmalig herstarten om met nouveau te starten"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1119
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten zonder"
-" het NVIDIA-stuurprogramma."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1125
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Installeer het met: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1138
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "de geïntegreerde GPU tekent het scherm, NVIDIA op aanvraag (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1139
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA tekent het scherm (Xorg-sessies)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1140
-msgid "NVIDIA turned off"
-msgstr "NVIDIA uitgeschakeld"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1182
-msgid "GPU status"
-msgstr "GPU-status"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1187
-msgid "not set"
-msgstr "niet ingesteld"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1188
-msgid "Mode"
-msgstr "Modus"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1190
-msgid "NVIDIA GPU"
-msgstr "NVIDIA-GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1197
-msgid "not installed"
-msgstr "niet geïnstalleerd"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1202
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "nouveau wordt gebruikt in plaats van het NVIDIA-stuurprogramma: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1226
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:1262
-msgid "This needs administrator rights."
-msgstr "Hiervoor zijn beheerdersrechten nodig."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
-msgid "list, install and remove kernels with their modules"
-msgstr "kernels met hun modules weergeven, installeren en verwijderen"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:48
-msgid ""
-"Install and remove kernels together with the modules the running kernel uses "
-"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-msgstr ""
-"Kernels installeren en verwijderen samen met de modules die de actieve kernel"
-" gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:55
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "kernels in de repository's, geïnstalleerde gemarkeerd"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-msgid "only the installed kernels"
-msgstr "alleen de geïnstalleerde kernels"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:64
-msgid "install a kernel with its headers and modules, through Pamac"
-msgstr "een kernel met zijn headers en modules installeren, via Pamac"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:66
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install a kernel with its headers and the modules the running kernel uses. "
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"Installeert een kernel met zijn headers en de modules die de draaiende kernel"
-" gebruikt. Na de vraag van dit programma toont pamac install de transactie en"
-" stelt het zijn eigen vraag."
+"Installeert een kernel met zijn headers en de modules die de draaiende "
+"kernel gebruikt. Na de vraag van dit programma toont pamac install de "
+"transactie en stelt het zijn eigen vraag."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "remove a kernel and its modules, through Pamac"
-msgstr "een kernel en zijn modules verwijderen, via Pamac"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install and remove kernels together with the modules the running kernel uses "
+"(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
+msgstr ""
+"Kernels installeren en verwijderen samen met de modules die de actieve "
+"kernel gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install one with: "
+msgstr "Installeer er een met: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Deze pakketten installeren?"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "Geïnstalleerde kernels"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "Installeren van {name} mislukt (Pamac-afsluitcode {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "KERNEL"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Kernel"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels that left the repositories"
+msgstr "Kernels die niet meer in de repository's staan"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "Legenda"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Looking for {} in the repositories..."
+msgstr "Zoeken naar {} in de repository's..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Geen kernels gevonden."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "No longer in the repositories: {}"
+msgstr "Niet meer in de repository's: {}"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr ""
+"Geen verouderde kernels: elke geïnstalleerde kernel staat in de repository's."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Nothing was changed."
+msgstr "Er is niets gewijzigd."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Pakketten:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Een kernel verwijderen"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
@@ -641,217 +685,166 @@ msgstr ""
 "Verwijdert een kernel en zijn modules, nooit de draaiende. Na de vraag van "
 "dit programma toont pamac remove de transactie en stelt het zijn eigen vraag."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:81
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:326
-msgid "KERNEL"
-msgstr "KERNEL"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Deze pakketten verwijderen?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:86
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:54
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Verwijderen van {name} mislukt (Pamac-afsluitcode {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "Repository"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Restart to use it; the other kernels stay in the boot menu."
+msgstr ""
+"Herstart om hem te gebruiken; de andere kernels blijven in het opstartmenu."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Actief"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "Bekijk de kernels die je kunt installeren met: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Er is geen terminal om te bevestigen: voeg --yes toe."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Ze ontvangen geen updates; verwijder ze met:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr ""
+"Hiervoor zijn beheerdersrechten nodig: voer het uit met sudo of pkexec."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Versie"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[J/n]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[j/N]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "beschikbaar"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "do not ask this program's question; Pamac still asks its own"
 msgstr ""
 "de vraag van dit programma niet stellen; Pamac stelt nog steeds zijn eigen "
 "vraag"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "installed kernels that left the repositories"
-msgstr "geïnstalleerde kernels die niet meer in de repository's staan"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:107
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "'rmc' wordt genegeerd: de actieve kernel wordt nooit verwijderd."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:127
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr ""
-"Hiervoor zijn beheerdersrechten nodig: voer het uit met sudo of pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:130
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Beheerdersrechten zijn nodig; het wachtwoord wordt gevraagd..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:143
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Er is geen terminal om te bevestigen: voeg --yes toe."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[Y/n]"
-msgstr "[J/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:145
-msgid "[y/N]"
-msgstr "[j/N]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:156
-msgid "y"
-msgstr "j"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:179
-msgid "running"
-msgstr "actief"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:185
-msgid "real-time"
-msgstr "realtime"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:193
-msgid "left the repositories"
-msgstr "niet meer in de repository's"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:195
-msgid "not from the repositories"
-msgstr "niet uit de repository's"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:197
-msgid "installed without a package"
-msgstr "geïnstalleerd zonder pakket"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:371
-msgid "Kernel"
-msgstr "Kernel"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:212
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:373
-msgid "Version"
-msgstr "Versie"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:213
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:375
-msgid "Repository"
-msgstr "Repository"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "Installed kernels"
-msgstr "Geïnstalleerde kernels"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-msgid "No kernels found."
-msgstr "Geen kernels gevonden."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:307
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:377
-msgid "Running"
-msgstr "Actief"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "available"
-msgstr "beschikbaar"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:310
-msgid "installed"
-msgstr "geïnstalleerd"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:311
-msgid "Legend"
-msgstr "Legenda"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "Niet meer in de repository's: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:316
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:348
-msgid "They receive no updates; remove them with:"
-msgstr "Ze ontvangen geen updates; verwijder ze met:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:325
-msgid "Install one with: "
-msgstr "Installeer er een met: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:341
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr ""
-"Geen verouderde kernels: elke geïnstalleerde kernel staat in de repository's."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:345
-msgid "Kernels that left the repositories"
-msgstr "Kernels die niet meer in de repository's staan"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:363
-msgid "kernel"
-msgstr "kernel"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:365
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "headers, to build modules (DKMS)"
 msgstr "headers, om modules te bouwen (DKMS)"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "een kernel met zijn headers en modules installeren, via Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "geïnstalleerd"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "geïnstalleerde kernels die niet meer in de repository's staan"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "geïnstalleerd zonder pakket"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "kernel"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "kernels in de repository's, geïnstalleerde gemarkeerd"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "niet meer in de repository's"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "kernels met hun modules weergeven, installeren en verwijderen"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "module the running kernel uses"
 msgstr "module die de actieve kernel gebruikt"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:379
-msgid "Packages:"
-msgstr "Pakketten:"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "niet uit de repository's"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:397
-#, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Zoeken naar {} in de repository's..."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "alleen de geïnstalleerde kernels"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:407
-#, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} is geen kernel in de geconfigureerde repository's."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "realtime"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:410
-msgid "See the kernels you can install with: "
-msgstr "Bekijk de kernels die je kunt installeren met: "
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "een kernel en zijn modules verwijderen, via Pamac"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:417
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "actief"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "j"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} cannot be installed now."
 msgstr "{} kan nu niet worden geïnstalleerd."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:427
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "{} is al geïnstalleerd, met al zijn modules."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:435
-msgid "Install a kernel"
-msgstr "Een kernel installeren"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:436
-msgid "Install these packages?"
-msgstr "Deze pakketten installeren?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:437
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:497
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:142
-msgid "Nothing was changed."
-msgstr "Er is niets gewijzigd."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "Installing {name} failed (Pamac exit code {code})."
-msgstr "Installeren van {name} mislukt (Pamac-afsluitcode {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:449
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} installed."
 msgstr "{} geïnstalleerd."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:450
-msgid "Restart to use it; the other kernels stay in the boot menu."
-msgstr ""
-"Herstart om hem te gebruiken; de andere kernels blijven in het opstartmenu."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "{} is al geïnstalleerd, met al zijn modules."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:465
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "{} is geen kernel in de geconfigureerde repository's."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "{} is niet geïnstalleerd."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:469
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "{} is zonder pakket geïnstalleerd; verwijder de bestanden handmatig."
+msgid "{} is the only installed kernel."
+msgstr "{} is de enige geïnstalleerde kernel."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:482
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:839
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -860,48 +853,17 @@ msgstr ""
 "{} is de actieve kernel. Start de computer met een andere kernel om hem te "
 "verwijderen."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:492
-#, python-brace-format
-msgid "{} is the only installed kernel."
-msgstr "{} is de enige geïnstalleerde kernel."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:495
-msgid "Remove a kernel"
-msgstr "Een kernel verwijderen"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:496
-msgid "Remove these packages?"
-msgstr "Deze pakketten verwijderen?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
-#, python-brace-format
-msgid "Removing {name} failed (Pamac exit code {code})."
-msgstr "Verwijderen van {name} mislukt (Pamac-afsluitcode {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:509
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} verwijderd."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} is niet beschikbaar in de geconfigureerde repositories."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "{} is zonder pakket geïnstalleerd; verwijder de bestanden handmatig."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:751
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor linux-big:\n"
-"{}\n"
-"\n"
-"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:764
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -909,15 +871,69 @@ msgstr ""
 "De linux-big modules voor deze versie worden nog gepubliceerd. Probeer het "
 "over een paar minuten opnieuw."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:768
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
+"{}\n"
+"\n"
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
+msgstr ""
+"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor "
+"linux-big:\n"
+"{}\n"
+"\n"
+"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder "
+"de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman meldde:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:28
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "wisselen tussen de Mesa-varianten (stable, tkg, amber)"
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid "{} is not available in the configured repositories."
+msgstr "{} is niet beschikbaar in de geconfigureerde repositories."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Driver not found: {}"
+msgstr "Stuurprogramma niet gevonden: {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Pakket"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"Pamac toont wat ze vervangen en vraagt om bevestiging voordat er iets "
+"verandert."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Herstart de computer om het te gebruiken."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "See the variants with: "
+msgstr "Bekijk de varianten met: "
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Overgeslagen (geen 32-bit Mesa geïnstalleerd)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Mesa wisselen naar {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Switch Mesa?"
+msgstr "Mesa wisselen?"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
@@ -925,87 +941,54 @@ msgstr ""
 "Wisselt de Mesa-grafische stack tussen zijn varianten. Pamac installeert de "
 "pakketten van de variant en toont wat ze vervangen voordat er iets verandert."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "the variants, the one in use marked"
-msgstr "de varianten, de gebruikte gemarkeerd"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:41
-msgid "show the packages switching would install"
-msgstr "de pakketten tonen die het wisselen zou installeren"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "VARIANT"
-msgstr "VARIANT"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "switch to a variant, through Pamac (pamac install)"
-msgstr "naar een variant wisselen, via Pamac (pamac install)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:70
-msgid "Variant"
-msgstr "Variant"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:71
-msgid "Package"
-msgstr "Pakket"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:82
-msgid "in use"
-msgstr "in gebruik"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-#, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Mesa wisselen naar {}"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:93
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Overgeslagen (geen 32-bit Mesa geïnstalleerd)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:102
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr ""
-"Pamac toont wat ze vervangen en vraagt om bevestiging voordat er iets "
-"verandert."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:111
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Stuurprogramma niet gevonden: {}"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:114
-msgid "See the variants with: "
-msgstr "Bekijk de varianten met: "
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:141
-msgid "Switch Mesa?"
-msgstr "Mesa wisselen?"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Switching to {name} failed (Pamac exit code {code})."
 msgstr "Wisselen naar {name} mislukt (Pamac-afsluitcode {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "VARIANT"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Variant"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "in gebruik"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "de pakketten tonen die het wisselen zou installeren"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, tkg, amber)"
+msgstr "wisselen tussen de Mesa-varianten (stable, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "naar een variant wisselen, via Pamac (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "de varianten, de gebruikte gemarkeerd"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} is na het wisselen niet de gebruikte Mesa."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:159
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "✅ {} driver applied successfully!"
 msgstr "✅ Stuurprogramma {} succesvol toegepast!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:160
-msgid "Restart the computer to use it."
-msgstr "Herstart de computer om het te gebruiken."
-
-#: usr/share/big-driver-manager-cli/video-notice:23
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
 msgstr "Video in veilige modus"
 
-#: usr/share/big-driver-manager-cli/video-notice:24
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
@@ -1014,28 +997,26 @@ msgstr ""
 "versnelling getekend en kan traag zijn. Gebruik Stuurprogrammabeheer om dit "
 "op te lossen."
 
-#: usr/share/big-driver-manager-cli/video-notice:26
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
 msgstr "Geen videostuurprogramma"
 
-#: usr/share/big-driver-manager-cli/video-notice:27
+#: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
-"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo van"
-" de computer, met een vaste resolutie en zonder versnelling. Gebruik "
+"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo "
+"van de computer, met een vaste resolutie en zonder versnelling. Gebruik "
 "Stuurprogrammabeheer om er een te installeren."
 
-#: usr/share/big-driver-manager-cli/video-notice:37
+#: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Stuurprogrammabeheer openen"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "het propriëtaire NVIDIA-stuurprogramma verwijderen"
-
-#~ msgid "Removing the NVIDIA driver failed."
-#~ msgstr "Het verwijderen van het NVIDIA-stuurprogramma is mislukt."
 
 #~ msgid "NVIDIA proprietary driver removed."
 #~ msgstr "Propriëtair NVIDIA-stuurprogramma verwijderd."
@@ -1061,8 +1042,9 @@ msgstr "Stuurprogrammabeheer openen"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant wordt "
-#~ "in één transactie vervangen: niets dat van Mesa afhangt wordt verwijderd."
+#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant "
+#~ "wordt in één transactie vervangen: niets dat van Mesa afhangt wordt "
+#~ "verwijderd."
 
 #~ msgid "show what switching would do"
 #~ msgstr "tonen wat het wisselen zou doen"
