@@ -5,12 +5,14 @@ Shared functionality for UI sections (Kernel, Mesa):
 progress handling, dialogs, badges and loading spinner.
 """
 
+import threading
 from collections.abc import Callable
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 
@@ -43,6 +45,23 @@ def create_aur_badge() -> Gtk.Box:
     return box
 
 
+def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
+    """A kernel module or firmware takes effect on the next boot; a printer
+    or scanner driver at once."""
+    return not isinstance(item, PeripheralEntry)
+
+
+def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
+    """Tell the person something that needs no decision."""
+    dialog = Adw.AlertDialog()
+    dialog.set_heading(heading)
+    dialog.set_body(body)
+    dialog.add_response("ok", _("OK"))
+    dialog.set_default_response("ok")
+    dialog.set_close_response("ok")
+    dialog.present(parent)
+
+
 def install_confirm_body(
     package: str, in_repo: bool | None, kernel_driver: str = ""
 ) -> str:
@@ -65,10 +84,15 @@ def install_confirm_body(
 
 class PackageOperationMixin:
     """Progress and result handling shared by pages that run package
-    operations. Hosts provide ``self.progress_dialog`` (or None).
+    operations, the only code that drives the progress dialog.
     """
 
     progress_dialog = None
+    # Provided by the Gtk.Widget the mixin is combined with.
+    get_root: Callable[[], Gtk.Root | None]
+
+    def set_progress_dialog(self, dialog) -> None:
+        self.progress_dialog = dialog
 
     def _start_package_operation(
         self,
@@ -113,9 +137,16 @@ class PackageOperationMixin:
         success: bool,
         success_msg: str,
         failure_msg: str,
-        hint: str | None = None,
+        hint: str | None,
+        *,
+        reboot: bool,
     ) -> None:
-        """Show the final state, including the known cause of a failure."""
+        """Show the final state, including the known cause of a failure;
+        *reboot* when the change takes effect only on the next boot."""
+        if success and reboot:
+            window = self.get_root()
+            if hasattr(window, "show_reboot_banner"):
+                window.show_reboot_banner()
         if not self.progress_dialog:
             return
         if success:
@@ -126,7 +157,7 @@ class PackageOperationMixin:
             )
 
 
-class BaseSection(Gtk.Box):
+class BaseSection(PackageOperationMixin, Gtk.Box):
     """Base class for management sections with shared UI functionality."""
 
     def __init__(self, orientation=Gtk.Orientation.VERTICAL, spacing=12):
@@ -134,6 +165,7 @@ class BaseSection(Gtk.Box):
         # No margins — the parent Clamp + content box handles them
         self._loading_box = None
         self._refresh_handler = None
+        self._planning_button: Gtk.Button | None = None
 
     def _show_loading(self) -> None:
         if self._loading_box is not None:
@@ -161,9 +193,7 @@ class BaseSection(Gtk.Box):
     def _on_loading_timeout(self) -> bool:
         self._loading_timeout_id = None
         if self._loading_box is not None and self._loading_label is not None:
-            self._loading_label.set_text(
-                _("Still loading… Check your network connection.")
-            )
+            self._loading_label.set_text(_("This is taking longer than usual…"))
         return False
 
     def _hide_loading(self) -> None:
@@ -175,23 +205,6 @@ class BaseSection(Gtk.Box):
             self.remove(self._loading_box)
             self._loading_box = None
 
-    def _show_completion_dialog(
-        self,
-        title: str,
-        message: str,
-        status: str = "success",
-    ) -> bool:
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(title)
-        dialog.set_body(message)
-        dialog.add_response("ok", "OK")
-        dialog.set_default_response("ok")
-        dialog.set_close_response("ok")
-        window = self._get_window()
-        if window:
-            dialog.present(window)
-        return False
-
     def _get_window(self) -> Gtk.Window:
         widget = self
         while widget:
@@ -200,8 +213,39 @@ class BaseSection(Gtk.Box):
             widget = widget.get_parent()
         return None
 
-    def set_progress_dialog(self, dialog) -> None:
-        self.progress_dialog = dialog
+    def _plan_in_background(
+        self,
+        button: Gtk.Button,
+        plan: Callable[[], object],
+        on_plan: Callable[[object], None],
+        on_error: Callable[[Exception], None],
+    ) -> None:
+        """Run *plan()*, which queries pacman, off the main loop while
+        *button* shows the wait; then *on_plan(result)* or *on_error(error)*.
+        A second click while a plan runs does nothing."""
+        if self._planning_button is not None:
+            return
+        label = button.get_label() or ""
+        self._planning_button = button
+        button.set_sensitive(False)
+        button.set_child(Adw.Spinner())
+
+        def finish(callback: Callable, value) -> bool:
+            self._planning_button = None
+            button.set_label(label)
+            button.set_sensitive(True)
+            callback(value)
+            return GLib.SOURCE_REMOVE
+
+        def work() -> None:
+            try:
+                result = plan()
+            except Exception as error:  # noqa: BLE001 - shown in place of the dialog
+                GLib.idle_add(finish, on_error, error)
+                return
+            GLib.idle_add(finish, on_plan, result)
+
+        threading.Thread(target=work, daemon=True).start()
 
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler
@@ -213,7 +257,3 @@ class BaseSection(Gtk.Box):
     def _create_badge(self, text: str, style_class: str) -> Gtk.Box:
         """Create a colored pill badge (badge-box + color class)."""
         return create_badge(text, style_class)
-
-
-# Backward compatibility alias
-BasePage = BaseSection

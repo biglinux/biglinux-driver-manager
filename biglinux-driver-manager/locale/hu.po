@@ -383,12 +383,6 @@ msgid "Installing {} driver"
 msgstr "{} illesztőprogram telepítése"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Először távolítsa el a telepített NVIDIA illesztőprogramot ({})!"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Befejezve"
 
@@ -451,12 +445,6 @@ msgid "Open the page of a driver package and offer to install it"
 msgstr ""
 "Nyissa meg egy illesztőprogram-csomag oldalát, és ajánlja fel a telepítését."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Hiba"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -494,8 +482,12 @@ msgid "Loading"
 msgstr "Terhelés"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Még mindig betöltés… Ellenőrizze a hálózati kapcsolatot."
+msgid "This is taking longer than usual…"
+msgstr "Ez a szokásosnál tovább tart…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "OK"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -578,25 +570,6 @@ msgstr ""
 "hardveréhez."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 illesztőprogram"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} illesztőprogram"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} észlelve"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} telepítve"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Észlelve"
@@ -647,11 +620,6 @@ msgstr "{} telepítése"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Eltávolítás {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} illesztőprogram · {detected} észlelve · {installed} telepítve"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -751,21 +719,6 @@ msgstr "Ugrás az illesztőprogramokhoz"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Az összes {} ajánlott videócsomag a {} hardverhez telepítve van."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} a(z) {} ajánlott csomagból nincs telepítve."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Az összes {} ajánlott telepítése"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Már telepítve ({})"
 
@@ -782,24 +735,8 @@ msgid "Install Recommended Packages"
 msgstr "Ajánlott csomagok telepítése"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Telepítse a <b>{}</b> csomagokat?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Összes telepítése"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} csomag telepítése folyamatban"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -841,6 +778,57 @@ msgstr "Információ"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Figyelmeztetés"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{total} ajánlott csomagból {missing} nincs telepítve."
+msgstr[1] "{total} ajánlott csomagból {missing} nincs telepítve."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "A(z) {vendor} hardverhez ajánlott videócsomag telepítve van."
+msgstr[1] ""
+"A(z) {vendor} hardverhez ajánlott mind a(z) {total} videócsomag telepítve "
+"van."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Mind a(z) {} ajánlott telepítése"
+msgstr[1] "Mind a(z) {} ajánlott telepítése"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Telepít <b>{}</b> csomagot?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Telepít <b>{}</b> csomagot?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "{} csomag telepítése"
+msgstr[1] "{} csomag telepítése"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -922,16 +910,6 @@ msgid "Your system is using only default drivers."
 msgstr "A rendszere csak az alapértelmezett illesztőprogramokat használja."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} telepített illesztőprogram {cats} kategóriában"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} telepítve"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Fut"
 
@@ -943,6 +921,20 @@ msgstr "MHWD illesztőprogram"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktív"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} telepített illesztőprogram"
+msgstr[1] "{} telepített illesztőprogram"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategória"
+msgstr[1] "{} kategória"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1054,6 +1046,24 @@ msgstr "Legújabb szolgáltatások és illesztőprogramok"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Mindig naprakész a legújabb funkciókkal és hardvertámogatással."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Kiadásra jelölt tesztelésre, instabil lehet"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"A következő kernelverzió előzetese, tesztelésre kiadva. Lehetnek benne "
+"hibák, amelyeket a végleges verzió javít; tartson telepítve egy stabil "
+"kernelt, amelyről elindíthatja a rendszert."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Tesztelés"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Telepített rendszermagok"
@@ -1160,11 +1170,6 @@ msgstr "Xanmod (Teljesítmény)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Valós idejű (Haladó)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "{} megjelenítése elérhető"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1296,6 +1301,25 @@ msgstr "Minden elavult kernel sikeresen eltávolítva."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Mi újság a Linux {} verzióban"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "{} elérhető kernel megjelenítése"
+msgstr[1] "{} elérhető kernel megjelenítése"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"A következő kernelverzió előzetesei tesztelésre. Mindennapi használatra nem "
+"ajánlottak."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Tesztelés (kiadásra jelöltek)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1821,10 +1845,6 @@ msgstr ""
 "Részletekért ellenőrizze a terminál kimenetét."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Már szerepel a Mesa verziójában"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Csomag telepítése"
 
@@ -2014,12 +2034,6 @@ msgstr ""
 "Hardverészlelés sikertelen. Részletekért ellenőrizze a rendszer naplóit."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"A hardver észlelése ebben a kategóriában meghiúsult. Próbálja meg később "
-"frissíteni."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Elavult kernel: {} — már nem kap biztonsági frissítéseket"
@@ -2029,19 +2043,39 @@ msgid "Manage"
 msgstr "Kezelés"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
-"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
-"és a hiányzó csomagokat."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr ""
 "Az összes illesztőprogram megjelenítése, beleértve a nem kompatibiliseket is"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Elrejtés"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Újrapróbálás"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "A(z) {} nem szerepel a program által kínált illesztőprogramok között."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
+"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
+"és a hiányzó csomagokat."
+msgstr[1] ""
+"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
+"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
+"és a hiányzó csomagokat."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2569,6 +2603,37 @@ msgid "No driver in this category matches the search."
 msgstr ""
 "Ebben a kategóriában egyetlen illesztőprogram sem felel meg a keresésnek."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "A(z) {} már telepítve van."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} illesztőprogram"
+msgstr[1] "{} illesztőprogram"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} észlelve"
+msgstr[1] "{} észlelve"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} telepítve"
+msgstr[1] "{} telepítve"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2626,3 +2691,7 @@ msgstr "A tárolókból hiányzó NVIDIA illesztőprogram-csomagok: {}"
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "A Pamac megmutatja, mit cserélnek le, és bármilyen módosítás előtt rákérdez."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Nem kompatibilis a grafikus kártyájával"

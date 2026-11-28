@@ -378,12 +378,6 @@ msgid "Installing {} driver"
 msgstr "{} sürücüsü yükleniyor"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Önce yüklü NVIDIA sürücüsünü ({}) kaldırın."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Tamamlandı"
 
@@ -441,12 +435,6 @@ msgstr "Sürücü Yöneticisi'ni Açın"
 msgid "Open the page of a driver package and offer to install it"
 msgstr "Bir sürücü paketinin sayfasını açın ve yüklemeyi teklif edin."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Hata"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -482,8 +470,12 @@ msgid "Loading"
 msgstr "Yükleniyor"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Hala yükleniyor… Ağ bağlantınızı kontrol edin."
+msgid "This is taking longer than usual…"
+msgstr "Bu işlem normalden uzun sürüyor…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "Tamam"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -564,25 +556,6 @@ msgstr ""
 "algılanmadı."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 sürücü"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} sürücü"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} algılandı"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} yüklendi"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Saptanmış"
@@ -633,11 +606,6 @@ msgstr "Düzenlemek {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "{} kaldır"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} sürücü · {detected} algılandı · {installed} yüklü"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -735,21 +703,6 @@ msgstr "Sürücülere git"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Önerilen {} video paketinin tümü {} donanımınız için yüklü."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "Önerilen toplam {1} paketten {0} tanesi yüklü değil."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Tüm {} önerilenleri yükle"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Zaten yüklü ({})"
 
@@ -766,24 +719,8 @@ msgid "Install Recommended Packages"
 msgstr "Önerilen Paketleri Yükle"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b> paketleri yüklensin mi?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Tümünü Yükle"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} paketleri kuruluyor"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -825,6 +762,48 @@ msgstr "Bilgi"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Uyarı"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "Önerilen {total} paketten {missing} tanesi yüklü değil."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"{vendor} donanımınız için önerilen {total} video paketinin tümü yüklü."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Önerilen {} paketin tümünü yükle"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"<b>{}</b> paket yüklensin mi?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "{} paket yükleniyor"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -906,16 +885,6 @@ msgid "Your system is using only default drivers."
 msgstr "Sisteminiz yalnızca varsayılan sürücüleri kullanıyor."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats} kategoride {total} yüklü sürücü"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} yüklendi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Çalışıyor"
 
@@ -927,6 +896,18 @@ msgstr "MHWD sürücüsü"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktif"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} yüklü sürücü"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategori"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1038,6 +1019,24 @@ msgstr "En son özellikler ve sürücüler"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Her zaman en yeni özellikler ve donanım desteği ile güncel."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Test için sürüm adayı, kararsız olabilir"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Bir sonraki çekirdek sürümünün test için yayımlanmış ön sürümü. Son sürümün "
+"düzelteceği hatalar içerebilir; açılış için kararlı bir çekirdeği yüklü "
+"tutun."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Test"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Yüklü Çekirdekler"
@@ -1145,11 +1144,6 @@ msgstr "Xanmod (Performans)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Gerçek Zamanlı (İleri Düzey)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "{} tanesinin müsait olduğunu göster"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1279,6 +1273,24 @@ msgstr "Tüm eski çekirdekler başarıyla kaldırıldı."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Linux {}'de yenilikler"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Kullanılabilir {} çekirdeği göster"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Bir sonraki çekirdek sürümünün test için ön sürümleri. Günlük kullanım için "
+"önerilmez."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Test (sürüm adayları)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1791,10 +1803,6 @@ msgstr ""
 "Detaylar için terminal çıktısını kontrol edin."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Mesa sürümünüzde zaten mevcut"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Paket Kur"
 
@@ -1986,12 +1994,6 @@ msgstr ""
 "edin."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Bu kategori için donanım tespiti başarısız oldu. Lütfen daha sonra "
-"yenilemeyi deneyin."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Eski çekirdek: {} — artık güvenlik güncellemeleri almıyor"
@@ -2001,18 +2003,34 @@ msgid "Manage"
 msgstr "Yönet"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Tüm sürücüler gösteriliyor, uyumsuz olanlar dahil"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Gizle"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Yeniden dene"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} bu programın sunduğu sürücüler arasında değil."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
 "Paket veritabanı en son {} gün önce güncellendi. Sürücüleri yüklemeden önce "
 "sisteminizi güncelleyin, böylece indirme hatalarını ve eksik paketleri "
 "önleyebilirsiniz."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Tüm sürücüler gösteriliyor, uyumsuz olanlar dahil"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2536,6 +2554,34 @@ msgstr "Eşleşen sürücü yok"
 msgid "No driver in this category matches the search."
 msgstr "Bu kategorideki hiçbir sürücü aramayla eşleşmiyor."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} zaten yüklü."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} sürücü"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} algılandı"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} yüklü"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/sn"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2594,3 +2640,7 @@ msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac bunların neyin yerini alacağını gösterir ve herhangi bir değişiklikten "
 "önce onay ister."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Grafik kartınızla uyumlu değil"

@@ -378,12 +378,6 @@ msgid "Installing {} driver"
 msgstr "{} 드라이버 설치 중"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "먼저 설치된 NVIDIA 드라이버({})를 제거하세요."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "완료되었습니다"
 
@@ -441,12 +435,6 @@ msgstr "드라이버 관리자 열기"
 msgid "Open the page of a driver package and offer to install it"
 msgstr "드라이버 패키지의 페이지를 열고 설치를 제안합니다."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "오류"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -482,8 +470,12 @@ msgid "Loading"
 msgstr "로드 중"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "아직 로드 중입니다... 네트워크 연결을 확인하세요."
+msgid "This is taking longer than usual…"
+msgstr "평소보다 시간이 오래 걸리고 있습니다…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "확인"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -561,25 +553,6 @@ msgid ""
 msgstr "이 카테고리에서 하드웨어에 필요한 드라이버가 감지되지 않았습니다."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1개의 드라이버"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "드라이버 {}개"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{}가 감지되었습니다"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{}가 설치되었습니다"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "감지됨"
@@ -630,11 +603,6 @@ msgstr "설치하다 {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "{} 제거"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} 드라이버 · {detected} 감지됨 · {installed} 설치됨"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -732,21 +700,6 @@ msgstr "드라이버로 이동"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "권장 비디오 패키지 {}개가 모두 {} 하드웨어용으로 설치되어 있습니다."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "권장 패키지 중 {}개(전체 {}개)가 설치되지 않았습니다."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "모든 {} 권장 패키지 설치"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "이미 설치됨 ({})"
 
@@ -763,24 +716,8 @@ msgid "Install Recommended Packages"
 msgstr "권장 패키지 설치"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b> 패키지를 설치하시겠습니까?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "모두 설치"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} 패키지 설치 중"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -822,6 +759,48 @@ msgstr "정보"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "경고"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "권장 패키지 {total}개 중 {missing}개가 설치되지 않았습니다."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"{vendor} 하드웨어용 권장 비디오 패키지 {total}개가 모두 설치되어 있습니다."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "권장 패키지 {}개 모두 설치"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"패키지 <b>{}</b>개를 설치하시겠습니까?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "패키지 {}개 설치 중"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -902,16 +881,6 @@ msgid "Your system is using only default drivers."
 msgstr "시스템이 기본 드라이버만 사용하고 있습니다."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats}개 카테고리에 {total}개 드라이버 설치됨"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} 설치됨"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "실행 중"
 
@@ -923,6 +892,18 @@ msgstr "MHWD 드라이버"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "활성"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "설치된 드라이버 {}개"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "카테고리 {}개"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1033,6 +1014,23 @@ msgstr "최신 기능 및 드라이버"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "항상 최신 기능과 하드웨어 지원으로 업데이트됩니다."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "테스트용 릴리스 후보, 불안정할 수 있음"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"테스트용으로 공개된 다음 커널 버전의 미리보기입니다. 최종 버전에서 수정될 버"
+"그가 있을 수 있으니 부팅할 수 있는 안정 커널을 설치된 상태로 유지하세요."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "테스트"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "설치된 커널"
@@ -1138,11 +1136,6 @@ msgstr "Xanmod (성능)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "실시간 (고급)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "{} 표시 사용 가능"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1272,6 +1265,24 @@ msgstr "모든 오래된 커널이 성공적으로 제거되었습니다."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Linux {}의 새로운 기능"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "사용 가능한 커널 {}개 표시"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"테스트용 다음 커널 버전의 미리보기입니다. 일상적인 사용에는 권장하지 않습니"
+"다."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "테스트 (릴리스 후보)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1765,10 +1776,6 @@ msgstr ""
 "자세한 내용은 터미널 출력을 확인하세요."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "이미 사용 중인 Mesa 버전에 포함되어 있습니다"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "패키지 설치"
 
@@ -1957,11 +1964,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "하드웨어 감지 실패. 자세한 내용은 시스템 로그를 확인하세요."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"이 카테고리에 대한 하드웨어 감지가 실패했습니다. 나중에 새로 고쳐보세요."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "구식 커널: {} — 더 이상 보안 업데이트를 받지 않습니다"
@@ -1971,18 +1973,34 @@ msgid "Manage"
 msgstr "관리"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "호환되지 않는 드라이버를 포함한 모든 드라이버 표시"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "숨기기"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "다시 시도"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{}은(는) 이 프로그램이 제공하는 드라이버에 없습니다."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
 "패키지 데이터베이스는 {}일 전에 마지막으로 업데이트되었습니다. 드라이버를 설"
 "치하기 전에 시스템을 업데이트하여 다운로드 실패 및 누락된 패키지를 방지하세"
 "요."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "호환되지 않는 드라이버를 포함한 모든 드라이버 표시"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2504,6 +2522,34 @@ msgstr "일치하는 드라이버 없음"
 msgid "No driver in this category matches the search."
 msgstr "이 범주에서 검색과 일치하는 드라이버가 없습니다."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{}이(가) 이미 설치되어 있습니다."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "드라이버 {}개"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{}개 감지됨"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{}개 설치됨"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbps"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2560,3 +2606,7 @@ msgstr "저장소에 없는 NVIDIA 드라이버 패키지: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac이 교체될 항목을 표시하고 변경하기 전에 확인을 요청합니다."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "그래픽 카드와 호환되지 않음"

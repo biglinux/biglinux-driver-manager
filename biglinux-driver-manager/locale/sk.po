@@ -379,12 +379,6 @@ msgid "Installing {} driver"
 msgstr "Inštalácia ovládača {}"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Najskôr odstráňte nainštalovaný ovládač NVIDIA ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Dokončené"
 
@@ -444,12 +438,6 @@ msgstr "Otvorenie správcu ovládačov"
 msgid "Open the page of a driver package and offer to install it"
 msgstr "Otvor stránku balíka ovládača a ponúknite jeho inštaláciu."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Chyba"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -485,8 +473,12 @@ msgid "Loading"
 msgstr "Načítava sa"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Stále sa načítava... Skontrolujte pripojenie k sieti."
+msgid "This is taking longer than usual…"
+msgstr "Trvá to dlhšie ako zvyčajne…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "OK"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -567,25 +559,6 @@ msgstr ""
 "V tejto kategórii neboli detekované žiadne ovládače potrebné pre váš hardvér."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 ovládač"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} vodičov"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} detekovaný"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} nainštalovaný"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Zistené"
@@ -636,12 +609,6 @@ msgstr "Inštalovať {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Odstrániť {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} ovládačov · {detected} detekovaných · {installed} nainštalovaných"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -738,23 +705,6 @@ msgstr "Prejsť na ovládače"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Všetky {} odporúčané video balíky pre vaše {} hardvérové zariadenie sú "
-"nainštalované."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} z {} odporúčaných balíkov nie je nainštalovaných."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Nainštalovať všetky {} odporúčané"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Už nainštalované ({})"
 
@@ -771,24 +721,8 @@ msgid "Install Recommended Packages"
 msgstr "Nainštalovať odporúčané balíky"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Nainštalovať balíky <b>{}</b>?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Nainštalovať všetko"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Inštalujem balíky {}"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -830,6 +764,67 @@ msgstr "Informácie"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Upozornenie"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} z {total} odporúčaných balíkov nie je nainštalovaných."
+msgstr[1] "{missing} z {total} odporúčaných balíkov nie je nainštalovaný."
+msgstr[2] "{missing} z {total} odporúčaných balíkov nie sú nainštalované."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Všetkých {total} odporúčaných video balíkov pre váš hardvér {vendor} je "
+"nainštalovaných."
+msgstr[1] "Odporúčaný video balík pre váš hardvér {vendor} je nainštalovaný."
+msgstr[2] ""
+"Všetky {total} odporúčané video balíky pre váš hardvér {vendor} sú "
+"nainštalované."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Nainštalovať všetky odporúčané ({})"
+msgstr[1] "Nainštalovať všetky odporúčané ({})"
+msgstr[2] "Nainštalovať všetky odporúčané ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Nainštalovať <b>{}</b> balíkov?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Nainštalovať <b>{}</b> balík?\n"
+"\n"
+"{}"
+msgstr[2] ""
+"Nainštalovať <b>{}</b> balíky?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Inštaluje sa {} balíkov"
+msgstr[1] "Inštaluje sa {} balík"
+msgstr[2] "Inštalujú sa {} balíky"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -911,16 +906,6 @@ msgid "Your system is using only default drivers."
 msgstr "Váš systém používa iba predvolené ovládače."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} nainštalovaných ovládačov v {cats} kategóriách"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "Nainštalované {n}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Beží"
 
@@ -932,6 +917,22 @@ msgstr "Ovládač MHWD"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktívny"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} nainštalovaných ovládačov"
+msgstr[1] "{} nainštalovaný ovládač"
+msgstr[2] "{} nainštalované ovládače"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategórií"
+msgstr[1] "{} kategória"
+msgstr[2] "{} kategórie"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1044,6 +1045,24 @@ msgstr "Najnovšie funkcie a ovládače"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Vždy aktuálne s najnovšími funkciami a podporou hardvéru."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Kandidát na vydanie na testovanie, môže byť nestabilný"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Predbežná verzia ďalšieho jadra zverejnená na testovanie. Môže obsahovať "
+"chyby, ktoré finálna verzia opraví; ponechajte nainštalované stabilné jadro, "
+"z ktorého spustíte systém."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Testovanie"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Nainštalované jadrá"
@@ -1151,11 +1170,6 @@ msgstr "Xanmod (Výkon)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Reálny čas (Pokročilé)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Zobraziť {} k dispozícii"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1286,6 +1300,26 @@ msgstr "Všetky zastarané jadrá boli úspešne odstránené."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Čo je nové v Linuxe {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Zobraziť {} dostupných jadier"
+msgstr[1] "Zobraziť {} dostupné jadro"
+msgstr[2] "Zobraziť {} dostupné jadrá"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Predbežné verzie ďalšieho jadra na testovanie. Neodporúčajú sa na každodenné "
+"používanie."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Testovanie (kandidáti na vydanie)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1794,10 +1828,6 @@ msgstr ""
 "Skontrolujte výstup terminálu pre podrobnosti."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Už zahrnuté vo vašej verzii Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Inštalovať balík"
 
@@ -1986,10 +2016,6 @@ msgstr ""
 "Zlyhalo zistenie hardvéru. Skontrolujte systémové logy pre podrobnosti."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "Zistenie hardvéru pre túto kategóriu zlyhalo. Skúste to znova neskôr."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Zastaralé jadro: {} — už nedostáva bezpečnostné aktualizácie"
@@ -1999,18 +2025,42 @@ msgid "Manage"
 msgstr "Spravovať"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Zobrazenie všetkých ovládačov vrátane nekompatibilných"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Skryť"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Skúsiť znova"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} nie je medzi ovládačmi, ktoré tento program ponúka."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
 "Databáza balíkov bola naposledy aktualizovaná pred {} dňami. Aktualizujte "
 "svoj systém pred inštaláciou ovládačov, aby ste predišli zlyhaniam "
 "sťahovania a chýbajúcim balíkom."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Zobrazenie všetkých ovládačov vrátane nekompatibilných"
+msgstr[1] ""
+"Databáza balíkov bola naposledy aktualizovaná pred {} dňom. Aktualizujte "
+"svoj systém pred inštaláciou ovládačov, aby ste predišli zlyhaniam "
+"sťahovania a chýbajúcim balíkom."
+msgstr[2] ""
+"Databáza balíkov bola naposledy aktualizovaná pred {} dňami. Aktualizujte "
+"svoj systém pred inštaláciou ovládačov, aby ste predišli zlyhaniam "
+"sťahovania a chýbajúcim balíkom."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2534,6 +2584,40 @@ msgstr "Žiadne zodpovedajúce ovládače"
 msgid "No driver in this category matches the search."
 msgstr "Žiadny ovládač v tejto kategórii nezodpovedá vyhľadávaniu."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} je už nainštalovaný."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} ovládačov"
+msgstr[1] "{} ovládač"
+msgstr[2] "{} ovládače"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} zistených"
+msgstr[1] "{} zistený"
+msgstr[2] "{} zistené"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} nainštalovaných"
+msgstr[1] "{} nainštalovaný"
+msgstr[2] "{} nainštalované"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2588,3 +2672,7 @@ msgstr "Balíky ovládača NVIDIA chýbajúce v repozitároch: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac ukáže, čo nahradia, a pred akoukoľvek zmenou sa opýta."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Nie je kompatibilný s vašou grafickou kartou"

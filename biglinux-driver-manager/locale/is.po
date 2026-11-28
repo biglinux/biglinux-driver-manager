@@ -379,12 +379,6 @@ msgid "Installing {} driver"
 msgstr "Set upp {}-rekil"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Fjarlægðu fyrst uppsetta NVIDIA-rekilinn ({})."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Lokið"
 
@@ -442,12 +436,6 @@ msgstr "Opna Reklastjóra"
 msgid "Open the page of a driver package and offer to install it"
 msgstr "Opna síðu reklapakka og bjóða upp á að setja hann upp"
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Villa"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -484,8 +472,12 @@ msgid "Loading"
 msgstr "Hleðsla"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Enn að hlaða... Athugaðu nettenginguna þína."
+msgid "This is taking longer than usual…"
+msgstr "Þetta tekur lengri tíma en venjulega…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "Í lagi"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -566,25 +558,6 @@ msgstr ""
 "þinn."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 rekill"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} reklar"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} fundið"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} uppsett"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Greindur"
@@ -635,11 +608,6 @@ msgstr "Setja upp {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Fjarlægja {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} reklar · {detected} fundust · {installed} uppsettir"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -736,21 +704,6 @@ msgstr "Fara í rekla"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Allir {} ráðlagðir skjápakkar fyrir {}-vélbúnaðinn þinn eru uppsettir."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} af {} ráðlögðum pökkum eru ekki uppsettir."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Setja upp alla {} ráðlagða pakka"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Þegar uppsett ({})"
 
@@ -767,24 +720,8 @@ msgid "Install Recommended Packages"
 msgstr "Setja upp ráðlagða pakka"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Setja upp <b>{}</b> pakka?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Setja upp allt"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Set upp {} pakka"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -826,6 +763,57 @@ msgstr "Upplýsingar"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Viðvörun"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} af {total} ráðlögðum pökkum er ekki uppsettur."
+msgstr[1] "{missing} af {total} ráðlögðum pökkum eru ekki uppsettir."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "Ráðlagði skjápakkinn fyrir {vendor}-vélbúnaðinn þinn er uppsettur."
+msgstr[1] ""
+"Allir {total} ráðlagðir skjápakkar fyrir {vendor}-vélbúnaðinn þinn eru "
+"uppsettir."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Setja upp alla {} ráðlagða pakka"
+msgstr[1] "Setja upp alla {} ráðlagða pakka"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Setja upp <b>{}</b> pakka?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Setja upp <b>{}</b> pakka?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Set upp {} pakka"
+msgstr[1] "Set upp {} pakka"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -907,16 +895,6 @@ msgid "Your system is using only default drivers."
 msgstr "Kerfið þitt notar aðeins sjálfgefna rekla."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} uppsettir reklar í {cats} flokkum"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} uppsett"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Í gangi"
 
@@ -928,6 +906,20 @@ msgstr "MHWD rekill"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Virkur"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} uppsettur rekill"
+msgstr[1] "{} uppsettir reklar"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} flokkur"
+msgstr[1] "{} flokkar"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1039,6 +1031,23 @@ msgstr "Nýjustu eiginleikar og reklar"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Alltaf uppfært með nýjustu eiginleikana og stuðning við vélbúnað."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Útgáfukandídat til prófunar, getur verið óstöðugur"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Forútgáfa af næstu kjarnaútgáfu, gefin út til prófunar. Hún getur haft "
+"villur sem lokaútgáfan lagar; hafðu stöðugan kjarna uppsettan til að ræsa af."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Prófun"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Uppsettir kjarnar"
@@ -1145,11 +1154,6 @@ msgstr "Xanmod (Afköst)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Rauntími (Lengra komnir)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Sýna {} í boði"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1279,6 +1283,25 @@ msgstr "Allir úreltir kjarnar fjarlægðir með góðum árangri."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Nýtt í Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Sýna {} tiltækan kjarna"
+msgstr[1] "Sýna {} tiltæka kjarna"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Forútgáfur af næstu kjarnaútgáfu, til prófunar. Ekki mælt með til daglegrar "
+"notkunar."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Prófun (útgáfukandídatar)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1783,10 +1806,6 @@ msgstr ""
 "Skoðaðu úttak úr skjáhermi fyrir nánari upplýsingar."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Þetta er þegar innifalið í þinni Mesa útgáfu"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Setja upp pakka"
 
@@ -1977,11 +1996,6 @@ msgstr ""
 "Uppgötvun vélbúnaðar mistókst. Skoðaðu kerfisskrár fyrir nánari upplýsingar."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Greining vélbúnaðar í þessum flokki mistókst. Reyndu að endurnýja síðar."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Úreltur kjarni: {} — fær ekki lengur öryggisuppfærslur"
@@ -1991,18 +2005,38 @@ msgid "Manage"
 msgstr "Stjórna"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Sýni alla rekla, þar á meðal ósamhæfa"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Fela"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Reyna aftur"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} er ekki meðal rekla sem þetta forrit býður upp á."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
+"Pakkagagnagrunnurinn var síðast uppfærður fyrir {} degi. Uppfærðu kerfið "
+"áður en þú setur upp rekla til að forðast niðurhalsvillur og pakka sem "
+"vantar."
+msgstr[1] ""
 "Pakkagagnagrunnurinn var síðast uppfærður fyrir {} dögum. Uppfærðu kerfið "
 "áður en þú setur upp rekla til að forðast niðurhalsvillur og pakka sem "
 "vantar."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Sýni alla rekla, þar á meðal ósamhæfa"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2526,6 +2560,37 @@ msgstr "Engir samsvarandi reklar"
 msgid "No driver in this category matches the search."
 msgstr "Enginn rekill í þessum flokki samsvarar leitinni."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} er þegar uppsett."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} rekill"
+msgstr[1] "{} reklar"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} fannst"
+msgstr[1] "{} fundust"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} uppsettur"
+msgstr[1] "{} uppsettir"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2582,3 +2647,7 @@ msgstr "NVIDIA-reklapakka vantar í hugbúnaðarsöfnin: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac sýnir hvað þeir leysa af hólmi og spyr áður en nokkru er breytt."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Ekki samhæft skjákortinu þínu"

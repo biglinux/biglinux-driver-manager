@@ -464,11 +464,33 @@ class TestSettingsManager(unittest.TestCase):
 
     def test_set_persists(self):
         mgr = self._make_manager()
-        result = mgr.set("theme", "dark")
+        result = mgr.update(theme="dark")
         self.assertTrue(result)
 
         mgr2 = self._make_manager()
         self.assertEqual(mgr2.get("theme"), "dark")
+
+    def test_window_geometry_saved_in_one_write(self):
+        """Guards: persisted format: the smallest window the interface allows
+        is restored, and its geometry costs one atomic write, no fsync."""
+        from utils.ui_constants import WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH
+
+        mgr = self._make_manager()
+        with (
+            patch("os.replace", wraps=os.replace) as replace,
+            patch("os.fsync", side_effect=AssertionError("fsync")),
+        ):
+            self.assertTrue(
+                mgr.update(
+                    window_width=WINDOW_MIN_WIDTH,
+                    window_height=WINDOW_MIN_HEIGHT,
+                    window_maximized=False,
+                )
+            )
+        replace.assert_called_once()
+        restored = self._make_manager()
+        self.assertEqual(restored.get("window_width"), WINDOW_MIN_WIDTH)
+        self.assertEqual(restored.get("window_height"), WINDOW_MIN_HEIGHT)
 
     def test_load_corrupted_file(self):
         with open(self._settings_file, "w") as f:

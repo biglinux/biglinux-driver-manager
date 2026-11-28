@@ -6,7 +6,6 @@ This module defines the main application class for the Big Driver Manager.
 
 import json
 import os
-import tempfile
 from typing import ClassVar
 
 import gi
@@ -22,6 +21,7 @@ from core.constants import (
 from core.logging_config import get_logger, init_app_logging
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from utils import _
+from utils.state_file import replace_file
 from utils.style_manager import StyleManager
 from utils.ui_constants import (
     WINDOW_DEFAULT_HEIGHT,
@@ -102,29 +102,13 @@ class SettingsManager:
         return {}
 
     def _save_settings(self) -> bool:
-        """Save settings to file."""
+        """Replace the settings file; False when it could not be written."""
         sanitized = self._sanitize_settings(self._settings)
         self._settings = sanitized
         try:
-            settings_dir = os.path.dirname(self.settings_file) or CONFIG_DIR
-            os.makedirs(settings_dir, exist_ok=True)
-            fd, tmp_path = tempfile.mkstemp(
-                prefix="settings.",
-                suffix=".tmp",
-                dir=settings_dir,
+            replace_file(
+                self.settings_file, json.dumps(sanitized, indent=2, ensure_ascii=False)
             )
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    json.dump(sanitized, f, indent=2, ensure_ascii=False)
-                    f.flush()
-                    os.fsync(f.fileno())
-                os.replace(tmp_path, self.settings_file)
-            except Exception:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-                raise
             return True
         except (OSError, ValueError, TypeError) as e:
             self._logger.error("Error saving settings: %s", e)
@@ -134,9 +118,9 @@ class SettingsManager:
         """Get a setting value."""
         return self._settings.get(key, default)
 
-    def set(self, key: str, value) -> bool:
-        """Set a setting value and save."""
-        self._settings[key] = value
+    def update(self, **values) -> bool:
+        """Store *values* and save them in one write."""
+        self._settings.update(values)
         return self._save_settings()
 
 
@@ -239,25 +223,9 @@ class KernelManagerApplication(Adw.Application):
 
     def _on_window_close(self, window) -> bool:
         """Persist window geometry before closing."""
-        sm = self.settings_manager
-        if not window.is_maximized():
-            sm.set("window_width", window.get_width())
-            sm.set("window_height", window.get_height())
-        sm.set("window_maximized", window.is_maximized())
+        values = {"window_maximized": window.is_maximized()}
+        if not values["window_maximized"]:
+            values["window_width"] = window.get_width()
+            values["window_height"] = window.get_height()
+        self.settings_manager.update(**values)
         return False  # allow close to proceed
-
-    def show_error_dialog(self, message: str) -> None:
-        """
-        Show an error dialog with the given message.
-
-        Args:
-            message: Error message to display.
-        """
-        self._logger.error(f"Error dialog: {message}")
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Error"))
-        dialog.set_body(message)
-        dialog.add_response("ok", "OK")
-        dialog.set_default_response("ok")
-        dialog.set_close_response("ok")
-        dialog.present(self.get_active_window())

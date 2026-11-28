@@ -383,12 +383,6 @@ msgid "Installing {} driver"
 msgstr "Εγκατάσταση οδηγού {}"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Καταργήστε πρώτα τον εγκατεστημένο οδηγό NVIDIA ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Ολοκληρώθηκε"
 
@@ -451,12 +445,6 @@ msgid "Open the page of a driver package and offer to install it"
 msgstr ""
 "Ανοίξτε τη σελίδα ενός πακέτου οδηγού και προσφέρετε να το εγκαταστήσετε."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Σφάλμα"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -494,8 +482,12 @@ msgid "Loading"
 msgstr "Φόρτωση"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Ακόμα φορτώνεται… Ελέγξτε τη σύνδεσή σας στο δίκτυο."
+msgid "This is taking longer than usual…"
+msgstr "Αυτό διαρκεί περισσότερο από το συνηθισμένο…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "Εντάξει"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -578,25 +570,6 @@ msgstr ""
 "για το υλικό σας."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 πρόγραμμα οδήγησης"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} προγράμματα οδήγησης"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "Ανιχνεύθηκε {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "Εγκαταστάθηκε {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Εντοπίστηκε"
@@ -647,13 +620,6 @@ msgstr "Εγκατάσταση {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Αφαίρεση {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} προγράμματα οδήγησης · ​​{detected} εντοπίστηκαν · {installed} "
-"εγκαταστάθηκαν"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -751,22 +717,6 @@ msgstr "Μετάβαση στα προγράμματα οδήγησης"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Όλα τα προτεινόμενα πακέτα βίντεο {} για το υλικό {} είναι εγκατεστημένα."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} από τα {} προτεινόμενα πακέτα δεν είναι εγκατεστημένα."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Εγκατάσταση όλων των προτεινόμενων {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Ήδη εγκατεστημένος ({})"
 
@@ -783,24 +733,8 @@ msgid "Install Recommended Packages"
 msgstr "Εγκατάσταση Προτεινόμενων Πακέτων"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Εγκατάσταση πακέτων <b>{}</b>;\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Εγκατάσταση όλων"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Εγκατάσταση πακέτων {}"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -842,6 +776,60 @@ msgstr "Πληροφορίες"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Προειδοποίηση"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] ""
+"{missing} από τα {total} προτεινόμενα πακέτα δεν είναι εγκατεστημένο."
+msgstr[1] ""
+"{missing} από τα {total} προτεινόμενα πακέτα δεν είναι εγκατεστημένα."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Το προτεινόμενο πακέτο βίντεο για το υλικό {vendor} είναι εγκατεστημένο."
+msgstr[1] ""
+"Και τα {total} προτεινόμενα πακέτα βίντεο για το υλικό {vendor} είναι "
+"εγκατεστημένα."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Εγκατάσταση όλων των {} προτεινόμενων"
+msgstr[1] "Εγκατάσταση όλων των {} προτεινόμενων"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Εγκατάσταση <b>{}</b> πακέτου;\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Εγκατάσταση <b>{}</b> πακέτων;\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Εγκατάσταση {} πακέτου"
+msgstr[1] "Εγκατάσταση {} πακέτων"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -923,16 +911,6 @@ msgid "Your system is using only default drivers."
 msgstr "Το σύστημά σας χρησιμοποιεί μόνο προεπιλεγμένους οδηγούς."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} εγκατεστημένοι οδηγοί σε {cats} κατηγορίες"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "Εγκατεστημένοι οδηγοί {n}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Εκτελείται"
 
@@ -944,6 +922,20 @@ msgstr "Οδηγός MHWD"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Ενεργός"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} εγκατεστημένο πρόγραμμα οδήγησης"
+msgstr[1] "{} εγκατεστημένα προγράμματα οδήγησης"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} κατηγορία"
+msgstr[1] "{} κατηγορίες"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1057,6 +1049,24 @@ msgstr "Τελευταία χαρακτηριστικά και προγράμμ�
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Πάντα ενημερωμένο με τις νεότερες λειτουργίες και υποστήριξη υλικού."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Υποψήφια έκδοση για δοκιμή, ενδέχεται να είναι ασταθής"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Μια προέκδοση της επόμενης έκδοσης πυρήνα, που δημοσιεύεται για δοκιμή. "
+"Μπορεί να έχει σφάλματα που διορθώνει η τελική έκδοση· διατηρήστε "
+"εγκατεστημένο έναν σταθερό πυρήνα για εκκίνηση."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Δοκιμαστικό"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Εγκατεστημένοι Πυρήνες"
@@ -1164,11 +1174,6 @@ msgstr "Xanmod (Απόδοση)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Πραγματικού Χρόνου (Προχωρημένο)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Εμφάνιση {} διαθέσιμων"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1300,6 +1305,25 @@ msgstr "Όλοι οι παρωχημένοι πυρήνες αφαιρέθηκα
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Τι νέο υπάρχει στο Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Εμφάνιση {} διαθέσιμου πυρήνα"
+msgstr[1] "Εμφάνιση {} διαθέσιμων πυρήνων"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Προεκδόσεις της επόμενης έκδοσης πυρήνα, για δοκιμή. Δεν συνιστώνται για "
+"καθημερινή χρήση."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Δοκιμαστικοί (υποψήφιες εκδόσεις)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1819,10 +1843,6 @@ msgstr ""
 "Ελέγξτε την έξοδο του τερματικού για λεπτομέρειες."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Ήδη περιλαμβάνεται στην έκδοση Mesa που έχετε"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Εγκατάσταση πακέτου"
 
@@ -2014,12 +2034,6 @@ msgstr ""
 "λεπτομέρειες."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Η ανίχνευση υλικού για αυτή την κατηγορία απέτυχε. Δοκιμάστε να ανανεώσετε "
-"αργότερα."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Παρωχημένος πυρήνας: {} — δεν λαμβάνει πλέον ενημερώσεις ασφαλείας"
@@ -2029,19 +2043,41 @@ msgid "Manage"
 msgstr "Διαχείριση"
 
 #: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρες πριν. "
-"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
-"αποτυχίες λήψης και ελλείποντα πακέτα."
-
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr ""
 "Εμφάνιση όλων των προγραμμάτων οδήγησης, συμπεριλαμβανομένων των μη συμβατών"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Απόκρυψη"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Δοκιμή ξανά"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr ""
+"Το {} δεν είναι ανάμεσα στα προγράμματα οδήγησης που προσφέρει αυτή η "
+"εφαρμογή."
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρα πριν. "
+"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
+"αποτυχίες λήψης και ελλείποντα πακέτα."
+msgstr[1] ""
+"Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρες πριν. "
+"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
+"αποτυχίες λήψης και ελλείποντα πακέτα."
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2569,6 +2605,37 @@ msgstr "Δεν βρέθηκαν οδηγοί που να ταιριάζουν"
 msgid "No driver in this category matches the search."
 msgstr "Κανένας οδηγός αυτής της κατηγορίας δεν ταιριάζει με την αναζήτηση."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "Το {} είναι ήδη εγκατεστημένο."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} πρόγραμμα οδήγησης"
+msgstr[1] "{} προγράμματα οδήγησης"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} εντοπίστηκε"
+msgstr[1] "{} εντοπίστηκαν"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} εγκατεστημένο"
+msgstr[1] "{} εγκατεστημένα"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbit/s"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2627,3 +2694,7 @@ msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Το Pamac δείχνει τι αντικαθιστούν και ζητά επιβεβαίωση πριν αλλάξει "
 "οτιδήποτε."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Μη συμβατό με την κάρτα γραφικών σας"

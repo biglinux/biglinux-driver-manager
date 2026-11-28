@@ -380,12 +380,6 @@ msgid "Installing {} driver"
 msgstr "Driver {} installeren"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Verwijder eerst de geïnstalleerde NVIDIA-driver ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Voltooid"
 
@@ -445,12 +439,6 @@ msgid "Open the page of a driver package and offer to install it"
 msgstr ""
 "Open de pagina van een stuurprogramma-pakket en bied aan het te installeren."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Fout"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -487,8 +475,12 @@ msgid "Loading"
 msgstr "Laden"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Nog aan het laden… Controleer uw netwerkverbinding."
+msgid "This is taking longer than usual…"
+msgstr "Dit duurt langer dan normaal…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "OK"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -571,25 +563,6 @@ msgstr ""
 "hardware."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 driver"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} stuurprogramma’s"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} gedetecteerd"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} geïnstalleerd"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Gedetecteerd"
@@ -640,13 +613,6 @@ msgstr "Installeer {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Verwijder {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} stuurprogramma's · {detected} gedetecteerd · {installed} "
-"geïnstalleerd"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -746,23 +712,6 @@ msgstr "Naar stuurprogramma’s"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Alle {} aanbevolen grafische pakketten voor uw {}-hardware zijn "
-"geïnstalleerd."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} van de {} aanbevolen pakketten zijn niet geïnstalleerd."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Installeer alle aanbevolen {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Al geïnstalleerd ({})"
 
@@ -779,24 +728,8 @@ msgid "Install Recommended Packages"
 msgstr "Installeer aanbevolen pakketten"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b> pakketten installeren?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Alles installeren"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Bezig met installeren van {} pakketten"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -838,6 +771,60 @@ msgstr "Informatie"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Waarschuwing"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] ""
+"{missing} van de {total} aanbevolen pakketten is niet geïnstalleerd."
+msgstr[1] ""
+"{missing} van de {total} aanbevolen pakketten zijn niet geïnstalleerd."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Het aanbevolen grafische pakket voor uw {vendor}-hardware is geïnstalleerd."
+msgstr[1] ""
+"Alle {total} aanbevolen grafische pakketten voor uw {vendor}-hardware zijn "
+"geïnstalleerd."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Alle {} aanbevolen installeren"
+msgstr[1] "Alle {} aanbevolen installeren"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"<b>{}</b> pakket installeren?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"<b>{}</b> pakketten installeren?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "{} pakket wordt geïnstalleerd"
+msgstr[1] "{} pakketten worden geïnstalleerd"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -919,16 +906,6 @@ msgid "Your system is using only default drivers."
 msgstr "Uw systeem gebruikt alleen standaardstuurprogramma's."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} geïnstalleerde stuurprogramma's in {cats} categorieën"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} geïnstalleerd"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Actief"
 
@@ -940,6 +917,20 @@ msgstr "MHWD-stuurprogramma"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Actief"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} geïnstalleerd stuurprogramma"
+msgstr[1] "{} geïnstalleerde stuurprogramma's"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} categorie"
+msgstr[1] "{} categorieën"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1052,6 +1043,24 @@ msgstr "Nieuwste functies en stuurprogramma's"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Altijd up-to-date met de nieuwste functies en hardware-ondersteuning."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Releasekandidaat om te testen, kan instabiel zijn"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Een voorproefje van de volgende kernelversie, uitgebracht om te testen. Er "
+"kunnen fouten in zitten die de definitieve versie oplost; houd een stabiele "
+"kernel geïnstalleerd om mee op te starten."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Testen"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Geïnstalleerde kernels"
@@ -1159,11 +1168,6 @@ msgstr "Xanmod (Prestaties)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Real-Time (Gevorderd)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Toon {} beschikbaar"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1294,6 +1298,25 @@ msgstr "Alle verouderde kernels zijn succesvol verwijderd."
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Wat is nieuw in Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Toon {} beschikbare kernel"
+msgstr[1] "Toon {} beschikbare kernels"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Voorproefjes van de volgende kernelversie, om te testen. Niet aanbevolen "
+"voor dagelijks gebruik."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Testen (releasekandidaten)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1803,10 +1826,6 @@ msgstr ""
 "Controleer de terminaluitvoer voor details."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Al opgenomen in jouw Mesa-versie"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Pakket installeren"
 
@@ -1998,11 +2017,6 @@ msgid "Hardware detection failed. Check system logs for details."
 msgstr "Hardwaredetectie mislukt. Controleer de systeemlogboeken voor details."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Hardwaredetectie voor deze categorie is mislukt. Probeer later opnieuw."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Verouderde kernel: {} — ontvangt geen beveiligingsupdates meer"
@@ -2012,18 +2026,38 @@ msgid "Manage"
 msgstr "Beheren"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Alle stuurprogramma's tonen, inclusief incompatibele"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Verbergen"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Opnieuw proberen"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} hoort niet bij de stuurprogramma's die dit programma aanbiedt."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
+"De pakketdatabase is voor het laatst bijgewerkt {} dag geleden. Werk uw "
+"systeem bij voordat u stuurprogramma's installeert om downloadfouten en "
+"ontbrekende pakketten te voorkomen."
+msgstr[1] ""
 "De pakketdatabase is voor het laatst bijgewerkt {} dagen geleden. Werk uw "
 "systeem bij voordat u stuurprogramma's installeert om downloadfouten en "
 "ontbrekende pakketten te voorkomen."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Alle stuurprogramma's tonen, inclusief incompatibele"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2551,6 +2585,37 @@ msgid "No driver in this category matches the search."
 msgstr ""
 "Geen enkel stuurprogramma in deze categorie komt overeen met de zoekopdracht."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} is al geïnstalleerd."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} stuurprogramma"
+msgstr[1] "{} stuurprogramma's"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} gedetecteerd"
+msgstr[1] "{} gedetecteerd"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} geïnstalleerd"
+msgstr[1] "{} geïnstalleerd"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbit/s"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2609,3 +2674,7 @@ msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac toont wat ze vervangen en vraagt om bevestiging voordat er iets "
 "verandert."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Niet compatibel met uw grafische kaart"

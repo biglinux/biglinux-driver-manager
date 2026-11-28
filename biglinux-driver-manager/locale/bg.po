@@ -380,12 +380,6 @@ msgid "Installing {} driver"
 msgstr "Инсталиране на {} драйвер"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Премахнете първо инсталирания NVIDIA драйвер ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Завършено"
 
@@ -446,12 +440,6 @@ msgid "Open the page of a driver package and offer to install it"
 msgstr ""
 "Отворете страницата на пакет с драйвери и предложете да го инсталирате."
 
-#: usr/share/big-driver-manager/ui/application.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Error"
-msgstr "Грешка"
-
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
@@ -488,8 +476,12 @@ msgid "Loading"
 msgstr "Зарежда се"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Still loading… Check your network connection."
-msgstr "Все още се зарежда... Проверете мрежовата си връзка."
+msgid "This is taking longer than usual…"
+msgstr "Това отнема повече време от обикновено…"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "Добре"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -569,25 +561,6 @@ msgstr ""
 "Няма драйвери в тази категория, които да са необходими за вашия хардуер."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "1 driver"
-msgstr "1 драйвер"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} драйвери"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} detected"
-msgstr "{} открит"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{} installed"
-msgstr "{} инсталиран"
-
-#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "Открито"
@@ -638,11 +611,6 @@ msgstr "Инсталирайте {}"
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Премахване на {}"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} драйвери · {detected} открити · {installed} инсталирани"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
@@ -740,21 +708,6 @@ msgstr "Към драйверите"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Всички препоръчани видео пакети {} за хардуера ви {} са инсталирани."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} от {} препоръчани пакети не са инсталирани."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "Инсталирай всички {} препоръчани"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Already installed ({})"
 msgstr "Вече инсталирани ({})"
 
@@ -771,24 +724,8 @@ msgid "Install Recommended Packages"
 msgstr "Инсталирай препоръчани пакети"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Инсталирам <b>{}</b> пакети?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Инсталирай всички"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Инсталиране на {} пакети"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installing recommended packages"
@@ -830,6 +767,57 @@ msgstr "Информация"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "Предупреждение"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} от {total} препоръчани пакета не е инсталиран."
+msgstr[1] "{missing} от {total} препоръчани пакета не са инсталирани."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "Препоръчаният видео пакет за вашия хардуер {vendor} е инсталиран."
+msgstr[1] ""
+"Всички {total} препоръчани видео пакета за вашия хардуер {vendor} са "
+"инсталирани."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Инсталирай всички препоръчани ({})"
+msgstr[1] "Инсталирай всички препоръчани ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"Да се инсталира ли <b>{}</b> пакет?\n"
+"\n"
+"{}"
+msgstr[1] ""
+"Да се инсталират ли <b>{}</b> пакета?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Инсталиране на {} пакет"
+msgstr[1] "Инсталиране на {} пакета"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
@@ -911,16 +899,6 @@ msgid "Your system is using only default drivers."
 msgstr "Вашата система използва само драйвери по подразбиране."
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} инсталирани драйвери в {cats} категории"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{n} installed"
-msgstr "Инсталирани {n}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "Работи"
 
@@ -932,6 +910,20 @@ msgstr "MHWD драйвер"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Активен"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} инсталиран драйвер"
+msgstr[1] "{} инсталирани драйвера"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} категория"
+msgstr[1] "{} категории"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
@@ -1043,6 +1035,24 @@ msgstr "Най-новите функции и драйвери"
 msgid "Always up to date with the newest features and hardware support."
 msgstr "Винаги актуален с най-новите функции и поддръжка на хардуер."
 
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Кандидат за издание за тестване, може да е нестабилен"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Предварителна версия на следващото ядро, публикувана за тестване. Може да "
+"има грешки, които окончателната версия поправя; запазете инсталирано "
+"стабилно ядро, от което да стартирате."
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "Тестване"
+
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "Инсталирани ядра"
@@ -1149,11 +1159,6 @@ msgstr "Xanmod (Производителност)"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "Реално време (Напреднали)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Показване на налични {}"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
@@ -1283,6 +1288,25 @@ msgstr "Всички остарели ядра са премахнати усп�
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Какво ново в Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Покажи {} налично ядро"
+msgstr[1] "Покажи {} налични ядра"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Предварителни версии на следващото ядро за тестване. Не се препоръчват за "
+"ежедневна употреба."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "Тестване (кандидати за издание)"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
@@ -1798,10 +1822,6 @@ msgstr ""
 "Проверете изхода в терминала за подробности."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Already included in your Mesa version"
-msgstr "Вече е включено във вашата версия на Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "Инсталиране на пакет"
 
@@ -1993,12 +2013,6 @@ msgstr ""
 "Неуспешно откриване на хардуер. Проверете системните логове за подробности."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Неуспешно откриване на хардуер за тази категория. Опитайте да обновите по-"
-"късно."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "Остаряло ядро: {} — вече не получава актуализации за сигурност"
@@ -2008,18 +2022,38 @@ msgid "Manage"
 msgstr "Управление"
 
 #: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Показване на всички драйвери, включително несъвместимите"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Скрий"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Нов опит"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} не е сред драйверите, които тази програма предлага."
+
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
 "The package database was last updated {} days ago. Update your system before "
 "installing drivers to avoid download failures and missing packages."
-msgstr ""
+msgstr[0] ""
+"Базата данни на пакетите беше актуализирана преди {} ден. Актуализирайте "
+"системата си преди да инсталирате драйвери, за да избегнете неуспехи при "
+"изтеглянето и липсващи пакети."
+msgstr[1] ""
 "Базата данни на пакетите беше актуализирана преди {} дни. Актуализирайте "
 "системата си преди да инсталирате драйвери, за да избегнете неуспехи при "
 "изтеглянето и липсващи пакети."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Показване на всички драйвери, включително несъвместимите"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
@@ -2545,6 +2579,37 @@ msgstr "Няма съвпадащи драйвери"
 msgid "No driver in this category matches the search."
 msgstr "Нито един драйвер в тази категория не отговаря на търсенето."
 
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} вече е инсталиран."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} драйвер"
+msgstr[1] "{} драйвера"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} открит"
+msgstr[1] "{} открити"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} инсталиран"
+msgstr[1] "{} инсталирани"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Мбит/с"
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid ""
@@ -2601,3 +2666,7 @@ msgstr "Пакети на драйвера на NVIDIA липсват в хра�
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac показва какво заменят и пита, преди да промени каквото и да е."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Несъвместим с вашата графична карта"

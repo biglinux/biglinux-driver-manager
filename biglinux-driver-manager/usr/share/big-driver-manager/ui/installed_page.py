@@ -5,6 +5,8 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
+from functools import partial
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -13,10 +15,10 @@ from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection
+from ui.base_page import BaseSection, needs_reboot
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -44,7 +46,6 @@ class InstalledPage(BaseSection):
         self._installer = DriverInstaller()
         self._groups: dict[str, list] = {}
         self._row_data: list[tuple[Adw.ActionRow, object]] = []
-        self.progress_dialog = None
         self._create_content()
         self._show_loading()
 
@@ -225,11 +226,11 @@ class InstalledPage(BaseSection):
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
             n_cats = len([c for c in _INSTALLED_CATEGORIES if c[0] in self._groups])
-            self._summary_label.set_text(
-                _("{total} installed drivers across {cats} categories").format(
-                    total=total_installed, cats=n_cats
-                )
-            )
+            drivers = ngettext(
+                "{} installed driver", "{} installed drivers", total_installed
+            ).format(total_installed)
+            categories = ngettext("{} category", "{} categories", n_cats).format(n_cats)
+            self._summary_label.set_text(f"{drivers} · {categories}")
             self._summary_label.set_visible(True)
 
     def _build_category_group(
@@ -248,7 +249,11 @@ class InstalledPage(BaseSection):
         group.set_title(cat_label)
         # Put the count in the group description slot so it aligns with the
         # standard Adwaita group layout instead of a bespoke header bar.
-        group.set_description(_("{n} installed").format(n=len(items)))
+        group.set_description(
+            GLib.markup_escape_text(
+                ngettext("{} installed", "{} installed", len(items)).format(len(items))
+            )
+        )
         # Left-edge accent for visual parity with kernel/mesa/purpose cards.
         group.add_css_class("installed-group")
 
@@ -348,22 +353,12 @@ class InstalledPage(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Removing {}").format(pkg))
-        self._installer.remove_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=lambda success: self._on_complete(success, item),
+        self._start_package_operation(
+            self._installer,
+            _("Removing {}").format(pkg),
+            partial(self._installer.remove_package, pkg),
+            partial(self._on_complete, item),
         )
-
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_output(self, line: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.append_terminal_output(line)
 
     def _remove_item_from_groups(
         self, item: DriverModule | FirmwareEntry | PeripheralEntry
@@ -381,29 +376,18 @@ class InstalledPage(BaseSection):
 
     def _on_complete(
         self,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
         success: bool,
-        item: DriverModule | FirmwareEntry | PeripheralEntry | None = None,
+        hint: str | None,
     ) -> None:
-        def _update() -> bool:
-            if success:
-                if item is not None:
-                    self._remove_item_from_groups(item)
-                    self._rebuild_ui()
-                self._request_refresh()
-                window = self.get_root()
-                if hasattr(window, "show_reboot_banner"):
-                    window.show_reboot_banner()
-            if self.progress_dialog:
-                if success:
-                    self.progress_dialog.show_success(
-                        _("Operation completed successfully.")
-                    )
-                else:
-                    message = _("Operation failed. Check logs for details.")
-                    hint = self._installer.last_error_hint
-                    self.progress_dialog.show_error(
-                        f"{message}\n\n{hint}" if hint else message
-                    )
-            return False
-
-        GLib.idle_add(_update)
+        if success:
+            self._remove_item_from_groups(item)
+            self._rebuild_ui()
+            self._request_refresh()
+        self._report_operation_result(
+            success,
+            _("Operation completed successfully."),
+            _("Operation failed. Check logs for details."),
+            hint,
+            reboot=needs_reboot(item),
+        )

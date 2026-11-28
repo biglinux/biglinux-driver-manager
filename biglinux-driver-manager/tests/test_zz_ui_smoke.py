@@ -7,6 +7,8 @@ import os
 import sys
 import tempfile
 import unittest
+from contextlib import ExitStack
+from functools import partial
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -108,7 +110,7 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
 
         self.assertEqual(
             section._loading_label.get_text(),
-            _("Still loading… Check your network connection."),
+            _("This is taking longer than usual…"),
         )
         badge = section._create_badge("LTS", "success")
         self.assertIsNotNone(badge)
@@ -128,7 +130,62 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
         self.assertIn("disk full", dialog._terminal_buffer.text)
         self.assertEqual(dialog._get_line_tag("warning: foo"), "warning")
         dialog.show_success("done")
-        self.assertTrue(dialog._is_complete)
+        self.assertTrue(dialog._close_btn.get_visible())
+
+
+class TestCountedText(unittest.TestCase):
+    """Counts read as English does (the suite runs with LANGUAGE=C), and the
+    Home card lists the installed recommendations in every state."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_home_lists_installed_recommendations(self):
+        home_mod = importlib.import_module("ui.home_page")
+        page = home_mod.HomePage(lambda _page: None, MagicMock())
+        mesa = {"name": "mesa", "short": "OpenGL"}
+        vulkan = {"name": "vulkan-radeon", "short": "Vulkan"}
+
+        def installed_names():
+            return [
+                row.get_first_child().get_next_sibling().get_first_child().get_label()
+                for row in page._rec_installed_box._children[1:]
+            ]
+
+        page.set_video_recommendations([], [mesa], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(),
+            "The recommended video package for your AMD hardware is installed.",
+        )
+        self.assertTrue(page._rec_toggle_btn.get_visible())
+        self.assertEqual(installed_names(), ["mesa"])
+
+        page.set_video_recommendations([vulkan], [mesa], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(), "1 of 2 recommended packages is not installed."
+        )
+        # The install completes and the refresh finds everything installed.
+        page.set_video_recommendations([], [mesa, vulkan], "AMD")
+        self.assertEqual(
+            page._rec_desc.get_text(),
+            "All 2 recommended video packages for your AMD hardware are installed.",
+        )
+        self.assertEqual(installed_names(), ["mesa", "vulkan-radeon"])
+        self.assertIsNone(page._rec_rows_box.get_first_child())
+
+    def test_category_counts(self):
+        category_mod = importlib.import_module("ui.category_page")
+        section = printer_section(
+            category_mod,
+            [
+                make_item(
+                    "rtl8821ce", category="wifi", detected=True, device_has_driver=False
+                )
+            ],
+        )
+        self.assertEqual(
+            section._status_label.get_text(), "1 driver · 1 detected · 0 installed"
+        )
 
 
 class TestHomePageSmoke(unittest.TestCase):
@@ -181,7 +238,7 @@ class TestHomePageSmoke(unittest.TestCase):
         self.assertEqual(page._alerts, [])
 
         progress = ProgressSpy()
-        page.set_install_handler(progress)
+        page.set_progress_dialog(progress)
         installer = MagicMock()
         installer.last_error_hint = None
         installer.run_pamac_installer.side_effect = (
@@ -256,11 +313,9 @@ class TestCategorySectionSmoke(unittest.TestCase):
 
         root = RebootRoot()
         section.get_root = lambda: root
-        section._refresh_installed_status = MagicMock()
         section._request_refresh = MagicMock()
-        section._on_complete(True)
+        section._on_complete(flat_items[0], True, None)
         self.assertTrue(root.reboot_shown)
-        section._refresh_installed_status.assert_called_once()
         section._request_refresh.assert_called_once()
 
         grouped = category_mod.CategorySection(
@@ -348,7 +403,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         root = RebootRoot()
         page.get_root = lambda: root
         page._request_refresh = MagicMock()
-        page._on_complete(True, module)
+        page._on_complete(module, True, None)
         self.assertTrue(root.reboot_shown)
         page._request_refresh.assert_called_once()
 
@@ -402,7 +457,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             ["linux619", "linux619-headers"],
         )
         section.kernel_manager.install_kernel.assert_called_once()
-        section._install_complete(button, True)
+        section._install_complete(button, True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
@@ -414,7 +469,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             ["linux66"],
         )
         section.kernel_manager.remove_kernels.assert_called_once()
-        section._remove_complete(button, True)
+        section._remove_complete(button, True, None)
         self.assertTrue(root.reboot_shown)
 
         # Every obsolete kernel leaves in one Pamac transaction.
@@ -423,8 +478,8 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
         )
-        section._on_status("half")
-        section._on_terminal_output("line")
+        section._op_status("half")
+        section._op_output("line")
         self.assertTrue(progress.statuses)
         self.assertTrue(progress.output)
 
@@ -485,10 +540,10 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         mesa.progress_dialog = progress
         mesa.get_root = lambda: root
         root.reboot_shown = False
-        mesa._mesa_complete(True)
+        mesa._mesa_complete(True, None)
         self.assertTrue(root.reboot_shown)
-        mesa._on_status("installing")
-        mesa._on_terminal_output("mesa line")
+        mesa._op_status("installing")
+        mesa._op_output("mesa line")
         self.assertGreaterEqual(len(progress.output), 2)
 
         window_mod = importlib.import_module("ui.window")
@@ -561,7 +616,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 )["custom"],
                 "x",
             )
-            self.assertTrue(settings.set("window_width", 1280))
+            self.assertTrue(settings.update(window_width=1280))
             self.assertEqual(app_mod.SettingsManager().get("window_width"), 1280)
 
         fake_style = SimpleNamespace(load_styles=lambda: True)
@@ -595,7 +650,9 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             app_mod.KernelManagerWindow.assert_not_called()
             fake_window.present.assert_called()
             self.assertFalse(app_instance._on_window_close(fake_window))
-            app_instance.show_error_dialog("boom")
+            app_instance.settings_manager.update.assert_called_once_with(
+                window_maximized=False, window_width=1024, window_height=768
+            )
 
 
 def build_window(window_mod):
@@ -724,9 +781,9 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         refresh = MagicMock()
         section.set_refresh_handler(refresh)
         button = MagicMock()
-        section._install_complete(button, True)
-        section._remove_complete(button, False)
-        section._bulk_remove_complete(True)
+        section._install_complete(button, True, None)
+        section._remove_complete(button, False, None)
+        section._bulk_remove_complete(True, None)
         self.assertEqual(refresh.call_count, 3)
 
     def test_video_operations_request_refresh(self):
@@ -740,8 +797,8 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         mesa.pkg_manager = MagicMock()
         refresh = MagicMock()
         mesa.set_refresh_handler(refresh)
-        mesa._mesa_complete(True)
-        mesa._mhwd_complete(True, "video-nvidia", "remove")
+        mesa._mesa_complete(True, None)
+        mesa._mhwd_complete("video-nvidia", "remove", True, None)
         mesa._gpu_pkg_complete("cuda", "install", True, None)
         self.assertEqual(refresh.call_count, 3)
 
@@ -749,7 +806,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         home_mod = importlib.import_module("ui.home_page")
         refresh = MagicMock()
         page = home_mod.HomePage(lambda _page: None, refresh)
-        page.set_install_handler(ProgressSpy())
+        page.set_progress_dialog(ProgressSpy())
         page._on_single_install_done("vulkan-radeon", MagicMock(), True, None)
         page._on_rec_install_done(True, None)
         self.assertEqual(refresh.call_count, 2)
@@ -758,6 +815,134 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         window_mod = importlib.import_module("ui.window")
         win = build_window(window_mod)
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+class TestRebootBanner(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_banner_only_after_boot_changes(self):
+        from core.driver_database import FirmwareEntry, PeripheralEntry
+
+        category_mod = importlib.import_module("ui.category_page")
+        section = category_mod.CategorySection(
+            title="Other", description="", icon_name="printer", category_id="other"
+        )
+        section.progress_dialog = ProgressSpy()
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa.pkg_manager = MagicMock()
+        mesa.progress_dialog = ProgressSpy()
+        printer = PeripheralEntry(name="brlaser", description="", package="brlaser")
+        firmware = FirmwareEntry(
+            name="wd719x-firmware", category="other", description="", package="fw"
+        )
+        cases = (
+            ("printer driver", partial(section._on_complete, printer), False),
+            ("firmware", partial(section._on_complete, firmware), True),
+            ("Vulkan package", partial(mesa._gpu_pkg_complete, "vk", "install"), False),
+            ("NVIDIA driver", partial(mesa._mhwd_complete, "NVIDIA", "install"), True),
+        )
+        for name, complete, expected in cases:
+            root = RebootRoot()
+            section.get_root = mesa.get_root = lambda root=root: root
+            complete(True, None)
+            self.assertEqual(root.reboot_shown, expected, name)
+
+    def test_banner_can_be_dismissed(self):
+        win = build_window(importlib.import_module("ui.window"))
+        win.show_reboot_banner()
+        self.assertTrue(win._reboot_banner.get_revealed())
+        win._reboot_banner._emit("button-clicked")
+        self.assertFalse(win._reboot_banner.get_revealed())
+
+
+def detect_without_system(win, window_mod, **failures):
+    """Run *win*'s detection on the test thread, every system probe stubbed;
+    *failures* name window methods or KernelManager members that raise."""
+    kernels = MagicMock()
+    kernels.compute_obsolete_kernels.return_value = []
+    gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
+    with ExitStack() as stack:
+        for name, value in (
+            ("detect_all_devices", list),
+            ("fetch_installed_set", set),
+            ("fetch_repo_package_set", set),
+            ("detect_wired_links", list),
+            ("last_sync_age_days", lambda: None),
+            ("GpuDriverManager", MagicMock()),
+            ("MesaManager", MagicMock()),
+            ("KernelManager", kernels),
+            ("PackageManager", MagicMock()),
+        ):
+            stack.enter_context(patch.object(window_mod, name, value))
+        stack.enter_context(
+            patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
+        )
+        stack.enter_context(
+            patch.object(
+                window_mod.DriverDatabase,
+                "get_default",
+                return_value=window_mod._empty_database_view(),
+            )
+        )
+        for name, error in failures.items():
+            target = kernels if name == "compute_obsolete_kernels" else win
+            stack.enter_context(patch.object(target, name, side_effect=error))
+        win._detect_hardware()
+
+
+class TestDetectionFailure(unittest.TestCase):
+    """A failed detection ends in an error with a retry on every page."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.window_mod = importlib.import_module("ui.window")
+
+    def test_failures_end_on_every_page(self):
+        for failure in ("compute_obsolete_kernels", "_populate_home_dashboard"):
+            with self.subTest(failure=failure):
+                win = build_window(self.window_mod)
+                detect_without_system(
+                    win, self.window_mod, **{failure: RuntimeError("boom")}
+                )
+                self.assertEqual(win._content_state.get_visible_child_name(), "failed")
+                win._start_detection = MagicMock()
+                [retry] = action_buttons(win._content_state, "Try Again")
+                retry._emit("clicked")
+                self.assertEqual(win._content_state.get_visible_child_name(), "pages")
+                win._start_detection.assert_called_once()
+
+    def test_detection_success_shows_the_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(win._content_state.get_visible_child_name(), "pages")
+        self.assertTrue(win._home._content_box.get_visible())
+
+    def test_category_failure_offers_retry_and_stays(self):
+        category_mod = importlib.import_module("ui.category_page")
+        section = category_mod.CategorySection(
+            title="Wi-Fi", description="", icon_name="wifi", category_id="wifi"
+        )
+        # Detection is running: the page says so instead of showing nothing.
+        self.assertIsNotNone(section._loading_box)
+        section.show_error("Hardware detection failed.")
+        self.assertIsNone(section._loading_box)
+        self.assertTrue(section._empty_retry_btn.get_visible())
+        section.set_show_all(True)
+        self.assertEqual(section._empty_status.get_title(), "Detection Error")
+        self.assertFalse(section._empty_show_all_btn.get_visible())
+
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        section._empty_retry_btn._emit("clicked")
+        refresh.assert_called_once()
+        self.assertFalse(section._empty_status.get_visible())
+        self.assertIsNotNone(section._loading_box)
+
+        section.set_items([make_item("rtl8821ce", category="wifi", detected=True)])
+        self.assertIsNone(section._loading_box)
+        self.assertFalse(section._empty_status.get_visible())
+        self.assertEqual(shown_names(section), {"rtl8821ce"})
 
 
 class TestInstallRequestDuringOperation(unittest.TestCase):
@@ -790,6 +975,72 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
             for callback in idle:
                 callback()
         section.prompt_install.assert_called_once()
+
+    def test_requests_queue_without_repeats(self):
+        # A second notification while the first waits must not replace it.
+        win = build_window(importlib.import_module("ui.window"))
+        section = MagicMock()
+        section.find_item.side_effect = lambda package: f"item-{package}"
+        win._category_sections = {"wifi": section}
+        for package in ("broadcom-wl", "rtl8821ce", "broadcom-wl"):
+            win.request_install(package)
+        section.prompt_install.assert_not_called()
+        win._categories_ready = True
+        with patch.object(win, "_navigate_to"):
+            # Each confirmation that closes lets the next request through.
+            for _closed in range(3):
+                win._handle_pending_install()
+        self.assertEqual(
+            [call.args[0] for call in section.prompt_install.call_args_list],
+            ["item-broadcom-wl", "item-rtl8821ce"],
+        )
+
+
+class TestInstallRequestFeedback(unittest.TestCase):
+    """An --install request that offers nothing to install says why."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.window_mod = importlib.import_module("ui.window")
+        self.category_mod = importlib.import_module("ui.category_page")
+        self.win = build_window(self.window_mod)
+        self.win._categories_ready = True
+        self.win._category_sections["wifi"].set_items(
+            [make_item("broadcom-wl", category="wifi", installed=True)]
+        )
+
+    def test_installed_package_is_named(self):
+        with (
+            patch.object(self.category_mod, "present_message") as message,
+            patch.object(self.win, "_navigate_to") as navigate,
+        ):
+            self.win.request_install("broadcom-wl")
+        navigate.assert_called_once_with("wifi")
+        message.assert_called_once()
+        self.assertIn("broadcom-wl", message.call_args.args[2])
+
+    def test_unknown_package_is_named(self):
+        with patch.object(self.window_mod, "present_message") as message:
+            self.win.request_install("no-such-driver")
+        message.assert_called_once()
+        self.assertIn("no-such-driver", message.call_args.args[2])
+
+    def test_unlisted_firmware_under_other(self):
+        from core.driver_database import FirmwareEntry
+
+        db = self.window_mod._empty_database_view()
+        firmware = FirmwareEntry(
+            name="aic94xx-firmware",
+            category="firmware",
+            description="",
+            package="aic94xx-firmware",
+        )
+        db.firmware = [firmware]
+        self.win._populate_category_sections(db)
+        self.assertIs(
+            self.win._category_sections["other"].find_item("aic94xx-firmware"),
+            firmware,
+        )
 
 
 class TestProgressDialogFocus(unittest.TestCase):
@@ -854,6 +1105,32 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
         )
         self.assert_described(action_buttons(section, "Remove"), "linux66")
 
+    def test_release_candidate_listed_as_testing(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data(
+            [
+                {"name": "linux612", "version": "6.12.10-1", "installed": True},
+                {"name": "linux619", "version": "6.19.1-1", "installed": False},
+                {"name": "linux74", "version": "7.4.0rc2-3", "installed": False},
+            ],
+            "linux612",
+            [],
+        )
+
+        def group(title: str):
+            for card in section._available_container._children:
+                heading = card._children[0]._children[0]._children[-1]
+                if heading.get_text() == f"<b>{title}</b>":
+                    return card
+            return None
+
+        self.assert_described(
+            action_buttons(group("Testing (Release Candidates)"), "Install"), "linux74"
+        )
+        self.assert_described(action_buttons(group("Standard"), "Install"), "linux619")
+        self.assertEqual(len(action_buttons(group("Standard"), "Install")), 1)
+
     def test_installed_rows(self):
         installed_mod = importlib.import_module("ui.installed_page")
         page = installed_mod.InstalledPage()
@@ -878,6 +1155,67 @@ def build_mesa(mesa_mod):
         return mesa_mod.MesaSection()
 
 
+class TestMainLoopWork(unittest.TestCase):
+    """Clicks and toggles leave pacman and per-row popovers off the main loop."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_kernel_plan_runs_in_a_worker(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.plan_kernel_install.side_effect = OSError("no db")
+        button = gtk.Button(label="Install")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod, "present_message") as message,
+        ):
+            section._on_install_clicked(button, {"name": "linux619"})
+            section.kernel_manager.plan_kernel_install.assert_not_called()
+            self.assertFalse(button._sensitive)
+            thread.call_args.kwargs["target"]()
+        message.assert_called_once()
+        self.assertIn("no db", message.call_args.args[2])
+        self.assertTrue(button._sensitive)
+        self.assertEqual(button.get_label(), "Install")
+
+    def test_video_show_all_runs_no_pacman(self):
+        from core import package_manager
+
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        packages = package_manager.PackageManager()
+        listing = MagicMock(returncode=0, stdout="mesa 25.2-1\nvulkan-radeon 25.2-1\n")
+        with patch.object(package_manager.subprocess, "run", return_value=listing):
+            packages.get_installed_packages()
+        mesa.pkg_manager = packages
+        gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
+        gpu["gpus"].append({"name": "AMD Radeon 780M", "nvidia": False})
+        mesa.set_preloaded_data([], gpu, [])
+        sections = len(mesa._vendor_container._children)
+        with patch.object(package_manager.subprocess, "run") as run:
+            mesa.set_show_all(True)
+        run.assert_not_called()
+        # Show all lists the packages for other GPUs too, NVIDIA or not.
+        self.assertGreater(len(mesa._vendor_container._children), sections)
+
+    def test_row_popover_built_on_hover(self):
+        tooltip_mod = importlib.import_module("utils.tooltip_helper")
+        category_mod = importlib.import_module("ui.category_page")
+        items = [
+            make_item(f"epson-model-{idx}", category="printer") for idx in range(30)
+        ]
+        with patch.object(tooltip_mod.Gtk, "Popover") as popover:
+            section = printer_section(category_mod, items)
+            popover.assert_not_called()
+            row = section._row_data[0][0]
+            motion = row._controllers[-1]
+            motion._widget = row
+            motion._emit("enter", 1.0, 1.0)
+        popover.assert_called_once()
+
+
 class TestMesaSwitchPlanning(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
@@ -900,14 +1238,14 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa = build_mesa(self.mesa_mod)
         mesa.mesa_manager = MagicMock()
         mesa.mesa_manager.plan_switch.side_effect = OSError("pacman not found")
-        mesa._show_completion_dialog = MagicMock()
-        with patch("threading.Thread") as thread:
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(self.mesa_mod, "present_message") as message,
+        ):
             mesa._on_mesa_switch_clicked(self.button, self.driver)
-        thread.call_args.kwargs["target"]()
-        mesa._show_completion_dialog.assert_called_once()
-        self.assertIn(
-            "pacman not found", mesa._show_completion_dialog.call_args.args[1]
-        )
+            thread.call_args.kwargs["target"]()
+        message.assert_called_once()
+        self.assertIn("pacman not found", message.call_args.args[2])
         self.assertTrue(self.button._sensitive)
         self.assertEqual(self.button.get_label(), "Switch")
 
@@ -929,6 +1267,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
 
         mesa = build_mesa(self.mesa_mod)
         mesa.mesa_manager = MagicMock()
+        mesa.mesa_manager.last_error_hint = None
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big"])
         mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
@@ -937,12 +1276,65 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         ]
         for active, expected in (("big", True), ("stable", False)):
             mesa.mesa_manager._get_active_driver.return_value = active
-            with patch.object(self.mesa_mod.GLib, "idle_add") as idle_add:
-                done(True)
-            self.assertEqual(idle_add.call_args.args[1:], (expected,), active)
+            mesa.progress_dialog.success.clear()
+            mesa.progress_dialog.errors.clear()
+            done(True)
+            self.assertEqual(bool(mesa.progress_dialog.success), expected, active)
+            self.assertEqual(bool(mesa.progress_dialog.errors), not expected, active)
         # The report names the variant as the confirmation did.
         self.assertIn("Big", mesa.progress_dialog.output[-1])
         self.assertNotIn("mesa-big", mesa.progress_dialog.output[-1])
+
+
+class TestNvidiaBranchRows(unittest.TestCase):
+    """An NVIDIA branch that does not drive the GPU says so, whatever is
+    installed; a compatible one replaces the installed driver."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def rows(self, installed: str | None) -> dict:
+        from core.gpu_drivers import VideoDriver
+
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa.pkg_manager = MagicMock()
+        mesa._show_all = True
+        drivers = [
+            VideoDriver(
+                name=name,
+                compatible=name != "video-nvidia-470xx",
+                recommended=name == "video-nvidia",
+                installed=name == installed,
+                branch=branch,
+            )
+            for name, branch in (
+                ("video-nvidia", "current"),
+                ("video-nvidia-580xx", "580xx"),
+                ("video-nvidia-470xx", "470xx"),
+            )
+        ]
+        mesa._build_vendor_sections(drivers)
+        buttons = {}
+        for row, driver in mesa._mhwd_row_widgets:
+            for label in ("Install", "Switch", "Remove"):
+                for button in action_buttons(row, label):
+                    buttons[driver.name] = button
+        return buttons
+
+    def test_incompatible_branch_gives_its_reason(self):
+        for installed in ("video-nvidia", None):
+            with self.subTest(installed=installed):
+                buttons = self.rows(installed)
+                legacy = buttons["video-nvidia-470xx"]
+                self.assertEqual(legacy.get_label(), "Install")
+                self.assertFalse(legacy.get_sensitive())
+                self.assertEqual(
+                    legacy.get_tooltip_text(), "Not compatible with your graphics card"
+                )
+        self.assertEqual(
+            self.rows("video-nvidia")["video-nvidia-580xx"].get_label(), "Switch"
+        )
+        self.assertEqual(self.rows(None)["video-nvidia-580xx"].get_label(), "Install")
 
 
 class TestNvidiaProprietaryDetection(unittest.TestCase):

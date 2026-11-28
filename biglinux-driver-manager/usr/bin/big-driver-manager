@@ -1,19 +1,10 @@
 #!/bin/bash
 # Wrapper to execute Big Driver Manager GUI.
-# Resolves the install directory by picking the most recent Python
-# site-packages install, falling back to /usr/share or the dev tree.
+# Resolves the install directory: /usr/share, or the dev tree.
 
 set -o pipefail
 
 find_install_dir() {
-    local candidate
-    # Newest Python 3.x site-packages first.
-    while IFS= read -r candidate; do
-        [[ -e "${candidate}" ]] || continue
-        printf '%s\n' "${candidate}"
-        return 0
-    done < <(printf '%s\n' /usr/lib/python3.*/site-packages/big-driver-manager | sort -Vr)
-
     if [[ -e /usr/share/big-driver-manager ]]; then
         printf '%s\n' /usr/share/big-driver-manager
         return 0

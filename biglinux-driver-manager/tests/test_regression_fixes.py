@@ -484,12 +484,6 @@ class TestProgressTagWordBoundary(unittest.TestCase):
 
 
 class TestGtkHelpersModule(unittest.TestCase):
-    def test_module_exports_clear_functions(self):
-        from utils import gtk_helpers
-
-        for name in ("clear_box", "clear_listbox", "clear_flow"):
-            self.assertTrue(hasattr(gtk_helpers, name), name)
-
     def test_clear_box_handles_empty_box(self):
         from utils.gtk_helpers import clear_box
 
@@ -583,15 +577,6 @@ class TestShellScriptsValid(unittest.TestCase):
 class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
     """M8: the bash wrapper resolves install dir without brace-range hacks."""
 
-    def test_wrapper_uses_glob_not_brace_range(self):
-        text = (REPO_ROOT / "usr" / "bin" / "big-driver-manager").read_text(
-            encoding="utf-8"
-        )
-        # The old wrapper looped python3.{25..6}; we replaced it with a
-        # glob + version sort that won't age out.
-        self.assertNotIn("python3.{25..6}", text)
-        self.assertIn("/usr/lib/python3.*/site-packages/big-driver-manager", text)
-
     def test_find_install_dir_returns_dev_tree_fallback(self):
         """When nothing is installed system-wide the wrapper uses ../share."""
         import tempfile
@@ -650,6 +635,68 @@ class TestI18NSmoke(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # .gitignore sanity
 # ---------------------------------------------------------------------------
+
+
+class TestOperationProgressOwner(unittest.TestCase):
+    def test_pages_report_through_the_mixin(self):
+        """Guards: regression: only PackageOperationMixin drives the progress
+        dialog, so every page reports a result and its cause the same way."""
+        import ast
+
+        callers = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            if path.name == "base_page.py":
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Attribute)
+                    and node.func.value.attr == "progress_dialog"
+                ):
+                    callers.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(callers, [])
+
+
+class TestDialogLabelsTranslated(unittest.TestCase):
+    def test_response_labels_reach_gettext(self):
+        """Guards: regression: a dialog button label written as a bare literal
+        shows in English in every language."""
+        import ast
+
+        bare = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and getattr(node.func, "attr", "") == "add_response"
+                    and isinstance(node.args[1], ast.Constant)
+                ):
+                    bare.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(bare, [])
+
+
+class TestPluralCatalogs(unittest.TestCase):
+    def test_counts_take_the_language_form(self):
+        """Each catalog's msgstr[i] must be the form its own Plural-Forms
+        picks; Ukrainian and Slovak number their forms unusually. Oracle:
+        Russian, Ukrainian and Slovak grammar (1, 2, 5, 21 drivers)."""
+        import gettext
+
+        expected = {
+            "ru": ("1 драйвер", "2 драйвера", "5 драйверов", "21 драйвер"),
+            "uk": ("1 драйвер", "2 драйвери", "5 драйверів", "21 драйвер"),
+            "sk": ("1 ovládač", "2 ovládače", "5 ovládačov", "21 ovládačov"),
+        }
+        for lang, forms in expected.items():
+            catalog = gettext.translation(
+                "biglinux-driver-manager",
+                REPO_ROOT / "usr" / "share" / "locale",
+                languages=[lang],
+            )
+            for n, form in zip((1, 2, 5, 21), forms, strict=True):
+                text = catalog.ngettext("{} driver", "{} drivers", n).format(n)
+                self.assertEqual(text, form, f"{lang} n={n}")
 
 
 class TestGitignoreSanity(unittest.TestCase):

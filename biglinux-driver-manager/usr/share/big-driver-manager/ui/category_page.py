@@ -4,18 +4,20 @@ Generic Category Page — reusable section for any driver/peripheral category.
 Uses Gtk.Box rows with .purpose-pkg-row for each driver, with search and status text.
 """
 
+from collections.abc import Sequence
+from functools import partial
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from collections.abc import Sequence
 
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
 from core.hardware_detect import WiredLink
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.tooltip_helper import TooltipHelper, build_tooltip_body
 from utils.ui_constants import ICON_SIZE_ITEM
 
@@ -23,6 +25,8 @@ from ui.base_page import (
     BaseSection,
     create_aur_badge,
     install_confirm_body,
+    needs_reboot,
+    present_message,
 )
 
 # Threshold above which items are grouped by brand instead of flat list.
@@ -47,6 +51,18 @@ def _covered_by_kernel(item) -> bool:
 def _is_suggested(item) -> bool:
     """Detected hardware that still needs this driver."""
     return getattr(item, "detected", False) and not _covered_by_kernel(item)
+
+
+def _driver_count(n: int) -> str:
+    return ngettext("{} driver", "{} drivers", n).format(n)
+
+
+def _detected_count(n: int) -> str:
+    return ngettext("{} detected", "{} detected", n).format(n)
+
+
+def _installed_count(n: int) -> str:
+    return ngettext("{} installed", "{} installed", n).format(n)
 
 
 def _search_text(item) -> str:
@@ -127,10 +143,12 @@ class CategorySection(BaseSection):
                 list[tuple[Gtk.Box, DriverModule | FirmwareEntry | PeripheralEntry]],
             ]
         ] = []
-        self.progress_dialog = None
         self._search_timeout_id: int = 0
+        # Detection for this page failed; its error stays until new items.
+        self._failed = False
         self._tooltip = TooltipHelper()
         self._create_content()
+        self._show_loading()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -245,11 +263,16 @@ class CategorySection(BaseSection):
         self._empty_show_all_btn = Gtk.Button(
             label=_("Show drivers without detected compatibility")
         )
-        self._empty_show_all_btn.add_css_class("suggested-action")
-        self._empty_show_all_btn.add_css_class("pill")
-        self._empty_show_all_btn.set_halign(Gtk.Align.CENTER)
+        self._empty_retry_btn = Gtk.Button(label=_("Try Again"))
+        self._empty_retry_btn.connect("clicked", self._on_retry_clicked)
+        empty_actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        empty_actions.set_halign(Gtk.Align.CENTER)
+        for btn in (self._empty_show_all_btn, self._empty_retry_btn):
+            btn.add_css_class("suggested-action")
+            btn.add_css_class("pill")
+            empty_actions.append(btn)
         self._empty_show_all_btn.connect("clicked", self._on_show_all_request)
-        self._empty_status.set_child(self._empty_show_all_btn)
+        self._empty_status.set_child(empty_actions)
 
         self.append(self._empty_status)
 
@@ -261,6 +284,8 @@ class CategorySection(BaseSection):
         self, items: Sequence[DriverModule | FirmwareEntry | PeripheralEntry]
     ) -> None:
         """Set the items to display. Called after detection completes."""
+        self._hide_loading()
+        self._failed = False
         self._items = list(items)
         self._rebuild_list()
 
@@ -292,7 +317,7 @@ class CategorySection(BaseSection):
             if link.carrier:
                 state = _("Cable connected")
                 if link.speed_mbps:
-                    state += f" · {link.speed_mbps} Mb/s"
+                    state += " · " + _("{} Mb/s").format(link.speed_mbps)
             elif link.carrier is None:
                 state = _("Interface disabled")
             else:
@@ -324,6 +349,13 @@ class CategorySection(BaseSection):
     ) -> None:
         """Open the install confirmation for *item* (used by notifications)."""
         if getattr(item, "installed", False):
+            present_message(
+                self.get_root(),
+                _("Install Driver"),
+                _("{} is already installed.").format(
+                    getattr(item, "package", item.name)
+                ),
+            )
             return
         self._on_install_clicked(None, item)
 
@@ -340,7 +372,8 @@ class CategorySection(BaseSection):
         if self._show_all == show_all:
             return
         self._show_all = show_all
-        self._apply_visibility()
+        if not self._failed:
+            self._apply_visibility()
 
     def _on_show_all_request(self, _btn: Gtk.Button) -> None:
         """Handle click on 'Show all' button inside the empty state."""
@@ -349,21 +382,38 @@ class CategorySection(BaseSection):
             root._show_all_switch.set_active(True)
 
     def show_error(self, message: str) -> None:
-        """Display an error message in place of the items list."""
+        """Display an error message, and a retry, in place of the items list."""
         self._hide_loading()
+        self._failed = True
         self._show_empty(
-            "dialog-error-symbolic", _("Detection Error"), message, offer_show_all=False
+            "dialog-error-symbolic",
+            _("Detection Error"),
+            message,
+            offer_show_all=False,
+            offer_retry=True,
         )
         self._search_entry.set_visible(False)
 
+    def _on_retry_clicked(self, _btn: Gtk.Button) -> None:
+        self._empty_status.set_visible(False)
+        self._show_loading()
+        self._request_refresh()
+
     def _show_empty(
-        self, icon_name: str, title: str, description: str, *, offer_show_all: bool
+        self,
+        icon_name: str,
+        title: str,
+        description: str,
+        *,
+        offer_show_all: bool,
+        offer_retry: bool = False,
     ) -> None:
         """Replace the list with a status page."""
         self._empty_status.set_icon_name(icon_name)
         self._empty_status.set_title(title)
         self._empty_status.set_description(description)
         self._empty_show_all_btn.set_visible(offer_show_all)
+        self._empty_retry_btn.set_visible(offer_retry)
         self._empty_status.set_visible(True)
         self._list_box.set_visible(False)
         self._status_label.set_visible(False)
@@ -371,7 +421,7 @@ class CategorySection(BaseSection):
 
     def _rebuild_list(self) -> None:
         """Rebuild the entire list from self._items."""
-        # Clear
+        self._tooltip.hide()
         while True:
             child = self._list_box.get_first_child()
             if child is None:
@@ -456,13 +506,11 @@ class CategorySection(BaseSection):
             installed = sum(1 for i in items if getattr(i, "installed", False))
 
             # Brand header with counts
-            count_parts = []
-            n = len(items)
-            count_parts.append(_("1 driver") if n == 1 else _("{} drivers").format(n))
+            count_parts = [_driver_count(len(items))]
             if detected:
-                count_parts.append(_("{} detected").format(detected))
+                count_parts.append(_detected_count(detected))
             if installed:
-                count_parts.append(_("{} installed").format(installed))
+                count_parts.append(_installed_count(installed))
 
             header_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             icon = Gtk.Image.new_from_icon_name(self._icon_name)
@@ -582,10 +630,12 @@ class CategorySection(BaseSection):
         )
         row.append(btn)
 
-        # Rich tooltip on hover
-        display_name = item.name.replace("-", " ").title()
-        tooltip_body = build_tooltip_body(item, self._category_id)
-        self._tooltip.add_tooltip(row, display_name, tooltip_body, self._icon_name)
+        self._tooltip.add_tooltip(
+            row,
+            display_name,
+            partial(build_tooltip_body, item, self._category_id),
+            self._icon_name,
+        )
 
         return row
 
@@ -660,12 +710,12 @@ class CategorySection(BaseSection):
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
             self._status_label.set_text(
-                _(
-                    "{total} drivers · {detected} detected · {installed} installed"
-                ).format(
-                    total=visible_count,
-                    detected=detected_count,
-                    installed=installed_count,
+                " · ".join(
+                    (
+                        _driver_count(visible_count),
+                        _detected_count(detected_count),
+                        _installed_count(installed_count),
+                    )
                 )
             )
             self._status_label.set_visible(True)
@@ -725,13 +775,11 @@ class CategorySection(BaseSection):
         if response != "install":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Installing {}").format(pkg))
-        self._installer.install_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=self._on_complete,
+        self._start_package_operation(
+            self._installer,
+            _("Installing {}").format(pkg),
+            partial(self._installer.install_package, pkg),
+            partial(self._on_complete, item),
         )
 
     def _on_remove_clicked(
@@ -760,53 +808,25 @@ class CategorySection(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(_("Removing {}").format(pkg))
-        self._installer.remove_package(
-            package=pkg,
-            status_callback=self._on_status,
-            output_callback=self._on_output,
-            complete_callback=self._on_complete,
+        self._start_package_operation(
+            self._installer,
+            _("Removing {}").format(pkg),
+            partial(self._installer.remove_package, pkg),
+            partial(self._on_complete, item),
         )
 
-    def _on_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _on_output(self, line: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.append_terminal_output(line)
-
-    def _on_complete(self, success: bool) -> None:
-        def _update() -> bool:
-            if success:
-                self._refresh_installed_status()
-                self._request_refresh()
-                window = self.get_root()
-                if hasattr(window, "show_reboot_banner"):
-                    window.show_reboot_banner()
-            if self.progress_dialog:
-                if success:
-                    self.progress_dialog.show_success(
-                        _("Operation completed successfully.")
-                    )
-                else:
-                    message = _("Operation failed. Check logs for details.")
-                    hint = self._installer.last_error_hint
-                    self.progress_dialog.show_error(
-                        f"{message}\n\n{hint}" if hint else message
-                    )
-            return False
-
-        GLib.idle_add(_update)
-
-    def _refresh_installed_status(self) -> None:
-        """Re-check installed state for all items and rebuild list."""
-        from core.hardware_detect import check_installed_packages
-
-        packages = [getattr(i, "package", i.name) for i in self._items]
-        installed_map = check_installed_packages(packages)
-        for item in self._items:
-            pkg = getattr(item, "package", item.name)
-            item.installed = installed_map.get(pkg, False)
-        self._rebuild_list()
+    def _on_complete(
+        self,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        success: bool,
+        hint: str | None,
+    ) -> None:
+        if success:
+            self._request_refresh()
+        self._report_operation_result(
+            success,
+            _("Operation completed successfully."),
+            _("Operation failed. Check logs for details."),
+            hint,
+            reboot=needs_reboot(item),
+        )

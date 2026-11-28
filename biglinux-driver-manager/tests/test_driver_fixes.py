@@ -4,6 +4,7 @@ wired link diagnostics, category normalization, repo/AUR routing,
 cancellation and the asset database consistency.
 """
 
+import io
 import os
 import sys
 import time
@@ -519,6 +520,37 @@ class TestNotificationIgnoreList(unittest.TestCase):
             self.assertTrue(dlg._is_blacklisted(key))
             other = dlg._blacklist_key("device-ids", "0BDA", "8179", "x")
             self.assertFalse(dlg._is_blacklisted(other))
+
+    def test_damaged_list_is_refused(self):
+        """Guards: persisted data: a damaged list is reported, never read as
+        an empty one that the next ignore would write over silently."""
+        dlg = self._load_dialog()
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}),
+        ):
+            path = Path(dlg._blacklist_path())
+            path.parent.mkdir(parents=True)
+            for damaged in ('["0BDA:81', '{"0BDA:8153": true}'):
+                path.write_text(damaged, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    dlg._load_blacklist()
+                with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    self.assertFalse(dlg._is_blacklisted("0BDA:8153"))
+                self.assertIn("not read", stderr.getvalue())
+
+    def test_failed_write_keeps_the_list(self):
+        """Guards: persisted data: a write that fails leaves the previous list
+        whole and no temporary file behind."""
+        from utils.state_file import replace_file
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ignored_devices.json"
+            replace_file(str(path), '["0BDA:8153"]')
+            with self.assertRaises(UnicodeEncodeError):
+                replace_file(str(path), '["\ud800"]')
+            self.assertEqual(path.read_text(encoding="utf-8"), '["0BDA:8153"]')
+            self.assertEqual(os.listdir(tmp), ["ignored_devices.json"])
 
     def test_firmware_key_uses_package(self):
         dlg = self._load_dialog()

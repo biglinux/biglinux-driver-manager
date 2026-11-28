@@ -94,6 +94,21 @@ class TestClassifyKernel(unittest.TestCase):
         self.assertFalse(info.is_rt)
         self.assertFalse(info.is_xanmod)
 
+    def test_release_candidate_is_testing(self):
+        # Manjaro names the 7.4 release candidates linux74, version 7.4.0rc2-3.
+        for version, testing in (
+            ("7.4.0rc2-3", True),
+            ("6.19-rc1", True),
+            ("6.12.10-rt1", False),
+            ("6.9.1-1", False),
+        ):
+            with self.subTest(version=version):
+                info = classify_kernel({"name": "linux74", "version": version})
+                self.assertEqual(info.is_testing, testing)
+                self.assertEqual(("Testing", "warning") in info.badge_entries, testing)
+        rc = classify_kernel({"name": "linux74", "version": "7.4.0rc2-3"})
+        self.assertNotEqual(rc.type_desc, "Latest features & drivers")
+
     def test_frozen_dataclass(self):
         info = classify_kernel({"name": "linux69"})
         with self.assertRaises(AttributeError):

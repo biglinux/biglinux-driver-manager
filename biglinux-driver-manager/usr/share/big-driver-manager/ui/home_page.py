@@ -17,15 +17,13 @@ gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.i18n import _
+from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui.base_page import PackageOperationMixin
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
-
-    from ui.progress_dialog import ProgressDialog
 
 
 class HomePage(PackageOperationMixin, Gtk.Box):
@@ -42,11 +40,8 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._on_refresh = on_refresh
 
         self._alerts: list[dict] = []
-        self._video_missing_count: int = 0
         self._video_missing_pkgs: list[dict] = []
-        self._rec_total_count: int = 0
         self._installer = DriverInstaller()
-        self.progress_dialog = None
 
         self._build_ui()
 
@@ -262,47 +257,47 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             child = nxt
 
         total = len(missing) + len(installed)
-        self._video_missing_count = len(missing)
         self._video_missing_pkgs = list(missing)
-        self._rec_total_count = total
-        if not missing and total == 0:
+        if total == 0:
             self._rec_card.set_visible(False)
             return
 
-        if not missing:
-            self._rec_desc.set_text(
-                _(
-                    "All {} recommended video packages for your {} hardware "
-                    "are installed."
-                ).format(total, vendor_names)
+        if missing:
+            description = ngettext(
+                "{missing} of {total} recommended packages is not installed.",
+                "{missing} of {total} recommended packages are not installed.",
+                len(missing),
             )
-            self._rec_details_btn.set_visible(False)
-            self._rec_btn_box.set_visible(False)
-            self._rec_card.set_visible(True)
-            return
-
+        else:
+            description = ngettext(
+                "The recommended video package for your {vendor} hardware is "
+                "installed.",
+                "All {total} recommended video packages for your {vendor} "
+                "hardware are installed.",
+                total,
+            )
         self._rec_desc.set_text(
-            _("{} of {} recommended packages are not installed.").format(
-                len(missing), total
-            )
+            description.format(missing=len(missing), total=total, vendor=vendor_names)
         )
 
         for pkg in missing:
             self._rec_rows_box.append(self._build_missing_row(pkg))
 
-        if len(missing) > 1:
+        install_all = len(missing) > 1
+        if install_all:
             self._rec_details_btn.set_label(
-                _("Install all {} recommended").format(len(missing))
+                ngettext(
+                    "Install all {} recommended",
+                    "Install all {} recommended",
+                    len(missing),
+                ).format(len(missing))
             )
             self._rec_details_btn.update_property(
                 [Gtk.AccessibleProperty.LABEL],
                 [self._rec_details_btn.get_label()],
             )
-            self._rec_details_btn.set_visible(True)
-            self._rec_btn_box.set_visible(True)
-        else:
-            self._rec_details_btn.set_visible(False)
-            self._rec_btn_box.set_visible(False)
+        self._rec_details_btn.set_visible(install_all)
+        self._rec_btn_box.set_visible(install_all)
 
         self._populate_installed_revealer(installed)
         self._rec_card.set_visible(True)
@@ -490,14 +485,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         return card
 
-    # ------------------------------------------------------------------
-    # Install handler
-    # ------------------------------------------------------------------
-
-    def set_install_handler(self, progress_dialog: "ProgressDialog") -> None:
-        """Set the progress dialog used for installing packages."""
-        self.progress_dialog = progress_dialog
-
     def _on_rec_toggle(self, _btn: Gtk.Button) -> None:
         """Toggle the installed packages revealer."""
         revealed = self._rec_revealer.get_reveal_child()
@@ -522,10 +509,11 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         dialog.set_heading(_("Install Recommended Packages"))
         dialog.set_body_use_markup(True)
         dialog.set_body(
-            _("Install <b>{}</b> packages?\n\n{}").format(
+            ngettext(
+                "Install <b>{}</b> package?\n\n{}",
+                "Install <b>{}</b> packages?\n\n{}",
                 len(names),
-                GLib.markup_escape_text(", ".join(names)),
-            )
+            ).format(len(names), GLib.markup_escape_text(", ".join(names)))
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("install", _("Install All"))
@@ -544,14 +532,15 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         # wanted for lib32-*.
         self._start_package_operation(
             self._installer,
-            _("Installing {} packages").format(len(names)),
+            ngettext(
+                "Installing {} package", "Installing {} packages", len(names)
+            ).format(len(names)),
             partial(self._installer.run_pamac_installer, names),
             self._on_rec_install_done,
         )
 
     def _on_rec_install_done(self, success: bool, hint: str | None) -> None:
         if success:
-            self._video_missing_count = 0
             self._video_missing_pkgs = []
             self._rec_card.set_visible(False)
             self.update_banner()
@@ -560,6 +549,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("All recommended packages installed successfully!"),
             _("Package installation failed."),
             hint,
+            reboot=False,
         )
         self._on_refresh()
 
@@ -602,6 +592,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("{} installed successfully!").format(pkg_name),
             _("Installation of {} failed.").format(pkg_name),
             hint,
+            reboot=False,
         )
         self._on_refresh()
 
