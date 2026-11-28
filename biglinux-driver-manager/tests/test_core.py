@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Test Suite
 
@@ -12,12 +9,12 @@ Unit tests for core functionality covering:
 - LTS version fetching with urllib
 """
 
-import sys
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add the application source to path
 sys.path.insert(
@@ -803,161 +800,6 @@ class TestRetryDelays(unittest.TestCase):
         from core.base_manager import BaseManager
 
         self.assertEqual(BaseManager._RETRY_DELAYS, (5, 10))
-
-
-# ======================================================================
-# MHWD Manager tests
-# ======================================================================
-
-
-class TestMhwdManager(unittest.TestCase):
-    """Tests for MhwdManager parsing and conflict detection."""
-
-    def _make_manager(self):
-        with patch("core.mhwd_manager.get_logger"):
-            from core.mhwd_manager import MhwdManager
-
-            return MhwdManager()
-
-    SAMPLE_LA_OUTPUT = """> All PCI configs:
---------------------------------------------------------------------------------
-                  NAME               VERSION          FREEDRIVER           TYPE
---------------------------------------------------------------------------------
-          video-nvidia            2025.09.29               false            PCI
-    video-nvidia-570xx            2025.09.29               false            PCI
-           video-linux            2024.05.06                true            PCI
-     video-modesetting            2020.01.13                true            PCI
-     network-r8168            2023.09.12                true            PCI
-
-Warning: No USB configs found!
-"""
-
-    @patch("subprocess.run")
-    def test_parse_all_drivers(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        self.assertEqual(len(drivers), 5)
-        names = [d.name for d in drivers]
-        self.assertIn("video-nvidia", names)
-        self.assertIn("video-linux", names)
-        self.assertIn("network-r8168", names)
-
-    @patch("subprocess.run")
-    def test_driver_categories(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        r8168 = next(d for d in drivers if d.name == "network-r8168")
-        self.assertEqual(nvidia.category, "video")
-        self.assertEqual(r8168.category, "network")
-
-    @patch("subprocess.run")
-    def test_free_driver_flag(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        linux = next(d for d in drivers if d.name == "video-linux")
-        self.assertFalse(nvidia.free_driver)
-        self.assertTrue(linux.free_driver)
-
-    @patch("subprocess.run")
-    def test_is_nvidia_property(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        linux = next(d for d in drivers if d.name == "video-linux")
-        self.assertTrue(nvidia.is_nvidia)
-        self.assertFalse(linux.is_nvidia)
-
-    def test_nvidia_conflict_detection(self):
-        mgr = self._make_manager()
-        from core.mhwd_manager import MhwdDriver
-
-        installed_nvidia = MhwdDriver(
-            name="video-nvidia",
-            version="2025",
-            free_driver=False,
-            bus_type="PCI",
-            installed=True,
-        )
-        with patch.object(
-            mgr, "get_installed_drivers", return_value=[installed_nvidia]
-        ):
-            allowed, reason = mgr.can_install_nvidia("video-nvidia-570xx")
-            self.assertFalse(allowed)
-            self.assertIn("video-nvidia", reason)
-
-    def test_nvidia_same_driver_allowed(self):
-        mgr = self._make_manager()
-        from core.mhwd_manager import MhwdDriver
-
-        installed = MhwdDriver(
-            name="video-nvidia",
-            version="2025",
-            free_driver=False,
-            bus_type="PCI",
-            installed=True,
-        )
-        with patch.object(mgr, "get_installed_drivers", return_value=[installed]):
-            allowed, _ = mgr.can_install_nvidia("video-nvidia")
-            self.assertTrue(allowed)
-
-    def test_non_nvidia_always_allowed(self):
-        mgr = self._make_manager()
-        allowed, _ = mgr.can_install_nvidia("video-linux")
-        self.assertTrue(allowed)
-
-    @patch("subprocess.run")
-    def test_display_name(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia570 = next(d for d in drivers if d.name == "video-nvidia-570xx")
-        self.assertEqual(nvidia570.display_name, "video nvidia 570xx")
-
-    SAMPLE_DETAILED_OUTPUT = """--------------------------------------------------------------------------------
-> PCI Device: /devices/pci0000:00/0000:01:00.0 (0300:10de:2182)
-  Display controller nVidia Corporation TU116 [GeForce GTX 1660 Ti]
---------------------------------------------------------------------------------
-  > INSTALLED:
-
-   NAME:        video-nvidia
-   ATTACHED:    PCI
-   VERSION:     2025.09.29
-   INFO:        Closed source NVIDIA drivers for linux.
-   PRIORITY:    7
-   FREEDRIVER:  false
-
-  > AVAILABLE:
-
-   NAME:        video-nvidia-570xx
-   ATTACHED:    PCI
-   VERSION:     2025.09.29
-   INFO:        Closed source NVIDIA 570xx drivers for linux.
-   PRIORITY:    5
-   FREEDRIVER:  false
-
-"""
-
-    @patch("subprocess.run")
-    def test_parse_detailed(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout=self.SAMPLE_DETAILED_OUTPUT
-        )
-        mgr = self._make_manager()
-        devices = mgr.get_detailed_devices()
-        self.assertEqual(len(devices), 1)
-        dev = devices[0]
-        self.assertEqual(dev.class_id, "0300")
-        self.assertIn("nVidia", dev.description)
-        self.assertEqual(len(dev.installed_configs), 1)
-        self.assertEqual(dev.installed_configs[0].name, "video-nvidia")
-        self.assertEqual(len(dev.available_configs), 1)
-        self.assertEqual(dev.available_configs[0].name, "video-nvidia-570xx")
 
 
 # ======================================================================

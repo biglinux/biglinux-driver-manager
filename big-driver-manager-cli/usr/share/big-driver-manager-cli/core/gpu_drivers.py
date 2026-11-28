@@ -1,10 +1,8 @@
 """Video drivers for the interface, decided by core.gpu instead of mhwd.
 
-Offers the same surface the interface used from MhwdManager
-(get_video_drivers, install/switch/remove_driver, can_install_nvidia,
-cancel_operation), so the page that lists NVIDIA drivers only had to change
-which manager it creates. Every action runs ``big-driver-manager-cli gpu ...``
-through pkexec.
+The video page lists them (get_video_drivers) and acts on them
+(install/switch/remove_driver, can_install_nvidia, cancel_operation). Every
+action runs ``big-driver-manager-cli gpu ...`` through pkexec.
 """
 
 from __future__ import annotations
@@ -32,7 +30,7 @@ def driver_name(branch: str) -> str:
 
 @dataclass
 class VideoDriver:
-    """One installable video driver, with the attributes MhwdDriver had."""
+    """One installable video driver, named as mhwd named its configurations."""
 
     name: str
     version: str = ""

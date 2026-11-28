@@ -1,9 +1,7 @@
 [Unit]
 Description=Big Driver Manager — periodic driver check
-# People only: never the login screen's accounts (system ones, and GDM's,
-# whose user manager says so).
+# People only: never the login screen's system accounts.
 ConditionUser=!@system
-ConditionEnvironment=!XDG_SESSION_CLASS=greeter
 
 [Timer]
 # First check ~90 seconds after login

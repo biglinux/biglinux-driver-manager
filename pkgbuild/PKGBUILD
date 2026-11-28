@@ -38,7 +38,7 @@ package_big-driver-manager-cli() {
     optdepends=(
         'nvidia-prime: prime-run, render offload to the NVIDIA GPU'
         'xorg-xrandr: NVIDIA as the primary GPU in Xorg sessions'
-        'mhwd: the old mhwd video configurations (still listed by the interface)'
+        'mhwd: install or remove mhwd configurations (big-drivers mhwd)'
         'avahi: discover network printers and scanners'
         'pamac-gtk: build drivers that only exist in the AUR'
     )

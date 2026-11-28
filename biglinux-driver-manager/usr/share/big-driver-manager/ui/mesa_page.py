@@ -54,7 +54,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.mesa_manager = MesaManager()
         # Video drivers through big-driver-manager-cli (no mhwd)
-        self.mhwd_manager = GpuDriverManager()
+        self.video_drivers = GpuDriverManager()
         self.pkg_manager = PackageManager.get_default()
         self.progress_dialog = None
         self._show_all = False
@@ -1113,9 +1113,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self.progress_dialog.show_progress(
             _("Installing {}").format(driver.display_name),
             _("Preparing installation..."),
-            cancel_callback=self.mhwd_manager.cancel_operation,
+            cancel_callback=self.video_drivers.cancel_operation,
         )
-        self.mhwd_manager.install_driver(
+        self.video_drivers.install_driver(
             driver,
             progress_callback=self._on_progress_update,
             output_callback=self._on_terminal_output,
@@ -1155,9 +1155,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self.progress_dialog.show_progress(
             _("Switching to {}").format(driver.display_name),
             _("Replacing current NVIDIA driver..."),
-            cancel_callback=self.mhwd_manager.cancel_operation,
+            cancel_callback=self.video_drivers.cancel_operation,
         )
-        self.mhwd_manager.switch_driver(
+        self.video_drivers.switch_driver(
             driver,
             progress_callback=self._on_progress_update,
             output_callback=self._on_terminal_output,
@@ -1191,9 +1191,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self.progress_dialog.show_progress(
             _("Removing {}").format(driver.display_name),
             _("Preparing removal..."),
-            cancel_callback=self.mhwd_manager.cancel_operation,
+            cancel_callback=self.video_drivers.cancel_operation,
         )
-        self.mhwd_manager.remove_driver(
+        self.video_drivers.remove_driver(
             driver,
             progress_callback=self._on_progress_update,
             output_callback=self._on_terminal_output,
@@ -1365,10 +1365,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
             return
         name = pkg["name"]
         self._start_package_operation(
-            self.mhwd_manager,
+            self.video_drivers,
             _("Installing {}").format(name),
             partial(
-                self.mhwd_manager.install_repo_packages,
+                self.video_drivers.install_repo_packages,
                 [name],
                 operation_name=_("Installing {}").format(name),
             ),
@@ -1400,10 +1400,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
             return
         name = pkg["name"]
         self._start_package_operation(
-            self.mhwd_manager,
+            self.video_drivers,
             _("Removing {}").format(name),
             partial(
-                self.mhwd_manager.remove_packages,
+                self.video_drivers.remove_packages,
                 [name],
                 operation_name=_("Removing {}").format(name),
             ),

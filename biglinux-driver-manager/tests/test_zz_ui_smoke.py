@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Headless UI smoke tests using fake gi bindings."""
 
 from __future__ import annotations
@@ -13,7 +10,6 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(
     0,
@@ -21,7 +17,6 @@ sys.path.insert(
 )
 
 from gi_fakes import install_fake_gi, reload_ui_modules
-
 
 install_fake_gi()
 
@@ -447,7 +442,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         self.assertTrue(progress.output)
 
         mesa_mod = importlib.import_module("ui.mesa_page")
-        from core.mhwd_manager import MhwdDriver
+        from core.gpu_drivers import VideoDriver
 
         with patch.object(
             mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
@@ -476,29 +471,25 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             ],
         }
         mhwd_drivers = [
-            MhwdDriver(
+            VideoDriver(
                 name="video-nvidia",
                 version="570.86",
-                free_driver=False,
-                bus_type="PCI",
                 installed=True,
                 compatible=True,
-                category="video",
+                recommended=True,
+                branch="current",
             ),
-            MhwdDriver(
-                name="video-nvidia-570xx",
-                version="570.86",
-                free_driver=False,
-                bus_type="PCI",
+            VideoDriver(
+                name="video-nvidia-580xx",
+                version="580.95",
                 compatible=True,
-                category="video",
+                branch="580xx",
             ),
-            MhwdDriver(
+            VideoDriver(
                 name="video-virtualmachine",
-                version="1.0",
                 free_driver=True,
-                bus_type="PCI",
-                category="video",
+                compatible=True,
+                packages=("qemu-guest-agent",),
             ),
         ]
         mesa.set_preloaded_data(drivers, gpu_info, mhwd_drivers)
