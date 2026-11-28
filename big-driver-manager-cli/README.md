@@ -90,6 +90,11 @@ the whole desktop when the package is `mesa`. Both forms pass `--unneeded`,
 so Pamac leaves a package that others need; the verb then names it and
 exits `1`.
 
+As root on live media, where nobody is there to answer Pamac, both verbs run
+pacman instead (`-S --noconfirm --needed`, `-S --noconfirm`, `-R --noconfirm`,
+`-Rns --noconfirm`; no cascade form). `remove` refuses the running kernel's
+package, as `kernel remove` does.
+
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through
 pkexec, `126` means the password prompt was dismissed and `127` not
@@ -143,7 +148,9 @@ transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
 applied it runs `gpu configure` as root, which also loads the module. `remove`
 hands `pamac remove` every package of the installed NVIDIA branch, plus
-`nvidia-prime`, and needs nothing after it. `gpu plan --json` gives what both need: `install`, `replace`
+`nvidia-prime`, and needs nothing after it. `install --free` refuses while the
+proprietary NVIDIA driver is installed: its module would still load at the
+next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
 (the installed NVIDIA packages the plan does not keep: another branch, or the
 other module flavour), `missing` (driver packages the repositories lack, which
 stop the install before Pamac runs) and `services`.
@@ -156,6 +163,8 @@ removes the NVIDIA files, the GPU mode and the fallback, rebuilds the
 initramfs (not on live media) and enables the plan's services (the virtual
 machine tools, switcheroo-control). With a branch installed and no NVIDIA card
 (CUDA, an external GPU unplugged) it changes nothing.
+It loads only the drivers whose module the running kernel has (`modinfo`):
+without `wl`, the open Broadcom drivers stay loaded.
 
 `big-driver-manager-nvidia.hook` runs `gpu configure` without loading the
 module after any transaction that installs or removes an NVIDIA userspace

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 18:09-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -27,12 +27,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: fejl: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr "Godkendelse er påkrævet for at installere eller fjerne drivere"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Godkendelse er påkrævet for at opsætte grafikdrivere"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Installer eller fjern drivere, kerner og Mesa"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Opsæt grafikdrivere og hardwarekonfigurationer"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -174,10 +174,50 @@ msgstr "de drivere, denne maskine har brug for"
 msgid "which GPU draws the screen"
 msgstr "hvilken GPU der tegner skærmen"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} er den kørende kerne. Start computeren med en anden kerne for at fjerne "
+"den."
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} kan ikke styre denne GPU (kompatible: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} understøtter ikke Wayland: brug en X11-session"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "ingen NVIDIA-GPU i denne computer"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "ingen pakke {module} til {kernels}: bygger den med {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "none"
+msgstr "ingen"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: ingen understøttet NVIDIA-driver, beholder nouveau"
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "En fil, som SDDM læser efter softwareindstillingerne, sætter "
 "GreeterEnvironment; SDDM's loginskærm beholder hardwaredriveren."
@@ -238,15 +278,15 @@ msgstr "Installer det med: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
 "Installerer de drivere, som denne maskine har brug for. På et installeret "
-"system installerer Pamac dem og spørger i terminalen, hvorefter "
-"systemfilerne opsættes som administrator; på live-medier og med --root eller "
-"--pmconfig installerer pacman dem."
+"system installerer Pamac dem og spørger i terminalen, hvorefter systemfilerne"
+" opsættes som administrator; på live-medier og med --root eller --pmconfig "
+"installerer pacman dem."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -292,12 +332,12 @@ msgstr "NVIDIA-driverpakker mangler i arkiverne: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
-"NVIDIA indlæses stadig, selvom reserveløsningen blokerer det; genstarter "
-"ikke igen. Genopbyg initramfs (mkinitcpio -P), eller fjern NVIDIA-driveren "
-"fra en tekstkonsol."
+"NVIDIA indlæses stadig, selvom reserveløsningen blokerer det; genstarter ikke"
+" igen. Genopbyg initramfs (mkinitcpio -P), eller fjern NVIDIA-driveren fra en"
+" tekstkonsol."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
@@ -332,8 +372,8 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Genopbygning af initramfs mislykkedes; næste opstart indlæser muligvis "
-"NVIDIA igen."
+"Genopbygning af initramfs mislykkedes; næste opstart indlæser muligvis NVIDIA"
+" igen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -384,6 +424,14 @@ msgstr ""
 "opstartspunktet uden proprietære drivere."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"Den proprietære NVIDIA-driver er installeret: fjern den først med 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Den proprietære NVIDIA-driver er ikke installeret"
 
@@ -408,11 +456,11 @@ msgstr "De installerede pakker kunne ikke læses; intet blev ændret."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
-"Loginskærmen kom heller ikke frem med softwaregengivelse; den genstartes "
-"ikke igen."
+"Loginskærmen kom heller ikke frem med softwaregengivelse; den genstartes ikke"
+" igen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -476,10 +524,6 @@ msgstr "ingen skærmcontroller"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no driver"
 msgstr "ingen driver"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "ingen"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "not installed"
@@ -572,6 +616,37 @@ msgstr ""
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: falder tilbage til nouveau, open source-driveren til NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in "
+"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf sætter display-setup-script, som LightDM kører i "
+"stedet for denne tilstands: flyt linjen til en fil i "
+"/etc/lightdm/lightdm.conf.d, hvor denne tilstand kører den efter sin egen"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "GPU-tilstande kræver en integreret GPU og en NVIDIA-GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"NVIDIA styrer Xorg-sessioner efter en genstart; Wayland-sessioner beholder "
+"den integrerede GPU på skærmen"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "initramfs skal genopbygges (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "ukendt GPU-tilstand: {mode} (brug {modes})"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -830,16 +905,6 @@ msgid "{} is the only installed kernel."
 msgstr "{} er den eneste installerede kerne."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} er den kørende kerne. Start computeren med en anden kerne for at fjerne "
-"den."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} fjernet."
@@ -860,19 +925,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Din nuværende kerne bruger drivermoduler, der endnu ikke er tilgængelige for "
-"linux-big:\n"
+"Din nuværende kerne bruger drivermoduler, der endnu ikke er tilgængelige for linux-big:\n"
 "{}\n"
 "\n"
-"Uden dem ville linux-big starte uden disse drivere (for eksempel uden NVIDIA-"
-"driveren), så den tilbydes ikke for nu."
+"Uden dem ville linux-big starte uden disse drivere (for eksempel uden NVIDIA-driveren), så den tilbydes ikke for nu."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -977,8 +1038,8 @@ msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
 msgstr ""
-"Grafikdriveren startede ikke, så skærmen tegnes uden acceleration og kan "
-"være langsom. Brug Driverhåndtering til at rette det."
+"Grafikdriveren startede ikke, så skærmen tegnes uden acceleration og kan være"
+" langsom. Brug Driverhåndtering til at rette det."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -986,9 +1047,8 @@ msgstr "Ingen grafikdriver"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
 "Ingen grafikdriver er indlæst: skærmen bruger computerens basale video med "
 "fast opløsning og uden acceleration. Brug Driverhåndtering til at installere "
@@ -997,6 +1057,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Åbn Driverhåndtering"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Godkendelse er påkrævet for at installere eller fjerne drivere"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Installer eller fjern drivere, kerner og Mesa"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "fjern den proprietære NVIDIA-driver"
@@ -1025,8 +1091,8 @@ msgstr "Åbn Driverhåndtering"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Skifter Mesa-grafikstakken mellem dens varianter. Den gamle variant "
-#~ "erstattes i én transaktion: intet, der afhænger af Mesa, fjernes."
+#~ "Skifter Mesa-grafikstakken mellem dens varianter. Den gamle variant erstattes"
+#~ " i én transaktion: intet, der afhænger af Mesa, fjernes."
 
 #~ msgid "show what switching would do"
 #~ msgstr "vis hvad skiftet ville gøre"

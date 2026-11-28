@@ -44,6 +44,22 @@ class TestModes(unittest.TestCase):
             self.assertTrue(change.needs_initramfs)
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
 
+    def test_lightdm_conf_overriding_the_mode_is_reported(self):
+        # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
+        for conf, reported in (
+            ("[Seat:*]\ndisplay-setup-script=/usr/bin/x\n", True),
+            ("[Seat:*]\n#display-setup-script=/usr/bin/x\n", False),
+            ("[LightDM]\ndisplay-setup-script=/usr/bin/x\n", False),
+        ):
+            with TemporaryDirectory() as t:
+                root = Path(t)
+                _with_display_managers(root, "lightdm")
+                (root / "etc/lightdm/lightdm.conf").write_text(conf)
+                change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertEqual(
+                any("lightdm.conf sets" in n for n in change.notes), reported, conf
+            )
+
     def test_back_to_hybrid_removes_every_override(self):
         with TemporaryDirectory() as t:
             root = Path(t)
@@ -398,7 +414,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
             patch.object(
-                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+                gpu_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(gpu_cli, "_print"),
@@ -435,7 +451,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
             patch.object(
-                gpu_cli.kernel_cli, "_pamac", return_value=pamac_code
+                gpu_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(gpu_cli, "_describe_plan"),

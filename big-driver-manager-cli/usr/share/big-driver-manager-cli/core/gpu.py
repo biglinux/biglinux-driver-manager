@@ -25,6 +25,7 @@ import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
 
@@ -364,8 +365,11 @@ def force_branch(choice: NvidiaChoice, branch: str) -> None:
     """Use ``branch`` instead of the recommended one (the user chose it)."""
     if branch not in choice.compatible:
         raise ValueError(
-            f"NVIDIA {branch} does not drive this GPU "
-            f"(compatible: {', '.join(choice.compatible) or 'none'})"
+            _(
+                "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+            ).format(
+                branch=branch, compatible=", ".join(choice.compatible) or _("none")
+            )
         )
     choice.branch = branch
     choice.open_module = (
@@ -463,7 +467,9 @@ def _kernel_module_packages(
         packages.append(dkms)
         packages.extend(f"{kernel}-headers" for kernel in missing)
         plan.notes.append(
-            f"no {module} package for {', '.join(missing)}: building it with {dkms}"
+            _("no {module} package for {kernels}: building it with {dkms}").format(
+                module=module, kernels=", ".join(missing), dkms=dkms
+            )
         )
     return packages
 
@@ -502,7 +508,7 @@ def build_plan(
     wanted: list[str] = []
     installed = installed or set()
     if nvidia_branch and not nvidia:
-        raise ValueError("no NVIDIA GPU in this machine")
+        raise ValueError(_("no NVIDIA GPU in this machine"))
 
     if nvidia and nonfree:
         choice = choose_nvidia(devices, chips if chips is not None else {})
@@ -510,7 +516,9 @@ def build_plan(
             force_branch(choice, nvidia_branch)
         plan.nvidia = choice
         for label in choice.unsupported:
-            plan.notes.append(f"{label}: no supported NVIDIA driver, keeping nouveau")
+            plan.notes.append(
+                _("{}: no supported NVIDIA driver, keeping nouveau").format(label)
+            )
         if choice.branch:
             branch = BRANCHES[choice.branch]
             wanted += branch.utils
@@ -528,7 +536,9 @@ def build_plan(
             plan.load.append(["modprobe", "nvidia_drm"])
             if not branch.wayland:
                 plan.notes.append(
-                    f"NVIDIA {branch.name} has no Wayland support: use an X11 session"
+                    _("NVIDIA {} has no Wayland support: use an X11 session").format(
+                        branch.name
+                    )
                 )
             if plan.hybrid:
                 wanted += ["nvidia-prime", "switcheroo-control"]
@@ -618,6 +628,17 @@ def write_atomically(target: Path, content: str) -> None:
         os.chmod(directory, 0o755)
     staged = target.with_name(f".{target.name}.{os.getpid()}")
     staged.unlink(missing_ok=True)
+    # A writer killed between write and replace left its staging file.
+    prefix = f".{target.name}."
+    for leftover in target.parent.iterdir():
+        pid = leftover.name.removeprefix(prefix)
+        if (
+            leftover.name.startswith(prefix)
+            and pid.isdigit()
+            and not Path("/proc", pid).exists()
+            and leftover.lstat().st_uid == os.geteuid()
+        ):
+            leftover.unlink(missing_ok=True)
     try:
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         with os.fdopen(fd, "w", encoding="utf-8") as staging:

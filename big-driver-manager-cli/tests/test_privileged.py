@@ -43,6 +43,17 @@ class TestPamacForms(unittest.TestCase):
                 if options[0] == "remove":
                     self.assertIn("--unneeded", options)
 
+    def test_live_pacman_forms(self):
+        self.assertEqual(
+            privileged.cli_to_pacman("remove", [], ["x"]),
+            ["/usr/bin/pacman", "-R", "--noconfirm", "x"],
+        )
+        for options in privileged._PACMAN_FORMS.values():
+            # With --noconfirm a cascade removes the whole desktop for mesa.
+            self.assertFalse(
+                any(o.startswith("-Rc") or o == "--cascade" for o in options)
+            )
+
     def test_unknown_verbs_are_refused(self):
         for verb in ("upgrade", "sync", "-U", ""):
             with self.subTest(verb=verb), self.assertRaises(PrivilegedRequestError):

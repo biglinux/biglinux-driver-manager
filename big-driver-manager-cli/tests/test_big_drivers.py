@@ -105,7 +105,7 @@ def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac=
     with (
         patch.object(kernel_cli, "KernelManager", return_value=manager),
         patch.object(kernel_cli.gpu, "installed_packages", return_value=set(installed)),
-        patch.object(kernel_cli, "_pamac", return_value=pamac) as pamac_run,
+        patch.object(kernel_cli, "run_pamac", return_value=pamac) as pamac_run,
         patch.object(kernel_cli, "elevate", return_value=0) as elevate,
         patch.object(kernel_cli.sys.stdin, "isatty", return_value=stdin_tty),
         redirect_stdout(out),

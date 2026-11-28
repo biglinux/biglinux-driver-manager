@@ -117,7 +117,7 @@ def from_mhwd_kernel(argv: list[str]) -> list[str]:
 # --------------------------------------------------------------------------
 
 
-def _error(text: str) -> None:
+def print_error(text: str) -> None:
     print(term.fail(text), file=sys.stderr, flush=True)
 
 
@@ -125,7 +125,7 @@ def elevate(argv: list[str]) -> int:
     """Run the same request as root through pkexec: polkit asks for the
     password in the terminal. Without a terminal there is nobody to ask."""
     if not sys.stdin.isatty():
-        _error(_("This needs administrator rights: run it with sudo or pkexec."))
+        print_error(_("This needs administrator rights: run it with sudo or pkexec."))
         return EXIT_NOT_ROOT
     color = "always" if term.enabled() else "never"
     print(term.step(_("Administrator rights are needed; asking for the password...")))
@@ -133,15 +133,15 @@ def elevate(argv: list[str]) -> int:
     try:
         os.execvp(PKEXEC, [PKEXEC, CLI_BIN, f"--color={color}", *argv])
     except OSError as error:
-        _error(str(error))
+        print_error(str(error))
     return EXIT_NOT_ROOT
 
 
-def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
+def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     if args.yes:
         return True
     if not sys.stdin.isatty():
-        _error(_("There is no terminal to confirm in: add --yes."))
+        print_error(_("There is no terminal to confirm in: add --yes."))
         return False
     choices = _("[Y/n]") if default else _("[y/N]")
     prompt = f"{term.style('?', 'bold', 'magenta')} {term.bold(question)} {choices} "
@@ -157,7 +157,7 @@ def _confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     return answer[0] in {"y", _("y")[:1].lower()}
 
 
-def _pamac(arguments: list[str]) -> int:
+def run_pamac(arguments: list[str]) -> int:
     """pamac as the calling user, in the terminal: it shows the transaction
     and asks its own questions there."""
     cmd = [PAMAC, *arguments]
@@ -170,7 +170,7 @@ def _pamac(arguments: list[str]) -> int:
         with subprocess.Popen(cmd) as process:
             return process.wait()
     except OSError as error:
-        _error(str(error))
+        print_error(str(error))
         return EXIT_FAILED
     finally:
         signal.signal(signal.SIGINT, previous)
@@ -398,7 +398,7 @@ def _install(args: argparse.Namespace) -> int:
     try:
         validate_packages([name])
     except PrivilegedRequestError as error:
-        _error(str(error))
+        print_error(str(error))
         return EXIT_USAGE
     manager = KernelManager()
     print(
@@ -412,7 +412,9 @@ def _install(args: argparse.Namespace) -> int:
     }
     kernel = available.get(name)
     if kernel is None:
-        _error(_("{} is not a kernel in the configured repositories.").format(name))
+        print_error(
+            _("{} is not a kernel in the configured repositories.").format(name)
+        )
         print(
             "  "
             + term.dim(_("See the kernels you can install with: "))
@@ -422,7 +424,7 @@ def _install(args: argparse.Namespace) -> int:
 
     plan = manager.plan_kernel_install(name)
     if not plan.allowed:
-        _error(_("{} cannot be installed now.").format(name))
+        print_error(_("{} cannot be installed now.").format(name))
         for line in plan.blocked_reason.splitlines():
             print("  " + line)
         return EXIT_FAILED
@@ -441,14 +443,14 @@ def _install(args: argparse.Namespace) -> int:
 
     running = manager.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
-    if not _confirm(_("Install these packages?"), True, args):
+    if not confirm(_("Install these packages?"), True, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = _pamac(["install", *packages])
+    code = run_pamac(["install", *packages])
     print()
     if code != 0:
-        _error(
+        print_error(
             _("Installing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             )
@@ -464,16 +466,16 @@ def _remove(args: argparse.Namespace) -> int:
     try:
         validate_packages([name])
     except PrivilegedRequestError as error:
-        _error(str(error))
+        print_error(str(error))
         return EXIT_USAGE
     manager = KernelManager()
     installed = {k["name"]: k for k in manager.get_installed_kernels()}
     kernel = installed.get(name)
     if kernel is None:
-        _error(_("{} is not installed.").format(name))
+        print_error(_("{} is not installed.").format(name))
         return EXIT_FAILED
     if kernel.get("source") == "manual":
-        _error(
+        print_error(
             _("{} was installed without a package; remove its files by hand.").format(
                 name
             )
@@ -485,7 +487,7 @@ def _remove(args: argparse.Namespace) -> int:
     # running kernel is never removed, as mhwd-kernel does.
     in_use = manager.running_kernel_in(packages)
     if in_use:
-        _error(
+        print_error(
             _(
                 "{} is the running kernel. Start the computer with another kernel to remove it."
             ).format(in_use)
@@ -497,18 +499,18 @@ def _remove(args: argparse.Namespace) -> int:
         if k["name"] != name and k.get("source") != "manual"
     ]
     if not others:
-        _error(_("{} is the only installed kernel.").format(name))
+        print_error(_("{} is the only installed kernel.").format(name))
         return EXIT_FAILED
 
     _summary(_("Remove a kernel"), kernel, packages, running)
-    if not _confirm(_("Remove these packages?"), False, args):
+    if not confirm(_("Remove these packages?"), False, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = _pamac(["remove", *packages])
+    code = run_pamac(["remove", *packages])
     print()
     if code != 0:
-        _error(
+        print_error(
             _("Removing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             )

@@ -575,8 +575,25 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> None:
     _enable_services(plan, root)
 
 
+def _module_exists(name: str) -> bool:
+    """The running kernel has the module: its own package or a DKMS build."""
+    try:
+        result = subprocess.run(
+            ["modinfo", "-F", "filename", name], capture_output=True, check=False
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
 def _load_modules(commands: list[list[str]]) -> None:
-    for cmd in commands:
+    """The plan's commands for the drivers the running kernel has a module
+    for. The plan recommends drivers: without wl, unloading the open Broadcom
+    drivers would leave the card with none."""
+    missing = {c[-1] for c in commands if "-r" not in c and not _module_exists(c[-1])}
+    if "wl" in missing:
+        missing.update(gpu.BROADCOM_OPEN_MODULES)
+    for cmd in (c for c in commands if c[-1] not in missing):
         # Unloading a module that is not loaded "fails" too: not news.
         if not _run(cmd) and "-r" not in cmd:
             _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
@@ -682,6 +699,16 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     transaction as the calling user; then the system files as root."""
     installed = gpu.installed_packages()
     kernels = gpu.installed_kernels()
+    if not _nonfree(args) and gpu.installed_branch(installed):
+        # Open source drivers only cannot hold while the proprietary one stays:
+        # its module loads at the next boot.
+        _error(
+            _(
+                "The NVIDIA proprietary driver is installed: remove it first with "
+                "'big-drivers gpu remove'."
+            )
+        )
+        return EXIT_USAGE
     try:
         plan = _build_plan(args, installed, kernels)
     except ValueError as error:
@@ -703,7 +730,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
         request = ["install", *plan.install]
         if replaced:
             request += ["--remove", *replaced]
-        code = kernel_cli._pamac(request)
+        code = kernel_cli.run_pamac(request)
         if code != 0:
             _error(
                 _("Installing the drivers failed (Pamac exit code {}).").format(code)
@@ -729,7 +756,7 @@ def _remove() -> int:
             _error(_("Removing the NVIDIA driver failed."))
             return EXIT_FAILED
         return _configure()
-    code = kernel_cli._pamac(["remove", *packages])
+    code = kernel_cli.run_pamac(["remove", *packages])
     if code != 0:
         _error(
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)
@@ -764,11 +791,8 @@ def _configure(load: bool = True) -> int:
         _done(_("Graphics drivers ready."))
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
-    # Broadcom wl once installed; the plan's commands are recommendations, and
-    # without the package they would only unload the open Wi-Fi drivers.
-    wl = any(p == "broadcom-wl-dkms" or p.endswith("-broadcom-wl") for p in installed)
-    if load and wl:
-        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
+    if load:
+        _load_modules(plan.load)
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK
@@ -789,8 +813,9 @@ def _clean_up_nvidia(root: Path) -> None:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {}").format(root / relative)))
-    if (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists():
-        _run(["mkinitcpio", "-P"])
+    rebuild = (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists()
+    if rebuild and not _run(["mkinitcpio", "-P"]):
+        _error(_("Rebuilding the initramfs failed."))
 
 
 def _clear_persisted_fallback(root: Path) -> None:
@@ -800,8 +825,9 @@ def _clear_persisted_fallback(root: Path) -> None:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
-    if in_initramfs and root == Path("/") and not LIVE_MARKER.exists():
-        _run(["mkinitcpio", "-P"])
+    rebuild = in_initramfs and root == Path("/") and not LIVE_MARKER.exists()
+    if rebuild and not _run(["mkinitcpio", "-P"]):
+        _error(_("Rebuilding the initramfs failed."))
 
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
@@ -1005,6 +1031,9 @@ def _safe_video(cause: str) -> int:
                 "not restarting it again."
             )
         )
+        # Remembered before it was known to work: the next boots try the
+        # hardware driver again instead of software that fails too.
+        gpu_fallback.forget_safe_video(Path("/"))
         return EXIT_FAILED
     sddm = None
     if DISPLAY_MANAGER.resolve().name == "sddm.service":

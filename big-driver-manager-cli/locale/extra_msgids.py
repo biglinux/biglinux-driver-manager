@@ -25,5 +25,5 @@ _("%(prog)s: error: %(message)s\n")
 
 # polkit (usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy),
 # written into the policy by scripts/update-translations.sh
-_("Install or remove drivers, kernels and Mesa")
-_("Authentication is required to install or remove drivers")
+_("Set up graphics drivers and hardware configurations")
+_("Authentication is required to set up graphics drivers")

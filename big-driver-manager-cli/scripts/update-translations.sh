@@ -18,7 +18,8 @@ xgettext --language=Python --from-code=UTF-8 --add-location=file \
     --package-name="$domain" --msgid-bugs-address="https://github.com/biglinux/$domain" \
     --output="locale/$domain.pot" \
     usr/bin/big-driver-manager-cli \
-    "$core/kernel_cli.py" "$core/gpu_cli.py" "$core/kernel_manager.py" \
+    "$core/kernel_cli.py" "$core/gpu_cli.py" "$core/gpu.py" "$core/gpu_mode.py" \
+    "$core/kernel_manager.py" \
     "$core/mesa_cli.py" "$core/mesa_manager.py" \
     locale/extra_msgids.py
 xgettext --language=Shell --from-code=UTF-8 --add-location=file --join-existing --sort-by-file \

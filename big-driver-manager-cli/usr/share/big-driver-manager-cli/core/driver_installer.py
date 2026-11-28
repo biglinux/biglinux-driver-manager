@@ -20,8 +20,13 @@ _DKMS_BUILD_DEPS = ("dkms", "base-devel")
 
 
 def _is_in_repo(package: str) -> bool:
-    """Check if a package is available in the enabled pacman repositories."""
-    return package in fetch_repo_package_set()
+    """Check if a package is available in the enabled pacman repositories.
+
+    An empty list means pacman could not be read: the name goes to Pamac as
+    a repository package, which it resolves itself, never to an AUR build.
+    """
+    repo = fetch_repo_package_set()
+    return not repo or package in repo
 
 
 def missing_dkms_prerequisites(installed: set[str], available: set[str]) -> list[str]:
