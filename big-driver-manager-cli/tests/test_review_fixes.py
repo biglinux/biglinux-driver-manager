@@ -290,14 +290,16 @@ class TestRootRedirection(unittest.TestCase):
 
         modes = {
             "/opt/mhwd": st.S_IFDIR | 0o777,
-            "/opt/mhwd/x.conf": st.S_IFREG | 0o644,
+            "/opt/mhwd/pacman-mhwd.conf": st.S_IFREG | 0o644,
         }
 
         def lstat(path):
             mode = modes.get(str(path), st.S_IFDIR | 0o755)
             return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
-        args = argparse.Namespace(root=None, pmconfig=Path("/opt/mhwd/x.conf"))
+        args = argparse.Namespace(
+            root=None, pmconfig=Path("/opt/mhwd/pacman-mhwd.conf")
+        )
         with mounts(), patch.object(gpu_cli.os, "lstat", side_effect=lstat):
             reason = gpu_cli._refuse_redirection(args)
         self.assertIn("/opt/mhwd is writable", reason)
@@ -313,23 +315,26 @@ class TestRootRedirection(unittest.TestCase):
             ):
                 with self.subTest(args=args):
                     reason = gpu_cli._refuse_redirection(args)
-                    self.assertRegex(reason, "resolves to|contains [.][.]")
+                    self.assertRegex(reason, "resolves to|contains [.][.]|only /opt")
 
-    def test_removable_media_and_pseudo_files_are_refused(self):
+    def test_a_target_on_removable_media_is_refused(self):
         stick = "/run/media/user/stick"
         with mounts(nosuid=(stick,)):
-            for args in (
-                argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None),
-                argparse.Namespace(root=None, pmconfig=Path(f"{stick}/pacman.conf")),
-            ):
-                with self.subTest(args=args):
-                    reason = gpu_cli._refuse_redirection(args)
-                    self.assertIn("nosuid mount", reason)
-        # Root-owned, mode 0444, in a 0555 directory: content of the caller's argv.
-        args = argparse.Namespace(
-            root=None, pmconfig=Path(f"/proc/{os.getpid()}/cmdline")
-        )
-        self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
+            args = argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None)
+            self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
+
+    def test_only_the_offline_repository_configuration_is_accepted(self):
+        for path in (
+            # Root-owned, mode 0444, in a 0555 directory: the caller's argv,
+            # on a /proc mounted without nosuid in the installer's target.
+            "/tmp/calamares-root/proc/4242/cmdline",
+            "/etc/pacman.conf",
+            "/run/media/user/stick/pacman.conf",
+        ):
+            with self.subTest(path=path), mounts():
+                args = argparse.Namespace(root=None, pmconfig=Path(path))
+                reason = gpu_cli._refuse_redirection(args)
+                self.assertIn("only /opt/mhwd/pacman-mhwd.conf", reason)
 
 
 class TestPrivilegedEntry(unittest.TestCase):

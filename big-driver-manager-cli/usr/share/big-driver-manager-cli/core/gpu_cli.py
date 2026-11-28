@@ -214,7 +214,8 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
     root's alone -- the installer's target, the live medium's /opt/mhwd --
     whoever asks (pkexec reaches here too, and so does the installer, which
     the live session starts through pkexec): named without a symbolic link or
-    "..", on a mount that honours setuid bits, owned by root up to /."""
+    "..", on a mount that honours setuid bits, owned by root up to /; and
+    --pmconfig names the live medium's offline repository."""
     root = getattr(args, "root", None)
     if root:
         reason = _unresolved(root) or _untrusted_mount(root)
@@ -228,6 +229,11 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
             return f"--root refused: {reason}"
     pmconfig = getattr(args, "pmconfig", None)
     if pmconfig:
+        # A configuration's content is what counts, and ownership cannot
+        # vouch for it (/proc/PID/cmdline is root's, its text the caller's):
+        # only the live medium's offline repository, its one user.
+        if Path(os.path.abspath(pmconfig)) != OFFLINE_PACMAN_CONFIG:
+            return f"--pmconfig refused: only {OFFLINE_PACMAN_CONFIG} is accepted"
         reason = _unresolved(pmconfig) or _untrusted_mount(pmconfig)
         reason = reason or _untrusted_ancestor(pmconfig)
         for path in (pmconfig, pmconfig.parent):
@@ -940,14 +946,6 @@ def _boot() -> int:
     """Before the display manager: keep hybrid machines in their mode."""
     live = LIVE_MARKER.exists()
     devices = gpu.scan_pci()
-    if live:
-        # Live media: world-readable render nodes for the NVIDIA proprietary
-        # driver (biglinux-livecd workaround, kept as it was).
-        for node in Path("/dev/dri").glob("renderD*"):
-            try:
-                node.chmod(0o666)
-            except OSError:
-                pass
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
     # on a card nobody drives. The display manager waits for this unit and

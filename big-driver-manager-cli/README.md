@@ -129,11 +129,12 @@ installation fails.
 `--root` and `--pmconfig` are for the live session and the installer. pacman
 runs install scriptlets inside `--root`, as root, so both are honoured only when
 they belong to root alone: named without a symbolic link or `..`, on a mount
-that honours setuid bits (not removable media, FUSE or `/proc`), every directory
-above them owned by root, and the target and its `etc`, `usr`, `usr/bin`,
-`usr/lib` (the configuration file and its directory) owned by root and not
-group/other writable. A tree or repository a user prepared is refused, whoever
-runs the command.
+that honours setuid bits (not removable media or FUSE), every directory above
+them owned by root, and the target and its `etc`, `usr`, `usr/bin`, `usr/lib`
+(the configuration file and its directory) owned by root and not group/other
+writable. `--pmconfig` accepts only the live medium's
+`/opt/mhwd/pacman-mhwd.conf`. A tree or repository a user prepared is refused,
+whoever runs the command.
 
 GPU modes on an integrated + NVIDIA machine: `hybrid` (default: the integrated
 GPU drives the screen, NVIDIA on demand and asleep otherwise), `nvidia` (NVIDIA
