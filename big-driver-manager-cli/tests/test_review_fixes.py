@@ -114,6 +114,7 @@ class TestInstallSafety(unittest.TestCase):
             patch.object(gpu_cli, "_integrated_mode", return_value=False),
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
+            patch.object(gpu_cli, "_module_exists", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in results]
@@ -512,28 +513,60 @@ class TestPamacSteps(unittest.TestCase):
         self.assertIn("cancelled", out)
         self.assertEqual(child.returncode, 3)
 
-    def test_configure_loads_broadcom_without_nvidia(self):
+    def test_loads_only_modules_the_kernel_has(self):
+        # The plan recommends drivers; a module the running kernel lacks
+        # (package or DKMS build) is not loaded, and without wl the open
+        # Broadcom drivers stay loaded.
+        load = [
+            ["modprobe", "-r", "b43"],
+            ["modprobe", "-r", "bcma"],
+            ["modprobe", "wl"],
+            ["modprobe", "nvidia_drm"],
+        ]
+        for present, expected in (
+            ({"wl", "nvidia_drm"}, load),
+            ({"nvidia_drm"}, [["modprobe", "nvidia_drm"]]),
+            ({"wl"}, load[:3]),
+            (set(), []),
+        ):
+            commands = []
+            with (
+                patch.object(
+                    gpu_cli, "_module_exists", side_effect=present.__contains__
+                ),
+                patch.object(
+                    gpu_cli,
+                    "_run",
+                    side_effect=lambda c, out=commands: out.append(c) or True,
+                ),
+            ):
+                gpu_cli._load_modules(load)
+            self.assertEqual(commands, expected, present)
+
+    def test_both_configure_paths_filter_the_loads(self):
         plan = gpu.GpuPlan(
+            nvidia=gpu.NvidiaChoice(branch="current"),
             load=[
                 ["modprobe", "-r", "b43"],
                 ["modprobe", "wl"],
                 ["modprobe", "nvidia_drm"],
-            ]
+            ],
         )
-        for installed, expected in (
-            (
-                {"mesa", "linux612-broadcom-wl"},
-                [["modprobe", "-r", "b43"], ["modprobe", "wl"]],
-            ),
-            # Without broadcom-wl the open Wi-Fi drivers stay loaded.
-            ({"mesa"}, []),
-        ):
+        for installed in ({"nvidia-utils"}, {"mesa"}):
             commands = []
             with (
                 patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=[ADA]),
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
+                patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                patch.object(gpu_cli, "_clear_persisted_fallback"),
+                patch.object(gpu_cli, "_integrated_mode", return_value=False),
+                patch.object(gpu_cli, "_verify_nvidia"),
                 patch.object(gpu_cli, "_clean_up_nvidia"),
                 patch.object(gpu_cli, "_enable_services"),
+                patch.object(
+                    gpu_cli, "_module_exists", side_effect={"nvidia_drm"}.__contains__
+                ),
                 patch.object(
                     gpu_cli,
                     "_run",
@@ -541,7 +574,8 @@ class TestPamacSteps(unittest.TestCase):
                 ),
             ):
                 self.assertEqual(gpu_cli._configure(), 0)
-            self.assertEqual(commands, expected, installed)
+            self.assertNotIn(["modprobe", "-r", "b43"], commands, installed)
+            self.assertNotIn(["modprobe", "wl"], commands, installed)
 
     def test_cmdline_free_install_loads_nothing(self):
         plan = gpu.GpuPlan(nvidia=None)

@@ -575,8 +575,25 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> None:
     _enable_services(plan, root)
 
 
+def _module_exists(name: str) -> bool:
+    """The running kernel has the module: its own package or a DKMS build."""
+    try:
+        result = subprocess.run(
+            ["modinfo", "-F", "filename", name], capture_output=True, check=False
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
 def _load_modules(commands: list[list[str]]) -> None:
-    for cmd in commands:
+    """The plan's commands for the drivers the running kernel has a module
+    for. The plan recommends drivers: without wl, unloading the open Broadcom
+    drivers would leave the card with none."""
+    missing = {c[-1] for c in commands if "-r" not in c and not _module_exists(c[-1])}
+    if "wl" in missing:
+        missing.update(gpu.BROADCOM_OPEN_MODULES)
+    for cmd in (c for c in commands if c[-1] not in missing):
         # Unloading a module that is not loaded "fails" too: not news.
         if not _run(cmd) and "-r" not in cmd:
             _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
@@ -764,11 +781,8 @@ def _configure(load: bool = True) -> int:
         _done(_("Graphics drivers ready."))
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
-    # Broadcom wl once installed; the plan's commands are recommendations, and
-    # without the package they would only unload the open Wi-Fi drivers.
-    wl = any(p == "broadcom-wl-dkms" or p.endswith("-broadcom-wl") for p in installed)
-    if load and wl:
-        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
+    if load:
+        _load_modules(plan.load)
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK

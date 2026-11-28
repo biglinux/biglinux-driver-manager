@@ -156,6 +156,8 @@ removes the NVIDIA files, the GPU mode and the fallback, rebuilds the
 initramfs (not on live media) and enables the plan's services (the virtual
 machine tools, switcheroo-control). With a branch installed and no NVIDIA card
 (CUDA, an external GPU unplugged) it changes nothing.
+It loads only the drivers whose module the running kernel has (`modinfo`):
+without `wl`, the open Broadcom drivers stay loaded.
 
 `big-driver-manager-nvidia.hook` runs `gpu configure` without loading the
 module after any transaction that installs or removes an NVIDIA userspace
