@@ -155,11 +155,13 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         )
         rec_icon.set_pixel_size(ICON_SIZE_HEADER)
         rec_hdr.append(rec_icon)
-        rec_title = Gtk.Label(label=_("Recommended for your hardware"))
+        rec_title = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING,
+            label=_("Recommended for your hardware"),
+        )
         rec_title.add_css_class("title-4")
         rec_title.set_halign(Gtk.Align.START)
         rec_title.set_hexpand(True)
-        rec_title.set_accessible_role(Gtk.AccessibleRole.HEADING)
         rec_hdr.append(rec_title)
         self._rec_inner.append(rec_hdr)
 
@@ -455,9 +457,10 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         img = Gtk.Image.new_from_file(svg_path)
         img.set_pixel_size(40)
 
-        lbl_title = Gtk.Label(label=title, xalign=0.5)
+        lbl_title = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING, label=title, xalign=0.5
+        )
         lbl_title.add_css_class("title-3")
-        lbl_title.set_accessible_role(Gtk.AccessibleRole.HEADING)
 
         header = Gtk.CenterBox()
         header.set_start_widget(img)

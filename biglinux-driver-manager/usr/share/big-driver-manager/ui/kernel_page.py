@@ -103,13 +103,12 @@ class KernelSection(BaseSection):
         installed_icon.set_valign(Gtk.Align.CENTER)
         installed_hdr.append(installed_icon)
 
-        self._installed_label = Gtk.Label()
+        self._installed_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         self._installed_label.set_markup(
             "<b>" + GLib.markup_escape_text(_("Installed Kernels")) + "</b>"
         )
         self._installed_label.set_halign(Gtk.Align.START)
         self._installed_label.add_css_class("kernel-group-header")
-        self._installed_label.set_accessible_role(Gtk.AccessibleRole.HEADING)
         installed_hdr.append(self._installed_label)
         installed_inner.append(installed_hdr)
 
@@ -301,7 +300,7 @@ class KernelSection(BaseSection):
             return
 
         # Section heading
-        heading = Gtk.Label()
+        heading = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         heading.set_markup(
             "<b>"
             + GLib.markup_escape_text(_("Obsolete Kernels — Removal Recommended"))
@@ -309,7 +308,6 @@ class KernelSection(BaseSection):
         )
         heading.set_halign(Gtk.Align.START)
         heading.set_margin_start(4)
-        heading.set_accessible_role(Gtk.AccessibleRole.HEADING)
         self._obsolete_box.append(heading)
 
         for k in obsolete:
@@ -526,11 +524,10 @@ class KernelSection(BaseSection):
             grp_icon.set_valign(Gtk.Align.CENTER)
             group_hdr.append(grp_icon)
 
-        label = Gtk.Label()
+        label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         label.set_markup(f"<b>{GLib.markup_escape_text(group_title)}</b>")
         label.set_halign(Gtk.Align.START)
         label.add_css_class("kernel-group-header")
-        label.set_accessible_role(Gtk.AccessibleRole.HEADING)
         group_hdr.append(label)
         group_inner.append(group_hdr)
 

@@ -96,12 +96,11 @@ class ProgressDialog(Adw.Dialog):
         content.append(header_row)
 
         # Status message (ALERT role for screen reader announcements)
-        self._status_label = Gtk.Label()
+        self._status_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.ALERT)
         self._status_label.add_css_class("dim-label")
         self._status_label.set_halign(Gtk.Align.CENTER)
         self._status_label.set_wrap(True)
         self._status_label.set_max_width_chars(50)
-        self._status_label.set_accessible_role(Gtk.AccessibleRole.ALERT)
         content.append(self._status_label)
 
         # Terminal (hidden by default inside expander)

@@ -119,6 +119,15 @@ class TestPackagingMetadata(unittest.TestCase):
             f"pkgbuild.install missing shebang (got {first_line!r})",
         )
 
+    def test_roles_set_at_construction(self):
+        # Gtk.Widget.set_accessible_role is a class method in PyGObject: on one
+        # label it turns every Gtk.Label of the program into that role.
+        for path in (APP_SRC / "ui").glob("*.py"):
+            with self.subTest(path=path.name):
+                self.assertNotIn(
+                    ".set_accessible_role(", path.read_text(encoding="utf-8")
+                )
+
     def test_check_timer_for_every_user(self):
         wants = REPO_ROOT / "usr/lib/systemd/user/timers.target.wants"
         link = wants / "big-driver-manager-check.timer"

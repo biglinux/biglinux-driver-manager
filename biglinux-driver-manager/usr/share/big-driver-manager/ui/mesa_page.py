@@ -205,11 +205,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
         mesa_icon = Gtk.Image.new_from_icon_name("bkm-mesa-stable")
         mesa_icon.set_pixel_size(ICON_SIZE_HEADER)
         mesa_hdr.append(mesa_icon)
-        mesa_title = Gtk.Label(label=_("Mesa Variant"))
+        mesa_title = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING, label=_("Mesa Variant")
+        )
         mesa_title.add_css_class("title-4")
         mesa_title.set_halign(Gtk.Align.START)
         mesa_title.set_hexpand(True)
-        mesa_title.set_accessible_role(Gtk.AccessibleRole.HEADING)
         mesa_hdr.append(mesa_title)
         self._mesa_card_inner.append(mesa_hdr)
 
@@ -675,11 +676,13 @@ class MesaSection(PackageOperationMixin, BaseSection):
         icon.set_pixel_size(ICON_SIZE_HEADER)
         hdr_row.append(icon)
 
-        lbl = Gtk.Label(label=_("NVIDIA Proprietary Driver"))
+        lbl = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING,
+            label=_("NVIDIA Proprietary Driver"),
+        )
         lbl.add_css_class("title-4")
         lbl.set_halign(Gtk.Align.START)
         lbl.set_hexpand(True)
-        lbl.set_accessible_role(Gtk.AccessibleRole.HEADING)
         hdr_row.append(lbl)
 
         inner.append(hdr_row)
@@ -765,11 +768,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
         icon.set_pixel_size(ICON_SIZE_HEADER)
         hdr_row.append(icon)
 
-        lbl = Gtk.Label(label=section["title"])
+        lbl = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING, label=section["title"]
+        )
         lbl.add_css_class("title-4")
         lbl.set_halign(Gtk.Align.START)
         lbl.set_hexpand(True)
-        lbl.set_accessible_role(Gtk.AccessibleRole.HEADING)
         hdr_row.append(lbl)
 
         # Status indicator
@@ -895,11 +899,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
         icon.set_pixel_size(ICON_SIZE_HEADER)
         hdr_row.append(icon)
 
-        lbl = Gtk.Label(label=_("Other Drivers"))
+        lbl = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING, label=_("Other Drivers")
+        )
         lbl.add_css_class("title-4")
         lbl.set_halign(Gtk.Align.START)
         lbl.set_hexpand(True)
-        lbl.set_accessible_role(Gtk.AccessibleRole.HEADING)
         hdr_row.append(lbl)
 
         inner.append(hdr_row)

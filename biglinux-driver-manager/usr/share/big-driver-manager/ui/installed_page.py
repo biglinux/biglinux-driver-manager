@@ -54,7 +54,7 @@ class InstalledPage(BaseSection):
 
     def _create_content(self) -> None:
         # Page header — matches category_page header scale (size='large').
-        title_lbl = Gtk.Label()
+        title_lbl = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         title_lbl.set_markup(
             f"<span size='large' weight='bold'>"
             f"{GLib.markup_escape_text(_('Installed Drivers'))}</span>"
@@ -62,7 +62,6 @@ class InstalledPage(BaseSection):
         title_lbl.set_halign(Gtk.Align.START)
         title_lbl.set_margin_start(4)
         title_lbl.set_margin_bottom(4)
-        title_lbl.set_accessible_role(Gtk.AccessibleRole.HEADING)
         self.append(title_lbl)
 
         desc_lbl = Gtk.Label(
