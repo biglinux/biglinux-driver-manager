@@ -397,17 +397,72 @@ def _visible_mesa_variants(
     ]
 
 
+# Packages that work only with the NVIDIA proprietary driver
+_NVIDIA_PROPRIETARY_ONLY = frozenset({"libva-nvidia-driver", "cuda", "opencl-nvidia"})
+
+
+def _intel_generation(gpu_info: dict | None) -> int:
+    """The newest Intel GPU generation detected; 0 when unknown."""
+    gpus = (gpu_info or {}).get("gpus", [])
+    return max((gpu.get("intel_gen", 0) for gpu in gpus), default=0)
+
+
+def _package_applies(
+    pkg: dict, gpu_vendors: set[str], nvidia_proprietary: bool, intel_gen: int
+) -> bool:
+    """True when *pkg* serves a detected GPU with the driver it runs.
+
+    *intel_gen* 0 means the generation is unknown: no generation rule applies.
+    """
+    name = pkg["name"]
+    if not pkg["vendors"] & gpu_vendors:
+        return False
+    if name in _NVIDIA_PROPRIETARY_ONLY:
+        return nvidia_proprietary
+    if name == "vulkan-nouveau":
+        return not nvidia_proprietary
+    if name in ("mesa-vdpau", "libva-mesa-driver"):
+        return "amd" in gpu_vendors or (
+            "nvidia" in gpu_vendors and not nvidia_proprietary
+        )
+    if intel_gen and name == "intel-media-driver":
+        return intel_gen >= 8
+    if intel_gen and name == "libva-intel-driver":
+        return intel_gen < 8
+    return True
+
+
+def _section_packages(
+    section: dict,
+    gpu_vendors: set[str],
+    nvidia_proprietary: bool,
+    intel_gen: int,
+    show_all: bool,
+) -> list[dict]:
+    """The packages of a purpose section the Video page lists."""
+    if show_all:
+        return list(section["packages"])
+    return [
+        pkg
+        for pkg in section["packages"]
+        if _package_applies(pkg, gpu_vendors, nvidia_proprietary, intel_gen)
+    ]
+
+
 def _get_recommendations(
     gpu_vendors: set[str],
     pkg_manager: PackageManager,
     active_mesa: str,
     has_nvidia_proprietary: bool,
+    *,
+    intel_gen: int,
     installed_set: set[str] | None = None,
     available_set: set[str] | None = None,
 ) -> tuple[list[dict], list[dict]]:
     """Return (missing, installed) recommended packages for detected GPUs.
 
     Each item: {"name": str, "short": str, "section": str, "cat": str}.
+    The Video page lists the same packages (_section_packages).
 
     When *installed_set* is provided it is used directly, avoiding
     subprocess calls via *pkg_manager* (safe for the UI thread).
@@ -427,28 +482,14 @@ def _get_recommendations(
 
     for section in _PURPOSE_SECTIONS:
         for pkg in section["packages"]:
-            if not (pkg["vendors"] & gpu_vendors):
-                continue
             if not pkg.get("recommend", True):
+                continue
+            if not _package_applies(
+                pkg, gpu_vendors, has_nvidia_proprietary, intel_gen
+            ):
                 continue
             name = pkg["name"]
             if name in bundled:
-                continue
-            if name == "libva-nvidia-driver" and not has_nvidia_proprietary:
-                continue
-            if name in ("cuda", "opencl-nvidia") and not has_nvidia_proprietary:
-                continue
-            # Hide vulkan-nouveau when NVIDIA proprietary is active
-            if name == "vulkan-nouveau" and has_nvidia_proprietary:
-                continue
-            # Hide mesa-vdpau when neither AMD nor nouveau is active
-            has_amd_or_nouveau = "amd" in gpu_vendors or (
-                "nvidia" in gpu_vendors and not has_nvidia_proprietary
-            )
-            if name == "mesa-vdpau" and not has_amd_or_nouveau:
-                continue
-            # Hide libva-mesa-driver when neither AMD nor nouveau is active
-            if name == "libva-mesa-driver" and not has_amd_or_nouveau:
                 continue
             entry = {
                 "name": name,

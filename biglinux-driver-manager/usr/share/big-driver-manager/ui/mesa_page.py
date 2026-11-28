@@ -39,6 +39,8 @@ from ui.mesa_data import (
     _init_driver_notes,
     _init_mesa_names,
     _init_purpose_sections,
+    _intel_generation,
+    _section_packages,
     _visible_mesa_variants,
 )
 from utils.i18n import _
@@ -429,13 +431,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._hide_loading()
         self._update_gpu_card(gpu_info)
         self._gpu_vendors = self._extract_gpu_vendors(gpu_info)
-        # Detect Intel GPU generation for VAAPI driver filtering
-        self._intel_gen = 0
-        if gpu_info:
-            for gpu in gpu_info.get("gpus", []):
-                gen = gpu.get("intel_gen", 0)
-                if gen > self._intel_gen:
-                    self._intel_gen = gen
+        self._intel_gen = _intel_generation(gpu_info)
         # Detect active Mesa variant for package compatibility
         self._active_mesa = ""
         for d in drivers:
@@ -789,34 +785,15 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._vendor_container.append(card)
         self._apply_mhwd_visibility()
 
-    def _filter_purpose_packages(self, section: dict) -> list[dict]:
-        """Filter packages for a purpose section based on detected GPU vendors."""
-        nvidia_prop = self._has_nvidia_proprietary
-        has_amd_or_nouveau = "amd" in self._gpu_vendors or (
-            "nvidia" in self._gpu_vendors and not nvidia_prop
-        )
-        intel_gen = self._intel_gen
-        relevant: list[dict] = []
-        for pkg in section["packages"]:
-            if not (self._show_all or pkg["vendors"] & self._gpu_vendors):
-                continue
-            if pkg["name"] == "vulkan-nouveau" and nvidia_prop:
-                continue
-            if pkg["name"] == "mesa-vdpau" and not has_amd_or_nouveau:
-                continue
-            if pkg["name"] == "libva-mesa-driver" and not has_amd_or_nouveau:
-                continue
-            if not self._show_all and intel_gen > 0:
-                if pkg["name"] == "intel-media-driver" and intel_gen < 8:
-                    continue
-                if pkg["name"] == "libva-intel-driver" and intel_gen >= 8:
-                    continue
-            relevant.append(pkg)
-        return relevant
-
     def _build_purpose_section(self, section: dict) -> None:
         """Build a card-wrapped section for a purpose (gaming, video, compute)."""
-        relevant = self._filter_purpose_packages(section)
+        relevant = _section_packages(
+            section,
+            self._gpu_vendors,
+            self._has_nvidia_proprietary,
+            self._intel_gen,
+            self._show_all,
+        )
         if not relevant:
             return
 

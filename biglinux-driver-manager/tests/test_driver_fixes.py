@@ -394,7 +394,7 @@ class TestRecommendationsAvailability(unittest.TestCase):
 
         pkg_manager = MagicMock()
         all_missing, _ = _get_recommendations(
-            {"amd"}, pkg_manager, "stable", False, installed_set=set()
+            {"amd"}, pkg_manager, "stable", False, intel_gen=0, installed_set=set()
         )
         self.assertTrue(all_missing)
         keep = all_missing[0]["name"]
@@ -403,10 +403,60 @@ class TestRecommendationsAvailability(unittest.TestCase):
             pkg_manager,
             "stable",
             False,
+            intel_gen=0,
             installed_set=set(),
             available_set={keep},
         )
         self.assertEqual([p["name"] for p in filtered], [keep])
+
+
+class TestVideoPackageRules(unittest.TestCase):
+    """Home recommends exactly the packages the Video page lists for the GPU.
+
+    Oracles: intel-media-driver is "VAAPI for Broadwell+ iGPUs" and
+    libva-intel-driver covers the older Intel GPUs (pacman -Si descriptions);
+    libva-nvidia-driver, cuda and opencl-nvidia need the proprietary driver.
+    """
+
+    def _both(self, vendors, proprietary, intel_gen):
+        from ui.mesa_data import (
+            _PURPOSE_SECTIONS,
+            _get_recommendations,
+            _init_purpose_sections,
+            _section_packages,
+        )
+
+        _init_purpose_sections()
+        missing, _ = _get_recommendations(
+            vendors,
+            MagicMock(),
+            "stable",
+            proprietary,
+            intel_gen=intel_gen,
+            installed_set=set(),
+        )
+        listed = {
+            pkg["name"]
+            for section in _PURPOSE_SECTIONS
+            for pkg in _section_packages(
+                section, vendors, proprietary, intel_gen, show_all=False
+            )
+            if pkg.get("recommend", True)
+        }
+        return {pkg["name"] for pkg in missing}, listed
+
+    def test_intel_gen12_gets_media_driver_only(self):
+        home, page = self._both({"intel"}, False, 12)
+        self.assertIn("intel-media-driver", home)
+        self.assertNotIn("libva-intel-driver", home)
+        self.assertEqual(home, page)
+
+    def test_nouveau_gets_no_proprietary_packages(self):
+        home, page = self._both({"nvidia"}, False, 0)
+        for name in ("cuda", "opencl-nvidia", "libva-nvidia-driver"):
+            self.assertNotIn(name, page)
+        # libva-mesa-driver comes with Mesa Stable: listed, not recommended
+        self.assertEqual(home, page - {"libva-mesa-driver"})
 
 
 class TestKernelCoveredDrivers(unittest.TestCase):
