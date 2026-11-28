@@ -123,6 +123,22 @@ cd biglinux-driver-manager/biglinux-driver-manager
 python usr/share/big-driver-manager/main.py
 ```
 
+The interface also runs the command line (`gpu plan`, and `gpu configure`
+through pkexec), by default the installed `/usr/bin/big-driver-manager-cli`.
+With a core from a checkout, run that checkout's command line as well, or
+the installed one imports a core it does not match:
+
+```bash
+cli=$PWD/../big-driver-manager-cli
+BDM_CLI_DIR=$cli/usr/share/big-driver-manager-cli \
+BDM_CLI_BIN=$cli/usr/bin/big-driver-manager-cli \
+    python usr/share/big-driver-manager/main.py
+```
+
+As root the command line never reads `BDM_CLI_DIR` and loads the installed
+core, so what runs through pkexec (`gpu configure`) is the installed code:
+test those steps on an installed build.
+
 ### Building the Package
 
 ```bash
