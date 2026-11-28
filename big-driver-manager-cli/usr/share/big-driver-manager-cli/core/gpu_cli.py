@@ -940,14 +940,6 @@ def _boot() -> int:
     """Before the display manager: keep hybrid machines in their mode."""
     live = LIVE_MARKER.exists()
     devices = gpu.scan_pci()
-    if live:
-        # Live media: world-readable render nodes for the NVIDIA proprietary
-        # driver (biglinux-livecd workaround, kept as it was).
-        for node in Path("/dev/dri").glob("renderD*"):
-            try:
-                node.chmod(0o666)
-            except OSError:
-                pass
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
     # on a card nobody drives. The display manager waits for this unit and
