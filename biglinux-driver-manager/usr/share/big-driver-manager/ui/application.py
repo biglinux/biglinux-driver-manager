@@ -102,7 +102,8 @@ class SettingsManager:
         return {}
 
     def _save_settings(self) -> bool:
-        """Save settings to file."""
+        """Replace the settings file atomically; as program state it needs
+        no fsync, and a crash keeps the previous file."""
         sanitized = self._sanitize_settings(self._settings)
         self._settings = sanitized
         try:
@@ -116,8 +117,6 @@ class SettingsManager:
             try:
                 with os.fdopen(fd, "w", encoding="utf-8") as f:
                     json.dump(sanitized, f, indent=2, ensure_ascii=False)
-                    f.flush()
-                    os.fsync(f.fileno())
                 os.replace(tmp_path, self.settings_file)
             except Exception:
                 try:
@@ -134,9 +133,9 @@ class SettingsManager:
         """Get a setting value."""
         return self._settings.get(key, default)
 
-    def set(self, key: str, value) -> bool:
-        """Set a setting value and save."""
-        self._settings[key] = value
+    def update(self, **values) -> bool:
+        """Store *values* and save them in one write."""
+        self._settings.update(values)
         return self._save_settings()
 
 
@@ -239,9 +238,9 @@ class KernelManagerApplication(Adw.Application):
 
     def _on_window_close(self, window) -> bool:
         """Persist window geometry before closing."""
-        sm = self.settings_manager
-        if not window.is_maximized():
-            sm.set("window_width", window.get_width())
-            sm.set("window_height", window.get_height())
-        sm.set("window_maximized", window.is_maximized())
+        values = {"window_maximized": window.is_maximized()}
+        if not values["window_maximized"]:
+            values["window_width"] = window.get_width()
+            values["window_height"] = window.get_height()
+        self.settings_manager.update(**values)
         return False  # allow close to proceed

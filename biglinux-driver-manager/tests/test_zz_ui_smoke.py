@@ -618,7 +618,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 )["custom"],
                 "x",
             )
-            self.assertTrue(settings.set("window_width", 1280))
+            self.assertTrue(settings.update(window_width=1280))
             self.assertEqual(app_mod.SettingsManager().get("window_width"), 1280)
 
         fake_style = SimpleNamespace(load_styles=lambda: True)
@@ -652,6 +652,9 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             app_mod.KernelManagerWindow.assert_not_called()
             fake_window.present.assert_called()
             self.assertFalse(app_instance._on_window_close(fake_window))
+            app_instance.settings_manager.update.assert_called_once_with(
+                window_maximized=False, window_width=1024, window_height=768
+            )
 
 
 def build_window(window_mod):
