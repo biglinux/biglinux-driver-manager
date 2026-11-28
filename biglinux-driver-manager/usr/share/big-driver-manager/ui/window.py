@@ -190,9 +190,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self.set_size_request(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
         self.set_resizable(True)
         self._category_sections: dict[str, CategorySection] = {}
-        # Package requested from the command line (driver notification),
-        # handled once the category pages are populated.
-        self._pending_install: str | None = None
+        # Packages requested from the command line (driver notifications),
+        # handled in order once the category pages are populated.
+        self._pending_installs: list[str] = []
         self._categories_ready = False
         self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
         self._sidebar_syncing = False
@@ -920,9 +920,10 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
         Called by the application for ``--install PACKAGE``; while detection
         runs or a dialog is open (a confirmation, an operation and its
-        result), the request waits for it.
+        result), the request waits for it behind any earlier one.
         """
-        self._pending_install = package
+        if package not in self._pending_installs:
+            self._pending_installs.append(package)
         if self._categories_ready:
             self._handle_pending_install()
 
@@ -935,9 +936,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     def _handle_pending_install(self) -> None:
         if self.get_visible_dialog() is not None:
             return
-        package, self._pending_install = self._pending_install, None
-        if not package:
+        if not self._pending_installs:
             return
+        package = self._pending_installs.pop(0)
         for cat_id, section in self._category_sections.items():
             item = section.find_item(package)
             if item is not None:

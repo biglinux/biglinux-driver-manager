@@ -920,6 +920,25 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
                 callback()
         section.prompt_install.assert_called_once()
 
+    def test_requests_queue_without_repeats(self):
+        # A second notification while the first waits must not replace it.
+        win = build_window(importlib.import_module("ui.window"))
+        section = MagicMock()
+        section.find_item.side_effect = lambda package: f"item-{package}"
+        win._category_sections = {"wifi": section}
+        for package in ("broadcom-wl", "rtl8821ce", "broadcom-wl"):
+            win.request_install(package)
+        section.prompt_install.assert_not_called()
+        win._categories_ready = True
+        with patch.object(win, "_navigate_to"):
+            # Each confirmation that closes lets the next request through.
+            for _closed in range(3):
+                win._handle_pending_install()
+        self.assertEqual(
+            [call.args[0] for call in section.prompt_install.call_args_list],
+            ["item-broadcom-wl", "item-rtl8821ce"],
+        )
+
 
 class TestInstallRequestFeedback(unittest.TestCase):
     """An --install request that offers nothing to install says why."""
