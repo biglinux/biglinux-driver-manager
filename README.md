@@ -193,8 +193,8 @@ a removal.
 3. **Check**: after the transaction, the variant in use must be the one asked
    for; otherwise the switch is reported as failed.
 
-No command of this program removes in cascade (`pacman -Rc`,
-`pamac remove --cascade`).
+A switch removes nothing itself, so nothing goes in cascade: what Pamac
+replaces is only what the new packages conflict with.
 
 ## Architecture
 

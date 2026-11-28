@@ -41,8 +41,13 @@ class TestExecution(unittest.TestCase):
                 "nvidia-utils",
             ],
             ("install", "--reinstall", "x"): ["reinstall", "x"],
-            ("remove", "x"): ["remove", "x"],
-            ("remove", "--recursive", "x"): ["remove", "--recursive", "x"],
+            ("remove", "x"): ["remove", "--unneeded", "x"],
+            ("remove", "--recursive", "x"): [
+                "remove",
+                "--unneeded",
+                "--recursive",
+                "x",
+            ],
         }
         for argv, expected in cases.items():
             for root in (False, True):
@@ -52,11 +57,20 @@ class TestExecution(unittest.TestCase):
                     patch.object(cli.kernel_cli, "_pamac", return_value=0) as pamac,
                     patch.object(cli.kernel_cli, "elevate") as elevate,
                     patch.object(cli.os, "execve") as execve,
+                    patch.object(cli, "_still_installed", return_value=[]),
                 ):
                     self.assertEqual(cli.main(list(argv)), 0)
                 pamac.assert_called_once_with(expected)
                 elevate.assert_not_called()
                 execve.assert_not_called()
+
+    def test_remove_kept_by_pamac_fails(self):
+        # Pamac's --unneeded leaves a package others need and still exits 0.
+        with (
+            patch.object(cli.kernel_cli, "_pamac", return_value=0),
+            patch.object(cli, "_still_installed", return_value=["mesa"]),
+        ):
+            self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
     def test_mhwd(self):
         _, execve = self._run_as_root(

@@ -19,8 +19,11 @@ from core.privileged import (
 VERB_FORMS = [
     (("install", [], ["a", "b"]), ["install", "a", "b"]),
     (("install", ["--reinstall"], ["linux-big"]), ["reinstall", "linux-big"]),
-    (("remove", [], ["pkg"]), ["remove", "pkg"]),
-    (("remove", ["--recursive"], ["pkg"]), ["remove", "--recursive", "pkg"]),
+    (("remove", [], ["pkg"]), ["remove", "--unneeded", "pkg"]),
+    (
+        ("remove", ["--recursive"], ["pkg"]),
+        ["remove", "--unneeded", "--recursive", "pkg"],
+    ),
 ]
 
 
@@ -36,6 +39,9 @@ class TestPamacForms(unittest.TestCase):
             with self.subTest(options=options):
                 for forced in ("--no-confirm", "--cascade", "--overwrite"):
                     self.assertNotIn(forced, options)
+                # Pamac's remove cascades unless told to keep what others need.
+                if options[0] == "remove":
+                    self.assertIn("--unneeded", options)
 
     def test_unknown_verbs_are_refused(self):
         for verb in ("upgrade", "sync", "-U", ""):

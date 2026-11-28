@@ -28,12 +28,14 @@ _MHWD_CONFIG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
 MHWD_BUSES = ("pci", "usb")
 
 # (verb, flags) -> Pamac arguments, run as the caller: Pamac shows the
-# transaction and asks. The package names follow.
+# transaction and asks. The package names follow. Pamac's remove takes what
+# depends on the packages too (the whole desktop for mesa); --unneeded keeps
+# pacman -R's refusal.
 _PAMAC_FORMS: dict[tuple[str, tuple[str, ...]], tuple[str, ...]] = {
     ("install", ()): ("install",),
     ("install", ("--reinstall",)): ("reinstall",),
-    ("remove", ()): ("remove",),
-    ("remove", ("--recursive",)): ("remove", "--recursive"),
+    ("remove", ()): ("remove", "--unneeded"),
+    ("remove", ("--recursive",)): ("remove", "--unneeded", "--recursive"),
 }
 
 

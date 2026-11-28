@@ -12,6 +12,7 @@ validated before pacman or mhwd runs.
 import argparse
 import logging
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -167,6 +168,13 @@ def _command(args: argparse.Namespace) -> list[str]:
     return cli_to_pamac(args.verb, _flags(args), args.packages)
 
 
+def _still_installed(packages: list[str]) -> list[str]:
+    result = subprocess.run(
+        ["pacman", "-Qq", "--", *packages], capture_output=True, text=True, check=False
+    )
+    return result.stdout.split()
+
+
 def _prog() -> str:
     name = Path(sys.argv[0]).name
     return name if name in PROG_NAMES else PROG_NAMES[0]
@@ -203,7 +211,22 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_USAGE
     if args.verb != "mhwd":
         # Pamac as the caller: it shows the transaction, asks and authenticates.
-        return 0 if kernel_cli._pamac(command) == 0 else 1
+        if kernel_cli._pamac(command) != 0:
+            return 1
+        if args.verb == "remove":
+            # With --unneeded Pamac leaves a package others need and exits 0.
+            kept = _still_installed(args.packages)
+            if kept:
+                print(
+                    term.fail(
+                        _("Still installed, other packages need it: {}").format(
+                            " ".join(kept)
+                        )
+                    ),
+                    file=sys.stderr,
+                )
+                return 1
+        return 0
     if not is_root():
         return kernel_cli.elevate(argv)
     # mhwd's output in plain English, for logs and the interface.
