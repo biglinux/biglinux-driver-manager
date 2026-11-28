@@ -105,7 +105,9 @@ class KernelSection(BaseSection):
         installed_hdr.append(installed_icon)
 
         self._installed_label = Gtk.Label()
-        self._installed_label.set_markup("<b>" + _("Installed Kernels") + "</b>")
+        self._installed_label.set_markup(
+            "<b>" + GLib.markup_escape_text(_("Installed Kernels")) + "</b>"
+        )
         self._installed_label.set_halign(Gtk.Align.START)
         self._installed_label.add_css_class("kernel-group-header")
         self._installed_label.set_accessible_role(Gtk.AccessibleRole.HEADING)
@@ -231,7 +233,7 @@ class KernelSection(BaseSection):
         title_row.append(icon)
 
         title = Gtk.Label()
-        title.set_markup("<b>" + _("Kernel in use") + "</b>")
+        title.set_markup("<b>" + GLib.markup_escape_text(_("Kernel in use")) + "</b>")
         title.set_halign(Gtk.Align.START)
         title.add_css_class("title-4")
         title_row.append(title)
@@ -301,7 +303,11 @@ class KernelSection(BaseSection):
 
         # Section heading
         heading = Gtk.Label()
-        heading.set_markup("<b>" + _("Obsolete Kernels — Removal Recommended") + "</b>")
+        heading.set_markup(
+            "<b>"
+            + GLib.markup_escape_text(_("Obsolete Kernels — Removal Recommended"))
+            + "</b>"
+        )
         heading.set_halign(Gtk.Align.START)
         heading.set_margin_start(4)
         heading.set_accessible_role(Gtk.AccessibleRole.HEADING)
@@ -522,7 +528,7 @@ class KernelSection(BaseSection):
             group_hdr.append(grp_icon)
 
         label = Gtk.Label()
-        label.set_markup(f"<b>{group_title}</b>")
+        label.set_markup(f"<b>{GLib.markup_escape_text(group_title)}</b>")
         label.set_halign(Gtk.Align.START)
         label.add_css_class("kernel-group-header")
         label.set_accessible_role(Gtk.AccessibleRole.HEADING)

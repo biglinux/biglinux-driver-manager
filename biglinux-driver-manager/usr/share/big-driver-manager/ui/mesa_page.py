@@ -341,18 +341,22 @@ class MesaSection(PackageOperationMixin, BaseSection):
                             break
         self._nvidia_desc_label.set_visible(show_nvidia_hint)
 
-        lines: list[str] = ["<b>" + _("Detected graphics cards:") + "</b>"]
+        lines: list[str] = [
+            "<b>" + GLib.markup_escape_text(_("Detected graphics cards:")) + "</b>"
+        ]
         for gpu in gpus:
             name = gpu["name"].split("[")[0].strip()
             if gpu["nvidia"] and nvidia_active:
                 driver_desc = _("NVIDIA proprietary driver (not Mesa)")
                 lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 {driver_desc}"
+                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
+                    f"{GLib.markup_escape_text(driver_desc)}"
                 )
             else:
                 driver_desc = _("Mesa driver")
                 lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 {driver_desc}"
+                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
+                    f"{GLib.markup_escape_text(driver_desc)}"
                 )
 
         self._gpu_info_label.set_markup("\n".join(lines))
@@ -1088,7 +1092,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
             _(
                 "Install <b>{}</b> ({} driver)?\n\n"
                 "A system reboot may be required after installation."
-            ).format(driver.display_name, free_label)
+            ).format(
+                GLib.markup_escape_text(driver.display_name),
+                GLib.markup_escape_text(free_label),
+            )
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("install", _("Install"))
@@ -1166,7 +1173,7 @@ class MesaSection(PackageOperationMixin, BaseSection):
         dialog.set_body(
             _(
                 "Remove <b>{}</b>?\n\nA system reboot may be required after removal."
-            ).format(driver.display_name)
+            ).format(GLib.markup_escape_text(driver.display_name))
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("remove", _("Remove"))
