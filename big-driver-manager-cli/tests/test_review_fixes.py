@@ -2,7 +2,9 @@
 
 import argparse
 import os
+import signal
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -478,3 +480,34 @@ class TestPamacSteps(unittest.TestCase):
         ):
             self.assertEqual(gpu_cli.run(args), 0)
         configure.assert_not_called()
+
+    def test_ctrl_c_lets_pamac_answer(self):
+        # Ctrl+C reaches the whole foreground group; Pamac takes its time to
+        # cancel, and the command line waits for its exit code.
+        with TemporaryDirectory() as t:
+            stub = Path(t) / "fake-pamac"
+            stub.write_text(
+                "#!/bin/bash\n"
+                "trap 'kill $!; sleep 1; echo cancelled; exit 3' INT\n"
+                "echo ready\n"
+                "sleep 30 & wait\n"
+            )
+            stub.chmod(0o755)
+            core = Path(gpu_cli.__file__).resolve().parent.parent
+            code = (
+                "import sys; sys.path.insert(0, sys.argv[1]);"
+                "from core import kernel_cli; kernel_cli.PAMAC = sys.argv[2];"
+                "sys.exit(kernel_cli._pamac([]))"
+            )
+            child = subprocess.Popen(
+                [sys.executable, "-c", code, str(core), str(stub)],
+                stdout=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
+            while "ready" not in child.stdout.readline():
+                pass
+            os.killpg(child.pid, signal.SIGINT)
+            out, _ = child.communicate(timeout=20)
+        self.assertIn("cancelled", out)
+        self.assertEqual(child.returncode, 3)

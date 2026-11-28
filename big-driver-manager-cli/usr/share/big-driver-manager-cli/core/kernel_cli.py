@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import platform
+import signal
 import subprocess
 import sys
 
@@ -161,15 +162,18 @@ def _pamac(arguments: list[str]) -> int:
     and asks its own questions there."""
     cmd = [PAMAC, *arguments]
     print(term.dim("$ " + " ".join(cmd)), flush=True)
+    # Ctrl+C reaches Pamac too, which cancels or finishes and says so: this
+    # side waits for it rather than killing it. A Python handler, unlike
+    # SIG_IGN, is reset to the default in Pamac across exec.
+    previous = signal.signal(signal.SIGINT, lambda *_: None)
     try:
-        return subprocess.run(cmd, check=False).returncode
-    except KeyboardInterrupt:
-        # Ctrl+C at Pamac's question reaches both; Pamac says what it did.
-        print(file=sys.stderr)
-        return EXIT_FAILED
+        with subprocess.Popen(cmd) as process:
+            return process.wait()
     except OSError as error:
         _error(str(error))
         return EXIT_FAILED
+    finally:
+        signal.signal(signal.SIGINT, previous)
 
 
 # --------------------------------------------------------------------------
