@@ -5,6 +5,7 @@ Shared functionality for UI sections (Kernel, Mesa):
 progress handling, dialogs, badges and loading spinner.
 """
 
+import threading
 from collections.abc import Callable
 
 import gi
@@ -162,6 +163,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         # No margins — the parent Clamp + content box handles them
         self._loading_box = None
         self._refresh_handler = None
+        self._planning_button: Gtk.Button | None = None
 
     def _show_loading(self) -> None:
         if self._loading_box is not None:
@@ -208,6 +210,40 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
                 return widget
             widget = widget.get_parent()
         return None
+
+    def _plan_in_background(
+        self,
+        button: Gtk.Button,
+        plan: Callable[[], object],
+        on_plan: Callable[[object], None],
+        on_error: Callable[[Exception], None],
+    ) -> None:
+        """Run *plan()*, which queries pacman, off the main loop while
+        *button* shows the wait; then *on_plan(result)* or *on_error(error)*.
+        A second click while a plan runs does nothing."""
+        if self._planning_button is not None:
+            return
+        label = button.get_label()
+        self._planning_button = button
+        button.set_sensitive(False)
+        button.set_child(Adw.Spinner())
+
+        def finish(callback: Callable, value) -> bool:
+            self._planning_button = None
+            button.set_label(label)
+            button.set_sensitive(True)
+            callback(value)
+            return GLib.SOURCE_REMOVE
+
+        def work() -> None:
+            try:
+                result = plan()
+            except Exception as error:  # noqa: BLE001 - shown in place of the dialog
+                GLib.idle_add(finish, on_error, error)
+                return
+            GLib.idle_add(finish, on_plan, result)
+
+        threading.Thread(target=work, daemon=True).start()
 
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler

@@ -17,7 +17,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.kernel_manager import KernelManager
+from core.kernel_manager import KernelInstallPlan, KernelManager
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
@@ -672,8 +672,24 @@ class KernelSection(BaseSection):
     # ------------------------------------------------------------------
 
     def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
+        self._plan_in_background(
+            button,
+            partial(self.kernel_manager.plan_kernel_install, kernel["name"]),
+            partial(self._confirm_kernel_install, kernel, button),
+            partial(self._kernel_plan_failed, kernel["name"]),
+        )
+
+    def _kernel_plan_failed(self, kernel_name: str, error: Exception) -> None:
+        present_message(
+            self.get_root(),
+            _("{} can't be installed yet").format(kernel_name),
+            str(error),
+        )
+
+    def _confirm_kernel_install(
+        self, kernel: dict, button: Gtk.Button, plan: KernelInstallPlan
+    ) -> None:
         kernel_name = kernel["name"]
-        plan = self.kernel_manager.plan_kernel_install(kernel_name)
         if not plan.allowed:
             present_message(
                 self.get_root(),

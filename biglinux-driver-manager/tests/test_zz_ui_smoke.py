@@ -313,11 +313,9 @@ class TestCategorySectionSmoke(unittest.TestCase):
 
         root = RebootRoot()
         section.get_root = lambda: root
-        section._refresh_installed_status = MagicMock()
         section._request_refresh = MagicMock()
         section._on_complete(flat_items[0], True, None)
         self.assertTrue(root.reboot_shown)
-        section._refresh_installed_status.assert_called_once()
         section._request_refresh.assert_called_once()
 
         grouped = category_mod.CategorySection(
@@ -830,7 +828,6 @@ class TestRebootBanner(unittest.TestCase):
         section = category_mod.CategorySection(
             title="Other", description="", icon_name="printer", category_id="other"
         )
-        section._refresh_installed_status = MagicMock()
         section.progress_dialog = ProgressSpy()
         mesa = build_mesa(importlib.import_module("ui.mesa_page"))
         mesa.pkg_manager = MagicMock()
@@ -875,6 +872,7 @@ def detect_without_system(win, window_mod, **failures):
             ("GpuDriverManager", MagicMock()),
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
+            ("PackageManager", MagicMock()),
         ):
             stack.enter_context(patch.object(window_mod, name, value))
         stack.enter_context(
@@ -1155,6 +1153,65 @@ def build_mesa(mesa_mod):
         mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
     ):
         return mesa_mod.MesaSection()
+
+
+class TestMainLoopWork(unittest.TestCase):
+    """Clicks and toggles leave pacman and per-row popovers off the main loop."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_kernel_plan_runs_in_a_worker(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.plan_kernel_install.side_effect = OSError("no db")
+        button = gtk.Button(label="Install")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod, "present_message") as message,
+        ):
+            section._on_install_clicked(button, {"name": "linux619"})
+            section.kernel_manager.plan_kernel_install.assert_not_called()
+            self.assertFalse(button._sensitive)
+            thread.call_args.kwargs["target"]()
+        message.assert_called_once()
+        self.assertIn("no db", message.call_args.args[2])
+        self.assertTrue(button._sensitive)
+        self.assertEqual(button.get_label(), "Install")
+
+    def test_video_show_all_runs_no_pacman(self):
+        from core import package_manager
+
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        packages = package_manager.PackageManager()
+        listing = MagicMock(returncode=0, stdout="mesa 25.2-1\nvulkan-radeon 25.2-1\n")
+        with patch.object(package_manager.subprocess, "run", return_value=listing):
+            packages.get_installed_packages()
+        mesa.pkg_manager = packages
+        gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
+        gpu["gpus"].append({"name": "AMD Radeon 780M", "nvidia": False})
+        mesa.set_preloaded_data([], gpu, [])
+        sections = len(mesa._vendor_container._children)
+        with patch.object(package_manager.subprocess, "run") as run:
+            mesa.set_show_all(True)
+        run.assert_not_called()
+        # Show all lists the packages for other GPUs too, NVIDIA or not.
+        self.assertGreater(len(mesa._vendor_container._children), sections)
+
+    def test_row_popover_built_on_hover(self):
+        tooltip_mod = importlib.import_module("utils.tooltip_helper")
+        category_mod = importlib.import_module("ui.category_page")
+        items = [
+            make_item(f"epson-model-{idx}", category="printer") for idx in range(30)
+        ]
+        with patch.object(tooltip_mod.Gtk, "Popover") as popover:
+            section = printer_section(category_mod, items)
+            popover.assert_not_called()
+            row = section._row_data[0][0]
+            row._controllers[-1]._emit("enter", 1.0, 1.0)
+        popover.assert_called_once()
 
 
 class TestMesaSwitchPlanning(unittest.TestCase):

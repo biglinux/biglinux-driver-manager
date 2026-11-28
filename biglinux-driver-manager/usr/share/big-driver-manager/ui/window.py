@@ -569,8 +569,10 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         from concurrent.futures import ThreadPoolExecutor
 
         category_errors: set[str] = set()
-        # Kernel and video lists read the shared installed-package cache
-        PackageManager.get_default().invalidate_cache()
+        # The video page reads the shared installed-package cache: filled
+        # here, off the main loop, so its rows spawn no pacman.
+        packages = PackageManager.get_default()
+        packages.invalidate_cache()
         try:
             try:
                 db = DriverDatabase.get_default()
@@ -583,6 +585,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
             # Phase 1: run independent I/O tasks in parallel
             with ThreadPoolExecutor(max_workers=8) as pool:
+                pool.submit(packages.get_installed_packages)
                 fut_devices = pool.submit(detect_all_devices)
                 fut_installed = pool.submit(fetch_installed_set)
                 fut_repo = pool.submit(fetch_repo_package_set)

@@ -421,7 +421,7 @@ class CategorySection(BaseSection):
 
     def _rebuild_list(self) -> None:
         """Rebuild the entire list from self._items."""
-        # Clear
+        self._tooltip.hide()
         while True:
             child = self._list_box.get_first_child()
             if child is None:
@@ -630,10 +630,12 @@ class CategorySection(BaseSection):
         )
         row.append(btn)
 
-        # Rich tooltip on hover
-        display_name = item.name.replace("-", " ").title()
-        tooltip_body = build_tooltip_body(item, self._category_id)
-        self._tooltip.add_tooltip(row, display_name, tooltip_body, self._icon_name)
+        self._tooltip.add_tooltip(
+            row,
+            display_name,
+            partial(build_tooltip_body, item, self._category_id),
+            self._icon_name,
+        )
 
         return row
 
@@ -820,7 +822,6 @@ class CategorySection(BaseSection):
         hint: str | None,
     ) -> None:
         if success:
-            self._refresh_installed_status()
             self._request_refresh()
         self._report_operation_result(
             success,
@@ -829,14 +830,3 @@ class CategorySection(BaseSection):
             hint,
             reboot=needs_reboot(item),
         )
-
-    def _refresh_installed_status(self) -> None:
-        """Re-check installed state for all items and rebuild list."""
-        from core.hardware_detect import check_installed_packages
-
-        packages = [getattr(i, "package", i.name) for i in self._items]
-        installed_map = check_installed_packages(packages)
-        for item in self._items:
-            pkg = getattr(item, "package", item.name)
-            item.installed = installed_map.get(pkg, False)
-        self._rebuild_list()
