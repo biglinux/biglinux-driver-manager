@@ -1206,11 +1206,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     ).format(name, verb)
                 )
             else:
+                message = _(
+                    "Driver operation failed.\nCheck the terminal output for details."
+                )
+                hint = self.video_drivers.last_error_hint
                 self.progress_dialog.show_error(
-                    _(
-                        "Driver operation failed.\n"
-                        "Check the terminal output for details."
-                    )
+                    f"{message}\n\n{hint}" if hint else message
                 )
         self._show_loading()
         self._request_refresh()

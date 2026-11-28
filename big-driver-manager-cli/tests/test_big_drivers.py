@@ -381,14 +381,14 @@ class TestCommandLine(unittest.TestCase):
 
     def test_gpu_actions_that_change_the_system_elevate(self):
         args = argparse.Namespace(
-            gpu_action="remove", argv=["gpu", "remove"], root=None, pmconfig=None
+            gpu_action="configure", argv=["gpu", "configure"], root=None, pmconfig=None
         )
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
             patch.object(gpu_cli.kernel_cli, "elevate", return_value=77) as elevate,
         ):
             self.assertEqual(gpu_cli.run(args), 77)
-        elevate.assert_called_once_with(["gpu", "remove"])
+        elevate.assert_called_once_with(["gpu", "configure"])
 
 
 class TestTerm(unittest.TestCase):

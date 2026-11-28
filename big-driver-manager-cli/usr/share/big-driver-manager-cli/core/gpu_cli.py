@@ -1,11 +1,16 @@
 """``big-driver-manager-cli gpu ...``: graphics drivers without mhwd.
 
-detect   what display controllers, kernels and virtualization there are
-plan     what ``install`` would do (no root needed)
-install  install the drivers the machine needs: live session, installer, GUI
-mode     hybrid | nvidia | integrated on an integrated + NVIDIA machine
-status   recorded mode and hardware
-boot     what runs before the display manager on every boot
+detect     what display controllers, kernels and virtualization there are
+plan       what ``install`` would do (no root needed)
+install    install the drivers the machine needs: through Pamac on an
+           installed system, then ``configure``; with pacman on live media
+           and for the installer (--root, --pmconfig)
+remove     remove the NVIDIA proprietary driver through Pamac, then
+           ``configure``
+configure  make the system files match the installed driver (root)
+mode       hybrid | nvidia | integrated on an integrated + NVIDIA machine
+status     recorded mode and hardware
+boot       what runs before the display manager on every boot
 """
 
 from __future__ import annotations
@@ -66,7 +71,14 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     plan.add_argument("--json", action="store_true", help=_("JSON output"))
 
     install = actions.add_parser(
-        "install", help=_("install the drivers this machine needs")
+        "install",
+        help=_("install the drivers this machine needs"),
+        description=_(
+            "Install the drivers this machine needs. On an installed system "
+            "Pamac installs them and asks in the terminal, then the system "
+            "files are set up as administrator; on live media and with --root "
+            "or --pmconfig, pacman installs them."
+        ),
     )
     driver_options(install)
     target_options(install)
@@ -77,7 +89,13 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
             help=_("instead of the recommended NVIDIA driver (must drive the GPU)"),
         )
 
-    actions.add_parser("remove", help=_("remove the NVIDIA proprietary driver"))
+    actions.add_parser(
+        "remove", help=_("remove the NVIDIA proprietary driver, through Pamac")
+    )
+    actions.add_parser(
+        "configure",
+        help=_("set up the system files for the installed graphics driver"),
+    )
 
     mode = actions.add_parser(
         "mode", help=_("choose which GPU drives a hybrid machine")
@@ -281,6 +299,15 @@ def installed_nvidia_packages(installed: set[str], kernels: list[str]) -> list[s
     for branch in gpu.BRANCHES.values():
         names.update(gpu.branch_packages(branch, installed, kernels))
     return sorted(names)
+
+
+def nvidia_removal(installed: set[str], kernels: list[str]) -> list[str]:
+    """What removing the NVIDIA proprietary driver takes: every package of
+    any branch, and nvidia-prime, which depends on nvidia-utils."""
+    packages = installed_nvidia_packages(installed, kernels)
+    if packages and "nvidia-prime" in installed:
+        packages.append("nvidia-prime")
+    return packages
 
 
 def packages_to_replace(
@@ -516,6 +543,13 @@ def _install(args: argparse.Namespace) -> int:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED
 
+    _set_up(plan, root)
+    _done(_("Graphics drivers ready."))
+    return EXIT_OK
+
+
+def _set_up(plan: gpu.GpuPlan, root: Path) -> None:
+    """The system files, module and services of the drivers just installed."""
     for path in gpu.write_files(plan.files, root):
         _print(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
@@ -525,21 +559,22 @@ def _install(args: argparse.Namespace) -> int:
     # mhwd did, and make sure it took the card before anything else; another
     # root boots it later. A module that does not load now is not fatal: the
     # next boot loads it.
-    if running and not _integrated_mode(root):
+    if root == Path("/") and not _integrated_mode(root):
         for cmd in plan.load:
             # Unloading a module that is not loaded "fails" too: not news.
             if not _run(cmd) and "-r" not in cmd:
                 _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
-        if nvidia:
+        if plan.nvidia and plan.nvidia.branch:
             _verify_nvidia()
+    _enable_services(plan, root)
 
+
+def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
     # One unit at a time, and never fatal: a service missing from the
     # repositories must not cost the rest of the setup.
     for unit in plan.services:
         if not _run(gpu.enable_units_command([unit], root)):
             _note(_("{} could not be enabled").format(unit))
-    _done(_("Graphics drivers ready."))
-    return EXIT_OK
 
 
 def _settle() -> None:
@@ -614,34 +649,112 @@ def _apply_mode(mode: str, root: Path, live: bool) -> int:
     return EXIT_OK
 
 
-def _remove(args: argparse.Namespace) -> int:
+def _uses_pacman(args: argparse.Namespace) -> bool:
+    """Live media and the installer install with pacman; an installed system
+    goes through Pamac."""
+    return bool(args.root or args.pmconfig) or LIVE_MARKER.exists()
+
+
+def _configure_as_root() -> int:
+    if is_root():
+        return _configure()
+    return kernel_cli.elevate(["gpu", "configure"])
+
+
+def _install_with_pamac(args: argparse.Namespace) -> int:
+    """The plan's packages, and the other NVIDIA branch's out, in one Pamac
+    transaction as the calling user; then the system files as root."""
     installed = gpu.installed_packages()
-    packages = installed_nvidia_packages(installed, gpu.installed_kernels())
+    kernels = gpu.installed_kernels()
+    try:
+        plan = _build_plan(args, installed, kernels)
+    except ValueError as error:
+        _error(str(error))
+        return EXIT_USAGE
+    _describe_plan(plan)
+    # Nothing is touched when the driver cannot be complete: a userspace
+    # without a module (or the reverse) is a black screen, not a driver.
+    missing = essential_missing(plan)
+    if missing:
+        _error(
+            _("NVIDIA driver packages missing from the repositories: {}").format(
+                " ".join(missing)
+            )
+        )
+        return EXIT_FAILED
+    replaced = packages_to_replace(plan, installed, kernels)
+    if plan.install:
+        request = ["install", *plan.install]
+        if replaced:
+            request += ["--remove", *replaced]
+        code = kernel_cli._pamac(request)
+        if code != 0:
+            _error(
+                _("Installing the drivers failed (Pamac exit code {}).").format(code)
+            )
+            return EXIT_FAILED
+    return _configure_as_root()
+
+
+def _remove() -> int:
+    """The NVIDIA proprietary driver out through Pamac, as the calling user;
+    then the system files as root."""
+    packages = nvidia_removal(gpu.installed_packages(), gpu.installed_kernels())
     if not packages:
         _print(term.info(_("The NVIDIA proprietary driver is not installed")))
         return EXIT_OK
-    if "nvidia-prime" in installed:
-        packages.append("nvidia-prime")  # depends on nvidia-utils
-    if not _run(_pacman_remove(packages, "-Rns", args)):
-        _error(_("Removing the NVIDIA driver failed."))
+    code = kernel_cli._pamac(["remove", *packages])
+    if code != 0:
+        _error(
+            _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)
+        )
         return EXIT_FAILED
+    return _configure_as_root()
+
+
+def _configure() -> int:
+    """Make the system files match the installed packages: those of the
+    installed NVIDIA branch, or none of NVIDIA's; then the plan's services."""
+    installed = gpu.installed_packages()
+    # Read as no package at all when pacman fails: never taken as "no NVIDIA
+    # driver", which would remove its files from under it.
+    if not installed:
+        _error(_("The installed packages could not be read; nothing was changed."))
+        return EXIT_FAILED
+    branch = gpu.installed_branch(installed)
+    args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch=branch)
+    try:
+        plan = _build_plan(args, installed)
+    except ValueError as error:
+        _error(_("The installed NVIDIA driver cannot be set up: {}").format(error))
+        return EXIT_FAILED
+    if branch:
+        _set_up(plan, Path("/"))
+        _done(_("Graphics drivers ready."))
+        return EXIT_OK
+    _clean_up_nvidia(Path("/"))
+    _enable_services(plan, Path("/"))
+    _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
+    return EXIT_OK
+
+
+def _clean_up_nvidia(root: Path) -> None:
+    """The NVIDIA driver's own files, the GPU mode and the nouveau fallback."""
     files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
     for relative in files:
-        target = Path("/") / relative
+        target = root / relative
         if target.is_file():
             target.unlink()
             _print(term.info(_("Removed {}").format(target)))
-    change = gpu_mode.clear_mode()
+    change = gpu_mode.clear_mode(root)
     for relative in change.removed:
-        _print(term.info(_("Removed {}").format(f"/{relative}")))
-    cleared = gpu_fallback.clear_persisted(Path("/"))
+        _print(term.info(_("Removed {}").format(root / relative)))
+    cleared = gpu_fallback.clear_persisted(root)
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
-        _print(term.info(_("Removed {}").format(f"/{relative}")))
+        _print(term.info(_("Removed {}").format(root / relative)))
     if (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists():
         _run(["mkinitcpio", "-P"])
-    _done(_("NVIDIA proprietary driver removed."))
-    return EXIT_OK
 
 
 def _clear_persisted_fallback(root: Path) -> None:
@@ -1122,16 +1235,27 @@ def run(args: argparse.Namespace) -> int:
         _error(refusal)
         return EXIT_USAGE
     if action == "plan":
+        installed = gpu.installed_packages(_pacman_root(args))
+        kernels = gpu.installed_kernels(_target_root(args))
         try:
-            plan = _build_plan(args)
+            plan = _build_plan(args, installed, kernels)
         except ValueError as error:
             _error(str(error))
             return EXIT_USAGE
         if args.json:
-            _print(json.dumps(plan.to_dict(), indent=2))
+            info = {
+                **plan.to_dict(),
+                "replace": packages_to_replace(plan, installed, kernels),
+                "missing": essential_missing(plan),
+            }
+            _print(json.dumps(info, indent=2))
         else:
             _describe_plan(plan)
         return EXIT_OK
+    if action == "install" and not _uses_pacman(args):
+        return _install_with_pamac(args)
+    if action == "remove":
+        return _remove()
 
     if not is_root():
         if action == "boot":
@@ -1140,8 +1264,8 @@ def run(args: argparse.Namespace) -> int:
         return kernel_cli.elevate(getattr(args, "argv", None) or ["gpu", action])
     if action == "install":
         return _install(args)
-    if action == "remove":
-        return _remove(args)
+    if action == "configure":
+        return _configure()
     if action == "mode":
         return _apply_mode(args.mode, _target_root(args), LIVE_MARKER.exists())
     if action == "boot":

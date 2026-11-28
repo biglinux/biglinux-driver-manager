@@ -81,11 +81,35 @@ class BaseManager:
         status_callback: Callable | None,
         output_callback: Callable | None,
         complete_callback: Callable | None,
+        configure_gpu: bool = False,
     ) -> None:
+        """The transaction, and with ``configure_gpu`` then ``gpu configure``
+        as root: at once when there is nothing for Pamac to do."""
         self.last_error_hint = None
-        applied = self._wait_for_pamac(
-            install, remove, build, status_callback, output_callback
-        )
+        applied = True
+        if install or remove or build:
+            applied = self._wait_for_pamac(
+                install, remove, build, status_callback, output_callback
+            )
+        if applied and configure_gpu:
+
+            def configured(success: bool) -> None:
+                if not success:
+                    self.last_error_hint = _(
+                        "Setting up the graphics driver failed: run "
+                        "'big-drivers gpu configure' as administrator to finish."
+                    )
+                if complete_callback:
+                    complete_callback(success)
+
+            self._run_command(
+                cli_command(["gpu", "configure"]),
+                status_callback,
+                output_callback,
+                configured,
+                _("Graphics driver setup"),
+            )
+            return
         if complete_callback:
             complete_callback(applied)
 

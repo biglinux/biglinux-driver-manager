@@ -3,8 +3,10 @@
 # throwaway Manjaro container. Fake packages with the real names (and the real
 # conflict shapes) are served from an offline repository laid out like the
 # live medium's /opt/mhwd; a fake sysfs describes an Intel + NVIDIA RTX 4060
-# laptop. Covers install, branch switch, refusal, GPU modes, remove, boot,
-# installing into a --root target and refusing a user-prepared one.
+# laptop. Covers install, branch switch, refusal, GPU modes, configure after
+# a removal, boot, installing into a --root target and refusing a
+# user-prepared one. Pamac, which removes the driver on an installed system,
+# is not in the container: pacman stands in for it.
 #
 #   docker run --rm -v "$PWD":/src:ro \
 #       -v /usr/share/nvidia-driver-assistant/supported-gpus:/nvda:ro \
@@ -99,9 +101,10 @@ check 'grep -q "stub. mkinitcpio -P" /tmp/4.log' "initramfs rebuilt"
 $CLI gpu mode hybrid >/dev/null 2>&1; check '[ ! -e /etc/X11/xorg.conf.d/99-big-driver-manager-nvidia-primary.conf ] && [ ! -e /etc/lightdm/lightdm.conf.d/zz-big-driver-manager-prime.conf ]' "hybrid removes the overrides"
 check '$CLI gpu status --json | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(not (d[\"mode\"]==\"hybrid\" and d[\"hybrid\"]))"' "status reports hybrid"
 
-echo "== 5. remove"
+echo "== 5. remove: the packages leave (Pamac's part, pacman here), configure cleans up"
+pacman -Rns --noconfirm nvidia-580xx-utils nvidia-580xx-settings linux-big-nvidia-580xx-open nvidia-prime >/dev/null 2>&1
 # ast-grep-ignore: shell-predictable-tmp-path - a throwaway container, no other user can plant files there
-$CLI gpu remove >/tmp/5.log 2>&1; check '[ $? -eq 0 ]' "remove exit 0"
+$CLI gpu configure >/tmp/5.log 2>&1; check '[ $? -eq 0 ]' "configure exit 0"
 check '! pacman -Q nvidia-580xx-utils >/dev/null 2>&1 && ! pacman -Q linux-big-nvidia-580xx-open >/dev/null 2>&1 && ! pacman -Q nvidia-prime >/dev/null 2>&1' "driver and prime removed"
 check '[ ! -e /etc/modules-load.d/big-driver-manager-nvidia.conf ] && [ ! -e /etc/big-driver-manager/gpu-mode ]' "driver files and mode cleared"
 check 'pacman -Q switcheroo-control >/dev/null' "switcheroo kept"
