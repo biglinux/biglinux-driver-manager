@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Hardware Detection — detects PCI/USB/SDIO devices and matches them against
 the driver database.  Also detects missing firmware via dmesg.
@@ -46,6 +43,7 @@ def _run(args: list[str], timeout: int = 10) -> str:
             text=True,
             timeout=timeout,
             env=subprocess_env(),
+            check=False,
         )
         return result.stdout
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as exc:
@@ -487,9 +485,8 @@ def _match_peripheral_vendor(
 
     pkg = entry.package.lower()
     for vendor_id, keywords in _USB_VENDOR_BRANDS.items():
-        if vendor_id in connected_vendors:
-            if any(kw in pkg for kw in keywords):
-                return True
+        if vendor_id in connected_vendors and any(kw in pkg for kw in keywords):
+            return True
     return False
 
 

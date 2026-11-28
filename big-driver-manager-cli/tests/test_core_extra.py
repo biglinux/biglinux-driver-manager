@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Additional unit coverage for core and logging modules."""
 
 from __future__ import annotations
@@ -12,7 +9,6 @@ import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-
 
 sys.path.insert(
     0,

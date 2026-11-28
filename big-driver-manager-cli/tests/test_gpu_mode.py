@@ -275,7 +275,7 @@ class TestCli(unittest.TestCase):
 
 
 class TestBranchSwitching(unittest.TestCase):
-    KERNELS = ["linux-big", "linux-xanmod"]
+    KERNELS = ("linux-big", "linux-xanmod")
 
     def _plan(self, branch="580xx", install=None):
         from core import gpu
