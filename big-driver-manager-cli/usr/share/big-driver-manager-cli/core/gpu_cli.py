@@ -518,7 +518,15 @@ def _install(args: argparse.Namespace) -> int:
                     _("Restoring the previous NVIDIA driver from the package cache")
                 )
             )
-            _run(gpu.pacman_install_command(replaced, args.pmconfig, pacman_root))
+            restore = gpu.pacman_install_command(replaced, args.pmconfig, pacman_root)
+            if not _run(restore):
+                _error(
+                    _(
+                        "Could not put back: {}. Install them again with pacman -S."
+                    ).format(" ".join(replaced))
+                )
+                if running:
+                    _fall_back_if_driverless("the NVIDIA driver could not be put back")
         elif running and nvidia:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED

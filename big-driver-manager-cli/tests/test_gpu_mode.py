@@ -368,6 +368,16 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(commands[3][-1], "nvidia-utils")
         self.assertEqual(commands[3][:2], ["pacman", "-S"])
 
+    def test_a_failed_restore_is_reported_and_falls_back(self):
+        with (
+            patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
+            patch.object(gpu_cli, "_error") as error,
+        ):
+            code, commands = self._install(self._plan(), {"nvidia-utils"}, [0, 0, 1, 1])
+        self.assertEqual((code, len(commands)), (gpu_cli.EXIT_FAILED, 4))
+        self.assertIn("nvidia-utils", error.call_args.args[0])
+        fall_back.assert_called_once()
+
     def test_no_swap_when_the_new_driver_is_not_available(self):
         plan = self._plan()
         plan.unavailable = ["linux-xanmod-nvidia-580xx"]
