@@ -8,7 +8,6 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
-
 import gi
 
 gi.require_version("Gtk", "4.0")

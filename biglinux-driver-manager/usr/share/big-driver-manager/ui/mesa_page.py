@@ -433,7 +433,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
             GLib.idle_add(self._show_completion_dialog, _("Error"), str(e), "error")
 
     def _populate_all(
-        self, drivers: list[dict], gpu_info: dict | None, mhwd_drivers: list[VideoDriver]
+        self,
+        drivers: list[dict],
+        gpu_info: dict | None,
+        mhwd_drivers: list[VideoDriver],
     ) -> bool:
         self._hide_loading()
         self._update_gpu_card(gpu_info)
@@ -1176,7 +1179,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # MHWD actions
     # ------------------------------------------------------------------
 
-    def _on_mhwd_install_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
+    def _on_mhwd_install_clicked(
+        self, _button: Gtk.Button, driver: VideoDriver
+    ) -> None:
         free_label = _("open-source") if driver.free_driver else _("proprietary")
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Install Driver"))

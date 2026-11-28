@@ -206,7 +206,9 @@ class TestHomePageSmoke(unittest.TestCase):
 
         page._on_rec_install_confirm(None, "install", ["vulkan-radeon"])
         installer.install_repo_packages.assert_called_once()
-        self.assertEqual(installer.install_repo_packages.call_args.args[0], ["vulkan-radeon"])
+        self.assertEqual(
+            installer.install_repo_packages.call_args.args[0], ["vulkan-radeon"]
+        )
         self.assertTrue(progress.success)
         self.assertFalse(page._rec_card.get_visible())
         # The cancel button is wired to the installer that runs the operation
