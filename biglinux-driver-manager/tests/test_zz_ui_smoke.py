@@ -805,6 +805,9 @@ class TestProgressDialogFocus(unittest.TestCase):
         self.assertIs(dialog.get_focus(), dialog._terminal_expander)
         dialog._show_result_idle(True, "done")
         self.assertIs(dialog.get_focus(), dialog._close_btn)
+        # The next operation names the dialog, not the last result.
+        dialog.show_progress("Removing")
+        self.assertEqual(dialog._accessible[0][1], "Removing")
 
 
 def action_buttons(widget, label: str) -> list:
