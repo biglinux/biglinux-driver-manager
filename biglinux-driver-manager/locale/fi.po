@@ -380,12 +380,6 @@ msgid "Installing {} driver"
 msgstr "Asennetaan {} ohjainta"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Poista ensin asennettu NVIDIA-ajuri ({})."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Valmis"
 
@@ -2630,3 +2624,7 @@ msgstr "Repositorioista puuttuvat NVIDIA-ajurin paketit: {}"
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac näyttää, mitä ne korvaavat, ja kysyy ennen kuin mitään muutetaan."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Ei yhteensopiva näytönohjaimesi kanssa"

@@ -383,12 +383,6 @@ msgid "Installing {} driver"
 msgstr "Installiere {} Treiber"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Entfernen Sie zuerst den installierten NVIDIA-Treiber ({})."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Abgeschlossen"
 
@@ -2654,3 +2648,7 @@ msgstr "In den Paketquellen fehlende NVIDIA-Treiberpakete: {}"
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac zeigt, was sie ersetzen, und fragt nach, bevor etwas geändert wird."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Nicht mit Ihrer Grafikkarte kompatibel"

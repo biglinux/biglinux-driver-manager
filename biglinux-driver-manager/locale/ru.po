@@ -381,12 +381,6 @@ msgid "Installing {} driver"
 msgstr "Установка драйвера {}"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Сначала удалите установленный драйвер NVIDIA ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Завершено"
 
@@ -2662,3 +2656,7 @@ msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac показывает, что они заменят, и запрашивает подтверждение перед любыми "
 "изменениями."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Несовместим с вашей видеокартой"

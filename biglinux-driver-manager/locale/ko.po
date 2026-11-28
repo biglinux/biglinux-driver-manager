@@ -378,12 +378,6 @@ msgid "Installing {} driver"
 msgstr "{} 드라이버 설치 중"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "먼저 설치된 NVIDIA 드라이버({})를 제거하세요."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "완료되었습니다"
 
@@ -2574,3 +2568,7 @@ msgstr "저장소에 없는 NVIDIA 드라이버 패키지: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac이 교체될 항목을 표시하고 변경하기 전에 확인을 요청합니다."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "그래픽 카드와 호환되지 않음"

@@ -378,12 +378,6 @@ msgid "Installing {} driver"
 msgstr "Installerar {} drivrutin"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Ta bort den installerade NVIDIA-drivrutinen ({}) först."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Slutförd"
 
@@ -2623,3 +2617,7 @@ msgstr "NVIDIA-drivrutinspaket saknas i förråden: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac visar vad de ersätter och frågar innan något ändras."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Inte kompatibel med ditt grafikkort"

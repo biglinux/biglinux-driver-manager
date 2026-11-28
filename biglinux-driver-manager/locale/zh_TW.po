@@ -368,12 +368,6 @@ msgid "Installing {} driver"
 msgstr "正在安裝 {} 驅動程式"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "請先移除已安裝的 NVIDIA 驅動程式（{}）。"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "完成"
 
@@ -2517,3 +2511,7 @@ msgstr "軟體庫中缺少的 NVIDIA 驅動程式套件：{}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac 會顯示它們將取代的內容，並在做出任何變更前請求確認。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "與您的顯示卡不相容"

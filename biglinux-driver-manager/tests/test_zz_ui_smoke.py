@@ -1201,6 +1201,57 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertNotIn("mesa-big", mesa.progress_dialog.output[-1])
 
 
+class TestNvidiaBranchRows(unittest.TestCase):
+    """An NVIDIA branch that does not drive the GPU says so, whatever is
+    installed; a compatible one replaces the installed driver."""
+
+    def setUp(self):
+        reload_ui_modules()
+
+    def rows(self, installed: str | None) -> dict:
+        from core.gpu_drivers import VideoDriver
+
+        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa.pkg_manager = MagicMock()
+        mesa._show_all = True
+        drivers = [
+            VideoDriver(
+                name=name,
+                compatible=name != "video-nvidia-470xx",
+                recommended=name == "video-nvidia",
+                installed=name == installed,
+                branch=branch,
+            )
+            for name, branch in (
+                ("video-nvidia", "current"),
+                ("video-nvidia-580xx", "580xx"),
+                ("video-nvidia-470xx", "470xx"),
+            )
+        ]
+        mesa._build_vendor_sections(drivers)
+        buttons = {}
+        for row, driver in mesa._mhwd_row_widgets:
+            for label in ("Install", "Switch", "Remove"):
+                for button in action_buttons(row, label):
+                    buttons[driver.name] = button
+        return buttons
+
+    def test_incompatible_branch_gives_its_reason(self):
+        for installed in ("video-nvidia", None):
+            with self.subTest(installed=installed):
+                buttons = self.rows(installed)
+                legacy = buttons["video-nvidia-470xx"]
+                self.assertEqual(legacy.get_label(), "Install")
+                self.assertFalse(legacy.get_sensitive())
+                self.assertEqual(
+                    legacy.get_tooltip_text(), "Not compatible with your graphics card"
+                )
+        self.assertEqual(
+            self.rows("video-nvidia")["video-nvidia-580xx"].get_label(), "Switch"
+        )
+        self.assertEqual(self.rows(None)["video-nvidia-580xx"].get_label(), "Install")
+
+
 class TestNvidiaProprietaryDetection(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()

@@ -373,12 +373,6 @@ msgid "Installing {} driver"
 msgstr "מתקין את מנהל התקן {}"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "הסר קודם את מנהל התקן NVIDIA המותקן ({})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "הושלם"
 
@@ -2604,3 +2598,7 @@ msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac מציג מה הן מחליפות ושואל לפני שמשהו משתנה."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "אינו תואם לכרטיס הגרפיקה שלך"

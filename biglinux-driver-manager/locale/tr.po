@@ -378,12 +378,6 @@ msgid "Installing {} driver"
 msgstr "{} sürücüsü yükleniyor"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Önce yüklü NVIDIA sürücüsünü ({}) kaldırın."
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "Tamamlandı"
 
@@ -2607,3 +2601,7 @@ msgid "Pamac shows what they replace and asks before changing anything."
 msgstr ""
 "Pamac bunların neyin yerini alacağını gösterir ve herhangi bir değişiklikten "
 "önce onay ister."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Grafik kartınızla uyumlu değil"

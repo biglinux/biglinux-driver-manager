@@ -380,12 +380,6 @@ msgid "Installing {} driver"
 msgstr "{}ドライバーをインストール中"
 
 #: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "まずインストールされているNVIDIAドライバー({})を削除してください。"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
 msgid "Completed"
 msgstr "完了しました"
 
@@ -2601,3 +2595,7 @@ msgstr "リポジトリにない NVIDIA ドライバーパッケージ: {}"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Pamac shows what they replace and asks before changing anything."
 msgstr "Pamac は置き換えられるものを表示し、変更前に確認を求めます。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "お使いのグラフィックカードとは互換性がありません"

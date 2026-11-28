@@ -1009,6 +1009,8 @@ class MesaSection(BaseSection):
             subtitle_parts.append(f"v{driver.version}")
         if driver.compatible:
             subtitle_parts.append(_("Compatible"))
+        elif driver.is_nvidia:
+            subtitle_parts.append(_("Not compatible with your graphics card"))
         label = _("Open Source") if driver.free_driver else _("Proprietary")
         subtitle_parts.append(label)
 
@@ -1037,7 +1039,14 @@ class MesaSection(BaseSection):
             rm_btn.set_tooltip_text(_("Remove {}").format(driver.display_name))
             rm_btn.connect("clicked", self._on_mhwd_remove_clicked, driver)
             row.append(rm_btn)
-        elif self._nvidia_installed_name and driver.is_nvidia and driver.compatible:
+        elif driver.is_nvidia and not driver.compatible:
+            # The core refuses a branch that does not drive this GPU.
+            btn = Gtk.Button(label=_("Install"))
+            btn.set_valign(Gtk.Align.CENTER)
+            btn.set_sensitive(False)
+            btn.set_tooltip_text(_("Not compatible with your graphics card"))
+            row.append(btn)
+        elif driver.is_nvidia and self._nvidia_installed_name:
             btn = Gtk.Button(label=_("Switch"))
             btn.add_css_class("suggested-action")
             btn.set_valign(Gtk.Align.CENTER)
@@ -1050,16 +1059,11 @@ class MesaSection(BaseSection):
             btn.connect("clicked", self._on_mhwd_switch_clicked, driver)
             row.append(btn)
         else:
-            allowed, reason = self._can_install_nvidia_cached(driver.name)
             btn = Gtk.Button(label=_("Install"))
             btn.set_valign(Gtk.Align.CENTER)
-            if allowed:
-                btn.add_css_class("suggested-action")
-                btn.set_tooltip_text(_("Install {}").format(driver.display_name))
-                btn.connect("clicked", self._on_mhwd_install_clicked, driver)
-            else:
-                btn.set_sensitive(False)
-                btn.set_tooltip_text(reason)
+            btn.add_css_class("suggested-action")
+            btn.set_tooltip_text(_("Install {}").format(driver.display_name))
+            btn.connect("clicked", self._on_mhwd_install_clicked, driver)
             row.append(btn)
 
         # 470xx warning style
@@ -1067,17 +1071,6 @@ class MesaSection(BaseSection):
             row.add_css_class("warning")
 
         return row
-
-    def _can_install_nvidia_cached(self, driver_name: str) -> tuple[bool, str]:
-        """Check nvidia conflict using pre-computed installed driver info."""
-        if "nvidia" not in driver_name.lower():
-            return True, ""
-        existing = self._nvidia_installed_name
-        if existing and existing != driver_name:
-            return False, _("Remove the installed NVIDIA driver ({}) first.").format(
-                existing
-            )
-        return True, ""
 
     # ------------------------------------------------------------------
     # MHWD actions
