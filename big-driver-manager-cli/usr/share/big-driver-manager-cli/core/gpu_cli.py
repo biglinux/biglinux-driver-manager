@@ -340,6 +340,7 @@ def device_name(slot: str) -> str:
             capture_output=True,
             text=True,
             timeout=10,
+            check=False,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
@@ -415,7 +416,7 @@ def _describe_plan(plan: gpu.GpuPlan) -> None:
 def _run(cmd: list[str]) -> bool:
     _print(term.dim("$ " + " ".join(cmd)))
     try:
-        return subprocess.run(cmd, env=_env()).returncode == 0
+        return subprocess.run(cmd, env=_env(), check=False).returncode == 0
     except OSError as error:
         _error(str(error))
         return False
@@ -559,7 +560,7 @@ def _install(args: argparse.Namespace) -> int:
 
 def _settle() -> None:
     try:
-        subprocess.run(["udevadm", "settle", "--timeout=15"], timeout=20)
+        subprocess.run(["udevadm", "settle", "--timeout=15"], timeout=20, check=False)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
@@ -1040,7 +1041,7 @@ def _check() -> int:
     return EXIT_OK
 
 
-def N_(text: str) -> str:  # noqa: N802 - marks a string for xgettext only
+def N_(text: str) -> str:
     return text
 
 

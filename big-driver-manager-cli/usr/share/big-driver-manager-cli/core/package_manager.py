@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Kernel Manager Application - Package Manager
 
@@ -50,6 +47,7 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
                     text=True,
                     timeout=30,
                     env=subprocess_env(),
+                    check=False,
                 )
                 _repo_cache = (
                     set(result.stdout.split()) if result.returncode == 0 else set()

@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Mesa Manager
 
@@ -19,15 +16,15 @@ a dependency unsatisfied. Never use ``-Rc``/``--cascade`` here: removing
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 from core.base_manager import BaseManager
-from core.package_manager import PackageManager
-from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
 from core.i18n import _
+from core.logging_config import get_logger
+from core.package_manager import PackageManager
+from core.subprocess_env import subprocess_env
 
 _logger = get_logger("MesaManager")
 

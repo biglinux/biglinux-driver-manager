@@ -151,7 +151,7 @@ def _pacman(arguments: list[str]) -> int:
         env.update(LANG="C", LC_ALL="C")
     print(term.dim("$ " + " ".join(cmd)), flush=True)
     try:
-        return subprocess.run(cmd, env=env).returncode
+        return subprocess.run(cmd, env=env, check=False).returncode
     except OSError as error:
         _error(str(error))
         return EXIT_FAILED

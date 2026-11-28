@@ -24,7 +24,12 @@ _AUR_RPC = "https://aur.archlinux.org/rpc/v5/info"
 
 
 def _in_repo(pkg: str) -> bool:
-    return subprocess.run(["pacman", "-Si", pkg], capture_output=True).returncode == 0
+    return (
+        subprocess.run(
+            ["pacman", "-Si", pkg], capture_output=True, check=False
+        ).returncode
+        == 0
+    )
 
 
 def _in_aur(pkgs: list[str]) -> set[str]:

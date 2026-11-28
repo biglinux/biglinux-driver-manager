@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Logging Configuration
 
@@ -8,12 +5,12 @@ This module provides a centralized logging configuration with
 file rotation and console output support.
 """
 
+import logging
 import os
 import sys
-import logging
 from logging.handlers import RotatingFileHandler
 
-from core.constants import LOG_DIR, LOG_FILE, APP_NAME
+from core.constants import APP_NAME, LOG_DIR, LOG_FILE
 
 
 def setup_logging(
@@ -70,10 +67,10 @@ def setup_logging(
             file_handler.setLevel(logging.DEBUG)  # Log everything to file
             file_handler.setFormatter(detailed_formatter)
             logger.addHandler(file_handler)
-        except Exception as e:
-            # If we can't create file handler, just log to console
+        except OSError as e:
+            # Without a log file, the console still gets the messages.
             if console_output:
-                logger.warning(f"Could not create log file: {e}")
+                logger.warning("Could not create log file: %s", e)
 
     return logger
 
