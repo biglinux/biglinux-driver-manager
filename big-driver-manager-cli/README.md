@@ -143,7 +143,9 @@ transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
 applied it runs `gpu configure` as root, which also loads the module. `remove`
 hands `pamac remove` every package of the installed NVIDIA branch, plus
-`nvidia-prime`, and needs nothing after it. `gpu plan --json` gives what both need: `install`, `replace`
+`nvidia-prime`, and needs nothing after it. `install --free` refuses while the
+proprietary NVIDIA driver is installed: its module would still load at the
+next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
 (the installed NVIDIA packages the plan does not keep: another branch, or the
 other module flavour), `missing` (driver packages the repositories lack, which
 stop the install before Pamac runs) and `services`.

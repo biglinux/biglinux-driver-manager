@@ -442,9 +442,7 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=None, install=["mesa"])
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
-            patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
-            ),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
@@ -454,6 +452,20 @@ class TestPamacSteps(unittest.TestCase):
             args = argparse.Namespace(free=True, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
         elevate.assert_called_once_with(["gpu", "configure", "--no-load"])
+
+    def test_free_install_refused_over_the_proprietary_driver(self):
+        with (
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(gpu_cli.kernel_cli, "_pamac") as pamac,
+            patch.object(gpu_cli.kernel_cli, "elevate") as elevate,
+        ):
+            args = argparse.Namespace(free=True, nvidia_branch=None)
+            self.assertEqual(gpu_cli._install_with_pamac(args), gpu_cli.EXIT_USAGE)
+        pamac.assert_not_called()
+        elevate.assert_not_called()
 
     def test_configure_without_the_card_changes_nothing(self):
         with (
@@ -581,9 +593,7 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=None)
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
-            patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
-            ),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),

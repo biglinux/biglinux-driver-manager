@@ -699,6 +699,16 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     transaction as the calling user; then the system files as root."""
     installed = gpu.installed_packages()
     kernels = gpu.installed_kernels()
+    if not _nonfree(args) and gpu.installed_branch(installed):
+        # Open source drivers only cannot hold while the proprietary one stays:
+        # its module loads at the next boot.
+        _error(
+            _(
+                "The NVIDIA proprietary driver is installed: remove it first with "
+                "'big-drivers gpu remove'."
+            )
+        )
+        return EXIT_USAGE
     try:
         plan = _build_plan(args, installed, kernels)
     except ValueError as error:
