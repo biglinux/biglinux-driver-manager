@@ -628,7 +628,7 @@ class TestProgressDialogRunningState(unittest.TestCase):
         self.assertFalse(dialog._close_btn.visible)
         self.assertFalse(dialog._can_close)
 
-    def test_result_shows_its_state_and_lets_the_dialog_close(self):
+    def test_result_lets_the_dialog_close(self):
         for success, icon in ((True, "success"), (False, "error")):
             with self.subTest(success=success):
                 dialog = self._make_dialog()

@@ -271,7 +271,7 @@ class TestDriverInstallerRouting(unittest.TestCase):
 
     @patch("core.driver_installer.fetch_installed_set")
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_dkms_is_built_with_its_prerequisites(self, mock_repo, mock_inst):
+    def test_aur_dkms_builds_with_prerequisites(self, mock_repo, mock_inst):
         mock_repo.return_value = {"dkms", "base-devel", "linux72-comm-headers"}
         mock_inst.return_value = {"linux72-comm", "base-devel"}
         install, build = self._install("rtw89-dkms-git")

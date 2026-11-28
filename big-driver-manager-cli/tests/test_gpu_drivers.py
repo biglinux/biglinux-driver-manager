@@ -135,7 +135,7 @@ class TestActions(unittest.TestCase):
             getattr(manager, method)(driver, complete_callback=completed.append)
         return manager, commands, root_request, live_request, completed
 
-    def test_install_and_switch_go_through_pamac_then_configure(self):
+    def test_install_runs_pamac_then_configure(self):
         driver = VideoDriver(name="video-nvidia-580xx", branch="580xx")
         for method in ("install_driver", "switch_driver"):
             with self.subTest(method=method):
@@ -162,7 +162,7 @@ class TestActions(unittest.TestCase):
                     root_request.call_args.args[0][2:], ["gpu", "configure"]
                 )
 
-    def test_nothing_is_configured_when_pamac_did_not_apply(self):
+    def test_unapplied_pamac_skips_configure(self):
         driver = VideoDriver(name="video-nvidia", branch="current")
         manager, _commands, root_request, _live, completed = self._run(
             "install_driver", driver, pamac_code=1
@@ -221,7 +221,7 @@ class TestActions(unittest.TestCase):
         )
         self.assertEqual(root_request.call_args.args[0][2:], ["gpu", "configure"])
 
-    def test_remove_virtual_machine_tools_through_pamac_only(self):
+    def test_vm_tools_leave_through_pamac(self):
         vm = VideoDriver(name="video-virtualmachine", packages=("open-vm-tools",))
         _manager, commands, root_request, _live, completed = self._run(
             "remove_driver", vm

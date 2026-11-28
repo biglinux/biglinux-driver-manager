@@ -25,7 +25,7 @@ VERB_FORMS = [
 
 
 class TestPacmanForms(unittest.TestCase):
-    def test_every_verb_form_gives_its_pacman_arguments(self):
+    def test_verb_forms_give_pacman_arguments(self):
         for (verb, flags, packages), args in VERB_FORMS:
             with self.subTest(verb=verb, flags=flags):
                 self.assertEqual(cli_to_pacman(verb, flags, packages), args)

@@ -46,7 +46,7 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(plan.install, ["mesa-tkg-stable"])
         self.assertEqual(plan.skipped, ["lib32-mesa-tkg-stable"])
 
-    def test_pamac_decides_about_what_the_repositories_lack(self):
+    def test_pamac_decides_missing_packages(self):
         # 32-bit Mesa installed: the switch keeps it in step, and Pamac
         # reports a package the repositories lack.
         plan = plan_mesa_switch(TKG, INSTALLED, {"mesa-tkg-stable"})
@@ -117,7 +117,7 @@ class TestCli(unittest.TestCase):
         elevate.assert_not_called()
         return code, pamac, out.getvalue() + err.getvalue()
 
-    def test_apply_asks_pamac_to_install_the_variant_only(self):
+    def test_apply_installs_only_the_variant(self):
         code, pamac, _output = self._run()
         self.assertEqual(code, mesa_cli.EXIT_OK)
         pamac.assert_called_once_with(
@@ -129,7 +129,7 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, mesa_cli.EXIT_FAILED)
         self.assertIn("exit code 1", output)
 
-    def test_variant_not_in_use_afterwards_is_a_failure(self):
+    def test_other_variant_afterwards_fails(self):
         code, _pamac, _output = self._run(active="stable")
         self.assertEqual(code, mesa_cli.EXIT_FAILED)
 

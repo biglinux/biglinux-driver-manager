@@ -44,7 +44,7 @@ class TestNetworkPrinters(unittest.TestCase):
 
 
 class TestBaseManagerExtra(unittest.TestCase):
-    def test_run_cli_command_uses_custom_thread_launcher(self):
+    def test_cli_request_uses_the_launcher(self):
         captured = []
 
         def launcher(target, args):
@@ -101,12 +101,12 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(completed, [True])
         self.assertTrue(statuses)
 
-    def test_pamac_not_applying_is_a_failure_with_its_cause(self):
+    def test_unapplied_transaction_fails_with_cause(self):
         mgr, _run, _statuses, completed = self._pamac(1, remove=["r8168"])
         self.assertEqual(completed, [False])
         self.assertIn("Pamac", mgr.last_error_hint)
 
-    def test_pamac_never_gets_a_name_read_as_an_option(self):
+    def test_option_like_name_never_reaches_pamac(self):
         _mgr, run, _statuses, completed = self._pamac(install=["--no-confirm"])
         run.assert_not_called()
         self.assertEqual(completed, [False])

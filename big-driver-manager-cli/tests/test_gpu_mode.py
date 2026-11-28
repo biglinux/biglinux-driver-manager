@@ -407,7 +407,7 @@ class TestBranchSwitching(unittest.TestCase):
             code = gpu_cli._remove()
         return code, pamac, configure
 
-    def test_remove_takes_prime_along_through_pamac_then_configures(self):
+    def test_remove_takes_prime_then_configures(self):
         installed = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime", "mesa"}
         code, pamac, configure = self._remove(installed)
         self.assertEqual(code, 0)
@@ -416,7 +416,7 @@ class TestBranchSwitching(unittest.TestCase):
         )
         configure.assert_called_once()
 
-    def test_failed_pamac_removal_leaves_the_system_files(self):
+    def test_failed_removal_keeps_system_files(self):
         code, _pamac, configure = self._remove({"nvidia-utils"}, pamac_code=1)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         configure.assert_not_called()
@@ -445,7 +445,7 @@ class TestBranchSwitching(unittest.TestCase):
         run.assert_not_called()  # no pacman on an installed system
         return code, pamac, configure
 
-    def test_pamac_installs_the_branch_and_removes_the_other_in_one_transaction(self):
+    def test_branch_swap_is_one_transaction(self):
         plan = self._plan()
         code, pamac, configure = self._install_with_pamac(plan, {"nvidia-utils"})
         self.assertEqual(code, 0)
@@ -469,7 +469,7 @@ class TestBranchSwitching(unittest.TestCase):
         pamac.assert_not_called()
         configure.assert_not_called()
 
-    def test_install_goes_through_pamac_unless_live_or_installer(self):
+    def test_only_live_media_keep_pacman(self):
         for live, root, expected in (
             (False, None, "_install_with_pamac"),
             (True, None, "_install"),
@@ -492,7 +492,7 @@ class TestBranchSwitching(unittest.TestCase):
                 called.pop(expected).assert_called_once()
                 called.popitem()[1].assert_not_called()
 
-    def test_plan_json_names_what_pamac_installs_and_replaces(self):
+    def test_plan_json_names_install_and_replace(self):
         import io
         import json
         from contextlib import redirect_stdout
@@ -542,14 +542,14 @@ class TestBranchSwitching(unittest.TestCase):
         set_up.assert_called_once()
         clean_up.assert_not_called()
 
-    def test_configure_without_nvidia_cleans_up_and_keeps_the_services(self):
+    def test_configure_without_nvidia_cleans_up(self):
         code, _build, set_up, clean_up, services = self._configure({"mesa"})
         self.assertEqual(code, 0)
         set_up.assert_not_called()
         clean_up.assert_called_once_with(Path("/"))
         services.assert_called_once()
 
-    def test_configure_changes_nothing_when_pacman_cannot_answer(self):
+    def test_unreadable_packages_change_nothing(self):
         with patch.object(gpu_cli, "_error"):
             code, build, set_up, clean_up, _services = self._configure(set())
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
@@ -557,7 +557,7 @@ class TestBranchSwitching(unittest.TestCase):
         set_up.assert_not_called()
         clean_up.assert_not_called()
 
-    def test_clean_up_removes_driver_files_mode_and_fallback(self):
+    def test_clean_up_removes_nvidia_files(self):
         from core import gpu, gpu_fallback
 
         with TemporaryDirectory() as t:

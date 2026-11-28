@@ -861,7 +861,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertTrue(self.button._sensitive)
         self.assertEqual(self.button.get_label(), "Switch")
 
-    def test_confirmed_switch_asks_pamac_to_install_the_variant_only(self):
+    def test_switch_installs_only_the_variant(self):
         from core.mesa_manager import MesaSwitchPlan
 
         mesa = build_mesa(self.mesa_mod)

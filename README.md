@@ -183,14 +183,14 @@ Every package on a desktop depends on Mesa, directly or not. A switch therefore
 asks Pamac to **install** the new variant and nothing else; it never asks for
 a removal.
 
-1. **Packages** — the variant's packages from `assets/mesa_drivers.json`; its
+1. **Packages**: the variant's packages from `assets/mesa_drivers.json`; its
    32-bit package is left out on a system without 32-bit Mesa whose
    repositories lack it (`big-drivers mesa plan VARIANT` lists both).
-2. **Pamac decides** — in its window (the interface) or in the terminal
+2. **Pamac decides**: in its window (the interface) or in the terminal
    (`big-drivers mesa apply`), Pamac resolves what the new packages replace,
    shows the whole transaction and asks before anything changes. Cancelling
    there changes nothing.
-3. **Check** — after the transaction, the variant in use must be the one asked
+3. **Check**: after the transaction, the variant in use must be the one asked
    for; otherwise the switch is reported as failed.
 
 Removing in cascade (`pacman -Rc`) is not possible through the privileged

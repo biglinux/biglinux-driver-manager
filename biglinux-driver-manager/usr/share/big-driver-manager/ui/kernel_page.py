@@ -720,26 +720,11 @@ class KernelSection(BaseSection):
 
     def _install_complete(self, button: Gtk.Button, success: bool) -> bool:
         button.set_sensitive(True)
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(
-                    _(
-                        "Kernel installed successfully.\n"
-                        "You may need to reboot to use it."
-                    )
-                )
-            else:
-                self._show_failure(
-                    _(
-                        "Kernel installation failed.\n"
-                        "Check the terminal output for details."
-                    )
-                )
-        self._request_refresh()
+        self._finish(
+            success,
+            _("Kernel installed successfully.\nYou may need to reboot to use it."),
+            _("Kernel installation failed.\nCheck the terminal output for details."),
+        )
         return False
 
     # ------------------------------------------------------------------
@@ -826,18 +811,11 @@ class KernelSection(BaseSection):
 
     def _remove_complete(self, button: Gtk.Button, success: bool) -> bool:
         button.set_sensitive(True)
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(_("Kernel removed successfully."))
-            else:
-                self._show_failure(
-                    _("Kernel removal failed.\nCheck the terminal output for details.")
-                )
-        self._request_refresh()
+        self._finish(
+            success,
+            _("Kernel removed successfully."),
+            _("Kernel removal failed.\nCheck the terminal output for details."),
+        )
         return False
 
     # ------------------------------------------------------------------
@@ -880,30 +858,35 @@ class KernelSection(BaseSection):
         )
 
     def _bulk_remove_complete(self, success: bool) -> bool:
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(
-                    _("All obsolete kernels removed successfully.")
-                )
-            else:
-                self._show_failure(
-                    _("Kernel removal failed.\nCheck the terminal output for details.")
-                )
-        self._request_refresh()
+        self._finish(
+            success,
+            _("All obsolete kernels removed successfully."),
+            _("Kernel removal failed.\nCheck the terminal output for details."),
+        )
         return False
 
     # ------------------------------------------------------------------
     # Progress callbacks
     # ------------------------------------------------------------------
 
-    def _show_failure(self, message: str) -> None:
-        """The failure, with its known cause (Pamac cancelled, a pacman error)."""
-        hint = self.kernel_manager.last_error_hint
-        self.progress_dialog.show_error(f"{message}\n\n{hint}" if hint else message)
+    def _finish(
+        self, success: bool, success_message: str, failure_message: str
+    ) -> None:
+        """The result of a kernel operation; a failure with its known cause
+        (Pamac did not apply it, a pacman error). Every page refreshes."""
+        if success:
+            window = self.get_root()
+            if hasattr(window, "show_reboot_banner"):
+                window.show_reboot_banner()
+        if self.progress_dialog:
+            if success:
+                self.progress_dialog.show_success(success_message)
+            else:
+                hint = self.kernel_manager.last_error_hint
+                self.progress_dialog.show_error(
+                    f"{failure_message}\n\n{hint}" if hint else failure_message
+                )
+        self._request_refresh()
 
     def _on_status(self, text: str) -> None:
         if self.progress_dialog:
