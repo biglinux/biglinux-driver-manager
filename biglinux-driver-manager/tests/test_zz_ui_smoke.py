@@ -128,7 +128,7 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
         self.assertIn("disk full", dialog._terminal_buffer.text)
         self.assertEqual(dialog._get_line_tag("warning: foo"), "warning")
         dialog.show_success("done")
-        self.assertTrue(dialog._is_complete)
+        self.assertTrue(dialog._close_btn.get_visible())
 
 
 class TestHomePageSmoke(unittest.TestCase):
@@ -595,7 +595,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             app_mod.KernelManagerWindow.assert_not_called()
             fake_window.present.assert_called()
             self.assertFalse(app_instance._on_window_close(fake_window))
-            app_instance.show_error_dialog("boom")
 
 
 def build_window(window_mod):

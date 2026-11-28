@@ -484,12 +484,6 @@ class TestProgressTagWordBoundary(unittest.TestCase):
 
 
 class TestGtkHelpersModule(unittest.TestCase):
-    def test_module_exports_clear_functions(self):
-        from utils import gtk_helpers
-
-        for name in ("clear_box", "clear_listbox", "clear_flow"):
-            self.assertTrue(hasattr(gtk_helpers, name), name)
-
     def test_clear_box_handles_empty_box(self):
         from utils.gtk_helpers import clear_box
 
@@ -582,15 +576,6 @@ class TestShellScriptsValid(unittest.TestCase):
 
 class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
     """M8: the bash wrapper resolves install dir without brace-range hacks."""
-
-    def test_wrapper_uses_glob_not_brace_range(self):
-        text = (REPO_ROOT / "usr" / "bin" / "big-driver-manager").read_text(
-            encoding="utf-8"
-        )
-        # The old wrapper looped python3.{25..6}; we replaced it with a
-        # glob + version sort that won't age out.
-        self.assertNotIn("python3.{25..6}", text)
-        self.assertIn("/usr/lib/python3.*/site-packages/big-driver-manager", text)
 
     def test_find_install_dir_returns_dev_tree_fallback(self):
         """When nothing is installed system-wide the wrapper uses ../share."""

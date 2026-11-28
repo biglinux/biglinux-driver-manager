@@ -213,7 +213,3 @@ class BaseSection(Gtk.Box):
     def _create_badge(self, text: str, style_class: str) -> Gtk.Box:
         """Create a colored pill badge (badge-box + color class)."""
         return create_badge(text, style_class)
-
-
-# Backward compatibility alias
-BasePage = BaseSection

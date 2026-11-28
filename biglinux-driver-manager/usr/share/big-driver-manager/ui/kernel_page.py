@@ -134,9 +134,6 @@ class KernelSection(BaseSection):
         self._available_container.set_visible(False)
         self.append(self._available_container)
 
-        # Keep kernel_listbox reference for compatibility (tests)
-        self.kernel_listbox = self._installed_list
-
     # ------------------------------------------------------------------
     # Data loading
     # ------------------------------------------------------------------
@@ -927,12 +924,6 @@ class KernelSection(BaseSection):
         return btn
 
     @staticmethod
-    def _icon(name: str) -> Gtk.Image:
-        img = Gtk.Image.new_from_icon_name(name)
-        img.set_pixel_size(ICON_SIZE_ITEM)
-        return img
-
-    @staticmethod
     def _row_type_icon(ktype: KernelTypeInfo) -> Gtk.Image:
         """Return an SVG icon matching the kernel type."""
         if ktype.is_xanmod or ktype.is_cachyos or ktype.is_big:
@@ -946,12 +937,6 @@ class KernelSection(BaseSection):
         img = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, _ROW_ICONS[key]))
         img.set_pixel_size(ICON_SIZE_ITEM)
         return img
-
-    @staticmethod
-    def _clear_listbox(listbox: Gtk.ListBox) -> None:
-        from utils.gtk_helpers import clear_listbox
-
-        clear_listbox(listbox)
 
     @staticmethod
     def _clear_box(box: Gtk.Box) -> None:

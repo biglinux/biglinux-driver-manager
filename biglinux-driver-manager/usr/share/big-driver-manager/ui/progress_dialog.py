@@ -29,8 +29,6 @@ class ProgressDialog(Adw.Dialog):
     def __init__(self, parent_window: Gtk.Widget) -> None:
         super().__init__()
         self._parent_window = parent_window
-        self._is_complete = False
-        self._success = False
 
         self.set_title("")
         self.set_content_width(550)
@@ -176,8 +174,6 @@ class ProgressDialog(Adw.Dialog):
 
     def show_progress(self, title: str, initial_message: str = "") -> None:
         """Present the dialog in progress state."""
-        self._is_complete = False
-        self._success = False
         self.set_can_close(False)
 
         self._title_label.set_text(title)
@@ -306,23 +302,7 @@ class ProgressDialog(Adw.Dialog):
             message = _("Operation failed. Check terminal output for details.")
         GLib.idle_add(self._show_result_idle, False, message)
 
-    def complete(
-        self,
-        success: bool,
-        title: str | None = None,
-        message: str | None = None,
-    ) -> None:
-        """Convenience: mark operation finished."""
-        if title:
-            GLib.idle_add(self._title_label.set_text, title)
-        if success:
-            self.show_success(message)
-        else:
-            self.show_error(message)
-
     def _show_result_idle(self, success: bool, message: str) -> bool:
-        self._is_complete = True
-        self._success = success
         self._spinner.stop()
         self.set_can_close(True)
 
@@ -347,7 +327,3 @@ class ProgressDialog(Adw.Dialog):
         self._spinner.stop()
         self.set_can_close(True)
         self.close()
-
-    def is_visible(self) -> bool:
-        """Check if dialog is currently presented."""
-        return self.get_visible()

@@ -634,7 +634,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._mhwd_all_drivers = list(mhwd_drivers)
         self._mhwd_row_widgets = []
         self._nvidia_installed_name = None
-        self._nvidia_conflict_cache: dict[str, tuple[bool, str]] = {}
         self.pkg_manager.invalidate_cache()
 
         # Classify MHWD drivers
@@ -1231,98 +1230,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._request_refresh()
         return False
 
-    # ------------------------------------------------------------------
-    # GPU package rows (used inside vendor sections)
-    # ------------------------------------------------------------------
-
-    def _build_gpu_pkg_row(self, pkg: dict[str, str]) -> Gtk.Box | None:
-        """Build a card-style row for a GPU package.
-
-        Returns None when the package should be hidden entirely
-        (e.g. Amber Mesa with modern-only packages).
-        """
-        pkg_name = pkg["name"]
-        bundled_set = _MESA_BUNDLED.get(self._active_mesa, frozenset())
-        bundled = pkg_name in bundled_set
-
-        # With Mesa Amber, modern GPU packages are incompatible — skip them
-        if self._active_mesa == "amber" and pkg_name in _MESA_BUNDLED.get(
-            "tkg-stable", frozenset()
-        ):
-            return None
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Icon (illustration-style SVG per category)
-        icon_file = _CAT_ROW_ICONS.get(pkg["cat"], "icon_row_compute.svg")
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        title_lbl = Gtk.Label(label=pkg_name)
-        title_lbl.set_xalign(0)
-        text_col.append(title_lbl)
-
-        if bundled:
-            sub_text = (
-                f"{pkg['cat']} · "
-                + _("Already included in your Mesa version")
-                + f" ({self._active_mesa})"
-            )
-        else:
-            sub_text = f"{pkg['cat']} · {pkg['desc']}"
-
-        sub_lbl = Gtk.Label(label=sub_text)
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
-
-        # Action
-        if bundled:
-            lbl = Gtk.Label(label=_("Included"))
-            lbl.add_css_class("dim-label")
-            lbl.set_valign(Gtk.Align.CENTER)
-            row.append(lbl)
-        else:
-            installed = self.pkg_manager.is_package_installed(pkg_name)
-            if installed:
-                btn = Gtk.Button(label=_("Remove"))
-                btn.add_css_class("destructive-action")
-                btn.set_valign(Gtk.Align.CENTER)
-                btn.update_property(
-                    [Gtk.AccessibleProperty.LABEL],
-                    [_("Remove {}").format(pkg_name)],
-                )
-                btn.connect("clicked", self._on_gpu_pkg_remove_clicked, pkg)
-                row.append(btn)
-            elif not self._is_available(pkg_name):
-                btn = Gtk.Button()
-                btn.set_valign(Gtk.Align.CENTER)
-                self._mark_unavailable(btn)
-                row.append(btn)
-            else:
-                btn = Gtk.Button(label=_("Install"))
-                btn.add_css_class("suggested-action")
-                btn.set_valign(Gtk.Align.CENTER)
-                btn.update_property(
-                    [Gtk.AccessibleProperty.LABEL],
-                    [_("Install {}").format(pkg_name)],
-                )
-                btn.connect("clicked", self._on_gpu_pkg_install_clicked, pkg)
-                row.append(btn)
-
-        return row
-
     def _on_gpu_pkg_install_clicked(
         self, _button: Gtk.Button, pkg: dict[str, str]
     ) -> None:
@@ -1432,21 +1339,6 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
-
-    # Lightweight forwarders preserved for backwards compatibility with
-    # tests that patch these helpers on the class. New code should import
-    # from ``utils.gtk_helpers`` directly.
-    @staticmethod
-    def _clear_listbox(listbox: Gtk.ListBox) -> None:
-        from utils.gtk_helpers import clear_listbox
-
-        clear_listbox(listbox)
-
-    @staticmethod
-    def _clear_flow(flow: Gtk.FlowBox) -> None:
-        from utils.gtk_helpers import clear_flow
-
-        clear_flow(flow)
 
     @staticmethod
     def _clear_box(box: Gtk.Box) -> None:

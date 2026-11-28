@@ -42,9 +42,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._on_refresh = on_refresh
 
         self._alerts: list[dict] = []
-        self._video_missing_count: int = 0
         self._video_missing_pkgs: list[dict] = []
-        self._rec_total_count: int = 0
         self._installer = DriverInstaller()
         self.progress_dialog = None
 
@@ -262,9 +260,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             child = nxt
 
         total = len(missing) + len(installed)
-        self._video_missing_count = len(missing)
         self._video_missing_pkgs = list(missing)
-        self._rec_total_count = total
         if not missing and total == 0:
             self._rec_card.set_visible(False)
             return
@@ -551,7 +547,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _on_rec_install_done(self, success: bool, hint: str | None) -> None:
         if success:
-            self._video_missing_count = 0
             self._video_missing_pkgs = []
             self._rec_card.set_visible(False)
             self.update_banner()

@@ -245,19 +245,3 @@ class KernelManagerApplication(Adw.Application):
             sm.set("window_height", window.get_height())
         sm.set("window_maximized", window.is_maximized())
         return False  # allow close to proceed
-
-    def show_error_dialog(self, message: str) -> None:
-        """
-        Show an error dialog with the given message.
-
-        Args:
-            message: Error message to display.
-        """
-        self._logger.error(f"Error dialog: {message}")
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Error"))
-        dialog.set_body(message)
-        dialog.add_response("ok", "OK")
-        dialog.set_default_response("ok")
-        dialog.set_close_response("ok")
-        dialog.present(self.get_active_window())
