@@ -389,3 +389,48 @@ class TestPrivilegedEntry(unittest.TestCase):
                 self.assertEqual(code, gpu_cli.EXIT_NOT_ROOT)
                 self.assertEqual(called, [])
                 self.assertFalse(elevated)
+
+
+class TestPamacSteps(unittest.TestCase):
+    def test_hook_configure_loads_no_module(self):
+        plan = gpu.GpuPlan(
+            nvidia=gpu.NvidiaChoice(branch="current"),
+            load=[["modprobe", "nvidia_drm"]],
+        )
+        commands = []
+        with (
+            patch.object(gpu.os, "geteuid", return_value=0),
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(gpu_cli, "_clear_persisted_fallback"),
+            patch.object(gpu_cli, "_integrated_mode", return_value=False),
+            patch.object(gpu_cli, "_verify_nvidia") as verify,
+            patch.object(
+                gpu_cli, "_run", side_effect=lambda c: commands.append(c) or True
+            ),
+        ):
+            self.assertEqual(gpu_cli._configure(load=False), 0)
+        self.assertNotIn(["modprobe", "nvidia_drm"], commands)
+        verify.assert_not_called()
+
+    def test_live_removal_stays_on_pacman(self):
+        with TemporaryDirectory() as t:
+            marker = Path(t) / "livefs-pkgs.txt"
+            marker.touch()
+            with (
+                patch.object(gpu_cli, "LIVE_MARKER", marker),
+                patch.object(gpu_cli, "is_root", return_value=True),
+                patch.object(
+                    gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                ),
+                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(gpu_cli, "_run", return_value=True) as run,
+                patch.object(gpu_cli.kernel_cli, "_pamac") as pamac,
+                patch.object(gpu_cli, "_configure", return_value=0),
+            ):
+                self.assertEqual(gpu_cli._remove(), 0)
+        pamac.assert_not_called()
+        self.assertEqual(run.call_args.args[0][:3], ["pacman", "-Rns", "--noconfirm"])

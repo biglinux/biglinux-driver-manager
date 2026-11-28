@@ -266,6 +266,15 @@ class GpuDriverManager(BaseManager):
                 complete_callback=complete_callback,
             )
             return
+        if gpu_cli.LIVE_MARKER.exists():
+            # Live media stay on pacman: the root command line removes it.
+            self.run_cli_command(
+                ["gpu", "remove"],
+                status_callback=status_callback,
+                output_callback=output_callback,
+                complete_callback=complete_callback,
+            )
+            return
         self._thread_launcher(
             self._remove_nvidia, (status_callback, output_callback, complete_callback)
         )

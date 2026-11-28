@@ -141,6 +141,21 @@ class TestCleanupOnRemoval(unittest.TestCase):
         self.assertTrue(os.access(ROOT / target, os.X_OK))
 
 
+class TestNvidiaHook(unittest.TestCase):
+    def test_driver_changes_set_up_the_files(self):
+        hook = (HOOKS / "big-driver-manager-nvidia.hook").read_text()
+        for line in (
+            "Type = Package",
+            "Operation = Install",
+            "Operation = Upgrade",
+            "Operation = Remove",
+            "Target = nvidia-utils",
+            "When = PostTransaction",
+            "Exec = /usr/bin/big-driver-manager-cli gpu configure --no-load",
+        ):
+            self.assertIn(line, hook)
+
+
 class TestPolkit(unittest.TestCase):
     def test_every_request_needs_an_administrator(self):
         from xml.etree import ElementTree

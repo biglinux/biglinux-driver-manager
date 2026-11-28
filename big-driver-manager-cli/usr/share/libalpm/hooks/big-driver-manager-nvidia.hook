@@ -1,0 +1,16 @@
+# Whatever installs, upgrades or removes the NVIDIA driver (Pamac, pacman),
+# the system files follow inside the same transaction, as root: the files,
+# the nouveau fallback and the GPU mode never wait for a second password.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = nvidia-utils
+Target = nvidia-580xx-utils
+Target = nvidia-470xx-utils
+
+[Action]
+Description = Matching the NVIDIA driver settings to its packages...
+When = PostTransaction
+Exec = /usr/bin/big-driver-manager-cli gpu configure --no-load
