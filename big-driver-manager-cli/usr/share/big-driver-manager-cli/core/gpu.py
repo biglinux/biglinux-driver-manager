@@ -618,6 +618,17 @@ def write_atomically(target: Path, content: str) -> None:
         os.chmod(directory, 0o755)
     staged = target.with_name(f".{target.name}.{os.getpid()}")
     staged.unlink(missing_ok=True)
+    # A writer killed between write and replace left its staging file.
+    prefix = f".{target.name}."
+    for leftover in target.parent.iterdir():
+        pid = leftover.name.removeprefix(prefix)
+        if (
+            leftover.name.startswith(prefix)
+            and pid.isdigit()
+            and not Path("/proc", pid).exists()
+            and leftover.lstat().st_uid == os.geteuid()
+        ):
+            leftover.unlink(missing_ok=True)
     try:
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         with os.fdopen(fd, "w", encoding="utf-8") as staging:

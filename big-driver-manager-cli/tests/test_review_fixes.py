@@ -636,3 +636,19 @@ class TestPamacSteps(unittest.TestCase):
                 gpu_cli._clear_persisted_fallback(Path("/"))
                 gpu_cli._clean_up_nvidia(root)
         self.assertEqual(error.call_count, 2)
+
+
+class TestAtomicWriteLeftovers(unittest.TestCase):
+    def test_dead_writers_staging_is_removed(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "x.conf"
+            dead = Path(t) / ".x.conf.999999999"
+            alive = Path(t) / f".x.conf.{os.getppid()}"
+            other = Path(t) / ".y.conf.999999999"
+            for path in (dead, alive, other):
+                path.write_text("partial")
+            gpu.write_atomically(target, "new\n")
+            self.assertEqual(target.read_text(), "new\n")
+            self.assertFalse(dead.exists())
+            self.assertTrue(alive.exists())
+            self.assertTrue(other.exists())
