@@ -607,7 +607,10 @@ def write_atomically(target: Path, content: str) -> None:
     sessions read the autostart entries, users run ``gpu status``."""
     missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
     for directory in reversed(missing):
-        directory.mkdir()
+        try:
+            directory.mkdir()
+        except FileExistsError:
+            continue  # another writer made it meanwhile, with its own mode
         os.chmod(directory, 0o755)
     staged = target.with_name(f".{target.name}.{os.getpid()}")
     staged.unlink(missing_ok=True)
