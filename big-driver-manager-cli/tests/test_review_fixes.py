@@ -619,3 +619,20 @@ class TestPamacSteps(unittest.TestCase):
             args = argparse.Namespace(free=False, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
         elevate.assert_called_once_with(["gpu", "configure"])
+
+    def test_failed_initramfs_rebuild_is_reported(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            with (
+                patch.object(
+                    gpu_cli.gpu_fallback,
+                    "clear_persisted",
+                    return_value=[gpu_cli.gpu_fallback.PERSIST_MODPROBE],
+                ),
+                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
+                patch.object(gpu_cli, "_run", return_value=False),
+                patch.object(gpu_cli, "_error") as error,
+            ):
+                gpu_cli._clear_persisted_fallback(Path("/"))
+                gpu_cli._clean_up_nvidia(root)
+        self.assertEqual(error.call_count, 2)

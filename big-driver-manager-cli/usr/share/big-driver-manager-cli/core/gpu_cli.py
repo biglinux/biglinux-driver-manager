@@ -813,8 +813,9 @@ def _clean_up_nvidia(root: Path) -> None:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {}").format(root / relative)))
-    if (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists():
-        _run(["mkinitcpio", "-P"])
+    rebuild = (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists()
+    if rebuild and not _run(["mkinitcpio", "-P"]):
+        _error(_("Rebuilding the initramfs failed."))
 
 
 def _clear_persisted_fallback(root: Path) -> None:
@@ -824,8 +825,9 @@ def _clear_persisted_fallback(root: Path) -> None:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
-    if in_initramfs and root == Path("/") and not LIVE_MARKER.exists():
-        _run(["mkinitcpio", "-P"])
+    rebuild = in_initramfs and root == Path("/") and not LIVE_MARKER.exists()
+    if rebuild and not _run(["mkinitcpio", "-P"]):
+        _error(_("Rebuilding the initramfs failed."))
 
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
