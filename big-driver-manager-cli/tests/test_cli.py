@@ -72,6 +72,13 @@ class TestExecution(unittest.TestCase):
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
+    def test_removed_package_provided_by_another_is_gone(self):
+        # pacman -Qq libgl prints libglvnd, which provides it.
+        result = subprocess.CompletedProcess([], 0, stdout="libglvnd\n")
+        with patch.object(cli.subprocess, "run", return_value=result):
+            self.assertEqual(cli._still_installed(["libgl"]), [])
+            self.assertEqual(cli._still_installed(["libglvnd"]), ["libglvnd"])
+
     def test_mhwd(self):
         _, execve = self._run_as_root(
             ["mhwd", "install", "pci", "video-nvidia", "--force"]
