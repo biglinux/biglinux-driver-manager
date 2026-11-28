@@ -22,6 +22,32 @@ sys.path.insert(
 )
 
 
+class TestNetworkPrinters(unittest.TestCase):
+    def test_a_printer_without_a_manufacturer_names_no_other(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+        )
+        found = [
+            NetworkPrinter("Office", "", "LaserJet 9000", "192.168.1.99", "_ipp._tcp"),
+            NetworkPrinter("HL", "Brother", "HL-1210W", "192.168.1.5", "_ipp._tcp"),
+        ]
+        match_network_printers(db, found)
+        self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
+
+    def test_a_blank_name_does_not_end_the_scan(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = (
+            '=;eth0;IPv4;\\032;_ipp._tcp;local;h.local;10.0.0.7;631;"ty=X"\n'
+            '=;eth0;IPv4;Epson L3150;_ipp._tcp;local;e.local;10.0.0.8;631;"ty=L3150"\n'
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
+
+
 class TestBaseManagerExtra(unittest.TestCase):
     def test_run_pacman_command_uses_custom_thread_launcher(self):
         captured = []

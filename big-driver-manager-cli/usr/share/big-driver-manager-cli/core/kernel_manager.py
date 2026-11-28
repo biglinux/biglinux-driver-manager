@@ -828,8 +828,8 @@ class KernelManager(BaseManager):
             packages = [kernel_name] + modules
 
         # Checked here, where pacman is run, and not only by the callers: the
-        # CLI, the kernel page and the bulk removal of obsolete kernels all
-        # end up here.
+        # kernel page and the bulk removal of obsolete kernels both end up
+        # here (the command line checks it in kernel_cli before pacman).
         running = self.running_kernel_in(packages)
         if running:
             self._logger.warning("Refusing to remove the running kernel: %s", running)

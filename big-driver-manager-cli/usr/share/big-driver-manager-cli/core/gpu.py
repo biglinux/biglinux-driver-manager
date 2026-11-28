@@ -14,7 +14,7 @@ Three questions decide what a machine needs:
   of kernel names to keep up to date.
 
 ``build_plan`` combines the three into the packages, services and
-configuration files to install; ``apply_plan`` carries it out as root.
+configuration files to install; ``gpu_cli`` carries it out as root.
 """
 
 from __future__ import annotations
@@ -593,14 +593,28 @@ def installed_packages(root: Path | None = None) -> set[str]:
     return set(result.stdout.split())
 
 
+def write_atomically(target: Path, content: str) -> None:
+    """Replace ``target`` whole: a crash leaves the old file or the new one,
+    never a truncated modprobe.d or xorg.conf.d file. The staging name starts
+    with a dot and does not end in .conf, which every reader of those
+    directories skips."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staged = target.with_name(f".{target.name}.{os.getpid()}")
+    try:
+        staged.write_text(content, encoding="utf-8")
+        os.replace(staged, target)
+    except OSError:
+        staged.unlink(missing_ok=True)
+        raise
+
+
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
     written = []
     for relative, content in files.items():
         target = root / relative
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(target, content)
         written.append(target)
     return written
 

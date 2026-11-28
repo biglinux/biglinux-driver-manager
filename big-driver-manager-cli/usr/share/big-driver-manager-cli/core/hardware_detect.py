@@ -609,7 +609,8 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
 
         if not manufacturer and friendly_name:
             # Guess manufacturer from the friendly name
-            first_word = friendly_name.split()[0].lower() if friendly_name else ""
+            words = friendly_name.split()
+            first_word = words[0].lower() if words else ""
             for mfg_key in _MDNS_MFG_KEYWORDS:
                 if first_word.startswith(mfg_key):
                     manufacturer = mfg_key.capitalize()
@@ -661,9 +662,11 @@ def match_network_printers(
                 p.detected = True
                 # Use the network printer name as the device name
                 for np in net_printers:
-                    if np.manufacturer.lower() in pkg or any(
-                        k in pkg
-                        for k in _MDNS_MFG_KEYWORDS.get(np.manufacturer.lower(), [])
+                    mfg = np.manufacturer.lower()
+                    # No manufacturer is no match: "" is in every name.
+                    if mfg and (
+                        mfg in pkg
+                        or any(k in pkg for k in _MDNS_MFG_KEYWORDS.get(mfg, []))
                     ):
                         display = np.model or np.name
                         if np.ip:

@@ -8,8 +8,11 @@ display manager, the NVIDIA modules are unloaded and nouveau loaded instead.
 Nothing is uninstalled: the failure may be this boot's only.
 
 A card that has its driver but leaves the login screen black is not moved
-to nouveau: the login screen is started again drawn in software (Mesa's
-llvmpipe), which needs no module unloaded and works on every GPU.
+to nouveau where the display manager reads the software settings (Plasma
+Login, GDM, SDDM, greetd): the login screen is started again drawn in
+software (Mesa's llvmpipe), which needs no module unloaded and works on every
+GPU. Under the others the NVIDIA driver alone is blamed and nouveau takes the
+card, for this boot and the next ones (``persist``).
 
 nouveau can only come back if the kernel command line does not forbid it:
 ``module_blacklist=nouveau`` refuses every load, ``modprobe.blacklist=`` and
@@ -22,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices
+from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices, write_atomically
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
@@ -92,8 +95,8 @@ def recorded(marker: Path | None = None) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# Left by earlier versions, which moved to nouveau for good when the display
-# did not come up with the NVIDIA driver
+# Kept for the next boots when the display did not come up with the NVIDIA
+# driver under a display manager that does not read the software settings
 # --------------------------------------------------------------------------
 
 # Cleared when the NVIDIA driver is installed, switched or removed again.
@@ -157,9 +160,7 @@ def persist(root: Path, reason: str) -> list[str]:
         (PERSIST_MODULES_LOAD, PERSIST_MODULES_LOAD_TEXT),
         (PERSIST_REASON, reason + "\n"),
     ):
-        target = root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(root / relative, content)
         written.append(relative)
     return written
 

@@ -1,5 +1,6 @@
 # Black screen guard: when no login screen nor session appears, start the
-# login screen again drawn in software, whatever the GPU.
+# login screen again drawn in software, whatever the GPU (under LightDM and
+# other display managers that cannot, the NVIDIA card moves to nouveau).
 [Unit]
 Description=Big Driver Manager: draw the login screen in software if the display does not come up
 After=display-manager.service
