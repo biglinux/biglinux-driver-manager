@@ -818,11 +818,11 @@ def _uptime() -> float:
 
 
 def _display_failed(cause: str = "the display manager failed") -> int:
-    """The display did not come up: start the login screen again drawn in
-    software, once per boot. Reversible and the same for every GPU: the
-    driver stays installed and loaded (NVIDIA's console keeps its modules in
-    use), and nouveau or removing the driver stay the user's choice in the
-    Driver Manager."""
+    """The display did not come up, once per boot: where the display manager
+    reads the software settings, start its login screen again drawn in
+    software, the same for every GPU, with the driver left installed and
+    loaded (NVIDIA's console keeps its modules in use); elsewhere the NVIDIA
+    driver is blamed and nouveau takes the card."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:

@@ -21,8 +21,8 @@ readonly USB_SYSFS="${BDM_USB_SYSFS:-/sys/bus/usb/devices}"
 [[ -f "$CACHE_FILE" ]] || exit 0
 [[ -f "$DIALOG_SCRIPT" ]] || exit 0
 
-# Avoid showing the same batch of dialogs repeatedly within the same session.
-# The shown file is cleaned on each fresh login by the timer's OnStartupSec trigger.
+# The same batch of dialogs at most once an hour: a run within an hour of the
+# last one (the shown file's age) shows nothing.
 if [[ -f "$SHOWN_FILE" ]]; then
     SHOWN_AGE=$(( $(date +%s) - $(stat -c %Y "$SHOWN_FILE" 2>/dev/null || echo 0) ))
     # If shown less than 1 hour ago, skip

@@ -14,7 +14,7 @@ Three questions decide what a machine needs:
   of kernel names to keep up to date.
 
 ``build_plan`` combines the three into the packages, services and
-configuration files to install; ``apply_plan`` carries it out as root.
+configuration files to install; ``gpu_cli`` carries it out as root.
 """
 
 from __future__ import annotations

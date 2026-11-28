@@ -8,8 +8,11 @@ display manager, the NVIDIA modules are unloaded and nouveau loaded instead.
 Nothing is uninstalled: the failure may be this boot's only.
 
 A card that has its driver but leaves the login screen black is not moved
-to nouveau: the login screen is started again drawn in software (Mesa's
-llvmpipe), which needs no module unloaded and works on every GPU.
+to nouveau where the display manager reads the software settings (Plasma
+Login, GDM, SDDM, greetd): the login screen is started again drawn in
+software (Mesa's llvmpipe), which needs no module unloaded and works on every
+GPU. Under the others the NVIDIA driver alone is blamed and nouveau takes the
+card, for this boot and the next ones (``persist``).
 
 nouveau can only come back if the kernel command line does not forbid it:
 ``module_blacklist=nouveau`` refuses every load, ``modprobe.blacklist=`` and
@@ -92,8 +95,8 @@ def recorded(marker: Path | None = None) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# Left by earlier versions, which moved to nouveau for good when the display
-# did not come up with the NVIDIA driver
+# Kept for the next boots when the display did not come up with the NVIDIA
+# driver under a display manager that does not read the software settings
 # --------------------------------------------------------------------------
 
 # Cleared when the NVIDIA driver is installed, switched or removed again.
