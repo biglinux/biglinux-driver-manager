@@ -444,6 +444,10 @@ class KernelSection(BaseSection):
             "May be incompatible with some drivers (e.g. NVIDIA). "
             "Only for advanced users."
         ),
+        "kernel-group-testing": _(
+            "Previews of the next kernel version, for testing. "
+            "Not recommended for daily use."
+        ),
     }
 
     _GROUP_ICONS: ClassVar = {
@@ -452,6 +456,7 @@ class KernelSection(BaseSection):
         "kernel-group-standard": "icon_kernel_standard.svg",
         "kernel-group-xanmod": "icon_kernel_xanmod.svg",
         "kernel-group-rt": "icon_kernel_rt.svg",
+        "kernel-group-testing": "icon_kernel_standard.svg",
     }
 
     def _build_available_groups(self, available: list[dict]) -> None:
@@ -470,10 +475,13 @@ class KernelSection(BaseSection):
             "kernel-group-standard": [],
             "kernel-group-xanmod": [],
             "kernel-group-rt": [],
+            "kernel-group-testing": [],
         }
         for k in available:
             ktype = classify_kernel(k)
-            if ktype.is_big:
+            if ktype.is_testing:
+                buckets["kernel-group-testing"].append(k)
+            elif ktype.is_big:
                 buckets["kernel-group-big"].append(k)
             elif ktype.is_rt:
                 buckets["kernel-group-rt"].append(k)
@@ -490,6 +498,7 @@ class KernelSection(BaseSection):
             (_("Standard"), "kernel-group-standard"),
             (_("Xanmod (Performance)"), "kernel-group-xanmod"),
             (_("Real-Time (Advanced)"), "kernel-group-rt"),
+            (_("Testing (Release Candidates)"), "kernel-group-testing"),
         ]
 
         for group_title, css_class in groups:
@@ -649,7 +658,8 @@ class KernelSection(BaseSection):
             row.append(self._build_info_button(kernel, mm))
 
         btn = Gtk.Button(label=_("Install"))
-        btn.add_css_class("suggested-action")
+        if not ktype.is_testing:
+            btn.add_css_class("suggested-action")
         btn.set_valign(Gtk.Align.CENTER)
         btn.set_tooltip_text(_("Install kernel {}").format(kernel["name"]))
         btn.connect("clicked", self._on_install_clicked, kernel)

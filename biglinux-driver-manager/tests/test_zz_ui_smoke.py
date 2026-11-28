@@ -1107,6 +1107,32 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
         )
         self.assert_described(action_buttons(section, "Remove"), "linux66")
 
+    def test_release_candidate_listed_as_testing(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data(
+            [
+                {"name": "linux612", "version": "6.12.10-1", "installed": True},
+                {"name": "linux619", "version": "6.19.1-1", "installed": False},
+                {"name": "linux74", "version": "7.4.0rc2-3", "installed": False},
+            ],
+            "linux612",
+            [],
+        )
+
+        def group(title: str):
+            for card in section._available_container._children:
+                heading = card._children[0]._children[0]._children[-1]
+                if heading.get_text() == f"<b>{title}</b>":
+                    return card
+            return None
+
+        self.assert_described(
+            action_buttons(group("Testing (Release Candidates)"), "Install"), "linux74"
+        )
+        self.assert_described(action_buttons(group("Standard"), "Install"), "linux619")
+        self.assertEqual(len(action_buttons(group("Standard"), "Install")), 1)
+
     def test_installed_rows(self):
         installed_mod = importlib.import_module("ui.installed_page")
         page = installed_mod.InstalledPage()
