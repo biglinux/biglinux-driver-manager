@@ -114,6 +114,13 @@ class TestSafeVideoVersions(unittest.TestCase):
         self.assertIsNone(self._boot())
         self.assertEqual(list(self.state.iterdir()), [])
 
+    def test_memory_without_software_settings_is_dropped(self):
+        self._remember_after_a_black_screen()
+        settings = self.state / "safe-video.env"
+        settings.write_text("GSK_RENDERER=gl\n")
+        self.assertIsNone(self._boot())
+        self.assertEqual(list(self.state.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

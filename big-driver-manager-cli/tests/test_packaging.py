@@ -69,6 +69,11 @@ class TestDisplayGuardUnits(unittest.TestCase):
             "big-driver-manager-video-notice.service"
         )
         self.assertIn("video-notice", notice.read_text())
+        # Never in a login screen's account, which logs in nobody.
+        self.assertIn("ConditionUser=!@system", notice.read_text())
+        self.assertIn(
+            "ConditionEnvironment=!XDG_SESSION_CLASS=greeter", notice.read_text()
+        )
         script = (ROOT / "usr/share/big-driver-manager-cli/video-notice").read_text()
         self.assertIn(str(gpu_fallback.SAFE_VIDEO), script)
 
@@ -122,15 +127,16 @@ class TestDisplayGuardUnits(unittest.TestCase):
 
 class TestCleanupOnRemoval(unittest.TestCase):
     def test_only_a_real_removal_clears_the_gpu_files(self):
-        hook = (HOOKS / "big-driver-manager-cleanup.hook").read_text()
+        hook = (HOOKS / "zz-big-driver-manager-cleanup.hook").read_text()
         # Path, not Package: a successor shipping the path is an upgrade.
         self.assertIn("Type = Path", hook)
         self.assertIn("Operation = Remove", hook)
         self.assertIn("When = PreTransaction", hook)
+        # The target never moves: it is the script the hook runs.
         target = hook.split("Target = ", 1)[1].split()[0]
-        self.assertTrue((ROOT / target).is_file())
         script = hook.split("Exec = ", 1)[1].split()[0]
-        self.assertTrue(os.access(ROOT / script.lstrip("/"), os.X_OK))
+        self.assertEqual("/" + target, script)
+        self.assertTrue(os.access(ROOT / target, os.X_OK))
 
 
 class TestPolkit(unittest.TestCase):
@@ -223,6 +229,8 @@ class TestSafeGraphicsEntry(unittest.TestCase):
             "$menuentry_id_option 'safe-graphics-gnulinux-simple-abc' {",
         )
         self.assertEqual(entry[-1], "}")
+        # The newest kernel only, never the advanced submenu.
+        self.assertEqual(sum("menuentry" in line for line in entry), 1)
         self.assertNotIn("\tsavedefault", entry)
         cmdline = entry[1].split()
         # The last value of a module parameter wins.
