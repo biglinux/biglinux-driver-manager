@@ -14,6 +14,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -123,7 +124,7 @@ def _done(text: str) -> None:
 
 def _cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
     try:
-        return path.read_text(encoding="utf-8").split()
+        return path.read_text(encoding="utf-8", errors="replace").split()
     except OSError:
         return []
 
@@ -183,15 +184,63 @@ def _untrusted_ancestor(path: Path) -> str | None:
     return None
 
 
+def _unresolved(path: Path) -> str | None:
+    """A name the kernel resolves through a symbolic link or "..": what is
+    checked now need not be what pacman opens later."""
+    if ".." in path.parts:
+        return f"{path} contains .."
+    real = os.path.realpath(path)
+    if real != os.path.abspath(path):
+        return f"{path} resolves to {real}"
+    return None
+
+
+MOUNTINFO = Path("/proc/self/mountinfo")
+# What a user decides the content of, whoever owns the files: pseudo file
+# systems (/proc/PID/cmdline of their own process) and the mounts that ignore
+# setuid bits, as udisks mounts removable media and FUSE mounts user trees.
+_USER_FILESYSTEMS = frozenset(
+    {"proc", "sysfs", "devtmpfs", "devpts", "fuse", "fuseblk"}
+)
+
+
+def _untrusted_mount(path: Path) -> str | None:
+    """The mount holding ``path`` when its files need not be root's to trust."""
+    try:
+        lines = MOUNTINFO.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as error:
+        return f"{MOUNTINFO}: {error.strerror}"
+    target = os.path.abspath(path)
+    point, options, kind = "", [], ""
+    for line in lines:
+        fields = line.split()
+        if "-" not in fields:
+            continue
+        # Octal escapes (\040 for a space) as the kernel writes mount points.
+        mounted = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), fields[4])
+        inside = mounted == "/" or target == mounted or target.startswith(mounted + "/")
+        # The longest mount point holds the path; a later line mounted over it.
+        if inside and len(mounted) >= len(point):
+            separator = fields.index("-")
+            point, options, kind = mounted, fields[5].split(","), fields[separator + 1]
+    if kind in _USER_FILESYSTEMS or kind.startswith("fuse."):
+        return f"{path} is on a {kind} file system"
+    if "nosuid" in options:
+        return f"{path} is on a nosuid mount ({point})"
+    return None
+
+
 def _refuse_redirection(args: argparse.Namespace) -> str | None:
     """--root and --pmconfig let pacman install, as root, from a configuration
     and into a tree chosen by the caller. They are honoured only when both are
     root's alone -- the installer's target, the live medium's /opt/mhwd --
     whoever asks (pkexec reaches here too, and so does the installer, which
-    the live session starts through pkexec)."""
+    the live session starts through pkexec): named without a symbolic link or
+    "..", on a mount that honours setuid bits, owned by root up to /."""
     root = getattr(args, "root", None)
     if root:
-        reason = _untrusted_ancestor(root)
+        reason = _unresolved(root) or _untrusted_mount(root)
+        reason = reason or _untrusted_ancestor(root)
         for relative in _ROOT_SKELETON:
             reason = reason or _untrusted(root / relative)
         for relative in _ROOT_HOOK_DIRS:
@@ -201,10 +250,12 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
             return f"--root refused: {reason}"
     pmconfig = getattr(args, "pmconfig", None)
     if pmconfig:
+        reason = _unresolved(pmconfig) or _untrusted_mount(pmconfig)
+        reason = reason or _untrusted_ancestor(pmconfig)
         for path in (pmconfig, pmconfig.parent):
-            reason = _untrusted(path)
-            if reason:
-                return f"--pmconfig refused: {reason}"
+            reason = reason or _untrusted(path)
+        if reason:
+            return f"--pmconfig refused: {reason}"
     return None
 
 
@@ -467,7 +518,15 @@ def _install(args: argparse.Namespace) -> int:
                     _("Restoring the previous NVIDIA driver from the package cache")
                 )
             )
-            _run(gpu.pacman_install_command(replaced, args.pmconfig, pacman_root))
+            restore = gpu.pacman_install_command(replaced, args.pmconfig, pacman_root)
+            if not _run(restore):
+                _error(
+                    _(
+                        "Could not put back: {}. Install them again with pacman -S."
+                    ).format(" ".join(replaced))
+                )
+                if running:
+                    _fall_back_if_driverless("the NVIDIA driver could not be put back")
         elif running and nvidia:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED
@@ -682,8 +741,9 @@ def _drm_holders() -> dict[str, set[int]]:
             continue
         try:
             # The real uid: /proc/PID itself is root's for a non-dumpable process.
-            status = (process / "status").read_text(encoding="utf-8")
-            uid = int(status.split("\nUid:", 1)[1].split()[0])
+            # Bytes: a process names itself, in any encoding.
+            status = (process / "status").read_bytes()
+            uid = int(status.split(b"\nUid:", 1)[1].split()[0])
             if uid == 0:
                 continue
             for fd in (process / "fd").iterdir():

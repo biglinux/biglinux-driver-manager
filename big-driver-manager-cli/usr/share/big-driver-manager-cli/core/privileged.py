@@ -14,15 +14,19 @@ what stops them from drifting apart.
 import os
 import re
 
-CLI_BIN = os.environ.get("BDM_CLI_BIN", "/usr/bin/big-driver-manager-cli")
+# Another command line only for a development run: root would run whatever
+# path a kept environment (sudo -E) names.
+CLI_BIN = (os.geteuid() != 0 and os.environ.get("BDM_CLI_BIN")) or (
+    "/usr/bin/big-driver-manager-cli"
+)
 PKEXEC = "pkexec"
 PACMAN = "/usr/bin/pacman"
 MHWD = "/usr/bin/mhwd"
 
 # Package names as pacman accepts them. A leading "-" or "." is refused so a
 # name can never be read as an option.
-_PACKAGE_RE = re.compile(r"^[A-Za-z0-9@_+][A-Za-z0-9@._+-]*$")
-_MHWD_CONFIG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+_PACKAGE_RE = re.compile(r"[A-Za-z0-9@_+][A-Za-z0-9@._+-]*")
+_MHWD_CONFIG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
 MHWD_BUSES = ("pci", "usb")
 
 # (verb, flags) -> pacman options. The package names follow the options.
@@ -45,7 +49,7 @@ def validate_packages(packages: list[str]) -> list[str]:
     if not packages:
         raise PrivilegedRequestError("no packages given")
     for name in packages:
-        if not _PACKAGE_RE.match(name):
+        if not _PACKAGE_RE.fullmatch(name):
             raise PrivilegedRequestError(f"invalid package name: {name!r}")
     return packages
 
@@ -77,7 +81,7 @@ def mhwd_args(action: str, bus: str, config: str, force: bool = False) -> list[s
         raise PrivilegedRequestError(f"invalid mhwd action: {action!r}")
     if bus not in MHWD_BUSES:
         raise PrivilegedRequestError(f"invalid bus: {bus!r}")
-    if not _MHWD_CONFIG_RE.match(config):
+    if not _MHWD_CONFIG_RE.fullmatch(config):
         raise PrivilegedRequestError(f"invalid mhwd configuration: {config!r}")
     if force and action != "install":
         raise PrivilegedRequestError("--force only applies to install")

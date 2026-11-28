@@ -38,6 +38,32 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(captured[0][1][0], ["-S", "mesa"])
         self.assertEqual(captured[0][1][-1], "Install")
 
+    def test_pacman_requests_go_through_the_privileged_command_line(self):
+        from core import base_manager, privileged
+
+        mgr = base_manager.BaseManager(
+            thread_launcher=lambda target, args: target(*args)
+        )
+        commands, results = [], []
+        with (
+            patch.object(privileged, "is_root", return_value=False),
+            patch.object(
+                mgr,
+                "_run_single_attempt",
+                side_effect=lambda cmd, *rest: commands.append(cmd) or True,
+            ),
+        ):
+            mgr.run_pacman_command(
+                ["-R", "--noconfirm", "x"], complete_callback=results.append
+            )
+            mgr.run_pacman_command(
+                ["-Rdd", "--noconfirm", "glibc"], complete_callback=results.append
+            )
+        self.assertEqual(
+            commands, [["pkexec", privileged.CLI_BIN, "remove", "--", "x"]]
+        )
+        self.assertEqual(results, [True, False])
+
     def test_cancel_operation_kills_process_after_timeout(self):
         from core.base_manager import BaseManager
 
