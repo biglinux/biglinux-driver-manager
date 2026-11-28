@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 17:57-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -27,12 +27,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: virhe: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr "Ajureiden asentaminen tai poistaminen vaatii tunnistautumisen"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Näytönohjainten ajurien määrittäminen vaatii tunnistautumisen"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Asenna tai poista ajureita, ytimiä ja Mesa"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Määritä näytönohjainten ajurit ja laitteistokokoonpanot"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -99,8 +99,8 @@ msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
 msgstr ""
-"Ajurit ja ytimet BigLinuxille ja BigCommunitylle: tunnista laitteisto, "
-"asenna näytönohjainten ajurit, asenna ytimet yhdessä niiden moduulien kanssa."
+"Ajurit ja ytimet BigLinuxille ja BigCommunitylle: tunnista laitteisto, asenna"
+" näytönohjainten ajurit, asenna ytimet yhdessä niiden moduulien kanssa."
 
 #: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
@@ -175,10 +175,21 @@ msgstr "tämän koneen tarvitsemat ajurit"
 msgid "which GPU draws the screen"
 msgstr "mikä GPU piirtää näytön"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"Käynnissä oleva ydin on {}. Poistaaksesi sen käynnistä tietokone toisella "
+"ytimellä."
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "Tiedosto, jonka SDDM lukee ohjelmistoasetusten jälkeen, asettaa "
 "GreeterEnvironment-arvon; SDDM:n kirjautumisnäkymä käyttää edelleen "
@@ -240,15 +251,15 @@ msgstr "Asenna se komennolla: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
 "Asentaa ajurit, joita tämä kone tarvitsee. Asennetussa järjestelmässä Pamac "
 "asentaa ne ja kysyy päätteessä, minkä jälkeen järjestelmätiedostot "
-"määritetään pääkäyttäjänä; live-medialla sekä valitsimilla --root tai --"
-"pmconfig ne asentaa pacman."
+"määritetään pääkäyttäjänä; live-medialla sekä valitsimilla --root tai "
+"--pmconfig ne asentaa pacman."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -294,8 +305,8 @@ msgstr "Repositorioista puuttuvat NVIDIA-ajurin paketit: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
 "NVIDIA latautuu yhä, vaikka varajärjestely estää sen; uudelleenkäynnistystä "
 "ei tehdä toista kertaa. Rakenna initramfs uudelleen (mkinitcpio -P) tai "
@@ -386,6 +397,14 @@ msgstr ""
 "käynnistysvaihtoehto ilman suljettuja ajureita."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"NVIDIAn suljettu ajuri on asennettu: poista se ensin komennolla 'big-drivers "
+"gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIAn suljettua ajuria ei ole asennettu"
 
@@ -411,8 +430,8 @@ msgstr "Asennettuja paketteja ei voitu lukea; mitään ei muutettu."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
 "Kirjautumisnäkymä ei ilmestynyt ohjelmistorenderöinnilläkään; sitä ei "
 "käynnistetä uudelleen."
@@ -836,16 +855,6 @@ msgid "{} is the only installed kernel."
 msgstr "Ainoa asennettu ydin on {}."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"Käynnissä oleva ydin on {}. Poistaaksesi sen käynnistä tietokone toisella "
-"ytimellä."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "Poistettu: {}."
@@ -866,19 +875,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Nykyinen ytimesi käyttää ohjainmoduuleita, jotka eivät vielä ole saatavilla "
-"linux-bigille:\n"
+"Nykyinen ytimesi käyttää ohjainmoduuleita, jotka eivät vielä ole saatavilla linux-bigille:\n"
 "{}\n"
 "\n"
-"Ilman niitä linux-big käynnistyisi ilman näitä ohjaimia (esimerkiksi ilman "
-"NVIDIA-ohjainta), joten sitä ei tarjota toistaiseksi."
+"Ilman niitä linux-big käynnistyisi ilman näitä ohjaimia (esimerkiksi ilman NVIDIA-ohjainta), joten sitä ei tarjota toistaiseksi."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -929,8 +934,8 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"Vaihtaa Mesa-grafiikkapinon versioiden välillä. Pamac asentaa version "
-"paketit ja näyttää, mitä ne korvaavat, ennen kuin mitään muutetaan."
+"Vaihtaa Mesa-grafiikkapinon versioiden välillä. Pamac asentaa version paketit"
+" ja näyttää, mitä ne korvaavat, ennen kuin mitään muutetaan."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -993,17 +998,22 @@ msgstr "Ei näytönohjaimen ajuria"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
-"Näytönohjaimen ajuria ei ole ladattu: näyttö käyttää tietokoneen "
-"perusnäyttöä kiinteällä tarkkuudella ja ilman kiihdytystä. Asenna ajuri "
+"Näytönohjaimen ajuria ei ole ladattu: näyttö käyttää tietokoneen perusnäyttöä"
+" kiinteällä tarkkuudella ja ilman kiihdytystä. Asenna ajuri "
 "ajurienhallinnalla."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Avaa ajurienhallinta"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Ajureiden asentaminen tai poistaminen vaatii tunnistautumisen"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Asenna tai poista ajureita, ytimiä ja Mesa"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "poista NVIDIAn suljettu ajuri"

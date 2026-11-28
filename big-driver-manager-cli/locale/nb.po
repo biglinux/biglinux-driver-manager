@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 17:57-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -27,12 +27,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: feil: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr "Autentisering kreves for å installere eller fjerne drivere"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Autentisering kreves for å sette opp grafikkdrivere"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Installer eller fjern drivere, kjerner og Mesa"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Sett opp grafikkdrivere og maskinvarekonfigurasjoner"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -174,10 +174,21 @@ msgstr "driverne denne maskinen trenger"
 msgid "which GPU draws the screen"
 msgstr "hvilken GPU som tegner skjermen"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} er den kjørende kjernen. Start datamaskinen med en annen kjerne for å "
+"fjerne den."
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "En fil som SDDM leser etter programvareinnstillingene, setter "
 "GreeterEnvironment; påloggingsskjermen til SDDM beholder maskinvaredriveren."
@@ -238,8 +249,8 @@ msgstr "Installer den med: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -292,8 +303,8 @@ msgstr "NVIDIA-driverpakker mangler i pakkebrønnene: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
 "NVIDIA lastes fortsatt selv om reserveløsningen blokkerer det; starter ikke "
 "på nytt igjen. Bygg initramfs på nytt (mkinitcpio -P) eller fjern NVIDIA-"
@@ -384,6 +395,14 @@ msgstr ""
 "oppstartsoppføringen uten proprietære drivere."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"Den proprietære NVIDIA-driveren er installert: fjern den først med 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Den proprietære NVIDIA-driveren er ikke installert"
 
@@ -408,8 +427,8 @@ msgstr "De installerte pakkene kunne ikke leses; ingenting ble endret."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
 "Påloggingsskjermen kom heller ikke opp med programvaregjengivelse; den "
 "startes ikke på nytt igjen."
@@ -833,16 +852,6 @@ msgid "{} is the only installed kernel."
 msgstr "{} er den eneste installerte kjernen."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} er den kjørende kjernen. Start datamaskinen med en annen kjerne for å "
-"fjerne den."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} fjernet."
@@ -857,25 +866,21 @@ msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
-"linux-big-modulene for denne versjonen blir fortsatt publisert. Prøv igjen "
-"om noen minutter."
+"linux-big-modulene for denne versjonen blir fortsatt publisert. Prøv igjen om"
+" noen minutter."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Din nåværende kjerne bruker drivermoduler som ennå ikke er tilgjengelige for "
-"linux-big:\n"
+"Din nåværende kjerne bruker drivermoduler som ennå ikke er tilgjengelige for linux-big:\n"
 "{}\n"
 "\n"
-"Uten dem ville linux-big startet uten disse driverne (for eksempel uten "
-"NVIDIA-driveren), så den tilbys ikke foreløpig."
+"Uten dem ville linux-big startet uten disse driverne (for eksempel uten NVIDIA-driveren), så den tilbys ikke foreløpig."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -980,8 +985,8 @@ msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
 msgstr ""
-"Skjermdriveren startet ikke, så skjermen tegnes uten akselerasjon og kan "
-"være treg. Bruk Driverbehandling for å rette det."
+"Skjermdriveren startet ikke, så skjermen tegnes uten akselerasjon og kan være"
+" treg. Bruk Driverbehandling for å rette det."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -989,9 +994,8 @@ msgstr "Ingen skjermdriver"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
 "Ingen skjermdriver er lastet: skjermen bruker datamaskinens grunnleggende "
 "video, med fast oppløsning og uten akselerasjon. Bruk Driverbehandling for å "
@@ -1000,6 +1004,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Åpne Driverbehandling"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Autentisering kreves for å installere eller fjerne drivere"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Installer eller fjern drivere, kjerner og Mesa"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "fjern den proprietære NVIDIA-driveren"
@@ -1028,8 +1038,8 @@ msgstr "Åpne Driverbehandling"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Bytter Mesa-grafikkstakken mellom variantene. Den gamle varianten "
-#~ "erstattes i én transaksjon: ingenting som avhenger av Mesa fjernes."
+#~ "Bytter Mesa-grafikkstakken mellom variantene. Den gamle varianten erstattes i"
+#~ " én transaksjon: ingenting som avhenger av Mesa fjernes."
 
 #~ msgid "show what switching would do"
 #~ msgstr "vis hva byttet ville gjøre"

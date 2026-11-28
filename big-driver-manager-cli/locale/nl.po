@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 17:57-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -27,13 +27,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: fout: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr ""
-"Authenticatie is vereist om stuurprogramma's te installeren of te verwijderen"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Authenticatie is vereist om grafische stuurprogramma's in te stellen"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Stuurprogramma's, kernels en Mesa installeren of verwijderen"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Grafische stuurprogramma's en hardwareconfiguraties instellen"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -176,10 +175,21 @@ msgstr "de stuurprogramma's die deze computer nodig heeft"
 msgid "which GPU draws the screen"
 msgstr "welke GPU het scherm tekent"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} is de actieve kernel. Start de computer met een andere kernel om hem te "
+"verwijderen."
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "Een bestand dat SDDM na de software-instellingen leest, stelt "
 "GreeterEnvironment in; het aanmeldscherm van SDDM houdt het "
@@ -190,8 +200,8 @@ msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
 msgstr ""
-"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten "
-"zonder het NVIDIA-stuurprogramma."
+"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten zonder"
+" het NVIDIA-stuurprogramma."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -241,8 +251,8 @@ msgstr "Installeer het met: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -296,8 +306,8 @@ msgstr "NVIDIA-stuurprogrammapakketten ontbreken in de repository's: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
 "NVIDIA wordt nog steeds geladen, hoewel de terugval het blokkeert; er wordt "
 "niet opnieuw herstart. Bouw de initramfs opnieuw op (mkinitcpio -P) of "
@@ -393,6 +403,14 @@ msgstr ""
 "opstartitem zonder propriëtaire stuurprogramma's."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"Het propriëtaire NVIDIA-stuurprogramma is geïnstalleerd: verwijder het eerst "
+"met 'big-drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Het propriëtaire NVIDIA-stuurprogramma is niet geïnstalleerd"
 
@@ -420,8 +438,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
 "Het aanmeldscherm verscheen ook niet met softwarematige weergave; het wordt "
 "niet opnieuw gestart."
@@ -605,17 +623,17 @@ msgid ""
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"Installeert een kernel met zijn headers en de modules die de draaiende "
-"kernel gebruikt. Na de vraag van dit programma toont pamac install de "
-"transactie en stelt het zijn eigen vraag."
+"Installeert een kernel met zijn headers en de modules die de draaiende kernel"
+" gebruikt. Na de vraag van dit programma toont pamac install de transactie en"
+" stelt het zijn eigen vraag."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 msgstr ""
-"Kernels installeren en verwijderen samen met de modules die de actieve "
-"kernel gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
+"Kernels installeren en verwijderen samen met de modules die de actieve kernel"
+" gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
@@ -849,16 +867,6 @@ msgid "{} is the only installed kernel."
 msgstr "{} is de enige geïnstalleerde kernel."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} is de actieve kernel. Start de computer met een andere kernel om hem te "
-"verwijderen."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} verwijderd."
@@ -879,19 +887,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor "
-"linux-big:\n"
+"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor linux-big:\n"
 "{}\n"
 "\n"
-"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder "
-"de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
+"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1008,17 +1012,23 @@ msgstr "Geen videostuurprogramma"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
-"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo "
-"van de computer, met een vaste resolutie en zonder versnelling. Gebruik "
+"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo van"
+" de computer, met een vaste resolutie en zonder versnelling. Gebruik "
 "Stuurprogrammabeheer om er een te installeren."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Stuurprogrammabeheer openen"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr ""
+#~ "Authenticatie is vereist om stuurprogramma's te installeren of te verwijderen"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Stuurprogramma's, kernels en Mesa installeren of verwijderen"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "het propriëtaire NVIDIA-stuurprogramma verwijderen"
@@ -1047,9 +1057,8 @@ msgstr "Stuurprogrammabeheer openen"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant "
-#~ "wordt in één transactie vervangen: niets dat van Mesa afhangt wordt "
-#~ "verwijderd."
+#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant wordt "
+#~ "in één transactie vervangen: niets dat van Mesa afhangt wordt verwijderd."
 
 #~ msgid "show what switching would do"
 #~ msgstr "tonen wat het wisselen zou doen"

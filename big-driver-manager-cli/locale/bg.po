@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 17:57-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -27,12 +27,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: грешка: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr "За инсталиране или премахване на драйвери е необходимо удостоверяване"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Необходимо е удостоверяване, за да се настроят графичните драйвери"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Инсталиране или премахване на драйвери, ядра и Mesa"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Настройване на графичните драйвери и хардуерните конфигурации"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -174,10 +174,20 @@ msgstr "драйверите, нужни на този компютър"
 msgid "which GPU draws the screen"
 msgstr "кой GPU показва картината"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} е текущото ядро. Стартирайте компютъра с друго ядро, за да го премахнете."
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "Файл, който SDDM чете след софтуерните настройки, задава GreeterEnvironment; "
 "екранът за вход на SDDM остава с хардуерния драйвер."
@@ -238,8 +248,8 @@ msgstr "Инсталирайте го с: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -292,8 +302,8 @@ msgstr "Пакети на драйвера на NVIDIA липсват в хра�
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
 "NVIDIA все още се зарежда, въпреки че резервният режим я блокира; няма да се "
 "рестартира отново. Преизградете initramfs (mkinitcpio -P) или премахнете "
@@ -387,6 +397,14 @@ msgstr ""
 "записа за зареждане без собственически драйвери."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"Собственическият драйвер на NVIDIA е инсталиран: първо го премахнете с 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Собственическият драйвер на NVIDIA не е инсталиран"
 
@@ -413,8 +431,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
 "Екранът за вход не се появи и със софтуерно изобразяване; няма да се "
 "рестартира отново."
@@ -569,8 +587,8 @@ msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
 msgstr ""
-"{}, а module_blacklist= в командния ред на ядрото забранява nouveau: при "
-"това стартиране няма драйвер за GPU на NVIDIA"
+"{}, а module_blacklist= в командния ред на ядрото забранява nouveau: при това"
+" стартиране няма драйвер за GPU на NVIDIA"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -836,15 +854,6 @@ msgid "{} is the only installed kernel."
 msgstr "{} е единственото инсталирано ядро."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} е текущото ядро. Стартирайте компютъра с друго ядро, за да го премахнете."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} е премахнато."
@@ -865,19 +874,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Текущото ви ядро използва драйверни модули, които все още не са налични за "
-"linux-big:\n"
+"Текущото ви ядро използва драйверни модули, които все още не са налични за linux-big:\n"
 "{}\n"
 "\n"
-"Без тях linux-big ще стартира без тези драйвери (например без драйвера "
-"NVIDIA), затова засега не се предлага."
+"Без тях linux-big ще стартира без тези драйвери (например без драйвера NVIDIA), затова засега не се предлага."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -991,9 +996,8 @@ msgstr "Няма видеодрайвер"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
 "Не е зареден видеодрайвер: екранът използва основното видео на компютъра с "
 "фиксирана резолюция и без ускорение. Инсталирайте драйвер чрез Мениджъра на "
@@ -1002,6 +1006,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Отваряне на Мениджъра на драйвери"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "За инсталиране или премахване на драйвери е необходимо удостоверяване"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Инсталиране или премахване на драйвери, ядра и Mesa"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "премахване на собственическия драйвер на NVIDIA"
@@ -1020,8 +1030,7 @@ msgstr "Отваряне на Мениджъра на драйвери"
 
 #, python-brace-format
 #~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr ""
-#~ "Инсталирането на {name} е неуспешно (код на изход на pacman {code})."
+#~ msgstr "Инсталирането на {name} е неуспешно (код на изход на pacman {code})."
 
 #, python-brace-format
 #~ msgid "Removing {name} failed (pacman exit code {code})."
@@ -1031,8 +1040,8 @@ msgstr "Отваряне на Мениджъра на драйвери"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Превключва графичния стек Mesa между вариантите му. Старият вариант се "
-#~ "заменя с една транзакция: нищо, което зависи от Mesa, не се премахва."
+#~ "Превключва графичния стек Mesa между вариантите му. Старият вариант се заменя"
+#~ " с една транзакция: нищо, което зависи от Mesa, не се премахва."
 
 #~ msgid "show what switching would do"
 #~ msgstr "показва какво би направило превключването"

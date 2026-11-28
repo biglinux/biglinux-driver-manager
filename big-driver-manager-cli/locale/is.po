@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 16:36-0300\n"
+"POT-Creation-Date: 2026-11-28 17:57-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -26,12 +26,12 @@ msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: villa: %(message)s\n"
 
 #: locale/extra_msgids.py
-msgid "Authentication is required to install or remove drivers"
-msgstr "Auðkenningar er krafist til að setja upp eða fjarlægja rekla"
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Auðkenningar er krafist til að setja upp skjákortsrekla"
 
 #: locale/extra_msgids.py
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Setja upp eða fjarlægja rekla, kjarna og Mesa"
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Setja upp skjákortsrekla og vélbúnaðarstillingar"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -173,10 +173,21 @@ msgstr "reklarnir sem þessi vél þarfnast"
 msgid "which GPU draws the screen"
 msgstr "hvaða GPU teiknar skjáinn"
 
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} er keyrandi kjarninn. Ræstu tölvuna með öðrum kjarna til að fjarlægja "
+"hann."
+
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; "
-"SDDM's login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
+" login screen keeps the hardware driver."
 msgstr ""
 "Skrá sem SDDM les á eftir hugbúnaðarstillingunum stillir GreeterEnvironment; "
 "innskráningarskjár SDDM heldur vélbúnaðarreklinum."
@@ -237,14 +248,14 @@ msgstr "Settu hana upp með: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac "
-"installs them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac installs"
+" them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
-"Setur upp reklana sem þessi vél þarfnast. Á uppsettu kerfi setur Pamac þá "
-"upp og spyr í útstöðinni, síðan eru kerfisskrárnar stilltar sem "
-"kerfisstjóri; á ræsimiðlum og með --root eða --pmconfig setur pacman þá upp."
+"Setur upp reklana sem þessi vél þarfnast. Á uppsettu kerfi setur Pamac þá upp"
+" og spyr í útstöðinni, síðan eru kerfisskrárnar stilltar sem kerfisstjóri; á "
+"ræsimiðlum og með --root eða --pmconfig setur pacman þá upp."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -290,8 +301,8 @@ msgstr "NVIDIA-reklapakka vantar í hugbúnaðarsöfnin: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
+" console."
 msgstr ""
 "NVIDIA hleðst enn inn þótt varaleiðin hindri það; endurræsi ekki aftur. "
 "Endurbyggðu initramfs (mkinitcpio -P) eða fjarlægðu NVIDIA-rekilinn úr "
@@ -381,6 +392,14 @@ msgstr ""
 "séreignarrekla."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
+" gpu remove'."
+msgstr ""
+"Séreignarrekill NVIDIA er uppsettur: fjarlægðu hann fyrst með 'big-drivers "
+"gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Séreignarrekill NVIDIA er ekki uppsettur"
 
@@ -404,8 +423,8 @@ msgstr "Ekki tókst að lesa uppsettu pakkana; engu var breytt."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
+"The login screen did not come up in software rendering either; not restarting"
+" it again."
 msgstr ""
 "Innskráningarskjárinn birtist ekki heldur með hugbúnaðarteiknun; hann verður "
 "ekki endurræstur aftur."
@@ -561,8 +580,8 @@ msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
 msgstr ""
-"{}, og module_blacklist= á skipanalínu kjarnans bannar nouveau: enginn "
-"rekill fyrir NVIDIA-GPU í þessari ræsingu"
+"{}, og module_blacklist= á skipanalínu kjarnans bannar nouveau: enginn rekill"
+" fyrir NVIDIA-GPU í þessari ræsingu"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -829,16 +848,6 @@ msgid "{} is the only installed kernel."
 msgstr "{} er eini uppsetti kjarninn."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} er keyrandi kjarninn. Ræstu tölvuna með öðrum kjarna til að fjarlægja "
-"hann."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} fjarlægður."
@@ -859,19 +868,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Núverandi kjarni notar reklaeiningar sem eru ekki enn tiltækar fyrir linux-"
-"big:\n"
+"Núverandi kjarni notar reklaeiningar sem eru ekki enn tiltækar fyrir linux-big:\n"
 "{}\n"
 "\n"
-"Án þeirra myndi linux-big ræsast án þessara rekla (til dæmis án NVIDIA-"
-"reklsins), svo hann er ekki í boði í bili."
+"Án þeirra myndi linux-big ræsast án þessara rekla (til dæmis án NVIDIA-reklsins), svo hann er ekki í boði í bili."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -985,9 +990,8 @@ msgstr "Enginn skjákortsrekill"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
+"No video driver is loaded: the screen uses the computer's basic video, with a"
+" fixed resolution and no acceleration. Use the Driver Manager to install one."
 msgstr ""
 "Enginn skjákortsrekill er hlaðinn: skjárinn notar grunnmyndbirtingu "
 "tölvunnar, með fastri upplausn og án hröðunar. Notaðu Reklastjórnun til að "
@@ -996,6 +1000,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Opna Reklastjórnun"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Auðkenningar er krafist til að setja upp eða fjarlægja rekla"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Setja upp eða fjarlægja rekla, kjarna og Mesa"
 
 #~ msgid "remove the NVIDIA proprietary driver"
 #~ msgstr "fjarlægja séreignarrekil NVIDIA"
@@ -1024,8 +1034,8 @@ msgstr "Opna Reklastjórnun"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Skiptir Mesa-grafíkstaflanum á milli útgáfna. Gamla útgáfan er leyst af "
-#~ "hólmi í einni færslu: ekkert sem er háð Mesa er fjarlægt."
+#~ "Skiptir Mesa-grafíkstaflanum á milli útgáfna. Gamla útgáfan er leyst af hólmi"
+#~ " í einni færslu: ekkert sem er háð Mesa er fjarlægt."
 
 #~ msgid "show what switching would do"
 #~ msgstr "sýna hvað skiptin myndu gera"
