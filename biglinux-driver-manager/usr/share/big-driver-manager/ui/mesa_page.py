@@ -39,6 +39,7 @@ from ui.mesa_data import (
     _init_driver_notes,
     _init_mesa_names,
     _init_purpose_sections,
+    _intel_gen_from_name,
     _intel_generation,
     _section_packages,
     _visible_mesa_variants,
@@ -306,72 +307,12 @@ class MesaSection(PackageOperationMixin, BaseSection):
                     is_intel = "intel" in name.lower()
                     gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
                     if is_intel:
-                        gpu_entry["intel_gen"] = MesaSection._detect_intel_gen(name)
+                        gpu_entry["intel_gen"] = _intel_gen_from_name(name)
                     info["gpus"].append(gpu_entry)
         except OSError:
             pass
 
         return info
-
-    @staticmethod
-    def _detect_intel_gen(gpu_name: str) -> int:
-        """Estimate Intel GPU generation from lspci name.
-
-        Returns the approximate Intel graphics generation number:
-          6 = Sandy Bridge, 7 = Ivy Bridge / Haswell,
-          8 = Broadwell, 9 = Skylake / Kaby Lake / Coffee Lake,
-          11 = Ice Lake, 12 = Alder Lake / Raptor Lake / Xe / Arc, etc.
-        Returns 0 if unrecognized.
-        """
-        low = gpu_name.lower()
-
-        # Arc discrete GPUs → Gen 12.7+
-        if "arc " in low:
-            return 12
-
-        # Xe branding → Gen 12+
-        if "xe" in low:
-            return 12
-
-        # UHD Graphics 7xx → Alder Lake / Raptor Lake (Gen 12)
-        m = re.search(r"uhd\s+graphics\s+(\d+)", low)
-        if m:
-            num = int(m.group(1))
-            if num >= 700:
-                return 12
-            # UHD 6xx → Coffee Lake / Comet Lake (Gen 9.5)
-            return 9
-
-        # Iris Plus / Iris Pro patterns
-        if "iris plus" in low or "iris pro" in low:
-            # Iris Plus G1/G4/G7 → Ice Lake (Gen 11)
-            if re.search(r"iris plus\s+g[147]", low):
-                return 11
-            # Iris Plus 6xx → Kaby Lake / Coffee Lake (Gen 9.5)
-            m2 = re.search(r"iris plus\s+(\d+)", low)
-            if m2:
-                num = int(m2.group(1))
-                if num >= 640:
-                    return 9
-                return 8
-            return 9
-
-        # HD Graphics with a number
-        m = re.search(r"hd\s+graphics\s+(\d+)", low)
-        if m:
-            num = int(m.group(1))
-            if num >= 5300:
-                return 8  # Broadwell
-            if num >= 4000:
-                return 7  # Haswell / Ivy Bridge
-            if num >= 2000:
-                return 6  # Sandy Bridge
-            # 3-digit low (510, 530, 610, 630) = Skylake+ Gen 9
-            if 500 <= num <= 699:
-                return 9
-            return 6
-
-        return 0
 
     def _update_gpu_card(self, gpu_info: dict) -> None:
         """Update the GPU info label and NVIDIA description in the header."""

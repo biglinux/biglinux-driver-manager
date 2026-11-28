@@ -459,6 +459,55 @@ class TestVideoPackageRules(unittest.TestCase):
         self.assertEqual(home, page - {"libva-mesa-driver"})
 
 
+class TestIntelGeneration(unittest.TestCase):
+    """Names are pci.ids device names (lspci); generations are Intel's: Sandy
+    Bridge 6, Ivy Bridge and Haswell 7, Skylake to Coffee Lake 9, Xe 12."""
+
+    def test_generation_from_lspci_name(self):
+        from ui.mesa_data import _intel_gen_from_name
+
+        table = [
+            ("2nd Generation Core Processor Family Integrated Graphics Controller", 6),
+            (
+                "Xeon E3-1200/2nd Generation Core Processor Family Integrated Graphics Controller",
+                6,
+            ),
+            ("Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller", 7),
+            (
+                "Xeon E3-1200 v3/4th Gen Core Processor Integrated Graphics Controller",
+                7,
+            ),
+            ("HD Graphics 620", 9),
+            ("Alder Lake-P GT2 [Iris Xe Graphics]", 12),
+            ("Unknown Graphics Controller", 0),
+        ]
+        for name, gen in table:
+            with self.subTest(name=name):
+                self.assertEqual(_intel_gen_from_name(f"Intel Corporation {name}"), gen)
+
+    def test_generation_limits_vulkan_and_compute(self):
+        # Oracles: Mesa's Vulkan drivers start at Gen 7 (hasvk: Ivy Bridge to
+        # Broadwell; anv: Skylake on); compute-runtime supports Gen 12 on and
+        # moved Gen 8 to 11 to legacy packages (intel/compute-runtime README).
+        from ui.mesa_data import _get_recommendations
+
+        def recommended(gen):
+            missing, _ = _get_recommendations(
+                {"intel"},
+                MagicMock(),
+                "stable",
+                False,
+                intel_gen=gen,
+                installed_set=set(),
+            )
+            return {pkg["name"] for pkg in missing}
+
+        self.assertFalse({"vulkan-intel", "intel-compute-runtime"} & recommended(6))
+        self.assertIn("vulkan-intel", recommended(9))
+        self.assertNotIn("intel-compute-runtime", recommended(9))
+        self.assertIn("intel-compute-runtime", recommended(12))
+
+
 class TestKernelCoveredDrivers(unittest.TestCase):
     """Third-party drivers are not suggested for devices that already work."""
 
