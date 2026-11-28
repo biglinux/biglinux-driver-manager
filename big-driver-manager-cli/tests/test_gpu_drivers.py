@@ -106,9 +106,9 @@ class TestActions(unittest.TestCase):
         with patch("core.privileged.is_root", return_value=False):
             manager.run_cli_command(["gpu", "remove"])
         target, args = launched[0]
-        self.assertEqual(target.__name__, "_execute_command_thread")
-        self.assertEqual(args[-1][0], "pkexec")
-        self.assertEqual(args[-1][2:], ["gpu", "remove"])
+        self.assertEqual(target.__name__, "_run_command")
+        self.assertEqual(args[0][0], "pkexec")
+        self.assertEqual(args[0][2:], ["gpu", "remove"])
 
 
 if __name__ == "__main__":

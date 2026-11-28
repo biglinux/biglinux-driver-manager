@@ -579,14 +579,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
         if response != "apply" or not self.progress_dialog:
             return
 
-        self.progress_dialog.show_progress(
-            _("Applying {}").format(driver_id),
-            _("Preparing to apply driver..."),
-            cancel_callback=self.mesa_manager.cancel_operation,
-        )
+        self.progress_dialog.show_progress(_("Applying {}").format(driver_id))
         self.mesa_manager.apply_driver(
             driver_id,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mesa_complete, success
@@ -1117,13 +1113,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
         if response != "install" or not self.progress_dialog:
             return
         self.progress_dialog.show_progress(
-            _("Installing {}").format(driver.display_name),
-            _("Preparing installation..."),
-            cancel_callback=self.video_drivers.cancel_operation,
+            _("Installing {}").format(driver.display_name)
         )
         self.video_drivers.install_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "install"
@@ -1159,13 +1153,11 @@ class MesaSection(PackageOperationMixin, BaseSection):
         if response != "switch" or not self.progress_dialog:
             return
         self.progress_dialog.show_progress(
-            _("Switching to {}").format(driver.display_name),
-            _("Replacing current NVIDIA driver..."),
-            cancel_callback=self.video_drivers.cancel_operation,
+            _("Switching to {}").format(driver.display_name)
         )
         self.video_drivers.switch_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "switch"
@@ -1194,14 +1186,10 @@ class MesaSection(PackageOperationMixin, BaseSection):
     ) -> None:
         if response != "remove" or not self.progress_dialog:
             return
-        self.progress_dialog.show_progress(
-            _("Removing {}").format(driver.display_name),
-            _("Preparing removal..."),
-            cancel_callback=self.video_drivers.cancel_operation,
-        )
+        self.progress_dialog.show_progress(_("Removing {}").format(driver.display_name))
         self.video_drivers.remove_driver(
             driver,
-            progress_callback=self._on_progress_update,
+            status_callback=self._on_status,
             output_callback=self._on_terminal_output,
             complete_callback=lambda success: GLib.idle_add(
                 self._mhwd_complete, success, driver.display_name, "remove"
@@ -1373,13 +1361,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._start_package_operation(
             self.video_drivers,
             _("Installing {}").format(name),
-            partial(
-                self.video_drivers.install_repo_packages,
-                [name],
-                operation_name=_("Installing {}").format(name),
-            ),
+            partial(self.video_drivers.run_pamac_installer, [name]),
             partial(self._gpu_pkg_complete, name, "install"),
-            subtitle=_("Downloading package..."),
         )
 
     def _on_gpu_pkg_remove_clicked(
@@ -1408,13 +1391,8 @@ class MesaSection(PackageOperationMixin, BaseSection):
         self._start_package_operation(
             self.video_drivers,
             _("Removing {}").format(name),
-            partial(
-                self.video_drivers.remove_packages,
-                [name],
-                operation_name=_("Removing {}").format(name),
-            ),
+            partial(self.video_drivers.run_pamac_installer, remove=[name]),
             partial(self._gpu_pkg_complete, name, "remove"),
-            subtitle=_("Removing package..."),
         )
 
     def _gpu_pkg_complete(
@@ -1437,9 +1415,9 @@ class MesaSection(PackageOperationMixin, BaseSection):
     # Progress callbacks
     # ------------------------------------------------------------------
 
-    def _on_progress_update(self, fraction: float, text: str | None = None) -> None:
+    def _on_status(self, text: str) -> None:
         if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
+            self.progress_dialog.set_status(text)
 
     def _on_terminal_output(self, text: str) -> None:
         if self.progress_dialog and text:

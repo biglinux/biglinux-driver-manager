@@ -252,94 +252,49 @@ class TestRepoAvailability(unittest.TestCase):
 
 
 class TestDriverInstallerRouting(unittest.TestCase):
-    """Repo packages use pacman; AUR ones go to pamac after prerequisites."""
+    """Every driver goes through Pamac: repository packages directly, AUR
+    ones built in the same transaction as their DKMS prerequisites."""
 
-    def _installer(self):
+    def _install(self, package):
         from core.driver_installer import DriverInstaller
 
-        return DriverInstaller()
+        inst = DriverInstaller()
+        with patch.object(inst, "run_pamac_installer") as pamac:
+            inst.install_package(package)
+        pamac.assert_called_once()
+        return pamac.call_args.args[0], pamac.call_args.kwargs["build"]
 
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_repo_package_uses_pacman(self, mock_repo):
+    def test_repo_package_is_installed(self, mock_repo):
         mock_repo.return_value = {"broadcom-wl-dkms"}
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("broadcom-wl-dkms")
-        self.assertIn("broadcom-wl-dkms", run.call_args.kwargs["args"])
-        pamac.assert_not_called()
+        self.assertEqual(self._install("broadcom-wl-dkms"), (["broadcom-wl-dkms"], []))
 
     @patch("core.driver_installer.fetch_installed_set")
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_dkms_installs_prerequisites_then_pamac(self, mock_repo, mock_inst):
+    def test_aur_dkms_is_built_with_its_prerequisites(self, mock_repo, mock_inst):
         mock_repo.return_value = {"dkms", "base-devel", "linux72-comm-headers"}
         mock_inst.return_value = {"linux72-comm", "base-devel"}
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("rtw89-dkms-git")
-            args = run.call_args.kwargs["args"]
-            self.assertIn("dkms", args)
-            self.assertIn("linux72-comm-headers", args)
-            pamac.assert_not_called()
-            # pacman finished successfully -> pamac builds the AUR package
-            run.call_args.kwargs["complete_callback"](True)
-        pamac.assert_called_once()
-        self.assertEqual(pamac.call_args.args[0], "rtw89-dkms-git")
-
-    @patch("core.driver_installer.fetch_installed_set")
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_failed_prerequisites_skip_pamac(self, mock_repo, mock_inst):
-        mock_repo.return_value = {"dkms"}
-        mock_inst.return_value = set()
-        done = MagicMock()
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("rtw89-dkms-git", complete_callback=done)
-            run.call_args.kwargs["complete_callback"](False)
-        pamac.assert_not_called()
-        done.assert_called_once_with(False)
+        install, build = self._install("rtw89-dkms-git")
+        self.assertEqual(install, ["dkms", "linux72-comm-headers"])
+        self.assertEqual(build, ["rtw89-dkms-git"])
 
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_non_dkms_goes_straight_to_pamac(self, mock_repo):
+    def test_aur_non_dkms_is_only_built(self, mock_repo):
         mock_repo.return_value = set()
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("some-printer-driver")
-        run.assert_not_called()
-        pamac.assert_called_once()
+        self.assertEqual(
+            self._install("some-printer-driver"), ([], ["some-printer-driver"])
+        )
+
+    def test_removal_goes_through_pamac(self):
+        from core.driver_installer import DriverInstaller
+
+        inst = DriverInstaller()
+        with patch.object(inst, "run_pamac_installer") as pamac:
+            inst.remove_package("r8168")
+        self.assertEqual(pamac.call_args.kwargs["remove"], ["r8168"])
 
 
-class TestCancelAndHints(unittest.TestCase):
-    def test_cancel_privileged_process_reports_failure(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        proc = MagicMock()
-        proc.poll.return_value = None
-        proc.pid = 42
-        proc.terminate.side_effect = PermissionError
-        mgr._current_process = proc
-
-        self.assertFalse(mgr.cancel_operation())
-        self.assertFalse(mgr._cancelled)
-
-    def test_cancel_without_process_succeeds(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        self.assertTrue(mgr.cancel_operation())
-
+class TestErrorHints(unittest.TestCase):
     def test_target_not_found_sets_hint(self):
         from core.base_manager import BaseManager
 
@@ -749,28 +704,27 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             self._km("linux-big73", "linux-big73").running_kernel_in(packages), ""
         )
 
-    def test_remove_kernel_refuses_before_running_pacman(self):
+    def test_remove_kernel_refuses_before_running_pamac(self):
         km = self._km("linux-big72", "")
-        km.run_pacman_command = MagicMock()
+        km.run_pamac_installer = MagicMock()
         output, done = [], []
-        km.remove_kernel(
-            {"name": "linux-big72"},
+        km.remove_kernels(
+            [{"name": "linux-big72"}],
             packages=["linux-big72", "linux-big72-headers"],
             output_callback=output.append,
             complete_callback=done.append,
         )
-        km.run_pacman_command.assert_not_called()
+        km.run_pamac_installer.assert_not_called()
         self.assertEqual(done, [False])
         self.assertTrue(any("running kernel" in line for line in output), output)
 
     def test_remove_kernel_goes_on_for_another_kernel(self):
         km = self._km("linux-big73", "linux-big73")
-        km.run_pacman_command = MagicMock()
-        km.remove_kernel({"name": "linux-big72"}, packages=["linux-big72"])
-        km.run_pacman_command.assert_called_once()
+        km.run_pamac_installer = MagicMock()
+        km.remove_kernels([{"name": "linux-big72"}], packages=["linux-big72"])
+        km.run_pamac_installer.assert_called_once()
         self.assertEqual(
-            km.run_pacman_command.call_args.kwargs["args"],
-            ["-R", "--noconfirm", "linux-big72"],
+            km.run_pamac_installer.call_args.kwargs["remove"], ["linux-big72"]
         )
 
     def test_the_command_line_refuses_it_too(self):
@@ -1088,13 +1042,12 @@ class TestBigKernel(unittest.TestCase):
     def test_install_command_keeps_current_kernel(self):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), {}, {})
-            with patch.object(km, "run_pacman_command") as run:
+            with patch.object(km, "run_pamac_installer") as pamac:
                 km.install_kernel(
                     {"name": "linux-big"}, packages=["linux-big", "linux-big-headers"]
                 )
-        args = run.call_args.kwargs["args"]
-        self.assertEqual(args[:2], ["-S", "--noconfirm"])
-        self.assertNotIn("-R", " ".join(args))
+        self.assertEqual(pamac.call_args.args[0], ["linux-big", "linux-big-headers"])
+        self.assertNotIn("remove", pamac.call_args.kwargs)
 
     def test_removal_never_takes_another_kernel(self):
         """Removing linux72 must not take linux72-comm (maybe the running one)."""

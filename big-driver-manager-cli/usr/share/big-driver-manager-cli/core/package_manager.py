@@ -3,8 +3,8 @@ Kernel Manager Application - Package Manager
 
 This module provides a query-only interface to interact with pacman package
 manager for listing and checking packages (installed and available in the
-repositories). Actual install/remove operations are handled by
-BaseManager.run_pacman_command.
+repositories). Installing and removing goes through Pamac
+(BaseManager.run_pamac_installer).
 """
 
 import os

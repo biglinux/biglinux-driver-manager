@@ -537,18 +537,13 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if response != "install":
             return
-        # Recommendations are pre-filtered to repo packages, so plain
-        # pacman is correct here (no AUR fallback wanted for lib32-*).
+        # Recommendations are pre-filtered to repo packages: no AUR build
+        # wanted for lib32-*.
         self._start_package_operation(
             self._installer,
             _("Installing {} packages").format(len(names)),
-            partial(
-                self._installer.install_repo_packages,
-                names,
-                operation_name=_("Installing recommended packages"),
-            ),
+            partial(self._installer.run_pamac_installer, names),
             self._on_rec_install_done,
-            subtitle=_("Downloading packages..."),
         )
 
     def _on_rec_install_done(self, success: bool, hint: str | None) -> None:
@@ -586,13 +581,8 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._start_package_operation(
             self._installer,
             _("Installing {}").format(pkg_name),
-            partial(
-                self._installer.install_repo_packages,
-                [pkg_name],
-                operation_name=_("Installing {}").format(pkg_name),
-            ),
+            partial(self._installer.run_pamac_installer, [pkg_name]),
             partial(self._on_single_install_done, pkg_name, btn),
-            subtitle=_("Downloading package..."),
         )
 
     def _on_single_install_done(

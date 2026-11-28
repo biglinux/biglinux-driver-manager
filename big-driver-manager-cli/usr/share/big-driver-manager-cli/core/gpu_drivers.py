@@ -170,7 +170,7 @@ class GpuDriverManager(BaseManager):
     def install_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
@@ -179,7 +179,7 @@ class GpuDriverManager(BaseManager):
             args += ["--nvidia-branch", driver.branch]
         self.run_cli_command(
             args,
-            progress_callback,
+            status_callback,
             output_callback,
             complete_callback,
             _("Installing {}").format(driver.display_name),
@@ -188,19 +188,17 @@ class GpuDriverManager(BaseManager):
     def switch_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
         """Another NVIDIA branch: ``gpu install`` replaces the installed one."""
-        self.install_driver(
-            driver, progress_callback, output_callback, complete_callback
-        )
+        self.install_driver(driver, status_callback, output_callback, complete_callback)
 
     def remove_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
@@ -210,7 +208,7 @@ class GpuDriverManager(BaseManager):
             args = ["remove", "--recursive", "--", *driver.packages]
         self.run_cli_command(
             args,
-            progress_callback,
+            status_callback,
             output_callback,
             complete_callback,
             _("Removing {}").format(driver.display_name),

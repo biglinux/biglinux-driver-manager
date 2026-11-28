@@ -1,14 +1,13 @@
 """The privileged boundary between the interface and the system.
 
-Everything that changes the system runs as root through
-``big-driver-manager-cli``. The interface never asks polkit for pacman itself:
-it asks for one of a few verbs, and the command line accepts nothing else.
+Package changes go through Pamac, which authenticates through its own
+service. What else needs root runs through ``big-driver-manager-cli``: the
+interface asks polkit for one of a few verbs, and the command line accepts
+nothing else.
 
-One table, ``_PACMAN_FORMS``, describes every pacman invocation the managers
-make. ``pacman_to_cli`` turns one into the verb the interface sends through
-pkexec, and ``cli_to_pacman`` turns the verb back into pacman arguments on the
-root side, after validating it. Keeping both directions on the same table is
-what stops them from drifting apart.
+``_PACMAN_FORMS`` describes what the generic ``install`` and ``remove`` verbs
+run; ``cli_to_pacman`` turns a verb into pacman arguments on the root side,
+after validating it.
 """
 
 import os
@@ -54,19 +53,6 @@ def validate_packages(packages: list[str]) -> list[str]:
     return packages
 
 
-def pacman_to_cli(args: list[str]) -> list[str]:
-    """Verb for a pacman invocation the managers make, for pkexec."""
-    # Longest first: a shorter form that is a prefix of a longer one must
-    # not claim it.
-    forms = sorted(_PACMAN_FORMS.items(), key=lambda item: -len(item[1]))
-    for (verb, flags), options in forms:
-        count = len(options)
-        if tuple(args[:count]) == options:
-            packages = validate_packages(list(args[count:]))
-            return [verb, *flags, "--", *packages]
-    raise PrivilegedRequestError(f"unsupported pacman invocation: {args!r}")
-
-
 def cli_to_pacman(verb: str, flags: list[str], packages: list[str]) -> list[str]:
     """pacman arguments for a verb received on the root side."""
     options = _PACMAN_FORMS.get((verb, tuple(flags)))
@@ -91,19 +77,6 @@ def mhwd_args(action: str, bus: str, config: str, force: bool = False) -> list[s
 
 def is_root() -> bool:
     return os.geteuid() == 0
-
-
-def pacman_command(args: list[str]) -> list[str]:
-    """The command to run for a pacman invocation from this process.
-
-    Already root (the command line itself, the installer): pacman directly.
-    Otherwise through pkexec and the command line, never pacman itself.
-    Both accept the same forms: the request is validated either way.
-    """
-    verb = pacman_to_cli(args)
-    if is_root():
-        return [PACMAN, *args]
-    return [PKEXEC, CLI_BIN, *verb]
 
 
 def cli_command(args: list[str]) -> list[str]:

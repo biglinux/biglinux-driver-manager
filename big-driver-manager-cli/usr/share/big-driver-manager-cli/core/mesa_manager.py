@@ -315,7 +315,7 @@ class MesaManager(BaseManager):
     def apply_driver(
         self,
         driver_id: str,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
@@ -328,7 +328,7 @@ class MesaManager(BaseManager):
 
         Args:
             driver_id: ID of the driver to apply.
-            progress_callback: Callback function for progress updates.
+            status_callback: Callback function for status updates.
             output_callback: Callback function for command output.
             complete_callback: Callback function for completion notification.
         """
@@ -343,7 +343,7 @@ class MesaManager(BaseManager):
         self._logger.info(f"Applying Mesa driver: {driver['name']}")
         self.run_cli_command(
             ["mesa", "apply", driver_id, "--confirmed"],
-            progress_callback,
+            status_callback,
             output_callback,
             complete_callback,
             _("Installing {} driver").format(driver.get("name", driver_id)),

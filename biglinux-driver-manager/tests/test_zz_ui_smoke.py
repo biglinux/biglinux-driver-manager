@@ -48,17 +48,17 @@ def make_item(
 
 class ProgressSpy:
     def __init__(self) -> None:
-        self.progress = []
+        self.statuses = []
         self.output = []
         self.success = []
         self.errors = []
         self.shown = []
 
-    def show_progress(self, title, message, cancel_callback=None) -> None:
-        self.shown.append((title, message, cancel_callback))
+    def show_progress(self, title, message="") -> None:
+        self.shown.append((title, message))
 
-    def update_progress(self, fraction, text) -> None:
-        self.progress.append((fraction, text))
+    def set_status(self, text) -> None:
+        self.statuses.append(text)
 
     def append_terminal_output(self, line) -> None:
         self.output.append(line)
@@ -117,28 +117,18 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
 
         progress_mod = importlib.import_module("ui.progress_dialog")
         gtk = importlib.import_module("gi.repository.Gtk")
-        cancelled = []
 
         dialog = progress_mod.ProgressDialog(gtk.Window())
-        dialog.show_progress(
-            "Installing",
-            "Please wait...",
-            cancel_callback=lambda: cancelled.append(True),
-        )
-        dialog.set_steps(2, 3, "Installing packages")
-        dialog.update_progress(0.42, "Downloading")
+        dialog.show_progress("Installing", "Please wait...")
+        dialog.set_status("Continue in the Pamac window")
         dialog.append_terminal_output("error: disk full")
-        self.assertEqual(dialog._progress_bar.get_fraction(), 0.42)
+        self.assertEqual(
+            dialog._status_label.get_text(), "Continue in the Pamac window"
+        )
         self.assertIn("disk full", dialog._terminal_buffer.text)
         self.assertEqual(dialog._get_line_tag("warning: foo"), "warning")
         dialog.show_success("done")
         self.assertTrue(dialog._is_complete)
-        dialog.show_progress(
-            "Removing", "Please wait...", cancel_callback=lambda: cancelled.append(True)
-        )
-        dialog._on_cancel_clicked(None)
-        self.assertTrue(cancelled)
-        self.assertIn("cancel", dialog._status_label.get_text().lower())
 
 
 class TestHomePageSmoke(unittest.TestCase):
@@ -194,29 +184,27 @@ class TestHomePageSmoke(unittest.TestCase):
         page.set_install_handler(progress)
         installer = MagicMock()
         installer.last_error_hint = None
-        installer.install_repo_packages.side_effect = (
+        installer.run_pamac_installer.side_effect = (
             lambda *_a, complete_callback=None, **_k: complete_callback(True)
         )
         page._installer = installer
 
         page._on_rec_install_confirm(None, "install", ["vulkan-radeon"])
-        installer.install_repo_packages.assert_called_once()
+        installer.run_pamac_installer.assert_called_once()
         self.assertEqual(
-            installer.install_repo_packages.call_args.args[0], ["vulkan-radeon"]
+            installer.run_pamac_installer.call_args.args[0], ["vulkan-radeon"]
         )
         self.assertTrue(progress.success)
         self.assertFalse(page._rec_card.get_visible())
-        # The cancel button is wired to the installer that runs the operation
-        self.assertIs(progress.shown[-1][2], installer.cancel_operation)
 
         button = MagicMock()
         page._on_single_install_confirm(None, "install", "rtl8xxxu", button)
-        self.assertEqual(installer.install_repo_packages.call_count, 2)
+        self.assertEqual(installer.run_pamac_installer.call_count, 2)
         button.set_label.assert_called()
 
         # A failure shows the known cause instead of a generic message
         installer.last_error_hint = "Package not available in the enabled repositories."
-        installer.install_repo_packages.side_effect = (
+        installer.run_pamac_installer.side_effect = (
             lambda *_a, complete_callback=None, **_k: complete_callback(False)
         )
         page._on_single_install_confirm(None, "install", "missing-pkg", MagicMock())
@@ -260,10 +248,6 @@ class TestCategorySectionSmoke(unittest.TestCase):
         progress = ProgressSpy()
         section.progress_dialog = progress
         section._installer = MagicMock()
-        section._installer.build_install_plan.return_value = SimpleNamespace(
-            initial_message="Please wait...",
-            cancelable=True,
-        )
 
         section._on_install_response(None, "install", flat_items[0])
         section._installer.install_package.assert_called_once()
@@ -429,16 +413,19 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             button,
             ["linux66"],
         )
-        section.kernel_manager.remove_kernel.assert_called_once()
+        section.kernel_manager.remove_kernels.assert_called_once()
         section._remove_complete(button, True)
         self.assertTrue(root.reboot_shown)
 
-        section._remove_sequence = MagicMock()
+        # Every obsolete kernel leaves in one Pamac transaction.
         section._on_bulk_remove_response(None, "remove")
-        section._remove_sequence.assert_called_once()
-        section._on_progress_update(0.5, "half")
+        self.assertEqual(section.kernel_manager.remove_kernels.call_count, 2)
+        self.assertEqual(
+            section.kernel_manager.remove_kernels.call_args.args[0], obsolete
+        )
+        section._on_status("half")
         section._on_terminal_output("line")
-        self.assertTrue(progress.progress)
+        self.assertTrue(progress.statuses)
         self.assertTrue(progress.output)
 
         mesa_mod = importlib.import_module("ui.mesa_page")
@@ -500,7 +487,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         root.reboot_shown = False
         mesa._mesa_complete(True)
         self.assertTrue(root.reboot_shown)
-        mesa._on_progress_update(0.25, "installing")
+        mesa._on_status("installing")
         mesa._on_terminal_output("mesa line")
         self.assertGreaterEqual(len(progress.output), 2)
 
@@ -739,7 +726,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         button = MagicMock()
         section._install_complete(button, True)
         section._remove_complete(button, False)
-        section._sequence_step_done([{"name": "linux66"}], 0, True)
+        section._bulk_remove_complete(True)
         self.assertEqual(refresh.call_count, 3)
 
     def test_video_operations_request_refresh(self):

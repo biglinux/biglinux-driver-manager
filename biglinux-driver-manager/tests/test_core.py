@@ -387,86 +387,31 @@ class TestPackageManager(unittest.TestCase):
         self.assertEqual(packages[1]["name"], "mesa")
 
 
-class TestParseProgress(unittest.TestCase):
-    """Tests for BaseManager._parse_progress."""
+class TestParseStatus(unittest.TestCase):
+    """Tests for BaseManager._parse_status."""
 
-    def _make_manager(self):
+    def test_each_pacman_phase_has_a_status(self):
         from core.base_manager import BaseManager
 
-        return BaseManager()
+        mgr = BaseManager()
+        for line in (
+            "Downloading linux612 (50%)",
+            "downloading packages (2/4)...",
+            "installing linux612...",
+            "removing linux612...",
+            "running post-transaction hooks...",
+            "Generating grub configuration file...",
+            "checking dependencies...",
+            "checking for file conflicts...",
+            "synchronizing package databases...",
+        ):
+            with self.subTest(line=line):
+                self.assertTrue(mgr._parse_status(line))
 
-    def test_download_percentage(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("Downloading linux612 (50%)", 0.1)
-        self.assertAlmostEqual(progress, 0.1 + 0.5 * 0.4)
-        self.assertIsNotNone(text)
+    def test_unrecognized_line_has_none(self):
+        from core.base_manager import BaseManager
 
-    def test_download_fraction(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("downloading packages (2/4)...", 0.1)
-        self.assertAlmostEqual(progress, 0.1 + 0.5 * 0.4)
-        self.assertIsNotNone(text)
-
-    def test_installing_phase(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("installing linux612...", 0.3)
-        self.assertEqual(progress, 0.5)
-        self.assertIsNotNone(text)
-
-    def test_installing_does_not_decrease(self):
-        mgr = self._make_manager()
-        progress, _text = mgr._parse_progress("installing linux612...", 0.7)
-        self.assertEqual(progress, 0.7)
-
-    def test_removing_phase(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("removing linux612...", 0.3)
-        self.assertEqual(progress, 0.5)
-        self.assertIsNotNone(text)
-
-    def test_post_transaction_hooks(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("running post-transaction hooks...", 0.5)
-        self.assertEqual(progress, 0.8)
-        self.assertIsNotNone(text)
-
-    def test_grub_configuration(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress(
-            "Generating grub configuration file...", 0.8
-        )
-        self.assertEqual(progress, 0.9)
-        self.assertIsNotNone(text)
-
-    def test_checking_dependencies(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("checking dependencies...", 0.1)
-        self.assertEqual(progress, 0.2)
-        self.assertIsNotNone(text)
-
-    def test_checking_file_conflicts(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("checking for file conflicts...", 0.2)
-        self.assertEqual(progress, 0.4)
-        self.assertIsNotNone(text)
-
-    def test_synchronizing_databases(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("synchronizing package databases...", 0.0)
-        self.assertEqual(progress, 0.1)
-        self.assertIsNotNone(text)
-
-    def test_unrecognized_line_keeps_current(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("some random output", 0.42)
-        self.assertEqual(progress, 0.42)
-        self.assertIsNone(text)
-
-    def test_download_no_percent_no_fraction(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("downloading packages...", 0.15)
-        self.assertEqual(progress, 0.15)
-        self.assertIsNone(text)
+        self.assertIsNone(BaseManager()._parse_status("some random output"))
 
 
 class TestSettingsManager(unittest.TestCase):
@@ -609,26 +554,11 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
 
 class TestProgressDialogRunningState(unittest.TestCase):
-    """Tests for ProgressDialog.show_progress cancel semantics."""
+    """Tests for the running and finished states of ProgressDialog."""
 
     class _FakeLabel:
         def __init__(self):
             self.text = None
-            self.visible = None
-
-        def set_text(self, text):
-            self.text = text
-
-        def set_visible(self, visible):
-            self.visible = visible
-
-    class _FakeProgressBar:
-        def __init__(self):
-            self.fraction = None
-            self.text = None
-
-        def set_fraction(self, fraction):
-            self.fraction = fraction
 
         def set_text(self, text):
             self.text = text
@@ -650,13 +580,9 @@ class TestProgressDialogRunningState(unittest.TestCase):
     class _FakeButton:
         def __init__(self):
             self.visible = None
-            self.sensitive = True
 
         def set_visible(self, visible):
             self.visible = visible
-
-        def set_sensitive(self, sensitive):
-            self.sensitive = sensitive
 
     class _FakeStack:
         def __init__(self):
@@ -683,71 +609,37 @@ class TestProgressDialogRunningState(unittest.TestCase):
         dialog._parent_window = object()
         dialog._title_label = self._FakeLabel()
         dialog._status_label = self._FakeLabel()
-        dialog._step_label = self._FakeLabel()
-        dialog._progress_bar = self._FakeProgressBar()
         dialog._terminal_buffer = self._FakeBuffer()
         dialog._terminal_expander = self._FakeExpander()
-        dialog._cancel_btn = self._FakeButton()
         dialog._close_btn = self._FakeButton()
         dialog._icon_stack = self._FakeStack()
         dialog._spinner = self._FakeSpinner()
         dialog.set_can_close = lambda value: setattr(dialog, "_can_close", value)
         dialog.present = lambda _parent: None
+        dialog.update_property = lambda *_args: None
         return dialog
 
-    def test_show_progress_hides_cancel_without_callback(self):
+    def test_running_dialog_cannot_be_closed(self):
         dialog = self._make_dialog()
         dialog.show_progress("Title", "Working")
-        self.assertIsNone(dialog._cancel_callback)
-        self.assertFalse(dialog._cancel_btn.visible)
-
-    def test_show_progress_shows_cancel_with_callback(self):
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: None)
-        self.assertTrue(dialog._cancel_btn.visible)
-
-    def test_cancel_click_without_callback_is_noop(self):
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working")
-        dialog._on_cancel_clicked(None)
-        self.assertFalse(getattr(dialog, "_is_complete", False))
+        self.assertEqual(dialog._title_label.text, "Title")
         self.assertEqual(dialog._status_label.text, "Working")
+        self.assertTrue(dialog._spinner.started)
+        self.assertFalse(dialog._close_btn.visible)
+        self.assertFalse(dialog._can_close)
 
-    def test_cancel_click_invokes_callback_and_marks_state(self):
-        dialog = self._make_dialog()
-        called = []
-        dialog.show_progress(
-            "Title", "Working", cancel_callback=lambda: called.append(True)
-        )
-        dialog._on_cancel_clicked(None)
-        from utils import _
-
-        self.assertEqual(called, [True])
-        self.assertTrue(dialog._is_complete)
-        self.assertEqual(dialog._status_label.text, _("Operation cancelled by user."))
-
-    def test_cancel_refused_keeps_dialog_running(self):
-        """cancel_operation() returning False (pacman already running as
-        root) must not pretend the operation was cancelled."""
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: False)
-        dialog._on_cancel_clicked(None)
-
-        self.assertFalse(dialog._is_complete)
-        self.assertFalse(dialog._cancelled_by_user)
-        self.assertFalse(dialog._cancel_btn.sensitive)
-
-    def test_cancelled_dialog_ignores_late_result_updates(self):
-        from utils import _
-
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: None)
-        dialog._on_cancel_clicked(None)
-
-        dialog._show_result_idle(False, "Operation failed later.")
-        self.assertEqual(dialog._status_label.text, _("Operation cancelled by user."))
-        self.assertEqual(dialog._progress_bar.text, _("Cancelled"))
-        self.assertEqual(dialog._icon_stack.name, "error")
+    def test_result_shows_its_state_and_lets_the_dialog_close(self):
+        for success, icon in ((True, "success"), (False, "error")):
+            with self.subTest(success=success):
+                dialog = self._make_dialog()
+                dialog.show_progress("Title", "Working")
+                dialog._show_result_idle(success, "Result")
+                self.assertEqual(dialog._icon_stack.name, icon)
+                self.assertEqual(dialog._status_label.text, "Result")
+                self.assertTrue(dialog._close_btn.visible)
+                self.assertTrue(dialog._can_close)
+                # A failure opens the details to show why.
+                self.assertEqual(bool(dialog._terminal_expander.expanded), not success)
 
 
 class TestRetryableError(unittest.TestCase):
@@ -901,44 +793,6 @@ class TestFilterExistingInRepos(unittest.TestCase):
         mgr = self._make_manager()
         result = mgr._filter_existing_in_repos(["linux614-headers"], "linux614")
         self.assertEqual(result, [])
-
-
-class TestBaseManagerCancelOperation(unittest.TestCase):
-    """Tests for BaseManager.cancel_operation."""
-
-    def test_cancel_sets_flag(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        self.assertFalse(mgr._cancelled)
-        mgr.cancel_operation()
-        self.assertTrue(mgr._cancelled)
-
-    def test_cancel_terminates_process(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        mock_proc = MagicMock()
-        mock_proc.poll.return_value = None
-        mock_proc.wait.return_value = None
-        mgr._current_process = mock_proc
-
-        mgr.cancel_operation()
-        mock_proc.terminate.assert_called_once()
-
-    def test_cancel_force_kills_on_timeout(self):
-        import subprocess as sp
-
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        mock_proc = MagicMock()
-        mock_proc.poll.return_value = None
-        mock_proc.wait.side_effect = [sp.TimeoutExpired("cmd", 2), None]
-        mgr._current_process = mock_proc
-
-        mgr.cancel_operation()
-        mock_proc.kill.assert_called_once()
 
 
 class TestThreadLauncherInjection(unittest.TestCase):

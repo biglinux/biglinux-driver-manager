@@ -237,43 +237,6 @@ class TestAnimationsEnabledHeadless(unittest.TestCase):
             self.assertFalse(accessibility.animations_enabled())
 
 
-# ---------------------------------------------------------------------------
-# H1 — Public run_pacman_command API
-# ---------------------------------------------------------------------------
-
-
-class TestRunPacmanCommandIsPublic(unittest.TestCase):
-    """H1: ``run_pacman_command`` is public; UI must not touch underscore APIs."""
-
-    def test_base_manager_exposes_public_method(self):
-        from core.base_manager import BaseManager
-
-        self.assertTrue(hasattr(BaseManager, "run_pacman_command"))
-        self.assertTrue(callable(BaseManager.run_pacman_command))
-
-    def test_ui_modules_do_not_call_private_run_pacman(self):
-        for name in ("home_page.py", "mesa_page.py", "kernel_page.py"):
-            src = (APP_SRC / "ui" / name).read_text(encoding="utf-8")
-            self.assertNotIn(
-                "_run_pacman_command",
-                src,
-                f"{name} still references private _run_pacman_command",
-            )
-
-    def test_old_private_alias_is_removed(self):
-        from core.base_manager import BaseManager
-
-        self.assertFalse(
-            hasattr(BaseManager, "_run_pacman_command"),
-            "_run_pacman_command alias should be removed after migration",
-        )
-
-
-# ---------------------------------------------------------------------------
-# H2 / H3 — Shared PackageManager and cached DriverDatabase
-# ---------------------------------------------------------------------------
-
-
 class TestSharedPackageManager(unittest.TestCase):
     def setUp(self):
         from core.package_manager import PackageManager

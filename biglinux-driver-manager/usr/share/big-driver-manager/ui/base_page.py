@@ -64,8 +64,8 @@ def install_confirm_body(
 
 
 class PackageOperationMixin:
-    """Progress, cancel and result handling shared by pages that run
-    package operations. Hosts provide ``self.progress_dialog`` (or None).
+    """Progress and result handling shared by pages that run package
+    operations. Hosts provide ``self.progress_dialog`` (or None).
     """
 
     progress_dialog = None
@@ -76,22 +76,17 @@ class PackageOperationMixin:
         title: str,
         run: Callable[..., None],
         on_done: Callable[[bool, str | None], None],
-        subtitle: str = "",
     ) -> None:
         """Present the progress dialog and start *run*.
 
-        *run* receives progress/output/complete callbacks, e.g.
-        ``functools.partial(installer.install_package, pkg)``.
+        *run* receives status/output/complete callbacks, e.g.
+        ``functools.partial(manager.run_pamac_installer, [pkg])``.
         *on_done(success, error_hint)* runs on the GTK main loop.
         """
         if self.progress_dialog:
-            self.progress_dialog.show_progress(
-                title,
-                subtitle or _("Please wait..."),
-                cancel_callback=manager.cancel_operation,
-            )
+            self.progress_dialog.show_progress(title)
         run(
-            progress_callback=self._op_progress,
+            status_callback=self._op_status,
             output_callback=self._op_output,
             complete_callback=lambda ok: GLib.idle_add(
                 self._op_complete, manager, ok, on_done
@@ -100,9 +95,9 @@ class PackageOperationMixin:
 
     # ProgressDialog marshals these to the main loop itself, so they are
     # safe to call from the worker thread.
-    def _op_progress(self, fraction: float, text: str | None = None) -> None:
+    def _op_status(self, text: str) -> None:
         if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
+            self.progress_dialog.set_status(text)
 
     def _op_output(self, line: str) -> None:
         if self.progress_dialog and line:
