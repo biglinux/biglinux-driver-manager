@@ -13,7 +13,7 @@ readonly DIALOG_SCRIPT="${BDM_DIALOG_SCRIPT:-/usr/share/big-driver-manager/udev-
 readonly RUNTIME_BASE="${RUNTIME_DIRECTORY:-${BDM_RUNTIME_DIR:-/run/big-driver-manager}}"
 readonly STATE_DIR="${RUNTIME_BASE}/notify-state"
 readonly GLOBAL_LOCK_FILE="${RUNTIME_BASE}/notify.lock"
-readonly COOLDOWN="${BDM_COOLDOWN:-30}"  # seconds between notifications for the same device
+readonly COOLDOWN="${BDM_COOLDOWN:-30}" # seconds between notifications for the same device
 # At most this many notifications in 5 minutes, whatever the device, as
 # login-check-drivers.sh MAX_DIALOGS: a hub plugged in must not flood the user.
 readonly MAX_CONCURRENT="${BDM_MAX_CONCURRENT:-3}"
@@ -26,10 +26,10 @@ readonly SYSFS_ROOT="${BDM_SYSFS_ROOT:-/sys}"
 readonly DRIVER_WAIT="${BDM_DRIVER_WAIT:-5}"
 
 # Arguments from udev rule
-BUS="${1:-}"        # "usb" or "pci"
-VENDOR="${2:-}"     # vendor ID (hex)
-DEVICE="${3:-}"     # device/product ID (hex)
-DEVPATH="${4:-}"    # sysfs devpath (e.g. /devices/pci0000:00/.../2-2.3)
+BUS="${1:-}"     # "usb" or "pci"
+VENDOR="${2:-}"  # vendor ID (hex)
+DEVICE="${3:-}"  # device/product ID (hex)
+DEVPATH="${4:-}" # sysfs devpath (e.g. /devices/pci0000:00/.../2-2.3)
 
 [[ -z "$BUS" || -z "$VENDOR" || -z "$DEVICE" ]] && exit 0
 
@@ -52,7 +52,7 @@ MATCH=$(awk -F'\t' -v id="$SEARCH_ID" '$1 == id { print; exit }' "$CACHE_FILE" 2
 [[ -z "$MATCH" ]] && exit 0
 
 # Parse the match
-IFS=$'\t' read -r _id CATEGORY DRIVER_NAME PACKAGE DESCRIPTION <<< "$MATCH"
+IFS=$'\t' read -r _id CATEGORY DRIVER_NAME PACKAGE DESCRIPTION <<<"$MATCH"
 
 # Check if the package is already installed
 "$PACMAN_BIN" -Qq "$PACKAGE" &>/dev/null && exit 0
@@ -63,7 +63,7 @@ IFS=$'\t' read -r _id CATEGORY DRIVER_NAME PACKAGE DESCRIPTION <<< "$MATCH"
 if [[ "$CATEGORY" == "device-ids" && -n "$DEVPATH" ]]; then
     for ((i = 0; i < DRIVER_WAIT; i++)); do
         sleep 1
-        [[ -d "${SYSFS_ROOT}${DEVPATH}" ]] || exit 0  # unplugged meanwhile
+        [[ -d "${SYSFS_ROOT}${DEVPATH}" ]] || exit 0 # unplugged meanwhile
         for drv in "${SYSFS_ROOT}${DEVPATH}"/*:*/driver; do
             [[ -e "$drv" ]] || continue
             [[ "$(basename "$(readlink -f "$drv")")" == "usbfs" ]] && continue
@@ -81,7 +81,7 @@ flock 9
 # Rate-limit: avoid duplicate dialogs for the same device
 STATE_FILE="${STATE_DIR}/${SEARCH_ID//:/_}"
 if [[ -f "$STATE_FILE" ]]; then
-    LOCK_AGE=$(( $(date +%s) - $(stat -c %Y "$STATE_FILE" 2>/dev/null || echo 0) ))
+    LOCK_AGE=$(($(date +%s) - $(stat -c %Y "$STATE_FILE" 2>/dev/null || echo 0)))
     [[ $LOCK_AGE -lt $COOLDOWN ]] && exit 0
 fi
 
@@ -129,10 +129,10 @@ while IFS= read -r session_id; do
         --setenv=DISPLAY="${DISPLAY_VAR:-:0}" \
         --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY_VAR:-wayland-0}" \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
-            "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
+        "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
         touch "$STATE_FILE"
     fi
-    break  # Only show on the first active graphical session
+    break # Only show on the first active graphical session
 
 done < <("$LOGINCTL_BIN" list-sessions --no-legend 2>/dev/null | awk '{print $1}')
 

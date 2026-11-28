@@ -11,7 +11,7 @@ readonly CACHE_FILE="${BDM_CACHE_FILE:-/var/cache/big-driver-manager/ids_cache.t
 readonly DIALOG_SCRIPT="${BDM_DIALOG_SCRIPT:-/usr/share/big-driver-manager/udev-driver-dialog.py}"
 readonly BLACKLIST_FILE="${BDM_BLACKLIST_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/ignored_devices.json}"
 readonly SHOWN_FILE="${BDM_SHOWN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/login_check_shown}"
-readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}"  # Don't overwhelm the user
+readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}" # Don't overwhelm the user
 readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly PYTHON_BIN="${BDM_PYTHON_BIN:-python3}"
 readonly LSPCI_BIN="${BDM_LSPCI_BIN:-lspci}"
@@ -24,7 +24,7 @@ readonly USB_SYSFS="${BDM_USB_SYSFS:-/sys/bus/usb/devices}"
 # The same batch of dialogs at most once an hour: a run within an hour of the
 # last one (the shown file's age) shows nothing.
 if [[ -f "$SHOWN_FILE" ]]; then
-    SHOWN_AGE=$(( $(date +%s) - $(stat -c %Y "$SHOWN_FILE" 2>/dev/null || echo 0) ))
+    SHOWN_AGE=$(($(date +%s) - $(stat -c %Y "$SHOWN_FILE" 2>/dev/null || echo 0)))
     # If shown less than 1 hour ago, skip
     [[ $SHOWN_AGE -lt 3600 ]] && exit 0
 fi
@@ -77,7 +77,7 @@ done
 pci_id=""
 while IFS= read -r line; do
     if [[ "$line" != [[:space:]]* ]]; then
-        pci_id=$(grep -oP '\b[0-9a-fA-F]{4}:[0-9a-fA-F]{4}\b' <<< "$line" | head -1 || true)
+        pci_id=$(grep -oP '\b[0-9a-fA-F]{4}:[0-9a-fA-F]{4}\b' <<<"$line" | head -1 || true)
         pci_id="${pci_id^^}"
         [[ -n "$pci_id" ]] && ALL_IDS["$pci_id"]="pci"
     elif [[ -n "$pci_id" && "$line" == *"Kernel driver in use:"* ]]; then
