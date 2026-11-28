@@ -213,6 +213,10 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             widget = widget.get_parent()
         return None
 
+    def planning(self) -> bool:
+        """A plan runs in the background; its dialog follows."""
+        return self._planning_button is not None
+
     def _plan_in_background(
         self,
         button: Gtk.Button,

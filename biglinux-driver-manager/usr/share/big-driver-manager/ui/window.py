@@ -942,7 +942,10 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             GLib.idle_add(self._handle_pending_install)
 
     def _handle_pending_install(self) -> None:
-        if self.get_visible_dialog() is not None:
+        # A plan ends in a dialog (its confirmation or its error), whose
+        # closing brings the request back.
+        planning = self.mesa_section.planning() or self.kernel_section.planning()
+        if self.get_visible_dialog() is not None or planning:
             return
         if not self._pending_installs:
             return

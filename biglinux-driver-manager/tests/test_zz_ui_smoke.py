@@ -976,6 +976,26 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
                 callback()
         section.prompt_install.assert_called_once()
 
+    def test_request_waits_for_a_running_plan(self):
+        # A section plans in the background before its dialog opens.
+        window_mod = importlib.import_module("ui.window")
+        adw = importlib.import_module("gi.repository.Adw")
+        win = build_window(window_mod)
+        section = MagicMock()
+        win._category_sections = {"wifi": section}
+        win._categories_ready = True
+        win.mesa_section._planning_button = object()
+        with patch.object(win, "_navigate_to"):
+            win.request_install("broadcom-wl")
+            section.prompt_install.assert_not_called()
+            # The plan ends in its dialog; closing it lets the request through.
+            win.mesa_section._planning_button = None
+            confirmation = adw.AlertDialog()
+            confirmation.present(win)
+            with patch.object(window_mod.GLib, "idle_add", side_effect=lambda f: f()):
+                confirmation.close()
+        section.prompt_install.assert_called_once()
+
     def test_requests_queue_without_repeats(self):
         # A second notification while the first waits must not replace it.
         win = build_window(importlib.import_module("ui.window"))
