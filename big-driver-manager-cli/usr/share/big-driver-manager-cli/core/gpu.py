@@ -617,7 +617,7 @@ def write_atomically(target: Path, content: str) -> None:
     try:
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         with os.fdopen(fd, "w", encoding="utf-8") as staging:
-            os.fchmod(staging.fileno(), 0o644)
+            os.fchmod(staging.fileno(), 0o644)  # system files: 0644 whatever the umask
             staging.write(content)
         os.replace(staged, target)
     except OSError:

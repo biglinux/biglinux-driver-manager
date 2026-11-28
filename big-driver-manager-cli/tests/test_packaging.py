@@ -128,7 +128,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
 
 
 class TestCleanupOnRemoval(unittest.TestCase):
-    def test_only_a_real_removal_clears_the_gpu_files(self):
+    def test_removal_hook_ignores_replacement(self):
         hook = (HOOKS / "zz-big-driver-manager-cleanup.hook").read_text()
         # Path, not Package: a successor shipping the path is an upgrade.
         self.assertIn("Type = Path", hook)

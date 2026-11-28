@@ -70,7 +70,7 @@ the same version.
   and guest tools on VirtualBox, VMware and QEMU/KVM.
 - **Hybrid laptops** — `hybrid`, `nvidia` or `integrated` GPU modes, with
   PRIME, RTD3 power management and display-manager integration.
-- **Black-screen protection** — if a driver does not bring up a login screen,
+- **Black-screen protection**: if a driver does not bring up a login screen,
   the login screen starts again drawn in software (or, under LightDM, the
   NVIDIA card falls back to nouveau) before the user is left without a display.
 - **Mesa variants** — switch between Stable, Tkg-Stable, Tkg-git and Amber
