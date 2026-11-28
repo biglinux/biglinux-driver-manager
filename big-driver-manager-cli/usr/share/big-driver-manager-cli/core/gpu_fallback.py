@@ -22,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices
+from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices, write_atomically
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
@@ -157,9 +157,7 @@ def persist(root: Path, reason: str) -> list[str]:
         (PERSIST_MODULES_LOAD, PERSIST_MODULES_LOAD_TEXT),
         (PERSIST_REASON, reason + "\n"),
     ):
-        target = root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(root / relative, content)
         written.append(relative)
     return written
 

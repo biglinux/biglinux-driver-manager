@@ -27,6 +27,7 @@ from core.gpu import (
     VENDOR_NVIDIA,
     PciDevice,
     display_devices,
+    write_atomically,
 )
 
 MODES = ("hybrid", "nvidia", "integrated")
@@ -174,12 +175,9 @@ def apply_mode(
         target = root / relative
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(target, content)
         change.written.append(relative)
-    mode_file = root / MODE_FILE
-    mode_file.parent.mkdir(parents=True, exist_ok=True)
-    mode_file.write_text(mode + "\n", encoding="utf-8")
+    write_atomically(root / MODE_FILE, mode + "\n")
     legacy = root / LEGACY_MODE_FILE
     if legacy.is_file():
         legacy.unlink()

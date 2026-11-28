@@ -2,10 +2,19 @@
 
 import os
 import unittest
+import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from core import gpu
+
+
+def _umask() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
+
+
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
 
 VGA = 0x030000
@@ -391,6 +400,45 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
+    def test_a_failed_write_keeps_the_old_file_whole(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "etc/modprobe.d/x.conf"
+            gpu.write_atomically(target, "blacklist nvidia\n")
+            with (
+                unittest.mock.patch.object(
+                    gpu.os, "replace", side_effect=OSError(28, "full")
+                ),
+                self.assertRaises(OSError),
+            ):
+                gpu.write_atomically(target, "options nvidia x=1\n")
+            self.assertEqual(target.read_text(), "blacklist nvidia\n")
+            self.assertEqual(os.listdir(target.parent), ["x.conf"])
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o666 & ~_umask())
+
+    def test_mode_and_fallback_files_are_replaced_whole(self):
+        from core import gpu_fallback, gpu_mode
+
+        hybrid = [
+            PciDevice("0000:00:02.0", "8086", "a7a0", 0x030000),
+            PciDevice("0000:01:00.0", "10de", "28a0", 0x030000),
+        ]
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            gpu_mode.apply_mode("hybrid", hybrid, root)
+            with unittest.mock.patch.object(
+                gpu.os, "replace", side_effect=OSError(28, "full")
+            ):
+                for write in (
+                    lambda: gpu_mode.apply_mode("integrated", hybrid, root),
+                    lambda: gpu_fallback.persist(root, "black screen"),
+                ):
+                    with self.subTest(write=write), self.assertRaises(OSError):
+                        write()
+            self.assertEqual(gpu_mode.read_mode(root), "hybrid")
+            self.assertIsNone(gpu_fallback.persisted_reason(root))
+            leftovers = [p for p in root.rglob(".*") if p.is_file()]
+            self.assertEqual(leftovers, [])
+
     def test_write_files_is_idempotent(self):
         with TemporaryDirectory() as t:
             root = Path(t)
