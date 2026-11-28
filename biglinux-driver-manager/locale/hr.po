@@ -2023,6 +2023,11 @@ msgstr "Sakriti"
 msgid "Try Again"
 msgstr "Pokušaj ponovno"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} nije među upravljačkim programima koje ovaj program nudi."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Upravljački program za ispis za"
@@ -2546,6 +2551,11 @@ msgstr "Nema odgovarajućih upravljačkih programa"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Nijedan upravljački program u ovoj kategoriji ne odgovara pretrazi."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} je već instaliran."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

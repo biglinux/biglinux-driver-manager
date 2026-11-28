@@ -23,7 +23,7 @@ from utils.accessibility import animations_enabled
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection
+from ui.base_page import BaseSection, present_message
 from ui.kernel_card_builder import KernelTypeInfo, classify_kernel, version_sort_key
 
 _ICONS_DIR = os.path.join(
@@ -657,10 +657,10 @@ class KernelSection(BaseSection):
         kernel_name = kernel["name"]
         plan = self.kernel_manager.plan_kernel_install(kernel_name)
         if not plan.allowed:
-            self._show_completion_dialog(
+            present_message(
+                self.get_root(),
                 _("{} can't be installed yet").format(kernel_name),
                 plan.blocked_reason,
-                status="warning",
             )
             return
         packages = plan.packages
@@ -732,12 +732,12 @@ class KernelSection(BaseSection):
         if kernel_name == self._running_kernel_package or (
             self.kernel_manager.running_kernel_in(packages)
         ):
-            self._show_completion_dialog(
+            present_message(
+                self.get_root(),
                 _("Cannot Remove Running Kernel"),
                 _(
                     "This kernel is currently in use. Boot into a different kernel first."
                 ),
-                status="warning",
             )
             return
 

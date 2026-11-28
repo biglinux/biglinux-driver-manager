@@ -2035,6 +2035,13 @@ msgstr "Απόκρυψη"
 msgid "Try Again"
 msgstr "Δοκιμή ξανά"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr ""
+"Το {} δεν είναι ανάμεσα στα προγράμματα οδήγησης που προσφέρει αυτή η "
+"εφαρμογή."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Πρόγραμμα οδήγησης εκτύπωσης για"
@@ -2560,6 +2567,11 @@ msgstr "Δεν βρέθηκαν οδηγοί που να ταιριάζουν"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Κανένας οδηγός αυτής της κατηγορίας δεν ταιριάζει με την αναζήτηση."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "Το {} είναι ήδη εγκατεστημένο."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

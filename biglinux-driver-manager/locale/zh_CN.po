@@ -1930,6 +1930,11 @@ msgstr "隐藏"
 msgid "Try Again"
 msgstr "重试"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} 不在本程序提供的驱动程序之中。"
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "打印驱动程序用于"
@@ -2437,6 +2442,11 @@ msgstr "没有匹配的驱动程序"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "此类别中没有与搜索匹配的驱动程序。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} 已安装。"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

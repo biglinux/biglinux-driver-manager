@@ -2029,6 +2029,11 @@ msgstr "Ausblenden"
 msgid "Try Again"
 msgstr "Erneut versuchen"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} gehört nicht zu den Treibern, die dieses Programm anbietet."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Druckertreiber für"
@@ -2554,6 +2559,11 @@ msgstr "Keine passenden Treiber"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Kein Treiber in dieser Kategorie entspricht der Suche."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} ist bereits installiert."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

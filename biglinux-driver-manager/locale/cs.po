@@ -1999,6 +1999,11 @@ msgstr "Skrýt"
 msgid "Try Again"
 msgstr "Zkusit znovu"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} není mezi ovladači, které tento program nabízí."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Tiskový ovladač pro"
@@ -2521,6 +2526,11 @@ msgstr "Žádné odpovídající ovladače"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Žádný ovladač v této kategorii neodpovídá hledání."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} je již nainstalován."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

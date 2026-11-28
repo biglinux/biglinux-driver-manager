@@ -921,6 +921,53 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         section.prompt_install.assert_called_once()
 
 
+class TestInstallRequestFeedback(unittest.TestCase):
+    """An --install request that offers nothing to install says why."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.window_mod = importlib.import_module("ui.window")
+        self.category_mod = importlib.import_module("ui.category_page")
+        self.win = build_window(self.window_mod)
+        self.win._categories_ready = True
+        self.win._category_sections["wifi"].set_items(
+            [make_item("broadcom-wl", category="wifi", installed=True)]
+        )
+
+    def test_installed_package_is_named(self):
+        with (
+            patch.object(self.category_mod, "present_message") as message,
+            patch.object(self.win, "_navigate_to") as navigate,
+        ):
+            self.win.request_install("broadcom-wl")
+        navigate.assert_called_once_with("wifi")
+        message.assert_called_once()
+        self.assertIn("broadcom-wl", message.call_args.args[2])
+
+    def test_unknown_package_is_named(self):
+        with patch.object(self.window_mod, "present_message") as message:
+            self.win.request_install("no-such-driver")
+        message.assert_called_once()
+        self.assertIn("no-such-driver", message.call_args.args[2])
+
+    def test_firmware_of_no_page_is_under_other(self):
+        from core.driver_database import FirmwareEntry
+
+        db = self.window_mod._empty_database_view()
+        firmware = FirmwareEntry(
+            name="aic94xx-firmware",
+            category="firmware",
+            description="",
+            package="aic94xx-firmware",
+        )
+        db.firmware = [firmware]
+        self.win._populate_category_sections(db)
+        self.assertIs(
+            self.win._category_sections["other"].find_item("aic94xx-firmware"),
+            firmware,
+        )
+
+
 class TestProgressDialogFocus(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
@@ -1029,14 +1076,14 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa = build_mesa(self.mesa_mod)
         mesa.mesa_manager = MagicMock()
         mesa.mesa_manager.plan_switch.side_effect = OSError("pacman not found")
-        mesa._show_completion_dialog = MagicMock()
-        with patch("threading.Thread") as thread:
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(self.mesa_mod, "present_message") as message,
+        ):
             mesa._on_mesa_switch_clicked(self.button, self.driver)
-        thread.call_args.kwargs["target"]()
-        mesa._show_completion_dialog.assert_called_once()
-        self.assertIn(
-            "pacman not found", mesa._show_completion_dialog.call_args.args[1]
-        )
+            thread.call_args.kwargs["target"]()
+        message.assert_called_once()
+        self.assertIn("pacman not found", message.call_args.args[2])
         self.assertTrue(self.button._sensitive)
         self.assertEqual(self.button.get_label(), "Switch")
 

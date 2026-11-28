@@ -50,6 +50,17 @@ def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
     return not isinstance(item, PeripheralEntry)
 
 
+def present_message(parent: Gtk.Widget, heading: str, body: str) -> None:
+    """Tell the person something that needs no decision."""
+    dialog = Adw.AlertDialog()
+    dialog.set_heading(heading)
+    dialog.set_body(body)
+    dialog.add_response("ok", "OK")
+    dialog.set_default_response("ok")
+    dialog.set_close_response("ok")
+    dialog.present(parent)
+
+
 def install_confirm_body(
     package: str, in_repo: bool | None, kernel_driver: str = ""
 ) -> str:
@@ -189,23 +200,6 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         if self._loading_box is not None:
             self.remove(self._loading_box)
             self._loading_box = None
-
-    def _show_completion_dialog(
-        self,
-        title: str,
-        message: str,
-        status: str = "success",
-    ) -> bool:
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(title)
-        dialog.set_body(message)
-        dialog.add_response("ok", "OK")
-        dialog.set_default_response("ok")
-        dialog.set_close_response("ok")
-        window = self._get_window()
-        if window:
-            dialog.present(window)
-        return False
 
     def _get_window(self) -> Gtk.Window:
         widget = self

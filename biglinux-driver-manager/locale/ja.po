@@ -2000,6 +2000,11 @@ msgstr "非表示"
 msgid "Try Again"
 msgstr "再試行"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} はこのプログラムが提供するドライバーに含まれていません。"
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "印刷用ドライバー："
@@ -2522,6 +2527,11 @@ msgstr "一致するドライバーはありません"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "このカテゴリーには検索に一致するドライバーがありません。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} はすでにインストールされています。"
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

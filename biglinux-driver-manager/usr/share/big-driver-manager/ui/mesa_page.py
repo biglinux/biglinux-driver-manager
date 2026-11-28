@@ -25,7 +25,7 @@ from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection
+from ui.base_page import BaseSection, present_message
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
     _DRIVER_NOTES,
@@ -527,10 +527,10 @@ class MesaSection(BaseSection):
 
     def _mesa_plan_failed(self, name: str, error: str) -> bool:
         self._end_mesa_plan()
-        self._show_completion_dialog(
+        present_message(
+            self.get_root(),
             _("Change Video Driver"),
             _("{} cannot be applied now:").format(name) + "\n\n" + error,
-            "error",
         )
         return False
 

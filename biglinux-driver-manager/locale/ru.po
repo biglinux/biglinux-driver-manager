@@ -2019,6 +2019,11 @@ msgstr "Скрыть"
 msgid "Try Again"
 msgstr "Повторить попытку"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} нет среди драйверов, которые предлагает эта программа."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Драйвер печати для"
@@ -2543,6 +2548,11 @@ msgstr "Нет подходящих драйверов"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Ни один драйвер в этой категории не соответствует запросу."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} уже установлен."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

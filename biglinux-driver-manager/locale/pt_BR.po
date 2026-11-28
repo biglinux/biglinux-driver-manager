@@ -2013,6 +2013,11 @@ msgstr "Dispensar"
 msgid "Try Again"
 msgstr "Tentar novamente"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} não está entre os drivers que este programa oferece."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Driver de impressão para"
@@ -2536,6 +2541,11 @@ msgstr "Nenhum driver encontrado"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Nenhum driver desta categoria corresponde à pesquisa."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} já está instalado."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

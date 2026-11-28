@@ -2003,6 +2003,11 @@ msgstr "Dölj"
 msgid "Try Again"
 msgstr "Försök igen"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} finns inte bland de drivrutiner som det här programmet erbjuder."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Skrivar drivrutin för"
@@ -2526,6 +2531,11 @@ msgstr "Inga matchande drivrutiner"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Ingen drivrutin i den här kategorin matchar sökningen."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} är redan installerad."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

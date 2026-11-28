@@ -1961,6 +1961,11 @@ msgstr "הסתר"
 msgid "Try Again"
 msgstr "ניסיון חוזר"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} אינו בין מנהלי ההתקן שתוכנה זו מציעה."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "מנהל התקן להדפסה עבור"
@@ -2477,6 +2482,11 @@ msgstr "אין מנהלי התקן תואמים"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "אף מנהל התקן בקטגוריה זו אינו תואם לחיפוש."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} כבר מותקן."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

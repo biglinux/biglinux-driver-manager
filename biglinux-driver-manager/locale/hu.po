@@ -2035,6 +2035,11 @@ msgstr "Elrejtés"
 msgid "Try Again"
 msgstr "Újrapróbálás"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "A(z) {} nem szerepel a program által kínált illesztőprogramok között."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Nyomtató illesztőprogram a következőhöz"
@@ -2560,6 +2565,11 @@ msgstr "Nincs megfelelő illesztőprogram"
 msgid "No driver in this category matches the search."
 msgstr ""
 "Ebben a kategóriában egyetlen illesztőprogram sem felel meg a keresésnek."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "A(z) {} már telepítve van."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

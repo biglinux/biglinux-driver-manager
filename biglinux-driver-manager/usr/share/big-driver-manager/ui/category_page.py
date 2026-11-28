@@ -26,6 +26,7 @@ from ui.base_page import (
     create_aur_badge,
     install_confirm_body,
     needs_reboot,
+    present_message,
 )
 
 # Threshold above which items are grouped by brand instead of flat list.
@@ -336,6 +337,13 @@ class CategorySection(BaseSection):
     ) -> None:
         """Open the install confirmation for *item* (used by notifications)."""
         if getattr(item, "installed", False):
+            present_message(
+                self.get_root(),
+                _("Install Driver"),
+                _("{} is already installed.").format(
+                    getattr(item, "package", item.name)
+                ),
+            )
             return
         self._on_install_clicked(None, item)
 

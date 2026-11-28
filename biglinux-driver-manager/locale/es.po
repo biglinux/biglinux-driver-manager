@@ -2024,6 +2024,11 @@ msgstr "Descartar"
 msgid "Try Again"
 msgstr "Intentar de nuevo"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} no está entre los controladores que ofrece este programa."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Controlador de impresión para"
@@ -2549,6 +2554,11 @@ msgstr "No hay controladores coincidentes"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Ningún controlador de esta categoría coincide con la búsqueda."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} ya está instalado."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

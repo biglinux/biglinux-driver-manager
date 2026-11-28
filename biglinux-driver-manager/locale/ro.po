@@ -2027,6 +2027,11 @@ msgstr "Ascunde"
 msgid "Try Again"
 msgstr "Încearcă din nou"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} nu se află printre driverele oferite de acest program."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Driver de imprimare pentru"
@@ -2553,6 +2558,11 @@ msgstr "Niciun driver potrivit"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Niciun driver din această categorie nu corespunde căutării."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} este deja instalat."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

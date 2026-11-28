@@ -2004,6 +2004,11 @@ msgstr "Peida"
 msgid "Try Again"
 msgstr "Proovi uuesti"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} ei ole selle programmi pakutavate draiverite hulgas."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Prindidraiver jaoks"
@@ -2524,6 +2529,11 @@ msgstr "Sobivaid draivereid pole"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Ükski selle kategooria draiver ei vasta otsingule."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} on juba paigaldatud."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

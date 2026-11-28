@@ -1977,6 +1977,11 @@ msgstr "숨기기"
 msgid "Try Again"
 msgstr "다시 시도"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{}은(는) 이 프로그램이 제공하는 드라이버에 없습니다."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "인쇄 드라이버:"
@@ -2496,6 +2501,11 @@ msgstr "일치하는 드라이버 없음"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "이 범주에서 검색과 일치하는 드라이버가 없습니다."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{}이(가) 이미 설치되어 있습니다."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

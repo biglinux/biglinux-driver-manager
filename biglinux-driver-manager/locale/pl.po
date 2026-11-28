@@ -2017,6 +2017,11 @@ msgstr "Ukryj"
 msgid "Try Again"
 msgstr "Spróbuj ponownie"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} nie należy do sterowników oferowanych przez ten program."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Sterownik drukarki dla"
@@ -2542,6 +2547,11 @@ msgstr "Brak pasujących sterowników"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Żaden sterownik w tej kategorii nie pasuje do wyszukiwania."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} jest już zainstalowany."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py

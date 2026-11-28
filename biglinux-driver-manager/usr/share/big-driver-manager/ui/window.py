@@ -44,6 +44,7 @@ from utils.ui_constants import (
     WINDOW_MIN_WIDTH,
 )
 
+from ui.base_page import present_message
 from ui.category_page import CategorySection
 from ui.home_page import HomePage
 from ui.installed_page import InstalledPage
@@ -828,11 +829,17 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 [*db.scanners, *db.get_firmware_by_category("scanner")],
             )
         if "other" in cat:
+            pages = {cat_id for cat_id, *_rest in _CATEGORY_DEFS}
             _set_or_error(
                 "other",
                 [
                     *db.get_modules_by_category("other"),
                     *db.get_firmware_by_category("other"),
+                    *(
+                        fw
+                        for fw in db.firmware
+                        if pages.isdisjoint(fw.category.split())
+                    ),
                 ],
             )
 
@@ -938,6 +945,11 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 section.prompt_install(item)
                 return
         self._logger.warning("Requested package %s not found in database", package)
+        present_message(
+            self,
+            _("Install Driver"),
+            _("{} is not among the drivers this program offers.").format(package),
+        )
 
     # ------------------------------------------------------------------
     # Reboot banner

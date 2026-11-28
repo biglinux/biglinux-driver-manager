@@ -1991,6 +1991,11 @@ msgstr "Skjul"
 msgid "Try Again"
 msgstr "Prøv igen"
 
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} er ikke blandt de drivere, som dette program tilbyder."
+
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "Udskrivningsdriver til"
@@ -2514,6 +2519,11 @@ msgstr "Ingen matchende drivere"
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "No driver in this category matches the search."
 msgstr "Ingen driver i denne kategori matcher søgningen."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} er allerede installeret."
 
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
