@@ -133,7 +133,9 @@ class TestCli(unittest.TestCase):
         def statvfs(path):
             return os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, 0, 255))
 
-        args = argparse.Namespace(root=Path("/mnt"), pmconfig=Path("/opt/mhwd/x.conf"))
+        args = argparse.Namespace(
+            root=Path("/mnt"), pmconfig=Path("/opt/mhwd/pacman-mhwd.conf")
+        )
         with (
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os, "statvfs", side_effect=statvfs),
