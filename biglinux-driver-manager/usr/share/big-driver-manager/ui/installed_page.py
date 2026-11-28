@@ -146,6 +146,7 @@ class InstalledPage(BaseSection):
                 mhwd_items.append(
                     {
                         "name": drv.name,
+                        "label": drv.display_name,
                         "description": getattr(drv, "info", ""),
                         "kind": "mhwd",
                     }
@@ -265,7 +266,7 @@ class InstalledPage(BaseSection):
     def _describe_item(self, item: object) -> tuple[str, str]:
         """Return (display_name, subtitle) for a row, regardless of item kind."""
         if isinstance(item, dict):
-            display_name = item["name"].replace("-", " ").title()
+            display_name = item.get("label") or item["name"].replace("-", " ").title()
             parts: list[str] = []
             kind = item.get("kind", "")
             if kind == "kernel":
@@ -275,7 +276,7 @@ class InstalledPage(BaseSection):
                     else _("Installed") + " ✓"
                 )
             elif kind == "mhwd":
-                parts.append(_("MHWD driver") + " · " + _("Installed") + " ✓")
+                parts.append(_("Installed") + " ✓")
             elif kind == "mesa":
                 parts.append(
                     _("Active") + " ✓" if item.get("active") else _("Installed") + " ✓"

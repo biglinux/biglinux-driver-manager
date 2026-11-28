@@ -606,7 +606,7 @@ class MesaSection(BaseSection):
         self._clear_box(self._vendor_container)
         self._mhwd_all_drivers = list(mhwd_drivers)
         self._mhwd_row_widgets = []
-        self._nvidia_installed_name = None
+        self._nvidia_installed: VideoDriver | None = None
 
         # Classify MHWD drivers
         nvidia_drv: list[VideoDriver] = []
@@ -619,7 +619,7 @@ class MesaSection(BaseSection):
             if d.is_nvidia:
                 nvidia_drv.append(d)
                 if d.installed:
-                    self._nvidia_installed_name = d.name
+                    self._nvidia_installed = d
             else:
                 other_drv.append(d)
 
@@ -1022,13 +1022,13 @@ class MesaSection(BaseSection):
             btn.set_sensitive(False)
             btn.set_tooltip_text(_("Not compatible with your graphics card"))
             row.append(btn)
-        elif driver.is_nvidia and self._nvidia_installed_name:
+        elif driver.is_nvidia and self._nvidia_installed:
             btn = Gtk.Button(label=_("Switch"))
             btn.add_css_class("suggested-action")
             btn.set_valign(Gtk.Align.CENTER)
             btn.set_tooltip_text(
                 _("Switch from {} to {}").format(
-                    self._nvidia_installed_name.replace("-", " "),
+                    self._nvidia_installed.display_name,
                     driver.display_name,
                 )
             )
@@ -1089,7 +1089,8 @@ class MesaSection(BaseSection):
         )
 
     def _on_mhwd_switch_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
-        current_name = (self._nvidia_installed_name or "").replace("-", " ")
+        installed = self._nvidia_installed
+        current_name = installed.display_name if installed else ""
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Switch NVIDIA Driver"))
         dialog.set_body_use_markup(True)

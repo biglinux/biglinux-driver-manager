@@ -349,6 +349,8 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         reload_ui_modules()
 
     def test_installed_page(self):
+        from core.gpu_drivers import VideoDriver
+
         installed_mod = importlib.import_module("ui.installed_page")
         page = installed_mod.InstalledPage()
         module = make_item(
@@ -381,7 +383,9 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
             kernels=[{"name": "linux612", "version": "6.12.10-1"}],
             running_kernel="linux612",
             mhwd_video=[
-                SimpleNamespace(name="video-nvidia", info="NVIDIA", installed=True)
+                VideoDriver(
+                    name="video-nvidia", branch="current", info="NVIDIA", installed=True
+                )
             ],
             mesa_drivers=[
                 {
@@ -393,6 +397,13 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
             ],
         )
         self.assertTrue(page._summary_label.get_visible())
+        # The driver reads as people name it, not as an mhwd configuration.
+        video = next(i for i in page._groups["video"] if i["kind"] == "mhwd")
+        title, subtitle = page._describe_item(video)
+        self.assertEqual(
+            title, VideoDriver(name="video-nvidia", branch="current").display_name
+        )
+        self.assertNotIn("MHWD", subtitle)
 
         progress = ProgressSpy()
         page.progress_dialog = progress
@@ -1281,6 +1292,20 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         pamac.assert_called_once()
         self.assertEqual(pamac.call_args.args, (["mesa-big", "lib32-mesa-big"],))
         self.assertNotIn("remove", pamac.call_args.kwargs)
+
+    def test_nvidia_switch_names_both_drivers(self):
+        from core.gpu_drivers import VideoDriver
+
+        mesa = build_mesa(self.mesa_mod)
+        installed = VideoDriver(name="video-nvidia", branch="current", installed=True)
+        wanted = VideoDriver(name="video-nvidia-580xx", branch="580xx")
+        mesa._nvidia_installed = installed
+        with patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog:
+            mesa._on_mhwd_switch_clicked(None, wanted)
+        body = dialog.return_value.set_body.call_args.args[0]
+        self.assertIn(installed.display_name, body)
+        self.assertIn(wanted.display_name, body)
+        self.assertNotIn("video nvidia", body)
 
     def test_switch_counts_only_with_the_variant_in_use(self):
         from core.mesa_manager import MesaSwitchPlan
