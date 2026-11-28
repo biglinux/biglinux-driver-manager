@@ -17,6 +17,7 @@ can be audited afterwards.
 
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -191,3 +192,9 @@ def _block_system_commands():
             os.environ.pop("XDG_CACHE_HOME", None)
         else:
             os.environ["XDG_CACHE_HOME"] = old_cache
+        # Kept only when it holds blocked attempts to audit.
+        blocked = stub_dir / "blocked.log"
+        if blocked.exists() and blocked.stat().st_size:
+            print(f"\nblocked commands logged in {blocked}", file=sys.stderr)
+        else:
+            shutil.rmtree(stub_dir)
