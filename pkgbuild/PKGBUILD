@@ -51,6 +51,9 @@ package_big-driver-manager-cli() {
     install=big-driver-manager-cli.install
 
     _install_tree
+    local constants="${pkgdir}/usr/share/big-driver-manager-cli/core/constants.py"
+    sed -i "s/^APP_VERSION = .*/APP_VERSION = \"${pkgver}-${pkgrel}\"/" "${constants}"
+    grep -qx "APP_VERSION = \"${pkgver}-${pkgrel}\"" "${constants}"
 }
 
 package_biglinux-driver-manager() {

@@ -11,7 +11,8 @@ import re
 # Application Metadata
 APP_NAME = "Big Driver Manager"
 APP_ID = "br.com.biglinux.drivermanager"
-APP_VERSION = "2.0.1"
+# The package writes its own version here (pkgbuild/PKGBUILD).
+APP_VERSION = "source"
 APP_AUTHOR = "BigLinux Team"
 APP_WEBSITE = "https://github.com/biglinux/biglinux-driver-manager"
 
