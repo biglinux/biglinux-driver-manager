@@ -799,18 +799,21 @@ def _configure(load: bool = True) -> int:
         _set_up(plan, Path("/"), load)
         _done(_("Graphics drivers ready."))
         return EXIT_OK
-    _clean_up_nvidia(Path("/"))
+    cleaned = _clean_up_nvidia(Path("/"))
     if load:
         # The plan recommends an NVIDIA branch nobody installed: its module
         # stays out, the rest (Broadcom's wl) loads.
         _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
+    if not cleaned:
+        return EXIT_FAILED
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK
 
 
-def _clean_up_nvidia(root: Path) -> None:
-    """The NVIDIA driver's own files, the GPU mode and the nouveau fallback."""
+def _clean_up_nvidia(root: Path) -> bool:
+    """The NVIDIA driver's own files, the GPU mode and the nouveau fallback;
+    False when the initramfs that still holds them could not be rebuilt."""
     files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
     for relative in files:
         target = root / relative
@@ -827,6 +830,8 @@ def _clean_up_nvidia(root: Path) -> None:
     rebuild = (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists()
     if rebuild and not _run(["mkinitcpio", "-P"]):
         _error(_("Rebuilding the initramfs failed."))
+        return False
+    return True
 
 
 def _clear_persisted_fallback(root: Path) -> None:

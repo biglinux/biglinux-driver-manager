@@ -506,6 +506,20 @@ class TestPamacSteps(unittest.TestCase):
         self.assertIn(["modprobe", "wl"], commands)
         self.assertNotIn(["modprobe", "nvidia_drm"], commands)
 
+    def test_configure_reports_failed_rebuild(self):
+        # The old initramfs still blacklists or loads what was cleared.
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL]),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
+            patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
+            patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
+            patch.object(gpu_cli, "_clean_up_nvidia", return_value=False),
+            patch.object(gpu_cli, "_enable_services"),
+        ):
+            self.assertEqual(gpu_cli._configure(load=False), gpu_cli.EXIT_FAILED)
+
     def test_configure_without_the_card_changes_nothing(self):
         with (
             patch.object(
