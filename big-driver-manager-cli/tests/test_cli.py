@@ -26,6 +26,10 @@ cli = _load_cli()
 
 
 class TestExecution(unittest.TestCase):
+    def test_loads_checkout_core(self):
+        core = REPO_ROOT / "usr/share/big-driver-manager-cli"
+        self.assertTrue(Path(cli.gpu_cli.__file__).resolve().is_relative_to(core))
+
     def _run_as_root(self, argv):
         with (
             patch.object(cli, "is_root", return_value=True),

@@ -276,16 +276,14 @@ Python 3.10+, PyGObject, GTK 4, libadwaita, pytest and ruff.
 
 ```bash
 (cd big-driver-manager-cli && python -m pytest)
-(cd biglinux-driver-manager && \
-    BDM_CLI_DIR="$PWD/../big-driver-manager-cli/usr/share/big-driver-manager-cli" \
-    python -m pytest)
+(cd biglinux-driver-manager && python -m pytest)
 ruff check . && ruff format --check .
 ```
 
-`BDM_CLI_DIR` makes the interface's tests import the core from this checkout;
-without it, a core installed in `/usr/share/big-driver-manager-cli` takes
-precedence. A safety net in the test suites refuses to run pacman, pkexec or
-any other command that changes the system.
+Both suites import the core from this checkout, never one installed in
+`/usr/share/big-driver-manager-cli`; `BDM_CLI_DIR` points them at another.
+A safety net in the test suites refuses to run pacman, pkexec or any other
+command that changes the system.
 
 End-to-end tests of the GPU flow run against the real pacman in a throwaway
 container — never on a real system; see

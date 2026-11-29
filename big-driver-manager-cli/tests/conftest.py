@@ -25,9 +25,10 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(
-    0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli")
-)
+_CORE = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli"
+sys.path.insert(0, str(_CORE))
+# usr/bin/big-driver-manager-cli prefers $BDM_CLI_DIR to the installed core.
+os.environ.setdefault("BDM_CLI_DIR", str(_CORE))
 
 # Always refused, whatever the arguments
 _ALWAYS_BLOCKED = frozenset(

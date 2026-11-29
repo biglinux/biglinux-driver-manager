@@ -23,6 +23,20 @@ sys.path.insert(
 )
 
 
+class TestCoreUnderTest(unittest.TestCase):
+    def test_core_comes_from_checkout(self):
+        # An installed copy of the core would test released code, not this tree.
+        import core
+
+        checkout = Path(__file__).resolve().parents[2] / (
+            "big-driver-manager-cli/usr/share/big-driver-manager-cli"
+        )
+        expected = Path(os.environ.get("BDM_CLI_DIR", checkout)).resolve()
+        self.assertTrue(
+            Path(core.__file__).resolve().is_relative_to(expected), core.__file__
+        )
+
+
 class TestIsRealPackageInstalled(unittest.TestCase):
     """Tests for MesaManager._is_real_package_installed."""
 
