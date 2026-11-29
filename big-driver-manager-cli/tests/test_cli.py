@@ -33,6 +33,7 @@ class TestExecution(unittest.TestCase):
     def _run_as_root(self, argv):
         with (
             patch.object(cli, "is_root", return_value=True),
+            patch.object(cli.kernel_cli, "is_root", return_value=True),
             patch.object(cli.os, "execve") as execve,
         ):
             code = cli.main(argv)
@@ -124,6 +125,29 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
                 self.assertEqual(cli.main(argv), 1)
+
+    def test_root_refused_before_asking(self):
+        for argv in (["kernel", "remove", "linux-big72"], ["mesa", "apply", "stable"]):
+            with (
+                self.subTest(argv=argv),
+                patch.object(cli.kernel_cli, "is_root", return_value=True),
+                patch.object(cli.kernel_cli, "confirm") as confirm,
+                patch.object(cli.kernel_cli, "_summary"),
+                patch.object(cli.kernel_cli, "KernelManager") as manager,
+                patch.object(cli.mesa_cli, "MesaManager"),
+                patch.object(cli.mesa_cli, "_driver", return_value={"id": "stable"}),
+                patch.object(cli.mesa_cli, "_describe"),
+            ):
+                kernel = {"name": "linux-big72", "source": "repo"}
+                other = {"name": "linux-big71", "source": "repo"}
+                manager.return_value.get_installed_kernels.return_value = [
+                    kernel,
+                    other,
+                ]
+                manager.return_value.get_modules_for_remove.return_value = []
+                manager.return_value.running_kernel_in.return_value = ""
+                self.assertEqual(cli.main(argv), cli.EXIT_USAGE)
+            confirm.assert_not_called()
 
     def test_pamac_never_runs_as_root(self):
         # Every verb that hands packages to Pamac: gpu remove stands for

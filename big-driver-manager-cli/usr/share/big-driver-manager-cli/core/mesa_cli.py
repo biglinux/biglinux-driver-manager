@@ -138,6 +138,7 @@ def _apply(args: argparse.Namespace) -> int:
 
     plan = manager.plan_switch(driver)
     _describe(plan)
+    kernel_cli.refuse_root()
     if not kernel_cli.confirm(_("Switch Mesa?"), True, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED

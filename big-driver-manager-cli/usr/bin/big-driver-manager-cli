@@ -174,7 +174,7 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     # Pamac never runs as root (kernel_cli.run_pamac): refused here, before
     # the running kernel is looked up.
     if not gpu_cli.LIVE_MARKER.exists():
-        raise kernel_cli.pamac_as_root_refused()
+        kernel_cli.refuse_root()
     # Live media, as root: nobody there to answer Pamac's questions.
     return False, cli_to_pacman(args.verb, _flags(args), args.packages)
 
