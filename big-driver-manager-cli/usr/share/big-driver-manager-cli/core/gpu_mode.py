@@ -220,7 +220,7 @@ def _lightdm_conf_sets_setup_script(root: Path) -> bool:
         if line.startswith("["):
             section = line
             continue
-        key, _, value = line.partition("=")
+        key, _sep, value = line.partition("=")
         if (
             section.startswith("[Seat")
             and key.strip() == "display-setup-script"

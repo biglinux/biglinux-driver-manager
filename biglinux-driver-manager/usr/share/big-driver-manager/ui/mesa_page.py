@@ -555,7 +555,7 @@ class MesaSection(BaseSection):
         the command line checks it (on the worker thread)."""
 
         def applied(success: bool) -> None:
-            if success and self.mesa_manager._get_active_driver() != plan.driver_id:
+            if success and self.mesa_manager.active_driver() != plan.driver_id:
                 output_callback(
                     _("{} is not the Mesa in use after the switch.").format(name)
                 )

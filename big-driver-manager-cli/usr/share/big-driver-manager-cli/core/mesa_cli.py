@@ -151,12 +151,12 @@ def _apply(args: argparse.Namespace) -> int:
             )
         )
         return EXIT_FAILED
-    if manager._get_active_driver() != plan.driver_id:
+    if manager.active_driver() != plan.driver_id:
         kernel_cli.print_error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )
         return EXIT_FAILED
-    print(_("✅ {} driver applied successfully!").format(plan.name))
+    print(term.ok(_("{} driver applied successfully!").format(plan.name)))
     print("  " + _("Restart the computer to use it."))
     return EXIT_OK
 

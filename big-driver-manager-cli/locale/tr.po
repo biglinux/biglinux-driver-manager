@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:15-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -1048,13 +1048,13 @@ msgstr "çeşitler, kullanımda olan işaretli"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} geçişten sonra kullanılan Mesa değil."
+msgid "{} driver applied successfully!"
+msgstr "{} sürücüsü başarıyla uygulandı!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} sürücüsü başarıyla uygulandı!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} geçişten sonra kullanılan Mesa değil."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1085,6 +1085,10 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Sürücü Yöneticisi'ni aç"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ {} sürücüsü başarıyla uygulandı!"
 
 #~ msgid ""
 #~ "install and remove run as your own user, without sudo or pkexec: Pamac "

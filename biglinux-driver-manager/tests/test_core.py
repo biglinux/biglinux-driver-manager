@@ -3,7 +3,7 @@ Big Driver Manager - Test Suite
 
 Unit tests for core functionality covering:
 - Mesa driver detection and _is_real_package_installed
-- _get_active_driver logic
+- active_driver logic
 - Kernel package identification (_is_kernel_package)
 - Kernel flag assignment (_add_kernel_flags)
 - LTS version fetching with urllib
@@ -95,7 +95,7 @@ class TestIsRealPackageInstalled(unittest.TestCase):
 
 
 class TestGetActiveDriver(unittest.TestCase):
-    """Tests for MesaManager._get_active_driver."""
+    """Tests for MesaManager.active_driver."""
 
     def _make_manager(self):
         with patch("core.mesa_manager.get_logger"):
@@ -118,7 +118,7 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "tkg-stable")
+        self.assertEqual(mgr.active_driver(), "tkg-stable")
 
     @patch("subprocess.run")
     def test_stable_detected(self, mock_run):
@@ -135,14 +135,14 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
     @patch("subprocess.run")
     def test_fallback_to_stable(self, mock_run):
         """When no driver is detected, falls back to 'stable'."""
         mock_run.return_value = MagicMock(returncode=1, stdout="")
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
 
 class TestIsKernelPackage(unittest.TestCase):

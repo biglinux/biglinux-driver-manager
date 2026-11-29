@@ -1347,7 +1347,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
             "complete_callback"
         ]
         for active, expected in (("big", True), ("stable", False)):
-            mesa.mesa_manager._get_active_driver.return_value = active
+            mesa.mesa_manager.active_driver.return_value = active
             mesa.progress_dialog.success.clear()
             mesa.progress_dialog.errors.clear()
             done(True)
