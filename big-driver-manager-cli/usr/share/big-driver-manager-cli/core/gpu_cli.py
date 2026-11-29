@@ -831,8 +831,9 @@ def _clean_up_nvidia(root: Path) -> bool:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {}").format(root / relative)))
-    rebuild = (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists()
-    return not rebuild or _rebuild_initramfs()
+    if LIVE_MARKER.exists():
+        return True
+    return _rebuild_initramfs(change.needs_initramfs or bool(in_initramfs))
 
 
 def _clear_persisted_fallback(root: Path) -> bool:
@@ -843,13 +844,21 @@ def _clear_persisted_fallback(root: Path) -> bool:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
-    rebuild = in_initramfs and root == Path("/") and not LIVE_MARKER.exists()
-    return not rebuild or _rebuild_initramfs()
-
-
-def _rebuild_initramfs() -> bool:
-    if _run(["mkinitcpio", "-P"]):
+    if root != Path("/") or LIVE_MARKER.exists():
         return True
+    return _rebuild_initramfs(bool(in_initramfs))
+
+
+def _rebuild_initramfs(needed: bool) -> bool:
+    """mkinitcpio -P when *needed*, or still owed by an earlier failure."""
+    owed = gpu.INITRAMFS_REBUILD_OWED
+    if not (needed or owed.exists()):
+        return True
+    if _run(["mkinitcpio", "-P"]):
+        owed.unlink(missing_ok=True)
+        return True
+    owed.parent.mkdir(parents=True, exist_ok=True)
+    owed.touch()
     _error(_("Rebuilding the initramfs failed."))
     return False
 
