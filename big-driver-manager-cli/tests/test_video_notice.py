@@ -33,6 +33,8 @@ def notice(drivers: list[str]) -> str:
         env = os.environ | {
             "PATH": f"{bin_dir}:/usr/bin",
             "BIG_DRIVER_MANAGER_DRM": str(drm),
+            # This host's own safe video state stays out of the result.
+            "BIG_DRIVER_MANAGER_SAFE_VIDEO": str(Path(t) / "safe-video.env"),
             "LANGUAGE": "en",
         }
         subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
@@ -85,6 +87,8 @@ class TestVideoNotice(unittest.TestCase):
             env = os.environ | {
                 "PATH": f"{bin_dir}:/usr/bin",
                 "BIG_DRIVER_MANAGER_DRM": str(drm),
+                # This host's own safe video state stays out of the result.
+                "BIG_DRIVER_MANAGER_SAFE_VIDEO": str(Path(t) / "safe-video.env"),
             }
             result = subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
             return result.returncode, opened.read_text() if opened.exists() else None
