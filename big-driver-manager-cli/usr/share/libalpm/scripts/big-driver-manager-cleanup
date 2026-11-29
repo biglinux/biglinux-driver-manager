@@ -6,12 +6,11 @@ black LightDM login screen in NVIDIA mode) and modprobe.d files keep NVIDIA
 off for good. A blacklist that leaves /etc leaves the initramfs too.
 """
 
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, "/usr/share/big-driver-manager-cli")
-from core import gpu, gpu_fallback, gpu_mode
+from core import gpu, gpu_cli, gpu_fallback, gpu_mode
 
 MODPROBE_D = Path("/etc/modprobe.d")
 blacklists = set(MODPROBE_D.glob("*big-driver-manager*"))
@@ -26,25 +25,17 @@ for clear in (
     except OSError as error:
         print(f"big-driver-manager-cli: {error}", file=sys.stderr)
         failed = True
-owed = gpu.INITRAMFS_REBUILD_OWED
-rebuild_needed = owed.exists() or any(not path.exists() for path in blacklists)
 
 # The live system boots the initramfs of its medium. A failed rebuild is the
-# person's to repeat, not a reason to abort the removal; the record stays, so a
-# retried removal or a reinstall still rebuilds.
-if rebuild_needed and not Path("/livefs-pkgs.txt").exists():
-    print("Rebuilding the initramfs without the NVIDIA blacklist")
-    if subprocess.run(["mkinitcpio", "-P"], check=False).returncode == 0:
-        owed.unlink(missing_ok=True)
-    else:
+# person's to repeat, not a reason to abort the removal: its record stays for a
+# retried removal or the next gpu configure.
+try:
+    if gpu_cli.LIVE_MARKER.exists():
+        gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
+    elif not gpu_cli.rebuild_initramfs(any(not path.exists() for path in blacklists)):
         print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
-        try:
-            owed.parent.mkdir(parents=True, exist_ok=True)
-            owed.touch()
-        except OSError as error:
-            print(f"big-driver-manager-cli: {error}", file=sys.stderr)
-else:
-    owed.unlink(missing_ok=True)
+except OSError as error:
+    print(f"big-driver-manager-cli: {error}", file=sys.stderr)
 for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-manager")):
     try:
         directory.rmdir()
