@@ -183,6 +183,38 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         pamac.assert_not_called()
 
+    def test_big_kernel_missing_wifi_refused(self):
+        from core import kernel_manager
+        from core.kernel_manager import KernelManager
+
+        manager = KernelManager(package_manager=object())
+        running_modules = ["linux618-headers", "linux618-broadcom-wl"]
+        with (
+            patch.object(
+                kernel_manager,
+                "fetch_repo_package_set",
+                return_value={"linux-big73", "linux-big73-headers"},
+            ),
+            patch.object(
+                manager, "get_running_kernel_package", return_value="linux618"
+            ),
+            patch.object(
+                manager, "_kernel_module_packages", return_value=running_modules
+            ),
+            patch.object(manager, "_pacman_resolve_error", return_value=None),
+            patch.object(
+                manager,
+                "get_available_kernels",
+                return_value=[{"name": "linux-big73", "repository": "community"}],
+            ),
+        ):
+            code, out, _err, pamac, _e = _run(
+                kernel_cli._install, _args(name="linux-big73", yes=True), manager
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("linux-big73-broadcom-wl", out)
+        pamac.assert_not_called()
+
     def test_unknown_kernel(self):
         code, _out, err, pamac, _e = _run(
             kernel_cli._install, _args(name="linux99", yes=True), FakeKernels()
