@@ -16,6 +16,7 @@ url="https://github.com/biglinux/${pkgbase}"
 # The build-package workflow exports the branch it builds (dev-* for testing).
 source=("git+${url}.git#branch=${BIGLINUX_GIT_BRANCH:-main}")
 md5sums=('SKIP')
+makedepends=('git')
 
 _install_tree() {
     cd "${srcdir}/${pkgbase}/${pkgname}"
