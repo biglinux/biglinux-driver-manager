@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-10-24 23:46-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -18,107 +18,83 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "utilizare: "
+#: etc/grub.d/11_big-driver-manager-safe-graphics
+msgid "Safe graphics"
+msgstr "Grafică sigură"
 
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "argumente poziționale"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "opțiuni"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "afișează acest mesaj de ajutor și ieși"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "următoarele argumente sunt obligatorii: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "argumente nerecunoscute: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "alegere nevalidă: %(value)r (alegeți dintre %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "argumentul %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "nu este permis împreună cu argumentul %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "este necesar unul dintre argumentele %s"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "se așteaptă un argument"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "opțiune ambiguă: %(option)s poate corespunde cu %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: eroare: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Instalează sau elimină drivere, nuclee și Mesa"
+#: locale/extra_msgids.py
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Este necesară autentificarea pentru a configura driverele grafice"
 
-#: locale/extra_msgids.py:29
-msgid "Authentication is required to install or remove drivers"
-msgstr "Este necesară autentificarea pentru a instala sau elimina drivere"
+#: locale/extra_msgids.py
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Configurarea driverelor grafice și a configurațiilor hardware"
 
-#: usr/bin/big-driver-manager-cli:53
-msgid "kernels you can install"
-msgstr "nucleele pe care le puteți instala"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "opțiune ambiguă: %(option)s poate corespunde cu %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "a kernel with its modules"
-msgstr "un nucleu cu modulele sale"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "argumentul %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel and its modules"
-msgstr "un nucleu și modulele sale"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "se așteaptă un argument"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "graphics cards and their drivers"
-msgstr "plăcile grafice și driverele lor"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "alegere nevalidă: %(value)r (alegeți dintre %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "the drivers this machine needs"
-msgstr "driverele de care are nevoie acest calculator"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "nu este permis împreună cu argumentul %s"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "which GPU draws the screen"
-msgstr "ce GPU desenează ecranul"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "este necesar unul dintre argumentele %s"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "switch the Mesa variant"
-msgstr "schimbă varianta Mesa"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "opțiuni"
 
-#: usr/bin/big-driver-manager-cli:66
-msgid "examples:"
-msgstr "exemple:"
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "argumente poziționale"
 
-#: usr/bin/big-driver-manager-cli:83
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "afișează acest mesaj de ajutor și ieși"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "următoarele argumente sunt obligatorii: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "argumente nerecunoscute: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "utilizare: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "COMANDĂ"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -126,327 +102,241 @@ msgstr ""
 "Drivere și nuclee pentru BigLinux și BigCommunity: detectează hardware-ul, "
 "instalează driverele grafice, instalează nuclee împreună cu modulele lor."
 
-#: usr/bin/big-driver-manager-cli:95
-msgid "show the version and exit"
-msgstr "afișează versiunea și ieși"
+#: usr/bin/big-driver-manager-cli
+msgid "PACKAGE"
+msgstr "PACHET"
 
-#: usr/bin/big-driver-manager-cli:101
+#: usr/bin/big-driver-manager-cli
+#, python-brace-format
+msgid "Still installed, other packages need it: {}"
+msgstr "Încă instalat, alte pachete au nevoie de el: {}"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "un nucleu și modulele sale"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "un nucleu cu modulele sale"
+
+#: usr/bin/big-driver-manager-cli
+msgid "also remove dependencies nothing else needs"
+msgstr "elimină și dependențele de care nu mai are nevoie nimic altceva"
+
+#: usr/bin/big-driver-manager-cli
 msgid "colors: auto (terminal only), always or never; also --no-color"
 msgstr ""
 "culori: auto (doar în terminal), always sau never; de asemenea --no-color"
 
-#: usr/bin/big-driver-manager-cli:103
-msgid "COMMAND"
-msgstr "COMANDĂ"
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "exemple:"
 
-#: usr/bin/big-driver-manager-cli:110
-msgid "install packages from the repositories"
-msgstr "instalează pachete din depozite"
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "plăcile grafice și driverele lor"
 
-#: usr/bin/big-driver-manager-cli:115
-msgid "reinstall packages that are already installed"
-msgstr "reinstalează pachetele deja instalate"
-
-#: usr/bin/big-driver-manager-cli:117 usr/bin/big-driver-manager-cli:125
-msgid "PACKAGE"
-msgstr "PACHET"
-
-#: usr/bin/big-driver-manager-cli:119
-msgid "remove packages"
-msgstr "elimină pachete"
-
-#: usr/bin/big-driver-manager-cli:123
-msgid "also remove dependencies nothing else needs"
-msgstr "elimină și dependențele de care nu mai are nevoie nimic altceva"
-
-#: usr/bin/big-driver-manager-cli:127
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "instalează sau elimină o configurație mhwd"
 
-#: usr/bin/big-driver-manager-cli:132
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "instalează pachete din depozite"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "nucleele pe care le puteți instala"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "reinstalează pachetele deja instalate"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "elimină pachete"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "înlocuiește o configurație în conflict"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:38
-msgid "graphics drivers (replaces mhwd)"
-msgstr "drivere grafice (înlocuiește mhwd)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "afișează versiunea și ieși"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:39
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:50
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "ACTION"
-msgstr "ACȚIUNE"
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "schimbă varianta Mesa"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:42
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:86
-msgid "target system (installer)"
-msgstr "sistemul țintă (programul de instalare)"
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "driverele de care are nevoie acest calculator"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:46
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "configurația pacman, de ex. depozitul offline al mediului live"
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "ce GPU desenează ecranul"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:52
-msgid "open source drivers only"
-msgstr "doar drivere open source"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree din linia de comandă a nucleului (medii live)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:60
-msgid "show the hardware"
-msgstr "afișează hardware-ul"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:61
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:40
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "ieșire JSON"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:63
-msgid "show what install would do"
-msgstr "arată ce ar face install"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:69
-msgid "install the drivers this machine needs"
-msgstr "instalează driverele de care are nevoie acest calculator"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
 msgstr ""
-"în locul driverului NVIDIA recomandat (trebuie să poată gestiona GPU-ul)"
+"{} este nucleul în execuție. Porniți calculatorul cu alt nucleu pentru a-l "
+"elimina."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:80
-msgid "remove the NVIDIA proprietary driver"
-msgstr "elimină driverul proprietar NVIDIA"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} nu suportă acest GPU (compatibile: {compatible})"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:83
-msgid "choose which GPU drives a hybrid machine"
-msgstr "alege ce GPU folosește un calculator hibrid"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} nu suportă Wayland: folosiți o sesiune X11"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:88
-msgid "recorded GPU mode and hardware"
-msgstr "modul GPU înregistrat și hardware-ul"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "niciun GPU NVIDIA în acest computer"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:91
-msgid "run by big-driver-manager-gpu.service"
-msgstr "rulat de big-driver-manager-gpu.service"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "niciun pachet {module} pentru {kernels}: se compilează cu {dkms}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "avertizează despre nucleele fără modulul NVIDIA (hook pacman)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "revino la nouveau când nu apare ecranul de autentificare (serviciu)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "revino la nouveau după ce managerul de afișare a eșuat (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "no"
-msgstr "nu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "yes"
-msgstr "da"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:312
-msgid "boot display"
-msgstr "afișaj la pornire"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:322
-msgid "no driver"
-msgstr "niciun driver"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:867
-msgid "Graphics"
-msgstr "Grafică"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
-msgid "no display controller"
-msgstr "niciun controler de afișaj"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Kernels"
-msgstr "Nuclee"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "none"
 msgstr "niciunul"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:876
-msgid "Virtual machine"
-msgstr "Mașină virtuală"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:340
-msgid "open kernel module"
-msgstr "modul de nucleu deschis"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:342
-msgid "proprietary kernel module"
-msgstr "modul de nucleu proprietar"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
-msgid "NVIDIA driver"
-msgstr "Driver NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:873
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:901
-msgid "Hybrid"
-msgstr "Hibrid"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:89
-msgid "Install"
-msgstr "Instalați"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-msgid "nothing"
-msgstr "nimic"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:356
-msgid "Not in the repositories"
-msgstr "Nu este în depozite"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "Reading the offline repository failed."
-msgstr "Citirea depozitului offline a eșuat."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:434
+#: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Pachete ale driverului NVIDIA care lipsesc din depozite: {}"
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: niciun driver NVIDIA suportat, se păstrează nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:447
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Un fișier pe care SDDM îl citește după setările software stabilește "
+"GreeterEnvironment; ecranul de autentificare SDDM păstrează driverul "
+"hardware."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Un nucleu nu are încă modulul driverului NVIDIA; ar porni fără driverul "
+"NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "ACTION"
+msgstr "ACȚIUNE"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Nu s-au putut pune înapoi: {}. Instalați-le din nou cu pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Descărcarea driverelor a eșuat."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:454
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Se înlocuiește: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:457
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Eliminarea driverului NVIDIA instalat a eșuat."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:463
-msgid "Installing the drivers failed."
-msgstr "Instalarea driverelor a eșuat."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:467
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Se restaurează driverul NVIDIA anterior din cache-ul de pachete"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:713
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "S-a scris: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:488
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} a eșuat; se încarcă la următoarea pornire"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:496
-#, python-brace-format
-msgid "{} could not be enabled"
-msgstr "{} nu a putut fi activat"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-msgid "Graphics drivers ready."
-msgstr "Driverele grafice sunt pregătite."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:514
-#, python-brace-format
-msgid ""
-"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
-"driver for the NVIDIA GPU this boot"
-msgstr ""
-"{}, iar module_blacklist= din linia de comandă a nucleului interzice "
-"nouveau: niciun driver pentru GPU-ul NVIDIA la această pornire"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-#, python-brace-format
-msgid "{}: falling back to nouveau, the open source NVIDIA driver"
-msgstr "{}: se revine la nouveau, driverul NVIDIA open source"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:552
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:589
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:592
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:595
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Eliminat: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:563
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs nu este reconstruit aici"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:565
-msgid "Rebuilding the initramfs failed."
-msgstr "Reconstruirea initramfs a eșuat."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:569
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "GPU mode: {}"
 msgstr "Mod GPU: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Driverul proprietar NVIDIA nu este instalat"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "Stare GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:582
-msgid "Removing the NVIDIA driver failed."
-msgstr "Eliminarea driverului NVIDIA a eșuat."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Grafică"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:598
-msgid "NVIDIA proprietary driver removed."
-msgstr "Driverul proprietar NVIDIA a fost eliminat."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "Driverele grafice sunt pregătite."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:606
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Hibrid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "În interiorul unui chroot: setările grafice rămân neschimbate."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Instalați"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Eliminat: {} (rezervă nouveau)"
+msgid "Install it with: {}"
+msgstr "Instalați-l cu: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:699
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The display manager failed long after boot, not while the driver started"
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
+"administrator; on live media and with --root or --pmconfig, pacman installs "
+"them."
 msgstr ""
-"Managerul de afișare a eșuat mult după pornire, nu în timp ce driverul pornea"
+"Instalează driverele de care are nevoie acest calculator. Pe un sistem "
+"instalat, Pamac le instalează și cere confirmare în terminal, apoi fișierele "
+"de sistem sunt configurate ca administrator; pe mediul live și cu --root sau "
+"--pmconfig, le instalează pacman."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:719
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Reconstruirea initramfs a eșuat; la următoarea pornire NVIDIA se poate "
-"încărca din nou."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Instalarea driverelor a eșuat (cod de ieșire Pamac {})."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:726
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Modulele NVIDIA nu au putut fi descărcate; reporniți și alegeți intrarea de "
-"pornire fără drivere proprietare."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Instalarea driverelor a eșuat."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "ieșire JSON"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Nuclee"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Mod"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA desenează ecranul (sesiuni Xorg)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "Driver NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Pachete ale driverului NVIDIA care lipsesc din depozite: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -456,74 +346,345 @@ msgstr ""
 "din nou. Reconstruiți initramfs (mkinitcpio -P) sau eliminați driverul "
 "NVIDIA dintr-o consolă text."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:745
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr "Reconstruirea initramfs a eșuat; nu se repornește în aceeași stare."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
-msgid "Restarting once to start with nouveau"
-msgstr "Se repornește o singură dată pentru a porni cu nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"Un nucleu nu are încă modulul driverului NVIDIA; ar porni fără driverul "
-"NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:837
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Instalați-l cu: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:850
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "GPU-ul integrat desenează ecranul, NVIDIA la cerere (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:851
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA desenează ecranul (sesiuni Xorg)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
 msgstr "NVIDIA oprit"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:894
-msgid "GPU status"
-msgstr "Stare GPU"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Niciun GPU NVIDIA în acest computer: nimic de configurat."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:899
-msgid "not set"
-msgstr "nesetat"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Niciun driver proprietar NVIDIA instalat: setările sale au fost eliminate."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:900
-msgid "Mode"
-msgstr "Mod"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Nu este în depozite"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:902
-msgid "NVIDIA GPU"
-msgstr "GPU NVIDIA"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Citirea depozitului offline a eșuat."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:909
-msgid "not installed"
-msgstr "neinstalat"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Reconstruirea initramfs a eșuat."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:914
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr "Reconstruirea initramfs a eșuat; nu se repornește în aceeași stare."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Reconstruirea initramfs a eșuat; la următoarea pornire NVIDIA se poate "
+"încărca din nou."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "Eliminat: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "Eliminat: {} (rezervă nouveau)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "Eliminarea driverului NVIDIA a eșuat (cod de ieșire Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Eliminarea driverului NVIDIA a eșuat."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Eliminarea driverului NVIDIA instalat a eșuat."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Se înlocuiește: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting once to start with nouveau"
+msgstr "Se repornește o singură dată pentru a porni cu nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Se repornește ecranul de autentificare cu randare software"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Se restaurează driverul NVIDIA anterior din cache-ul de pachete"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"Modulele NVIDIA nu au putut fi descărcate; reporniți și alegeți intrarea de "
+"pornire fără drivere proprietare."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"Driverul proprietar NVIDIA este instalat: eliminați-l mai întâi cu 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Driverul proprietar NVIDIA nu este instalat"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"Managerul de afișare a eșuat mult după pornire, nu în timp ce driverul pornea"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "Initramfs nu este reconstruit aici"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Driverul NVIDIA instalat nu poate fi configurat: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr "Pachetele instalate nu au putut fi citite; nu s-a modificat nimic."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Ecranul de autentificare nu a apărut nici cu randare software; nu va fi "
+"repornit din nou."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Sunt necesare drepturi de administrator."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Se folosește nouveau în locul driverului NVIDIA: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:938
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:963
-msgid "This needs administrator rights."
-msgstr "Sunt necesare drepturi de administrator."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Mașină virtuală"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:44
-msgid "list, install and remove kernels with their modules"
-msgstr "listează, instalează și elimină nuclee cu modulele lor"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "S-a scris: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "afișaj la pornire"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "alege ce GPU folosește un calculator hibrid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"desenează ecranul de autentificare prin software sau cu nouveau după ce "
+"managerul de afișare a eșuat (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"desenează ecranul de autentificare prin software sau cu nouveau când nu "
+"apare (serviciu)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree din linia de comandă a nucleului (medii live)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "drivere grafice (înlocuiește mhwd)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "instalează driverele de care are nevoie acest calculator"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr ""
+"în locul driverului NVIDIA recomandat (trebuie să poată gestiona GPU-ul)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "nu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "niciun controler de afișaj"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "niciun driver"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "neinstalat"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "nesetat"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "nimic"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "modul de nucleu deschis"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "doar drivere open source"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "configurația pacman, de ex. depozitul offline al mediului live"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "modul de nucleu proprietar"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "modul GPU înregistrat și hardware-ul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "elimină driverul proprietar NVIDIA, prin Pamac"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "rulat de big-driver-manager-gpu.service"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "configurează fișierele de sistem pentru driverul grafic instalat"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "afișează hardware-ul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "arată ce ar face install"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "sistemul țintă (programul de instalare)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "GPU-ul integrat desenează ecranul, NVIDIA la cerere (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr "avertizează despre nucleele fără modulul NVIDIA (hook pacman)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "da"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "{} nu a putut fi activat"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "{} a eșuat; se încarcă la următoarea pornire"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
+"driver for the NVIDIA GPU this boot"
+msgstr ""
+"{}, iar module_blacklist= din linia de comandă a nucleului interzice "
+"nouveau: niciun driver pentru GPU-ul NVIDIA la această pornire"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{}: falling back to nouveau, the open source NVIDIA driver"
+msgstr "{}: se revine la nouveau, driverul NVIDIA open source"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf setează display-setup-script, pe care LightDM îl "
+"rulează în locul celui al acestui mod: mutați acea linie într-un fișier din /"
+"etc/lightdm/lightdm.conf.d, unde acest mod îl rulează după al său"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "Modurile GPU necesită un GPU integrat și un GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"NVIDIA gestionează sesiunile Xorg după o repornire; în sesiunile Wayland, "
+"GPU-ul integrat continuă să deseneze ecranul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "initramfs trebuie reconstruit (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "mod GPU necunoscut: {mode} (folosiți {modes})"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "'rmc' este ignorat: nucleul în execuție nu este eliminat niciodată."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Sunt necesare drepturi de administrator; se cere parola..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Instalează un nucleu"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install a kernel with its headers and the modules the running kernel uses. "
+"After this program's question, pamac install shows the transaction and asks "
+"its own."
+msgstr ""
+"Instalează un nucleu cu antetele sale și modulele pe care le folosește "
+"nucleul în funcțiune. După întrebarea acestui program, pamac install "
+"afișează tranzacția și își pune propria întrebare."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
@@ -531,266 +692,263 @@ msgstr ""
 "Instalează și elimină nuclee împreună cu modulele folosite de nucleul în "
 "execuție (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:53
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "nucleele din depozite, cu cele instalate marcate"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:56
-msgid "only the installed kernels"
-msgstr "doar nucleele instalate"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:61
-msgid "install a kernel with its headers and modules"
-msgstr "instalează un nucleu cu antetele și modulele sale"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:63
-msgid "remove a kernel and its modules"
-msgstr "elimină un nucleu și modulele sale"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:65
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-msgid "KERNEL"
-msgstr "NUCLEU"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:67
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "do not ask for confirmation"
-msgstr "nu cere confirmare"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "installed kernels that left the repositories"
-msgstr "nuclee instalate care au ieșit din depozite"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "'rmc' este ignorat: nucleul în execuție nu este eliminat niciodată."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:110
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Sunt necesare drepturi de administrator: rulați cu sudo sau pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:113
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Sunt necesare drepturi de administrator; se cere parola..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:126
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Nu există un terminal pentru confirmare: adăugați --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[Y/n]"
-msgstr "[D/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[y/N]"
-msgstr "[d/N]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:139
-msgid "y"
-msgstr "d"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:168
-msgid "running"
-msgstr "în execuție"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:174
-msgid "real-time"
-msgstr "timp real"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:182
-msgid "left the repositories"
-msgstr "a ieșit din depozite"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:184
-msgid "not from the repositories"
-msgstr "nu provine din depozite"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:186
-msgid "installed without a package"
-msgstr "instalat fără pachet"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:360
-msgid "Kernel"
-msgstr "Nucleu"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:362
-msgid "Version"
-msgstr "Versiune"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:202
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:364
-msgid "Repository"
-msgstr "Depozit"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Installed kernels"
-msgstr "Nuclee instalate"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:293
-msgid "No kernels found."
-msgstr "Nu s-au găsit nuclee."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:296
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "Running"
-msgstr "Rulează"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "available"
-msgstr "disponibil"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "installed"
-msgstr "instalat"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:300
-msgid "Legend"
-msgstr "Legendă"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "Nu mai sunt în depozite: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:305
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:337
-msgid "They receive no updates; remove them with:"
-msgstr "Nu mai primesc actualizări; eliminați-le cu:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:314
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
 msgstr "Instalați unul cu: "
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:330
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr "Niciun nucleu învechit: fiecare nucleu instalat se află în depozite."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Instalați aceste pachete?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:334
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "Nuclee instalate"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "Instalarea {name} a eșuat (cod de ieșire Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "NUCLEU"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Nucleu"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels that left the repositories"
 msgstr "Nuclee care au ieșit din depozite"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:352
-msgid "kernel"
-msgstr "nucleu"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "Legendă"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:354
-msgid "headers, to build modules (DKMS)"
-msgstr "antete, pentru compilarea modulelor (DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:355
-msgid "module the running kernel uses"
-msgstr "modul folosit de nucleul în execuție"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:368
-msgid "Packages:"
-msgstr "Pachete:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:388
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "Looking for {} in the repositories..."
 msgstr "Se caută {} în depozite..."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:399
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Nu s-au găsit nuclee."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} nu este un nucleu din depozitele configurate."
+msgid "No longer in the repositories: {}"
+msgstr "Nu mai sunt în depozite: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:402
-msgid "See the kernels you can install with: "
-msgstr "Vedeți nucleele pe care le puteți instala cu: "
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr "Niciun nucleu învechit: fiecare nucleu instalat se află în depozite."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:409
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "{} nu poate fi instalat acum."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:419
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "{} este deja instalat, cu toate modulele sale."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:428
-msgid "Install a kernel"
-msgstr "Instalează un nucleu"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:429
-msgid "Install these packages?"
-msgstr "Instalați aceste pachete?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:430
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:490
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:179
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:183
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Nothing was changed."
 msgstr "Nu s-a modificat nimic."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:439
-#, python-brace-format
-msgid "Installing {name} failed (pacman exit code {code})."
-msgstr "Instalarea {name} a eșuat (cod de ieșire pacman {code})."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Pachete:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "{} installed."
-msgstr "{} a fost instalat."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac rulează ca propriul dumneavoastră utilizator: rulați aceasta fără sudo "
+"sau pkexec, iar Pamac va cere singur parola."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:445
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Elimină un nucleu"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Remove a kernel and its modules, never the running one. After this program's "
+"question, pamac remove shows the transaction and asks its own."
+msgstr ""
+"Elimină un nucleu și modulele sale, niciodată pe cel în funcțiune. După "
+"întrebarea acestui program, pamac remove afișează tranzacția și își pune "
+"propria întrebare."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Eliminați aceste pachete?"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Eliminarea {name} a eșuat (cod de ieșire Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "Depozit"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Restart to use it; the other kernels stay in the boot menu."
 msgstr ""
 "Reporniți pentru a-l folosi; celelalte nuclee rămân în meniul de pornire."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:460
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Rulează"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "Vedeți nucleele pe care le puteți instala cu: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Nu există un terminal pentru confirmare: adăugați --yes."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Nu mai primesc actualizări; eliminați-le cu:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Sunt necesare drepturi de administrator: rulați cu sudo sau pkexec."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Versiune"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[D/n]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[d/N]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "disponibil"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr ""
+"nu pune întrebarea acestui program; Pamac își pune în continuare propria "
+"întrebare"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "antete, pentru compilarea modulelor (DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "instalează un nucleu cu antetele și modulele sale, prin Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "instalat"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "nuclee instalate care au ieșit din depozite"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "instalat fără pachet"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "nucleu"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "nucleele din depozite, cu cele instalate marcate"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "a ieșit din depozite"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "listează, instalează și elimină nuclee cu modulele lor"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "modul folosit de nucleul în execuție"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "nu provine din depozite"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "doar nucleele instalate"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "timp real"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "elimină un nucleu și modulele sale, prin Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "în execuție"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "d"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "{} nu poate fi instalat acum."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "{} a fost instalat."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "{} este deja instalat, cu toate modulele sale."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "{} nu este un nucleu din depozitele configurate."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "{} nu este instalat."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:464
-#, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "{} a fost instalat fără pachet; eliminați-i fișierele manual."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:473
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} este nucleul în execuție. Porniți calculatorul cu alt nucleu pentru a-l "
-"elimina."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:483
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is the only installed kernel."
 msgstr "{} este singurul nucleu instalat."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:488
-msgid "Remove a kernel"
-msgstr "Elimină un nucleu"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:489
-msgid "Remove these packages?"
-msgstr "Eliminați aceste pachete?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:499
-#, python-brace-format
-msgid "Removing {name} failed (pacman exit code {code})."
-msgstr "Eliminarea {name} a eșuat (cod de ieșire pacman {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} a fost eliminat."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:684
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} nu este disponibil în depozitele configurate."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "{} a fost instalat fără pachet; eliminați-i fișierele manual."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:711
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
+"The linux-big modules for this version are still being published. Try again "
+"in a few minutes."
+msgstr ""
+"Modulele linux-big pentru această versiune sunt încă în curs de publicare. "
+"Încercați din nou peste câteva minute."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -807,146 +965,229 @@ msgstr ""
 "Fără acestea, linux-big ar porni fără aceste drivere (de exemplu, fără "
 "driverul NVIDIA), astfel încât nu este oferit momentan."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Modulele linux-big pentru această versiune sunt încă în curs de publicare. "
-"Încercați din nou peste câteva minute."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:728
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman a raportat:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "comutare între variantele Mesa (stable, tkg, amber)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:32
-msgid ""
-"Switch the Mesa graphics stack between its variants. The old variant is "
-"replaced in a single transaction: nothing that depends on Mesa is removed."
-msgstr ""
-"Comută stiva grafică Mesa între variantele sale. Varianta veche este "
-"înlocuită într-o singură tranzacție: nimic din ce depinde de Mesa nu este "
-"eliminat."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:39
-msgid "the variants, the one in use marked"
-msgstr "variantele, cu cea în uz marcată"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:42
-msgid "show what switching would do"
-msgstr "arată ce ar face comutarea"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "VARIANT"
-msgstr "VARIANTĂ"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:46
-msgid "switch to a variant"
-msgstr "comută la o variantă"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:67
-msgid "Variant"
-msgstr "Variantă"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:68
-msgid "Package"
-msgstr "Pachet"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:79
-msgid "in use"
-msgstr "în uz"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:87
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Comută Mesa la {}"
+msgid "{} is not available in the configured repositories."
+msgstr "{} nu este disponibil în depozitele configurate."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-msgid "Replaced"
-msgstr "Înlocuite"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:91
-msgid "Removed first, put back if the switch fails"
-msgstr "Eliminate înainte, puse înapoi dacă comutarea eșuează"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Omise (nu este instalat Mesa pe 32 de biți)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:128
-msgid "Downloading the packages failed. Nothing was changed."
-msgstr "Descărcarea pachetelor a eșuat. Nu s-a schimbat nimic."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:138
-msgid "Removing the old packages failed. Nothing was changed."
-msgstr "Eliminarea pachetelor vechi a eșuat. Nu s-a schimbat nimic."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:147
-#, python-brace-format
-msgid "Installing {} failed."
-msgstr "Instalarea {} a eșuat."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
-msgid "Putting back the packages removed for the switch"
-msgstr "Se pun înapoi pachetele eliminate pentru comutare"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Nu s-au putut pune înapoi: {}. Instalați-le din nou cu pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:167
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:304
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:341
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "Driverul nu a fost găsit: {}"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:170
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Pachet"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"Pamac arată ce înlocuiesc acestea și cere confirmare înainte de orice "
+"modificare."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Reporniți calculatorul pentru a-l folosi."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
 msgstr "Vedeți variantele cu: "
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:182
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Omise (nu este instalat Mesa pe 32 de biți)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Comută Mesa la {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Switch Mesa?"
 msgstr "Comutați Mesa?"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:192
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid ""
+"Switch the Mesa graphics stack between its variants. Pamac installs the "
+"variant's packages and shows what they replace before anything changes."
+msgstr ""
+"Comută stiva grafică Mesa între variantele sale. Pamac instalează pachetele "
+"variantei și arată ce înlocuiesc acestea înainte de orice modificare."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switching to {name} failed (Pamac exit code {code})."
+msgstr "Comutarea la {name} a eșuat (cod de ieșire Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "VARIANTĂ"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Variantă"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "în uz"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "arată pachetele pe care le-ar instala comutarea"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "comută între variantele Mesa (stable, big, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "comută la o variantă, prin Pamac (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "variantele, cu cea în uz marcată"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "{} driver applied successfully!"
+msgstr "Driverul {} a fost aplicat cu succes!"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} nu este Mesa în uz după comutare."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:196
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Video in safe mode"
+msgstr "Video în modul sigur"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Driverul video nu a pornit, așa că ecranul este desenat fără accelerare și "
+"poate fi lent. Folosiți Managerul de drivere pentru a remedia."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "No video driver"
+msgstr "Niciun driver video"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Nu este încărcat niciun driver video: ecranul folosește videoul de bază al "
+"calculatorului, cu rezoluție fixă și fără accelerare. Folosiți Managerul de "
+"drivere pentru a instala unul."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Open the Driver Manager"
+msgstr "Deschide Managerul de drivere"
+
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Driverul {} a fost aplicat cu succes!"
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Driverul {} a fost aplicat cu succes!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:197
-msgid "Restart the computer to use it."
-msgstr "Reporniți calculatorul pentru a-l folosi."
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install și remove rulează ca propriul dumneavoastră utilizator, fără sudo "
+#~ "sau pkexec: Pamac cere singur parola."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:180
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "revino la nouveau după ce managerul de afișare a eșuat (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "revino la nouveau când nu apare ecranul de autentificare (serviciu)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "comutare între variantele Mesa (stable, tkg, amber)"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Este necesară autentificarea pentru a instala sau elimina drivere"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Instalează sau elimină drivere, nuclee și Mesa"
+
+#~ msgid "remove the NVIDIA proprietary driver"
+#~ msgstr "elimină driverul proprietar NVIDIA"
+
+#~ msgid "NVIDIA proprietary driver removed."
+#~ msgstr "Driverul proprietar NVIDIA a fost eliminat."
+
+#~ msgid "install a kernel with its headers and modules"
+#~ msgstr "instalează un nucleu cu antetele și modulele sale"
+
+#~ msgid "remove a kernel and its modules"
+#~ msgstr "elimină un nucleu și modulele sale"
+
+#~ msgid "do not ask for confirmation"
+#~ msgstr "nu cere confirmare"
+
 #, python-brace-format
-msgid "{} is not in the configured repositories."
-msgstr "{} nu este în depozitele configurate."
+#~ msgid "Installing {name} failed (pacman exit code {code})."
+#~ msgstr "Instalarea {name} a eșuat (cod de ieșire pacman {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:183
-msgid "No packages available to install."
-msgstr "Nu există pachete de instalat."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:227
 #, python-brace-format
-msgid "{package} is needed by {users}, which would stop working."
-msgstr "{package} este necesar pentru {users}, care ar înceta să funcționeze."
+#~ msgid "Removing {name} failed (pacman exit code {code})."
+#~ msgstr "Eliminarea {name} a eșuat (cod de ieșire pacman {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:352
+#~ msgid ""
+#~ "Switch the Mesa graphics stack between its variants. The old variant is "
+#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
+#~ msgstr ""
+#~ "Comută stiva grafică Mesa între variantele sale. Varianta veche este "
+#~ "înlocuită într-o singură tranzacție: nimic din ce depinde de Mesa nu este "
+#~ "eliminat."
+
+#~ msgid "show what switching would do"
+#~ msgstr "arată ce ar face comutarea"
+
+#~ msgid "switch to a variant"
+#~ msgstr "comută la o variantă"
+
+#~ msgid "Replaced"
+#~ msgstr "Înlocuite"
+
+#~ msgid "Removed first, put back if the switch fails"
+#~ msgstr "Eliminate înainte, puse înapoi dacă comutarea eșuează"
+
+#~ msgid "Downloading the packages failed. Nothing was changed."
+#~ msgstr "Descărcarea pachetelor a eșuat. Nu s-a schimbat nimic."
+
+#~ msgid "Removing the old packages failed. Nothing was changed."
+#~ msgstr "Eliminarea pachetelor vechi a eșuat. Nu s-a schimbat nimic."
+
 #, python-brace-format
-msgid "Installing {} driver"
-msgstr "Se instalează driverul {}"
+#~ msgid "Installing {} failed."
+#~ msgstr "Instalarea {} a eșuat."
+
+#~ msgid "Putting back the packages removed for the switch"
+#~ msgstr "Se pun înapoi pachetele eliminate pentru comutare"
+
+#, python-brace-format
+#~ msgid "{} is not in the configured repositories."
+#~ msgstr "{} nu este în depozitele configurate."
+
+#~ msgid "No packages available to install."
+#~ msgstr "Nu există pachete de instalat."
+
+#, python-brace-format
+#~ msgid "{package} is needed by {users}, which would stop working."
+#~ msgstr ""
+#~ "{package} este necesar pentru {users}, care ar înceta să funcționeze."
+
+#, python-brace-format
+#~ msgid "Installing {} driver"
+#~ msgstr "Se instalează driverul {}"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "suprascrie fișierele în conflict (schimbarea variantei Mesa)"

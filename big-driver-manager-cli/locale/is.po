@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-10-24 23:46-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -16,107 +16,83 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "notkun: "
+#: etc/grub.d/11_big-driver-manager-safe-graphics
+msgid "Safe graphics"
+msgstr "Örugg grafík"
 
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "staðsetningarviðföng"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "valkostir"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "birta þessa hjálp og hætta"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "eftirfarandi viðföng eru nauðsynleg: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "óþekkt viðföng: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "ógilt val: %(value)r (veldu úr %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "viðfang %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "ekki leyft með viðfanginu %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "eitt af viðföngunum %s er nauðsynlegt"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "bjóst við einu viðfangi"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "tvíræður valkostur: %(option)s gæti samsvarað %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: villa: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Setja upp eða fjarlægja rekla, kjarna og Mesa"
+#: locale/extra_msgids.py
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Auðkenningar er krafist til að setja upp skjákortsrekla"
 
-#: locale/extra_msgids.py:29
-msgid "Authentication is required to install or remove drivers"
-msgstr "Auðkenningar er krafist til að setja upp eða fjarlægja rekla"
+#: locale/extra_msgids.py
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Setja upp skjákortsrekla og vélbúnaðarstillingar"
 
-#: usr/bin/big-driver-manager-cli:53
-msgid "kernels you can install"
-msgstr "kjarnar sem hægt er að setja upp"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "tvíræður valkostur: %(option)s gæti samsvarað %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "a kernel with its modules"
-msgstr "kjarni með einingum sínum"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "viðfang %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel and its modules"
-msgstr "kjarni og einingar hans"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "bjóst við einu viðfangi"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "graphics cards and their drivers"
-msgstr "skjákort og reklar þeirra"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "ógilt val: %(value)r (veldu úr %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "the drivers this machine needs"
-msgstr "reklarnir sem þessi vél þarfnast"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "ekki leyft með viðfanginu %s"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "which GPU draws the screen"
-msgstr "hvaða GPU teiknar skjáinn"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "eitt af viðföngunum %s er nauðsynlegt"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "switch the Mesa variant"
-msgstr "skipta um Mesa-útgáfu"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "valkostir"
 
-#: usr/bin/big-driver-manager-cli:66
-msgid "examples:"
-msgstr "dæmi:"
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "staðsetningarviðföng"
 
-#: usr/bin/big-driver-manager-cli:83
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "birta þessa hjálp og hætta"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "eftirfarandi viðföng eru nauðsynleg: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "óþekkt viðföng: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "notkun: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "SKIPUN"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -124,324 +100,238 @@ msgstr ""
 "Reklar og kjarnar fyrir BigLinux og BigCommunity: greina vélbúnaðinn, setja "
 "upp skjákortsreklana, setja upp kjarna ásamt einingum þeirra."
 
-#: usr/bin/big-driver-manager-cli:95
-msgid "show the version and exit"
-msgstr "birta útgáfuna og hætta"
-
-#: usr/bin/big-driver-manager-cli:101
-msgid "colors: auto (terminal only), always or never; also --no-color"
-msgstr "litir: auto (aðeins útstöð), always eða never; einnig --no-color"
-
-#: usr/bin/big-driver-manager-cli:103
-msgid "COMMAND"
-msgstr "SKIPUN"
-
-#: usr/bin/big-driver-manager-cli:110
-msgid "install packages from the repositories"
-msgstr "setja upp pakka úr hugbúnaðarsöfnunum"
-
-#: usr/bin/big-driver-manager-cli:115
-msgid "reinstall packages that are already installed"
-msgstr "setja aftur upp pakka sem þegar eru uppsettir"
-
-#: usr/bin/big-driver-manager-cli:117 usr/bin/big-driver-manager-cli:125
+#: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
 msgstr "PAKKI"
 
-#: usr/bin/big-driver-manager-cli:119
-msgid "remove packages"
-msgstr "fjarlægja pakka"
+#: usr/bin/big-driver-manager-cli
+#, python-brace-format
+msgid "Still installed, other packages need it: {}"
+msgstr "Enn uppsett, aðrir pakkar þurfa það: {}"
 
-#: usr/bin/big-driver-manager-cli:123
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "kjarni og einingar hans"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "kjarni með einingum sínum"
+
+#: usr/bin/big-driver-manager-cli
 msgid "also remove dependencies nothing else needs"
 msgstr "fjarlægja einnig kvaðir sem ekkert annað þarfnast"
 
-#: usr/bin/big-driver-manager-cli:127
+#: usr/bin/big-driver-manager-cli
+msgid "colors: auto (terminal only), always or never; also --no-color"
+msgstr "litir: auto (aðeins útstöð), always eða never; einnig --no-color"
+
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "dæmi:"
+
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "skjákort og reklar þeirra"
+
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "setja upp eða fjarlægja mhwd-stillingu"
 
-#: usr/bin/big-driver-manager-cli:132
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "setja upp pakka úr hugbúnaðarsöfnunum"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "kjarnar sem hægt er að setja upp"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "setja aftur upp pakka sem þegar eru uppsettir"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "fjarlægja pakka"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "skipta út stillingu sem stangast á"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:38
-msgid "graphics drivers (replaces mhwd)"
-msgstr "skjákortsreklar (kemur í stað mhwd)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "birta útgáfuna og hætta"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:39
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:50
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "ACTION"
-msgstr "AÐGERÐ"
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "skipta um Mesa-útgáfu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:42
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:86
-msgid "target system (installer)"
-msgstr "markkerfi (uppsetningarforrit)"
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "reklarnir sem þessi vél þarfnast"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:46
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "pacman-stillingar, t.d. ónettengt hugbúnaðarsafn ræsimiðilsins"
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "hvaða GPU teiknar skjáinn"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:52
-msgid "open source drivers only"
-msgstr "aðeins reklar með opnum hugbúnaði"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree af skipanalínu kjarnans (ræsimiðlar)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:60
-msgid "show the hardware"
-msgstr "birta vélbúnaðinn"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:61
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:40
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "JSON-úttak"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:63
-msgid "show what install would do"
-msgstr "sýna hvað install myndi gera"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:69
-msgid "install the drivers this machine needs"
-msgstr "setja upp reklana sem þessi vél þarfnast"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "í stað ráðlagða NVIDIA-reklsins (verður að geta stýrt GPU)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:80
-msgid "remove the NVIDIA proprietary driver"
-msgstr "fjarlægja séreignarrekil NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:83
-msgid "choose which GPU drives a hybrid machine"
-msgstr "velja hvaða GPU stýrir blendingsvél"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:88
-msgid "recorded GPU mode and hardware"
-msgstr "skráður GPU-hamur og vélbúnaður"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:91
-msgid "run by big-driver-manager-gpu.service"
-msgstr "keyrt af big-driver-manager-gpu.service"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "vara við kjörnum án NVIDIA-einingar sinnar (pacman-krókur)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "fall back to nouveau when no login screen appears (service)"
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
 msgstr ""
-"falla aftur á nouveau þegar enginn innskráningarskjár birtist (þjónusta)"
+"{} er keyrandi kjarninn. Ræstu tölvuna með öðrum kjarna til að fjarlægja "
+"hann."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "falla aftur á nouveau eftir að skjástjórinn brást (OnFailure)"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} styður ekki þennan GPU (samhæfðar: {compatible})"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "no"
-msgstr "nei"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} styður ekki Wayland: notaðu X11-setu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "yes"
-msgstr "já"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "enginn NVIDIA-GPU í þessari tölvu"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:312
-msgid "boot display"
-msgstr "ræsiskjár"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "enginn pakki {module} fyrir {kernels}: hann er byggður með {dkms}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:322
-msgid "no driver"
-msgstr "enginn rekill"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:867
-msgid "Graphics"
-msgstr "Grafík"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
-msgid "no display controller"
-msgstr "engin skjástýring"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Kernels"
-msgstr "Kjarnar"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "none"
 msgstr "engir"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:876
-msgid "Virtual machine"
-msgstr "Sýndarvél"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:340
-msgid "open kernel module"
-msgstr "opin kjarnaeining"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:342
-msgid "proprietary kernel module"
-msgstr "séreignar-kjarnaeining"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
-msgid "NVIDIA driver"
-msgstr "NVIDIA-rekill"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:873
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:901
-msgid "Hybrid"
-msgstr "Blendingur"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:89
-msgid "Install"
-msgstr "Setja upp"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-msgid "nothing"
-msgstr "ekkert"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:356
-msgid "Not in the repositories"
-msgstr "Ekki í hugbúnaðarsöfnunum"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "Reading the offline repository failed."
-msgstr "Lestur ónettengda hugbúnaðarsafnsins mistókst."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:434
+#: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "NVIDIA-reklapakka vantar í hugbúnaðarsöfnin: {}"
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: enginn studdur NVIDIA-rekill, nouveau er haldið"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:447
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Skrá sem SDDM les á eftir hugbúnaðarstillingunum stillir GreeterEnvironment; "
+"innskráningarskjár SDDM heldur vélbúnaðarreklinum."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Kjarni hefur enn enga NVIDIA-rekileiningu; hann myndi ræsast án NVIDIA-"
+"reklsins."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "ACTION"
+msgstr "AÐGERÐ"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Gat ekki sett aftur: {}. Settu þá upp aftur með pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Niðurhal reklanna mistókst."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:454
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Skipti út: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:457
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Fjarlæging uppsetta NVIDIA-reklsins mistókst."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:463
-msgid "Installing the drivers failed."
-msgstr "Uppsetning reklanna mistókst."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:467
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Endurheimti fyrri NVIDIA-rekil úr pakkaskyndiminninu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:713
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Skrifaði {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:488
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} mistókst; hleðst inn við næstu ræsingu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:496
-#, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Ekki tókst að virkja {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-msgid "Graphics drivers ready."
-msgstr "Skjákortsreklar tilbúnir."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:514
-#, python-brace-format
-msgid ""
-"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
-"driver for the NVIDIA GPU this boot"
-msgstr ""
-"{}, og module_blacklist= á skipanalínu kjarnans bannar nouveau: enginn "
-"rekill fyrir NVIDIA-GPU í þessari ræsingu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-#, python-brace-format
-msgid "{}: falling back to nouveau, the open source NVIDIA driver"
-msgstr "{}: fellur aftur á nouveau, NVIDIA-rekilinn með opnum hugbúnaði"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:552
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:589
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:592
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:595
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Fjarlægði {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:563
-msgid "The initramfs is not rebuilt here"
-msgstr "initramfs er ekki endurbyggt hér"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:565
-msgid "Rebuilding the initramfs failed."
-msgstr "Endurbygging initramfs mistókst."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:569
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "GPU mode: {}"
 msgstr "GPU-hamur: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Séreignarrekill NVIDIA er ekki uppsettur"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "Staða GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:582
-msgid "Removing the NVIDIA driver failed."
-msgstr "Fjarlæging NVIDIA-reklsins mistókst."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Grafík"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:598
-msgid "NVIDIA proprietary driver removed."
-msgstr "Séreignarrekill NVIDIA fjarlægður."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "Skjákortsreklar tilbúnir."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:606
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Blendingur"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Innan chroot: grafíkstillingarnar haldast óbreyttar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Setja upp"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Fjarlægði {} (nouveau-varaleið)"
+msgid "Install it with: {}"
+msgstr "Settu hana upp með: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:699
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr "Skjástjórinn brást löngu eftir ræsingu, ekki á meðan rekillinn ræstist"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:719
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
+"administrator; on live media and with --root or --pmconfig, pacman installs "
+"them."
 msgstr ""
-"Endurbygging initramfs mistókst; næsta ræsing gæti hlaðið NVIDIA inn aftur."
+"Setur upp reklana sem þessi vél þarfnast. Á uppsettu kerfi setur Pamac þá "
+"upp og spyr í útstöðinni, síðan eru kerfisskrárnar stilltar sem "
+"kerfisstjóri; á ræsimiðlum og með --root eða --pmconfig setur pacman þá upp."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:726
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Ekki tókst að afhlaða NVIDIA-einingunum; endurræstu og veldu ræsifærsluna án "
-"séreignarrekla."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Uppsetning reklanna mistókst (Pamac-skilakóði {})."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Uppsetning reklanna mistókst."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "JSON-úttak"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Kjarnar"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Hamur"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA-GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA teiknar skjáinn (Xorg-setur)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA-rekill"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "NVIDIA-reklapakka vantar í hugbúnaðarsöfnin: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -451,74 +341,343 @@ msgstr ""
 "Endurbyggðu initramfs (mkinitcpio -P) eða fjarlægðu NVIDIA-rekilinn úr "
 "textaskjá."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:745
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr "Endurbygging initramfs mistókst; endurræsi ekki í sama ástand."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
-msgid "Restarting once to start with nouveau"
-msgstr "Endurræsi einu sinni til að ræsa með nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"Kjarni hefur enn enga NVIDIA-rekileiningu; hann myndi ræsast án NVIDIA-"
-"reklsins."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:837
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Settu hana upp með: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:850
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "innbyggði GPU teiknar skjáinn, NVIDIA eftir þörfum (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:851
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA teiknar skjáinn (Xorg-setur)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
 msgstr "Slökkt á NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:894
-msgid "GPU status"
-msgstr "Staða GPU"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Enginn NVIDIA-GPU í þessari tölvu: ekkert að setja upp."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:899
-msgid "not set"
-msgstr "ekki stillt"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Enginn séreignarrekill NVIDIA uppsettur: stillingar hans hafa verið "
+"fjarlægðar."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:900
-msgid "Mode"
-msgstr "Hamur"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Ekki í hugbúnaðarsöfnunum"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:902
-msgid "NVIDIA GPU"
-msgstr "NVIDIA-GPU"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Lestur ónettengda hugbúnaðarsafnsins mistókst."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:909
-msgid "not installed"
-msgstr "ekki uppsett"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Endurbygging initramfs mistókst."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:914
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr "Endurbygging initramfs mistókst; endurræsi ekki í sama ástand."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Endurbygging initramfs mistókst; næsta ræsing gæti hlaðið NVIDIA inn aftur."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "Fjarlægði {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "Fjarlægði {} (nouveau-varaleið)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "Fjarlæging NVIDIA-reklsins mistókst (Pamac-skilakóði {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Fjarlæging NVIDIA-reklsins mistókst."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Fjarlæging uppsetta NVIDIA-reklsins mistókst."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Skipti út: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting once to start with nouveau"
+msgstr "Endurræsi einu sinni til að ræsa með nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Endurræsi innskráningarskjáinn með hugbúnaðarteiknun"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Endurheimti fyrri NVIDIA-rekil úr pakkaskyndiminninu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"Ekki tókst að afhlaða NVIDIA-einingunum; endurræstu og veldu ræsifærsluna án "
+"séreignarrekla."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"Séreignarrekill NVIDIA er uppsettur: fjarlægðu hann fyrst með 'big-drivers "
+"gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Séreignarrekill NVIDIA er ekki uppsettur"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr "Skjástjórinn brást löngu eftir ræsingu, ekki á meðan rekillinn ræstist"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "initramfs er ekki endurbyggt hér"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Ekki er hægt að stilla uppsetta NVIDIA-rekilinn: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr "Ekki tókst að lesa uppsettu pakkana; engu var breytt."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Innskráningarskjárinn birtist ekki heldur með hugbúnaðarteiknun; hann verður "
+"ekki endurræstur aftur."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Þetta krefst kerfisstjóraréttinda."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Nota nouveau í stað NVIDIA-reklsins: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:938
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:963
-msgid "This needs administrator rights."
-msgstr "Þetta krefst kerfisstjóraréttinda."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Sýndarvél"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:44
-msgid "list, install and remove kernels with their modules"
-msgstr "lista, setja upp og fjarlægja kjarna með einingum þeirra"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Skrifaði {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "ræsiskjár"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "velja hvaða GPU stýrir blendingsvél"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"teikna innskráningarskjáinn með hugbúnaði eða með nouveau eftir að "
+"skjástjórinn brást (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"teikna innskráningarskjáinn með hugbúnaði eða með nouveau þegar hann birtist "
+"ekki (þjónusta)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree af skipanalínu kjarnans (ræsimiðlar)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "skjákortsreklar (kemur í stað mhwd)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "setja upp reklana sem þessi vél þarfnast"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr "í stað ráðlagða NVIDIA-reklsins (verður að geta stýrt GPU)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "nei"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "engin skjástýring"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "enginn rekill"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "ekki uppsett"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "ekki stillt"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "ekkert"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "opin kjarnaeining"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "aðeins reklar með opnum hugbúnaði"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "pacman-stillingar, t.d. ónettengt hugbúnaðarsafn ræsimiðilsins"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "séreignar-kjarnaeining"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "skráður GPU-hamur og vélbúnaður"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "fjarlægja séreignarrekil NVIDIA með Pamac"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "keyrt af big-driver-manager-gpu.service"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "stilla kerfisskrárnar fyrir uppsetta skjákortsrekilinn"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "birta vélbúnaðinn"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "sýna hvað install myndi gera"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "markkerfi (uppsetningarforrit)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "innbyggði GPU teiknar skjáinn, NVIDIA eftir þörfum (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr "vara við kjörnum án NVIDIA-einingar sinnar (pacman-krókur)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "já"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Ekki tókst að virkja {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "{} mistókst; hleðst inn við næstu ræsingu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
+"driver for the NVIDIA GPU this boot"
+msgstr ""
+"{}, og module_blacklist= á skipanalínu kjarnans bannar nouveau: enginn "
+"rekill fyrir NVIDIA-GPU í þessari ræsingu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{}: falling back to nouveau, the open source NVIDIA driver"
+msgstr "{}: fellur aftur á nouveau, NVIDIA-rekilinn með opnum hugbúnaði"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"/etc/lightdm/lightdm.conf stillir display-setup-script, sem LightDM keyrir í "
+"stað skriftu þessa hams: færðu þá línu í skrá í /etc/lightdm/lightdm.conf.d, "
+"þar sem þessi hamur keyrir hana á eftir sinni eigin"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "GPU-hamir krefjast innbyggðs GPU og NVIDIA-GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"NVIDIA stýrir Xorg-setum eftir endurræsingu; í Wayland-setum stýrir "
+"innbyggði GPU áfram skjánum"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "endurbyggja þarf initramfs (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "óþekktur GPU-hamur: {mode} (notaðu {modes})"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "'rmc' er hunsað: keyrandi kjarninn er aldrei fjarlægður."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Kerfisstjóraréttinda er þörf; bið um lykilorðið..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Setja upp kjarna"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install a kernel with its headers and the modules the running kernel uses. "
+"After this program's question, pamac install shows the transaction and asks "
+"its own."
+msgstr ""
+"Setur upp kjarna með hausskrám sínum og einingunum sem keyrandi kjarninn "
+"notar. Á eftir spurningu þessa forrits sýnir pamac install færsluna og spyr "
+"sinnar eigin spurningar."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
@@ -526,267 +685,262 @@ msgstr ""
 "Setja upp og fjarlægja kjarna ásamt einingunum sem keyrandi kjarninn notar "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:53
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "kjarnar í hugbúnaðarsöfnunum, uppsettir merktir"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:56
-msgid "only the installed kernels"
-msgstr "aðeins uppsettu kjarnarnir"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:61
-msgid "install a kernel with its headers and modules"
-msgstr "setja upp kjarna með haus- og einingaskrám"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:63
-msgid "remove a kernel and its modules"
-msgstr "fjarlægja kjarna og einingar hans"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:65
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-msgid "KERNEL"
-msgstr "KJARNI"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:67
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "do not ask for confirmation"
-msgstr "ekki biðja um staðfestingu"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "installed kernels that left the repositories"
-msgstr "uppsettir kjarnar sem eru horfnir úr hugbúnaðarsöfnunum"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "'rmc' er hunsað: keyrandi kjarninn er aldrei fjarlægður."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:110
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Þetta krefst kerfisstjóraréttinda: keyrðu það með sudo eða pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:113
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Kerfisstjóraréttinda er þörf; bið um lykilorðið..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:126
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Engin útstöð til að staðfesta í: bættu við --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[Y/n]"
-msgstr "[J/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[y/N]"
-msgstr "[j/N]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:139
-msgid "y"
-msgstr "j"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:168
-msgid "running"
-msgstr "í keyrslu"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:174
-msgid "real-time"
-msgstr "rauntíma"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:182
-msgid "left the repositories"
-msgstr "horfinn úr hugbúnaðarsöfnunum"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:184
-msgid "not from the repositories"
-msgstr "ekki úr hugbúnaðarsöfnunum"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:186
-msgid "installed without a package"
-msgstr "uppsettur án pakka"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:360
-msgid "Kernel"
-msgstr "Kjarni"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:362
-msgid "Version"
-msgstr "Útgáfa"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:202
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:364
-msgid "Repository"
-msgstr "Hugbúnaðarsafn"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Installed kernels"
-msgstr "Uppsettir kjarnar"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:293
-msgid "No kernels found."
-msgstr "Engir kjarnar fundust."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:296
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "Running"
-msgstr "Í gangi"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "available"
-msgstr "tiltækur"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "installed"
-msgstr "settur upp"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:300
-msgid "Legend"
-msgstr "Skýringar"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "Ekki lengur í hugbúnaðarsöfnunum: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:305
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:337
-msgid "They receive no updates; remove them with:"
-msgstr "Þeir fá engar uppfærslur; fjarlægðu þá með:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:314
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
 msgstr "Settu einn upp með: "
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:330
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr ""
-"Engir úreltir kjarnar: allir uppsettir kjarnar eru í hugbúnaðarsöfnunum."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Setja upp þessa pakka?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:334
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "Uppsettir kjarnar"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "Uppsetning {name} mistókst (Pamac-skilakóði {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "KJARNI"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Kjarni"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels that left the repositories"
 msgstr "Kjarnar sem eru horfnir úr hugbúnaðarsöfnunum"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:352
-msgid "kernel"
-msgstr "kjarni"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "Skýringar"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:354
-msgid "headers, to build modules (DKMS)"
-msgstr "hausskrár, til að byggja einingar (DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:355
-msgid "module the running kernel uses"
-msgstr "eining sem keyrandi kjarninn notar"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:368
-msgid "Packages:"
-msgstr "Pakkar:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:388
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "Looking for {} in the repositories..."
 msgstr "Leita að {} í hugbúnaðarsöfnunum..."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:399
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Engir kjarnar fundust."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} er ekki kjarni í stilltu hugbúnaðarsöfnunum."
+msgid "No longer in the repositories: {}"
+msgstr "Ekki lengur í hugbúnaðarsöfnunum: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:402
-msgid "See the kernels you can install with: "
-msgstr "Sjáðu kjarnana sem hægt er að setja upp með: "
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr ""
+"Engir úreltir kjarnar: allir uppsettir kjarnar eru í hugbúnaðarsöfnunum."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:409
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "Ekki er hægt að setja {} upp núna."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:419
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "{} er þegar uppsettur, með öllum einingum sínum."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:428
-msgid "Install a kernel"
-msgstr "Setja upp kjarna"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:429
-msgid "Install these packages?"
-msgstr "Setja upp þessa pakka?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:430
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:490
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:179
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:183
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Nothing was changed."
 msgstr "Engu var breytt."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:439
-#, python-brace-format
-msgid "Installing {name} failed (pacman exit code {code})."
-msgstr "Uppsetning {name} mistókst (pacman-skilakóði {code})."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Pakkar:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "{} installed."
-msgstr "{} uppsettur."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac keyrir sem þinn eigin notandi: keyrðu þetta án sudo eða pkexec og "
+"Pamac biður sjálft um lykilorðið."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:445
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Fjarlægja kjarna"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Remove a kernel and its modules, never the running one. After this program's "
+"question, pamac remove shows the transaction and asks its own."
+msgstr ""
+"Fjarlægir kjarna og einingar hans, aldrei þann sem er í keyrslu. Á eftir "
+"spurningu þessa forrits sýnir pamac remove færsluna og spyr sinnar eigin "
+"spurningar."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Fjarlægja þessa pakka?"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Fjarlæging {name} mistókst (Pamac-skilakóði {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "Hugbúnaðarsafn"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Restart to use it; the other kernels stay in the boot menu."
 msgstr ""
 "Endurræstu til að nota hann; hinir kjarnarnir verða áfram í ræsivalmyndinni."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:460
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Í gangi"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "Sjáðu kjarnana sem hægt er að setja upp með: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Engin útstöð til að staðfesta í: bættu við --yes."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Þeir fá engar uppfærslur; fjarlægðu þá með:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Þetta krefst kerfisstjóraréttinda: keyrðu það með sudo eða pkexec."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Útgáfa"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[J/n]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[j/N]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "tiltækur"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr "ekki spyrja spurningar þessa forrits; Pamac spyr samt sinnar eigin"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "hausskrár, til að byggja einingar (DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "setja upp kjarna með haus- og einingaskrám með Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "settur upp"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "uppsettir kjarnar sem eru horfnir úr hugbúnaðarsöfnunum"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "uppsettur án pakka"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "kjarni"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "kjarnar í hugbúnaðarsöfnunum, uppsettir merktir"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "horfinn úr hugbúnaðarsöfnunum"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "lista, setja upp og fjarlægja kjarna með einingum þeirra"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "eining sem keyrandi kjarninn notar"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "ekki úr hugbúnaðarsöfnunum"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "aðeins uppsettu kjarnarnir"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "rauntíma"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "fjarlægja kjarna og einingar hans með Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "í keyrslu"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "j"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "Ekki er hægt að setja {} upp núna."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "{} uppsettur."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "{} er þegar uppsettur, með öllum einingum sínum."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "{} er ekki kjarni í stilltu hugbúnaðarsöfnunum."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "{} er ekki uppsettur."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:464
-#, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "{} var settur upp án pakka; fjarlægðu skrárnar hans handvirkt."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:473
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} er keyrandi kjarninn. Ræstu tölvuna með öðrum kjarna til að fjarlægja "
-"hann."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:483
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is the only installed kernel."
 msgstr "{} er eini uppsetti kjarninn."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:488
-msgid "Remove a kernel"
-msgstr "Fjarlægja kjarna"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:489
-msgid "Remove these packages?"
-msgstr "Fjarlægja þessa pakka?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:499
-#, python-brace-format
-msgid "Removing {name} failed (pacman exit code {code})."
-msgstr "Fjarlæging {name} mistókst (pacman-skilakóði {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "{} fjarlægður."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:684
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} er ekki tiltækt í stilltum geymslum."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "{} var settur upp án pakka; fjarlægðu skrárnar hans handvirkt."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:711
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
+"The linux-big modules for this version are still being published. Try again "
+"in a few minutes."
+msgstr ""
+"Reklaeiningar linux-big fyrir þessa útgáfu eru enn í útgáfuferli. Reyndu "
+"aftur eftir nokkrar mínútur."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -803,145 +957,226 @@ msgstr ""
 "Án þeirra myndi linux-big ræsast án þessara rekla (til dæmis án NVIDIA-"
 "reklsins), svo hann er ekki í boði í bili."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Reklaeiningar linux-big fyrir þessa útgáfu eru enn í útgáfuferli. Reyndu "
-"aftur eftir nokkrar mínútur."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:728
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman skilaði:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "skipta á milli Mesa-útgáfna (stable, tkg, amber)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:32
-msgid ""
-"Switch the Mesa graphics stack between its variants. The old variant is "
-"replaced in a single transaction: nothing that depends on Mesa is removed."
-msgstr ""
-"Skiptir Mesa-grafíkstaflanum á milli útgáfna. Gamla útgáfan er leyst af "
-"hólmi í einni færslu: ekkert sem er háð Mesa er fjarlægt."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:39
-msgid "the variants, the one in use marked"
-msgstr "útgáfurnar, sú sem er í notkun merkt"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:42
-msgid "show what switching would do"
-msgstr "sýna hvað skiptin myndu gera"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "VARIANT"
-msgstr "ÚTGÁFA"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:46
-msgid "switch to a variant"
-msgstr "skipta yfir í útgáfu"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:67
-msgid "Variant"
-msgstr "Útgáfa"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:68
-msgid "Package"
-msgstr "Pakki"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:79
-msgid "in use"
-msgstr "í notkun"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:87
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Skipta Mesa yfir í {}"
+msgid "{} is not available in the configured repositories."
+msgstr "{} er ekki tiltækt í stilltum geymslum."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-msgid "Replaced"
-msgstr "Leystir af hólmi"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:91
-msgid "Removed first, put back if the switch fails"
-msgstr "Fjarlægðir fyrst, settir aftur ef skiptin mistakast"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Sleppt (ekkert 32-bita Mesa uppsett)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:128
-msgid "Downloading the packages failed. Nothing was changed."
-msgstr "Niðurhal pakkanna mistókst. Engu var breytt."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:138
-msgid "Removing the old packages failed. Nothing was changed."
-msgstr "Fjarlæging gömlu pakkanna mistókst. Engu var breytt."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:147
-#, python-brace-format
-msgid "Installing {} failed."
-msgstr "Uppsetning {} mistókst."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
-msgid "Putting back the packages removed for the switch"
-msgstr "Set aftur pakkana sem voru fjarlægðir fyrir skiptin"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Gat ekki sett aftur: {}. Settu þá upp aftur með pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:167
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:304
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:341
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "Rekill fannst ekki: {}"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:170
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Pakki"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr "Pamac sýnir hvað þeir leysa af hólmi og spyr áður en nokkru er breytt."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Endurræstu tölvuna til að nota hann."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
 msgstr "Sjá útgáfurnar með: "
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:182
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Sleppt (ekkert 32-bita Mesa uppsett)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Skipta Mesa yfir í {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Switch Mesa?"
 msgstr "Skipta um Mesa?"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:192
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid ""
+"Switch the Mesa graphics stack between its variants. Pamac installs the "
+"variant's packages and shows what they replace before anything changes."
+msgstr ""
+"Skiptir Mesa-grafíkstaflanum á milli útgáfna. Pamac setur upp pakka "
+"útgáfunnar og sýnir hvað þeir leysa af hólmi áður en nokkru er breytt."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switching to {name} failed (Pamac exit code {code})."
+msgstr "Skipti yfir í {name} mistókust (Pamac-skilakóði {code})."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "ÚTGÁFA"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Útgáfa"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "í notkun"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "sýna pakkana sem skiptin myndu setja upp"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "skipta á milli Mesa-útgáfna (stable, big, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "skipta yfir í útgáfu með Pamac (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "útgáfurnar, sú sem er í notkun merkt"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "{} driver applied successfully!"
+msgstr "Rekillinn {} var tekinn í notkun!"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} er ekki Mesa-útgáfan í notkun eftir skiptin."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:196
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Video in safe mode"
+msgstr "Myndbirting í öruggum ham"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Skjákortsrekillinn ræstist ekki, svo skjárinn er teiknaður án hröðunar og "
+"getur verið hægur. Notaðu Reklastjórnun til að laga það."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "No video driver"
+msgstr "Enginn skjákortsrekill"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Enginn skjákortsrekill er hlaðinn: skjárinn notar grunnmyndbirtingu "
+"tölvunnar, með fastri upplausn og án hröðunar. Notaðu Reklastjórnun til að "
+"setja einn upp."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Open the Driver Manager"
+msgstr "Opna Reklastjórnun"
+
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Rekillinn {} var tekinn í notkun!"
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Rekillinn {} var tekinn í notkun!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:197
-msgid "Restart the computer to use it."
-msgstr "Endurræstu tölvuna til að nota hann."
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install og remove keyra sem þinn eigin notandi, án sudo eða pkexec: Pamac "
+#~ "biður sjálft um lykilorðið."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:180
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "falla aftur á nouveau eftir að skjástjórinn brást (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr ""
+#~ "falla aftur á nouveau þegar enginn innskráningarskjár birtist (þjónusta)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "skipta á milli Mesa-útgáfna (stable, tkg, amber)"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Auðkenningar er krafist til að setja upp eða fjarlægja rekla"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Setja upp eða fjarlægja rekla, kjarna og Mesa"
+
+#~ msgid "remove the NVIDIA proprietary driver"
+#~ msgstr "fjarlægja séreignarrekil NVIDIA"
+
+#~ msgid "NVIDIA proprietary driver removed."
+#~ msgstr "Séreignarrekill NVIDIA fjarlægður."
+
+#~ msgid "install a kernel with its headers and modules"
+#~ msgstr "setja upp kjarna með haus- og einingaskrám"
+
+#~ msgid "remove a kernel and its modules"
+#~ msgstr "fjarlægja kjarna og einingar hans"
+
+#~ msgid "do not ask for confirmation"
+#~ msgstr "ekki biðja um staðfestingu"
+
 #, python-brace-format
-msgid "{} is not in the configured repositories."
-msgstr "{} er ekki í stilltu hugbúnaðarsöfnunum."
+#~ msgid "Installing {name} failed (pacman exit code {code})."
+#~ msgstr "Uppsetning {name} mistókst (pacman-skilakóði {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:183
-msgid "No packages available to install."
-msgstr "Engir pakkar tiltækir til uppsetningar."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:227
 #, python-brace-format
-msgid "{package} is needed by {users}, which would stop working."
-msgstr "{package} er nauðsynlegur fyrir {users}, sem myndi hætta að virka."
+#~ msgid "Removing {name} failed (pacman exit code {code})."
+#~ msgstr "Fjarlæging {name} mistókst (pacman-skilakóði {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:352
+#~ msgid ""
+#~ "Switch the Mesa graphics stack between its variants. The old variant is "
+#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
+#~ msgstr ""
+#~ "Skiptir Mesa-grafíkstaflanum á milli útgáfna. Gamla útgáfan er leyst af "
+#~ "hólmi í einni færslu: ekkert sem er háð Mesa er fjarlægt."
+
+#~ msgid "show what switching would do"
+#~ msgstr "sýna hvað skiptin myndu gera"
+
+#~ msgid "switch to a variant"
+#~ msgstr "skipta yfir í útgáfu"
+
+#~ msgid "Replaced"
+#~ msgstr "Leystir af hólmi"
+
+#~ msgid "Removed first, put back if the switch fails"
+#~ msgstr "Fjarlægðir fyrst, settir aftur ef skiptin mistakast"
+
+#~ msgid "Downloading the packages failed. Nothing was changed."
+#~ msgstr "Niðurhal pakkanna mistókst. Engu var breytt."
+
+#~ msgid "Removing the old packages failed. Nothing was changed."
+#~ msgstr "Fjarlæging gömlu pakkanna mistókst. Engu var breytt."
+
 #, python-brace-format
-msgid "Installing {} driver"
-msgstr "Set upp rekilinn {}"
+#~ msgid "Installing {} failed."
+#~ msgstr "Uppsetning {} mistókst."
+
+#~ msgid "Putting back the packages removed for the switch"
+#~ msgstr "Set aftur pakkana sem voru fjarlægðir fyrir skiptin"
+
+#, python-brace-format
+#~ msgid "{} is not in the configured repositories."
+#~ msgstr "{} er ekki í stilltu hugbúnaðarsöfnunum."
+
+#~ msgid "No packages available to install."
+#~ msgstr "Engir pakkar tiltækir til uppsetningar."
+
+#, python-brace-format
+#~ msgid "{package} is needed by {users}, which would stop working."
+#~ msgstr "{package} er nauðsynlegur fyrir {users}, sem myndi hætta að virka."
+
+#, python-brace-format
+#~ msgid "Installing {} driver"
+#~ msgstr "Set upp rekilinn {}"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "skrifa yfir skrár sem stangast á (skipt um Mesa-útgáfu)"
