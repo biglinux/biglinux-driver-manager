@@ -46,6 +46,22 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(plan.install, ["mesa-tkg-stable"])
         self.assertEqual(plan.skipped, ["lib32-mesa-tkg-stable"])
 
+    def test_stable_takes_back_every_big_package(self):
+        # Back to Manjaro's mesa: every split package of mesa-big has a
+        # namesake in the plan, which it conflicts with, so Pamac replaces all.
+        stable = next(d for d in MESA_DRIVERS if d["id"] == "stable")
+        big = next(d for d in MESA_DRIVERS if d["id"] == "big")
+        installed = set(big["packages"]) | {"kwin"}
+        plan = plan_mesa_switch(stable, installed, set(stable["packages"]))
+        for package in big["packages"]:
+            self.assertIn(package.removesuffix("-big"), plan.install, package)
+
+    def test_tkg_replaces_big_packages_on_its_own(self):
+        tkg = next(d for d in MESA_DRIVERS if d["id"] == "tkg-stable")
+        big = next(d for d in MESA_DRIVERS if d["id"] == "big")
+        plan = plan_mesa_switch(tkg, set(big["packages"]), set(tkg["packages"]))
+        self.assertEqual(plan.install, tkg["packages"])
+
     def test_pamac_decides_missing_packages(self):
         # 32-bit Mesa installed: the switch keeps it in step, and Pamac
         # reports a package the repositories lack.
