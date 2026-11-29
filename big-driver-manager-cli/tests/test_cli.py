@@ -73,6 +73,17 @@ class TestExecution(unittest.TestCase):
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
+    def test_failed_or_declined_pamac_fails(self):
+        for argv in (["install", "x"], ["remove", "x"]):
+            with (
+                self.subTest(argv=argv),
+                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.KernelManager, "running_kernel_in", return_value=""),
+                patch.object(cli.kernel_cli, "run_pamac", return_value=1),
+                patch.object(cli, "_still_installed", return_value=[]),
+            ):
+                self.assertEqual(cli.main(argv), 1)
+
     def test_removed_package_provided_by_another_is_gone(self):
         # pacman -Qq libgl prints libglvnd, which provides it.
         result = subprocess.CompletedProcess([], 0, stdout="libglvnd\n")
