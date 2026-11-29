@@ -148,6 +148,7 @@ class TestCli(unittest.TestCase):
                 mesa_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,
             patch.object(mesa_cli.kernel_cli, "elevate") as elevate,
+            patch.object(mesa_cli.kernel_cli, "is_root", return_value=False),
             redirect_stdout(out),
             redirect_stderr(err),
         ):
