@@ -194,7 +194,10 @@ def in_chroot() -> bool:
     where /sys and /proc describe the host, not the system being changed."""
     try:
         result = subprocess.run(
-            ["systemd-detect-virt", "--chroot"], timeout=5, check=False
+            ["systemd-detect-virt", "--chroot"],
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         # Unknown is taken as the running system, the hook's usual target.

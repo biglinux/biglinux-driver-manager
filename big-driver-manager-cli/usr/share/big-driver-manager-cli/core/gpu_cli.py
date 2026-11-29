@@ -30,6 +30,9 @@ from core.i18n import _
 from core.privileged import is_root
 
 LIVE_MARKER = Path("/livefs-pkgs.txt")
+# The live medium's marker seen from a chroot it opened (the installer's
+# target, a rescue chroot), through PID 1's root: readable by root only.
+HOST_LIVE_MARKER = Path("/proc/1/root") / LIVE_MARKER.relative_to("/")
 OFFLINE_PACMAN_CONFIG = Path("/opt/mhwd/pacman-mhwd.conf")
 KERNEL_CMDLINE = Path("/proc/cmdline")
 
@@ -1338,9 +1341,10 @@ def run(args: argparse.Namespace) -> int:
     if action == "configure":
         if args.no_load and os.environ.get(SETUP_FOLLOWS):
             return EXIT_OK
-        if args.no_load and gpu.in_chroot():
-            # The package hook in an image build or a chroot: this host's
-            # cards are not the ones the target system will run on.
+        if args.no_load and gpu.in_chroot() and not HOST_LIVE_MARKER.exists():
+            # The package hook in an image build: the build host's cards are
+            # not the ones the target system will run on. A chroot opened from
+            # live media (the installer's mhwd job) runs on the target machine.
             _print(
                 term.info(_("Inside a chroot: the graphics settings stay as they are."))
             )

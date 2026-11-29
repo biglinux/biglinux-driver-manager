@@ -516,21 +516,32 @@ class TestPamacSteps(unittest.TestCase):
         configure.assert_not_called()
 
     def test_hook_in_chroot_changes_nothing(self):
-        # An image build or a chroot scans the host's cards, not the target's.
+        # An image build scans the build host's cards, not the target's; a
+        # chroot opened from live media (the installer) runs on the target.
         args = argparse.Namespace(
             gpu_action="configure", no_load=True, root=None, pmconfig=None
         )
-        for chroot in (True, False):
+        cases = (
+            # chroot, host is live media, configured
+            (True, False, False),
+            (False, False, True),
+            (True, True, True),
+        )
+        for chroot, live_host, configured in cases:
             with (
-                self.subTest(chroot=chroot),
+                self.subTest(chroot=chroot, live_host=live_host),
+                TemporaryDirectory() as t,
                 patch.dict(gpu_cli.os.environ, clear=False) as env,
                 patch.object(gpu_cli, "is_root", return_value=True),
                 patch.object(gpu_cli.gpu, "in_chroot", return_value=chroot),
+                patch.object(gpu_cli, "HOST_LIVE_MARKER", Path(t) / "livefs"),
                 patch.object(gpu_cli, "_configure", return_value=0) as configure,
             ):
                 env.pop(gpu_cli.SETUP_FOLLOWS, None)
+                if live_host:
+                    gpu_cli.HOST_LIVE_MARKER.touch()
                 self.assertEqual(gpu_cli.run(args), 0)
-            self.assertEqual(configure.called, not chroot)
+            self.assertEqual(configure.called, configured)
 
     def test_chroot_read_from_systemd_detect_virt(self):
         for code, expected in ((0, True), (1, False)):
