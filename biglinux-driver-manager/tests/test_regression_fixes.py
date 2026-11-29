@@ -133,6 +133,10 @@ class TestPackagingMetadata(unittest.TestCase):
         link = wants / "big-driver-manager-check.timer"
         self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")
         self.assertTrue(link.resolve().is_file())
+        # A user manager already running at login starts it with the desktop.
+        session = REPO_ROOT / "usr/lib/systemd/user/graphical-session.target.wants"
+        link = session / "big-driver-manager-check.service"
+        self.assertEqual(os.readlink(link), "../big-driver-manager-check.service")
         hook = (PKGBUILD_DIR / "biglinux-driver-manager.install").read_text()
         self.assertNotIn("--user", hook)  # no unit enabled in anyone's home
         # Checked at each run: never a login screen's account, only with a display.
@@ -144,6 +148,8 @@ class TestPackagingMetadata(unittest.TestCase):
             "ConditionEnvironment=!XDG_SESSION_CLASS=greeter",
             "ConditionEnvironment=|WAYLAND_DISPLAY",
             "ConditionEnvironment=|DISPLAY",
+            # Ordered, so the desktop's target never waits for the check.
+            "After=graphical-session.target",
         ):
             self.assertIn(condition, service)
 
