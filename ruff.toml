@@ -1,3 +1,9 @@
+# Python programs installed without a .py suffix (they run as root too).
+extend-include = [
+    "big-driver-manager-cli/usr/bin/big-driver-manager-cli",
+    "big-driver-manager-cli/usr/share/libalpm/scripts/big-driver-manager-cleanup",
+]
+
 [lint]
 ignore = ["E402"]  # gi.require_version() must precede gi.repository imports
 extend-select = ["TID251"]

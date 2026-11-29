@@ -30,11 +30,11 @@ for _candidate in (
 else:
     sys.exit("big-driver-manager-cli: installation directory not found")
 
-from core import gpu_cli, kernel_cli, mesa_cli, term  # noqa: E402
-from core.constants import APP_NAME, APP_VERSION  # noqa: E402
-from core.i18n import _, use_for_argparse  # noqa: E402
-from core.kernel_manager import KernelManager  # noqa: E402
-from core.privileged import (  # noqa: E402
+from core import gpu_cli, kernel_cli, mesa_cli, term
+from core.constants import APP_NAME, APP_VERSION
+from core.i18n import _, use_for_argparse
+from core.kernel_manager import KernelManager
+from core.privileged import (
     MHWD,
     MHWD_BUSES,
     PACMAN,
