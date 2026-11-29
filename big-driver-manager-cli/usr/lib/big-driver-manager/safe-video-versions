@@ -48,7 +48,8 @@ restore)
     [[ -f $state/safe-video-versions ]] || exit 0
     stored=$(<"$state/safe-video-versions")
     left=${stored##*boots=}
-    if [[ $(versions) != "${stored%$'\n'boots=*}" || $left != [1-9] ]] ||
+    current=$(versions)
+    if [[ $current != "${stored%$'\n'boots=*}" || $left != [1-9] ]] ||
         ! grep -qx 'LIBGL_ALWAYS_SOFTWARE=1' "$state/safe-video.env" 2>/dev/null; then
         rm -f "$state/safe-video-versions" "$state/safe-video.env" "$state/sddm.conf"
         exit 0
@@ -56,7 +57,7 @@ restore)
     mkdir -p "${safe_video%/*}"
     replace "$safe_video" <"$state/safe-video.env"
     [[ ! -f $state/sddm.conf ]] || replace "$sddm" <"$state/sddm.conf"
-    { versions; echo "boots=$((left - 1))"; } | replace "$state/safe-video-versions"
+    printf '%s\nboots=%s\n' "$current" "$((left - 1))" | replace "$state/safe-video-versions"
     ;;
 *)
     echo "usage: ${0##*/} remember|restore" >&2
