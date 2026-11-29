@@ -76,6 +76,13 @@ class TestHelpers(unittest.TestCase):
             ],
         )
 
+    def test_late_sddm_file_wins(self):
+        with TemporaryDirectory() as t:
+            late = Path(t) / "etc/sddm.conf.d/zzzz.conf"
+            late.parent.mkdir(parents=True)
+            late.write_text("[General]\nGreeterEnvironment=MINE=1\n")
+            self.assertIsNone(gpu_fallback.sddm_greeter_config(Path(t)))
+
     def test_session_counts_while_its_compositor_draws(self):
         def session(kind, role):
             return {
