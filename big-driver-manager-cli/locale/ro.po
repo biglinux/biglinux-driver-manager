@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -503,16 +503,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "alege ce GPU folosește un calculator hibrid"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"desenează ecranul de autentificare software sau cu nouveau după ce managerul "
+"de afișare a eșuat (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"desenează ecranul de autentificare software sau cu nouveau când nu apare "
+"(serviciu)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree din linia de comandă a nucleului (medii live)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "revino la nouveau după ce managerul de afișare a eșuat (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "revino la nouveau când nu apare ecranul de autentificare (serviciu)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1032,8 +1040,8 @@ msgid "show the packages switching would install"
 msgstr "arată pachetele pe care le-ar instala comutarea"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "comutare între variantele Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "comutare între variantele Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1082,6 +1090,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Deschide Managerul de drivere"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "revino la nouveau după ce managerul de afișare a eșuat (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "revino la nouveau când nu apare ecranul de autentificare (serviciu)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "comutare între variantele Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Este necesară autentificarea pentru a instala sau elimina drivere"

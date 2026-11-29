@@ -73,13 +73,14 @@ the same version.
 - **Black-screen protection**: if a driver does not bring up a login screen,
   the login screen starts again drawn in software (or, under LightDM, the
   NVIDIA card falls back to nouveau) before the user is left without a display.
-- **Mesa variants** — switch between Stable, Tkg-Stable, Tkg-git and Amber
-  through Pamac, which shows what the new variant replaces before anything
+- **Mesa variants** — switch between Stable, Big, Tkg-Stable, Tkg-git and
+  Amber through Pamac, which shows what the new variant replaces before anything
   changes (see [Safe Mesa switching](#safe-mesa-switching)).
 
 | Variant | Package | For |
 |---|---|---|
 | Stable *(recommended)* | `mesa` | Everyday use, gaming and video playback |
+| BigLinux | `mesa-big` | The latest Mesa release, built by BigLinux with its own LLVM |
 | Performance | `mesa-tkg-stable` | Gaming optimizations on top of the stable release |
 | Development | `mesa-tkg-git` | The latest Mesa source — advanced users only |
 | Legacy | `mesa-amber` | Very old GPUs limited to OpenGL 2.1 |
@@ -131,7 +132,7 @@ positional arguments:
   COMMAND
     kernel              list, install and remove kernels with their modules
     gpu                 graphics drivers (replaces mhwd)
-    mesa                switch between the Mesa variants (stable, tkg, amber)
+    mesa                switch between the Mesa variants (stable, big, tkg, amber)
     install             install packages from the repositories
     remove              remove packages
     mhwd                install or remove an mhwd configuration
@@ -169,6 +170,7 @@ $ big-drivers mesa list
      Variant     Package
   ○  amber       mesa-amber
   ●  stable      mesa             in use
+  ○  big         mesa-big
   ○  tkg-stable  mesa-tkg-stable
   ○  tkg-git     mesa-tkg-git
 

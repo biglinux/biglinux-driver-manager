@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -512,16 +512,23 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "odaberi koji GPU pokreće hibridno računalo"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"iscrtaj zaslon za prijavu softverski ili s nouveau nakon neuspjeha "
+"upravitelja zaslona (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"iscrtaj zaslon za prijavu softverski ili s nouveau kada se ne pojavi (usluga)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree iz naredbenog retka jezgre (živi mediji)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "prebaci na nouveau nakon neuspjeha upravitelja zaslona (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "prebaci na nouveau kada se zaslon za prijavu ne pojavi (usluga)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1040,8 +1047,8 @@ msgid "show the packages switching would install"
 msgstr "prikaži pakete koje bi prebacivanje instaliralo"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "prebacivanje između varijanti Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "prebacivanje između varijanti Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1090,6 +1097,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Otvori Upravitelj upravljačkih programa"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "prebaci na nouveau nakon neuspjeha upravitelja zaslona (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "prebaci na nouveau kada se zaslon za prijavu ne pojavi (usluga)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "prebacivanje između varijanti Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr ""

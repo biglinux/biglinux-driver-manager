@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -506,18 +506,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "elige qué GPU controla una máquina híbrida"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"dibuja la pantalla de inicio de sesión por software, o con nouveau, tras el "
+"fallo del gestor de pantalla (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"dibuja la pantalla de inicio de sesión por software, o con nouveau, cuando "
+"no aparece ninguna (servicio)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree de la línea de comandos del núcleo (medio live)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "recurre a nouveau tras el fallo del gestor de pantalla (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr ""
-"recurre a nouveau cuando no aparece ninguna pantalla de inicio de sesión "
-"(servicio)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1038,8 +1044,8 @@ msgid "show the packages switching would install"
 msgstr "mostrar los paquetes que instalaría el cambio"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "cambiar entre las variantes de Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "cambiar entre las variantes de Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1088,6 +1094,17 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Abrir el Gestor de controladores"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "recurre a nouveau tras el fallo del gestor de pantalla (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr ""
+#~ "recurre a nouveau cuando no aparece ninguna pantalla de inicio de sesión "
+#~ "(servicio)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "cambiar entre las variantes de Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Se requiere autenticación para instalar o eliminar controladores"

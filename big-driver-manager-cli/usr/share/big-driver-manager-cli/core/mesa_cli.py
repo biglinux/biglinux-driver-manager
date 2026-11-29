@@ -25,7 +25,7 @@ EXIT_USAGE = 2
 def add_parser(verbs: argparse._SubParsersAction) -> None:
     parser = verbs.add_parser(
         "mesa",
-        help=_("switch between the Mesa variants (stable, tkg, amber)"),
+        help=_("switch between the Mesa variants (stable, big, tkg, amber)"),
         description=_(
             "Switch the Mesa graphics stack between its variants. Pamac "
             "installs the variant's packages and shows what they replace "

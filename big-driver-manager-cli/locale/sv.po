@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -503,17 +503,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "välj vilken GPU som driver en hybriddator"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"rita inloggningsskärmen i programvara eller med nouveau efter att "
+"displayhanteraren misslyckades (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"rita inloggningsskärmen i programvara eller med nouveau när ingen visas "
+"(tjänst)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree från kärnans kommandorad (livemedia)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr ""
-"fall tillbaka på nouveau efter att displayhanteraren misslyckades (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "fall tillbaka på nouveau när ingen inloggningsskärm visas (tjänst)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1029,8 +1036,8 @@ msgid "show the packages switching would install"
 msgstr "visa paketen som bytet skulle installera"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "byt mellan Mesa-varianterna (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "byt mellan Mesa-varianterna (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1079,6 +1086,17 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Öppna Drivrutinshanteraren"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr ""
+#~ "fall tillbaka på nouveau efter att displayhanteraren misslyckades "
+#~ "(OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "fall tillbaka på nouveau när ingen inloggningsskärm visas (tjänst)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "byt mellan Mesa-varianterna (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Autentisering krävs för att installera eller ta bort drivrutiner"

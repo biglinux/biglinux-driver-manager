@@ -108,7 +108,7 @@ authorized; `mhwd` returns its own.
 ```bash
 big-driver-manager-cli mesa list [--json]              # the variants, the one in use marked
 big-driver-manager-cli mesa plan VARIANT [--json]      # the packages a switch hands to Pamac
-big-driver-manager-cli mesa apply VARIANT [--yes]      # stable | tkg-stable | tkg-git | amber
+big-driver-manager-cli mesa apply VARIANT [--yes]      # stable | big | tkg-stable | tkg-git | amber
 ```
 
 The variants are described in `assets/mesa_drivers.json`. `apply` shows the

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -485,16 +485,20 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "選擇混合顯示卡機器使用哪個 GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr "顯示管理員失敗後，以軟體算繪或 nouveau 繪製登入畫面（OnFailure）"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr "登入畫面未出現時，以軟體算繪或 nouveau 繪製它（服務）"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "來自核心命令列的 driver=free|nonfree（Live 媒體）"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "顯示管理員失敗後退回 nouveau（OnFailure）"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "登入畫面未出現時退回 nouveau（服務）"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1002,8 +1006,8 @@ msgid "show the packages switching would install"
 msgstr "顯示切換將安裝的套件"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "在 Mesa 變體之間切換（stable、tkg、amber）"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "在 Mesa 變體之間切換（stable、big、tkg、amber）"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1051,6 +1055,15 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "開啟驅動程式管理員"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "顯示管理員失敗後退回 nouveau（OnFailure）"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "登入畫面未出現時退回 nouveau（服務）"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "在 Mesa 變體之間切換（stable、tkg、amber）"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "安裝或移除驅動程式需要認證"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:06-0300\n"
+"POT-Creation-Date: 2026-11-29 00:11-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -508,17 +508,23 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "ハイブリッドマシンで使う GPU を選択"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"ディスプレイマネージャーが失敗した後、ログイン画面をソフトウェアまたは "
+"nouveau で描画 (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"ログイン画面が表示されないとき、ソフトウェアまたは nouveau で描画 (サービス)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "カーネルコマンドラインの driver=free|nonfree (ライブメディア)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr ""
-"ディスプレイマネージャーが失敗した後 nouveau にフォールバック (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "ログイン画面が表示されないとき nouveau にフォールバック (サービス)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -1037,8 +1043,8 @@ msgid "show the packages switching would install"
 msgstr "切り替えでインストールされるパッケージを表示"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "Mesa のバリアントを切り替える (stable、tkg、amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "Mesa のバリアントを切り替える (stable、big、tkg、amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1087,6 +1093,16 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "ドライバーマネージャーを開く"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr ""
+#~ "ディスプレイマネージャーが失敗した後 nouveau にフォールバック (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "ログイン画面が表示されないとき nouveau にフォールバック (サービス)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "Mesa のバリアントを切り替える (stable、tkg、amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "ドライバーをインストールまたは削除するには認証が必要です"

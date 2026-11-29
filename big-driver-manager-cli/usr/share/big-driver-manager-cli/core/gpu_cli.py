@@ -114,11 +114,17 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     )
     actions.add_parser(
         "display-check",
-        help=_("fall back to nouveau when no login screen appears (service)"),
+        help=_(
+            "draw the login screen in software, or with nouveau, when none "
+            "appears (service)"
+        ),
     )
     actions.add_parser(
         "display-failed",
-        help=_("fall back to nouveau after the display manager failed (OnFailure)"),
+        help=_(
+            "draw the login screen in software, or with nouveau, after the "
+            "display manager failed (OnFailure)"
+        ),
     )
 
 
