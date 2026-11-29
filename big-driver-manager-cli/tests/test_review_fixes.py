@@ -488,6 +488,24 @@ class TestPamacSteps(unittest.TestCase):
         pamac.assert_not_called()
         elevate.assert_not_called()
 
+    def test_configure_without_branch_loads_no_nvidia(self):
+        broadcom = PciDevice("0000:04:00.0", "14e4", "4311", 0x028000)
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA, broadcom]),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
+            patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
+            patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
+            patch.object(gpu_cli, "_clean_up_nvidia"),
+            patch.object(gpu_cli, "_enable_services"),
+            patch.object(gpu_cli, "_load_modules") as load,
+        ):
+            self.assertEqual(gpu_cli._configure(load=True), 0)
+        commands = load.call_args.args[0]
+        self.assertIn(["modprobe", "wl"], commands)
+        self.assertNotIn(["modprobe", "nvidia_drm"], commands)
+
     def test_configure_without_the_card_changes_nothing(self):
         with (
             patch.object(

@@ -801,7 +801,9 @@ def _configure(load: bool = True) -> int:
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
     if load:
-        _load_modules(plan.load)
+        # The plan recommends an NVIDIA branch nobody installed: its module
+        # stays out, the rest (Broadcom's wl) loads.
+        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK
