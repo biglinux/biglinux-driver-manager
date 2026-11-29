@@ -229,8 +229,9 @@ replaces is only what the new packages conflict with.
 - The live session and the installer, already root, install the graphics
   drivers with pacman through the same command, and so do the generic
   `install` and `remove` verbs run as root on live media: nobody is there to
-  answer Pamac. What the person does in the live session (kernels, Mesa, the
-  interface's package changes) goes through Pamac, which asks.
+  answer Pamac. As root on an installed system those two verbs refuse. What
+  the person does in the live session (kernels, Mesa, the interface's package
+  changes) goes through Pamac, which asks.
 - systemd services run `gpu boot` before the display manager, install drivers
   on live media and guard against a display manager that never comes up.
 - A user timer (`big-driver-manager-check.timer`), enabled for every account

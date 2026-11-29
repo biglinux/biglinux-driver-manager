@@ -168,10 +168,19 @@ def _flags(args: argparse.Namespace) -> list[str]:
 def _command(args: argparse.Namespace) -> list[str]:
     if args.verb == "mhwd":
         return [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
-    if is_root() and gpu_cli.LIVE_MARKER.exists():
-        # Live media, as root: nobody there to answer Pamac's questions.
-        return cli_to_pacman(args.verb, _flags(args), args.packages)
-    return cli_to_pamac(args.verb, _flags(args), args.packages)
+    if not is_root():
+        return cli_to_pamac(args.verb, _flags(args), args.packages)
+    # Off live media root came through a kept polkit authorization or sudo:
+    # Pamac run as root would take its answers from whoever holds stdin.
+    if not gpu_cli.LIVE_MARKER.exists():
+        raise PrivilegedRequestError(
+            _(
+                "install and remove run as your own user, without sudo or pkexec: "
+                "Pamac asks for the password itself."
+            )
+        )
+    # Live media, as root: nobody there to answer Pamac's questions.
+    return cli_to_pacman(args.verb, _flags(args), args.packages)
 
 
 def _still_installed(packages: list[str]) -> list[str]:
