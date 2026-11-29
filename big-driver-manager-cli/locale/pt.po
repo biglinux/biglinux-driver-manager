@@ -217,8 +217,8 @@ msgstr "{}: nenhum controlador NVIDIA suportado, mantém-se o nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Um ficheiro que o SDDM lê depois das definições de software define "
 "GreeterEnvironment; o ecrã de início de sessão do SDDM mantém o controlador "
@@ -280,15 +280,15 @@ msgstr "Instale-o com: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
 "Instala os controladores de que esta máquina precisa. Num sistema instalado, "
 "o Pamac instala-os e pergunta no terminal, e depois os ficheiros do sistema "
-"são configurados como administrador; no suporte live e com --root ou "
-"--pmconfig, é o pacman que os instala."
+"são configurados como administrador; no suporte live e com --root ou --"
+"pmconfig, é o pacman que os instala."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -334,12 +334,12 @@ msgstr "Pacotes do controlador NVIDIA em falta nos repositórios: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
-"O NVIDIA continua a ser carregado, embora a alternativa o bloqueie; o sistema"
-" não será reiniciado de novo. Reconstrua o initramfs (mkinitcpio -P) ou "
-"remova o controlador NVIDIA a partir de uma consola de texto."
+"O NVIDIA continua a ser carregado, embora a alternativa o bloqueie; o "
+"sistema não será reiniciado de novo. Reconstrua o initramfs (mkinitcpio -P) "
+"ou remova o controlador NVIDIA a partir de uma consola de texto."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
@@ -376,8 +376,8 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Falha ao reconstruir o initramfs; o próximo arranque pode voltar a carregar o"
-" NVIDIA."
+"Falha ao reconstruir o initramfs; o próximo arranque pode voltar a carregar "
+"o NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -429,8 +429,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "O controlador proprietário NVIDIA está instalado: remova-o primeiro com 'big-"
 "drivers gpu remove'."
@@ -461,11 +461,11 @@ msgstr "Não foi possível ler os pacotes instalados; nada foi alterado."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
-"O ecrã de início de sessão também não apareceu com renderização por software;"
-" não será reiniciado novamente."
+"O ecrã de início de sessão também não apareceu com renderização por "
+"software; não será reiniciado novamente."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -628,12 +628,12 @@ msgstr "{}: a recorrer ao nouveau, o controlador NVIDIA de código aberto"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf define display-setup-script, que o LightDM executa "
-"em vez do script deste modo: mova essa linha para um ficheiro em "
-"/etc/lightdm/lightdm.conf.d, onde este modo o executa depois do seu"
+"em vez do script deste modo: mova essa linha para um ficheiro em /etc/"
+"lightdm/lightdm.conf.d, onde este modo o executa depois do seu"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -937,15 +937,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"O seu kernel atual utiliza módulos de controlador que ainda não estão disponíveis para o linux-big:\n"
+"O seu kernel atual utiliza módulos de controlador que ainda não estão "
+"disponíveis para o linux-big:\n"
 "{}\n"
 "\n"
-"Sem eles, o linux-big arrancaria sem estes controladores (por exemplo, sem o controlador NVIDIA), pelo que ainda não é disponibilizado."
+"Sem eles, o linux-big arrancaria sem estes controladores (por exemplo, sem o "
+"controlador NVIDIA), pelo que ainda não é disponibilizado."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1062,8 +1066,9 @@ msgstr "Sem controlador de vídeo"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Nenhum controlador de vídeo está carregado: o ecrã usa o vídeo básico do "
 "computador, com resolução fixa e sem aceleração. Use o Gestor de "

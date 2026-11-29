@@ -219,8 +219,8 @@ msgstr "{} : aucun pilote NVIDIA pris en charge, nouveau est conservé"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Un fichier lu par SDDM après les réglages logiciels définit "
 "GreeterEnvironment ; l'écran de connexion de SDDM garde le pilote matériel."
@@ -281,8 +281,8 @@ msgstr "Installez-le avec : {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -335,12 +335,12 @@ msgstr "Paquets du pilote NVIDIA absents des dépôts : {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA se charge encore bien que le repli le bloque ; pas de nouveau "
-"redémarrage. Reconstruisez l'initramfs (mkinitcpio -P) ou supprimez le pilote"
-" NVIDIA depuis une console texte."
+"redémarrage. Reconstruisez l'initramfs (mkinitcpio -P) ou supprimez le "
+"pilote NVIDIA depuis une console texte."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
@@ -429,8 +429,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Le pilote propriétaire NVIDIA est installé : supprimez-le d'abord avec 'big-"
 "drivers gpu remove'."
@@ -461,11 +461,11 @@ msgstr "Impossible de lire les paquets installés ; rien n'a été modifié."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
-"L'écran de connexion n'est pas apparu non plus avec le rendu logiciel ; il ne"
-" sera pas redémarré à nouveau."
+"L'écran de connexion n'est pas apparu non plus avec le rendu logiciel ; il "
+"ne sera pas redémarré à nouveau."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -616,8 +616,8 @@ msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
 msgstr ""
-"{}, et module_blacklist= sur la ligne de commande du noyau interdit nouveau :"
-" aucun pilote pour le GPU NVIDIA à ce démarrage"
+"{}, et module_blacklist= sur la ligne de commande du noyau interdit "
+"nouveau : aucun pilote pour le GPU NVIDIA à ce démarrage"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -627,12 +627,12 @@ msgstr "{} : repli sur nouveau, le pilote NVIDIA open source"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
-"/etc/lightdm/lightdm.conf définit display-setup-script, que LightDM exécute à"
-" la place de celui de ce mode : déplacez cette ligne dans un fichier de "
-"/etc/lightdm/lightdm.conf.d, où ce mode l'exécute après le sien"
+"/etc/lightdm/lightdm.conf définit display-setup-script, que LightDM exécute "
+"à la place de celui de ce mode : déplacez cette ligne dans un fichier de /"
+"etc/lightdm/lightdm.conf.d, où ce mode l'exécute après le sien"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -756,8 +756,8 @@ msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
 msgstr ""
-"Supprime un noyau et ses modules, jamais celui en cours d'exécution. Après la"
-" question de ce programme, pamac remove affiche la transaction et pose la "
+"Supprime un noyau et ses modules, jamais celui en cours d'exécution. Après "
+"la question de ce programme, pamac remove affiche la transaction et pose la "
 "sienne."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -939,15 +939,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Votre noyau actuel utilise des modules pilotes qui ne sont pas encore disponibles pour linux-big :\n"
+"Votre noyau actuel utilise des modules pilotes qui ne sont pas encore "
+"disponibles pour linux-big :\n"
 "{}\n"
 "\n"
-"Sans eux, linux-big démarrerait sans ces pilotes (par exemple sans le pilote NVIDIA), il n'est donc pas proposé pour le moment."
+"Sans eux, linux-big démarrerait sans ces pilotes (par exemple sans le pilote "
+"NVIDIA), il n'est donc pas proposé pour le moment."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -999,8 +1003,9 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"Change la pile graphique Mesa entre ses variantes. Pamac installe les paquets"
-" de la variante et affiche ce qu'ils remplacent avant toute modification."
+"Change la pile graphique Mesa entre ses variantes. Pamac installe les "
+"paquets de la variante et affiche ce qu'ils remplacent avant toute "
+"modification."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1063,8 +1068,9 @@ msgstr "Aucun pilote vidéo"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Aucun pilote vidéo n'est chargé : l'écran utilise la vidéo de base de "
 "l'ordinateur, avec une résolution fixe et sans accélération. Utilisez le "
@@ -1098,19 +1104,21 @@ msgstr "Ouvrir le Gestionnaire de pilotes"
 
 #, python-brace-format
 #~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "L'installation de {name} a échoué (code de sortie de pacman {code})."
+#~ msgstr ""
+#~ "L'installation de {name} a échoué (code de sortie de pacman {code})."
 
 #, python-brace-format
 #~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "La suppression de {name} a échoué (code de sortie de pacman {code})."
+#~ msgstr ""
+#~ "La suppression de {name} a échoué (code de sortie de pacman {code})."
 
 #~ msgid ""
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Change la pile graphique Mesa entre ses variantes. L'ancienne variante est "
-#~ "remplacée en une seule transaction : rien de ce qui dépend de Mesa n'est "
-#~ "supprimé."
+#~ "Change la pile graphique Mesa entre ses variantes. L'ancienne variante "
+#~ "est remplacée en une seule transaction : rien de ce qui dépend de Mesa "
+#~ "n'est supprimé."
 
 #~ msgid "show what switching would do"
 #~ msgstr "afficher ce que ferait le changement"

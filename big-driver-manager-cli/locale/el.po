@@ -183,8 +183,8 @@ msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
 "it."
 msgstr ""
-"Το {} είναι ο τρέχων πυρήνας. Εκκινήστε τον υπολογιστή με άλλον πυρήνα για να"
-" το αφαιρέσετε."
+"Το {} είναι ο τρέχων πυρήνας. Εκκινήστε τον υπολογιστή με άλλον πυρήνα για "
+"να το αφαιρέσετε."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -220,8 +220,8 @@ msgstr "{}: κανένας υποστηριζόμενος οδηγός NVIDIA, �
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Ένα αρχείο που διαβάζει το SDDM μετά τις ρυθμίσεις λογισμικού ορίζει το "
 "GreeterEnvironment· η οθόνη σύνδεσης του SDDM κρατά το πρόγραμμα οδήγησης "
@@ -283,8 +283,8 @@ msgstr "Εγκαταστήστε το με: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -337,8 +337,8 @@ msgstr "Πακέτα οδηγού NVIDIA που λείπουν από τα απ�
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "Το NVIDIA φορτώνεται ακόμα, παρόλο που η εναλλακτική λύση το αποκλείει· δεν "
 "γίνεται νέα επανεκκίνηση. Αναδημιουργήστε το initramfs (mkinitcpio -P) ή "
@@ -433,8 +433,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Ο ιδιόκτητος οδηγός NVIDIA είναι εγκατεστημένος: αφαιρέστε τον πρώτα με 'big-"
 "drivers gpu remove'."
@@ -467,8 +467,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
 "Η οθόνη σύνδεσης δεν εμφανίστηκε ούτε με απόδοση λογισμικού· δεν θα "
 "επανεκκινηθεί ξανά."
@@ -634,13 +634,13 @@ msgstr "{}: επιστροφή στο nouveau, τον οδηγό ανοιχτο�
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
-"Το /etc/lightdm/lightdm.conf ορίζει display-setup-script, το οποίο το LightDM"
-" εκτελεί αντί για αυτό της τρέχουσας λειτουργίας: μετακινήστε αυτή τη γραμμή "
-"σε ένα αρχείο στο /etc/lightdm/lightdm.conf.d, όπου αυτή η λειτουργία το "
-"εκτελεί μετά το δικό της"
+"Το /etc/lightdm/lightdm.conf ορίζει display-setup-script, το οποίο το "
+"LightDM εκτελεί αντί για αυτό της τρέχουσας λειτουργίας: μετακινήστε αυτή τη "
+"γραμμή σε ένα αρχείο στο /etc/lightdm/lightdm.conf.d, όπου αυτή η λειτουργία "
+"το εκτελεί μετά το δικό της"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -681,8 +681,8 @@ msgid ""
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"Εγκαθιστά έναν πυρήνα με τις κεφαλίδες του και τις μονάδες που χρησιμοποιεί ο"
-" τρέχων πυρήνας. Μετά την ερώτηση αυτού του προγράμματος, το pamac install "
+"Εγκαθιστά έναν πυρήνα με τις κεφαλίδες του και τις μονάδες που χρησιμοποιεί "
+"ο τρέχων πυρήνας. Μετά την ερώτηση αυτού του προγράμματος, το pamac install "
 "εμφανίζει τη συναλλαγή και κάνει τη δική του ερώτηση."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -947,15 +947,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Ο τρέχων πυρήνας σας χρησιμοποιεί μονάδες οδηγών που δεν είναι ακόμη διαθέσιμες για το linux-big:\n"
+"Ο τρέχων πυρήνας σας χρησιμοποιεί μονάδες οδηγών που δεν είναι ακόμη "
+"διαθέσιμες για το linux-big:\n"
 "{}\n"
 "\n"
-"Χωρίς αυτές, το linux-big θα ξεκινούσε χωρίς αυτούς τους οδηγούς (για παράδειγμα χωρίς τον οδηγό NVIDIA), επομένως δεν προσφέρεται προς το παρόν."
+"Χωρίς αυτές, το linux-big θα ξεκινούσε χωρίς αυτούς τους οδηγούς (για "
+"παράδειγμα χωρίς τον οδηγό NVIDIA), επομένως δεν προσφέρεται προς το παρόν."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1007,8 +1011,8 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Το Pamac εγκαθιστά"
-" τα πακέτα της παραλλαγής και δείχνει τι αντικαθιστούν πριν αλλάξει "
+"Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Το Pamac "
+"εγκαθιστά τα πακέτα της παραλλαγής και δείχνει τι αντικαθιστούν πριν αλλάξει "
 "οτιδήποτε."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
@@ -1073,11 +1077,12 @@ msgstr "Κανένα πρόγραμμα οδήγησης γραφικών"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
-"Δεν έχει φορτωθεί πρόγραμμα οδήγησης γραφικών: η οθόνη χρησιμοποιεί τη βασική"
-" έξοδο βίντεο του υπολογιστή, με σταθερή ανάλυση και χωρίς επιτάχυνση. "
+"Δεν έχει φορτωθεί πρόγραμμα οδήγησης γραφικών: η οθόνη χρησιμοποιεί τη "
+"βασική έξοδο βίντεο του υπολογιστή, με σταθερή ανάλυση και χωρίς επιτάχυνση. "
 "Εγκαταστήστε ένα από τη Διαχείριση προγραμμάτων οδήγησης."
 
 #: usr/share/big-driver-manager-cli/video-notice
@@ -1117,9 +1122,9 @@ msgstr "Άνοιγμα Διαχείρισης προγραμμάτων οδήγ�
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Η παλιά παραλλαγή "
-#~ "αντικαθίσταται σε μία συναλλαγή: τίποτα που εξαρτάται από το Mesa δεν "
-#~ "αφαιρείται."
+#~ "Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Η παλιά "
+#~ "παραλλαγή αντικαθίσταται σε μία συναλλαγή: τίποτα που εξαρτάται από το "
+#~ "Mesa δεν αφαιρείται."
 
 #~ msgid "show what switching would do"
 #~ msgstr "εμφάνιση του τι θα έκανε η αλλαγή"
