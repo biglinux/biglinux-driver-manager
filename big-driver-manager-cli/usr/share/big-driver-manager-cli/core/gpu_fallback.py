@@ -274,7 +274,9 @@ def sddm_greeter_config(root: Path = Path("/")) -> str | None:
         return None
     configured: list[str] = []
     for path in before:
-        configured = _sddm_greeter_environment(path) or configured
+        found = _sddm_greeter_environment(path)
+        if found is not None:  # an empty value clears the list, as in SDDM
+            configured = found
     software = SAFE_VIDEO_TEXT.splitlines()
     replaced = {e.partition("=")[0] for e in software}
     kept = [e for e in configured if e.partition("=")[0] not in replaced]
@@ -288,10 +290,8 @@ def enable_safe_video(
     is the display manager. The settings themselves come last: they mark the
     boot's one attempt."""
     path = path or SAFE_VIDEO
-    path.parent.mkdir(parents=True, exist_ok=True)
     if sddm is not None:
-        (path.parent / SAFE_VIDEO_SDDM.name).write_text(sddm, encoding="utf-8")
-    path.write_text(
-        "# Written by big-driver-manager-cli: " + reason + "\n" + SAFE_VIDEO_TEXT,
-        encoding="utf-8",
+        write_atomically(path.parent / SAFE_VIDEO_SDDM.name, sddm)
+    write_atomically(
+        path, "# Written by big-driver-manager-cli: " + reason + "\n" + SAFE_VIDEO_TEXT
     )

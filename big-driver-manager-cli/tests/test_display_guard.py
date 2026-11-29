@@ -76,6 +76,21 @@ class TestHelpers(unittest.TestCase):
             ],
         )
 
+    def test_empty_sddm_value_clears_earlier(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            for relative, text in (
+                (
+                    "usr/lib/sddm/sddm.conf.d/a.conf",
+                    "GreeterEnvironment=QT_SCALE_FACTOR=2\n",
+                ),
+                ("etc/sddm.conf.d/10-reset.conf", "[General]\nGreeterEnvironment=\n"),
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_text(text)
+            config = gpu_fallback.sddm_greeter_config(root)
+        self.assertNotIn("QT_SCALE_FACTOR", config)
+
     def test_late_sddm_file_wins(self):
         with TemporaryDirectory() as t:
             late = Path(t) / "etc/sddm.conf.d/zzzz.conf"
