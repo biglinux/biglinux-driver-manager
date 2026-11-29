@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import runpy
 import signal
 import subprocess
 import sys
@@ -779,6 +780,29 @@ class TestPamacSteps(unittest.TestCase):
                 self.assertFalse(owed.exists())
                 self.assertTrue(gpu_cli._clear_persisted_fallback(Path("/")))
                 run.assert_called_once()
+
+    def test_removal_keeps_owed_rebuild_until_done(self):
+        script = SHARE.parent / "libalpm/scripts/big-driver-manager-cleanup"
+        with TemporaryDirectory() as t:
+            owed = Path(t) / "initramfs-rebuild-owed"
+            owed.touch()
+            for status, owed_after in ((1, True), (0, False)):
+                with (
+                    patch.object(sys, "path", list(sys.path)),
+                    patch.object(gpu_mode, "clear_mode"),
+                    patch.object(
+                        gpu_cli.gpu_fallback, "clear_persisted", return_value=[]
+                    ),
+                    patch.object(gpu, "INITRAMFS_REBUILD_OWED", owed),
+                    patch.object(Path, "rmdir"),
+                    patch.object(subprocess, "run") as run,
+                    self.assertRaises(SystemExit) as exit_,
+                ):
+                    run.return_value.returncode = status
+                    runpy.run_path(str(script))
+                self.assertEqual(exit_.exception.code, 0)
+                run.assert_called_once_with(["mkinitcpio", "-P"], check=False)
+                self.assertEqual(owed.exists(), owed_after)
 
 
 class TestAtomicWriteLeftovers(unittest.TestCase):

@@ -26,20 +26,28 @@ for clear in (
     except OSError as error:
         print(f"big-driver-manager-cli: {error}", file=sys.stderr)
         failed = True
-rebuild_owed = gpu.INITRAMFS_REBUILD_OWED.exists()
-gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
+owed = gpu.INITRAMFS_REBUILD_OWED
+rebuild_needed = owed.exists() or any(not path.exists() for path in blacklists)
+
+# The live system boots the initramfs of its medium. A failed rebuild is the
+# person's to repeat, not a reason to abort the removal; the record stays, so a
+# retried removal or a reinstall still rebuilds.
+if rebuild_needed and not Path("/livefs-pkgs.txt").exists():
+    print("Rebuilding the initramfs without the NVIDIA blacklist")
+    if subprocess.run(["mkinitcpio", "-P"], check=False).returncode == 0:
+        owed.unlink(missing_ok=True)
+    else:
+        print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
+        try:
+            owed.parent.mkdir(parents=True, exist_ok=True)
+            owed.touch()
+        except OSError as error:
+            print(f"big-driver-manager-cli: {error}", file=sys.stderr)
+else:
+    owed.unlink(missing_ok=True)
 for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-manager")):
     try:
         directory.rmdir()
     except OSError:
         pass  # not empty, or not there
-
-# The live system boots the initramfs of its medium. A failed rebuild is the
-# person's to repeat, not a reason to abort the removal.
-if (rebuild_owed or any(not path.exists() for path in blacklists)) and not Path(
-    "/livefs-pkgs.txt"
-).exists():
-    print("Rebuilding the initramfs without the NVIDIA blacklist")
-    if subprocess.run(["mkinitcpio", "-P"], check=False).returncode != 0:
-        print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
 sys.exit(1 if failed else 0)
