@@ -22,7 +22,8 @@ versions() {
     ((${#drivers[@]} == 0)) || LC_ALL=C pacman -Q "${drivers[@]}"
 }
 
-# Replaced whole: a power cut leaves the old file or the new one, never half.
+# Replaced whole: a crash or kill leaves the old file or the new one, never
+# half; without fsync a power cut may leave the new one empty.
 # Readable by all, since the login screen and the session read the settings
 # as their own users (mktemp creates 0600).
 replace() {

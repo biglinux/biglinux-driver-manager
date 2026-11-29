@@ -629,8 +629,9 @@ def installed_packages(root: Path | None = None) -> set[str]:
 
 
 def write_atomically(target: Path, content: str) -> None:
-    """Replace ``target`` whole: a crash leaves the old file or the new one,
-    never a truncated modprobe.d or xorg.conf.d file. The staging name starts
+    """Replace ``target`` whole: a crash or kill leaves the old file or the new
+    one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
+    cut may leave the new one empty. The staging name starts
     with a dot and does not end in .conf, which every reader of those
     directories skips. A symbolic link at ``target`` is replaced, not followed.
     Files and new directories are readable by all, whatever the caller's umask:
