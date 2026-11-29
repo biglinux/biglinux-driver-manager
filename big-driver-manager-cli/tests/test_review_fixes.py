@@ -188,6 +188,16 @@ class TestInstallSafety(unittest.TestCase):
             [c.args[0] for c in run.call_args_list],
         )
 
+    def test_integrated_for_another_root_unloads_nothing(self):
+        with (
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
+            patch.object(gpu_cli, "_run", return_value=True) as run,
+            patch.object(gpu_cli.gpu_mode, "apply_mode") as apply_mode,
+        ):
+            apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
+            gpu_cli._apply_mode("integrated", Path("/mnt"), live=False)
+        self.assertNotIn("modprobe", [c.args[0][0] for c in run.call_args_list])
+
 
 class TestSddmChaining(unittest.TestCase):
     def test_runs_the_display_command_configured_before(self):
@@ -237,7 +247,9 @@ def mounts(nosuid: tuple[str, ...] = ()):
 
 
 class TestRootRedirection(unittest.TestCase):
-    def _refusal(self, modes, owners=None, hooks=False):
+    def _refusal(
+        self, modes, owners=None, hooks=False, root="/run/media/user/stick/root"
+    ):
         """modes/owners by absolute path; anything else: root, 0755 directory."""
         import stat as st
 
@@ -248,9 +260,7 @@ class TestRootRedirection(unittest.TestCase):
             mode = modes.get(path, st.S_IFDIR | 0o755)
             return os.stat_result((mode, 0, 0, 0, owners.get(path, 0), 0, 0, 0, 0, 0))
 
-        args = argparse.Namespace(
-            root=Path("/run/media/user/stick/root"), pmconfig=None
-        )
+        args = argparse.Namespace(root=Path(root), pmconfig=None)
         with (
             mounts(),
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
@@ -291,21 +301,32 @@ class TestRootRedirection(unittest.TestCase):
     def test_writable_config_directory_refused(self):
         import stat as st
 
-        modes = {
-            "/opt/mhwd": st.S_IFDIR | 0o777,
-            "/opt/mhwd/pacman-mhwd.conf": st.S_IFREG | 0o644,
-        }
+        # Sticky passes the ancestor check, yet any user could plant the
+        # repository the configuration names.
+        for directory in (st.S_IFDIR | 0o777, st.S_IFDIR | st.S_ISVTX | 0o777):
+            modes = {
+                "/opt/mhwd": directory,
+                "/opt/mhwd/pacman-mhwd.conf": st.S_IFREG | 0o644,
+            }
 
-        def lstat(path):
-            mode = modes.get(str(path), st.S_IFDIR | 0o755)
-            return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+            def lstat(path, modes=modes):
+                mode = modes.get(str(path), st.S_IFDIR | 0o755)
+                return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
-        args = argparse.Namespace(
-            root=None, pmconfig=Path("/opt/mhwd/pacman-mhwd.conf")
-        )
-        with mounts(), patch.object(gpu_cli.os, "lstat", side_effect=lstat):
-            reason = gpu_cli._refuse_redirection(args)
-        self.assertIn("/opt/mhwd is writable", reason)
+            args = argparse.Namespace(
+                root=None, pmconfig=Path("/opt/mhwd/pacman-mhwd.conf")
+            )
+            with (
+                self.subTest(mode=oct(directory)),
+                mounts(),
+                patch.object(gpu_cli.os, "lstat", side_effect=lstat),
+            ):
+                reason = gpu_cli._refuse_redirection(args)
+                self.assertIn("/opt/mhwd is writable", reason)
+
+    def test_self_cancelling_dotdot_refused(self):
+        reason = self._refusal({}, root="/run/media/user/stick/../stick/root")
+        self.assertIn("contains ..", reason)
 
     def test_symlink_or_dotdot_refused(self):
         with TemporaryDirectory() as t:

@@ -272,6 +272,20 @@ class TestActions(unittest.TestCase):
         self.assertEqual(args[0][0], "pkexec")
         self.assertEqual(args[0][2:], ["gpu", "install"])
 
+    def test_failed_root_request_reports_failure(self):
+        from core import base_manager
+
+        manager = GpuDriverManager()
+        manager._thread_launcher = lambda target, args: target(*args)
+        outputs, completed = [], []
+        failing = ["sh", "-c", "echo 'error: failed to commit transaction'; exit 1"]
+        with patch.object(base_manager, "cli_command", return_value=failing):
+            manager.run_cli_command(
+                ["gpu", "configure"], None, outputs.append, completed.append, "Setup"
+            )
+        self.assertEqual(completed, [False])
+        self.assertIn("Setup failed (exit code: 1)", outputs)
+
 
 if __name__ == "__main__":
     unittest.main()

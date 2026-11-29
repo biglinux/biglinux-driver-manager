@@ -339,11 +339,13 @@ class TestDetection(unittest.TestCase):
                 ("7.0.14-x64v3-xanmod1-1", "linux-xanmod"),
                 ("6.18.37-x64v3-xanmod1-2-lts", "linux-xanmod-lts"),
                 ("7.2.4-1-MANJARO-COMM", "linux72-comm"),
+                ("6.9.0-custom", ""),  # hand-built: no package owns it
                 ("old", None),
             ):
                 (modules / kver).mkdir(parents=True)
-                if pkgbase:
+                if pkgbase is not None:
                     (modules / kver / "vmlinuz").write_text("")
+                if pkgbase:
                     (modules / kver / "pkgbase").write_text(pkgbase + "\n")
             self.assertEqual(
                 sorted(gpu.installed_kernels(Path(t))),

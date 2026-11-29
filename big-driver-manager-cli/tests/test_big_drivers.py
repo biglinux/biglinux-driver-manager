@@ -183,6 +183,38 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         pamac.assert_not_called()
 
+    def test_big_kernel_missing_wifi_refused(self):
+        from core import kernel_manager
+        from core.kernel_manager import KernelManager
+
+        manager = KernelManager(package_manager=object())
+        running_modules = ["linux618-headers", "linux618-broadcom-wl"]
+        with (
+            patch.object(
+                kernel_manager,
+                "fetch_repo_package_set",
+                return_value={"linux-big73", "linux-big73-headers"},
+            ),
+            patch.object(
+                manager, "get_running_kernel_package", return_value="linux618"
+            ),
+            patch.object(
+                manager, "_kernel_module_packages", return_value=running_modules
+            ),
+            patch.object(manager, "_pacman_resolve_error", return_value=None),
+            patch.object(
+                manager,
+                "get_available_kernels",
+                return_value=[{"name": "linux-big73", "repository": "community"}],
+            ),
+        ):
+            code, out, _err, pamac, _e = _run(
+                kernel_cli._install, _args(name="linux-big73", yes=True), manager
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("linux-big73-broadcom-wl", out)
+        pamac.assert_not_called()
+
     def test_unknown_kernel(self):
         code, _out, err, pamac, _e = _run(
             kernel_cli._install, _args(name="linux99", yes=True), FakeKernels()
@@ -190,6 +222,19 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("linux99", err)
         pamac.assert_not_called()
+
+    def test_kernels_outside_repositories_refused(self):
+        manager = FakeKernels()
+        manager.available.append(
+            {"name": "linux-mine", "version": "7.0.0-1", "source": "local"}
+        )
+        for name in ("6.9.0-custom", "linux-mine"):
+            code, _out, _err, pamac, _e = _run(
+                kernel_cli._install, _args(name=name, yes=True), manager
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 1)
+                pamac.assert_not_called()
 
     def test_invalid_name_is_a_usage_error(self):
         code, _out, _err, pamac, _e = _run(
@@ -232,6 +277,20 @@ class TestKernelInstall(unittest.TestCase):
                 FakeKernels(),
                 stdin_tty=True,
             )
+        self.assertEqual(code, 1)
+        pamac.assert_not_called()
+
+    def test_ctrl_c_at_the_question_cancels(self):
+        with patch("builtins.input", side_effect=KeyboardInterrupt):
+            try:
+                code, _out, _err, pamac, _e = _run(
+                    kernel_cli._install,
+                    _args(name="linux612"),
+                    FakeKernels(),
+                    stdin_tty=True,
+                )
+            except KeyboardInterrupt:
+                self.fail("Ctrl+C at the question ended in a traceback")
         self.assertEqual(code, 1)
         pamac.assert_not_called()
 
@@ -284,6 +343,29 @@ class TestKernelRemove(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         pamac.assert_not_called()
+
+    def test_hand_built_kernel_is_no_spare(self):
+        manager = FakeKernels()
+        manager.installed = [
+            {"name": "linux618", "version": "6.18.55-1", "installed": True},
+            {"name": "6.9.0-custom", "installed": True, "source": "manual"},
+        ]
+        manager.get_running_kernel_package = lambda: "6.9.0-custom"
+        code, _out, _err, pamac, _e = _run(
+            kernel_cli._remove, _args(name="linux618", yes=True), manager
+        )
+        self.assertEqual(code, 1)
+        pamac.assert_not_called()
+
+    def test_pamac_failure_is_reported(self):
+        code, _out, err, _pamac, _e = _run(
+            kernel_cli._remove,
+            _args(name="linux618", yes=True),
+            FakeKernels(),
+            pamac=1,
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("exit code 1", err)
 
     def test_not_a_manual_kernel(self):
         code, _out, _err, pamac, _e = _run(
