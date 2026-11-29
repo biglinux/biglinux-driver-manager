@@ -259,8 +259,8 @@ class DriverDialog(Adw.Application):
                 ],
                 start_new_session=True,
             )
-        except OSError:
-            pass
+        except OSError as error:
+            print(f"Driver Manager not started: {error}", file=sys.stderr)
         # Give a moment for the process to spawn, then quit
         GLib.timeout_add(500, self.quit)
 
