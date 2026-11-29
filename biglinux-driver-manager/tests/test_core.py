@@ -38,6 +38,9 @@ class TestCoreUnderTest(unittest.TestCase):
             "big-driver-manager-cli/usr/share/big-driver-manager-cli"
         )
         expected = Path(os.environ.get("BDM_CLI_DIR", checkout)).resolve()
+        installed = Path("/usr/share/big-driver-manager-cli")
+        if os.geteuid() == 0 and (installed / "core").is_dir():
+            expected = installed  # root never reads BDM_CLI_DIR (core_path)
         self.assertTrue(
             Path(core.__file__).resolve().is_relative_to(expected), core.__file__
         )
