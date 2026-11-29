@@ -65,8 +65,8 @@ def _blacklist_key(category: str, vid: str, did: str, package: str) -> str:
 def _is_blacklisted(key: str) -> bool:
     """True if the user chose "Don't alert for this device again".
 
-    Checked here because udev-notify.sh (hotplug) runs as root and never
-    reads the user's list — only the login check did.
+    Checked here, where the hotplug notice and the login check both arrive:
+    udev-notify.sh runs as root and cannot read the user's list.
     """
     try:
         ignored = _load_blacklist()

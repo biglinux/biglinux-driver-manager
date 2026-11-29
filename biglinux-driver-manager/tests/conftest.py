@@ -29,8 +29,15 @@ import pytest
 # from the environment when the modules under test are imported, below.
 os.environ["LANGUAGE"] = "C"
 
-# The core lives in big-driver-manager-cli; core_path finds it (installed, the
-# sibling clone, or $BDM_CLI_DIR) before any test imports from it.
+# The core lives in big-driver-manager-cli; core_path prefers $BDM_CLI_DIR to
+# the installed copy, so the tests run this checkout's core unless told otherwise.
+os.environ.setdefault(
+    "BDM_CLI_DIR",
+    str(
+        Path(__file__).resolve().parents[2]
+        / "big-driver-manager-cli/usr/share/big-driver-manager-cli"
+    ),
+)
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager")
 )

@@ -26,6 +26,10 @@ cli = _load_cli()
 
 
 class TestExecution(unittest.TestCase):
+    def test_loads_checkout_core(self):
+        core = REPO_ROOT / "usr/share/big-driver-manager-cli"
+        self.assertTrue(Path(cli.gpu_cli.__file__).resolve().is_relative_to(core))
+
     def _run_as_root(self, argv):
         with (
             patch.object(cli, "is_root", return_value=True),
@@ -51,19 +55,35 @@ class TestExecution(unittest.TestCase):
             ],
         }
         for argv, expected in cases.items():
-            for root in (False, True):
+            with (
+                self.subTest(argv=argv),
+                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
+                patch.object(cli.kernel_cli, "elevate") as elevate,
+                patch.object(cli.os, "execve") as execve,
+                patch.object(cli, "_still_installed", return_value=[]),
+            ):
+                self.assertEqual(cli.main(list(argv)), 0)
+            pamac.assert_called_once_with(expected)
+            elevate.assert_not_called()
+            execve.assert_not_called()
+
+    def test_root_off_live_media_refused(self):
+        # A kept polkit authorization must not hand Pamac, run as root, to
+        # whoever holds stdin.
+        with TemporaryDirectory() as t:
+            for argv in (["install", "x"], ["remove", "--recursive", "x"]):
                 with (
-                    self.subTest(argv=argv, root=root),
-                    patch.object(cli, "is_root", return_value=root),
-                    patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
-                    patch.object(cli.kernel_cli, "elevate") as elevate,
-                    patch.object(cli.os, "execve") as execve,
-                    patch.object(cli, "_still_installed", return_value=[]),
+                    self.subTest(argv=argv),
+                    patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+                    patch.object(cli.KernelManager, "running_kernel_in") as kernel,
+                    patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                    patch.object(cli, "_still_installed") as still,
                 ):
-                    self.assertEqual(cli.main(list(argv)), 0)
-                pamac.assert_called_once_with(expected)
-                elevate.assert_not_called()
-                execve.assert_not_called()
+                    code, execve = self._run_as_root(argv)
+                self.assertEqual(code, cli.EXIT_USAGE)
+                for never_run in (kernel, pamac, still, execve):
+                    never_run.assert_not_called()
 
     def test_remove_kept_by_pamac_fails(self):
         # Pamac's --unneeded leaves a package others need and still exits 0.
@@ -83,6 +103,24 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
                 self.assertEqual(cli.main(argv), 1)
+
+    def test_pamac_never_runs_as_root(self):
+        # Every verb that hands packages to Pamac: gpu remove stands for
+        # kernel, mesa and gpu install, which reach Pamac the same way.
+        with (
+            TemporaryDirectory() as t,
+            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(cli.gpu_cli, "is_root", return_value=True),
+            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            patch.object(cli.gpu_cli, "nvidia_removal", return_value=["nvidia-utils"]),
+            patch.object(cli.gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(cli.gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(cli.kernel_cli.subprocess, "Popen") as popen,
+        ):
+            self.assertEqual(cli.main(["gpu", "remove"]), cli.EXIT_USAGE)
+            with self.assertRaises(cli.PrivilegedRequestError):
+                cli.kernel_cli.run_pamac(["install", "linux-big"])
+        popen.assert_not_called()
 
     def test_removed_package_provided_by_another_is_gone(self):
         # pacman -Qq libgl prints libglvnd, which provides it.

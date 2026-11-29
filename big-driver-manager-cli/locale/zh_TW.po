@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -97,7 +97,9 @@ msgstr "命令"
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
-msgstr "BigLinux 與 BigCommunity 的驅動程式與核心：偵測硬體、安裝顯示卡驅動程式，並連同模組一起安裝核心。"
+msgstr ""
+"BigLinux 與 BigCommunity 的驅動程式與核心：偵測硬體、安裝顯示卡驅動程式，並連"
+"同模組一起安裝核心。"
 
 #: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
@@ -212,15 +214,18 @@ msgstr "{}：沒有受支援的 NVIDIA 驅動程式，保留 nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
-msgstr "SDDM 在軟體設定之後讀取的某個檔案設定了 GreeterEnvironment；SDDM 的登入畫面仍使用硬體驅動程式。"
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"SDDM 在軟體設定之後讀取的某個檔案設定了 GreeterEnvironment；SDDM 的登入畫面仍"
+"使用硬體驅動程式。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
-msgstr "有核心尚無 NVIDIA 驅動程式模組；它將在沒有 NVIDIA 驅動程式的情況下開機。"
+msgstr ""
+"有核心尚無 NVIDIA 驅動程式模組；它將在沒有 NVIDIA 驅動程式的情況下開機。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -259,6 +264,10 @@ msgid "Hybrid"
 msgstr "混合"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "在 chroot 中：圖形設定維持不變。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "安裝"
@@ -270,13 +279,14 @@ msgstr "安裝指令：{}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
-"安裝本機所需的驅動程式。在已安裝的系統上，由 Pamac 安裝並在終端機中詢問，接著以管理員身分設定系統檔案；在 Live 媒體上以及使用 --root "
-"或 --pmconfig 時，由 pacman 安裝。"
+"安裝本機所需的驅動程式。在已安裝的系統上，由 Pamac 安裝並在終端機中詢問，接著"
+"以管理員身分設定系統檔案；在 Live 媒體上以及使用 --root 或 --pmconfig 時，由 "
+"pacman 安裝。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -322,11 +332,11 @@ msgstr "軟體庫中缺少的 NVIDIA 驅動程式套件：{}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
-"儘管備援設定已封鎖，NVIDIA 仍被載入；不再重新啟動。請在文字主控台中重建 initramfs（mkinitcpio -P）或移除 NVIDIA "
-"驅動程式。"
+"儘管備援設定已封鎖，NVIDIA 仍被載入；不再重新啟動。請在文字主控台中重建 "
+"initramfs（mkinitcpio -P）或移除 NVIDIA 驅動程式。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
@@ -408,8 +418,8 @@ msgstr "無法卸載 NVIDIA 模組；請重新啟動並選擇不含專有驅動�
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr "已安裝 NVIDIA 專有驅動程式：請先用 'big-drivers gpu remove' 將其移除。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -436,8 +446,8 @@ msgstr "無法讀取已安裝的套件；未做任何變更。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr "使用軟體算圖後登入畫面仍未出現；不會再次重新啟動。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -467,16 +477,20 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "選擇混合顯示卡機器使用哪個 GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr "顯示管理員失敗後，以軟體算繪或 nouveau 繪製登入畫面（OnFailure）"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr "登入畫面未出現時，以軟體算繪或 nouveau 繪製它（服務）"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "來自核心命令列的 driver=free|nonfree（Live 媒體）"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "顯示管理員失敗後退回 nouveau（OnFailure）"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "登入畫面未出現時退回 nouveau（服務）"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -585,7 +599,9 @@ msgstr "{} 失敗；將在下次開機時載入"
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
-msgstr "{}，且核心命令列中的 module_blacklist= 禁用了 nouveau：本次開機 NVIDIA GPU 沒有驅動程式"
+msgstr ""
+"{}，且核心命令列中的 module_blacklist= 禁用了 nouveau：本次開機 NVIDIA GPU 沒"
+"有驅動程式"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -595,11 +611,12 @@ msgstr "{}：退回開放原始碼 NVIDIA 驅動程式 nouveau"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
-"/etc/lightdm/lightdm.conf 設定了 display-setup-script，LightDM "
-"會執行它而非此模式的指令碼：請將該行移到 /etc/lightdm/lightdm.conf.d 中的一個檔案裡，此模式會在自己的指令碼之後執行它"
+"/etc/lightdm/lightdm.conf 設定了 display-setup-script，LightDM 會執行它而非此"
+"模式的指令碼：請將該行移到 /etc/lightdm/lightdm.conf.d 中的一個檔案裡，此模式"
+"會在自己的指令碼之後執行它"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -609,7 +626,8 @@ msgstr "GPU 模式需要一個內建 GPU 和一個 NVIDIA GPU"
 msgid ""
 "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
 "integrated GPU on the screen"
-msgstr "重新啟動後 Xorg 工作階段由 NVIDIA 驅動；Wayland 工作階段仍由內建 GPU 繪製畫面"
+msgstr ""
+"重新啟動後 Xorg 工作階段由 NVIDIA 驅動；Wayland 工作階段仍由內建 GPU 繪製畫面"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "the initramfs must be rebuilt (mkinitcpio -P)"
@@ -637,13 +655,17 @@ msgid ""
 "Install a kernel with its headers and the modules the running kernel uses. "
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
-msgstr "安裝核心及其標頭檔，以及執行中核心所使用的模組。本程式詢問後，pamac install 會顯示交易並自行請求確認。"
+msgstr ""
+"安裝核心及其標頭檔，以及執行中核心所使用的模組。本程式詢問後，pamac install "
+"會顯示交易並自行請求確認。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
-msgstr "連同執行中核心所用的模組（NVIDIA、Broadcom Wi-Fi、VirtualBox...）一起安裝與移除核心。"
+msgstr ""
+"連同執行中核心所用的模組（NVIDIA、Broadcom Wi-Fi、VirtualBox...）一起安裝與移"
+"除核心。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
@@ -706,6 +728,14 @@ msgid "Packages:"
 msgstr "套件："
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac 以您自己的使用者身分執行：請不要使用 sudo 或 pkexec 執行此命令，Pamac "
+"會自行詢問密碼。"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "移除核心"
 
@@ -713,7 +743,9 @@ msgstr "移除核心"
 msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
-msgstr "移除核心及其模組，但絕不移除執行中的核心。本程式詢問後，pamac remove 會顯示交易並自行請求確認。"
+msgstr ""
+"移除核心及其模組，但絕不移除執行中的核心。本程式詢問後，pamac remove 會顯示交"
+"易並自行請求確認。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
@@ -888,15 +920,18 @@ msgstr "此版本的 linux-big 模組仍在發佈中。請幾分鐘後再試。"
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
 "您目前的核心使用的驅動程式模組尚未提供 linux-big 版本：\n"
 "{}\n"
 "\n"
-"缺少這些模組時，linux-big 將無法載入這些驅動程式（例如 NVIDIA 驅動程式），因此目前暫不提供安裝。"
+"缺少這些模組時，linux-big 將無法載入這些驅動程式（例如 NVIDIA 驅動程式），因"
+"此目前暫不提供安裝。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -945,7 +980,9 @@ msgstr "切換 Mesa？"
 msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
-msgstr "在各變體之間切換 Mesa 圖形堆疊。Pamac 會安裝該變體的套件，並在做出任何變更前顯示它們將取代的內容。"
+msgstr ""
+"在各變體之間切換 Mesa 圖形堆疊。Pamac 會安裝該變體的套件，並在做出任何變更前"
+"顯示它們將取代的內容。"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -969,8 +1006,8 @@ msgid "show the packages switching would install"
 msgstr "顯示切換將安裝的套件"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "在 Mesa 變體之間切換（stable、tkg、amber）"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "在 Mesa 變體之間切換（stable、big、tkg、amber）"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -982,13 +1019,13 @@ msgstr "變體清單，標示使用中的"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "切換後 {} 不是使用中的 Mesa。"
+msgid "{} driver applied successfully!"
+msgstr "{} 驅動程式已成功套用！"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} 驅動程式已成功套用！"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "切換後 {} 不是使用中的 Mesa。"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -998,7 +1035,9 @@ msgstr "視訊處於安全模式"
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
-msgstr "視訊驅動程式未能啟動，因此畫面在沒有加速的情況下繪製，可能較慢。請使用驅動程式管理員修復。"
+msgstr ""
+"視訊驅動程式未能啟動，因此畫面在沒有加速的情況下繪製，可能較慢。請使用驅動程"
+"式管理員修復。"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -1006,13 +1045,36 @@ msgstr "沒有視訊驅動程式"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
-msgstr "未載入視訊驅動程式：畫面使用電腦的基本視訊，解析度固定且沒有加速。請使用驅動程式管理員安裝驅動程式。"
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"未載入視訊驅動程式：畫面使用電腦的基本視訊，解析度固定且沒有加速。請使用驅動"
+"程式管理員安裝驅動程式。"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "開啟驅動程式管理員"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ {} 驅動程式已成功套用！"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install 和 remove 以您自己的使用者身分執行，不要使用 sudo 或 pkexec："
+#~ "Pamac 會自行詢問密碼。"
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "顯示管理員失敗後退回 nouveau（OnFailure）"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "登入畫面未出現時退回 nouveau（服務）"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "在 Mesa 變體之間切換（stable、tkg、amber）"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "安裝或移除驅動程式需要認證"
@@ -1046,7 +1108,9 @@ msgstr "開啟驅動程式管理員"
 #~ msgid ""
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr "在各變體之間切換 Mesa 圖形堆疊。舊變體會在單一交易中被取代：不會移除任何相依 Mesa 的套件。"
+#~ msgstr ""
+#~ "在各變體之間切換 Mesa 圖形堆疊。舊變體會在單一交易中被取代：不會移除任何相"
+#~ "依 Mesa 的套件。"
 
 #~ msgid "show what switching would do"
 #~ msgstr "顯示切換將執行的動作"

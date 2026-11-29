@@ -54,6 +54,19 @@ class TestVideoNotice(unittest.TestCase):
         self.assertEqual(notice(["simple-framebuffer", "amdgpu"]), "")
 
     def test_the_action_opens_the_video_page(self):
+        code, opened = self._answer("open")
+        self.assertEqual(code, 0)
+        self.assertEqual(opened, "--page video\n")
+
+    def test_dismissed_notice_succeeds(self):
+        # The user unit fails when the script exits non-zero.
+        code, opened = self._answer("")
+        self.assertEqual(code, 0)
+        self.assertIsNone(opened)
+
+    def _answer(self, choice: str) -> tuple[int, str | None]:
+        """Exit code and what the Driver Manager was started with when the
+        notification returns *choice*."""
         with TemporaryDirectory() as t:
             drm, bin_dir = Path(t) / "drm", Path(t) / "bin"
             (drm / "card0" / "device").mkdir(parents=True)
@@ -64,7 +77,7 @@ class TestVideoNotice(unittest.TestCase):
             bin_dir.mkdir()
             opened = Path(t) / "opened"
             for name, body in (
-                ("notify-send", "echo open"),  # the user chose the action
+                ("notify-send", f"echo {choice}"),
                 ("big-driver-manager", f'printf "%s\\n" "$*" > {opened}'),
             ):
                 (bin_dir / name).write_text(f"#!/bin/sh\n{body}\n")
@@ -73,5 +86,5 @@ class TestVideoNotice(unittest.TestCase):
                 "PATH": f"{bin_dir}:/usr/bin",
                 "BIG_DRIVER_MANAGER_DRM": str(drm),
             }
-            subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
-            self.assertEqual(opened.read_text(), "--page video\n")
+            result = subprocess.run([str(SCRIPT)], env=env, check=False, timeout=10)
+            return result.returncode, opened.read_text() if opened.exists() else None

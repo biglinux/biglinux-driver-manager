@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/GTK-4.0-4A86CF?logo=gtk&logoColor=white" alt="GTK 4.0">
   <img src="https://img.shields.io/badge/Adwaita-1.0-4A86CF" alt="Adwaita">
   <img src="https://img.shields.io/badge/Platform-Arch%20Linux-1793D1?logo=archlinux&logoColor=white" alt="Arch Linux">
-  <img src="https://img.shields.io/badge/Translations-29%20languages-green" alt="29 Languages">
+  <img src="https://img.shields.io/badge/Translations-30%20languages-green" alt="30 Languages">
 </p>
 
 ---
@@ -23,8 +23,8 @@
 
 **Big Driver Manager** is a GTK4/Adwaita desktop application designed for [BigLinux](https://www.biglinux.com.br/) and other Arch-based distributions. It provides an intuitive graphical interface for two critical system management tasks:
 
-- **Kernel Management** — Install, remove, and switch between available Linux kernels with full visibility into version, type (LTS, RT, Xanmod), and current usage status.
-- **Mesa Video Driver Management** — Switch between Mesa driver variants (Stable, Amber, TKG-Stable, TKG-Git) with automated conflict resolution and clear risk descriptions.
+- **Kernel Management**: install, remove, and switch between available Linux kernels with full visibility into version, type (LTS, RT, Xanmod), and current usage status.
+- **Mesa Video Driver Management**: switch between Mesa driver variants (Stable, BigLinux, TKG-Stable, TKG-Git, Amber) through Pamac, with clear risk descriptions.
 
 ## Screenshots
 
@@ -40,31 +40,29 @@
 - Badge indicators for **LTS**, **RT**, and **In Use** status
 
 ### Mesa Video Driver Management
-- Switch between four Mesa driver variants:
-  - **Stable** — Official Mesa release (Recommended)
-  - **Amber** — Classic OpenGL for legacy hardware
-  - **TKG-Stable** — Custom performance-patched build
-  - **TKG-Git** — Bleeding-edge development version
-- Automatic conflict resolution during driver switching
-- Clear risk labels: *Recommended*, *Legacy*, *Performance*, *DEV*
+- Switch between five Mesa driver variants:
+  - **Stable**: official Mesa release (Recommended)
+  - **BigLinux**: the latest Mesa release, built by BigLinux with its own LLVM
+  - **Amber**: classic OpenGL for legacy hardware
+  - **TKG-Stable**: custom performance-patched build
+  - **TKG-Git**: bleeding-edge development version
+- Pamac shows what the new variant replaces before anything changes
+- Clear risk labels: *Recommended*, *New*, *Legacy*, *Performance*, *DEV*
 
 ### User Experience
 - Modern GTK4/Adwaita interface with dark theme support
-- System accent color integration on tab buttons
 - Asynchronous data loading with spinner indicators
 - Real-time terminal output during operations
-- Progress tracking for install/remove operations
-- Toast notifications for user feedback
 
 ### Internationalization
 - Full translation support via GNU gettext
-- **29 languages** included: Bulgarian, Czech, Danish, German, Greek, English, Spanish, Estonian, Finnish, French, Hebrew, Croatian, Hungarian, Icelandic, Italian, Japanese, Korean, Dutch, Norwegian, Polish, Portuguese, Brazilian Portuguese, Romanian, Russian, Slovak, Swedish, Turkish, Ukrainian, and Chinese
+- **30 languages** included: Belarusian, Bulgarian, Czech, Danish, German, Greek, Spanish, Estonian, Finnish, French, Hebrew, Croatian, Hungarian, Icelandic, Italian, Japanese, Korean, Norwegian Bokmål, Dutch, Polish, Portuguese, Brazilian Portuguese, Romanian, Russian, Slovak, Swedish, Turkish, Ukrainian, Simplified Chinese and Traditional Chinese
 
 ## Architecture
 
 The interface only draws. Detection, the driver database and everything that
-changes the system live in [big-driver-manager-cli](https://github.com/biglinux/big-driver-manager-cli),
-which this package depends on: `core/` is imported from
+changes the system live in [big-driver-manager-cli](../big-driver-manager-cli/README.md),
+in this repository, which this package depends on: `core/` is imported from
 `/usr/share/big-driver-manager-cli`. Every package change opens
 `pamac-installer` as the user, for one transaction that Pamac reviews and
 confirms; what else needs root runs as `pkexec big-driver-manager-cli <verb>`.
@@ -75,7 +73,7 @@ usr/share/big-driver-manager/
 ├── core_path.py             # Finds the core shipped by big-driver-manager-cli
 ├── ui/
 │   ├── application.py       # Adw.Application subclass
-│   ├── window.py            # Main window with tab navigation
+│   ├── window.py            # Main window with sidebar navigation
 │   ├── base_page.py         # Base page with shared UI patterns
 │   ├── kernel_page.py       # Kernel management interface
 │   ├── mesa_page.py         # Mesa driver management interface
@@ -107,7 +105,7 @@ usr/share/big-driver-manager/
 ### From BigLinux Repository
 
 ```bash
-sudo pacman -S big-driver-manager
+sudo pacman -S biglinux-driver-manager
 ```
 
 ### From Source
@@ -164,12 +162,12 @@ Translation files are located in the `locale/` directory. To contribute a new tr
 
 1. Copy the template file:
    ```bash
-   cp locale/big-driver-manager.pot locale/<lang_code>.po
+   cp locale/biglinux-driver-manager.pot locale/<lang_code>.po
    ```
 2. Translate the `msgstr` entries in the new `.po` file
 3. Compile the translation:
    ```bash
-   msgfmt locale/<lang_code>.po -o usr/share/locale/<lang_code>/LC_MESSAGES/big-driver-manager.mo
+   msgfmt locale/<lang_code>.po -o usr/share/locale/<lang_code>/LC_MESSAGES/biglinux-driver-manager.mo
    ```
 
 ## Contributing

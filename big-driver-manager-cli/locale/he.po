@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -214,8 +214,8 @@ msgstr "{}: אין מנהל התקן נתמך של NVIDIA, נשאר nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "קובץ ש-SDDM קורא אחרי הגדרות התוכנה מגדיר את GreeterEnvironment; מסך הכניסה "
 "של SDDM נשאר עם מנהל ההתקן של החומרה."
@@ -265,6 +265,10 @@ msgid "Hybrid"
 msgstr "היברידי"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "בתוך chroot: הגדרות הגרפיקה נשארות כפי שהן."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "התקנה"
@@ -276,14 +280,14 @@ msgstr "ניתן להתקין אותו עם: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
 "מתקין את מנהלי ההתקנים שהמחשב הזה צריך. במערכת מותקנת Pamac מתקין אותם ושואל "
-"במסוף, ולאחר מכן קובצי המערכת מוגדרים כמנהל; במדיה חיה ועם --root או "
-"--pmconfig, pacman מתקין אותם."
+"במסוף, ולאחר מכן קובצי המערכת מוגדרים כמנהל; במדיה חיה ועם --root או --"
+"pmconfig, pacman מתקין אותם."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -329,8 +333,8 @@ msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA עדיין נטען למרות שהחלופה חוסמת אותו; לא תתבצע הפעלה מחדש נוספת. יש "
 "לבנות מחדש את ה-initramfs (mkinitcpio -P) או להסיר את מנהל ההתקן של NVIDIA "
@@ -413,13 +417,13 @@ msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
-"לא ניתן לפרוק את מודולי NVIDIA; יש להפעיל מחדש ולבחור ברשומת האתחול ללא מנהלי"
-" התקנים קנייניים."
+"לא ניתן לפרוק את מודולי NVIDIA; יש להפעיל מחדש ולבחור ברשומת האתחול ללא "
+"מנהלי התקנים קנייניים."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "מנהל ההתקן הקנייני של NVIDIA מותקן: יש להסיר אותו קודם באמצעות 'big-drivers "
 "gpu remove'."
@@ -448,8 +452,8 @@ msgstr "לא ניתן היה לקרוא את החבילות המותקנות; ד
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr "מסך הכניסה לא הופיע גם בעיבוד תוכנה; הוא לא יופעל מחדש שוב."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -479,16 +483,21 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "בחירת ה-GPU שמפעיל מחשב היברידי"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"ציור מסך הכניסה בתוכנה, או עם nouveau, לאחר כשל של מנהל התצוגה (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr "ציור מסך הכניסה בתוכנה, או עם nouveau, כשהוא לא מופיע (שירות)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree משורת הפקודה של הליבה (מדיה חיה)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "חזרה ל-nouveau לאחר כשל של מנהל התצוגה (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "חזרה ל-nouveau כשלא מופיע מסך כניסה (שירות)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -609,12 +618,12 @@ msgstr "{}: חוזר ל-nouveau, מנהל ההתקן בקוד פתוח עבור 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf מגדיר display-setup-script, ש-LightDM מריץ במקום "
-"הסקריפט של מצב זה: יש להעביר את השורה לקובץ ב-/etc/lightdm/lightdm.conf.d, שם"
-" מצב זה מריץ אותו אחרי הסקריפט שלו"
+"הסקריפט של מצב זה: יש להעביר את השורה לקובץ ב-/etc/lightdm/lightdm.conf.d, "
+"שם מצב זה מריץ אותו אחרי הסקריפט שלו"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -725,6 +734,14 @@ msgstr "דבר לא שונה."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "חבילות:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac רץ כמשתמש שלך: הפעל זאת ללא sudo או pkexec, ו-Pamac יבקש את הסיסמה "
+"בעצמו."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -911,15 +928,19 @@ msgstr "המודולים של linux-big לגרסה זו עדיין מתפרסמ�
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"הליבה הנוכחי שלך משתמש במודולים של מנהלי התקנים שעדיין אינם זמינים עבור linux-big:\n"
+"הליבה הנוכחי שלך משתמש במודולים של מנהלי התקנים שעדיין אינם זמינים עבור "
+"linux-big:\n"
 "{}\n"
 "\n"
-"בלעדיהם, linux-big יופעל ללא מנהלי ההתקנים האלה (למשל ללא מנהל התקן NVIDIA), ולכן הוא אינו מוצע כרגע."
+"בלעדיהם, linux-big יופעל ללא מנהלי ההתקנים האלה (למשל ללא מנהל התקן NVIDIA), "
+"ולכן הוא אינו מוצע כרגע."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -969,8 +990,8 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. Pamac מתקין את החבילות של הגרסה"
-" ומציג מה הן מחליפות לפני שמשהו משתנה."
+"מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. Pamac מתקין את החבילות של "
+"הגרסה ומציג מה הן מחליפות לפני שמשהו משתנה."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -994,8 +1015,8 @@ msgid "show the packages switching would install"
 msgstr "הצגת החבילות שההחלפה תתקין"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "מעבר בין גרסאות Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "מעבר בין גרסאות Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1007,13 +1028,13 @@ msgstr "הגרסאות, עם סימון של זו שבשימוש"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
+msgid "{} driver applied successfully!"
+msgstr "מנהל ההתקן {} הוחל בהצלחה!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ מנהל ההתקן {} הוחל בהצלחה!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1033,8 +1054,9 @@ msgstr "אין מנהל התקן לווידאו"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "לא נטען מנהל התקן לווידאו: המסך משתמש בווידאו הבסיסי של המחשב, ברזולוציה "
 "קבועה וללא האצה. יש להשתמש במנהל מנהלי ההתקנים כדי להתקין אחד."
@@ -1042,6 +1064,26 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "פתיחת מנהל מנהלי ההתקנים"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ מנהל ההתקן {} הוחל בהצלחה!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install ו-remove רצים כמשתמש שלך, ללא sudo או pkexec: Pamac מבקש את "
+#~ "הסיסמה בעצמו."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "חזרה ל-nouveau לאחר כשל של מנהל התצוגה (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "חזרה ל-nouveau כשלא מופיע מסך כניסה (שירות)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "מעבר בין גרסאות Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "נדרש אימות כדי להתקין או להסיר מנהלי התקנים"
@@ -1076,8 +1118,8 @@ msgstr "פתיחת מנהל מנהלי ההתקנים"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. הגרסה הישנה מוחלפת בטרנזקציה "
-#~ "אחת: שום דבר שתלוי ב-Mesa לא מוסר."
+#~ "מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. הגרסה הישנה מוחלפת "
+#~ "בטרנזקציה אחת: שום דבר שתלוי ב-Mesa לא מוסר."
 
 #~ msgid "show what switching would do"
 #~ msgstr "הצגת מה שההחלפה תעשה"

@@ -37,7 +37,6 @@ from core.kernel_manager import KernelManager
 from core.privileged import (
     MHWD,
     MHWD_BUSES,
-    PACMAN,
     PrivilegedRequestError,
     cli_to_pacman,
     cli_to_pamac,
@@ -165,13 +164,19 @@ def _flags(args: argparse.Namespace) -> list[str]:
     ]
 
 
-def _command(args: argparse.Namespace) -> list[str]:
+def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
+    """(True, Pamac's arguments) for a package request run as the user;
+    (False, argv) for what runs as root: mhwd, or pacman on live media."""
     if args.verb == "mhwd":
-        return [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
-    if is_root() and gpu_cli.LIVE_MARKER.exists():
-        # Live media, as root: nobody there to answer Pamac's questions.
-        return cli_to_pacman(args.verb, _flags(args), args.packages)
-    return cli_to_pamac(args.verb, _flags(args), args.packages)
+        return False, [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
+    if not is_root():
+        return True, cli_to_pamac(args.verb, _flags(args), args.packages)
+    # Pamac never runs as root (kernel_cli.run_pamac): refused here, before
+    # the running kernel is looked up.
+    if not gpu_cli.LIVE_MARKER.exists():
+        raise kernel_cli.pamac_as_root_refused()
+    # Live media, as root: nobody there to answer Pamac's questions.
+    return False, cli_to_pacman(args.verb, _flags(args), args.packages)
 
 
 def _still_installed(packages: list[str]) -> list[str]:
@@ -206,14 +211,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb is None:
         parser.print_help()
         return 0
-    if args.verb == "kernel":
-        return kernel_cli.run(args)
-    if args.verb == "gpu":
-        return gpu_cli.run(args)
-    if args.verb == "mesa":
-        return mesa_cli.run(args)
     try:
-        command = _command(args)
+        if args.verb == "kernel":
+            return kernel_cli.run(args)
+        if args.verb == "gpu":
+            return gpu_cli.run(args)
+        if args.verb == "mesa":
+            return mesa_cli.run(args)
+        to_pamac, command = _command(args)
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
@@ -229,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-    if args.verb != "mhwd" and command[0] != PACMAN:
+    if to_pamac:
         # Pamac as the caller: it shows the transaction, asks and authenticates.
         if kernel_cli.run_pamac(command) != 0:
             return 1

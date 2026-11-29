@@ -4,7 +4,7 @@ Big Driver Manager - Video Drivers Page
 List-based layout:
   - GPU detection card at top
   - Mesa drivers as boxed-list with human names
-  - MHWD drivers as separate boxed-list section
+  - Video drivers (NVIDIA, virtual machine tools) by vendor and purpose
 """
 
 import os
@@ -50,12 +50,12 @@ class MesaSection(BaseSection):
     def __init__(self) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self.mesa_manager = MesaManager()
-        # Video drivers through big-driver-manager-cli (no mhwd)
+        # Video drivers, installed and set up by big-driver-manager-cli
         self.video_drivers = GpuDriverManager()
         self.pkg_manager = PackageManager.get_default()
         self._show_all = False
-        self._mhwd_all_drivers: list[VideoDriver] = []
-        self._mhwd_row_widgets: list[tuple[Gtk.Box, VideoDriver]] = []
+        self._all_video_drivers: list[VideoDriver] = []
+        self._video_driver_rows: list[tuple[Gtk.Box, VideoDriver]] = []
         self._gpu_vendors: set[str] = set()
         self._active_mesa: str = ""
         self._has_nvidia_proprietary: bool = False
@@ -99,12 +99,12 @@ class MesaSection(BaseSection):
         self,
         drivers: list[dict],
         gpu_info: dict | None,
-        mhwd_drivers: list[VideoDriver],
+        video_drivers: list[VideoDriver],
         repo_set: set[str] | None = None,
     ) -> None:
         """Receive pre-computed data from window (skip redundant queries)."""
         self._repo_set = repo_set or None
-        self._populate_all(drivers, gpu_info, mhwd_drivers)
+        self._populate_all(drivers, gpu_info, video_drivers)
 
     # ------------------------------------------------------------------
     # UI construction
@@ -377,7 +377,7 @@ class MesaSection(BaseSection):
         self,
         drivers: list[dict],
         gpu_info: dict | None,
-        mhwd_drivers: list[VideoDriver],
+        video_drivers: list[VideoDriver],
     ) -> bool:
         self._hide_loading()
         self._update_gpu_card(gpu_info)
@@ -395,7 +395,7 @@ class MesaSection(BaseSection):
         # Show/hide NVIDIA note in Mesa variant card
         self._mesa_nvidia_note.set_visible(has_nvidia_prop)
         self._update_mesa_list(drivers)
-        self._build_vendor_sections(mhwd_drivers)
+        self._build_vendor_sections(video_drivers)
         return False
 
     # ------------------------------------------------------------------
@@ -555,7 +555,7 @@ class MesaSection(BaseSection):
         the command line checks it (on the worker thread)."""
 
         def applied(success: bool) -> None:
-            if success and self.mesa_manager._get_active_driver() != plan.driver_id:
+            if success and self.mesa_manager.active_driver() != plan.driver_id:
                 output_callback(
                     _("{} is not the Mesa in use after the switch.").format(name)
                 )
@@ -584,10 +584,10 @@ class MesaSection(BaseSection):
         self._request_refresh()
 
     # ------------------------------------------------------------------
-    # Per-vendor sections (replaces old MHWD + GPU packages sections)
+    # Per-vendor sections: video drivers and GPU packages
     # ------------------------------------------------------------------
 
-    _HIDDEN_MHWD = frozenset(
+    _HIDDEN_VIDEO_DRIVERS = frozenset(
         {
             "video-nvidia-390xx",
             "video-rendition",
@@ -600,19 +600,19 @@ class MesaSection(BaseSection):
         }
     )
 
-    def _build_vendor_sections(self, mhwd_drivers: list[VideoDriver]) -> None:
+    def _build_vendor_sections(self, video_drivers: list[VideoDriver]) -> None:
         """Build sections by purpose (gaming, video, compute) + NVIDIA proprietary."""
         _init_purpose_sections()
         self._clear_box(self._vendor_container)
-        self._mhwd_all_drivers = list(mhwd_drivers)
-        self._mhwd_row_widgets = []
+        self._all_video_drivers = list(video_drivers)
+        self._video_driver_rows = []
         self._nvidia_installed: VideoDriver | None = None
 
-        # Classify MHWD drivers
+        # Classify the video drivers
         nvidia_drv: list[VideoDriver] = []
         other_drv: list[VideoDriver] = []
-        for d in mhwd_drivers:
-            if d.name in self._HIDDEN_MHWD:
+        for d in video_drivers:
+            if d.name in self._HIDDEN_VIDEO_DRIVERS:
                 continue
             if d.name == "video-virtualmachine" and not self._is_vm:
                 continue
@@ -623,7 +623,7 @@ class MesaSection(BaseSection):
             else:
                 other_drv.append(d)
 
-        # NVIDIA proprietary section (MHWD drivers)
+        # NVIDIA proprietary section
         if "nvidia" in self._gpu_vendors or nvidia_drv or self._show_all:
             self._build_nvidia_section(nvidia_drv)
 
@@ -688,7 +688,7 @@ class MesaSection(BaseSection):
         self._nvidia_one_version_lbl.add_css_class("dim-label")
         self._nvidia_one_version_lbl.set_visible(
             False
-        )  # Updated by _apply_mhwd_visibility
+        )  # Updated by _apply_video_driver_visibility
         inner.append(self._nvidia_one_version_lbl)
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -698,14 +698,14 @@ class MesaSection(BaseSection):
             key=lambda d: (not d.compatible, -d.priority, d.name),
         )
         for drv in sorted_drv:
-            row = self._build_mhwd_row(drv)
+            row = self._build_video_driver_row(drv)
             rows_box.append(row)
-            self._mhwd_row_widgets.append((row, drv))
+            self._video_driver_rows.append((row, drv))
 
         inner.append(rows_box)
         card.append(inner)
         self._vendor_container.append(card)
-        self._apply_mhwd_visibility()
+        self._apply_video_driver_visibility()
 
     def _build_purpose_section(self, section: dict) -> None:
         """Build a card-wrapped section for a purpose (gaming, video, compute)."""
@@ -903,9 +903,9 @@ class MesaSection(BaseSection):
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
         for drv in drivers:
-            row = self._build_mhwd_row(drv)
+            row = self._build_video_driver_row(drv)
             rows_box.append(row)
-            self._mhwd_row_widgets.append((row, drv))
+            self._video_driver_rows.append((row, drv))
 
         inner.append(rows_box)
         card.append(inner)
@@ -931,12 +931,12 @@ class MesaSection(BaseSection):
         self._show_all = show_all
         # While loading, the detection results to come are built with it.
         if self._loading_box is None:
-            self._build_vendor_sections(self._mhwd_all_drivers)
+            self._build_vendor_sections(self._all_video_drivers)
 
-    def _apply_mhwd_visibility(self) -> None:
-        """Toggle MHWD driver row visibility based on show_all flag."""
+    def _apply_video_driver_visibility(self) -> None:
+        """Toggle video driver row visibility based on show_all flag."""
         visible_nvidia_count = 0
-        for row, drv in self._mhwd_row_widgets:
+        for row, drv in self._video_driver_rows:
             if self._show_all or drv.installed:
                 show = True
             elif drv.compatible:
@@ -955,8 +955,8 @@ class MesaSection(BaseSection):
         if hasattr(self, "_nvidia_one_version_lbl"):
             self._nvidia_one_version_lbl.set_visible(visible_nvidia_count > 1)
 
-    def _build_mhwd_row(self, driver: VideoDriver) -> Gtk.Box:
-        """Build a card-style row for an MHWD driver."""
+    def _build_video_driver_row(self, driver: VideoDriver) -> Gtk.Box:
+        """Build a card-style row for a video driver."""
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         row.set_valign(Gtk.Align.CENTER)
         row.add_css_class("purpose-pkg-row")
@@ -1013,7 +1013,7 @@ class MesaSection(BaseSection):
             rm_btn.add_css_class("destructive-action")
             rm_btn.set_valign(Gtk.Align.CENTER)
             rm_btn.set_tooltip_text(_("Remove {}").format(driver.display_name))
-            rm_btn.connect("clicked", self._on_mhwd_remove_clicked, driver)
+            rm_btn.connect("clicked", self._on_video_driver_remove_clicked, driver)
             row.append(rm_btn)
         elif driver.is_nvidia and not driver.compatible:
             # The core refuses a branch that does not drive this GPU.
@@ -1032,14 +1032,14 @@ class MesaSection(BaseSection):
                     driver.display_name,
                 )
             )
-            btn.connect("clicked", self._on_mhwd_switch_clicked, driver)
+            btn.connect("clicked", self._on_video_driver_switch_clicked, driver)
             row.append(btn)
         else:
             btn = Gtk.Button(label=_("Install"))
             btn.set_valign(Gtk.Align.CENTER)
             btn.add_css_class("suggested-action")
             btn.set_tooltip_text(_("Install {}").format(driver.display_name))
-            btn.connect("clicked", self._on_mhwd_install_clicked, driver)
+            btn.connect("clicked", self._on_video_driver_install_clicked, driver)
             row.append(btn)
 
         # 470xx warning style
@@ -1049,10 +1049,10 @@ class MesaSection(BaseSection):
         return row
 
     # ------------------------------------------------------------------
-    # MHWD actions
+    # Video driver actions
     # ------------------------------------------------------------------
 
-    def _on_mhwd_install_clicked(
+    def _on_video_driver_install_clicked(
         self, _button: Gtk.Button, driver: VideoDriver
     ) -> None:
         free_label = _("open-source") if driver.free_driver else _("proprietary")
@@ -1073,10 +1073,10 @@ class MesaSection(BaseSection):
         dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_mhwd_install_confirm, driver)
+        dialog.connect("response", self._on_video_driver_install_confirm, driver)
         dialog.present(self.get_root())
 
-    def _on_mhwd_install_confirm(
+    def _on_video_driver_install_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
         if response != "install":
@@ -1085,10 +1085,12 @@ class MesaSection(BaseSection):
             self.video_drivers,
             _("Installing {}").format(driver.display_name),
             partial(self.video_drivers.install_driver, driver),
-            partial(self._mhwd_complete, driver.display_name, "install"),
+            partial(self._video_driver_complete, driver.display_name, "install"),
         )
 
-    def _on_mhwd_switch_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
+    def _on_video_driver_switch_clicked(
+        self, _button: Gtk.Button, driver: VideoDriver
+    ) -> None:
         installed = self._nvidia_installed
         current_name = installed.display_name if installed else ""
         dialog = Adw.AlertDialog()
@@ -1110,10 +1112,10 @@ class MesaSection(BaseSection):
         dialog.set_response_appearance("switch", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_mhwd_switch_confirm, driver)
+        dialog.connect("response", self._on_video_driver_switch_confirm, driver)
         dialog.present(self.get_root())
 
-    def _on_mhwd_switch_confirm(
+    def _on_video_driver_switch_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
         if response != "switch":
@@ -1122,10 +1124,12 @@ class MesaSection(BaseSection):
             self.video_drivers,
             _("Switching to {}").format(driver.display_name),
             partial(self.video_drivers.switch_driver, driver),
-            partial(self._mhwd_complete, driver.display_name, "switch"),
+            partial(self._video_driver_complete, driver.display_name, "switch"),
         )
 
-    def _on_mhwd_remove_clicked(self, _button: Gtk.Button, driver: VideoDriver) -> None:
+    def _on_video_driver_remove_clicked(
+        self, _button: Gtk.Button, driver: VideoDriver
+    ) -> None:
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Remove Driver"))
         dialog.set_body_use_markup(True)
@@ -1139,10 +1143,10 @@ class MesaSection(BaseSection):
         dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_mhwd_remove_confirm, driver)
+        dialog.connect("response", self._on_video_driver_remove_confirm, driver)
         dialog.present(self.get_root())
 
-    def _on_mhwd_remove_confirm(
+    def _on_video_driver_remove_confirm(
         self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
     ) -> None:
         if response != "remove":
@@ -1151,10 +1155,10 @@ class MesaSection(BaseSection):
             self.video_drivers,
             _("Removing {}").format(driver.display_name),
             partial(self.video_drivers.remove_driver, driver),
-            partial(self._mhwd_complete, driver.display_name, "remove"),
+            partial(self._video_driver_complete, driver.display_name, "remove"),
         )
 
-    def _mhwd_complete(
+    def _video_driver_complete(
         self, name: str, action: str, success: bool, hint: str | None
     ) -> None:
         if action == "switch":

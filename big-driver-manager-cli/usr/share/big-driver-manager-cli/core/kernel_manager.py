@@ -812,7 +812,9 @@ class KernelManager(BaseManager):
         packages: list[str] | None = None,
     ) -> None:
         """
-        Remove kernels and their modules in one Pamac transaction.
+        Remove kernels and their modules in one Pamac transaction, off the
+        calling thread: finding their modules and the running kernel asks
+        pacman.
 
         Args:
             kernels: The kernels to remove (dicts with at least "name").
@@ -821,6 +823,19 @@ class KernelManager(BaseManager):
             complete_callback: Callback function for completion notification.
             packages: Pre-computed package list. When provided, skips module detection.
         """
+        self._thread_launcher(
+            self._remove_kernels,
+            (kernels, packages, status_callback, output_callback, complete_callback),
+        )
+
+    def _remove_kernels(
+        self,
+        kernels: list[KernelInfo],
+        packages: list[str] | None,
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+    ) -> None:
         if packages is None:
             packages = [
                 package
@@ -854,9 +869,6 @@ class KernelManager(BaseManager):
             return
 
         self._logger.info("Removing kernels: %s", [k["name"] for k in kernels])
-        self.run_pamac_installer(
-            remove=packages,
-            status_callback=status_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
+        self._pamac_transaction(
+            [], packages, [], status_callback, output_callback, complete_callback
         )

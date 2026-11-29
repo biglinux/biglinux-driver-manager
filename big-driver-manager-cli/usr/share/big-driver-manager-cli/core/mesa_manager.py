@@ -133,17 +133,17 @@ class MesaManager(BaseManager):
         Returns:
             List of available Mesa drivers with their information.
         """
-        active_driver = self._get_active_driver(installed_set)
+        active = self.active_driver(installed_set)
 
         drivers = []
         for driver in self.drivers:
             driver_copy = driver.copy()
-            driver_copy["active"] = driver_copy["id"] == active_driver
+            driver_copy["active"] = driver_copy["id"] == active
             drivers.append(driver_copy)
 
         return drivers
 
-    def _get_active_driver(self, installed_set: set[str] | None = None) -> str:
+    def active_driver(self, installed_set: set[str] | None = None) -> str:
         """
         Determine which Mesa driver is currently active.
 

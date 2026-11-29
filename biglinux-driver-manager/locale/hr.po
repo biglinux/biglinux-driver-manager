@@ -16,14 +16,6 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "Instaliranje paketa"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "Uklanjanje paketa"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Baza podataka zaključana. Ponovni pokušaj za {} sekundi..."
@@ -55,24 +47,6 @@ msgstr "Naredba: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Greška: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "Operaciju je otkazao korisnik."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "Još uvijek radi... ({:.0%} dovršeno)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "Operacija otkazana"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "Operacija je otkazana."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -224,10 +198,6 @@ msgid "Please wait..."
 msgstr "Molimo pričekajte..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "Nastavite instalaciju u pamac prozoru koji je otvoren."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -237,15 +207,6 @@ msgid "Installing {}"
 msgstr "Instaliranje {}"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "Instaliranje preduvjeta za izgradnju: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "Instaliranje preduvjeta za izgradnju"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -253,19 +214,6 @@ msgstr "Instaliranje preduvjeta za izgradnju"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "Uklanjanje {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr "pamac-installer nije pronađen. Ne može se instalirati AUR paket {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"Nastavite instalaciju u prozoru pamac koji je otvoren. Ovaj dijalog samo "
-"prati rezultat."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -300,94 +248,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman je javio:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Drajver nije pronađen: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "Primjena drajvera {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "Pokretanje instalacije upravljačkog programa {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ Greška: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "Uklanjanje proturječnih paketa nije uspjelo."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "Uklanjanje sukoba: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "Uklanjanje sukobljenih paketa..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "Uklanjanje sukobljenih paketa"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "Provjera sukobljenih paketa..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "⚠️ Paket {} nije dostupan, preskače..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ Nema dostupnih paketa za instalaciju."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ Paket {} nije dostupan, preskačem..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "Instalacija: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "Instaliranje upravljačkog programa {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "Upravljački program uspješno primijenjen!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} upravljački program uspješno primijenjen!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "Instaliranje {} upravljačkog programa"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "Dovršeno"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "nije uspjelo"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -735,21 +595,12 @@ msgid "Install All"
 msgstr "Instaliraj sve"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "Instaliranje preporučenih paketa"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Svi preporučeni paketi uspješno instalirani!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "Instalacija paketa nije uspjela."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "Preuzimanje paketa..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -920,10 +771,6 @@ msgid "Running"
 msgstr "Pokrenut"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWD upravljački program"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktivan"
@@ -993,14 +840,6 @@ msgid ""
 msgstr ""
 "EEVDF planer s LTO, AutoFDO i Propeller optimizacijama. Izvrsno za igre i "
 "responzivnost radne površine."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"BigCommunity kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
-"Clang ThinLTO, Intel ispravci)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1123,15 +962,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"BigCommunity kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
-"Clang ThinLTO, Intel ispravci). Instalira se uz vaš trenutni kernel."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1194,6 +1024,11 @@ msgid "{} can't be installed yet"
 msgstr "{} se još ne može instalirati"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} se ne može ukloniti"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Your current kernel stays installed; you can choose between them in the boot "
 "menu (GRUB).\n"
@@ -1204,11 +1039,6 @@ msgstr ""
 "za pokretanje (GRUB).\n"
 "\n"
 "Sljedeći paketi bit će instalirani:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "Priprema instalacije..."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -1251,10 +1081,6 @@ msgid "The following packages will be removed:"
 msgstr "Sljedeći paketi će biti uklonjeni:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "Priprema za uklanjanje…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "Kernel je uspješno uklonjen."
 
@@ -1288,16 +1114,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Ukloni sve"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "Uklanjanje kernela {} ({}/{})..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "Uklanjanje {} nije uspjelo. Zaustavljanje."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1634,17 +1450,6 @@ msgid "Change Video Driver"
 msgstr "Promijeni video upravljački program"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"Prebaci na <b>{}</b>?\n"
-"\n"
-"Za primjenu promjene potrebno je ponovno pokrenuti sustav."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Primijeni"
 
@@ -1652,10 +1457,6 @@ msgstr "Primijeni"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Primjenjuje se {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "Priprema za primjenu upravljačkog programa..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1747,11 +1548,6 @@ msgid "Switch from {} to {}"
 msgstr "Prebaci s {} na {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "Instalacija {} nije dostupna"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "open-source"
 
@@ -1795,10 +1591,6 @@ msgid "Switching to {}"
 msgstr "Prebacivanje na {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "Zamjena trenutnog NVIDIA upravljačkog programa..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1808,10 +1600,6 @@ msgstr ""
 "Ukloniti <b>{}</b>?\n"
 "\n"
 "Nakon uklanjanja može biti potreban ponovni pokret sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "Priprema za uklanjanje..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1881,10 +1669,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "Ukloniti <b>{}</b>?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "Uklanjanje paketa..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} je uspješno {}!"
@@ -1906,34 +1690,12 @@ msgid "Terminal output"
 msgstr "Izlaz terminala"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "Korak {} od {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "Korak {} od {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "Operacija uspješno završena!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "Operacija nije uspjela. Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "Završeno!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr "Ovaj korak više ne može biti sigurno otkazan. Čekam da završi…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "Otkazano"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2564,29 +2326,12 @@ msgid "Install: {}"
 msgstr "Za instalaciju: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "Zamijenjeni: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "Za primjenu promjene potrebno je ponovno pokrenuti sustav."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "{} se sada ne može primijeniti:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"Najnovije službeno izdanje Mese, koje je BigCommunity izgradio s vlastitim "
-"LLVM-om. Novi upravljački programi ranije nego u redovnom izdanju, bez "
-"dodatnih zakrpa."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2705,94 +2450,6 @@ msgstr "Nije kompatibilan s vašom grafičkom karticom"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} upravljački program"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} dovršeno!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} uspješno dovršeno."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} nije uspjelo."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} nije uspjelo (izlazni kod: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Prvo uklonite instalirani NVIDIA upravljački program ({})."
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "Greška"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "Još uvijek se učitava... Provjerite mrežnu vezu."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1 upravljački program"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} upravljačkih programa"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} upravljačkih programa · {detected} otkriveno · {installed} "
-"instalirano"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Svi {} preporučeni video paketi za vaš {} hardver su instalirani."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} od {} preporučenih paketa nije instalirano."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Instalirati <b>{}</b> paketa?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Instaliranje {} paketa"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} instaliranih upravljačkih programa u {cats} kategorija"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} instalirano"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2809,45 +2466,6 @@ msgid ""
 msgstr ""
 "BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
 "Clang ThinLTO, Intel ispravci). Instalira se uz vaš trenutni kernel."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Prikaži {} dostupno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"Prebaciti s <b>{}</b> na <b>{}</b>?\n"
-"\n"
-"Trenutni upravljački program bit će automatski zamijenjen.\n"
-"Bit će potreban ponovni pokret sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "Već uključeno u vašu verziju Mesa"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Otkrivanje hardvera za ovu kategoriju nije uspjelo. Pokušajte osvježiti "
-"kasnije."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Baza podataka paketa posljednji put je ažurirana prije {} dana. Ažurirajte "
-"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
-"neuspjehe preuzimanja i nedostajuće pakete."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

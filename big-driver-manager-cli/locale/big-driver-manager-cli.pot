@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:17-0300\n"
+"POT-Creation-Date: 2026-11-29 00:26-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -259,6 +259,10 @@ msgid "Hybrid"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr ""
@@ -463,15 +467,19 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr ""
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr ""
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -697,6 +705,12 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -961,7 +975,7 @@ msgid "show the packages switching would install"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
@@ -974,12 +988,12 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
+msgid "{} driver applied successfully!"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
+msgid "{} is not the Mesa in use after the switch."
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/video-notice

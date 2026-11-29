@@ -488,6 +488,24 @@ class TestPamacSteps(unittest.TestCase):
         pamac.assert_not_called()
         elevate.assert_not_called()
 
+    def test_configure_without_branch_loads_no_nvidia(self):
+        broadcom = PciDevice("0000:04:00.0", "14e4", "4311", 0x028000)
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA, broadcom]),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
+            patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
+            patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
+            patch.object(gpu_cli, "_clean_up_nvidia"),
+            patch.object(gpu_cli, "_enable_services"),
+            patch.object(gpu_cli, "_load_modules") as load,
+        ):
+            self.assertEqual(gpu_cli._configure(load=True), 0)
+        commands = load.call_args.args[0]
+        self.assertIn(["modprobe", "wl"], commands)
+        self.assertNotIn(["modprobe", "nvidia_drm"], commands)
+
     def test_configure_without_the_card_changes_nothing(self):
         with (
             patch.object(
@@ -514,6 +532,44 @@ class TestPamacSteps(unittest.TestCase):
         ):
             self.assertEqual(gpu_cli.run(args), 0)
         configure.assert_not_called()
+
+    def test_hook_in_chroot_changes_nothing(self):
+        # An image build scans the build host's cards, not the target's; a
+        # chroot opened from live media (the installer) runs on the target.
+        args = argparse.Namespace(
+            gpu_action="configure", no_load=True, root=None, pmconfig=None
+        )
+        cases = (
+            # chroot, host is live media, configured
+            (True, False, False),
+            (False, False, True),
+            (True, True, True),
+        )
+        for chroot, live_host, configured in cases:
+            with (
+                self.subTest(chroot=chroot, live_host=live_host),
+                TemporaryDirectory() as t,
+                patch.dict(gpu_cli.os.environ, clear=False) as env,
+                patch.object(gpu_cli, "is_root", return_value=True),
+                patch.object(gpu_cli.gpu, "in_chroot", return_value=chroot),
+                patch.object(gpu_cli, "HOST_LIVE_MARKER", Path(t) / "livefs"),
+                patch.object(gpu_cli, "_configure", return_value=0) as configure,
+            ):
+                env.pop(gpu_cli.SETUP_FOLLOWS, None)
+                if live_host:
+                    gpu_cli.HOST_LIVE_MARKER.touch()
+                self.assertEqual(gpu_cli.run(args), 0)
+            self.assertEqual(configure.called, configured)
+
+    def test_chroot_read_from_systemd_detect_virt(self):
+        for code, expected in ((0, True), (1, False)):
+            done = subprocess.CompletedProcess([], code)
+            with (
+                self.subTest(code=code),
+                patch.object(gpu.subprocess, "run", return_value=done) as run,
+            ):
+                self.assertEqual(gpu.in_chroot(), expected)
+            self.assertEqual(run.call_args.args[0], ["systemd-detect-virt", "--chroot"])
 
     def test_ctrl_c_lets_pamac_answer(self):
         # Ctrl+C reaches the whole foreground group; Pamac takes its time to

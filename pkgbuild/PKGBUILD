@@ -37,7 +37,7 @@ package_big-driver-manager-cli() {
     # pamac-core: only the Pamac 11.99 rewrite provides it (pamac remove
     # --unneeded, install --remove); Manjaro's pamac-cli 12 does not.
     depends=('python' 'pacman' 'pamac-core>=11.99.0' 'polkit' 'pciutils' 'usbutils'
-             'nvidia-driver-assistant' 'switcheroo-control')
+             'nvidia-driver-assistant' 'switcheroo-control' 'libnotify')
     optdepends=(
         'nvidia-prime: prime-run, render offload to the NVIDIA GPU'
         'xorg-xrandr: NVIDIA as the primary GPU in Xorg sessions'

@@ -382,7 +382,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
             scanners=[],
             kernels=[{"name": "linux612", "version": "6.12.10-1"}],
             running_kernel="linux612",
-            mhwd_video=[
+            video_drivers=[
                 VideoDriver(
                     name="video-nvidia", branch="current", info="NVIDIA", installed=True
                 )
@@ -397,8 +397,8 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
             ],
         )
         self.assertTrue(page._summary_label.get_visible())
-        # The driver reads as people name it, not as an mhwd configuration.
-        video = next(i for i in page._groups["video"] if i["kind"] == "mhwd")
+        # The driver reads as people name it, not as a configuration name.
+        video = next(i for i in page._groups["video"] if i["kind"] == "video_driver")
         title, subtitle = page._describe_item(video)
         self.assertEqual(
             title, VideoDriver(name="video-nvidia", branch="current").display_name
@@ -523,7 +523,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 {"name": "AMD Radeon 780M", "nvidia": False},
             ],
         }
-        mhwd_drivers = [
+        video_drivers = [
             VideoDriver(
                 name="video-nvidia",
                 version="570.86",
@@ -545,7 +545,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 packages=("qemu-guest-agent",),
             ),
         ]
-        mesa.set_preloaded_data(drivers, gpu_info, mhwd_drivers)
+        mesa.set_preloaded_data(drivers, gpu_info, video_drivers)
         self.assertTrue(mesa._mesa_card.get_visible())
         mesa.set_show_all(True)
         mesa.progress_dialog = progress
@@ -809,7 +809,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         refresh = MagicMock()
         mesa.set_refresh_handler(refresh)
         mesa._mesa_complete(True, None)
-        mesa._mhwd_complete("video-nvidia", "remove", True, None)
+        mesa._video_driver_complete("video-nvidia", "remove", True, None)
         mesa._gpu_pkg_complete("cuda", "install", True, None)
         self.assertEqual(refresh.call_count, 3)
 
@@ -851,7 +851,11 @@ class TestRebootBanner(unittest.TestCase):
             ("printer driver", partial(section._on_complete, printer), False),
             ("firmware", partial(section._on_complete, firmware), True),
             ("Vulkan package", partial(mesa._gpu_pkg_complete, "vk", "install"), False),
-            ("NVIDIA driver", partial(mesa._mhwd_complete, "NVIDIA", "install"), True),
+            (
+                "NVIDIA driver",
+                partial(mesa._video_driver_complete, "NVIDIA", "install"),
+                True,
+            ),
         )
         for name, complete, expected in cases:
             root = RebootRoot()
@@ -1173,7 +1177,7 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
             scanners=[],
             kernels=[],
             running_kernel="",
-            mhwd_video=[],
+            video_drivers=[],
             mesa_drivers=[],
         )
         self.assert_described(action_buttons(page, "Remove"), "bt-firmware")
@@ -1211,6 +1215,29 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertIn("no db", message.call_args.args[2])
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
+
+    def test_kernel_removal_plan_in_worker(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.get_modules_for_remove.return_value = ["linux66-headers"]
+        section.kernel_manager.running_kernel_in.return_value = ""
+        section._all_kernels = [{"name": "linux66", "installed": True}]
+        button = gtk.Button(label="Remove")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
+        ):
+            section._on_remove_clicked(button, {"name": "linux66"})
+            section.kernel_manager.get_modules_for_remove.assert_not_called()
+            section.kernel_manager.running_kernel_in.assert_not_called()
+            self.assertFalse(button._sensitive)
+            thread.call_args.kwargs["target"]()
+        dialog.return_value.present.assert_called_once()
+        response = dialog.return_value.connect.call_args.args
+        self.assertEqual(response[-1], ["linux66", "linux66-headers"])
+        self.assertTrue(button._sensitive)
 
     def test_video_show_all_runs_no_pacman(self):
         from core import package_manager
@@ -1301,7 +1328,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         wanted = VideoDriver(name="video-nvidia-580xx", branch="580xx")
         mesa._nvidia_installed = installed
         with patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog:
-            mesa._on_mhwd_switch_clicked(None, wanted)
+            mesa._on_video_driver_switch_clicked(None, wanted)
         body = dialog.return_value.set_body.call_args.args[0]
         self.assertIn(installed.display_name, body)
         self.assertIn(wanted.display_name, body)
@@ -1320,7 +1347,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
             "complete_callback"
         ]
         for active, expected in (("big", True), ("stable", False)):
-            mesa.mesa_manager._get_active_driver.return_value = active
+            mesa.mesa_manager.active_driver.return_value = active
             mesa.progress_dialog.success.clear()
             mesa.progress_dialog.errors.clear()
             done(True)
@@ -1360,7 +1387,7 @@ class TestNvidiaBranchRows(unittest.TestCase):
         ]
         mesa._build_vendor_sections(drivers)
         buttons = {}
-        for row, driver in mesa._mhwd_row_widgets:
+        for row, driver in mesa._video_driver_rows:
             for label in ("Install", "Switch", "Remove"):
                 for button in action_buttons(row, label):
                     buttons[driver.name] = button

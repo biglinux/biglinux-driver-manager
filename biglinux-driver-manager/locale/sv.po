@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "Installerar paket"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "Tar bort paket"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Databas låst. Försöker igen om {} sekunder..."
@@ -54,24 +46,6 @@ msgstr "Kommando: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Fel: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "Åtgärden avbruten av användaren."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "Arbetar fortfarande... ({:.0%} klart)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "Åtgärd avbruten"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "Operationen avbröts."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -221,10 +195,6 @@ msgid "Please wait..."
 msgstr "Vänta..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "Fortsätt installationen i pamac-fönstret som öppnades."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -234,15 +204,6 @@ msgid "Installing {}"
 msgstr "Installerar {}"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "Installerar byggförutsättningar: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "Installerar byggförutsättningar"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -250,19 +211,6 @@ msgstr "Installerar byggförutsättningar"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "Tar bort {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr "pamac-installer hittades inte. Kan inte installera AUR-paket {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"Fortsätt installationen i pamac-fönstret som öppnades. Denna dialog "
-"övervakar endast resultatet."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -297,94 +245,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman rapporterade:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Drivrutin hittades inte: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "Installerar {}-drivrutin..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "Startar installation av drivrutin för {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ Fel: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "Det gick inte att ta bort motstridiga paket."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "Tar bort konflikter: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "Tar bort konfliktpaket..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "Tar bort konfliktande paket"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "Söker efter motstridiga paket..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "Kontrollerar {} paket..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ Inga paket tillgängliga för installation."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ Paketet {} finns inte, hoppar över..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "Installerar: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "Installerar drivrutinen för {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "Drivrutin tillämpad framgångsrikt!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} drivrutin tillämpad framgångsrikt!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "Installerar {} drivrutin"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "Slutförd"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "Misslyckades"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -728,21 +588,12 @@ msgid "Install All"
 msgstr "Installera alla"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "Installerar rekommenderade paket"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Alla rekommenderade paket installerades framgångsrikt!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "Paketinstallation misslyckades."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "Laddar ner paket..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -904,10 +755,6 @@ msgid "Running"
 msgstr "Körs"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWD-drivrutin"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktiv"
@@ -975,14 +822,6 @@ msgid ""
 msgstr ""
 "EEVDF-schemaläggare med LTO, AutoFDO och Propeller-optimeringar. Utmärkt för "
 "spel och skrivbordsresponsivitet."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"BigCommunity-kärna (big-kernel), optimerad för spel och allmän användning "
-"(BORE, Clang ThinLTO, Intel-fixar)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1105,16 +944,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"BigCommunity-kärnan (big-kernel), optimerad för spel och allmän användning "
-"(BORE, Clang ThinLTO, Intel-fixar). Den installeras vid sidan av din "
-"nuvarande kärna."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1177,6 +1006,11 @@ msgid "{} can't be installed yet"
 msgstr "{} kan inte installeras än"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} kan inte tas bort"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Your current kernel stays installed; you can choose between them in the boot "
 "menu (GRUB).\n"
@@ -1187,11 +1021,6 @@ msgstr ""
 "startmenyn (GRUB).\n"
 "\n"
 "Följande paket kommer att installeras:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "Förbereder installation..."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -1235,10 +1064,6 @@ msgid "The following packages will be removed:"
 msgstr "Följande paket kommer att tas bort:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "Förbereder borttagning…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "Kärnan har tagits bort."
 
@@ -1272,16 +1097,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Ta bort alla"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "Tar bort kärnan {} ({}/{})..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "Det gick inte att ta bort {}. Stoppar."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1604,17 +1419,6 @@ msgid "Change Video Driver"
 msgstr "Byt videodrivrutin"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"Byt till <b>{}</b>?\n"
-"\n"
-"En systemomstart krävs för att ändringen ska träda i kraft."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Tillämpa"
 
@@ -1622,10 +1426,6 @@ msgstr "Tillämpa"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Tillämpa {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "Förbereder att tillämpa drivrutinen..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1716,11 +1516,6 @@ msgid "Switch from {} to {}"
 msgstr "Växla från {} till {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "Installationen {} är inte tillgänglig."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "öppen källkod"
 
@@ -1764,10 +1559,6 @@ msgid "Switching to {}"
 msgstr "Byter till {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "Ersätter nuvarande NVIDIA-drivrutin..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1777,10 +1568,6 @@ msgstr ""
 "Ta bort <b>{}</b>?\n"
 "\n"
 "En systemomstart kan krävas efter borttagning."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "Förbereder borttagning..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1850,10 +1637,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "Ta bort <b>{}</b>?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "Tar bort paket..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} installerades {} framgångsrikt!"
@@ -1875,35 +1658,12 @@ msgid "Terminal output"
 msgstr "Terminalutdata"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "Steg {} av {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "Steg {} av {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "Operationen slutförd!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "Operationen misslyckades. Kontrollera terminalutdata för detaljer."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "Klart!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-"Detta steg kan inte längre avbrytas säkert. Väntar på att det ska bli klart…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "Avbruten"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2530,28 +2290,12 @@ msgid "Install: {}"
 msgstr "Installera: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "Ersatta: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "En systemomstart krävs för att ändringen ska träda i kraft."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "{} kan inte tillämpas nu:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"Den senaste officiella Mesa-versionen, byggd av BigCommunity med egen LLVM. "
-"Nya drivrutiner tidigare än i den vanliga versionen, utan extra patchar."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2666,93 +2410,6 @@ msgstr "Inte kompatibel med ditt grafikkort"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA-drivrutin {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} klart!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} slutfördes framgångsrikt."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} misslyckades."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} misslyckades (utgångskod: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Ta bort den installerade NVIDIA-drivrutinen ({}) först."
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "Fel"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "Laddar fortfarande... Kontrollera din nätverksanslutning."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1 drivrutin"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} drivrutiner"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} drivrutiner · {detected} upptäcktes · {installed} installerade"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Alla {} rekommenderade grafikpaket för din {}-maskinvara är installerade."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} av {} rekommenderade paket är inte installerade."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Installera <b>{}</b> paket?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Installerar {} paket"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} installerade drivrutiner i {cats} kategorier"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} installerade"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2770,45 +2427,6 @@ msgstr ""
 "BigLinux-kärnan (big-kernel), optimerad för spel och allmän användning "
 "(BORE, Clang ThinLTO, Intel-fixar). Den installeras vid sidan av din "
 "nuvarande kärna."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Visa {} tillgänglig"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"Byt från <b>{}</b> till <b>{}</b>?\n"
-"\n"
-"Den nuvarande drivrutinen kommer att ersättas automatiskt.\n"
-"En systemomstart kommer att krävas."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "Redan inkluderad i din Mesa-version"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Hårdvaruidentifiering för denna kategori misslyckades. Försök att uppdatera "
-"senare."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Paketdatabasen uppdaterades senast för {} dagar sedan. Uppdatera ditt system "
-"innan du installerar drivrutiner för att undvika nedladdningsfel och saknade "
-"paket."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

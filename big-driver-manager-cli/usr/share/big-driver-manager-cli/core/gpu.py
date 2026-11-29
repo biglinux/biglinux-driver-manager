@@ -189,6 +189,22 @@ def detect_virtualization() -> str | None:
     return answer if result.returncode == 0 and answer and answer != "none" else None
 
 
+def in_chroot() -> bool:
+    """True inside a chroot (an image build, a rescue or installer chroot),
+    where /sys and /proc describe the host, not the system being changed."""
+    try:
+        result = subprocess.run(
+            ["systemd-detect-virt", "--chroot"],
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        # Unknown is taken as the running system, the hook's usual target.
+        return False
+    return result.returncode == 0
+
+
 def installed_kernels(root: Path = Path("/")) -> list[str]:
     """pkgbase of every installed kernel package, e.g. ["linux-big", "linux618"]."""
     names = []
@@ -613,8 +629,9 @@ def installed_packages(root: Path | None = None) -> set[str]:
 
 
 def write_atomically(target: Path, content: str) -> None:
-    """Replace ``target`` whole: a crash leaves the old file or the new one,
-    never a truncated modprobe.d or xorg.conf.d file. The staging name starts
+    """Replace ``target`` whole: a crash or kill leaves the old file or the new
+    one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
+    cut may leave the new one empty. The staging name starts
     with a dot and does not end in .conf, which every reader of those
     directories skips. A symbolic link at ``target`` is replaced, not followed.
     Files and new directories are readable by all, whatever the caller's umask:

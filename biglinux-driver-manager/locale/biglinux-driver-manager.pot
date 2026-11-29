@@ -17,14 +17,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py:131
-msgid "Installing packages"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:148
-msgid "Removing packages"
-msgstr ""
-
 #: usr/share/big-driver-manager/core/base_manager.py:196
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
@@ -57,24 +49,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/mesa_manager.py:202
 #, python-brace-format
 msgid "Error: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:289
-#: usr/share/big-driver-manager/ui/progress_dialog.py:454
-msgid "Operation cancelled by user."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:312
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:338
-msgid "Operation cancelled"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:339
-msgid "Operation was cancelled."
 msgstr ""
 
 #: usr/share/big-driver-manager/core/base_manager.py:344
@@ -199,10 +173,6 @@ msgstr ""
 msgid "Please wait..."
 msgstr ""
 
-#: usr/share/big-driver-manager/core/driver_installer.py:82
-msgid "Continue the installation in the pamac window that was opened."
-msgstr ""
-
 #: usr/share/big-driver-manager/core/driver_installer.py:105
 #: usr/share/big-driver-manager/ui/category_page.py:736
 #: usr/share/big-driver-manager/ui/home_page.py:589
@@ -215,15 +185,6 @@ msgstr ""
 msgid "Installing {}"
 msgstr ""
 
-#: usr/share/big-driver-manager/core/driver_installer.py:136
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/driver_installer.py:143
-msgid "Installing build prerequisites"
-msgstr ""
-
 #: usr/share/big-driver-manager/core/driver_installer.py:160
 #: usr/share/big-driver-manager/ui/category_page.py:778
 #: usr/share/big-driver-manager/ui/installed_page.py:367
@@ -234,17 +195,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py:1469
 #, python-brace-format
 msgid "Removing {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/driver_installer.py:174
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/driver_installer.py:190
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
 msgstr ""
 
 #: usr/share/big-driver-manager/core/kernel_manager.py:681
@@ -271,95 +221,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/core/kernel_manager.py:725
 msgid "pacman reported:"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:141
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:191
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:195
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:203
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:222
-msgid "Failed to remove conflicting packages."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:238
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:243
-msgid "Removing conflicting packages..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:253
-msgid "Removing conflicting packages"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:278
-msgid "Checking for conflicting packages..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:289
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:294
-#: usr/share/big-driver-manager/core/mesa_manager.py:305
-msgid "❌ No packages available to install."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:301
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:326
-#, python-brace-format
-msgid "Installing: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:331
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:352
-msgid "Driver applied successfully!"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:356
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:366
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
-msgid "Completed"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
-#: usr/share/big-driver-manager/ui/progress_dialog.py:399
-msgid "Failed"
 msgstr ""
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py:108
@@ -725,21 +586,12 @@ msgstr ""
 msgid "Install All"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/home_page.py:550
-msgid "Installing recommended packages"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/home_page.py:564
 msgid "All recommended packages installed successfully!"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/home_page.py:565
 msgid "Package installation failed."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/home_page.py:596
-#: usr/share/big-driver-manager/ui/mesa_page.py:1437
-msgid "Downloading package..."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/home_page.py:606
@@ -890,10 +742,6 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/installed_page.py:278
-msgid "MHWD driver"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/installed_page.py:281
 #: usr/share/big-driver-manager/ui/mesa_page.py:536
 #: usr/share/big-driver-manager/ui/mesa_page.py:542
@@ -953,12 +801,6 @@ msgstr ""
 msgid ""
 "EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
 "gaming and desktop responsiveness."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:90
@@ -1068,13 +910,6 @@ msgid ""
 "lib/modules the same way it was installed."
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
-msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/kernel_page.py:465
 msgid ""
 "Recommended for most users. These kernels receive security updates for years "
@@ -1130,17 +965,17 @@ msgstr ""
 msgid "{} can't be installed yet"
 msgstr ""
 
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr ""
+
 #: usr/share/big-driver-manager/ui/kernel_page.py:709
 msgid ""
 "Your current kernel stays installed; you can choose between them in the boot "
 "menu (GRUB).\n"
 "\n"
 "The following packages will be installed:"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:741
-#: usr/share/big-driver-manager/ui/mesa_page.py:1175
-msgid "Preparing installation..."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py:765
@@ -1175,10 +1010,6 @@ msgstr ""
 msgid "The following packages will be removed:"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:848
-msgid "Preparing removal…"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/kernel_page.py:869
 msgid "Kernel removed successfully."
 msgstr ""
@@ -1205,16 +1036,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py:895
 msgid "Remove All"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:918
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:936
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py:947
@@ -1503,14 +1324,6 @@ msgstr ""
 msgid "Change Video Driver"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:577
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/mesa_page.py:582
 msgid "Apply"
 msgstr ""
@@ -1518,10 +1331,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/mesa_page.py:598
 #, python-brace-format
 msgid "Applying {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:599
-msgid "Preparing to apply driver..."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_page.py:620
@@ -1605,11 +1414,6 @@ msgstr ""
 msgid "Switch from {} to {}"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1122
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/mesa_page.py:1150
 msgid "open-source"
 msgstr ""
@@ -1645,20 +1449,12 @@ msgstr ""
 msgid "Switching to {}"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1217
-msgid "Replacing current NVIDIA driver..."
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/mesa_page.py:1235
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
 "\n"
 "A system reboot may be required after removal."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1253
-msgid "Preparing removal..."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_page.py:1273
@@ -1720,10 +1516,6 @@ msgstr ""
 msgid "Remove <b>{}</b>?"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1472
-msgid "Removing package..."
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/mesa_page.py:1486
 #, python-brace-format
 msgid "{} was {} successfully!"
@@ -1746,34 +1538,12 @@ msgstr ""
 msgid "Terminal output"
 msgstr ""
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:244
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:246
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/progress_dialog.py:363
 msgid "Operation completed successfully!"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py:368
 msgid "Operation failed. Check terminal output for details."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:396
-msgid "Completed!"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:442
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:455
-msgid "Cancelled"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/window.py:61
@@ -2380,25 +2150,11 @@ msgid "Install: {}"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
-msgid "BigCommunity"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:316
@@ -2508,89 +2264,6 @@ msgstr ""
 msgid "NVIDIA {} driver"
 msgstr ""
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr ""
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr ""
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr ""
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2602,36 +2275,6 @@ msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
 "kernel."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310

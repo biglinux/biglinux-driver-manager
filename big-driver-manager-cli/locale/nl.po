@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -217,8 +217,8 @@ msgstr "{}: geen ondersteund NVIDIA-stuurprogramma, nouveau blijft"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Een bestand dat SDDM na de software-instellingen leest, stelt "
 "GreeterEnvironment in; het aanmeldscherm van SDDM houdt het "
@@ -229,8 +229,8 @@ msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
 msgstr ""
-"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten zonder"
-" het NVIDIA-stuurprogramma."
+"Een kernel heeft nog geen NVIDIA-stuurprogrammamodule; hij zou starten "
+"zonder het NVIDIA-stuurprogramma."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -269,6 +269,10 @@ msgid "Hybrid"
 msgstr "Hybride"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Binnen een chroot: de grafische instellingen blijven zoals ze zijn."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "Installeren"
@@ -280,8 +284,8 @@ msgstr "Installeer het met: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -335,8 +339,8 @@ msgstr "NVIDIA-stuurprogrammapakketten ontbreken in de repository's: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA wordt nog steeds geladen, hoewel de terugval het blokkeert; er wordt "
 "niet opnieuw herstart. Bouw de initramfs opnieuw op (mkinitcpio -P) of "
@@ -433,8 +437,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Het propriëtaire NVIDIA-stuurprogramma is geïnstalleerd: verwijder het eerst "
 "met 'big-drivers gpu remove'."
@@ -467,8 +471,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
 "Het aanmeldscherm verscheen ook niet met softwarematige weergave; het wordt "
 "niet opnieuw gestart."
@@ -500,16 +504,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "kiezen welke GPU een hybride computer aanstuurt"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"het inlogscherm in software of met nouveau tekenen nadat de displaymanager "
+"is mislukt (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"het inlogscherm in software of met nouveau tekenen als er geen verschijnt "
+"(service)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree van de kernelopdrachtregel (live-media)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "terugvallen op nouveau nadat de displaymanager is mislukt (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "terugvallen op nouveau als er geen inlogscherm verschijnt (service)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -633,13 +645,13 @@ msgstr "{}: terugvallen op nouveau, het opensource-NVIDIA-stuurprogramma"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
-"/etc/lightdm/lightdm.conf stelt display-setup-script in, dat LightDM uitvoert"
-" in plaats van dat van deze modus: verplaats die regel naar een bestand in "
-"/etc/lightdm/lightdm.conf.d, waar deze modus het na zijn eigen script "
-"uitvoert"
+"/etc/lightdm/lightdm.conf stelt display-setup-script in, dat LightDM "
+"uitvoert in plaats van dat van deze modus: verplaats die regel naar een "
+"bestand in /etc/lightdm/lightdm.conf.d, waar deze modus het na zijn eigen "
+"script uitvoert"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -680,17 +692,17 @@ msgid ""
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"Installeert een kernel met zijn headers en de modules die de draaiende kernel"
-" gebruikt. Na de vraag van dit programma toont pamac install de transactie en"
-" stelt het zijn eigen vraag."
+"Installeert een kernel met zijn headers en de modules die de draaiende "
+"kernel gebruikt. Na de vraag van dit programma toont pamac install de "
+"transactie en stelt het zijn eigen vraag."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 msgstr ""
-"Kernels installeren en verwijderen samen met de modules die de actieve kernel"
-" gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
+"Kernels installeren en verwijderen samen met de modules die de actieve "
+"kernel gebruikt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
@@ -752,6 +764,14 @@ msgstr "Er is niets gewijzigd."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Pakketten:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac draait als uw eigen gebruiker: voer dit uit zonder sudo of pkexec, dan "
+"vraagt Pamac zelf om het wachtwoord."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -944,15 +964,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor linux-big:\n"
+"Uw huidige kernel gebruikt drivermodules die nog niet beschikbaar zijn voor "
+"linux-big:\n"
 "{}\n"
 "\n"
-"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
+"Zonder deze zou linux-big starten zonder deze drivers (bijvoorbeeld zonder "
+"de NVIDIA-driver), dus wordt het voorlopig niet aangeboden."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1029,8 +1053,8 @@ msgid "show the packages switching would install"
 msgstr "de pakketten tonen die het wisselen zou installeren"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "wisselen tussen de Mesa-varianten (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "wisselen tussen de Mesa-varianten (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1042,13 +1066,13 @@ msgstr "de varianten, de gebruikte gemarkeerd"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} is na het wisselen niet de gebruikte Mesa."
+msgid "{} driver applied successfully!"
+msgstr "Stuurprogramma {} succesvol toegepast!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Stuurprogramma {} succesvol toegepast!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} is na het wisselen niet de gebruikte Mesa."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1069,20 +1093,43 @@ msgstr "Geen videostuurprogramma"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
-"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo van"
-" de computer, met een vaste resolutie en zonder versnelling. Gebruik "
+"Er is geen videostuurprogramma geladen: het scherm gebruikt de basisvideo "
+"van de computer, met een vaste resolutie en zonder versnelling. Gebruik "
 "Stuurprogrammabeheer om er een te installeren."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Stuurprogrammabeheer openen"
 
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Stuurprogramma {} succesvol toegepast!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install en remove draaien als uw eigen gebruiker, zonder sudo of pkexec: "
+#~ "Pamac vraagt zelf om het wachtwoord."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr ""
+#~ "terugvallen op nouveau nadat de displaymanager is mislukt (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "terugvallen op nouveau als er geen inlogscherm verschijnt (service)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "wisselen tussen de Mesa-varianten (stable, tkg, amber)"
+
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr ""
-#~ "Authenticatie is vereist om stuurprogramma's te installeren of te verwijderen"
+#~ "Authenticatie is vereist om stuurprogramma's te installeren of te "
+#~ "verwijderen"
 
 #~ msgid "Install or remove drivers, kernels and Mesa"
 #~ msgstr "Stuurprogramma's, kernels en Mesa installeren of verwijderen"
@@ -1114,8 +1161,9 @@ msgstr "Stuurprogrammabeheer openen"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant wordt "
-#~ "in één transactie vervangen: niets dat van Mesa afhangt wordt verwijderd."
+#~ "Wisselt de Mesa-grafische stack tussen zijn varianten. De oude variant "
+#~ "wordt in één transactie vervangen: niets dat van Mesa afhangt wordt "
+#~ "verwijderd."
 
 #~ msgid "show what switching would do"
 #~ msgstr "tonen wat het wisselen zou doen"

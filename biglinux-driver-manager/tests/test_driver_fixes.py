@@ -709,6 +709,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
         from core.kernel_manager import KernelManager
 
         km = KernelManager(package_manager=MagicMock())
+        km._thread_launcher = lambda target, args: target(*args)
         km.get_running_kernel = lambda: "7.2.15-2-big"
         km.get_running_kernel_package = lambda: running_name
         km.running_kernel_owner = lambda: owner
@@ -752,7 +753,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
 
     def test_remove_kernel_refuses_before_running_pamac(self):
         km = self._km("linux-big72", "")
-        km.run_pamac_installer = MagicMock()
+        km._pamac_transaction = MagicMock()
         output, done = [], []
         km.remove_kernels(
             [{"name": "linux-big72"}],
@@ -760,18 +761,16 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             output_callback=output.append,
             complete_callback=done.append,
         )
-        km.run_pamac_installer.assert_not_called()
+        km._pamac_transaction.assert_not_called()
         self.assertEqual(done, [False])
         self.assertTrue(any("running kernel" in line for line in output), output)
 
     def test_remove_kernel_goes_on_for_another_kernel(self):
         km = self._km("linux-big73", "linux-big73")
-        km.run_pamac_installer = MagicMock()
+        km._pamac_transaction = MagicMock()
         km.remove_kernels([{"name": "linux-big72"}], packages=["linux-big72"])
-        km.run_pamac_installer.assert_called_once()
-        self.assertEqual(
-            km.run_pamac_installer.call_args.kwargs["remove"], ["linux-big72"]
-        )
+        km._pamac_transaction.assert_called_once()
+        self.assertEqual(km._pamac_transaction.call_args.args[1], ["linux-big72"])
 
     def test_the_command_line_refuses_it_too(self):
         import argparse

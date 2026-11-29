@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "Εγκατάσταση πακέτων"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "Αφαίρεση πακέτων"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Η βάση δεδομένων είναι κλειδωμένη. Επανάληψη σε {} δευτερόλεπτα..."
@@ -54,24 +46,6 @@ msgstr "Εντολή: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Σφάλμα: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "Η λειτουργία ακυρώθηκε από τον χρήστη."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "Εργασία σε εξέλιξη... ({:.0%} ολοκληρώθηκε)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "Η λειτουργία ακυρώθηκε"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "Η λειτουργία ακυρώθηκε."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -224,10 +198,6 @@ msgid "Please wait..."
 msgstr "Παρακαλώ περιμένετε..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "Συνεχίστε την εγκατάσταση στο παράθυρο του pamac που άνοιξε."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -237,15 +207,6 @@ msgid "Installing {}"
 msgstr "Εγκατάσταση {}"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "Εγκατάσταση προαπαιτούμενων για την κατασκευή: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "Εγκατάσταση προαπαιτούμενων για την κατασκευή"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -253,21 +214,6 @@ msgstr "Εγκατάσταση προαπαιτούμενων για την κα
 #, python-brace-format
 msgid "Removing {}"
 msgstr "Κατάργηση {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr ""
-"Το pamac-installer δεν βρέθηκε. Δεν είναι δυνατή η εγκατάσταση του πακέτου "
-"AUR {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"Συνεχίστε την εγκατάσταση στο παράθυρο pamac που άνοιξε. Αυτή η διαλογική "
-"οθόνη παρακολουθεί μόνο το αποτέλεσμα."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -302,94 +248,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "Το pacman ανέφερε:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Δεν βρέθηκε πρόγραμμα οδήγησης: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "Εφαρμογή προγράμματος οδήγησης {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "Έναρξη εγκατάστασης προγράμματος οδήγησης {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ Σφάλμα: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "Αποτυχία κατάργησης πακέτων σε διένεξη."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "Αφαίρεση συγκρούσεων: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "Αφαίρεση συγκρουόμενων πακέτων..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "Αφαίρεση συγκρουόμενων πακέτων"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "Έλεγχος για πακέτα σε διένεξη..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "Έλεγχος {} πακέτων..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ Δεν υπάρχουν διαθέσιμα πακέτα για εγκατάσταση."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ Το πακέτο {} δεν είναι διαθέσιμο, παράλειψη..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "Εγκατάσταση: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "Εγκατάσταση προγράμματος οδήγησης {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "Ο οδηγός εγκαταστάθηκε με επιτυχία!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Ο οδηγός {} εγκαταστάθηκε με επιτυχία!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "Εγκατάσταση οδηγού {}"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "Ολοκληρώθηκε"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "Αποτυχία"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -737,21 +595,12 @@ msgid "Install All"
 msgstr "Εγκατάσταση όλων"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "Εγκατάσταση προτεινόμενων πακέτων"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Όλα τα προτεινόμενα πακέτα εγκαταστάθηκαν με επιτυχία!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "Η εγκατάσταση του πακέτου απέτυχε."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "Λήψη πακέτου..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -915,10 +764,6 @@ msgid "Running"
 msgstr "Εκτελείται"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "Οδηγός MHWD"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Ενεργός"
@@ -986,14 +831,6 @@ msgid ""
 msgstr ""
 "Προγραμματιστής EEVDF με LTO, AutoFDO και βελτιστοποιήσεις Propeller. "
 "Εξαιρετικό για παιχνίδια και απόκριση επιφάνειας εργασίας."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"Πυρήνας BigCommunity (big-kernel), βελτιστοποιημένος για παιχνίδια και "
-"γενική χρήση (BORE, Clang ThinLTO, διορθώσεις Intel)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1118,16 +955,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"Ο πυρήνας BigCommunity (big-kernel), βελτιστοποιημένος για παιχνίδια και "
-"γενική χρήση (BORE, Clang ThinLTO, διορθώσεις Intel). Εγκαθίσταται παράλληλα "
-"με τον τρέχοντα πυρήνα σας."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1190,6 +1017,11 @@ msgid "{} can't be installed yet"
 msgstr "Το {} δεν μπορεί να εγκατασταθεί ακόμη"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "Το {} δεν μπορεί να αφαιρεθεί"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Your current kernel stays installed; you can choose between them in the boot "
 "menu (GRUB).\n"
@@ -1200,11 +1032,6 @@ msgstr ""
 "τους στο μενού εκκίνησης (GRUB).\n"
 "\n"
 "Θα εγκατασταθούν τα παρακάτω πακέτα:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "Προετοιμασία εγκατάστασης..."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -1249,10 +1076,6 @@ msgid "The following packages will be removed:"
 msgstr "Τα ακόλουθα πακέτα θα αφαιρεθούν:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "Προετοιμασία αφαίρεσης…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "Ο πυρήνας καταργήθηκε με επιτυχία."
 
@@ -1286,16 +1109,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Αφαίρεση όλων"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "Αφαίρεση πυρήνα {} ({}/{})..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "Η κατάργηση του {} απέτυχε. Στάθμευση."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1634,17 +1447,6 @@ msgid "Change Video Driver"
 msgstr "Αλλαγή προγράμματος οδήγησης βίντεο"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"Να γίνει αλλαγή σε <b>{}</b>;\n"
-"\n"
-"Απαιτείται επανεκκίνηση του συστήματος για να εφαρμοστεί η αλλαγή."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Εφαρμογή"
 
@@ -1652,10 +1454,6 @@ msgstr "Εφαρμογή"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Εφαρμογή {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "Προετοιμασία εφαρμογής προγράμματος οδήγησης..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1745,11 +1543,6 @@ msgid "Switch from {} to {}"
 msgstr "Εναλλαγή από {} σε {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "Η εγκατάσταση {} δεν είναι διαθέσιμη."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "ανοιχτού κώδικα"
 
@@ -1793,10 +1586,6 @@ msgid "Switching to {}"
 msgstr "Εναλλαγή σε {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "Αντικατάσταση του τρέχοντος οδηγού NVIDIA..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1806,10 +1595,6 @@ msgstr ""
 "Κατάργηση <b>{}</b>;\n"
 "\n"
 "Ενδέχεται να απαιτηθεί επανεκκίνηση του συστήματος μετά την κατάργηση."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "Προετοιμασία κατάργησης..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1879,10 +1664,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "Αφαίρεση <b>{}</b>;"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "Αφαίρεση πακέτου..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "Το {} {} με επιτυχία!"
@@ -1904,36 +1685,12 @@ msgid "Terminal output"
 msgstr "Έξοδος τερματικού"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "Βήμα {} από {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "Βήμα {} από {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "Η λειτουργία ολοκληρώθηκε με επιτυχία!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "Η λειτουργία απέτυχε. Ελέγξτε την έξοδο τερματικού για λεπτομέρειες."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "Ολοκληρώθηκε!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-"Αυτό το βήμα δεν μπορεί πλέον να ακυρωθεί με ασφάλεια. Περιμένοντας να "
-"ολοκληρωθεί…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "Ακυρώθηκε"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2565,29 +2322,12 @@ msgid "Install: {}"
 msgstr "Εγκατάσταση: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "Αντικαθίστανται: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "Απαιτείται επανεκκίνηση του συστήματος για να εφαρμοστεί η αλλαγή."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "Το {} δεν μπορεί να εφαρμοστεί τώρα:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"Η πιο πρόσφατη επίσημη έκδοση του Mesa, μεταγλωττισμένη από την BigCommunity "
-"με δικό της LLVM. Νέοι οδηγοί νωρίτερα από την κανονική έκδοση, χωρίς "
-"επιπλέον διορθώσεις."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2704,95 +2444,6 @@ msgstr "Μη συμβατό με την κάρτα γραφικών σας"
 msgid "NVIDIA {} driver"
 msgstr "Οδηγός NVIDIA {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "Ολοκληρώθηκε {}!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "Το {} ολοκληρώθηκε με επιτυχία."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} απέτυχε."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "Το {} απέτυχε (κωδικός εξόδου: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Καταργήστε πρώτα τον εγκατεστημένο οδηγό NVIDIA ({})"
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "Σφάλμα"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "Ακόμα φορτώνεται… Ελέγξτε τη σύνδεσή σας στο δίκτυο."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1 πρόγραμμα οδήγησης"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} προγράμματα οδήγησης"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr ""
-"{total} προγράμματα οδήγησης · ​​{detected} εντοπίστηκαν · {installed} "
-"εγκαταστάθηκαν"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"Όλα τα προτεινόμενα πακέτα βίντεο {} για το υλικό {} είναι εγκατεστημένα."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} από τα {} προτεινόμενα πακέτα δεν είναι εγκατεστημένα."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Εγκατάσταση πακέτων <b>{}</b>;\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Εγκατάσταση πακέτων {}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} εγκατεστημένοι οδηγοί σε {cats} κατηγορίες"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "Εγκατεστημένοι οδηγοί {n}"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2810,45 +2461,6 @@ msgstr ""
 "Ο πυρήνας BigLinux (big-kernel), βελτιστοποιημένος για παιχνίδια και γενική "
 "χρήση (BORE, Clang ThinLTO, διορθώσεις Intel). Εγκαθίσταται παράλληλα με τον "
 "τρέχοντα πυρήνα σας."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Εμφάνιση {} διαθέσιμων"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"Αλλαγή από <b>{}</b> σε <b>{}</b>;\n"
-"\n"
-"Ο τρέχων οδηγός θα αντικατασταθεί αυτόματα.\n"
-"Θα απαιτηθεί επανεκκίνηση του συστήματος."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "Ήδη περιλαμβάνεται στην έκδοση Mesa που έχετε"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Η ανίχνευση υλικού για αυτή την κατηγορία απέτυχε. Δοκιμάστε να ανανεώσετε "
-"αργότερα."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Η βάση δεδομένων πακέτων ενημερώθηκε τελευταία φορά {} ημέρες πριν. "
-"Ενημερώστε το σύστημά σας πριν εγκαταστήσετε τους οδηγούς για να αποφύγετε "
-"αποτυχίες λήψης και ελλείποντα πακέτα."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

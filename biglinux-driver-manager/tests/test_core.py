@@ -3,7 +3,7 @@ Big Driver Manager - Test Suite
 
 Unit tests for core functionality covering:
 - Mesa driver detection and _is_real_package_installed
-- _get_active_driver logic
+- active_driver logic
 - Kernel package identification (_is_kernel_package)
 - Kernel flag assignment (_add_kernel_flags)
 - LTS version fetching with urllib
@@ -21,6 +21,20 @@ sys.path.insert(
     0,
     os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
 )
+
+
+class TestCoreUnderTest(unittest.TestCase):
+    def test_core_comes_from_checkout(self):
+        # An installed copy of the core would test released code, not this tree.
+        import core
+
+        checkout = Path(__file__).resolve().parents[2] / (
+            "big-driver-manager-cli/usr/share/big-driver-manager-cli"
+        )
+        expected = Path(os.environ.get("BDM_CLI_DIR", checkout)).resolve()
+        self.assertTrue(
+            Path(core.__file__).resolve().is_relative_to(expected), core.__file__
+        )
 
 
 class TestIsRealPackageInstalled(unittest.TestCase):
@@ -81,7 +95,7 @@ class TestIsRealPackageInstalled(unittest.TestCase):
 
 
 class TestGetActiveDriver(unittest.TestCase):
-    """Tests for MesaManager._get_active_driver."""
+    """Tests for MesaManager.active_driver."""
 
     def _make_manager(self):
         with patch("core.mesa_manager.get_logger"):
@@ -104,7 +118,7 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "tkg-stable")
+        self.assertEqual(mgr.active_driver(), "tkg-stable")
 
     @patch("subprocess.run")
     def test_stable_detected(self, mock_run):
@@ -121,14 +135,14 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
     @patch("subprocess.run")
     def test_fallback_to_stable(self, mock_run):
         """When no driver is detected, falls back to 'stable'."""
         mock_run.return_value = MagicMock(returncode=1, stdout="")
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
 
 class TestIsKernelPackage(unittest.TestCase):
@@ -424,7 +438,9 @@ class TestSettingsManager(unittest.TestCase):
     def setUp(self):
         import tempfile
 
-        self._tmpdir = tempfile.mkdtemp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self._tmpdir = tmp.name
         self._settings_file = os.path.join(self._tmpdir, "settings.json")
         self._patch_dir = patch("ui.application.CONFIG_DIR", self._tmpdir)
         self._patch_file = patch("ui.application.SETTINGS_FILE", self._settings_file)
@@ -432,11 +448,8 @@ class TestSettingsManager(unittest.TestCase):
         self._patch_file.start()
 
     def tearDown(self):
-        import shutil
-
         self._patch_file.stop()
         self._patch_dir.stop()
-        shutil.rmtree(self._tmpdir, ignore_errors=True)
 
     def _make_manager(self):
         from ui.application import SettingsManager
@@ -546,17 +559,17 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
         return FakeDialog()
 
-    def test_error_emoji(self):
+    def test_error_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("❌ Operation failed"), "error")
+        self.assertEqual(d._get_line_tag("✖ Removing the NVIDIA driver"), "error")
 
-    def test_success_emoji(self):
+    def test_success_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("✅ Done!"), "success")
+        self.assertEqual(d._get_line_tag("✔ Graphics drivers ready."), "success")
 
-    def test_warning_emoji(self):
+    def test_warning_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("⚠️ Caution"), "warning")
+        self.assertEqual(d._get_line_tag("⚠ No Wayland support"), "warning")
 
     def test_error_keyword(self):
         d = self._make_dialog()
@@ -564,11 +577,11 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
     def test_success_keyword(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("installed successfully"), "success")
+        self.assertEqual(d._get_line_tag("Setup completed successfully."), "success")
 
     def test_info_prefix(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("Installing linux612..."), "info")
+        self.assertEqual(d._get_line_tag("resolving dependencies..."), "info")
 
     def test_dim_prefix(self):
         d = self._make_dialog()

@@ -141,7 +141,7 @@ class TestCli(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with (
             patch.object(MesaManager, "plan_switch", return_value=plan),
-            patch.object(MesaManager, "_get_active_driver", return_value=active),
+            patch.object(MesaManager, "active_driver", return_value=active),
             patch.object(
                 mesa_cli.kernel_cli, "run_pamac", return_value=pamac_code
             ) as pamac,

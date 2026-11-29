@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -15,7 +15,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: etc/grub.d/11_big-driver-manager-safe-graphics
 msgid "Safe graphics"
@@ -216,8 +217,8 @@ msgstr "{}: няма падтрымоўванага драйвера NVIDIA, з�
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Файл, які SDDM чытае пасля праграмных налад, задае GreeterEnvironment; экран "
 "уваходу SDDM застаецца на апаратным драйверы."
@@ -267,6 +268,10 @@ msgid "Hybrid"
 msgstr "Гібрыдная графіка"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Унутры chroot: налады графікі застаюцца без змен."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "Усталяваць"
@@ -278,8 +283,8 @@ msgstr "Усталюйце яго камандай: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -332,8 +337,8 @@ msgstr "Пакеты драйвера NVIDIA адсутнічаюць у рэп�
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA усё яшчэ загружаецца, хоць рэзервовы рэжым яе блакуе; паўторнага "
 "перазапуску не будзе. Перазбярыце initramfs (mkinitcpio -P) або выдаліце "
@@ -424,8 +429,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Прапрыетарны драйвер NVIDIA ўсталяваны: спачатку выдаліце яго камандай 'big-"
 "drivers gpu remove'."
@@ -456,8 +461,8 @@ msgstr "Не ўдалося прачытаць усталяваныя пакет
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
 "Экран уваходу не з'явіўся і з праграмным рэндэрынгам; больш не "
 "перазапускаецца."
@@ -489,16 +494,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "выбраць, які GPU працуе на гібрыдным камп’ютары"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"намаляваць экран уваходу праграмна або з nouveau пасля збою менеджара "
+"дысплея (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"намаляваць экран уваходу праграмна або з nouveau, калі ён не з’явіўся "
+"(служба)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree з каманднага радка ядра (live-носьбіт)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "перайсці на nouveau пасля збою менеджара дысплея (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "перайсці на nouveau, калі экран уваходу не з’явіўся (служба)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -619,12 +632,12 @@ msgstr "{}: пераход на nouveau, адкрыты драйвер NVIDIA"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf задае display-setup-script, які LightDM запускае "
-"замест скрыпту гэтага рэжыму: перанясіце гэты радок у файл у "
-"/etc/lightdm/lightdm.conf.d, дзе гэты рэжым запускае яго пасля свайго"
+"замест скрыпту гэтага рэжыму: перанясіце гэты радок у файл у /etc/lightdm/"
+"lightdm.conf.d, дзе гэты рэжым запускае яго пасля свайго"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -735,6 +748,14 @@ msgstr "Нічога не зменена."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Пакеты:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac запускаецца ад вашага ўласнага карыстальніка: выканайце гэта без sudo "
+"і pkexec, і Pamac сам запытае пароль."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -926,15 +947,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Ваша бягучае ядро выкарыстоўвае модулі драйвераў, якія пакуль недаступныя для linux-big:\n"
+"Ваша бягучае ядро выкарыстоўвае модулі драйвераў, якія пакуль недаступныя "
+"для linux-big:\n"
 "{}\n"
 "\n"
-"Без іх linux-big запусціўся б без гэтых драйвераў (напрыклад, без драйвера NVIDIA), таму ён пакуль не прапануецца."
+"Без іх linux-big запусціўся б без гэтых драйвераў (напрыклад, без драйвера "
+"NVIDIA), таму ён пакуль не прапануецца."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1010,8 +1035,8 @@ msgid "show the packages switching would install"
 msgstr "паказаць пакеты, якія ўсталюе пераключэнне"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "пераключэнне паміж варыянтамі Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "пераключэнне паміж варыянтамі Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1023,13 +1048,13 @@ msgstr "варыянты, выкарыстоўваны пазначаны"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} не з'яўляецца выкарыстоўваным Mesa пасля пераключэння."
+msgid "{} driver applied successfully!"
+msgstr "Драйвер {} паспяхова ўжыты!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Драйвер {} паспяхова ўжыты!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} не з'яўляецца выкарыстоўваным Mesa пасля пераключэння."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1049,8 +1074,9 @@ msgstr "Няма відэадрайвера"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Відэадрайвер не загружаны: экран выкарыстоўвае базавае відэа камп'ютара з "
 "фіксаваным раздзяленнем і без паскарэння. Усталюйце драйвер праз Кіраўнік "
@@ -1059,6 +1085,26 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Адкрыць Кіраўнік драйвераў"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Драйвер {} паспяхова ўжыты!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install і remove запускаюцца ад вашага ўласнага карыстальніка, без sudo і "
+#~ "pkexec: Pamac сам запытвае пароль."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "перайсці на nouveau пасля збою менеджара дысплея (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "перайсці на nouveau, калі экран уваходу не з’явіўся (служба)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "пераключэнне паміж варыянтамі Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Для ўсталявання або выдалення драйвераў патрабуецца аўтэнтыфікацыя"

@@ -402,15 +402,15 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# M9 — MHWD version display hides fake date-versions
+# M9: video driver version display hides fake date-versions
 # ---------------------------------------------------------------------------
 
 
-class TestMhwdRowVersionDisplay(unittest.TestCase):
+class TestVideoDriverRowVersion(unittest.TestCase):
     """M9: date-like versions (2025.09.29) must not show as 'v...'."""
 
     def test_regex_rejects_date_version(self):
-        # Mirror the regex used in mesa_page._build_mhwd_row.
+        # Mirror the regex used in mesa_page._build_video_driver_row.
         pattern = re.compile(r"^\d{1,3}\.\d+(\.\d+)?([-.]\w+)?$")
         self.assertIsNone(pattern.match("2025.09.29"))  # date → hidden
         self.assertTrue(pattern.match("590.48.01"))  # real NVIDIA → shown
@@ -475,7 +475,7 @@ class TestProgressTagWordBoundary(unittest.TestCase):
             dlg._get_line_tag("Transaction completed successfully."), "success"
         )
         self.assertEqual(dlg._get_line_tag("warning: signature is invalid"), "warning")
-        self.assertEqual(dlg._get_line_tag("Installing linux612"), "info")
+        self.assertEqual(dlg._get_line_tag("Starting Graphics driver setup..."), "info")
 
 
 # ---------------------------------------------------------------------------
@@ -639,8 +639,8 @@ class TestI18NSmoke(unittest.TestCase):
 
 class TestOperationProgressOwner(unittest.TestCase):
     def test_pages_report_through_the_mixin(self):
-        """Guards: regression: only PackageOperationMixin drives the progress
-        dialog, so every page reports a result and its cause the same way."""
+        """Only PackageOperationMixin drives the progress dialog, so every
+        page reports a result and its cause the same way."""
         import ast
 
         callers = []
@@ -660,8 +660,8 @@ class TestOperationProgressOwner(unittest.TestCase):
 
 class TestDialogLabelsTranslated(unittest.TestCase):
     def test_response_labels_reach_gettext(self):
-        """Guards: regression: a dialog button label written as a bare literal
-        shows in English in every language."""
+        """A dialog button label written as a bare literal shows in English
+        in every language."""
         import ast
 
         bare = []

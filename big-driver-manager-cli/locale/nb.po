@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -216,8 +216,8 @@ msgstr "{}: ingen støttet NVIDIA-driver, beholder nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "En fil som SDDM leser etter programvareinnstillingene, setter "
 "GreeterEnvironment; påloggingsskjermen til SDDM beholder maskinvaredriveren."
@@ -267,6 +267,10 @@ msgid "Hybrid"
 msgstr "Hybrid"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Inne i en chroot: grafikkinnstillingene forblir uendret."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "Installer"
@@ -278,8 +282,8 @@ msgstr "Installer den med: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -332,8 +336,8 @@ msgstr "NVIDIA-driverpakker mangler i pakkebrønnene: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA lastes fortsatt selv om reserveløsningen blokkerer det; starter ikke "
 "på nytt igjen. Bygg initramfs på nytt (mkinitcpio -P) eller fjern NVIDIA-"
@@ -425,8 +429,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Den proprietære NVIDIA-driveren er installert: fjern den først med 'big-"
 "drivers gpu remove'."
@@ -456,8 +460,8 @@ msgstr "De installerte pakkene kunne ikke leses; ingenting ble endret."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
 "Påloggingsskjermen kom heller ikke opp med programvaregjengivelse; den "
 "startes ikke på nytt igjen."
@@ -489,16 +493,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "velg hvilken GPU som driver en hybridmaskin"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"tegn innloggingsskjermen i programvare eller med nouveau etter at "
+"skjermbehandleren feilet (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"tegn innloggingsskjermen i programvare eller med nouveau når den ikke vises "
+"(tjeneste)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree fra kjernens kommandolinje (live-medier)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "fall tilbake til nouveau etter at skjermbehandleren feilet (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "fall tilbake til nouveau når ingen innloggingsskjerm vises (tjeneste)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -619,12 +631,12 @@ msgstr "{}: faller tilbake til nouveau, NVIDIA-driveren med åpen kildekode"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf setter display-setup-script, som LightDM kjører i "
-"stedet for denne modusens: flytt den linjen til en fil i "
-"/etc/lightdm/lightdm.conf.d, der denne modusen kjører den etter sin egen"
+"stedet for denne modusens: flytt den linjen til en fil i /etc/lightdm/"
+"lightdm.conf.d, der denne modusen kjører den etter sin egen"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -737,6 +749,14 @@ msgstr "Ingenting ble endret."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Pakker:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac kjører som din egen bruker: kjør dette uten sudo eller pkexec, så ber "
+"Pamac selv om passordet."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -922,21 +942,25 @@ msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
-"linux-big-modulene for denne versjonen blir fortsatt publisert. Prøv igjen om"
-" noen minutter."
+"linux-big-modulene for denne versjonen blir fortsatt publisert. Prøv igjen "
+"om noen minutter."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Din nåværende kjerne bruker drivermoduler som ennå ikke er tilgjengelige for linux-big:\n"
+"Din nåværende kjerne bruker drivermoduler som ennå ikke er tilgjengelige for "
+"linux-big:\n"
 "{}\n"
 "\n"
-"Uten dem ville linux-big startet uten disse driverne (for eksempel uten NVIDIA-driveren), så den tilbys ikke foreløpig."
+"Uten dem ville linux-big startet uten disse driverne (for eksempel uten "
+"NVIDIA-driveren), så den tilbys ikke foreløpig."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1011,8 +1035,8 @@ msgid "show the packages switching would install"
 msgstr "vis pakkene byttet ville installere"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "bytt mellom Mesa-variantene (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "bytt mellom Mesa-variantene (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1024,13 +1048,13 @@ msgstr "variantene, den som brukes er merket"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} er ikke Mesa-en som brukes etter byttet."
+msgid "{} driver applied successfully!"
+msgstr "Driveren {} ble tatt i bruk!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Driveren {} ble tatt i bruk!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} er ikke Mesa-en som brukes etter byttet."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1041,8 +1065,8 @@ msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
 msgstr ""
-"Skjermdriveren startet ikke, så skjermen tegnes uten akselerasjon og kan være"
-" treg. Bruk Driverbehandling for å rette det."
+"Skjermdriveren startet ikke, så skjermen tegnes uten akselerasjon og kan "
+"være treg. Bruk Driverbehandling for å rette det."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -1050,8 +1074,9 @@ msgstr "Ingen skjermdriver"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Ingen skjermdriver er lastet: skjermen bruker datamaskinens grunnleggende "
 "video, med fast oppløsning og uten akselerasjon. Bruk Driverbehandling for å "
@@ -1060,6 +1085,28 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Åpne Driverbehandling"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Driveren {} ble tatt i bruk!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install og remove kjøres som din egen bruker, uten sudo eller pkexec: "
+#~ "Pamac ber selv om passordet."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr ""
+#~ "fall tilbake til nouveau etter at skjermbehandleren feilet (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr ""
+#~ "fall tilbake til nouveau når ingen innloggingsskjerm vises (tjeneste)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "bytt mellom Mesa-variantene (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Autentisering kreves for å installere eller fjerne drivere"
@@ -1094,8 +1141,8 @@ msgstr "Åpne Driverbehandling"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Bytter Mesa-grafikkstakken mellom variantene. Den gamle varianten erstattes i"
-#~ " én transaksjon: ingenting som avhenger av Mesa fjernes."
+#~ "Bytter Mesa-grafikkstakken mellom variantene. Den gamle varianten "
+#~ "erstattes i én transaksjon: ingenting som avhenger av Mesa fjernes."
 
 #~ msgid "show what switching would do"
 #~ msgstr "vis hva byttet ville gjøre"

@@ -59,9 +59,15 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(secure_boot=True), OFF)
 
 
+def _temporary_dir(test: unittest.TestCase) -> Path:
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    return Path(directory.name)
+
+
 class TestReading(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        self.dir = _temporary_dir(self)
 
     def file(self, name, data):
         path = self.dir / name
@@ -78,7 +84,7 @@ class TestReading(unittest.TestCase):
 
 class TestFirmware(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        self.dir = _temporary_dir(self)
 
     def test_db_with_either_third_party_ca(self):
         for ca in (b"Microsoft Corporation UEFI CA 2011", b"Microsoft UEFI CA 2023"):
@@ -126,7 +132,7 @@ class TestManager(unittest.TestCase):
 
     def test_current_state_reads_the_machine(self):
         manager, _calls = self.manager(installed={PACKAGE})
-        root = Path(tempfile.mkdtemp())
+        root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
         with (

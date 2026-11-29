@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -214,8 +214,8 @@ msgstr "{}: žádný podporovaný ovladač NVIDIA, ponechává se nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Soubor, který SDDM čte po softwarovém nastavení, nastavuje "
 "GreeterEnvironment; přihlašovací obrazovka SDDM ponechá hardwarový ovladač."
@@ -265,6 +265,10 @@ msgid "Hybrid"
 msgstr "Hybridní"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Uvnitř chroot: grafická nastavení zůstávají beze změny."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "Instalovat"
@@ -276,14 +280,14 @@ msgstr "Nainstalujte jej pomocí: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
-"Nainstaluje ovladače, které tento počítač potřebuje. V nainstalovaném systému"
-" je nainstaluje Pamac a zeptá se v terminálu, poté se systémové soubory "
-"nastaví jako správce; na živém médiu a s --root nebo --pmconfig je "
+"Nainstaluje ovladače, které tento počítač potřebuje. V nainstalovaném "
+"systému je nainstaluje Pamac a zeptá se v terminálu, poté se systémové "
+"soubory nastaví jako správce; na živém médiu a s --root nebo --pmconfig je "
 "nainstaluje pacman."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -330,8 +334,8 @@ msgstr "Balíčky ovladače NVIDIA chybějící v repozitářích: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA se stále načítá, přestože ji záložní řešení blokuje; další restart se "
 "neprovede. Znovu sestavte initramfs (mkinitcpio -P) nebo odeberte ovladač "
@@ -371,8 +375,8 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Opětovné sestavení initramfs selhalo; při příštím startu se NVIDIA může znovu"
-" načíst."
+"Opětovné sestavení initramfs selhalo; při příštím startu se NVIDIA může "
+"znovu načíst."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -424,8 +428,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
 "Proprietární ovladač NVIDIA je nainstalován: nejprve jej odeberte příkazem "
 "'big-drivers gpu remove'."
@@ -454,11 +458,11 @@ msgstr "Nainstalované balíčky nebylo možné přečíst; nic nebylo změněno
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
-"Přihlašovací obrazovka se nezobrazila ani se softwarovým vykreslováním; znovu"
-" se nerestartuje."
+"Přihlašovací obrazovka se nezobrazila ani se softwarovým vykreslováním; "
+"znovu se nerestartuje."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -487,16 +491,24 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "zvolit, který GPU řídí hybridní počítač"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"vykreslit přihlašovací obrazovku softwarově nebo s nouveau po selhání "
+"správce displeje (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"vykreslit přihlašovací obrazovku softwarově nebo s nouveau, když se neobjeví "
+"(služba)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree z příkazového řádku jádra (živá média)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "přejít na nouveau po selhání správce displeje (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "přejít na nouveau, když se neobjeví přihlašovací obrazovka (služba)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -617,12 +629,12 @@ msgstr "{}: přechod na nouveau, ovladač NVIDIA s otevřeným zdrojovým kódem
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf nastavuje display-setup-script, který LightDM "
-"spouští místo skriptu tohoto režimu: přesuňte tento řádek do souboru v "
-"/etc/lightdm/lightdm.conf.d, kde jej tento režim spustí po svém"
+"spouští místo skriptu tohoto režimu: přesuňte tento řádek do souboru v /etc/"
+"lightdm/lightdm.conf.d, kde jej tento režim spustí po svém"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -736,6 +748,14 @@ msgid "Packages:"
 msgstr "Balíčky:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac běží jako váš vlastní uživatel: spusťte to bez sudo nebo pkexec a "
+"Pamac si o heslo řekne sám."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "Odebrat jádro"
 
@@ -744,8 +764,8 @@ msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
 msgstr ""
-"Odebere jádro a jeho moduly, nikdy ne běžící jádro. Po dotazu tohoto programu"
-" zobrazí pamac remove transakci a položí vlastní dotaz."
+"Odebere jádro a jeho moduly, nikdy ne běžící jádro. Po dotazu tohoto "
+"programu zobrazí pamac remove transakci a položí vlastní dotaz."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
@@ -922,15 +942,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Váš aktuální kernel používá moduly ovladačů, které pro linux-big ještě nejsou k dispozici:\n"
+"Váš aktuální kernel používá moduly ovladačů, které pro linux-big ještě "
+"nejsou k dispozici:\n"
 "{}\n"
 "\n"
-"Bez nich by se linux-big spustil bez těchto ovladačů (například bez ovladače NVIDIA), takže zatím není nabízen."
+"Bez nich by se linux-big spustil bez těchto ovladačů (například bez ovladače "
+"NVIDIA), takže zatím není nabízen."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -1005,8 +1029,8 @@ msgid "show the packages switching would install"
 msgstr "ukázat balíčky, které by přepnutí nainstalovalo"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "přepínání mezi variantami Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "přepínání mezi variantami Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1018,13 +1042,13 @@ msgstr "varianty, používaná je označena"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} po přepnutí není používanou Mesa."
+msgid "{} driver applied successfully!"
+msgstr "Ovladač {} byl úspěšně použit!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Ovladač {} byl úspěšně použit!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} po přepnutí není používanou Mesa."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1044,8 +1068,9 @@ msgstr "Žádný ovladač grafiky"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Není načten žádný ovladač grafiky: obrazovka používá základní video počítače "
 "s pevným rozlišením a bez akcelerace. Nainstalujte ovladač ve Správci "
@@ -1054,6 +1079,26 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Otevřít Správce ovladačů"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Ovladač {} byl úspěšně použit!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install a remove spouštějte jako svůj vlastní uživatel, bez sudo nebo "
+#~ "pkexec: Pamac si o heslo řekne sám."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "přejít na nouveau po selhání správce displeje (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "přejít na nouveau, když se neobjeví přihlašovací obrazovka (služba)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "přepínání mezi variantami Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Pro instalaci nebo odebrání ovladačů je vyžadováno ověření"
@@ -1088,8 +1133,8 @@ msgstr "Otevřít Správce ovladačů"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Přepíná grafický stack Mesa mezi jeho variantami. Stará varianta se nahradí v"
-#~ " jediné transakci: nic, co na Mesa závisí, se neodstraní."
+#~ "Přepíná grafický stack Mesa mezi jeho variantami. Stará varianta se "
+#~ "nahradí v jediné transakci: nic, co na Mesa závisí, se neodstraní."
 
 #~ msgid "show what switching would do"
 #~ msgstr "ukázat, co by přepnutí udělalo"

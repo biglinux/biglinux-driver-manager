@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -15,7 +15,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
+"|| n%100>=20) ? 1 : 2);\n"
 
 #: etc/grub.d/11_big-driver-manager-safe-graphics
 msgid "Safe graphics"
@@ -214,8 +215,8 @@ msgstr "{}: brak obsługiwanego sterownika NVIDIA, pozostaje nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
 "Plik odczytywany przez SDDM po ustawieniach programowych ustawia "
 "GreeterEnvironment; ekran logowania SDDM pozostaje przy sterowniku "
@@ -267,6 +268,10 @@ msgid "Hybrid"
 msgstr "Grafika hybrydowa"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Wewnątrz chroot: ustawienia grafiki pozostają bez zmian."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "Zainstaluj"
@@ -278,8 +283,8 @@ msgstr "Zainstaluj go poleceniem: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
@@ -332,8 +337,8 @@ msgstr "Brak pakietów sterownika NVIDIA w repozytoriach: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
 "NVIDIA nadal się ładuje, choć tryb awaryjny ją blokuje; ponowne uruchomienie "
 "nie nastąpi. Przebuduj initramfs (mkinitcpio -P) lub usuń sterownik NVIDIA z "
@@ -428,11 +433,11 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
 msgstr ""
-"Własnościowy sterownik NVIDIA jest zainstalowany: najpierw usuń go poleceniem"
-" 'big-drivers gpu remove'."
+"Własnościowy sterownik NVIDIA jest zainstalowany: najpierw usuń go "
+"poleceniem 'big-drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
@@ -461,8 +466,8 @@ msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
 "Ekran logowania nie pojawił się również przy renderowaniu programowym; nie "
 "zostanie ponownie uruchomiony."
@@ -494,16 +499,23 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "wybierz, który GPU obsługuje komputer hybrydowy"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"rysuj ekran logowania programowo lub z nouveau po awarii menedżera "
+"wyświetlania (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"rysuj ekran logowania programowo lub z nouveau, gdy się nie pojawi (usługa)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree z wiersza poleceń jądra (nośnik live)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "przełącz na nouveau po awarii menedżera wyświetlania (OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "przełącz na nouveau, gdy nie pojawi się ekran logowania (usługa)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -624,12 +636,12 @@ msgstr "{}: przełączanie na nouveau, otwarty sterownik NVIDIA"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf ustawia display-setup-script, który LightDM "
-"uruchamia zamiast skryptu tego trybu: przenieś ten wiersz do pliku w "
-"/etc/lightdm/lightdm.conf.d, gdzie ten tryb uruchamia go po swoim"
+"uruchamia zamiast skryptu tego trybu: przenieś ten wiersz do pliku w /etc/"
+"lightdm/lightdm.conf.d, gdzie ten tryb uruchamia go po swoim"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -640,8 +652,8 @@ msgid ""
 "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
 "integrated GPU on the screen"
 msgstr ""
-"Po ponownym uruchomieniu NVIDIA obsługuje sesje Xorg; w sesjach Wayland obraz"
-" nadal wyświetla zintegrowany GPU"
+"Po ponownym uruchomieniu NVIDIA obsługuje sesje Xorg; w sesjach Wayland "
+"obraz nadal wyświetla zintegrowany GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "the initramfs must be rebuilt (mkinitcpio -P)"
@@ -744,6 +756,14 @@ msgid "Packages:"
 msgstr "Pakiety:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac działa jako własny użytkownik: uruchom to bez sudo ani pkexec, a Pamac "
+"sam poprosi o hasło."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "Usuwanie jądra"
 
@@ -752,8 +772,8 @@ msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
 msgstr ""
-"Usuwa jądro i jego moduły, nigdy działającego jądra. Po pytaniu tego programu"
-" pamac remove pokazuje transakcję i zadaje własne."
+"Usuwa jądro i jego moduły, nigdy działającego jądra. Po pytaniu tego "
+"programu pamac remove pokazuje transakcję i zadaje własne."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
@@ -931,15 +951,19 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Twoje obecne jądro używa modułów sterowników, które nie są jeszcze dostępne dla linux-big:\n"
+"Twoje obecne jądro używa modułów sterowników, które nie są jeszcze dostępne "
+"dla linux-big:\n"
 "{}\n"
 "\n"
-"Bez nich linux-big uruchomiłoby się bez tych sterowników (na przykład bez sterownika NVIDIA), dlatego na razie nie jest oferowane."
+"Bez nich linux-big uruchomiłoby się bez tych sterowników (na przykład bez "
+"sterownika NVIDIA), dlatego na razie nie jest oferowane."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -991,8 +1015,8 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"Przełącza stos graficzny Mesa między jego wariantami. Pamac instaluje pakiety"
-" wariantu i przed jakąkolwiek zmianą pokazuje, co one zastąpią."
+"Przełącza stos graficzny Mesa między jego wariantami. Pamac instaluje "
+"pakiety wariantu i przed jakąkolwiek zmianą pokazuje, co one zastąpią."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1016,8 +1040,8 @@ msgid "show the packages switching would install"
 msgstr "pokaż pakiety, które zainstalowałoby przełączenie"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "przełączanie między wariantami Mesa (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "przełączanie między wariantami Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -1029,13 +1053,13 @@ msgstr "warianty, z oznaczonym używanym"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} nie jest używaną Mesa po przełączeniu."
+msgid "{} driver applied successfully!"
+msgstr "Sterownik {} został pomyślnie zastosowany!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Sterownik {} został pomyślnie zastosowany!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} nie jest używaną Mesa po przełączeniu."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1046,8 +1070,8 @@ msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
 msgstr ""
-"Sterownik grafiki się nie uruchomił, więc ekran jest rysowany bez akceleracji"
-" i może działać wolno. Napraw to w Menedżerze sterowników."
+"Sterownik grafiki się nie uruchomił, więc ekran jest rysowany bez "
+"akceleracji i może działać wolno. Napraw to w Menedżerze sterowników."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -1055,16 +1079,37 @@ msgstr "Brak sterownika grafiki"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
 "Nie załadowano sterownika grafiki: ekran korzysta z podstawowego wideo "
-"komputera, ze stałą rozdzielczością i bez akceleracji. Zainstaluj sterownik w"
-" Menedżerze sterowników."
+"komputera, ze stałą rozdzielczością i bez akceleracji. Zainstaluj sterownik "
+"w Menedżerze sterowników."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Otwórz Menedżer sterowników"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Sterownik {} został pomyślnie zastosowany!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install i remove uruchamiaj jako własny użytkownik, bez sudo ani pkexec: "
+#~ "Pamac sam poprosi o hasło."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "przełącz na nouveau po awarii menedżera wyświetlania (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "przełącz na nouveau, gdy nie pojawi się ekran logowania (usługa)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "przełączanie między wariantami Mesa (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "Instalowanie lub usuwanie sterowników wymaga uwierzytelnienia"
@@ -1113,13 +1158,15 @@ msgstr "Otwórz Menedżer sterowników"
 #~ msgstr "Zastąpione"
 
 #~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "Usunięte wcześniej, przywrócone, jeśli przełączenie się nie powiedzie"
+#~ msgstr ""
+#~ "Usunięte wcześniej, przywrócone, jeśli przełączenie się nie powiedzie"
 
 #~ msgid "Downloading the packages failed. Nothing was changed."
 #~ msgstr "Pobieranie pakietów nie powiodło się. Nic nie zostało zmienione."
 
 #~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "Usuwanie starych pakietów nie powiodło się. Nic nie zostało zmienione."
+#~ msgstr ""
+#~ "Usuwanie starych pakietów nie powiodło się. Nic nie zostało zmienione."
 
 #, python-brace-format
 #~ msgid "Installing {} failed."

@@ -30,6 +30,9 @@ from core.i18n import _
 from core.privileged import is_root
 
 LIVE_MARKER = Path("/livefs-pkgs.txt")
+# The live medium's marker seen from a chroot it opened (the installer's
+# target, a rescue chroot), through PID 1's root: readable by root only.
+HOST_LIVE_MARKER = Path("/proc/1/root") / LIVE_MARKER.relative_to("/")
 OFFLINE_PACMAN_CONFIG = Path("/opt/mhwd/pacman-mhwd.conf")
 KERNEL_CMDLINE = Path("/proc/cmdline")
 
@@ -114,11 +117,17 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     )
     actions.add_parser(
         "display-check",
-        help=_("fall back to nouveau when no login screen appears (service)"),
+        help=_(
+            "draw the login screen in software, or with nouveau, when none "
+            "appears (service)"
+        ),
     )
     actions.add_parser(
         "display-failed",
-        help=_("fall back to nouveau after the display manager failed (OnFailure)"),
+        help=_(
+            "draw the login screen in software, or with nouveau, after the "
+            "display manager failed (OnFailure)"
+        ),
     )
 
 
@@ -792,7 +801,9 @@ def _configure(load: bool = True) -> int:
         return EXIT_OK
     _clean_up_nvidia(Path("/"))
     if load:
-        _load_modules(plan.load)
+        # The plan recommends an NVIDIA branch nobody installed: its module
+        # stays out, the rest (Broadcom's wl) loads.
+        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
     _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
     return EXIT_OK
@@ -1331,6 +1342,14 @@ def run(args: argparse.Namespace) -> int:
         return _install(args)
     if action == "configure":
         if args.no_load and os.environ.get(SETUP_FOLLOWS):
+            return EXIT_OK
+        if args.no_load and gpu.in_chroot() and not HOST_LIVE_MARKER.exists():
+            # The package hook in an image build: the build host's cards are
+            # not the ones the target system will run on. A chroot opened from
+            # live media (the installer's mhwd job) runs on the target machine.
+            _print(
+                term.info(_("Inside a chroot: the graphics settings stay as they are."))
+            )
             return EXIT_OK
         return _configure(load=not args.no_load)
     if action == "mode":

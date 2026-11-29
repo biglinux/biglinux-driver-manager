@@ -590,7 +590,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 fut_installed = pool.submit(fetch_installed_set)
                 fut_repo = pool.submit(fetch_repo_package_set)
                 fut_links = pool.submit(detect_wired_links)
-                fut_mhwd = pool.submit(GpuDriverManager().get_video_drivers)
+                fut_video = pool.submit(GpuDriverManager().get_video_drivers)
                 fut_gpu = pool.submit(MesaSection._detect_gpu_info)
                 fut_vm = pool.submit(MesaSection._detect_virtual_machine)
 
@@ -603,8 +603,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 installed_pkgs = _future_result_or_fallback(
                     fut_installed, set(), self._logger, "Installed package scan"
                 )
-                mhwd_video = _future_result_or_fallback(
-                    fut_mhwd, [], self._logger, "MHWD video detection"
+                video_drivers = _future_result_or_fallback(
+                    fut_video, [], self._logger, "Video driver detection"
                 )
                 gpu_info = _future_result_or_fallback(
                     fut_gpu,
@@ -695,7 +695,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 self.mesa_section.set_preloaded_data(
                     mesa_drivers,
                     gpu_info,
-                    mhwd_video,
+                    video_drivers,
                     repo_set=repo_pkgs,
                 )
 
@@ -721,7 +721,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                     scanners=list(db.scanners),
                     kernels=installed_kernels,
                     running_kernel=running_pkg,
-                    mhwd_video=mhwd_video,
+                    video_drivers=video_drivers,
                     mesa_drivers=mesa_drivers,
                 )
                 # Start async network printer discovery

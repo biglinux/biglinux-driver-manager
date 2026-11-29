@@ -73,13 +73,14 @@ the same version.
 - **Black-screen protection**: if a driver does not bring up a login screen,
   the login screen starts again drawn in software (or, under LightDM, the
   NVIDIA card falls back to nouveau) before the user is left without a display.
-- **Mesa variants** — switch between Stable, Tkg-Stable, Tkg-git and Amber
-  through Pamac, which shows what the new variant replaces before anything
+- **Mesa variants**: switch between Stable, Big, Tkg-Stable, Tkg-git and
+  Amber through Pamac, which shows what the new variant replaces before anything
   changes (see [Safe Mesa switching](#safe-mesa-switching)).
 
 | Variant | Package | For |
 |---|---|---|
 | Stable *(recommended)* | `mesa` | Everyday use, gaming and video playback |
+| BigLinux | `mesa-big` | The latest Mesa release, built by BigLinux with its own LLVM |
 | Performance | `mesa-tkg-stable` | Gaming optimizations on top of the stable release |
 | Development | `mesa-tkg-git` | The latest Mesa source — advanced users only |
 | Legacy | `mesa-amber` | Very old GPUs limited to OpenGL 2.1 |
@@ -131,7 +132,7 @@ positional arguments:
   COMMAND
     kernel              list, install and remove kernels with their modules
     gpu                 graphics drivers (replaces mhwd)
-    mesa                switch between the Mesa variants (stable, tkg, amber)
+    mesa                switch between the Mesa variants (stable, big, tkg, amber)
     install             install packages from the repositories
     remove              remove packages
     mhwd                install or remove an mhwd configuration
@@ -169,6 +170,7 @@ $ big-drivers mesa list
      Variant     Package
   ○  amber       mesa-amber
   ●  stable      mesa             in use
+  ○  big         mesa-big
   ○  tkg-stable  mesa-tkg-stable
   ○  tkg-git     mesa-tkg-git
 
@@ -229,7 +231,8 @@ replaces is only what the new packages conflict with.
 - The live session and the installer, already root, install the graphics
   drivers with pacman through the same command, and so do the generic
   `install` and `remove` verbs run as root on live media: nobody is there to
-  answer Pamac. What the person does in the live session (kernels, Mesa, the
+  answer Pamac. As root on an installed system they refuse, as every request
+  for Pamac does. What the person does in the live session (kernels, Mesa, the
   interface's package changes) goes through Pamac, which asks.
 - systemd services run `gpu boot` before the display manager, install drivers
   on live media and guard against a display manager that never comes up.
@@ -275,16 +278,14 @@ Python 3.10+, PyGObject, GTK 4, libadwaita, pytest and ruff.
 
 ```bash
 (cd big-driver-manager-cli && python -m pytest)
-(cd biglinux-driver-manager && \
-    BDM_CLI_DIR="$PWD/../big-driver-manager-cli/usr/share/big-driver-manager-cli" \
-    python -m pytest)
+(cd biglinux-driver-manager && python -m pytest)
 ruff check . && ruff format --check .
 ```
 
-`BDM_CLI_DIR` makes the interface's tests import the core from this checkout;
-without it, a core installed in `/usr/share/big-driver-manager-cli` takes
-precedence. A safety net in the test suites refuses to run pacman, pkexec or
-any other command that changes the system.
+Both suites import the core from this checkout, never one installed in
+`/usr/share/big-driver-manager-cli`; `BDM_CLI_DIR` points them at another.
+A safety net in the test suites refuses to run pacman, pkexec or any other
+command that changes the system.
 
 End-to-end tests of the GPU flow run against the real pacman in a throwaway
 container — never on a real system; see

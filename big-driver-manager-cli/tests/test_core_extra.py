@@ -325,8 +325,10 @@ class TestKernelManagerExtra(unittest.TestCase):
 
     def test_install_and_remove_kernel_use_precomputed_packages(self):
         mgr = self._make_manager()
+        mgr._thread_launcher = lambda target, args: target(*args)
         with (
             patch.object(mgr, "run_pamac_installer") as pamac,
+            patch.object(mgr, "_pamac_transaction") as transaction,
             patch.object(mgr, "running_kernel_in", return_value=""),
         ):
             mgr.install_kernel(
@@ -336,28 +338,41 @@ class TestKernelManagerExtra(unittest.TestCase):
                 [{"name": "linux612"}], packages=["linux612", "linux612-headers"]
             )
 
+        self.assertEqual(pamac.call_args.args[0], ["linux612", "linux612-headers"])
         self.assertEqual(
-            pamac.call_args_list[0].args[0], ["linux612", "linux612-headers"]
-        )
-        self.assertEqual(
-            pamac.call_args_list[1].kwargs["remove"], ["linux612", "linux612-headers"]
+            transaction.call_args.args[1], ["linux612", "linux612-headers"]
         )
 
     def test_obsolete_kernels_leave_in_one_transaction(self):
         mgr = self._make_manager()
+        mgr._thread_launcher = lambda target, args: target(*args)
         modules = {"linux66": ["linux66-headers"], "linux61": ["linux61-nvidia"]}
         with (
-            patch.object(mgr, "run_pamac_installer") as pamac,
+            patch.object(mgr, "_pamac_transaction") as transaction,
             patch.object(mgr, "running_kernel_in", return_value=""),
             patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
         ):
             mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])
 
-        pamac.assert_called_once()
+        transaction.assert_called_once()
         self.assertEqual(
-            pamac.call_args.kwargs["remove"],
+            transaction.call_args.args[1],
             ["linux66", "linux66-headers", "linux61", "linux61-nvidia"],
         )
+
+    def test_removal_runs_off_calling_thread(self):
+        # The interface calls remove_kernels on its main loop.
+        mgr = self._make_manager()
+        launched = []
+        mgr._thread_launcher = lambda target, args: launched.append(target)
+        with (
+            patch.object(mgr, "running_kernel_in") as running,
+            patch.object(mgr, "_get_installed_kernel_modules") as modules,
+        ):
+            mgr.remove_kernels([{"name": "linux66"}])
+        running.assert_not_called()
+        modules.assert_not_called()
+        self.assertEqual(len(launched), 1)
 
 
 class TestMesaManagerExtra(unittest.TestCase):
@@ -432,16 +447,3 @@ class TestLoggingAndExceptions(unittest.TestCase):
         with patch.object(logging_config, "setup_logging") as setup:
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
-
-    def test_custom_exceptions_build_human_messages(self):
-        from core.exceptions import (
-            InstallationError,
-            PackageNotFoundError,
-            PrivilegeError,
-            RemovalError,
-        )
-
-        self.assertIn("mesa", str(PackageNotFoundError("mesa")))
-        self.assertIn("exit code: 2", str(InstallationError("mesa", return_code=2)))
-        self.assertIn("exit code: 3", str(RemovalError("mesa", return_code=3)))
-        self.assertIn("remove", str(PrivilegeError("remove")))

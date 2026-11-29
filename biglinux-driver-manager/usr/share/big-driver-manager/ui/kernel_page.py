@@ -52,7 +52,6 @@ class KernelSection(BaseSection):
         self._running_kernel_package = ""
         self._all_kernels: list = []
         self._obsolete_kernels: list[dict] = []
-        self._selected_for_removal: set[str] = set()
         self._build_page()
         self._show_loading()
 
@@ -166,8 +165,6 @@ class KernelSection(BaseSection):
     # ------------------------------------------------------------------
 
     def _rebuild_ui(self) -> None:
-        self._selected_for_removal.clear()
-
         installed = sorted(
             [k for k in self._all_kernels if k.get("installed")],
             key=version_sort_key,
@@ -679,7 +676,7 @@ class KernelSection(BaseSection):
         return row
 
     # ------------------------------------------------------------------
-    # Actions — install
+    # Actions: install
     # ------------------------------------------------------------------
 
     def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
@@ -764,19 +761,39 @@ class KernelSection(BaseSection):
         )
 
     # ------------------------------------------------------------------
-    # Actions — remove (with undo countdown)
+    # Actions: remove
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:
-        kernel_name = kernel["name"]
-        modules = self.kernel_manager.get_modules_for_remove(kernel_name)
-        packages = [kernel_name] + modules
+        self._plan_in_background(
+            button,
+            partial(self._removal_plan, kernel["name"]),
+            partial(self._confirm_kernel_remove, kernel, button),
+            partial(self._removal_plan_failed, kernel["name"]),
+        )
 
+    def _removal_plan(self, kernel_name: str) -> tuple[list[str], str]:
+        """The packages removing *kernel_name* takes, and the running kernel's
+        package among them ("" for none). Both ask pacman."""
+        packages = [
+            kernel_name,
+            *self.kernel_manager.get_modules_for_remove(kernel_name),
+        ]
+        return packages, self.kernel_manager.running_kernel_in(packages)
+
+    def _removal_plan_failed(self, kernel_name: str, error: Exception) -> None:
+        present_message(
+            self.get_root(), _("{} can't be removed").format(kernel_name), str(error)
+        )
+
+    def _confirm_kernel_remove(
+        self, kernel: dict, button: Gtk.Button, plan: tuple[list[str], str]
+    ) -> None:
+        kernel_name = kernel["name"]
+        packages, running = plan
         # By name and by the package that owns the running image: the
         # running kernel is never removed (remove_kernels() refuses it too).
-        if kernel_name == self._running_kernel_package or (
-            self.kernel_manager.running_kernel_in(packages)
-        ):
+        if kernel_name == self._running_kernel_package or running:
             present_message(
                 self.get_root(),
                 _("Cannot Remove Running Kernel"),

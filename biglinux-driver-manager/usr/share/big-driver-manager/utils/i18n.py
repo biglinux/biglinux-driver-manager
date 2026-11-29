@@ -23,7 +23,7 @@ if "APPIMAGE" in os.environ or "APPDIR" in os.environ:
         locale_dir = appimage_locale
 
 # One catalog for the process: gettext.gettext looks the catalog up again on
-# every call, which cost a list of 847 printers a third of its rebuild.
+# every call, a cost that long lists such as the printers pay per row.
 _translation = gettext.translation("biglinux-driver-manager", locale_dir, fallback=True)
 _ = _translation.gettext
 ngettext = _translation.ngettext

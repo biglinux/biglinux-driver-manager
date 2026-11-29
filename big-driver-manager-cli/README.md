@@ -55,6 +55,9 @@ big-drivers gpu install                 # the drivers this machine needs
   before anything runs.
 - Then `pamac install` or `pamac remove` runs as the calling user: Pamac shows
   the transaction and asks its own questions in the terminal, `--yes` or not.
+  As root (sudo, pkexec) nothing goes to Pamac: the request stops with exit
+  code `2`, since polkit keeps an authorization for a few minutes and Pamac
+  run as root would take its answers from whoever started the request.
 - What needs root without Pamac (`gpu configure`, `gpu mode`) asks for the
   password through pkexec (polkit), in the terminal.
 - mhwd-kernel's options keep working: `big-drivers -li`, `-l`, `-i NAME`,
@@ -92,8 +95,9 @@ exits `1`.
 
 As root on live media, where nobody is there to answer Pamac, both verbs run
 pacman instead (`-S --noconfirm --needed`, `-S --noconfirm`, `-R --noconfirm`,
-`-Rns --noconfirm`; no cascade form). `remove` refuses the running kernel's
-package, as `kernel remove` does.
+`-Rns --noconfirm`; no cascade form). As root anywhere else both verbs refuse
+with exit code `2` before running anything, as every request for Pamac does.
+`remove` refuses the running kernel's package, as `kernel remove` does.
 
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through
@@ -105,7 +109,7 @@ authorized; `mhwd` returns its own.
 ```bash
 big-driver-manager-cli mesa list [--json]              # the variants, the one in use marked
 big-driver-manager-cli mesa plan VARIANT [--json]      # the packages a switch hands to Pamac
-big-driver-manager-cli mesa apply VARIANT [--yes]      # stable | tkg-stable | tkg-git | amber
+big-driver-manager-cli mesa apply VARIANT [--yes]      # stable | big | tkg-stable | tkg-git | amber
 ```
 
 The variants are described in `assets/mesa_drivers.json`. `apply` shows the
@@ -173,7 +177,12 @@ when the user changed the driver in Pamac or dismissed the password prompt
 after it. Upgrades leave the files and a persisted nouveau fallback alone. The
 pacman transactions of a switch this program runs itself (live media, the
 installer) skip it: the switch removes the old branch before installing the
-new one, and sets the files up after both.
+new one, and sets the files up after both. Inside a chroot
+(`systemd-detect-virt --chroot`), such as an image build, it changes nothing
+and says so: the cards it would see are the build host's. A chroot opened from
+this program's live media (the installer's mhwd job, a rescue chroot) runs on
+the target machine and is set up as usual. Transactions mhwd makes run it
+like any other.
 
 On live media and with `--root` or `--pmconfig` (the installer), `install`
 runs pacman as root: choosing another NVIDIA branch (or the other

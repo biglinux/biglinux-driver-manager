@@ -356,7 +356,8 @@ class BaseManager:
             if complete_callback:
                 complete_callback(False)
 
-    # Common pacman error patterns mapped to user-friendly suggestions
+    # pacman's errors mapped to suggestions. Only pacman's own output matches,
+    # which only live media produce: elsewhere Pamac runs in its own window.
     _ERROR_SUGGESTIONS: ClassVar[list[tuple[str, str]]] = [
         (
             "target not found",

@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "Csomagok telepítése"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "Csomagok eltávolítása"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Várakozás {} másodpercre az újrapróbálkozás előtt..."
@@ -54,24 +46,6 @@ msgstr "Parancs: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Hiba: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "A műveletet a felhasználó törölte."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "Még dolgozik... ({:.0%} kész)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "Művelet megszakítva"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "A műveletet törölték."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -225,10 +199,6 @@ msgid "Please wait..."
 msgstr "Kérjük, várjon..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "Folytassa a telepítést a megnyílt pamac ablakban."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -238,15 +208,6 @@ msgid "Installing {}"
 msgstr "{} telepítése"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "A build előfeltételeinek telepítése: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "A build előfeltételeinek telepítése"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -254,20 +215,6 @@ msgstr "A build előfeltételeinek telepítése"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "{} eltávolítása"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr ""
-"A pamac-installer nem található. Nem lehet telepíteni az AUR csomagot {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"Folytassa a telepítést a megnyitott pamac ablakban. Ez a párbeszédablak csak "
-"az eredményt figyeli."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -302,94 +249,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "A pacman a következőt jelentette:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Illesztőprogram nem található: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "{} illesztőprogram alkalmazása..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "{} illesztőprogram telepítésének indítása..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ Hiba: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "Nem sikerült eltávolítani az ütköző csomagokat."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "Ütközések eltávolítása: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "Ütköző csomagok eltávolítása..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "Ütköző csomagok eltávolítása"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "Ütköző csomagok keresése..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "{} csomag ellenőrzése..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ Nincs telepíthető csomag."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ A(z) {} csomag nem elérhető, kihagyás..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "Telepítés: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "{} illesztőprogram telepítése..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "Illesztőprogram sikeresen alkalmazva!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} illesztőprogram sikeresen alkalmazva!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "{} illesztőprogram telepítése"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "Befejezve"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "Sikertelen"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -739,21 +598,12 @@ msgid "Install All"
 msgstr "Összes telepítése"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "Ajánlott csomagok telepítése"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Minden ajánlott csomag sikeresen telepítve!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "A csomag telepítése meghiúsult."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "Csomag letöltése..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -914,10 +764,6 @@ msgid "Running"
 msgstr "Fut"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWD illesztőprogram"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Aktív"
@@ -985,14 +831,6 @@ msgid ""
 msgstr ""
 "EEVDF ütemező LTO-val, AutoFDO-val és Propeller optimalizációkkal. Kiváló "
 "játékhoz és asztali válaszkészséghez."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"BigCommunity kernel (big-kernel), játékokra és általános használatra "
-"optimalizálva (BORE, Clang ThinLTO, Intel javítások)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1115,16 +953,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"A BigCommunity kernel (big-kernel), játékokra és általános használatra "
-"optimalizálva (BORE, Clang ThinLTO, Intel javítások). A jelenlegi kernel "
-"mellett kerül telepítésre."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1186,6 +1014,11 @@ msgid "{} can't be installed yet"
 msgstr "A(z) {} még nem telepíthető"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "A(z) {} nem távolítható el"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Your current kernel stays installed; you can choose between them in the boot "
 "menu (GRUB).\n"
@@ -1196,11 +1029,6 @@ msgstr ""
 "választhat közöttük.\n"
 "\n"
 "A következő csomagok kerülnek telepítésre:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "Telepítés előkészítése..."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -1245,10 +1073,6 @@ msgid "The following packages will be removed:"
 msgstr "A következő csomagok kerülnek eltávolításra:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "Eltávolítás előkészítése…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "A kernel sikeresen eltávolítva."
 
@@ -1282,16 +1106,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Összes eltávolítása"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "A(z) {} ({}/{}) kernel eltávolítása..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "Újdonságok a Linuxban {}"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1635,17 +1449,6 @@ msgid "Change Video Driver"
 msgstr "Videó illesztőprogram módosítása"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"Váltás <b>{}</b>-re?\n"
-"\n"
-"A változtatás érvénybe lépéséhez a rendszer újraindítása szükséges."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Alkalmazás"
 
@@ -1653,10 +1456,6 @@ msgstr "Alkalmazás"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Alkalmazás {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "Felkészülés az illesztőprogram alkalmazására..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1747,11 +1546,6 @@ msgid "Switch from {} to {}"
 msgstr "Váltás {}-ról {}-ra"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "A {} telepítése nem elérhető"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "nyílt forráskódú"
 
@@ -1795,10 +1589,6 @@ msgid "Switching to {}"
 msgstr "Váltás erre: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "A jelenlegi NVIDIA illesztőprogram cseréje..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1808,10 +1598,6 @@ msgstr ""
 "Eltávolítja a <b>{}</b>-t?\n"
 "\n"
 "Az eltávolítás után szükség lehet a rendszer újraindítására."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "Eltávolítás előkészítése..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1881,10 +1667,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "Eltávolítja a <b>{}</b>-t?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "Csomag eltávolítása..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} sikeresen {}!"
@@ -1906,34 +1688,12 @@ msgid "Terminal output"
 msgstr "Terminál kimenet"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "{}. lépés a(z) {} közül: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "{}. lépés a(z) {} közül"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "A művelet sikeresen befejeződött!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "A művelet sikertelen. Részletekért ellenőrizze a terminál kimenetét."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "Befejezve!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr "Ez a lépés már nem törölhető biztonságosan. Várakozás a befejezésére…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "Megszakítva"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2562,29 +2322,12 @@ msgid "Install: {}"
 msgstr "Telepítendő: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "Lecserélve: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "A változtatás érvénybe lépéséhez a rendszer újraindítása szükséges."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "{} most nem alkalmazható:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"A legújabb hivatalos Mesa-kiadás, amelyet a BigCommunity saját LLVM-mel "
-"fordított. Új illesztőprogramok hamarabb, mint a szokásos kiadásban, extra "
-"javítások nélkül."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2701,92 +2444,6 @@ msgstr "Nem kompatibilis a grafikus kártyájával"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} illesztőprogram"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{}  kész!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} sikeresen befejeződött."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} nem sikerült."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} sikertelen (kilépési kód: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Először távolítsa el a telepített NVIDIA illesztőprogramot ({})!"
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "Hiba"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "Még mindig betöltés… Ellenőrizze a hálózati kapcsolatot."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1 illesztőprogram"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} illesztőprogram"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} illesztőprogram · {detected} észlelve · {installed} telepítve"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Az összes {} ajánlott videócsomag a {} hardverhez telepítve van."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} a(z) {} ajánlott csomagból nincs telepítve."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Telepítse a <b>{}</b> csomagokat?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} csomag telepítése folyamatban"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} telepített illesztőprogram {cats} kategóriában"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} telepítve"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2804,45 +2461,6 @@ msgstr ""
 "A BigLinux kernel (big-kernel), játékokra és általános használatra "
 "optimalizálva (BORE, Clang ThinLTO, Intel javítások). A jelenlegi kernel "
 "mellett kerül telepítésre."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "{} megjelenítése elérhető"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"Átváltás <b>{}</b>-ről <b>{}</b>-re?\n"
-"\n"
-"A jelenlegi illesztőprogram automatikusan lecserélődik.\n"
-"A rendszer újraindítása szükséges lesz."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "Már szerepel a Mesa verziójában"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"A hardver észlelése ebben a kategóriában meghiúsult. Próbálja meg később "
-"frissíteni."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"A csomagadatbázis utoljára {} nappal ezelőtt lett frissítve. Frissítse a "
-"rendszerét a meghajtók telepítése előtt, hogy elkerülje a letöltési hibákat "
-"és a hiányzó csomagokat."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

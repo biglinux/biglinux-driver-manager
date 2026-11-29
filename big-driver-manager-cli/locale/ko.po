@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-28 18:09-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -98,8 +98,8 @@ msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
 msgstr ""
-"BigLinux 및 BigCommunity용 드라이버와 커널: 하드웨어를 감지하고, 그래픽 드라이버를 설치하며, 커널을 해당 모듈과 함께 "
-"설치합니다."
+"BigLinux 및 BigCommunity용 드라이버와 커널: 하드웨어를 감지하고, 그래픽 드라"
+"이버를 설치하며, 커널을 해당 모듈과 함께 설치합니다."
 
 #: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
@@ -181,7 +181,8 @@ msgstr "화면을 그리는 GPU"
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
 "it."
-msgstr "{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
+msgstr ""
+"{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -214,17 +215,19 @@ msgstr "{}: 지원되는 NVIDIA 드라이버가 없어 nouveau를 유지합니�
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A file SDDM reads after the software settings sets GreeterEnvironment; SDDM's"
-" login screen keeps the hardware driver."
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
 msgstr ""
-"SDDM이 소프트웨어 설정 다음에 읽는 파일이 GreeterEnvironment를 설정합니다. SDDM 로그인 화면은 하드웨어 드라이버를 "
-"계속 사용합니다."
+"SDDM이 소프트웨어 설정 다음에 읽는 파일이 GreeterEnvironment를 설정합니다. "
+"SDDM 로그인 화면은 하드웨어 드라이버를 계속 사용합니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
 "driver."
-msgstr "아직 NVIDIA 드라이버 모듈이 없는 커널이 있습니다. NVIDIA 드라이버 없이 시작됩니다."
+msgstr ""
+"아직 NVIDIA 드라이버 모듈이 없는 커널이 있습니다. NVIDIA 드라이버 없이 시작됩"
+"니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -263,6 +266,10 @@ msgid "Hybrid"
 msgstr "하이브리드"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "chroot 안에서는 그래픽 설정을 그대로 둡니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Install"
 msgstr "설치"
@@ -274,13 +281,14 @@ msgstr "다음으로 설치: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"Install the drivers this machine needs. On an installed system Pamac installs"
-" them and asks in the terminal, then the system files are set up as "
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
 "administrator; on live media and with --root or --pmconfig, pacman installs "
 "them."
 msgstr ""
-"이 컴퓨터에 필요한 드라이버를 설치합니다. 설치된 시스템에서는 Pamac이 설치하고 터미널에서 확인을 요청한 뒤 관리자 권한으로 시스템 "
-"파일을 설정합니다. 라이브 미디어에서나 --root 또는 --pmconfig를 사용하면 pacman이 설치합니다."
+"이 컴퓨터에 필요한 드라이버를 설치합니다. 설치된 시스템에서는 Pamac이 설치하"
+"고 터미널에서 확인을 요청한 뒤 관리자 권한으로 시스템 파일을 설정합니다. 라이"
+"브 미디어에서나 --root 또는 --pmconfig를 사용하면 pacman이 설치합니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -326,11 +334,12 @@ msgstr "저장소에 없는 NVIDIA 드라이버 패키지: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a text"
-" console."
+"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
+"text console."
 msgstr ""
-"대체 설정이 차단하는데도 NVIDIA가 여전히 로드됩니다. 다시 재시작하지 않습니다. 텍스트 콘솔에서 initramfs를 다시 "
-"빌드(mkinitcpio -P)하거나 NVIDIA 드라이버를 제거하세요."
+"대체 설정이 차단하는데도 NVIDIA가 여전히 로드됩니다. 다시 재시작하지 않습니"
+"다. 텍스트 콘솔에서 initramfs를 다시 빌드(mkinitcpio -P)하거나 NVIDIA 드라이"
+"버를 제거하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "NVIDIA turned off"
@@ -362,7 +371,9 @@ msgstr "initramfs를 다시 빌드하지 못했습니다. 같은 상태로 재�
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr "initramfs를 다시 빌드하지 못했습니다. 다음 부팅 시 NVIDIA가 다시 로드될 수 있습니다."
+msgstr ""
+"initramfs를 다시 빌드하지 못했습니다. 다음 부팅 시 NVIDIA가 다시 로드될 수 있"
+"습니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -408,13 +419,17 @@ msgstr "패키지 캐시에서 이전 NVIDIA 드라이버를 복원하는 중"
 msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
-msgstr "NVIDIA 모듈을 언로드할 수 없습니다. 다시 시작하고 독점 드라이버가 없는 부팅 항목을 선택하세요."
+msgstr ""
+"NVIDIA 모듈을 언로드할 수 없습니다. 다시 시작하고 독점 드라이버가 없는 부팅 "
+"항목을 선택하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-drivers"
-" gpu remove'."
-msgstr "NVIDIA 독점 드라이버가 설치되어 있습니다: 먼저 'big-drivers gpu remove'로 제거하세요."
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"NVIDIA 독점 드라이버가 설치되어 있습니다: 먼저 'big-drivers gpu remove'로 제"
+"거하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The NVIDIA proprietary driver is not installed"
@@ -423,7 +438,8 @@ msgstr "NVIDIA 독점 드라이버가 설치되어 있지 않습니다"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The display manager failed long after boot, not while the driver started"
-msgstr "디스플레이 관리자가 드라이버 시작 중이 아니라 부팅 후 한참 뒤에 실패했습니다"
+msgstr ""
+"디스플레이 관리자가 드라이버 시작 중이 아니라 부팅 후 한참 뒤에 실패했습니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "The initramfs is not rebuilt here"
@@ -440,9 +456,11 @@ msgstr "설치된 패키지를 읽을 수 없습니다. 변경된 사항이 없�
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The login screen did not come up in software rendering either; not restarting"
-" it again."
-msgstr "소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않습니다."
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않"
+"습니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -471,16 +489,22 @@ msgid "choose which GPU drives a hybrid machine"
 msgstr "하이브리드 컴퓨터에서 사용할 GPU 선택"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"디스플레이 관리자가 실패한 후 로그인 화면을 소프트웨어 또는 nouveau로 그리기"
+"(OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr "로그인 화면이 나타나지 않으면 소프트웨어 또는 nouveau로 그리기(서비스)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "커널 명령줄의 driver=free|nonfree(라이브 미디어)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "디스플레이 관리자가 실패한 후 nouveau로 대체(OnFailure)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "로그인 화면이 나타나지 않으면 nouveau로 대체(서비스)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "graphics drivers (replaces mhwd)"
@@ -590,8 +614,8 @@ msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
 "driver for the NVIDIA GPU this boot"
 msgstr ""
-"{}, 그리고 커널 명령줄의 module_blacklist=가 nouveau를 금지합니다: 이번 부팅에서는 NVIDIA GPU용 드라이버가"
-" 없습니다"
+"{}, 그리고 커널 명령줄의 module_blacklist=가 nouveau를 금지합니다: 이번 부팅"
+"에서는 NVIDIA GPU용 드라이버가 없습니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -601,12 +625,13 @@ msgstr "{}: 오픈 소스 NVIDIA 드라이버인 nouveau로 대체합니다"
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in "
-"/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
-"/etc/lightdm/lightdm.conf에서 display-setup-script를 설정하고 있어 LightDM이 이 모드의 스크립트"
-" 대신 그것을 실행합니다: 해당 줄을 /etc/lightdm/lightdm.conf.d 안의 파일로 옮기세요. 그러면 이 모드가 자체 "
-"스크립트 다음에 그것을 실행합니다"
+"/etc/lightdm/lightdm.conf에서 display-setup-script를 설정하고 있어 LightDM이 "
+"이 모드의 스크립트 대신 그것을 실행합니다: 해당 줄을 /etc/lightdm/"
+"lightdm.conf.d 안의 파일로 옮기세요. 그러면 이 모드가 자체 스크립트 다음에 그"
+"것을 실행합니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -616,7 +641,9 @@ msgstr "GPU 모드에는 내장 GPU와 NVIDIA GPU가 필요합니다"
 msgid ""
 "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
 "integrated GPU on the screen"
-msgstr "다시 시작한 후 Xorg 세션은 NVIDIA가 담당합니다. Wayland 세션에서는 내장 GPU가 계속 화면을 그립니다"
+msgstr ""
+"다시 시작한 후 Xorg 세션은 NVIDIA가 담당합니다. Wayland 세션에서는 내장 GPU"
+"가 계속 화면을 그립니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "the initramfs must be rebuilt (mkinitcpio -P)"
@@ -645,15 +672,16 @@ msgid ""
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"커널을 헤더 및 실행 중인 커널이 사용하는 모듈과 함께 설치합니다. 이 프로그램의 확인 후 pamac install이 트랜잭션을 표시하고 "
-"자체 확인을 요청합니다."
+"커널을 헤더 및 실행 중인 커널이 사용하는 모듈과 함께 설치합니다. 이 프로그램"
+"의 확인 후 pamac install이 트랜잭션을 표시하고 자체 확인을 요청합니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 msgstr ""
-"실행 중인 커널이 사용하는 모듈(NVIDIA, Broadcom Wi-Fi, VirtualBox...)과 함께 커널을 설치하고 제거합니다."
+"실행 중인 커널이 사용하는 모듈(NVIDIA, Broadcom Wi-Fi, VirtualBox...)과 함께 "
+"커널을 설치하고 제거합니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
@@ -716,6 +744,14 @@ msgid "Packages:"
 msgstr "패키지:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac은 본인 사용자로 실행됩니다. sudo나 pkexec 없이 실행하세요. 비밀번호는 "
+"Pamac이 직접 묻습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "커널 제거"
 
@@ -724,8 +760,8 @@ msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
 msgstr ""
-"커널과 해당 모듈을 제거하며, 실행 중인 커널은 제거하지 않습니다. 이 프로그램의 확인 후 pamac remove가 트랜잭션을 표시하고 "
-"자체 확인을 요청합니다."
+"커널과 해당 모듈을 제거하며, 실행 중인 커널은 제거하지 않습니다. 이 프로그램"
+"의 확인 후 pamac remove가 트랜잭션을 표시하고 자체 확인을 요청합니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
@@ -895,20 +931,25 @@ msgstr "{}은(는) 패키지 없이 설치되었습니다. 파일을 직접 제�
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
-msgstr "이 버전의 linux-big 모듈이 아직 게시 중입니다. 몇 분 후 다시 시도하세요."
+msgstr ""
+"이 버전의 linux-big 모듈이 아직 게시 중입니다. 몇 분 후 다시 시도하세요."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"현재 커널은 아직 linux-big에서 사용할 수 없는 드라이버 모듈을 사용하고 있습니다:\n"
+"현재 커널은 아직 linux-big에서 사용할 수 없는 드라이버 모듈을 사용하고 있습니"
+"다:\n"
 "{}\n"
 "\n"
-"이 모듈이 없으면 linux-big은 이러한 드라이버(예: NVIDIA 드라이버) 없이 시작되므로 현재는 제공되지 않습니다."
+"이 모듈이 없으면 linux-big은 이러한 드라이버(예: NVIDIA 드라이버) 없이 시작되"
+"므로 현재는 제공되지 않습니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
@@ -958,7 +999,8 @@ msgid ""
 "Switch the Mesa graphics stack between its variants. Pamac installs the "
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
-"Mesa 그래픽 스택을 변형 간에 전환합니다. Pamac이 변형의 패키지를 설치하며, 변경하기 전에 무엇을 교체하는지 표시합니다."
+"Mesa 그래픽 스택을 변형 간에 전환합니다. Pamac이 변형의 패키지를 설치하며, 변"
+"경하기 전에 무엇을 교체하는지 표시합니다."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -982,8 +1024,8 @@ msgid "show the packages switching would install"
 msgstr "전환 시 설치될 패키지 표시"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "Mesa 변형 간 전환 (stable, tkg, amber)"
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "Mesa 변형 간 전환 (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
@@ -995,13 +1037,13 @@ msgstr "변형 목록, 사용 중인 것은 표시됨"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} is not the Mesa in use after the switch."
-msgstr "전환 후 {}이(가) 사용 중인 Mesa가 아닙니다."
+msgid "{} driver applied successfully!"
+msgstr "{} 드라이버가 적용되었습니다!"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} 드라이버가 적용되었습니다!"
+msgid "{} is not the Mesa in use after the switch."
+msgstr "전환 후 {}이(가) 사용 중인 Mesa가 아닙니다."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Video in safe mode"
@@ -1011,7 +1053,9 @@ msgstr "비디오 안전 모드"
 msgid ""
 "The video driver did not start, so the screen is drawn without acceleration "
 "and may be slow. Use the Driver Manager to fix it."
-msgstr "비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. 드라이버 관리자로 문제를 해결하십시오."
+msgstr ""
+"비디오 드라이버가 시작되지 않아 화면을 가속 없이 그리므로 느릴 수 있습니다. "
+"드라이버 관리자로 문제를 해결하십시오."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "No video driver"
@@ -1019,15 +1063,36 @@ msgstr "비디오 드라이버 없음"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with a"
-" fixed resolution and no acceleration. Use the Driver Manager to install one."
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
 msgstr ""
-"로드된 비디오 드라이버가 없습니다. 화면이 컴퓨터의 기본 비디오를 사용하므로 해상도가 고정되고 가속이 없습니다. 드라이버 관리자로 "
-"드라이버를 설치하십시오."
+"로드된 비디오 드라이버가 없습니다. 화면이 컴퓨터의 기본 비디오를 사용하므로 "
+"해상도가 고정되고 가속이 없습니다. 드라이버 관리자로 드라이버를 설치하십시오."
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "드라이버 관리자 열기"
+
+#, python-brace-format
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ {} 드라이버가 적용되었습니다!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install과 remove는 sudo나 pkexec 없이 본인 사용자로 실행하세요. 비밀번호"
+#~ "는 Pamac이 직접 묻습니다."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "디스플레이 관리자가 실패한 후 nouveau로 대체(OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr "로그인 화면이 나타나지 않으면 nouveau로 대체(서비스)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "Mesa 변형 간 전환 (stable, tkg, amber)"
 
 #~ msgid "Authentication is required to install or remove drivers"
 #~ msgstr "드라이버를 설치하거나 제거하려면 인증이 필요합니다"
@@ -1062,7 +1127,8 @@ msgstr "드라이버 관리자 열기"
 #~ "Switch the Mesa graphics stack between its variants. The old variant is "
 #~ "replaced in a single transaction: nothing that depends on Mesa is removed."
 #~ msgstr ""
-#~ "Mesa 그래픽 스택을 변형 간에 전환합니다. 이전 변형은 단일 트랜잭션으로 교체되며 Mesa에 의존하는 것은 아무것도 제거되지 않습니다."
+#~ "Mesa 그래픽 스택을 변형 간에 전환합니다. 이전 변형은 단일 트랜잭션으로 교"
+#~ "체되며 Mesa에 의존하는 것은 아무것도 제거되지 않습니다."
 
 #~ msgid "show what switching would do"
 #~ msgstr "전환 시 수행될 작업 표시"
