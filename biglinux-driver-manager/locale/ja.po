@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "パッケージをインストール中"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "パッケージを削除しています"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "データベースがロックされました。 {} 秒後に再試行します..."
@@ -54,24 +46,6 @@ msgstr "コマンド: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "エラー: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "ユーザーにより操作がキャンセルされました。"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "作業中... ({:.0%} 完了)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "操作がキャンセルされました"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "操作がキャンセルされました。"
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -222,10 +196,6 @@ msgid "Please wait..."
 msgstr "お待ちください..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "開かれたpamacウィンドウでインストールを続行してください。"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -235,15 +205,6 @@ msgid "Installing {}"
 msgstr "{} をインストール中"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "ビルドの前提条件をインストール中: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "ビルドの前提条件をインストールしています"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -251,20 +212,6 @@ msgstr "ビルドの前提条件をインストールしています"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "{} を削除中"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr ""
-"pamac-installer が見つかりません。AURパッケージ {} をインストールできません。"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"開かれたpamacウィンドウでインストールを続行してください。このダイアログは結果"
-"を監視するだけです。"
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -299,94 +246,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman の報告:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "ドライバーが見つかりません: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "{} ドライバーを適用中..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "{} ドライバーのインストールを開始しています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ エラー: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "競合するパッケージを削除できませんでした。"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "競合を削除中: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "競合するパッケージを削除しています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "競合するパッケージを削除しています"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "競合するパッケージをチェックしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "{} パッケージをチェックしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ インストール可能なパッケージがありません。"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ パッケージ {} は利用できません。スキップします..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "インストール中: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "{} ドライバーをインストールしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "ドライバーが正常に適用されました！"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} ドライバーが正常に適用されました！"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "{}ドライバーをインストール中"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "完了しました"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "失敗した"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -733,21 +592,12 @@ msgid "Install All"
 msgstr "すべてインストール"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "推奨パッケージをインストール中"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "すべての推奨パッケージが正常にインストールされました！"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "パッケージのインストールに失敗しました。"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "パッケージをダウンロード中..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -900,10 +750,6 @@ msgid "Running"
 msgstr "実行中"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWDドライバー"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "アクティブ"
@@ -969,14 +815,6 @@ msgid ""
 msgstr ""
 "LTO、AutoFDO、Propeller最適化を備えたEEVDFスケジューラー。ゲームやデスクトッ"
 "プの応答性に優れています。"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"BigCommunity カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、"
-"Clang ThinLTO、Intel 修正）"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1101,15 +939,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"BigCommunity カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、"
-"Clang ThinLTO、Intel 修正）。現在のカーネルと並行してインストールされます。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1188,11 +1017,6 @@ msgstr ""
 "次のパッケージがインストールされます:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "インストールを準備しています..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1233,10 +1057,6 @@ msgid "The following packages will be removed:"
 msgstr "以下のパッケージが削除されます:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "削除の準備中…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "カーネルは正常に削除されました。"
 
@@ -1270,16 +1090,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "すべて削除"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "カーネル {} ({}/{}) を削除しています..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "{} を削除できませんでした。停止中。"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1595,17 +1405,6 @@ msgid "Change Video Driver"
 msgstr "ビデオドライバーの変更"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"<b>{}</b>に切り替えますか？\n"
-"\n"
-"変更を有効にするにはシステムの再起動が必要です。"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "適用"
 
@@ -1613,10 +1412,6 @@ msgstr "適用"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "{}を適用中"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "ドライバーを適用する準備をしています..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1705,11 +1500,6 @@ msgid "Switch from {} to {}"
 msgstr "{} から {} に切り替えます"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "インストール {} 利用できません"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "オープンソース"
 
@@ -1753,10 +1543,6 @@ msgid "Switching to {}"
 msgstr "{} に切り替える"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "現在のNVIDIAドライバーを置き換えています..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1766,10 +1552,6 @@ msgstr ""
 "<b>{}</b> を削除しますか？\n"
 "\n"
 "削除後にシステムの再起動が必要な場合があります。"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "削除の準備中..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1839,10 +1621,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "<b>{}</b>を削除しますか？"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "パッケージを削除しています..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} の{}が正常に完了しました！"
@@ -1864,35 +1642,12 @@ msgid "Terminal output"
 msgstr "ターミナル出力"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "ステップ {} / {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "ステップ {} / {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "操作は正常に完了しました！"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "操作に失敗しました。詳細はターミナル出力を確認してください。"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "完了！"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-"このステップはもはや安全にキャンセルできません。完了するのを待っています…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "キャンセルされました"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2514,28 +2269,12 @@ msgid "Install: {}"
 msgstr "インストール: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "置き換え: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "変更を有効にするにはシステムの再起動が必要です。"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "{} は現在適用できません:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"BigCommunity が独自の LLVM でビルドした、最新の公式 Mesa リリース。通常版より"
-"早く新しいドライバーを利用でき、追加パッチはありません。"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2649,94 +2388,6 @@ msgstr "お使いのグラフィックカードとは互換性がありません
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} ドライバー"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} 完了！"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} は正常に完了しました。"
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} 失敗しました。"
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} が失敗しました（終了コード: {}）"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "まずインストールされているNVIDIAドライバー({})を削除してください。"
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "エラー"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "まだ読み込み中です…ネットワーク接続を確認してください。"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1つのドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} ドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} ドライバー · {detected} 検出 · {installed} インストール済み"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr ""
-"推奨される {} 個のビデオパッケージは、お使いの {} ハードウェア用にすべてイン"
-"ストール済みです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "推奨パッケージのうち {} 個（全 {} 個）が未インストールです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b>パッケージをインストールしますか？\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} パッケージをインストール中"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats} カテゴリに {total} 個のドライバーがインストールされています"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} インストール済み"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2753,43 +2404,6 @@ msgid ""
 msgstr ""
 "BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang "
 "ThinLTO、Intel 修正）。現在のカーネルと並行してインストールされます。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "利用可能な {} を表示"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"<b>{}</b> から <b>{}</b> に切り替えますか？\n"
-"\n"
-"現在のドライバーは自動的に置き換えられます。\n"
-"システムの再起動が必要です。"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "お使いのMesaバージョンにすでに含まれています"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "このカテゴリのハードウェア検出に失敗しました。後で再試行してください。"
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストー"
-"ルする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてく"
-"ださい。"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

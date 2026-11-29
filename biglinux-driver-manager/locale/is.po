@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "Uppsetning pakka"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "Fjarlæging pakka"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "Gagnagrunnur læstur. Reynir aftur eftir {} sekúndur..."
@@ -54,24 +46,6 @@ msgstr "Skipun: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Villa: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "Notandi hætti við aðgerð."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "Vinnur enn... ({:.0%} lokið)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "Hætt við aðgerð"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "Hætt var við aðgerðina."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -222,10 +196,6 @@ msgid "Please wait..."
 msgstr "Vinsamlegast bíddu..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "Haltu áfram uppsetningunni í pamac-glugganum sem opnaðist."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -235,15 +205,6 @@ msgid "Installing {}"
 msgstr "Set upp {}"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "Set upp nauðsynlega pakka fyrir smíði: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "Set upp nauðsynlega pakka fyrir smíði"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -251,19 +212,6 @@ msgstr "Set upp nauðsynlega pakka fyrir smíði"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "Er að fjarlægja {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr "pamac-installer fannst ekki. Ekki er hægt að setja upp AUR pakkann {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"Haltu áfram uppsetningunni í pamac-glugganum sem opnaðist. Þessi gluggi "
-"fylgist aðeins með niðurstöðunni."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -298,94 +246,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman skilaði:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "Rekill fannst ekki: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "Beiti {}-rekli..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "Hef uppsetningu {}-rekils..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ Villa: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "Mistókst að fjarlægja pakka sem stangast á."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "Fjarlægi árekstra: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "Fjarlægi árekstrarpakka..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "Að fjarlægja árekstrarpakka"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "Athugar hvort pakkar stangist á..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "Athugar {} pakka..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ Engir pakkar í boði til að setja upp."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ Pakki {} ekki í boði, sleppt..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "Set upp: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "Set upp {}-rekil..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "Rekill virkjaður með góðum árangri!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {}-rekill virkjaður með góðum árangri!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "Set upp {}-rekil"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "Lokið"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "Mistókst"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -724,21 +584,12 @@ msgid "Install All"
 msgstr "Setja upp allt"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "Set upp ráðlagða pakka"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "Allir ráðlagðir pakkar settir upp með góðum árangri!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "Uppsetning pakka mistókst."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "Sæki pakkann..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -899,10 +750,6 @@ msgid "Running"
 msgstr "Í gangi"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWD rekill"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "Virkur"
@@ -970,14 +817,6 @@ msgid ""
 msgstr ""
 "EEVDF-verkraðari með LTO-, AutoFDO- og Propeller-fínstillingum. Frábær fyrir "
 "leiki og viðbragðsflýti skjáborðs."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"BigCommunity kjarni (big-kernel), fínstilltur fyrir leiki og almenna notkun "
-"(BORE, Clang ThinLTO, Intel lagfæringar)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1099,16 +938,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"BigCommunity kjarninn (big-kernel), fínstilltur fyrir leiki og almenna "
-"notkun (BORE, Clang ThinLTO, Intel lagfæringar). Hann er settur upp samhliða "
-"núverandi kjarna."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1187,11 +1016,6 @@ msgstr ""
 "Eftirfarandi pakkar verða settir upp:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "Undirbýr uppsetningu..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1232,10 +1056,6 @@ msgid "The following packages will be removed:"
 msgstr "Eftirfarandi pakkar verða fjarlægðir:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "Undirbý fjarlægingu…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "Kjarni fjarlægður."
 
@@ -1269,16 +1089,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Fjarlægja alla"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "Fjarlægir kjarna {} ({}/{})..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "Mistókst að fjarlægja {}. Hætta."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1602,17 +1412,6 @@ msgid "Change Video Driver"
 msgstr "Breyta skjárekli"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"Skipta yfir í <b>{}</b>?\n"
-"\n"
-"Endurræsa þarf kerfið til að breytingin taki gildi."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "Beita"
 
@@ -1620,10 +1419,6 @@ msgstr "Beita"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "Beita {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "Undirbý virkjun rekils..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1713,11 +1508,6 @@ msgid "Switch from {} to {}"
 msgstr "Skiptu úr {} í {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "Uppsetning {} ekki í boði"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "opinn"
 
@@ -1761,10 +1551,6 @@ msgid "Switching to {}"
 msgstr "Skiptir yfir í {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "Skipti út núverandi NVIDIA-rekli..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1774,10 +1560,6 @@ msgstr ""
 "Fjarlægja <b>{}</b>?\n"
 "\n"
 "Endurræsing kerfisins gæti verið nauðsynleg eftir fjarlægingu."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "Undirbúa fjarlægingu..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1847,10 +1629,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "Fjarlægja <b>{}</b>?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "Fjarlægir pakka..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} var {} með góðum árangri!"
@@ -1872,36 +1650,12 @@ msgid "Terminal output"
 msgstr "Úttak úr skjáhermi"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "Skref {} af {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "Skref {} af {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "Aðgerð lokið með góðum árangri!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "Aðgerð mistókst. Skoðaðu úttak úr skjáhermi fyrir nánari upplýsingar."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "Lokið!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-"Þetta skref er ekki lengur hægt að aflýsa örugglega. Bíða eftir að það "
-"klárist…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "Hætt við"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2526,28 +2280,12 @@ msgid "Install: {}"
 msgstr "Setja upp: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "Leystir af hólmi: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "Endurræsa þarf kerfið til að breytingin taki gildi."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "Ekki er hægt að virkja {} núna:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"Nýjasta opinbera útgáfa Mesa, smíðuð af BigCommunity með eigin LLVM. Nýir "
-"reklar fyrr en í venjulegu útgáfunni, án aukaplástra."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2662,92 +2400,6 @@ msgstr "Ekki samhæft við skjákortið þitt"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA-rekill {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} lokið!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} lauk með góðum árangri."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} misheppnað."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} mistókst (útgöngukóði: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "Fjarlægðu fyrst uppsetta NVIDIA-rekilinn ({})."
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "Villa"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "Enn að hlaða... Athugaðu nettenginguna þína."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1 rekill"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} reklar"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} reklar · {detected} fundust · {installed} uppsettir"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "Allir {} ráðlagðir skjápakkar fyrir {}-vélbúnaðinn þinn eru uppsettir."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} af {} ráðlögðum pökkum eru ekki uppsettir."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"Setja upp <b>{}</b> pakka?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "Set upp {} pakka"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} uppsettir reklar í {cats} flokkum"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} uppsett"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2765,44 +2417,6 @@ msgstr ""
 "BigLinux kjarninn (big-kernel), fínstilltur fyrir leiki og almenna notkun "
 "(BORE, Clang ThinLTO, Intel lagfæringar). Hann er settur upp samhliða "
 "núverandi kjarna."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "Sýna {} í boði"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"Skipta úr <b>{}</b> yfir í <b>{}</b>?\n"
-"\n"
-"Núverandi rekli verður skipt út sjálfkrafa.\n"
-"Endurræsa verður kerfið."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "Þetta er þegar innifalið í þinni Mesa útgáfu"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"Greining vélbúnaðar í þessum flokki mistókst. Reyndu að endurnýja síðar."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"Pakkagagnagrunnurinn var síðast uppfærður fyrir {} dögum. Uppfærðu kerfið "
-"áður en þú setur upp rekla til að forðast niðurhalsvillur og pakka sem "
-"vantar."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

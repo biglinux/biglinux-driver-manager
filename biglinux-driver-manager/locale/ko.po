@@ -15,14 +15,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "패키지 설치 중"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "패키지 제거 중"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "데이터베이스가 잠겨 있습니다. {}초 후에 재시도 중..."
@@ -54,24 +46,6 @@ msgstr "명령: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "오류: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "사용자에 의해 작업이 취소되었습니다."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "작업 진행 중... ({:.0%} 완료)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "작업이 취소되었습니다"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "작업이 취소되었습니다."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -221,10 +195,6 @@ msgid "Please wait..."
 msgstr "잠시만 기다려 주세요..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "열린 pamac 창에서 설치를 계속 진행하세요."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -234,15 +204,6 @@ msgid "Installing {}"
 msgstr "{} 설치 중"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "빌드 필수 구성 요소 설치 중: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "빌드 필수 구성 요소 설치 중"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -250,20 +211,6 @@ msgstr "빌드 필수 구성 요소 설치 중"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "{} 제거 중"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr ""
-"pamac-installer를 찾을 수 없습니다. AUR 패키지 {}를 설치할 수 없습니다."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr ""
-"열린 pamac 창에서 설치를 계속 진행하십시오. 이 대화 상자는 결과만 모니터링하"
-"고 있습니다."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -297,94 +244,6 @@ msgstr ""
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman 보고:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "드라이버를 찾을 수 없음: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "{} 드라이버 적용 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "{} 드라이버 설치 시작 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ 오류: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "충돌하는 패키지를 제거하지 못했습니다."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "충돌 제거 중: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "충돌하는 패키지 제거 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "충돌하는 패키지 제거 중"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "충돌하는 패키지를 확인하는 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "{} 패키지를 확인하는 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ 설치할 패키지가 없습니다."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ 패키지 {}를 사용할 수 없어 건너뜁니다..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "설치 중: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "{} 드라이버 설치 중..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "드라이버가 성공적으로 적용되었습니다!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} 드라이버가 성공적으로 적용되었습니다!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "{} 드라이버 설치 중"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "완료되었습니다"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "실패함"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -720,21 +579,12 @@ msgid "Install All"
 msgstr "모두 설치"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "권장 패키지 설치 중"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "모든 권장 패키지가 성공적으로 설치되었습니다!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "패키지 설치에 실패했습니다."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "패키지 다운로드 중..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -885,10 +735,6 @@ msgid "Running"
 msgstr "실행 중"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "MHWD 드라이버"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "활성"
@@ -953,14 +799,6 @@ msgid ""
 msgstr ""
 "LTO, AutoFDO 및 Propeller 최적화가 적용된 EEVDF 스케줄러. 게임 및 데스크탑 반"
 "응성에 탁월합니다."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"게임 및 일반 사용에 최적화된 BigCommunity 커널(big-kernel) (BORE, Clang "
-"ThinLTO, Intel 수정 사항)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1082,15 +920,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"게임 및 일반 사용에 최적화된 BigCommunity 커널(big-kernel) (BORE, Clang "
-"ThinLTO, Intel 수정 사항). 현재 커널과 함께 설치됩니다."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1169,11 +998,6 @@ msgstr ""
 "다음 패키지가 설치됩니다:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "설치 준비 중..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1214,10 +1038,6 @@ msgid "The following packages will be removed:"
 msgstr "다음 패키지가 제거됩니다:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "제거 준비 중…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "커널이 성공적으로 제거되었습니다."
 
@@ -1251,16 +1071,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "모두 제거"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "커널 {}({}/{}) 제거 중..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "{}을(를) 제거하지 못했습니다. 멎는."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1574,17 +1384,6 @@ msgid "Change Video Driver"
 msgstr "비디오 드라이버 변경"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"<b>{}</b>로 전환하시겠습니까?\n"
-"\n"
-"변경 사항을 적용하려면 시스템을 재부팅해야 합니다."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "적용"
 
@@ -1592,10 +1391,6 @@ msgstr "적용"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "{} 적용 중"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "드라이버 신청 준비 중..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1683,11 +1478,6 @@ msgid "Switch from {} to {}"
 msgstr "{}에서 {}로 전환"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "설치 {} 사용 불가능"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "오픈 소스"
 
@@ -1731,10 +1521,6 @@ msgid "Switching to {}"
 msgstr "{}로 전환 중"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "현재 NVIDIA 드라이버 교체 중..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1744,10 +1530,6 @@ msgstr ""
 "<b>{}</b>를 제거하시겠습니까?\n"
 "\n"
 "제거 후 시스템 재부팅이 필요할 수 있습니다."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "제거 준비 중..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1817,10 +1599,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "<b>{}</b>를 제거하시겠습니까?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "패키지 제거 중..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{}의 {} 작업이 완료되었습니다!"
@@ -1842,35 +1620,12 @@ msgid "Terminal output"
 msgstr "터미널 출력"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "단계 {} / {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "단계 {} / {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "작업이 성공적으로 완료되었습니다!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "작업 실패. 자세한 내용은 터미널 출력을 확인하세요."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "완료!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr ""
-"이 단계는 더 이상 안전하게 취소할 수 없습니다. 완료될 때까지 기다리는 중…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "취소됨"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2488,28 +2243,12 @@ msgid "Install: {}"
 msgstr "설치: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "교체됨: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "변경 사항을 적용하려면 시스템을 재부팅해야 합니다."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "지금은 {}을(를) 적용할 수 없습니다:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"BigCommunity가 자체 LLVM으로 빌드한 최신 공식 Mesa 릴리스입니다. 일반 릴리스"
-"보다 새 드라이버를 더 빨리 제공하며, 추가 패치는 없습니다."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2621,92 +2360,6 @@ msgstr "그래픽 카드와 호환되지 않음"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} 드라이버"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} 완료!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{}가 성공적으로 완료되었습니다."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} 실패."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} 실패(종료 코드: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "먼저 설치된 NVIDIA 드라이버({})를 제거하세요."
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "오류"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "아직 로드 중입니다... 네트워크 연결을 확인하세요."
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1개의 드라이버"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "드라이버 {}개"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} 드라이버 · {detected} 감지됨 · {installed} 설치됨"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "권장 비디오 패키지 {}개가 모두 {} 하드웨어용으로 설치되어 있습니다."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "권장 패키지 중 {}개(전체 {}개)가 설치되지 않았습니다."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b> 패키지를 설치하시겠습니까?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} 패키지 설치 중"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats}개 카테고리에 {total}개 드라이버 설치됨"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} 설치됨"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2723,44 +2376,6 @@ msgid ""
 msgstr ""
 "게임 및 일반 사용에 최적화된 BigLinux 커널(big-kernel) (BORE, Clang ThinLTO, "
 "Intel 수정 사항). 현재 커널과 함께 설치됩니다."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "{} 표시 사용 가능"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"<b>{}</b>에서 <b>{}</b>로 전환하시겠습니까?\n"
-"\n"
-"현재 드라이버가 자동으로 교체됩니다.\n"
-"시스템 재부팅이 필요합니다."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "이미 사용 중인 Mesa 버전에 포함되어 있습니다"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr ""
-"이 카테고리에 대한 하드웨어 감지가 실패했습니다. 나중에 새로 고쳐보세요."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"패키지 데이터베이스는 {}일 전에 마지막으로 업데이트되었습니다. 드라이버를 설"
-"치하기 전에 시스템을 업데이트하여 다운로드 실패 및 누락된 패키지를 방지하세"
-"요."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"

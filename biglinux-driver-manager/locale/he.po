@@ -16,14 +16,6 @@ msgstr ""
 "2 : 3);\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages"
-msgstr "מתקין חבילות"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages"
-msgstr "הסרת חבילות"
-
-#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "המסד נתונים נעול. מנסה שוב בעוד {} שניות..."
@@ -55,24 +47,6 @@ msgstr "פקודה: {}"
 #, python-brace-format
 msgid "Error: {}"
 msgstr "שגיאה: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation cancelled by user."
-msgstr "הפעולה בוטלה על ידי המשתמש."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "עדיין עובד... ({:.0%} הושלם)"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation cancelled"
-msgstr "הפעולה בוטלה"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Operation was cancelled."
-msgstr "❌ הפעולה בוטלה."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -220,10 +194,6 @@ msgid "Please wait..."
 msgstr "אנא המתן..."
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "המשך את ההתקנה בחלון pamac שנפתח."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -233,15 +203,6 @@ msgid "Installing {}"
 msgstr "מתקין {}"
 
 #: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "מתקין דרישות מוקדמות לבנייה: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid "Installing build prerequisites"
-msgstr "מתקין דרישות מוקדמות לבנייה"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
@@ -249,17 +210,6 @@ msgstr "מתקין דרישות מוקדמות לבנייה"
 #, python-brace-format
 msgid "Removing {}"
 msgstr "מסיר {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr "pamac-installer לא נמצא. לא ניתן להתקין חבילת AUR {}."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr "יש להמשיך בהתקנה בחלון pamac שנפתח. חלון זה עוקב רק אחר התוצאה."
 
 #: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
@@ -292,94 +242,6 @@ msgstr "המודולים של linux-big לגרסה זו עדיין מתפרסמ�
 #: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman דיווח:"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "מנהל ההתקן לא נמצא: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "מיישם מנהל התקן {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "מתחיל בהתקנת מנהל התקן {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ שגיאה: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Failed to remove conflicting packages."
-msgstr "נכשל בהסרת חבילות מתנגשות."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "מסיר קונפליקטים: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages..."
-msgstr "מסיר חבילות מתנגשות..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Removing conflicting packages"
-msgstr "הסרת חבילות סותרות"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Checking for conflicting packages..."
-msgstr "בודק חבילות מתנגשות..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "בודק חבילות {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "❌ No packages available to install."
-msgstr "❌ אין חבילות זמינות להתקנה."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ החבילה {} לא זמינה, מדלג..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "מתקין: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "מתקין מנהל התקן {}..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-msgid "Driver applied successfully!"
-msgstr "מנהל ההתקן הוחל בהצלחה!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ מנהל התקן {} הוחל בהצלחה!"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "מתקין את מנהל התקן {}"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-msgid "Completed"
-msgstr "הושלם"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Failed"
-msgstr "נכשל"
 
 #: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
@@ -712,21 +574,12 @@ msgid "Install All"
 msgstr "התקן הכל"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Installing recommended packages"
-msgstr "מתקין חבילות מומלצות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "כל החבילות המומלצות הותקנו בהצלחה!"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "התקנת החבילה נכשלה."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Downloading package..."
-msgstr "מוריד חבילה..."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -902,10 +755,6 @@ msgid "Running"
 msgstr "פועל"
 
 #: usr/share/big-driver-manager/ui/installed_page.py
-msgid "MHWD driver"
-msgstr "מנהל התקן MHWD"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "פעיל"
@@ -976,14 +825,6 @@ msgid ""
 msgstr ""
 "מתזמן EEVDF עם אופטימיזציות LTO, AutoFDO ו-Propeller. מצוין למשחקים ולתגובה "
 "מהירה של שולחן העבודה."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
-msgstr ""
-"ליבה BigCommunity (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang "
-"ThinLTO, תיקוני Intel)"
 
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
@@ -1104,15 +945,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigCommunity kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
-msgstr ""
-"ליבה BigCommunity (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang "
-"ThinLTO, תיקוני Intel). הוא מותקן לצד הליבה הנוכחי שלך."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
 "Recommended for most users. These kernels receive security updates for years "
 "and are thoroughly tested."
 msgstr ""
@@ -1189,11 +1021,6 @@ msgstr ""
 "החבילות הבאות יותקנו:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing installation..."
-msgstr "מכין להתקנה..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1233,10 +1060,6 @@ msgid "The following packages will be removed:"
 msgstr "החבילות הבאות יוסרו:"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Preparing removal…"
-msgstr "מכין להסרה…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "The kernel was removed successfully."
 
@@ -1270,16 +1093,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "הסר הכל"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "מסיר ליבה {} ({}/{})..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "הסרת {} נכשלה. נעצרת."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
@@ -1594,17 +1407,6 @@ msgid "Change Video Driver"
 msgstr "שנה מנהל התקן וידאו"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"להחליף ל-<b>{}</b>?\n"
-"\n"
-"יש לאתחל את המערכת כדי שהשינוי ייכנס לתוקף."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "החל"
 
@@ -1612,10 +1414,6 @@ msgstr "החל"
 #, python-brace-format
 msgid "Applying {}"
 msgstr "מיישם {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing to apply driver..."
-msgstr "מכין להחלת מנהל התקן..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
@@ -1704,11 +1502,6 @@ msgid "Switch from {} to {}"
 msgstr "החלף מ-{} ל-{}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "התקנה {} אינה זמינה"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "קוד פתוח"
 
@@ -1751,10 +1544,6 @@ msgid "Switching to {}"
 msgstr "מעבר ל-{}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replacing current NVIDIA driver..."
-msgstr "מחליף את מנהל התקן NVIDIA הנוכחי..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1764,10 +1553,6 @@ msgstr ""
 "הסר את <b>{}</b>?\n"
 "\n"
 "ייתכן שיהיה צורך באתחול מערכת לאחר ההסרה."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Preparing removal..."
-msgstr "מכין להסרה..."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
@@ -1836,10 +1621,6 @@ msgid "Remove <b>{}</b>?"
 msgstr "להסיר <b>{}</b>?"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Removing package..."
-msgstr "מסיר חבילה..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} {} בהצלחה!"
@@ -1861,34 +1642,12 @@ msgid "Terminal output"
 msgstr "פלט טרמינל"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "שלב {} מתוך {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "שלב {} מתוך {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "הפעולה הושלמה בהצלחה!"
 
 #: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "הפעולה נכשלה. בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Completed!"
-msgstr "הושלם!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr "שלב זה לא ניתן לביטול בבטחה. מחכה שהוא יסתיים…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancelled"
-msgstr "בוטל"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
@@ -2511,28 +2270,12 @@ msgid "Install: {}"
 msgstr "להתקנה: {}"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Replaced: {}"
-msgstr "מוחלפות: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "A system reboot will be required for the change to take effect."
 msgstr "יש לאתחל את המערכת כדי שהשינוי ייכנס לתוקף."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "{} cannot be applied now:"
 msgstr "לא ניתן להחיל את {} כעת:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigCommunity"
-msgstr "BigCommunity"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"The latest official Mesa release, built by BigCommunity with its own LLVM. "
-"New drivers sooner than the regular release, without extra patches."
-msgstr ""
-"הגרסה הרשמית העדכנית ביותר של Mesa, שנבנתה על ידי BigCommunity עם LLVM משלה. "
-"מנהלי התקנים חדשים מוקדם יותר מהגרסה הרגילה, ללא תיקונים נוספים."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "New"
@@ -2649,92 +2392,6 @@ msgstr "אינו תואם לכרטיס הגרפיקה שלך"
 msgid "NVIDIA {} driver"
 msgstr "מנהל התקן NVIDIA {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
-msgstr "{} הושלם!"
-
-#: usr/share/big-driver-manager/core/base_manager.py:348
-#, python-brace-format
-msgid "{}  completed successfully."
-msgstr "{} הושלם בהצלחה."
-
-#: usr/share/big-driver-manager/core/base_manager.py:354
-#, python-brace-format
-msgid "{}  failed."
-msgstr "{} נכשל."
-
-#: usr/share/big-driver-manager/core/base_manager.py:358
-#, python-brace-format
-msgid "{}  failed (exit code: {})"
-msgstr "{} נכשל (קוד יציאה: {})"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "הסר קודם את מנהל התקן NVIDIA המותקן ({})"
-
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "שגיאה"
-
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "טוען עדיין… בדוק את חיבור הרשת שלך"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "מנהל התקן אחד"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} מנהלי התקנים"
-
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} מנהלי התקנים · {detected} זוהו · {installed} הותקנו"
-
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "כל חבילות הווידאו המומלצות {} עבור החומרה שלך {} מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "{} מתוך {} חבילות מומלצות אינן מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"להתקין <b>{}</b> חבילות?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "מתקין חבילות {}"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{total} מנהלי התקן מותקנים ב-{cats} קטגוריות"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "הותקנו {n}"
-
 #: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
@@ -2751,42 +2408,6 @@ msgid ""
 msgstr ""
 "ליבה BigLinux (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang ThinLTO, "
 "תיקוני Intel). הוא מותקן לצד הליבה הנוכחי שלך."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "הצג {} זמינים"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"The current driver will be replaced automatically.\n"
-"A system reboot will be required."
-msgstr ""
-"החלף מ-<b>{}</b> ל-<b>{}</b>?\n"
-"\n"
-"מנהל ההתקן הנוכחי יוחלף אוטומטית.\n"
-"יהיה צורך באתחול מערכת."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "כבר כלול בגרסת Mesa שלך"
-
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "זיהוי חומרה עבור קטגוריה זו נכשל. נסה לרענן מאוחר יותר."
-
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr ""
-"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"
