@@ -195,6 +195,26 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertIn("pac", outputs[0].lower())
 
 
+class TestSilentCommand(unittest.TestCase):
+    def test_silence_is_reported_and_every_line_arrives(self):
+        import subprocess
+
+        from core import base_manager
+
+        manager = base_manager.BaseManager()
+        outputs = []
+        script = "echo start; sleep 1; printf 'end\\nlast'"
+        with patch.object(base_manager, "STATUS_UPDATE_INTERVAL", 0.3):
+            process = subprocess.Popen(["sh", "-c", script], stdout=subprocess.PIPE)
+            manager._read_process_output(process, None, outputs.append)
+            process.wait()
+        lines = [o for o in outputs if o != base_manager._("Still working...")]
+        self.assertEqual(lines, ["start", "end", "last"])
+        # The silent second is reported, between the lines around it.
+        still = outputs.index(base_manager._("Still working..."))
+        self.assertEqual(outputs[still - 1], "start")
+
+
 class TestKernelManagerExtra(unittest.TestCase):
     def _make_manager(self):
         with patch("core.kernel_manager.get_logger"):

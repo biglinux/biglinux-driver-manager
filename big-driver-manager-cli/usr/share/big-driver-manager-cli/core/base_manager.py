@@ -7,7 +7,9 @@ line (``gpu configure``, the live session's ``gpu install``) run through
 pkexec. Both run off the main loop and report through callbacks.
 """
 
+import os
 import re
+import selectors
 import shutil
 import subprocess
 import threading
@@ -263,8 +265,6 @@ class BaseManager:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
-                text=True,
-                bufsize=1,
                 env=subprocess_env(),
             )
             self._read_process_output(process, status_callback, output_callback)
@@ -287,34 +287,47 @@ class BaseManager:
         status_callback: Callable | None,
         output_callback: Callable | None,
     ) -> None:
-        """Read process stdout line by line, updating status and output."""
-        status_text: str | None = None
-        last_line_time = time.time()
-        self._last_output_lines = []
+        """Read process stdout line by line, updating status and output.
 
+        Waits on the pipe itself, so a command silent for longer than
+        STATUS_UPDATE_INTERVAL is reported as still working; raw reads keep
+        no line in a buffer the wait cannot see.
+        """
+        self._last_output_lines = []
+        status_text: str | None = None
         if not process.stdout:
             return
 
-        for line in iter(process.stdout.readline, ""):
-            line = line.strip()
-            if line:
-                self._output(output_callback, line)
-                self._last_output_lines.append(line)
-                # Keep only last 50 lines to bound memory
-                if len(self._last_output_lines) > 50:
-                    self._last_output_lines.pop(0)
-                last_line_time = time.time()
-                parsed_text = self._parse_status(line)
-                if parsed_text and parsed_text != status_text:
-                    status_text = parsed_text
-                    self._status(status_callback, status_text)
+        def handle(raw: bytes) -> None:
+            nonlocal status_text
+            line = raw.decode("utf-8", errors="replace").strip()
+            if not line:
+                return
+            self._output(output_callback, line)
+            self._last_output_lines.append(line)
+            # Keep only last 50 lines to bound memory
+            if len(self._last_output_lines) > 50:
+                self._last_output_lines.pop(0)
+            parsed_text = self._parse_status(line)
+            if parsed_text and parsed_text != status_text:
+                status_text = parsed_text
+                self._status(status_callback, status_text)
 
-            current_time = time.time()
-            if current_time - last_line_time > STATUS_UPDATE_INTERVAL:
-                self._output(output_callback, _("Still working..."))
-                last_line_time = current_time
-
-            time.sleep(0.01)
+        fd = process.stdout.fileno()
+        pending = b""
+        with selectors.DefaultSelector() as selector:
+            selector.register(fd, selectors.EVENT_READ)
+            while True:
+                if not selector.select(timeout=STATUS_UPDATE_INTERVAL):
+                    self._output(output_callback, _("Still working..."))
+                    continue
+                chunk = os.read(fd, 65536)
+                if not chunk:
+                    break
+                *lines, pending = (pending + chunk).split(b"\n")
+                for raw in lines:
+                    handle(raw)
+        handle(pending)
 
     def _report_result(
         self,

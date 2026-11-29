@@ -451,7 +451,8 @@ class TestDriverDialog(unittest.TestCase):
         with tempfile.TemporaryDirectory() as config:
             ignored = Path(config) / "big-driver-manager" / "ignored_devices.json"
             ignored.parent.mkdir()
-            for entries, shown in ((["1234:ABCD"], False), ([], True)):
+            # A hand-edited list holding a non-string is refused, never fatal.
+            for entries, shown in ((["1234:ABCD"], False), ([], True), ([1], True)):
                 ignored.write_text(json.dumps(entries), encoding="utf-8")
                 with (
                     self.subTest(entries=entries),

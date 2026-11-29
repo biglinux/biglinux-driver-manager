@@ -14,7 +14,6 @@ PACKAGE is the pacman package to install
 DESCRIPTION is a brief explanation of the driver
 """
 
-import gettext
 import json
 import os
 import subprocess
@@ -25,23 +24,12 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
+from utils.i18n import _
 from utils.state_file import replace_file
 
 # Use the same app ID as the main desktop file so Wayland taskbar/dock
 # resolves the proper icon instead of a generic fallback.
 _APP_ID = "br.com.biglinux.drivermanager"
-_DOMAIN = "biglinux-driver-manager"
-
-# --- i18n ---
-_locale_dir = "/usr/share/locale"
-_script_dir = os.path.dirname(os.path.abspath(__file__))
-_share_locale = os.path.join(os.path.dirname(os.path.dirname(_script_dir)), "locale")
-if os.path.isdir(_share_locale):
-    _locale_dir = _share_locale
-
-gettext.bindtextdomain(_DOMAIN, _locale_dir)
-gettext.textdomain(_DOMAIN)
-_ = gettext.gettext
 
 
 # --- Blacklist helpers ---
@@ -59,8 +47,8 @@ def _load_blacklist() -> list[str]:
             data = json.load(fh)
     except FileNotFoundError:
         return []
-    if not isinstance(data, list):
-        raise ValueError(f"{_blacklist_path()}: not a list of device keys")  # noqa: TRY004 - damaged content, not an argument type
+    if not isinstance(data, list) or not all(isinstance(e, str) for e in data):
+        raise ValueError(f"{_blacklist_path()}: not a list of device keys")
     return data
 
 
@@ -149,9 +137,9 @@ class DriverDialog(Adw.Application):
         win.set_resizable(False)
         win.connect("close-request", self._on_close_request)
 
-        header = Gtk.HeaderBar()
-        header.set_show_title_buttons(True)
-        win.set_titlebar(header)
+        # An AdwApplicationWindow has no titlebar slot: set_titlebar aborts.
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(24)
@@ -202,6 +190,9 @@ class DriverDialog(Adw.Application):
         else:
             ignore_label_text = _("Don't alert for this device again")
         ignore_label = Gtk.Label(label=ignore_label_text)
+        self._ignore_switch.update_property(
+            [Gtk.AccessibleProperty.LABEL], [ignore_label_text]
+        )
         ignore_label.set_hexpand(True)
         ignore_label.set_xalign(0)
 
@@ -224,7 +215,8 @@ class DriverDialog(Adw.Application):
         btn_box.append(open_btn)
 
         box.append(btn_box)
-        win.set_content(box)
+        toolbar.set_content(box)
+        win.set_content(toolbar)
         win.present()
 
     def _blacklist_key(self) -> str:
