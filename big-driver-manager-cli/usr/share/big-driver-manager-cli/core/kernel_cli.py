@@ -161,7 +161,7 @@ def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
 def refuse_root() -> None:
     """Pamac never runs as root: root came through sudo or a kept polkit
     authorization, and Pamac would take its answers from whoever started the
-    request. Called before asking, too, so root gets this answer first."""
+    request."""
     if is_root():
         raise PrivilegedRequestError(
             _(

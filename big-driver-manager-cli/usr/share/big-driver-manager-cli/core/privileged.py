@@ -35,7 +35,8 @@ MHWD_BUSES = ("pci", "usb")
 _PAMAC_FORMS: dict[tuple[str, tuple[str, ...]], tuple[str, ...]] = {
     ("install", ()): ("install",),
     ("install", ("--reinstall",)): ("reinstall",),
-    ("remove", ()): ("remove", "--unneeded"),
+    # The command line's flag decides, not Pamac's preference for orphans.
+    ("remove", ()): ("remove", "--unneeded", "--no-orphans"),
     ("remove", ("--recursive",)): ("remove", "--unneeded", "--recursive"),
 }
 

@@ -171,8 +171,8 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
         return False, [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
     if not is_root():
         return True, cli_to_pamac(args.verb, _flags(args), args.packages)
-    # Pamac never runs as root (kernel_cli.run_pamac): refused here, before
-    # the running kernel is looked up.
+    # Pamac never runs as root: refuse_root raises here, before the running
+    # kernel is looked up.
     if not gpu_cli.LIVE_MARKER.exists():
         kernel_cli.refuse_root()
     # Live media, as root: nobody there to answer Pamac's questions.
@@ -183,13 +183,15 @@ def _removal_targets(args: argparse.Namespace) -> list[str]:
     """The packages a removal takes: with --recursive, the dependencies it frees."""
     if not args.recursive:
         return args.packages
+    # -u as Pamac's --unneeded: a target others need drops out, the rest goes.
     result = subprocess.run(
-        ["pacman", "-Rsp", "--print-format", "%n", "--", *args.packages],
+        ["pacman", "-Rsup", "--print-format", "%n", "--", *args.packages],
         capture_output=True,
         text=True,
         check=False,
     )
-    # A set pacman cannot resolve fails the removal the same way.
+    if result.returncode != 0:
+        return args.packages  # nothing pacman can remove, so nothing freed
     return [*args.packages, *result.stdout.split()]
 
 

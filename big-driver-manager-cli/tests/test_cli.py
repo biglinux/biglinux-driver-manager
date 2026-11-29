@@ -47,7 +47,7 @@ class TestExecution(unittest.TestCase):
                 "nvidia-utils",
             ],
             ("install", "--reinstall", "x"): ["reinstall", "x"],
-            ("remove", "x"): ["remove", "--unneeded", "x"],
+            ("remove", "x"): ["remove", "--unneeded", "--no-orphans", "x"],
             ("remove", "--recursive", "x"): [
                 "remove",
                 "--unneeded",
@@ -112,8 +112,18 @@ class TestExecution(unittest.TestCase):
             patch.object(cli.kernel_cli, "run_pamac") as pamac,
         ):
             self.assertEqual(cli.main(["remove", "--recursive", "linux-big"]), 1)
-        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsp"])
+        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsup"])
         pamac.assert_not_called()
+
+    def test_unresolvable_removal_frees_nothing(self):
+        # pacman prints why it cannot remove on stdout: no package names there.
+        refused = subprocess.CompletedProcess(
+            [], 1, stdout=":: removing mkinitcpio breaks dependency 'linux-big72'\n"
+        )
+        args = cli._parser("big-drivers").parse_args(["remove", "--recursive", "x"])
+        with patch.object(cli.subprocess, "run", return_value=refused) as run:
+            self.assertEqual(cli._removal_targets(args), ["x"])
+        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsup"])
 
     def test_failed_or_declined_pamac_fails(self):
         for argv in (["install", "x"], ["remove", "x"]):
