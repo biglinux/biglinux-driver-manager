@@ -697,3 +697,22 @@ class TestAtomicWriteLeftovers(unittest.TestCase):
             removed = gpu_fallback.forget_safe_video(root)
             self.assertEqual(removed, list(gpu_fallback.SAFE_VIDEO_REMEMBERED))
             self.assertTrue((root / gpu_fallback.PERSIST_REASON).exists())
+
+
+class TestStatusFallback(unittest.TestCase):
+    def test_fallback_shown_only_without_the_nvidia_driver(self):
+        info = {
+            "mode": "hybrid",
+            "nvidia_fallback": None,
+            "nvidia_fallback_persisted": "no login screen appeared",
+            "hybrid": True,
+            "nvidia": True,
+            "nvidia_driver": "580xx",
+        }
+        for in_use, shown in ((True, False), (False, True)):
+            with patch.object(gpu_cli, "_note") as note:
+                gpu_cli._show_status({**info, "nvidia_in_use": in_use})
+            warned = any(
+                "no login screen appeared" in str(c) for c in note.call_args_list
+            )
+            self.assertEqual(warned, shown, in_use)

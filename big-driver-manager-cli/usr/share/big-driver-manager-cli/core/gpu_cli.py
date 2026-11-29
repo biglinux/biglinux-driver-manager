@@ -1235,6 +1235,7 @@ def _status_info() -> dict:
         "mode": gpu_mode.read_mode(),
         "nvidia_fallback": gpu_fallback.recorded(),
         "nvidia_fallback_persisted": gpu_fallback.persisted_reason(Path("/")),
+        "nvidia_in_use": gpu_fallback.nvidia_in_use(devices),
         "hybrid": gpu_mode.is_hybrid(devices),
         "nvidia": bool(gpu.nvidia_gpus(devices)),
         "nvidia_driver": gpu.installed_branch(gpu.installed_packages()),
@@ -1260,8 +1261,9 @@ def _show_status(info: dict) -> None:
             else term.dim(_("not installed")),
         )
     )
+    # A record outlives its fallback: the NVIDIA driver may drive the card again.
     for reason in (info["nvidia_fallback"], info["nvidia_fallback_persisted"]):
-        if reason:
+        if reason and not info["nvidia_in_use"]:
             _note(_("Using nouveau instead of the NVIDIA driver: {}").format(reason))
             break
 
