@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Plural-Forms: nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);\n"
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
@@ -628,7 +628,8 @@ msgid "The recommended video package for your {vendor} hardware is installed."
 msgid_plural ""
 "All {total} recommended video packages for your {vendor} hardware are "
 "installed."
-msgstr[0] "Ráðlagði skjápakkinn fyrir {vendor}-vélbúnaðinn þinn er uppsettur."
+msgstr[0] ""
+"{total} ráðlagður skjápakki fyrir {vendor}-vélbúnaðinn þinn er uppsettur."
 msgstr[1] ""
 "Allir {total} ráðlagðir skjápakkar fyrir {vendor}-vélbúnaðinn þinn eru "
 "uppsettir."
