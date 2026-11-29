@@ -23,8 +23,8 @@
 
 **Big Driver Manager** is a GTK4/Adwaita desktop application designed for [BigLinux](https://www.biglinux.com.br/) and other Arch-based distributions. It provides an intuitive graphical interface for two critical system management tasks:
 
-- **Kernel Management** — Install, remove, and switch between available Linux kernels with full visibility into version, type (LTS, RT, Xanmod), and current usage status.
-- **Mesa Video Driver Management** — Switch between Mesa driver variants (Stable, BigLinux, TKG-Stable, TKG-Git, Amber) through Pamac, with clear risk descriptions.
+- **Kernel Management**: install, remove, and switch between available Linux kernels with full visibility into version, type (LTS, RT, Xanmod), and current usage status.
+- **Mesa Video Driver Management**: switch between Mesa driver variants (Stable, BigLinux, TKG-Stable, TKG-Git, Amber) through Pamac, with clear risk descriptions.
 
 ## Screenshots
 
@@ -41,11 +41,11 @@
 
 ### Mesa Video Driver Management
 - Switch between five Mesa driver variants:
-  - **Stable** — Official Mesa release (Recommended)
-  - **BigLinux** — The latest Mesa release, built by BigLinux with its own LLVM
-  - **Amber** — Classic OpenGL for legacy hardware
-  - **TKG-Stable** — Custom performance-patched build
-  - **TKG-Git** — Bleeding-edge development version
+  - **Stable**: official Mesa release (Recommended)
+  - **BigLinux**: the latest Mesa release, built by BigLinux with its own LLVM
+  - **Amber**: classic OpenGL for legacy hardware
+  - **TKG-Stable**: custom performance-patched build
+  - **TKG-Git**: bleeding-edge development version
 - Pamac shows what the new variant replaces before anything changes
 - Clear risk labels: *Recommended*, *New*, *Legacy*, *Performance*, *DEV*
 

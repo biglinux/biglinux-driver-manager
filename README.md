@@ -73,7 +73,7 @@ the same version.
 - **Black-screen protection**: if a driver does not bring up a login screen,
   the login screen starts again drawn in software (or, under LightDM, the
   NVIDIA card falls back to nouveau) before the user is left without a display.
-- **Mesa variants** — switch between Stable, Big, Tkg-Stable, Tkg-git and
+- **Mesa variants**: switch between Stable, Big, Tkg-Stable, Tkg-git and
   Amber through Pamac, which shows what the new variant replaces before anything
   changes (see [Safe Mesa switching](#safe-mesa-switching)).
 

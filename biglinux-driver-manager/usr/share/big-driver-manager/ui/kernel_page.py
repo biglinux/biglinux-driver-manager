@@ -676,7 +676,7 @@ class KernelSection(BaseSection):
         return row
 
     # ------------------------------------------------------------------
-    # Actions — install
+    # Actions: install
     # ------------------------------------------------------------------
 
     def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
@@ -761,7 +761,7 @@ class KernelSection(BaseSection):
         )
 
     # ------------------------------------------------------------------
-    # Actions — remove
+    # Actions: remove
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:

@@ -272,7 +272,7 @@ class TestSafeGraphicsEntry(unittest.TestCase):
             hook,
         )
 
-    def test_removal_updates_grub_only_where_set_up(self):
+    def test_removal_grub_update_guarded(self):
         script = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()
         post_remove = script.split("post_remove() {", 1)[1].split("\n}", 1)[0]
         self.assertIn(

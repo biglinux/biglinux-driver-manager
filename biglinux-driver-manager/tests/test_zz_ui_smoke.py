@@ -1216,7 +1216,7 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
-    def test_kernel_removal_plan_runs_in_a_worker(self):
+    def test_kernel_removal_plan_in_worker(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         gtk = importlib.import_module("gi.repository.Gtk")
         section = kernel_mod.KernelSection()

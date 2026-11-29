@@ -360,7 +360,7 @@ class TestKernelManagerExtra(unittest.TestCase):
             ["linux66", "linux66-headers", "linux61", "linux61-nvidia"],
         )
 
-    def test_removal_asks_pacman_off_the_calling_thread(self):
+    def test_removal_runs_off_calling_thread(self):
         # The interface calls remove_kernels on its main loop.
         mgr = self._make_manager()
         launched = []

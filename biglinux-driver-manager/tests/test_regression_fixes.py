@@ -402,7 +402,7 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# M9 — video driver version display hides fake date-versions
+# M9: video driver version display hides fake date-versions
 # ---------------------------------------------------------------------------
 
 

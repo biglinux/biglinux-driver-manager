@@ -310,7 +310,7 @@ class InstalledPage(BaseSection):
         icon.set_pixel_size(ICON_SIZE_ITEM)
         row.add_prefix(icon)
 
-        # Remove button — skip for kernels, Mesa and video drivers (their own pages).
+        # No remove button for kernels, Mesa and video drivers: their own pages have it.
         if not isinstance(item, dict):
             pkg = getattr(item, "package", item.name)
             btn = Gtk.Button(label=_("Remove"))
