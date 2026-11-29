@@ -1,0 +1,12 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = etc/grub.d/11_big-driver-manager-safe-graphics
+
+[Action]
+Description = Updating the Safe graphics boot entry
+When = PostTransaction
+# Machines that boot without GRUB keep /etc/grub.d but have nothing to update.
+Exec = /usr/bin/sh -c 'if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ]; then exec /usr/bin/update-grub; fi'

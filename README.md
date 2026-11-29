@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/libadwaita-1.x-4A86CF" alt="libadwaita">
   <img src="https://img.shields.io/badge/Platform-BigLinux%20%7C%20Arch-1793D1?logo=archlinux&logoColor=white" alt="BigLinux | Arch">
   <img src="https://img.shields.io/badge/CLI-big--drivers-2E3440?logo=gnubash&logoColor=white" alt="CLI: big-drivers">
-  <img src="https://img.shields.io/badge/Translations-32%20locales-2EA44F" alt="32 locales">
+  <img src="https://img.shields.io/badge/Translations-30%20locales-2EA44F" alt="30 locales">
   <a href="biglinux-driver-manager/LICENSE"><img src="https://img.shields.io/badge/Interface-MIT-blue.svg" alt="Interface: MIT"></a>
   <a href="big-driver-manager-cli/LICENSE"><img src="https://img.shields.io/badge/CLI-GPL--3.0--or--later-blue.svg" alt="CLI: GPL-3.0-or-later"></a>
 </p>
@@ -47,7 +47,7 @@ It ships as **two packages built from this repository**:
 
 | Package | What it is |
 |---|---|
-| [`biglinux-driver-manager`](biglinux-driver-manager/README.md) | The GTK 4 / libadwaita interface. It only draws: everything that changes the system is delegated to the command line. |
+| [`biglinux-driver-manager`](biglinux-driver-manager/README.md) | The GTK 4 / libadwaita interface. It only draws: package changes open Pamac, and what else needs root is delegated to the command line. |
 | [`big-driver-manager-cli`](big-driver-manager-cli/README.md) | The core and the command line, `big-drivers`: hardware detection, the driver database and every privileged operation. No graphical dependencies — it runs in the live session, in the installer and at boot. |
 
 One PKGBUILD builds both, so the interface and the core it imports always ship
@@ -70,16 +70,17 @@ the same version.
   and guest tools on VirtualBox, VMware and QEMU/KVM.
 - **Hybrid laptops** — `hybrid`, `nvidia` or `integrated` GPU modes, with
   PRIME, RTD3 power management and display-manager integration.
-- **Black-screen protection** — if the proprietary driver does not bring up a
-  login screen, the card falls back to nouveau before the user is left without
-  a display.
-- **Mesa variants** — switch between Stable, Tkg-Stable, Tkg-git and Amber
-  without removing anything that depends on Mesa (see
-  [Safe Mesa switching](#safe-mesa-switching)).
+- **Black-screen protection**: if a driver does not bring up a login screen,
+  the login screen starts again drawn in software (or, under LightDM, the
+  NVIDIA card falls back to nouveau) before the user is left without a display.
+- **Mesa variants**: switch between Stable, Big, Tkg-Stable, Tkg-git and
+  Amber through Pamac, which shows what the new variant replaces before anything
+  changes (see [Safe Mesa switching](#safe-mesa-switching)).
 
 | Variant | Package | For |
 |---|---|---|
 | Stable *(recommended)* | `mesa` | Everyday use, gaming and video playback |
+| BigLinux | `mesa-big` | The latest Mesa release, built by BigLinux with its own LLVM |
 | Performance | `mesa-tkg-stable` | Gaming optimizations on top of the stable release |
 | Development | `mesa-tkg-git` | The latest Mesa source — advanced users only |
 | Legacy | `mesa-amber` | Very old GPUs limited to OpenGL 2.1 |
@@ -106,8 +107,10 @@ the same version.
 - Firmware packages and an *Installed* view grouped by category.
 
 ### Everywhere
-- **One password prompt per operation**, through polkit.
-- **Translated** into 32 locales: the interface, the command line and the
+- **Every package change goes through Pamac**: one transaction per action,
+  shown in full and confirmed there; Pamac authenticates through its own
+  service. What else needs root asks for the password through polkit.
+- **Translated** into 30 locales: the interface, the command line and the
   polkit prompts.
 - **Accessible output**: colors only on a terminal; plain English for logs,
   pipes and the interface.
@@ -115,9 +118,11 @@ the same version.
 ## Command line: `big-drivers`
 
 `big-drivers` (also installed as `big-driver-manager-cli`) does from the
-terminal what the interface does — and is what the interface itself runs, as
-root, for every change. Run as a normal user, it shows what it will do, asks
-for confirmation and requests the password through polkit.
+terminal what the interface does. Run as a normal user, it shows what it will
+do, asks for confirmation and hands the package changes to `pamac`, which shows
+the transaction and asks its own questions in the terminal; what else needs
+root (setting up the graphics driver's files, GPU modes) asks for the password
+through polkit. The interface runs it, as root, for that part.
 
 ```console
 $ big-drivers --help
@@ -127,7 +132,7 @@ positional arguments:
   COMMAND
     kernel              list, install and remove kernels with their modules
     gpu                 graphics drivers (replaces mhwd)
-    mesa                switch between the Mesa variants (stable, tkg, amber)
+    mesa                switch between the Mesa variants (stable, big, tkg, amber)
     install             install packages from the repositories
     remove              remove packages
     mhwd                install or remove an mhwd configuration
@@ -145,11 +150,12 @@ positional arguments:
 | Install the drivers this machine needs | `big-drivers gpu install` |
 | Choose the GPU on a hybrid laptop | `big-drivers gpu mode hybrid\|nvidia\|integrated` |
 | Mesa variants, the one in use marked | `big-drivers mesa list` |
-| What a Mesa switch would do (no root) | `big-drivers mesa plan tkg-stable` |
+| The packages a Mesa switch hands to Pamac | `big-drivers mesa plan tkg-stable` |
 | Switch the Mesa variant | `big-drivers mesa apply tkg-stable` |
 
-Add `-y`/`--yes` to skip the confirmation in scripts. `mhwd-kernel`'s options
-(`-l`, `-li`, `-i NAME`, `-r NAME`) keep working.
+`-y`/`--yes` skips this program's confirmation; Pamac still asks its own
+questions. `mhwd-kernel`'s options (`-l`, `-li`, `-i NAME`, `-r NAME`) keep
+working.
 
 ### Examples
 
@@ -164,6 +170,7 @@ $ big-drivers mesa list
      Variant     Package
   ○  amber       mesa-amber
   ●  stable      mesa             in use
+  ○  big         mesa-big
   ○  tkg-stable  mesa-tkg-stable
   ○  tkg-git     mesa-tkg-git
 
@@ -172,8 +179,7 @@ Switch Mesa to Tkg-Stable
 ─────────────────────────
   Install:
     mesa-tkg-stable lib32-mesa-tkg-stable
-  Replaced:
-    mesa lib32-mesa vulkan-intel lib32-vulkan-intel vulkan-radeon lib32-vulkan-radeon …
+  Pamac shows what they replace and asks before changing anything.
 ```
 
 The full reference — GPU decisions, hybrid modes, services, the installer
@@ -183,25 +189,21 @@ options (`--root`, `--pmconfig`) and exit codes — is in
 ## Safe Mesa switching
 
 Every package on a desktop depends on Mesa, directly or not. A switch therefore
-**replaces** the old variant; it never removes it on its own first.
+asks Pamac to **install** the new variant and nothing else; it never asks for
+a removal.
 
-1. **Plan** — before anything runs, pacman's metadata decides what the new
-   variant replaces. The switch is refused, with the reason, when a package
-   that stays installed would lose a dependency (for example, `mesa-amber`
-   does not provide `libva-mesa-driver`, which `biglinux-vaapi` needs) or when
-   the 32-bit twin of the variant is missing.
-2. **Download** — the new packages are downloaded first (`pacman -Sw`), so a
-   network failure cannot happen half-way.
-3. **Replace** — one transaction (`pacman -S --needed --ask 4`) installs the new
-   variant and removes what it conflicts with. Its provides (`mesa`,
-   `vulkan-intel`, …) keep every dependent satisfied, and pacman refuses the
-   whole transaction — changing nothing — if a dependency would break.
-4. **Roll back** — the few old packages the new variant does not declare a
-   conflict with are removed just before step 3 and put back, with their
-   install reason, if it fails.
+1. **Packages**: the variant's packages from `assets/mesa_drivers.json`; its
+   32-bit package is left out on a system without 32-bit Mesa whose
+   repositories lack it (`big-drivers mesa plan VARIANT` lists both).
+2. **Pamac decides**: in its window (the interface) or in the terminal
+   (`big-drivers mesa apply`), Pamac resolves what the new packages replace,
+   shows the whole transaction and asks before anything changes. Cancelling
+   there changes nothing.
+3. **Check**: after the transaction, the variant in use must be the one asked
+   for; otherwise the switch is reported as failed.
 
-Removing in cascade (`pacman -Rc`) is not possible through the privileged
-interface at all.
+A switch removes nothing itself, so nothing goes in cascade: what Pamac
+replaces is only what the new packages conflict with.
 
 ## Architecture
 
@@ -209,22 +211,35 @@ interface at all.
 ┌──────────────────────────────┐
 │  biglinux-driver-manager     │  GTK 4 / libadwaita interface
 │  (ui/, utils/, icons)        │  imports core/ read-only
-└──────────────┬───────────────┘
-               │  pkexec big-driver-manager-cli <verb>
-               │  polkit action: br.com.biglinux.drivermanager.cli
-               ▼
-┌──────────────────────────────┐
-│  big-driver-manager-cli      │  validates every request, then runs
-│  core/  assets/  big-drivers │  pacman or mhwd — nothing else
-└──────────────────────────────┘
+└──────┬───────────────┬───────┘
+       │               │  pkexec big-driver-manager-cli <verb>
+       │               │  polkit action: br.com.biglinux.drivermanager.cli
+       ▼               ▼
+  pamac-installer  ┌──────────────────────────────┐
+  as the user:     │  big-driver-manager-cli      │  validates every request,
+  every package    │  core/  assets/  big-drivers │  then runs its own setup,
+  change           └──────────────────────────────┘  pacman or mhwd
 ```
 
-- The interface never asks polkit for pacman itself. It asks for one of a few
-  verbs, and the command line refuses anything outside that list before pacman
-  or mhwd runs. Package names are validated so they can never become options.
-- The live session and the installer, already root, use the same command.
+- Every package change the interface starts opens `pamac-installer`, as the
+  user, for one transaction: Pamac reviews it, asks what it needs and
+  authenticates through its own service. Package names are validated so they
+  can never become options.
+- What else the interface needs root for (`gpu configure` after an NVIDIA
+  change, `gpu install` on live media) is one of a few verbs of the command
+  line, which refuses anything outside that list.
+- The live session and the installer, already root, install the graphics
+  drivers with pacman through the same command, and so do the generic
+  `install` and `remove` verbs run as root on live media: nobody is there to
+  answer Pamac. As root on an installed system they refuse, as every request
+  for Pamac does. What the person does in the live session (kernels, Mesa, the
+  interface's package changes) goes through Pamac, which asks.
 - systemd services run `gpu boot` before the display manager, install drivers
   on live media and guard against a display manager that never comes up.
+- A user timer (`big-driver-manager-check.timer`), enabled for every account
+  by the package, looks for drivers the machine is missing 90 seconds after
+  login. The package enables it, so `disable` does not turn it off: one account
+  opts out with `systemctl --user mask big-driver-manager-check.timer`.
 
 ## Installation
 
@@ -263,16 +278,14 @@ Python 3.10+, PyGObject, GTK 4, libadwaita, pytest and ruff.
 
 ```bash
 (cd big-driver-manager-cli && python -m pytest)
-(cd biglinux-driver-manager && \
-    BDM_CLI_DIR="$PWD/../big-driver-manager-cli/usr/share/big-driver-manager-cli" \
-    python -m pytest)
+(cd biglinux-driver-manager && python -m pytest)
 ruff check . && ruff format --check .
 ```
 
-`BDM_CLI_DIR` makes the interface's tests import the core from this checkout;
-without it, a core installed in `/usr/share/big-driver-manager-cli` takes
-precedence. A safety net in the test suites refuses to run pacman, pkexec or
-any other command that changes the system.
+Both suites import the core from this checkout, never one installed in
+`/usr/share/big-driver-manager-cli`; `BDM_CLI_DIR` points them at another.
+A safety net in the test suites refuses to run pacman, pkexec or any other
+command that changes the system.
 
 End-to-end tests of the GPU flow run against the real pacman in a throwaway
 container — never on a real system; see

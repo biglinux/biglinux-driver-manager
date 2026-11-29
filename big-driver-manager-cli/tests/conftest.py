@@ -17,16 +17,18 @@ can be audited afterwards.
 
 import os
 import shlex
-import sys
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(
-    0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli")
-)
+_CORE = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli"
+sys.path.insert(0, str(_CORE))
+# usr/bin/big-driver-manager-cli prefers $BDM_CLI_DIR to the installed core.
+os.environ.setdefault("BDM_CLI_DIR", str(_CORE))
 
 # Always refused, whatever the arguments
 _ALWAYS_BLOCKED = frozenset(
@@ -191,3 +193,9 @@ def _block_system_commands():
             os.environ.pop("XDG_CACHE_HOME", None)
         else:
             os.environ["XDG_CACHE_HOME"] = old_cache
+        # Kept only when it holds blocked attempts to audit.
+        blocked = stub_dir / "blocked.log"
+        if blocked.exists() and blocked.stat().st_size:
+            print(f"\nblocked commands logged in {blocked}", file=sys.stderr)
+        else:
+            shutil.rmtree(stub_dir)

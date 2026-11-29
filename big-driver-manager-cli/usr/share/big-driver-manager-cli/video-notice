@@ -1,0 +1,40 @@
+#!/bin/bash
+# Shown at login when the screen works without its video driver, slowly:
+# drawn in software on a boot where the driver failed (safe video), or on the
+# firmware's basic framebuffer because no driver took the card at all. The
+# Driver Manager is where to fix it.
+export TEXTDOMAIN=big-driver-manager-cli
+
+# Every DRM card driven by a firmware framebuffer: no GPU driver loaded.
+firmware_only() {
+    local card driver found=false
+    for card in "${BIG_DRIVER_MANAGER_DRM:-/sys/class/drm}"/card[0-9]*; do
+        [[ ${card##*/} == *-* ]] && continue # connectors, such as card0-HDMI-A-1
+        driver=$(readlink "$card/device/driver") || continue
+        case ${driver##*/} in
+        simple-framebuffer | efi-framebuffer | vesa-framebuffer | of-display) found=true ;;
+        *) return 1 ;;
+        esac
+    done
+    $found
+}
+
+if [[ -e /run/big-driver-manager/safe-video.env ]]; then
+    title=$(gettext "Video in safe mode")
+    body=$(gettext "The video driver did not start, so the screen is drawn without acceleration and may be slow. Use the Driver Manager to fix it.")
+elif firmware_only; then
+    title=$(gettext "No video driver")
+    body=$(gettext "No video driver is loaded: the screen uses the computer's basic video, with a fixed resolution and no acceleration. Use the Driver Manager to install one.")
+else
+    exit 0
+fi
+
+notice=(notify-send --hint=string:desktop-entry:br.com.biglinux.drivermanager
+    --icon=video-display --urgency=critical "$title" "$body")
+if ! command -v big-driver-manager >/dev/null; then
+    exec "${notice[@]}"
+fi
+choice=$("${notice[@]}" --wait --action="open=$(gettext "Open the Driver Manager")")
+if [[ $choice == open ]]; then
+    exec big-driver-manager --page video
+fi

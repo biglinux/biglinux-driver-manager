@@ -1,40 +1,18 @@
 #!/bin/bash
 # shellcheck shell=bash
 # Installation hooks for big-driver-manager
-# The device-ID cache belongs to big-driver-manager-cli, which builds it.
-
-_enable_user_timer() {
-    # Enable the driver-check timer for all logged-in users
-    for uid_dir in /run/user/*; do
-        uid="${uid_dir##*/}"
-        user=$(id -un "$uid" 2>/dev/null) || continue
-        systemctl --user --machine="${user}@.host" enable --now \
-            big-driver-manager-check.timer 2>/dev/null || true
-    done
-}
-
-_disable_user_timer() {
-    for uid_dir in /run/user/*; do
-        uid="${uid_dir##*/}"
-        user=$(id -un "$uid" 2>/dev/null) || continue
-        systemctl --user --machine="${user}@.host" disable --now \
-            big-driver-manager-check.timer 2>/dev/null || true
-    done
-}
+# The device-ID cache belongs to big-driver-manager-cli, which builds it. The
+# login driver check is enabled for every user by its timers.target.wants link.
 
 post_install() {
     udevadm control --reload-rules 2>/dev/null || true
-    _enable_user_timer
 }
 
 post_upgrade() {
     udevadm control --reload-rules 2>/dev/null || true
-    systemctl --user daemon-reload 2>/dev/null || true
 }
 
 post_remove() {
-    _disable_user_timer
     rm -rf /tmp/bkm-udev-notify
     udevadm control --reload-rules 2>/dev/null || true
 }
-

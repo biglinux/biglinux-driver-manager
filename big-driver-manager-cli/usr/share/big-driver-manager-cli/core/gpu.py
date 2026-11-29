@@ -14,7 +14,7 @@ Three questions decide what a machine needs:
   of kernel names to keep up to date.
 
 ``build_plan`` combines the three into the packages, services and
-configuration files to install; ``apply_plan`` carries it out as root.
+configuration files to install; ``gpu_cli`` carries it out as root.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
 
@@ -168,6 +169,10 @@ def display_devices(devices: list[PciDevice]) -> list[PciDevice]:
     return [d for d in devices if d.is_display]
 
 
+def nvidia_gpus(devices: list[PciDevice]) -> list[PciDevice]:
+    return [d for d in display_devices(devices) if d.vendor == VENDOR_NVIDIA]
+
+
 def detect_virtualization() -> str | None:
     """systemd-detect-virt's answer for a VM ("oracle", "vmware", "kvm"...)."""
     try:
@@ -176,11 +181,28 @@ def detect_virtualization() -> str | None:
             capture_output=True,
             text=True,
             timeout=5,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
     answer = result.stdout.strip()
     return answer if result.returncode == 0 and answer and answer != "none" else None
+
+
+def in_chroot() -> bool:
+    """True inside a chroot (an image build, a rescue or installer chroot),
+    where /sys and /proc describe the host, not the system being changed."""
+    try:
+        result = subprocess.run(
+            ["systemd-detect-virt", "--chroot"],
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        # Unknown is taken as the running system, the hook's usual target.
+        return False
+    return result.returncode == 0
 
 
 def installed_kernels(root: Path = Path("/")) -> list[str]:
@@ -359,8 +381,11 @@ def force_branch(choice: NvidiaChoice, branch: str) -> None:
     """Use ``branch`` instead of the recommended one (the user chose it)."""
     if branch not in choice.compatible:
         raise ValueError(
-            f"NVIDIA {branch} does not drive this GPU "
-            f"(compatible: {', '.join(choice.compatible) or 'none'})"
+            _(
+                "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+            ).format(
+                branch=branch, compatible=", ".join(choice.compatible) or _("none")
+            )
         )
     choice.branch = branch
     choice.open_module = (
@@ -458,7 +483,9 @@ def _kernel_module_packages(
         packages.append(dkms)
         packages.extend(f"{kernel}-headers" for kernel in missing)
         plan.notes.append(
-            f"no {module} package for {', '.join(missing)}: building it with {dkms}"
+            _("no {module} package for {kernels}: building it with {dkms}").format(
+                module=module, kernels=", ".join(missing), dkms=dkms
+            )
         )
     return packages
 
@@ -483,7 +510,7 @@ def build_plan(
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
     """
     display = display_devices(devices)
-    nvidia = [d for d in display if d.vendor == VENDOR_NVIDIA]
+    nvidia = nvidia_gpus(devices)
     # Hybrid means an Intel or AMD GPU next to the NVIDIA one; a server's BMC
     # VGA (ASPEED, Matrox) is no second GPU to switch to.
     others = [d for d in display if d.vendor in (VENDOR_INTEL, VENDOR_AMD)]
@@ -497,7 +524,7 @@ def build_plan(
     wanted: list[str] = []
     installed = installed or set()
     if nvidia_branch and not nvidia:
-        raise ValueError("no NVIDIA GPU in this machine")
+        raise ValueError(_("no NVIDIA GPU in this machine"))
 
     if nvidia and nonfree:
         choice = choose_nvidia(devices, chips if chips is not None else {})
@@ -505,7 +532,9 @@ def build_plan(
             force_branch(choice, nvidia_branch)
         plan.nvidia = choice
         for label in choice.unsupported:
-            plan.notes.append(f"{label}: no supported NVIDIA driver, keeping nouveau")
+            plan.notes.append(
+                _("{}: no supported NVIDIA driver, keeping nouveau").format(label)
+            )
         if choice.branch:
             branch = BRANCHES[choice.branch]
             wanted += branch.utils
@@ -523,7 +552,9 @@ def build_plan(
             plan.load.append(["modprobe", "nvidia_drm"])
             if not branch.wayland:
                 plan.notes.append(
-                    f"NVIDIA {branch.name} has no Wayland support: use an X11 session"
+                    _("NVIDIA {} has no Wayland support: use an X11 session").format(
+                        branch.name
+                    )
                 )
             if plan.hybrid:
                 wanted += ["nvidia-prime", "switcheroo-control"]
@@ -577,7 +608,9 @@ def repo_packages(
     if root:
         cmd += ["--root", str(root)]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired) as error:
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
@@ -587,10 +620,51 @@ def repo_packages(
 def installed_packages(root: Path | None = None) -> set[str]:
     cmd = ["pacman", "-Qq"] + (["--root", str(root)] if root else [])
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=60, check=False
+        )
     except (OSError, subprocess.TimeoutExpired):
         return set()
     return set(result.stdout.split())
+
+
+def write_atomically(target: Path, content: str) -> None:
+    """Replace ``target`` whole: a crash or kill leaves the old file or the new
+    one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
+    cut may leave the new one empty. The staging name starts
+    with a dot and does not end in .conf, which every reader of those
+    directories skips. A symbolic link at ``target`` is replaced, not followed.
+    Files and new directories are readable by all, whatever the caller's umask:
+    sessions read the autostart entries, users run ``gpu status``."""
+    missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
+    for directory in reversed(missing):
+        try:
+            directory.mkdir()
+        except FileExistsError:
+            continue  # another writer made it meanwhile, with its own mode
+        os.chmod(directory, 0o755)
+    staged = target.with_name(f".{target.name}.{os.getpid()}")
+    staged.unlink(missing_ok=True)
+    # A writer killed between write and replace left its staging file.
+    prefix = f".{target.name}."
+    for leftover in target.parent.iterdir():
+        pid = leftover.name.removeprefix(prefix)
+        if (
+            leftover.name.startswith(prefix)
+            and pid.isdigit()
+            and not Path("/proc", pid).exists()
+            and leftover.lstat().st_uid == os.geteuid()
+        ):
+            leftover.unlink(missing_ok=True)
+    try:
+        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as staging:
+            os.fchmod(staging.fileno(), 0o644)  # system files: 0644 whatever the umask
+            staging.write(content)
+        os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
+    except OSError:
+        staged.unlink(missing_ok=True)
+        raise
 
 
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
@@ -599,8 +673,7 @@ def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
         target = root / relative
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(target, content)
         written.append(target)
     return written
 

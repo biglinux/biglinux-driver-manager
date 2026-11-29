@@ -1,0 +1,35 @@
+#!/bin/sh
+# A boot entry for a video driver that breaks before the login screen: the
+# newest kernel with every GPU driver kept off the display, so the firmware
+# framebuffer and Mesa's software renderer draw everything. 10_linux writes
+# the entry, so root device, initramfs and microcode match the default one.
+set -e
+
+linux_entries="${0%/*}/10_linux"
+[ -x "$linux_entries" ] || exit 0
+
+# nomodeset alone leaves i915 and radeon running when the command line forces
+# their modeset=1, as BigLinux does, and the NVIDIA modules ignore it. Arch's
+# kernel never creates simpledrm, the one display left, while the command
+# line holds nvidia_drm.modeset=1, as BigLinux's live media pass on; the
+# last value of a parameter wins.
+safe_graphics="nomodeset i915.modeset=0 radeon.modeset=0 amdgpu.modeset=0 nvidia_drm.modeset=0 module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm"
+label=$(TEXTDOMAIN=big-driver-manager-cli gettext 'Safe graphics')
+
+# The first top-level entry is the newest kernel. It never saves itself as
+# the default, which would keep the next boots without a driver.
+GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT $safe_graphics" "$linux_entries" |
+	awk -v label="$label" '
+		BEGIN { gsub(/\047/, "\047\\\047\047", label) }
+		state == 0 && /^menuentry \047/ {
+			title_end = index($0, "\047 ")
+			line = substr($0, 1, title_end - 1) " (" label ")" substr($0, title_end)
+			sub(/\$menuentry_id_option \047/, "&safe-graphics-", line)
+			print line
+			state = 1
+			next
+		}
+		state == 1 && /^[ \t]*savedefault$/ { next }
+		state == 1 { print }
+		state == 1 && /^}$/ { state = 2 }
+	'

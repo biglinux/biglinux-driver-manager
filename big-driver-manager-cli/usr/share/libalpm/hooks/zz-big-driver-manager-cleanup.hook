@@ -1,0 +1,15 @@
+# Before the package goes for good, not when another package takes over its
+# files: pacman counts a path removed and installed in one transaction as an
+# upgrade. Before the transaction, so python and the core are still there.
+# The target is the hook's own script and never moves: the installed hook of
+# the old version decides, and a path an upgrade drops counts as removed.
+# zz-: after other PreTransaction hooks, one of which may abort the removal.
+[Trigger]
+Type = Path
+Operation = Remove
+Target = usr/share/libalpm/scripts/big-driver-manager-cleanup
+
+[Action]
+Description = Clearing the GPU mode and nouveau fallback files...
+When = PreTransaction
+Exec = /usr/share/libalpm/scripts/big-driver-manager-cleanup

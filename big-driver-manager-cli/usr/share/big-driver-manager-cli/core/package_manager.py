@@ -1,13 +1,10 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Kernel Manager Application - Package Manager
 
 This module provides a query-only interface to interact with pacman package
 manager for listing and checking packages (installed and available in the
-repositories). Actual install/remove operations are handled by
-BaseManager.run_pacman_command.
+repositories). Installing and removing goes through Pamac
+(BaseManager.run_pamac_installer).
 """
 
 import os
@@ -50,6 +47,7 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
                     text=True,
                     timeout=30,
                     env=subprocess_env(),
+                    check=False,
                 )
                 _repo_cache = (
                     set(result.stdout.split()) if result.returncode == 0 else set()

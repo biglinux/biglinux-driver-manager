@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Kernel Manager
 
@@ -13,28 +10,29 @@ import os
 import platform
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.request import urlopen, Request
+from typing import TypedDict
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree
-from typing import Callable, TypedDict
 
 from core.base_manager import BaseManager
-from core.package_manager import PackageManager, fetch_repo_package_set
-from core.subprocess_env import subprocess_env
 from core.constants import (
     BIG_KERNEL,
     BIG_KERNEL_RELEASE_SUFFIX,
-    is_big_kernel,
-    REQUIRED_MODULE_SUFFIX_RE,
-    KERNEL_PATTERNS,
+    CACHYOS_PATTERNS,
+    DEFAULT_LTS_VERSIONS,
     EXCLUDED_PATTERNS,
     KERNEL_ORG_FEED_URL,
-    DEFAULT_LTS_VERSIONS,
-    CACHYOS_PATTERNS,
+    KERNEL_PATTERNS,
+    REQUIRED_MODULE_SUFFIX_RE,
+    is_big_kernel,
 )
-from core.logging_config import get_logger
 from core.i18n import _
+from core.logging_config import get_logger
+from core.package_manager import PackageManager, fetch_repo_package_set
+from core.subprocess_env import subprocess_env
 
 
 class KernelInfo(TypedDict, total=False):
@@ -55,6 +53,8 @@ class KernelInfo(TypedDict, total=False):
     source: str
     kver: str
     big: bool
+    # An installed kernel the repositories offer: ``version`` is theirs.
+    installed_version: str
 
 
 @dataclass(frozen=True)
@@ -354,7 +354,7 @@ class KernelManager(BaseManager):
 
         # Get installed kernels to mark them
         installed_kernels = self.get_installed_kernels()
-        installed_names = [k["name"] for k in installed_kernels]
+        installed_versions = {k["name"]: k["version"] for k in installed_kernels}
 
         # Filter out duplicates and excluded patterns
         filtered_kernels = []
@@ -376,7 +376,9 @@ class KernelManager(BaseManager):
                 continue
 
             seen_kernels.add(kernel_name)
-            kernel["installed"] = kernel_name in installed_names
+            kernel["installed"] = kernel_name in installed_versions
+            if kernel["installed"]:
+                kernel["installed_version"] = installed_versions[kernel_name]
             self._add_kernel_flags(kernel)
             filtered_kernels.append(kernel)
 
@@ -635,17 +637,17 @@ class KernelManager(BaseManager):
     def install_kernel(
         self,
         kernel: KernelInfo,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
         packages: list[str] | None = None,
     ) -> None:
         """
-        Install a kernel and its associated modules.
+        Install a kernel and its associated modules through Pamac.
 
         Args:
             kernel: The kernel to install (dict with at least "name").
-            progress_callback: Callback function for progress updates.
+            status_callback: Callback function for status updates.
             output_callback: Callback function for command output.
             complete_callback: Callback function for completion notification.
             packages: Pre-computed package list. When provided, skips module detection.
@@ -656,15 +658,11 @@ class KernelManager(BaseManager):
             packages = [kernel_name] + modules
 
         self._logger.info(f"Installing kernel: {kernel_name}")
-
-        # Use base manager's run_pacman_command
-        args = ["-S", "--noconfirm"] + packages
-        self.run_pacman_command(
-            args=args,
-            progress_callback=progress_callback,
+        self.run_pamac_installer(
+            packages,
+            status_callback=status_callback,
             output_callback=output_callback,
             complete_callback=complete_callback,
-            operation_name=f"Installing {kernel_name}",
         )
 
     def _get_installed_kernel_modules(self, kernel_name: str) -> list[str]:
@@ -792,6 +790,7 @@ class KernelManager(BaseManager):
                 timeout=30,
                 stdin=subprocess.DEVNULL,
                 env=subprocess_env(),
+                check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             return str(exc)
@@ -804,32 +803,52 @@ class KernelManager(BaseManager):
         ]
         return "\n".join(lines[:6])
 
-    def remove_kernel(
+    def remove_kernels(
         self,
-        kernel: KernelInfo,
-        progress_callback: Callable | None = None,
+        kernels: list[KernelInfo],
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
         packages: list[str] | None = None,
     ) -> None:
         """
-        Remove a kernel and its modules.
+        Remove kernels and their modules in one Pamac transaction, off the
+        calling thread: finding their modules and the running kernel asks
+        pacman.
 
         Args:
-            kernel: The kernel to remove (dict with at least "name").
-            progress_callback: Callback function for progress updates.
+            kernels: The kernels to remove (dicts with at least "name").
+            status_callback: Callback function for status updates.
             output_callback: Callback function for command output.
             complete_callback: Callback function for completion notification.
             packages: Pre-computed package list. When provided, skips module detection.
         """
-        kernel_name = kernel["name"]
-        if packages is None:
-            modules = self._get_installed_kernel_modules(kernel_name)
-            packages = [kernel_name] + modules
+        self._thread_launcher(
+            self._remove_kernels,
+            (kernels, packages, status_callback, output_callback, complete_callback),
+        )
 
-        # Checked here, where pacman is run, and not only by the callers: the
-        # CLI, the kernel page and the bulk removal of obsolete kernels all
-        # end up here.
+    def _remove_kernels(
+        self,
+        kernels: list[KernelInfo],
+        packages: list[str] | None,
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+    ) -> None:
+        if packages is None:
+            packages = [
+                package
+                for kernel in kernels
+                for package in (
+                    kernel["name"],
+                    *self._get_installed_kernel_modules(kernel["name"]),
+                )
+            ]
+
+        # Checked here, where Pamac is opened, and not only by the callers: the
+        # kernel page and the bulk removal of obsolete kernels both end up
+        # here (the command line checks it in kernel_cli before Pamac).
         running = self.running_kernel_in(packages)
         if running:
             self._logger.warning("Refusing to remove the running kernel: %s", running)
@@ -849,14 +868,7 @@ class KernelManager(BaseManager):
                 complete_callback(True)
             return
 
-        self._logger.info(f"Removing kernel: {kernel_name}")
-
-        # Use base manager's run_pacman_command
-        args = ["-R", "--noconfirm"] + packages
-        self.run_pacman_command(
-            args=args,
-            progress_callback=progress_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
-            operation_name=f"Removing {kernel_name}",
+        self._logger.info("Removing kernels: %s", [k["name"] for k in kernels])
+        self._pamac_transaction(
+            [], packages, [], status_callback, output_callback, complete_callback
         )

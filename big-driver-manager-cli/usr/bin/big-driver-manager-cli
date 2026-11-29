@@ -2,15 +2,17 @@
 """big-drivers (big-driver-manager-cli) - the part of Big Driver Manager that
 changes the system.
 
-Runs as root, directly (live session, installer) or through pkexec from the
-graphical interface; from a terminal, a request that needs root asks for the
-password through pkexec itself. Every request is validated before pacman or
-mhwd runs.
+From a terminal, kernel, Mesa and graphics driver changes hand their packages
+to pamac as the calling user; a request that needs root asks for the password
+through pkexec itself. The graphical interface runs its root requests through
+pkexec, the live session and the installer directly as root. Every request is
+validated before pacman or mhwd runs.
 """
 
 import argparse
 import logging
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -28,21 +30,21 @@ for _candidate in (
 else:
     sys.exit("big-driver-manager-cli: installation directory not found")
 
-from core import gpu_cli, kernel_cli, mesa_cli, term  # noqa: E402
-from core.constants import APP_NAME, APP_VERSION  # noqa: E402
-from core.i18n import _, use_for_argparse  # noqa: E402
-from core.privileged import (  # noqa: E402
+from core import gpu_cli, kernel_cli, mesa_cli, term
+from core.constants import APP_NAME, APP_VERSION
+from core.i18n import _, use_for_argparse
+from core.kernel_manager import KernelManager
+from core.privileged import (
     MHWD,
     MHWD_BUSES,
-    PACMAN,
     PrivilegedRequestError,
     cli_to_pacman,
+    cli_to_pamac,
     is_root,
     mhwd_args,
 )
 
 EXIT_USAGE = 2
-EXIT_NOT_ROOT = 77
 
 
 PROG_NAMES = ("big-drivers", "big-driver-manager-cli")
@@ -162,10 +164,28 @@ def _flags(args: argparse.Namespace) -> list[str]:
     ]
 
 
-def _command(args: argparse.Namespace) -> list[str]:
+def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
+    """(True, Pamac's arguments) for a package request run as the user;
+    (False, argv) for what runs as root: mhwd, or pacman on live media."""
     if args.verb == "mhwd":
-        return [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
-    return [PACMAN, *cli_to_pacman(args.verb, _flags(args), args.packages)]
+        return False, [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
+    if not is_root():
+        return True, cli_to_pamac(args.verb, _flags(args), args.packages)
+    # Pamac never runs as root (kernel_cli.run_pamac): refused here, before
+    # the running kernel is looked up.
+    if not gpu_cli.LIVE_MARKER.exists():
+        raise kernel_cli.pamac_as_root_refused()
+    # Live media, as root: nobody there to answer Pamac's questions.
+    return False, cli_to_pacman(args.verb, _flags(args), args.packages)
+
+
+def _still_installed(packages: list[str]) -> list[str]:
+    result = subprocess.run(
+        ["pacman", "-Qq", "--", *packages], capture_output=True, text=True, check=False
+    )
+    # pacman answers a name with the package providing it, under its own name.
+    installed = set(result.stdout.split())
+    return [p for p in packages if p in installed]
 
 
 def _prog() -> str:
@@ -191,20 +211,50 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb is None:
         parser.print_help()
         return 0
-    if args.verb == "kernel":
-        return kernel_cli.run(args)
-    if args.verb == "gpu":
-        return gpu_cli.run(args)
-    if args.verb == "mesa":
-        return mesa_cli.run(args)
     try:
-        command = _command(args)
+        if args.verb == "kernel":
+            return kernel_cli.run(args)
+        if args.verb == "gpu":
+            return gpu_cli.run(args)
+        if args.verb == "mesa":
+            return mesa_cli.run(args)
+        to_pamac, command = _command(args)
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
+    if args.verb == "remove":
+        in_use = KernelManager().running_kernel_in(args.packages)
+        if in_use:
+            print(
+                term.fail(
+                    _(
+                        "{} is the running kernel. Start the computer with another kernel to remove it."
+                    ).format(in_use)
+                ),
+                file=sys.stderr,
+            )
+            return 1
+    if to_pamac:
+        # Pamac as the caller: it shows the transaction, asks and authenticates.
+        if kernel_cli.run_pamac(command) != 0:
+            return 1
+        if args.verb == "remove":
+            # With --unneeded Pamac leaves a package others need and exits 0.
+            kept = _still_installed(args.packages)
+            if kept:
+                print(
+                    term.fail(
+                        _("Still installed, other packages need it: {}").format(
+                            " ".join(kept)
+                        )
+                    ),
+                    file=sys.stderr,
+                )
+                return 1
+        return 0
     if not is_root():
         return kernel_cli.elevate(argv)
-    # The interface follows progress by reading pacman's English output.
+    # mhwd's and pacman's output in plain English, for logs and the interface.
     env = {key: value for key, value in os.environ.items() if not key.startswith("LC_")}
     env.update(LANG="C", LC_ALL="C")
     sys.stdout.flush()

@@ -1,0 +1,10 @@
+[Unit]
+Description=Tell the user when the screen is drawn without its video driver
+# Login screen accounts: system ones, and GDM's, whose user manager says so.
+ConditionUser=!@system
+ConditionEnvironment=!XDG_SESSION_CLASS=greeter
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/share/big-driver-manager-cli/video-notice

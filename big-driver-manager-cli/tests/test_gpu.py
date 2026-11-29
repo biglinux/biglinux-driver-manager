@@ -2,6 +2,7 @@
 
 import os
 import unittest
+import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -338,11 +339,13 @@ class TestDetection(unittest.TestCase):
                 ("7.0.14-x64v3-xanmod1-1", "linux-xanmod"),
                 ("6.18.37-x64v3-xanmod1-2-lts", "linux-xanmod-lts"),
                 ("7.2.4-1-MANJARO-COMM", "linux72-comm"),
+                ("6.9.0-custom", ""),  # hand-built: no package owns it
                 ("old", None),
             ):
                 (modules / kver).mkdir(parents=True)
-                if pkgbase:
+                if pkgbase is not None:
                     (modules / kver / "vmlinuz").write_text("")
+                if pkgbase:
                     (modules / kver / "pkgbase").write_text(pkgbase + "\n")
             self.assertEqual(
                 sorted(gpu.installed_kernels(Path(t))),
@@ -391,6 +394,58 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
+    def test_failed_write_keeps_old_file(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "etc/modprobe.d/x.conf"
+            gpu.write_atomically(target, "blacklist nvidia\n")
+            with (
+                unittest.mock.patch.object(
+                    gpu.os, "replace", side_effect=OSError(28, "full")
+                ),
+                self.assertRaises(OSError),
+            ):
+                gpu.write_atomically(target, "options nvidia x=1\n")
+            self.assertEqual(target.read_text(), "blacklist nvidia\n")
+            self.assertEqual(os.listdir(target.parent), ["x.conf"])
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
+
+    def test_files_readable_under_any_umask(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "etc/xdg/autostart/x.desktop"
+            previous = os.umask(0o077)
+            try:
+                gpu.write_atomically(target, "[Desktop Entry]\n")
+                gpu.write_atomically(target, "[Desktop Entry]\nName=x\n")
+            finally:
+                os.umask(previous)
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
+            for directory in (target.parent, target.parent.parent):
+                self.assertEqual(os.stat(directory).st_mode & 0o777, 0o755)
+
+    def test_mode_files_replaced_whole(self):
+        from core import gpu_fallback, gpu_mode
+
+        hybrid = [
+            PciDevice("0000:00:02.0", "8086", "a7a0", 0x030000),
+            PciDevice("0000:01:00.0", "10de", "28a0", 0x030000),
+        ]
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            gpu_mode.apply_mode("hybrid", hybrid, root)
+            with unittest.mock.patch.object(
+                gpu.os, "replace", side_effect=OSError(28, "full")
+            ):
+                for write in (
+                    lambda: gpu_mode.apply_mode("integrated", hybrid, root),
+                    lambda: gpu_fallback.persist(root, "black screen"),
+                ):
+                    with self.subTest(write=write), self.assertRaises(OSError):
+                        write()
+            self.assertEqual(gpu_mode.read_mode(root), "hybrid")
+            self.assertIsNone(gpu_fallback.persisted_reason(root))
+            leftovers = [p for p in root.rglob(".*") if p.is_file()]
+            self.assertEqual(leftovers, [])
+
     def test_write_files_is_idempotent(self):
         with TemporaryDirectory() as t:
             root = Path(t)

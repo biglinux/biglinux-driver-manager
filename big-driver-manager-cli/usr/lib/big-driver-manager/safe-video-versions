@@ -1,0 +1,65 @@
+#!/bin/bash
+# remember: called by big-driver-manager-cli when the login screen only came
+#   up drawn in software; keeps that boot's settings and the versions of the
+#   kernel, Mesa and the NVIDIA driver it ran.
+# restore: before the display manager starts (ExecStartPre); on the next
+#   boots with those same versions, draws in software straight away instead
+#   of waiting for the black screen again. After BOOTS of them, or any
+#   update of those versions, the driver gets its chance again: a single slow
+#   start must not keep a working driver off for good.
+state=/var/lib/big-driver-manager
+safe_video=/run/big-driver-manager/safe-video.env
+# The same settings as SDDM reads them (GreeterEnvironment).
+sddm=/run/big-driver-manager/sddm.conf
+BOOTS=3
+
+# The kernel and the packages of every EGL driver: Mesa under any package
+# name (mesa, mesa-big, mesa-git) and NVIDIA's.
+versions() {
+    local drivers
+    uname -r
+    mapfile -t drivers < <(LC_ALL=C pacman -Qqo /usr/share/glvnd/egl_vendor.d)
+    ((${#drivers[@]} == 0)) || LC_ALL=C pacman -Q "${drivers[@]}"
+}
+
+# Replaced whole: a crash or kill leaves the old file or the new one, never
+# half; without fsync a power cut may leave the new one empty.
+# Readable by all, since the login screen and the session read the settings
+# as their own users (mktemp creates 0600).
+replace() {
+    local staged
+    staged=$(mktemp "$1.XXXXXX") && cat >"$staged" && chmod 644 "$staged" && mv -f "$staged" "$1"
+}
+
+case $1 in
+remember)
+    mkdir -p "$state"
+    replace "$state/safe-video.env" <"$safe_video"
+    if [[ -f $sddm ]]; then
+        replace "$state/sddm.conf" <"$sddm"
+    else
+        rm -f "$state/sddm.conf"
+    fi
+    { versions; echo "boots=$BOOTS"; } | replace "$state/safe-video-versions"
+    ;;
+restore)
+    # Already in software on this boot: a display manager restart is no boot.
+    [[ -e $safe_video ]] && exit 0
+    [[ -f $state/safe-video-versions ]] || exit 0
+    stored=$(<"$state/safe-video-versions")
+    left=${stored##*boots=}
+    if [[ $(versions) != "${stored%$'\n'boots=*}" || $left != [1-9] ]] ||
+        ! grep -qx 'LIBGL_ALWAYS_SOFTWARE=1' "$state/safe-video.env" 2>/dev/null; then
+        rm -f "$state/safe-video-versions" "$state/safe-video.env" "$state/sddm.conf"
+        exit 0
+    fi
+    mkdir -p "${safe_video%/*}"
+    replace "$safe_video" <"$state/safe-video.env"
+    [[ ! -f $state/sddm.conf ]] || replace "$sddm" <"$state/sddm.conf"
+    { versions; echo "boots=$((left - 1))"; } | replace "$state/safe-video-versions"
+    ;;
+*)
+    echo "usage: ${0##*/} remember|restore" >&2
+    exit 2
+    ;;
+esac

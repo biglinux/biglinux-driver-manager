@@ -16,12 +16,16 @@ url="https://github.com/biglinux/${pkgbase}"
 # The build-package workflow exports the branch it builds (dev-* for testing).
 source=("git+${url}.git#branch=${BIGLINUX_GIT_BRANCH:-main}")
 md5sums=('SKIP')
+makedepends=('git')
 
 _install_tree() {
     cd "${srcdir}/${pkgbase}/${pkgname}"
 
-    # The directory mirrors the final install prefix (usr/...)
+    # The directory mirrors the final install tree (usr/, etc/)
     cp -a usr "${pkgdir}/"
+    if [[ -d etc ]]; then
+        cp -a etc "${pkgdir}/"
+    fi
 
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
@@ -30,14 +34,15 @@ _install_tree() {
 package_big-driver-manager-cli() {
     pkgdesc="Command line and core of Big Driver Manager: detects hardware and installs drivers, kernels and Mesa"
     license=('GPL-3.0-or-later')
-    depends=('python' 'pacman' 'polkit' 'pciutils' 'usbutils' 'nvidia-driver-assistant'
-             'switcheroo-control')
+    # pamac-core: only the Pamac 11.99 rewrite provides it (pamac remove
+    # --unneeded, install --remove); Manjaro's pamac-cli 12 does not.
+    depends=('python' 'pacman' 'pamac-core>=11.99.0' 'polkit' 'pciutils' 'usbutils'
+             'nvidia-driver-assistant' 'switcheroo-control' 'libnotify')
     optdepends=(
         'nvidia-prime: prime-run, render offload to the NVIDIA GPU'
         'xorg-xrandr: NVIDIA as the primary GPU in Xorg sessions'
-        'mhwd: the old mhwd video configurations (still listed by the interface)'
+        'mhwd: install or remove mhwd configurations (big-drivers mhwd)'
         'avahi: discover network printers and scanners'
-        'pamac-gtk: build drivers that only exist in the AUR'
     )
     # Graphics drivers and hybrid GPU modes moved here from mhwd-biglinux
     # (biglinux-gpu-manager, nvidia-manager-verify.service).
@@ -47,11 +52,16 @@ package_big-driver-manager-cli() {
     install=big-driver-manager-cli.install
 
     _install_tree
+    local constants="${pkgdir}/usr/share/big-driver-manager-cli/core/constants.py"
+    sed -i "s/^APP_VERSION = .*/APP_VERSION = \"${pkgver}-${pkgrel}\"/" "${constants}"
+    grep -qx "APP_VERSION = \"${pkgver}-${pkgrel}\"" "${constants}"
 }
 
 package_biglinux-driver-manager() {
     depends=(
         'big-driver-manager-cli'
+        # The rewrite's pamac-gtk (pamac-installer with --remove and --build).
+        'pamac-manager>=11.99.0'
         'python>=3.10'
         'python-gobject'
         'gtk4'

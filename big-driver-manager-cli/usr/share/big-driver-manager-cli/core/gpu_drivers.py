@@ -1,22 +1,25 @@
 """Video drivers for the interface, decided by core.gpu instead of mhwd.
 
-Offers the same surface the interface used from MhwdManager
-(get_video_drivers, install/switch/remove_driver, can_install_nvidia,
-cancel_operation), so the page that lists NVIDIA drivers only had to change
-which manager it creates. Every action runs ``big-driver-manager-cli gpu ...``
-through pkexec.
+The video page lists them (get_video_drivers) and acts on them
+(install/switch/remove_driver). The packages change in one Pamac
+transaction, from ``big-driver-manager-cli gpu plan --json``; after an
+install ``gpu configure`` sets up the system files as root, through pkexec,
+and loads the module. Live media keep ``gpu install`` and ``gpu remove``,
+which use pacman.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
-from core import gpu
+from core import gpu, gpu_cli
 from core.base_manager import BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
+from core.privileged import CLI_BIN
 from core.subprocess_env import subprocess_env
 
 _logger = get_logger("GpuDriverManager")
@@ -32,7 +35,7 @@ def driver_name(branch: str) -> str:
 
 @dataclass
 class VideoDriver:
-    """One installable video driver, with the attributes MhwdDriver had."""
+    """One installable video driver, named as mhwd named its configurations."""
 
     name: str
     version: str = ""
@@ -54,6 +57,13 @@ class VideoDriver:
 
     @property
     def display_name(self) -> str:
+        """The name people read: the NVIDIA branch, or the guest tools."""
+        if self.branch == "current":
+            return _("NVIDIA driver")
+        if self.branch:
+            return _("NVIDIA {} driver").format(self.branch)
+        if self.name == VM_DRIVER:
+            return _("Virtual machine guest tools")
         return self.name.replace("-", " ")
 
 
@@ -66,6 +76,7 @@ def _versions(packages: list[str]) -> dict[str, str]:
             text=True,
             timeout=15,
             env=subprocess_env(),
+            check=False,
         ).stdout
     except (OSError, subprocess.TimeoutExpired):
         return {}
@@ -145,74 +156,125 @@ class GpuDriverManager(BaseManager):
             _versions([b.utils[0] for b in gpu.BRANCHES.values()]),
         )
 
-    def get_all_drivers(self) -> list[VideoDriver]:
-        return self.get_video_drivers()
-
-    def get_installed_drivers(self) -> list[VideoDriver]:
-        return [d for d in self.get_video_drivers() if d.installed]
-
-    def has_nvidia_installed(self) -> str | None:
-        branch = gpu.installed_branch(gpu.installed_packages())
-        return driver_name(branch) if branch else None
-
-    def can_install_nvidia(self, name: str) -> tuple[bool, str]:
-        """Kept for the interface. Switching branches is safe now (the old one
-        is replaced in the same command), so only the remove-first rule of
-        mhwd is kept for parity."""
-        if "nvidia" not in name.lower():
-            return True, ""
-        existing = self.has_nvidia_installed()
-        if existing and existing != name:
-            return False, _("Remove the installed NVIDIA driver ({}) first.").format(
-                existing
-            )
-        return True, ""
-
     def install_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
-        args = ["gpu", "install"]
-        if driver.branch:
-            args += ["--nvidia-branch", driver.branch]
-        self.run_cli_command(
-            args,
-            progress_callback,
+        branch = ["--nvidia-branch", driver.branch] if driver.branch else []
+        if gpu_cli.LIVE_MARKER.exists():
+            self.run_cli_command(
+                ["gpu", "install", *branch],
+                status_callback,
+                output_callback,
+                complete_callback,
+                _("Installing {}").format(driver.display_name),
+            )
+            return
+        self._thread_launcher(
+            self._install_with_pamac,
+            (branch, status_callback, output_callback, complete_callback),
+        )
+
+    def _install_with_pamac(
+        self,
+        branch: list[str],
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+    ) -> None:
+        plan = self._plan(branch, output_callback)
+        if plan is None or plan["missing"]:
+            if plan is not None:
+                self.last_error_hint = _(
+                    "NVIDIA driver packages missing from the repositories: {}"
+                ).format(" ".join(plan["missing"]))
+            if complete_callback:
+                complete_callback(False)
+            return
+        self._pamac_transaction(
+            plan["install"],
+            plan["replace"],
+            [],
+            status_callback,
             output_callback,
             complete_callback,
-            _("Installing {}").format(driver.display_name),
+            configure_gpu=True,
         )
+
+    def _plan(self, branch: list[str], output_callback: Callable | None) -> dict | None:
+        """``gpu plan --json`` of the command line, run as the user."""
+        self.last_error_hint = None
+        cmd = [CLI_BIN, "gpu", "plan", "--json", *branch]
+        try:
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=120, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired) as error:
+            self._output(output_callback, _("Error: {}").format(error))
+            return None
+        if result.returncode != 0:
+            self.last_error_hint = result.stderr.strip()
+            self._output(output_callback, self.last_error_hint)
+            return None
+        try:
+            return json.loads(result.stdout)
+        except json.JSONDecodeError as error:
+            self._output(output_callback, _("Error: {}").format(error))
+            return None
 
     def switch_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
-        """Another NVIDIA branch: ``gpu install`` replaces the installed one."""
-        self.install_driver(
-            driver, progress_callback, output_callback, complete_callback
-        )
+        """Another NVIDIA branch: the plan replaces the installed one in the
+        same Pamac transaction."""
+        self.install_driver(driver, status_callback, output_callback, complete_callback)
 
     def remove_driver(
         self,
         driver: VideoDriver,
-        progress_callback: Callable | None = None,
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
-        if driver.branch:
-            args = ["gpu", "remove"]
-        else:
-            args = ["remove", "--recursive", "--", *driver.packages]
-        self.run_cli_command(
-            args,
-            progress_callback,
-            output_callback,
-            complete_callback,
-            _("Removing {}").format(driver.display_name),
+        if not driver.branch:
+            self.run_pamac_installer(
+                remove=driver.packages,
+                status_callback=status_callback,
+                output_callback=output_callback,
+                complete_callback=complete_callback,
+            )
+            return
+        if gpu_cli.LIVE_MARKER.exists():
+            # Live media stay on pacman: the root command line removes it.
+            self.run_cli_command(
+                ["gpu", "remove"],
+                status_callback,
+                output_callback,
+                complete_callback,
+                _("Removing {}").format(driver.display_name),
+            )
+            return
+        self._thread_launcher(
+            self._remove_nvidia, (status_callback, output_callback, complete_callback)
+        )
+
+    def _remove_nvidia(
+        self,
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+    ) -> None:
+        packages = gpu_cli.nvidia_removal(
+            gpu.installed_packages(), gpu.installed_kernels()
+        )
+        # The package hook clears the driver's files inside the transaction.
+        self._pamac_transaction(
+            [], packages, [], status_callback, output_callback, complete_callback
         )
