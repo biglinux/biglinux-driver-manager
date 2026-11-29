@@ -176,7 +176,10 @@ when the user changed the driver in Pamac or dismissed the password prompt
 after it. Upgrades leave the files and a persisted nouveau fallback alone. The
 pacman transactions of a switch this program runs itself (live media, the
 installer) skip it: the switch removes the old branch before installing the
-new one, and sets the files up after both.
+new one, and sets the files up after both. Inside a chroot (an image build, a
+rescue chroot; `systemd-detect-virt --chroot`) it changes nothing and says so:
+the cards it would see are the host's. Transactions mhwd makes run it like
+any other.
 
 On live media and with `--root` or `--pmconfig` (the installer), `install`
 runs pacman as root: choosing another NVIDIA branch (or the other

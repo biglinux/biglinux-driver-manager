@@ -189,6 +189,19 @@ def detect_virtualization() -> str | None:
     return answer if result.returncode == 0 and answer and answer != "none" else None
 
 
+def in_chroot() -> bool:
+    """True inside a chroot (an image build, a rescue or installer chroot),
+    where /sys and /proc describe the host, not the system being changed."""
+    try:
+        result = subprocess.run(
+            ["systemd-detect-virt", "--chroot"], timeout=5, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        # Unknown is taken as the running system, the hook's usual target.
+        return False
+    return result.returncode == 0
+
+
 def installed_kernels(root: Path = Path("/")) -> list[str]:
     """pkgbase of every installed kernel package, e.g. ["linux-big", "linux618"]."""
     names = []

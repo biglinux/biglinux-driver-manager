@@ -515,6 +515,33 @@ class TestPamacSteps(unittest.TestCase):
             self.assertEqual(gpu_cli.run(args), 0)
         configure.assert_not_called()
 
+    def test_hook_in_chroot_changes_nothing(self):
+        # An image build or a chroot scans the host's cards, not the target's.
+        args = argparse.Namespace(
+            gpu_action="configure", no_load=True, root=None, pmconfig=None
+        )
+        for chroot in (True, False):
+            with (
+                self.subTest(chroot=chroot),
+                patch.dict(gpu_cli.os.environ, clear=False) as env,
+                patch.object(gpu_cli, "is_root", return_value=True),
+                patch.object(gpu_cli.gpu, "in_chroot", return_value=chroot),
+                patch.object(gpu_cli, "_configure", return_value=0) as configure,
+            ):
+                env.pop(gpu_cli.SETUP_FOLLOWS, None)
+                self.assertEqual(gpu_cli.run(args), 0)
+            self.assertEqual(configure.called, not chroot)
+
+    def test_chroot_read_from_systemd_detect_virt(self):
+        for code, expected in ((0, True), (1, False)):
+            done = subprocess.CompletedProcess([], code)
+            with (
+                self.subTest(code=code),
+                patch.object(gpu.subprocess, "run", return_value=done) as run,
+            ):
+                self.assertEqual(gpu.in_chroot(), expected)
+            self.assertEqual(run.call_args.args[0], ["systemd-detect-virt", "--chroot"])
+
     def test_ctrl_c_lets_pamac_answer(self):
         # Ctrl+C reaches the whole foreground group; Pamac takes its time to
         # cancel, and the command line waits for its exit code.

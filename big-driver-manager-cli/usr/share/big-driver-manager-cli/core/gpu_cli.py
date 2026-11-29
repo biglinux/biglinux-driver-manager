@@ -1332,6 +1332,13 @@ def run(args: argparse.Namespace) -> int:
     if action == "configure":
         if args.no_load and os.environ.get(SETUP_FOLLOWS):
             return EXIT_OK
+        if args.no_load and gpu.in_chroot():
+            # The package hook in an image build or a chroot: this host's
+            # cards are not the ones the target system will run on.
+            _print(
+                term.info(_("Inside a chroot: the graphics settings stay as they are."))
+            )
+            return EXIT_OK
         return _configure(load=not args.no_load)
     if action == "mode":
         return _apply_mode(args.mode, _target_root(args), LIVE_MARKER.exists())
