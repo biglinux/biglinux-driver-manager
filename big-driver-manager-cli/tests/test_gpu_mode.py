@@ -812,17 +812,20 @@ class TestPrimeScripts(unittest.TestCase):
             (conf_d / "99-comm-sync-wallpaper.conf").write_text(
                 f"[Seat:*]\ndisplay-setup-script={previous}\n"
             )
+            # The checkout's wrapper, not the host's installed copy: without
+            # its self-exclusion it would run itself instead of the previous.
+            wrapper = SHARE / "prime-xrandr-lightdm.sh"
             (conf_d / "zz-big-driver-manager-prime.conf").write_text(
-                gpu_mode.LIGHTDM_DROPIN_TEXT
+                gpu_mode.LIGHTDM_DROPIN_TEXT.replace(
+                    gpu_mode.PRIME_SCRIPT_LIGHTDM, str(wrapper)
+                )
             )
             env = dict(
                 os.environ,
                 BDM_LIGHTDM_DIR=str(tmp / "lightdm"),
                 BDM_PRIME_SCRIPT="true",
             )
-            subprocess.run(
-                ["sh", str(SHARE / "prime-xrandr-lightdm.sh")], env=env, check=True
-            )
+            subprocess.run(["sh", str(wrapper)], env=env, check=True, timeout=20)
             self.assertEqual((tmp / "previous.log").read_text().strip(), "ran")
 
 
