@@ -438,7 +438,9 @@ class TestSettingsManager(unittest.TestCase):
     def setUp(self):
         import tempfile
 
-        self._tmpdir = tempfile.mkdtemp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self._tmpdir = tmp.name
         self._settings_file = os.path.join(self._tmpdir, "settings.json")
         self._patch_dir = patch("ui.application.CONFIG_DIR", self._tmpdir)
         self._patch_file = patch("ui.application.SETTINGS_FILE", self._settings_file)
@@ -446,11 +448,8 @@ class TestSettingsManager(unittest.TestCase):
         self._patch_file.start()
 
     def tearDown(self):
-        import shutil
-
         self._patch_file.stop()
         self._patch_dir.stop()
-        shutil.rmtree(self._tmpdir, ignore_errors=True)
 
     def _make_manager(self):
         from ui.application import SettingsManager
