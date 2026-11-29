@@ -27,7 +27,7 @@ msgstr "Tekrar denemeden önce {} sn bekleniyor..."
 #: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Retry attempt {} of {}..."
-msgstr "{} denemeden {}. tekrar..."
+msgstr "Yeniden deneme {}/{}..."
 
 #: usr/share/big-driver-manager/core/base_manager.py
 #: usr/share/big-driver-manager/core/mhwd_manager.py
@@ -317,8 +317,8 @@ msgid ""
 "recommended option. Only install this third-party driver to work around a "
 "specific problem — it may conflict with the built-in one."
 msgstr ""
-"Cihazınız zaten önerilen seçenek olan yerleşik sürücü {} ile çalışıyor. "
-"Sadece belirli bir sorunu aşmak için bu üçüncü taraf sürücüyü yükleyin — "
+"Cihazınız zaten önerilen seçenek olan yerleşik sürücü {} ile çalışıyor. Bu "
+"üçüncü taraf sürücüyü yalnızca belirli bir sorunu aşmak için yükleyin — "
 "yerleşik sürücü ile çakışabilir."
 
 #: usr/share/big-driver-manager/ui/base_page.py
@@ -457,7 +457,7 @@ msgstr "Yükle"
 #: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Install {}"
-msgstr "Düzenlemek {}"
+msgstr "{} yükle"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -1332,7 +1332,7 @@ msgid ""
 "install this if newer Mesa versions don't work with your hardware."
 msgstr ""
 "Sadece OpenGL 2.1 veya daha eski sürümleri destekleyen çok eski grafik "
-"kartları için. Donanımınızla yeni Mesa sürümleri çalışmıyorsa sadece bunu "
+"kartları için. Bunu yalnızca yeni Mesa sürümleri donanımınızla çalışmıyorsa "
 "kurun."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
@@ -2093,7 +2093,7 @@ msgstr "çok fonksiyonlu yazıcılar"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction printers"
-msgstr "düz yataklı ve hepsi bir arada tarayıcılar"
+msgstr "çok işlevli yazıcılar"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "flatbed and all-in-one scanners"
@@ -2109,35 +2109,35 @@ msgstr "ağ ve USB tarayıcıları"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "portable document scanner"
-msgstr "tek dokunuşla tarama"
+msgstr "taşınabilir belge tarayıcı"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "one-touch scanning"
-msgstr "tarayıcı panel düğmesi"
+msgstr "tek dokunuşla tarama"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanner panel button"
-msgstr "yazıcılar, tarafından sağlanır"
+msgstr "tarayıcı panel düğmesi"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers, supplied by"
-msgstr "için PPD dosyaları"
+msgstr "yazıcılar, sağlayan:"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "PPD files for"
-msgstr "Yönetim aracı, yönetmek için"
+msgstr "şunlar için PPD dosyaları:"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Administration tool for managing"
-msgstr "ağınızdaki yazıcılar"
+msgstr "şunları yönetmek için yönetim aracı:"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers on your network"
-msgstr "(özel)"
+msgstr "ağınızdaki yazıcılar"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(proprietary)"
-msgstr "(telif hakkı saklı)"
+msgstr "(özel)"
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
@@ -2145,7 +2145,8 @@ msgid ""
 "best option. Install an alternative only if you have connection problems."
 msgstr ""
 "Wi-Fi'niz zaten çalışıyorsa, yerleşik çekirdek sürücüsü genellikle en iyi "
-"seçenektir. Bağlantı sorunlarınız varsa alternatif bir sürücü yükleyin."
+"seçenektir. Alternatif bir sürücüyü yalnızca bağlantı sorunlarınız varsa "
+"yükleyin."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
