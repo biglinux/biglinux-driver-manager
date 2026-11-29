@@ -440,7 +440,7 @@ def _intel_gen_from_name(gpu_name: str) -> int:
             return 7
         return 9
 
-    # Iris Plus patterns
+    # Iris Plus, and an Iris Pro named without its model number
     if "iris plus" in low or "iris pro" in low:
         # Iris Plus G1/G4/G7 → Ice Lake (Gen 11)
         if re.search(r"iris plus\s+g[147]", low):
@@ -473,9 +473,14 @@ def _intel_gen_from_name(gpu_name: str) -> int:
 
 
 def _intel_generations(gpu_info: dict | None) -> frozenset[int]:
-    """The generations of the Intel GPUs detected, the unknown ones left out."""
-    gpus = (gpu_info or {}).get("gpus", [])
-    return frozenset(gen for gpu in gpus if (gen := gpu.get("intel_gen", 0)))
+    """The generations of the Intel GPUs detected; none when one of them is
+    unknown, as a rule for the others could hide what that one needs."""
+    gens = [
+        gpu["intel_gen"]
+        for gpu in (gpu_info or {}).get("gpus", [])
+        if "intel_gen" in gpu
+    ]
+    return frozenset() if 0 in gens else frozenset(gens)
 
 
 def _package_applies(

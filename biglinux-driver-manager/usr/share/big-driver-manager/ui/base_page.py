@@ -262,7 +262,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
 
         try:
             threading.Thread(target=work, daemon=True).start()
-        except RuntimeError as error:  # no thread to be had: shown like a failed plan
+        except RuntimeError as error:  # Thread.start found no thread to start
             finish(on_error, error)
 
     def set_refresh_handler(self, handler) -> None:

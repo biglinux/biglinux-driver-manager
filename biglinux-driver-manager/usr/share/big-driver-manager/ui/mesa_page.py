@@ -59,7 +59,7 @@ class MesaSection(BaseSection):
         self._gpu_vendors: set[str] = set()
         self._active_mesa: str = ""
         self._has_nvidia_proprietary: bool = False
-        self._intel_gens: frozenset[int] = frozenset()  # detected Intel GPU generations
+        self._intel_gens: frozenset[int] = frozenset()
         # VM detection is deferred to the background detection phase to keep
         # the UI construction blocking-free. Pessimistic default is False
         # (hides video-virtualmachine until detection confirms otherwise).
@@ -725,7 +725,7 @@ class MesaSection(BaseSection):
             self._gpu_vendors,
             self._has_nvidia_proprietary,
             self._intel_gens,
-            False,
+            show_all=False,
         )
         bundled = _MESA_BUNDLED.get(self._active_mesa or "stable", frozenset())
         all_ok = all(

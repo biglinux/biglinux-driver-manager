@@ -423,6 +423,28 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
 
+    def test_running_card_shows_installed_version(self):
+        # The repositories already offer the next release candidate.
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        running = {
+            "name": "linux-big",
+            "version": "7.4.0rc2-1",
+            "installed_version": "7.3.1-1",
+            "installed": True,
+        }
+        section.set_preloaded_data([running], "linux-big", [])
+
+        def texts(widget):
+            found = [getattr(widget, "_text", None)]
+            for child in getattr(widget, "_children", []):
+                found.extend(texts(child))
+            return [text for text in found if isinstance(text, str)]
+
+        shown = " ".join(texts(section._running_box))
+        self.assertIn("7.3.1-1", shown)
+        self.assertNotIn("7.4.0rc2", shown)
+
     def test_kernel_mesa_window_settings_and_application(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
@@ -776,14 +798,22 @@ class TestCategoryVisibility(unittest.TestCase):
         ]
         section = printer_section(self.category_mod, items)
         glib = self.category_mod.GLib
+        pending = []
         with (
-            patch.object(glib, "timeout_add", return_value=7),
-            patch.object(glib, "source_remove") as remove,
+            patch.object(
+                glib,
+                "timeout_add",
+                side_effect=lambda _ms, callback: pending.append(callback) or 7,
+            ),
+            patch.object(
+                glib, "source_remove", side_effect=lambda _id: pending.clear()
+            ),
         ):
             section._search_entry.set_text("no-such-driver")
             section._on_search_changed(section._search_entry)
             section.show_error("boom")
-        remove.assert_called_once_with(7)
+            for callback in pending:
+                callback()
         self.assertTrue(section._empty_retry_btn.get_visible())
 
     def test_hidden_search_filters_nothing(self):

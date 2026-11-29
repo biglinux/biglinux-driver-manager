@@ -460,6 +460,14 @@ class TestIntelGeneration(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(_intel_gen_from_name(f"Intel Corporation {name}"), gen)
 
+    def test_unknown_intel_gpu_drops_generation_rules(self):
+        from ui.mesa_data import _intel_generations
+
+        known = {"gpus": [{"intel_gen": 7}, {"intel_gen": 12}, {"name": "AMD"}]}
+        self.assertEqual(_intel_generations(known), {7, 12})
+        unknown = {"gpus": [{"intel_gen": 0}, {"intel_gen": 12}]}
+        self.assertEqual(_intel_generations(unknown), frozenset())
+
     def test_generation_limits_vulkan_and_compute(self):
         # Oracles: Mesa's Vulkan drivers start at Gen 7 (hasvk: Ivy Bridge to
         # Broadwell; anv: Skylake on); compute-runtime supports Gen 12 on and

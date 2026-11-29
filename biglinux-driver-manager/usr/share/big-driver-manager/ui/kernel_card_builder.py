@@ -27,6 +27,11 @@ class KernelTypeInfo:
     badge_entries: list[tuple[str, str]] = field(default_factory=list)
 
 
+def shown_version(kernel: dict) -> str:
+    """The version a kernel's row shows: the one installed, when it is."""
+    return kernel.get("installed_version") or kernel.get("version", "")
+
+
 def classify_kernel(kernel: dict) -> KernelTypeInfo:
     """Derive type flags, descriptions and badge entries from a kernel dict."""
     name = kernel.get("name", "")
@@ -37,10 +42,8 @@ def classify_kernel(kernel: dict) -> KernelTypeInfo:
     is_big = (
         kernel.get("big", False) or re.fullmatch(r"linux-big[0-9]*", name) is not None
     )
-    # A release candidate (7.4.0rc2-3, 6.19-rc1): the next version, before
-    # release. The row shows the installed version when there is one.
-    shown = kernel.get("installed_version") or kernel.get("version", "")
-    is_testing = re.search(r"rc\d", shown) is not None
+    # A release candidate (7.4.0rc2-3, 6.19-rc1): the next version, before release.
+    is_testing = re.search(r"rc\d", shown_version(kernel)) is not None
 
     type_parts: list[str] = []
     full_parts: list[str] = []
