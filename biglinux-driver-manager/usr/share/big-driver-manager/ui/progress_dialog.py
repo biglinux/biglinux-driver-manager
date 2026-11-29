@@ -1,25 +1,21 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Progress Dialog
 
-Modal Adw.Dialog with:
-  - Step indicator ("Step 2 of 3")
-  - Human-readable status messages
-  - Terminal output hidden by default (expandable)
-  - Post-completion action buttons
+Modal Adw.Dialog that follows a package operation: Pamac's window does the
+work and shows its progress, this one says where to continue, shows the
+command output on request and reports the result. Nothing here can cancel a
+running operation.
 """
 
 import re
+from typing import ClassVar
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, GLib, Adw
-
 from core.logging_config import get_logger
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _
 
@@ -33,12 +29,6 @@ class ProgressDialog(Adw.Dialog):
     def __init__(self, parent_window: Gtk.Widget) -> None:
         super().__init__()
         self._parent_window = parent_window
-        self._is_complete = False
-        self._success = False
-        self._cancel_callback = None
-        self._cancelled_by_user = False
-        self._current_step = 0
-        self._total_steps = 0
 
         self.set_title("")
         self.set_content_width(550)
@@ -103,27 +93,13 @@ class ProgressDialog(Adw.Dialog):
         header_row.append(self._title_label)
         content.append(header_row)
 
-        # Step indicator (e.g. "Step 2 of 3: Installing packages")
-        self._step_label = Gtk.Label()
-        self._step_label.add_css_class("dim-label")
-        self._step_label.set_halign(Gtk.Align.CENTER)
-        self._step_label.set_visible(False)
-        content.append(self._step_label)
-
         # Status message (ALERT role for screen reader announcements)
-        self._status_label = Gtk.Label()
+        self._status_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.ALERT)
         self._status_label.add_css_class("dim-label")
         self._status_label.set_halign(Gtk.Align.CENTER)
         self._status_label.set_wrap(True)
         self._status_label.set_max_width_chars(50)
-        self._status_label.set_accessible_role(Gtk.AccessibleRole.ALERT)
         content.append(self._status_label)
-
-        # Progress bar
-        self._progress_bar = Gtk.ProgressBar()
-        self._progress_bar.set_show_text(True)
-        self._progress_bar.add_css_class("osd")
-        content.append(self._progress_bar)
 
         # Terminal (hidden by default inside expander)
         self._terminal_expander = Gtk.Expander()
@@ -154,12 +130,6 @@ class ProgressDialog(Adw.Dialog):
         self._button_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         self._button_box.set_halign(Gtk.Align.CENTER)
         self._button_box.set_margin_top(8)
-
-        self._cancel_btn = Gtk.Button(label=_("Cancel"))
-        self._cancel_btn.add_css_class("destructive-action")
-        self._cancel_btn.add_css_class("pill")
-        self._cancel_btn.connect("clicked", self._on_cancel_clicked)
-        self._button_box.append(self._cancel_btn)
 
         self._close_btn = Gtk.Button(label=_("Close"))
         self._close_btn.add_css_class("suggested-action")
@@ -202,65 +172,29 @@ class ProgressDialog(Adw.Dialog):
     # Public API
     # ------------------------------------------------------------------
 
-    def show_progress(
-        self,
-        title: str,
-        initial_message: str = "",
-        cancel_callback=None,
-    ) -> None:
+    def show_progress(self, title: str, initial_message: str = "") -> None:
         """Present the dialog in progress state."""
-        self._is_complete = False
-        self._success = False
-        self._cancelled_by_user = False
-        self._cancel_callback = cancel_callback if callable(cancel_callback) else None
-        self._current_step = 0
-        self._total_steps = 0
         self.set_can_close(False)
 
         self._title_label.set_text(title)
+        # The previous result's message named the dialog until now.
+        self.update_property([Gtk.AccessibleProperty.LABEL], [title])
         self._status_label.set_text(initial_message or _("Please wait..."))
-        self._step_label.set_visible(False)
-        self._progress_bar.set_fraction(0.0)
-        self._progress_bar.set_text("0%")
         self._terminal_buffer.set_text("", 0)
         self._terminal_expander.set_expanded(False)
-
-        self._cancel_btn.set_visible(self._cancel_callback is not None)
-        self._cancel_btn.set_sensitive(True)
         self._close_btn.set_visible(False)
 
         self._icon_stack.set_visible_child_name("spinner")
         self._spinner.start()
 
         self.present(self._parent_window)
+        # Nothing else takes focus while it runs: without a focus here, Escape
+        # reaches the window behind the modal dialog.
+        self.set_focus(self._terminal_expander)
 
-    def set_steps(self, current: int, total: int, description: str = "") -> None:
-        """Update step indicator (e.g. 'Step 2 of 3: Installing packages')."""
-        self._current_step = current
-        self._total_steps = total
-
-        def _update() -> bool:
-            if description:
-                text = _("Step {} of {}: {}").format(current, total, description)
-            else:
-                text = _("Step {} of {}").format(current, total)
-            self._step_label.set_text(text)
-            self._step_label.set_visible(True)
-            return False
-
-        GLib.idle_add(_update)
-
-    def update_progress(self, fraction: float, text: str | None = None) -> None:
-        """Update the progress bar (0.0–1.0)."""
-        GLib.idle_add(self._update_progress_idle, fraction, text)
-
-    def _update_progress_idle(self, fraction: float, text: str | None) -> bool:
-        fraction = max(0.0, min(1.0, fraction))
-        self._progress_bar.set_fraction(fraction)
-        self._progress_bar.set_text(f"{int(fraction * 100)}%")
-        if text:
-            self._status_label.set_text(text)
-        return False
+    def set_status(self, text: str) -> None:
+        """Show what the operation is doing now; callable from any thread."""
+        GLib.idle_add(self._status_label.set_text, text)
 
     def append_terminal_output(self, text: str) -> None:
         """Append text to the terminal output area."""
@@ -271,39 +205,27 @@ class ProgressDialog(Adw.Dialog):
             text += "\n"
         GLib.idle_add(self._append_terminal_idle, text)
 
-    # Terminal coloring heuristics
-    _PREFIX_TAGS: list[tuple[str, str]] = [
-        ("❌", "error"),
-        ("✅", "success"),
-        ("⚠️", "warning"),
+    # Terminal coloring: the output of big-driver-manager-cli (its term icons)
+    # and, on live media, of the pacman it runs.
+    _PREFIX_TAGS: ClassVar[list[tuple[str, str]]] = [
+        ("✖", "error"),
+        ("✔", "success"),
+        ("⚠", "warning"),
     ]
     # Word-boundary keyword matching. Patterns are precompiled at import time
     # and avoid false-positives like "no errors found" being tagged as error,
     # or "unsuccessful" matching as success.
-    _KEYWORD_TAGS_RAW: list[tuple[str, str]] = [
+    _KEYWORD_TAGS_RAW: ClassVar[list[tuple[str, str]]] = [
         (r"\berror:", "error"),
-        (r"\bfatal\b", "error"),
         (r"\bfailed\b", "error"),
         (r"\bcompleted successfully\b", "success"),
-        (r"\binstalled successfully\b", "success"),
         (r"\bwarning:", "warning"),
     ]
-    _KEYWORD_TAGS = [
+    _KEYWORD_TAGS: ClassVar = [
         (re.compile(pat, re.IGNORECASE), tag) for pat, tag in _KEYWORD_TAGS_RAW
     ]
-    _STARTSWITH_TAGS: list[tuple[tuple[str, ...], str]] = [
-        (
-            (
-                "Starting",
-                "Installing",
-                "Removing",
-                "Checking",
-                "Applying",
-                "resolving",
-                "looking",
-            ),
-            "info",
-        ),
+    _STARTSWITH_TAGS: ClassVar[list[tuple[tuple[str, ...], str]]] = [
+        (("Starting", "resolving", "looking", "checking"), "info"),
         (("Package", "Total", "::"), "dim"),
     ]
 
@@ -320,7 +242,7 @@ class ProgressDialog(Adw.Dialog):
                 return tag
         return None
 
-    _TAG_TEXT_PREFIX: dict[str, str] = {
+    _TAG_TEXT_PREFIX: ClassVar[dict[str, str]] = {
         "error": "[ERROR] ",
         "success": "[OK] ",
         "warning": "[WARNING] ",
@@ -342,7 +264,7 @@ class ProgressDialog(Adw.Dialog):
                 prefix = self._TAG_TEXT_PREFIX.get(tag_name, "")
                 display = (
                     prefix + text
-                    if prefix and not text.lstrip().startswith(("❌", "✅", "⚠️", "["))
+                    if prefix and not text.lstrip().startswith(("✖", "✔", "⚠"))
                     else text
                 )
                 self._terminal_buffer.insert_with_tags(end_iter, display, tag)
@@ -352,9 +274,8 @@ class ProgressDialog(Adw.Dialog):
             vadj = self._terminal_view.get_vadjustment()
             if vadj:
                 vadj.set_value(vadj.get_upper() - vadj.get_page_size())
-        except Exception as exc:
-            # Never propagate UI-rendering errors back to the pacman thread;
-            # log them so the failure is greppable in the app log.
+        except Exception as exc:  # noqa: BLE001 - a drawing failure must not end the output
+            # Logged, so the failure is greppable in the app log.
             _logger.debug("terminal buffer update failed: %s", exc)
         return False
 
@@ -368,46 +289,24 @@ class ProgressDialog(Adw.Dialog):
             message = _("Operation failed. Check terminal output for details.")
         GLib.idle_add(self._show_result_idle, False, message)
 
-    def complete(
-        self,
-        success: bool,
-        title: str | None = None,
-        message: str | None = None,
-    ) -> None:
-        """Convenience: mark operation finished."""
-        if title:
-            GLib.idle_add(self._title_label.set_text, title)
-        if success:
-            self.show_success(message)
-        else:
-            self.show_error(message)
-
     def _show_result_idle(self, success: bool, message: str) -> bool:
-        if self._cancelled_by_user:
-            return False
-        self._is_complete = True
-        self._success = success
         self._spinner.stop()
         self.set_can_close(True)
 
         if success:
             self._icon_stack.set_visible_child_name("success")
-            self._progress_bar.set_fraction(1.0)
-            self._progress_bar.set_text(_("Completed!"))
         else:
             self._icon_stack.set_visible_child_name("error")
-            self._progress_bar.set_text(_("Failed"))
             # Auto-expand terminal on error so user can see what went wrong
             self._terminal_expander.set_expanded(True)
 
         self._status_label.set_text(message)
-        self._step_label.set_visible(False)
 
         # Announce for screen readers
         self.update_property([Gtk.AccessibleProperty.LABEL], [message])
 
-        self._cancel_btn.set_visible(False)
         self._close_btn.set_visible(True)
+        self.set_focus(self._close_btn)
         return False
 
     def hide_dialog(self) -> None:
@@ -415,44 +314,3 @@ class ProgressDialog(Adw.Dialog):
         self._spinner.stop()
         self.set_can_close(True)
         self.close()
-
-    def is_visible(self) -> bool:
-        """Check if dialog is currently presented."""
-        return self.get_visible()
-
-    # ------------------------------------------------------------------
-    # Cancel
-    # ------------------------------------------------------------------
-
-    def _on_cancel_clicked(self, _button) -> None:
-        if not self._cancel_callback:
-            return
-        try:
-            # cancel_operation() returns False when the process can't be
-            # stopped safely (pacman running as root after pkexec)
-            stopped = self._cancel_callback() is not False
-        except Exception as exc:
-            _logger.warning("cancel callback raised: %s", exc)
-            stopped = False
-
-        if not stopped:
-            self._cancel_btn.set_sensitive(False)
-            self._status_label.set_text(
-                _(
-                    "This step can no longer be cancelled safely. "
-                    "Waiting for it to finish…"
-                )
-            )
-            return
-
-        self._spinner.stop()
-        self._cancelled_by_user = True
-        self._is_complete = True
-        self._success = False
-        self.set_can_close(True)
-        self._icon_stack.set_visible_child_name("error")
-        self._status_label.set_text(_("Operation cancelled by user."))
-        self._progress_bar.set_text(_("Cancelled"))
-        self._step_label.set_visible(False)
-        self._cancel_btn.set_visible(False)
-        self._close_btn.set_visible(True)

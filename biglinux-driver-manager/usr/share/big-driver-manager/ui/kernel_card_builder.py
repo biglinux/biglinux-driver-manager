@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 
 from utils.i18n import _
 
-
 # ------------------------------------------------------------------
 # Kernel type classification
 # ------------------------------------------------------------------
@@ -22,6 +21,7 @@ class KernelTypeInfo:
     is_xanmod: bool = False
     is_cachyos: bool = False
     is_big: bool = False
+    is_testing: bool = False
     type_desc: str = ""
     full_desc: str = ""
     badge_entries: list[tuple[str, str]] = field(default_factory=list)
@@ -34,11 +34,26 @@ def classify_kernel(kernel: dict) -> KernelTypeInfo:
     is_rt = kernel.get("rt", False) or "-rt" in name
     is_xanmod = kernel.get("xanmod", False) or "xanmod" in name
     is_cachyos = kernel.get("cachyos", False) or "cachyos" in name
-    is_big = kernel.get("big", False) or re.fullmatch(r"linux-big[0-9]*", name) is not None
+    is_big = (
+        kernel.get("big", False) or re.fullmatch(r"linux-big[0-9]*", name) is not None
+    )
+    # A release candidate (7.4.0rc2-3, 6.19-rc1): the next version, before release.
+    is_testing = re.search(r"rc\d", kernel.get("version", "")) is not None
 
     type_parts: list[str] = []
     full_parts: list[str] = []
     badges: list[tuple[str, str]] = []
+
+    if is_testing:
+        type_parts.append(_("Release candidate for testing, may be unstable"))
+        full_parts.append(
+            _(
+                "A preview of the next kernel version, published for testing. "
+                "It can have bugs that the final version fixes; keep a stable "
+                "kernel installed to boot into."
+            )
+        )
+        badges.append((_("Testing"), "warning"))
 
     if is_lts:
         type_parts.append(_("Stable, long-term support"))
@@ -129,6 +144,7 @@ def classify_kernel(kernel: dict) -> KernelTypeInfo:
         is_xanmod=is_xanmod,
         is_cachyos=is_cachyos,
         is_big=is_big,
+        is_testing=is_testing,
         type_desc=type_desc,
         full_desc=full_desc,
         badge_entries=badges,

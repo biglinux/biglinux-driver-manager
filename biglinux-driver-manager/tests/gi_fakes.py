@@ -174,7 +174,7 @@ class FakeWidget:
         self._attach_child(child)
 
     def add_breakpoint(self, bp) -> None:
-        self._attach_child(bp)
+        self.__dict__.setdefault("breakpoints", []).append(bp)
 
     def add_controller(self, controller) -> None:
         self._controllers.append(controller)
@@ -343,9 +343,16 @@ class FakeWidget:
     def present(self, parent=None) -> None:
         self._visible = True
         self._presented_with = parent
+        if isinstance(parent, FakeWindow) and isinstance(self, FakeDialog):
+            parent._visible_dialog = self
+            parent._emit("notify::visible-dialog", None)
 
     def close(self) -> None:
         self._visible = False
+        parent = getattr(self, "_presented_with", None)
+        if isinstance(parent, FakeWindow) and parent.get_visible_dialog() is self:
+            parent._visible_dialog = None
+            parent._emit("notify::visible-dialog", None)
 
     def popup(self) -> None:
         self._visible = True
@@ -403,7 +410,14 @@ class FakeWidget:
 
 
 class FakeWindow(FakeWidget):
-    pass
+    def set_focus(self, widget) -> None:
+        self._focus = widget
+
+    def get_focus(self):
+        return getattr(self, "_focus", None)
+
+    def get_visible_dialog(self):
+        return getattr(self, "_visible_dialog", None)
 
 
 class FakeDialog(FakeWindow):
@@ -595,7 +609,14 @@ def install_fake_gi() -> None:
             "Breakpoint": type(
                 "Breakpoint",
                 (FakeWidget,),
-                {"new": classmethod(lambda cls, condition: cls(condition=condition))},
+                {
+                    "new": classmethod(lambda cls, condition: cls(condition=condition)),
+                    "add_setter": lambda self, target, prop, value: (
+                        self.__dict__.setdefault("setters", []).append(
+                            (target, prop, value)
+                        )
+                    ),
+                },
             ),
             "BreakpointCondition": type(
                 "BreakpointCondition",

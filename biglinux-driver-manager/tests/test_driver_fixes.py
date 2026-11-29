@@ -1,18 +1,17 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Tests for driver detection and installation fixes: USB driver bindings,
 wired link diagnostics, category normalization, repo/AUR routing,
 cancellation and the asset database consistency.
 """
 
+import io
 import os
 import sys
 import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(
@@ -22,7 +21,7 @@ sys.path.insert(
 
 # The driver data moved to big-driver-manager-cli (installed, the sibling
 # clone, or $BDM_CLI_DIR); conftest put core_path on the path.
-import core_path  # noqa: E402
+import core_path
 
 _ASSETS = core_path.core_dir() / "assets"
 _APP_DIR = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager"
@@ -181,7 +180,7 @@ class TestAssetDatabase(unittest.TestCase):
     """The shipped asset files must only use categories the UI shows."""
 
     # Firmware categories that have a page (see Window._populate_category_sections)
-    _FIRMWARE_PAGES = {
+    _FIRMWARE_PAGES: ClassVar = {
         "wifi",
         "bluetooth",
         "dvb",
@@ -254,94 +253,55 @@ class TestRepoAvailability(unittest.TestCase):
 
 
 class TestDriverInstallerRouting(unittest.TestCase):
-    """Repo packages use pacman; AUR ones go to pamac after prerequisites."""
+    """Every driver goes through Pamac: repository packages directly, AUR
+    ones built in the same transaction as their DKMS prerequisites."""
 
-    def _installer(self):
+    def _install(self, package):
         from core.driver_installer import DriverInstaller
 
-        return DriverInstaller()
+        inst = DriverInstaller()
+        with patch.object(inst, "run_pamac_installer") as pamac:
+            inst.install_package(package)
+        pamac.assert_called_once()
+        return pamac.call_args.args[0], pamac.call_args.kwargs["build"]
 
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_repo_package_uses_pacman(self, mock_repo):
+    def test_repo_package_is_installed(self, mock_repo):
         mock_repo.return_value = {"broadcom-wl-dkms"}
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("broadcom-wl-dkms")
-        self.assertIn("broadcom-wl-dkms", run.call_args.kwargs["args"])
-        pamac.assert_not_called()
+        self.assertEqual(self._install("broadcom-wl-dkms"), (["broadcom-wl-dkms"], []))
 
     @patch("core.driver_installer.fetch_installed_set")
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_dkms_installs_prerequisites_then_pamac(self, mock_repo, mock_inst):
+    def test_aur_dkms_builds_with_prerequisites(self, mock_repo, mock_inst):
         mock_repo.return_value = {"dkms", "base-devel", "linux72-comm-headers"}
         mock_inst.return_value = {"linux72-comm", "base-devel"}
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("rtw89-dkms-git")
-            args = run.call_args.kwargs["args"]
-            self.assertIn("dkms", args)
-            self.assertIn("linux72-comm-headers", args)
-            pamac.assert_not_called()
-            # pacman finished successfully -> pamac builds the AUR package
-            run.call_args.kwargs["complete_callback"](True)
-        pamac.assert_called_once()
-        self.assertEqual(pamac.call_args.args[0], "rtw89-dkms-git")
-
-    @patch("core.driver_installer.fetch_installed_set")
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_failed_prerequisites_skip_pamac(self, mock_repo, mock_inst):
-        mock_repo.return_value = {"dkms"}
-        mock_inst.return_value = set()
-        done = MagicMock()
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("rtw89-dkms-git", complete_callback=done)
-            run.call_args.kwargs["complete_callback"](False)
-        pamac.assert_not_called()
-        done.assert_called_once_with(False)
+        install, build = self._install("rtw89-dkms-git")
+        self.assertEqual(install, ["dkms", "linux72-comm-headers"])
+        self.assertEqual(build, ["rtw89-dkms-git"])
 
     @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_non_dkms_goes_straight_to_pamac(self, mock_repo):
+    def test_aur_non_dkms_is_only_built(self, mock_repo):
+        mock_repo.return_value = {"mesa"}
+        self.assertEqual(
+            self._install("some-printer-driver"), ([], ["some-printer-driver"])
+        )
+
+    @patch("core.driver_installer.fetch_repo_package_set")
+    def test_unreadable_repositories_build_nothing(self, mock_repo):
+        # pacman -Slq failed: Pamac resolves the name, never an AUR build.
         mock_repo.return_value = set()
-        inst = self._installer()
-        with (
-            patch.object(inst, "run_pacman_command") as run,
-            patch.object(inst, "_launch_pamac") as pamac,
-        ):
-            inst.install_package("some-printer-driver")
-        run.assert_not_called()
-        pamac.assert_called_once()
+        self.assertEqual(self._install("broadcom-wl"), (["broadcom-wl"], []))
+
+    def test_removal_goes_through_pamac(self):
+        from core.driver_installer import DriverInstaller
+
+        inst = DriverInstaller()
+        with patch.object(inst, "run_pamac_installer") as pamac:
+            inst.remove_package("r8168")
+        self.assertEqual(pamac.call_args.kwargs["remove"], ["r8168"])
 
 
-class TestCancelAndHints(unittest.TestCase):
-    def test_cancel_privileged_process_reports_failure(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        proc = MagicMock()
-        proc.poll.return_value = None
-        proc.pid = 42
-        proc.terminate.side_effect = PermissionError
-        mgr._current_process = proc
-
-        self.assertFalse(mgr.cancel_operation())
-        self.assertFalse(mgr._cancelled)
-
-    def test_cancel_without_process_succeeds(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        self.assertTrue(mgr.cancel_operation())
-
+class TestErrorHints(unittest.TestCase):
     def test_target_not_found_sets_hint(self):
         from core.base_manager import BaseManager
 
@@ -394,7 +354,7 @@ class TestRecommendationsAvailability(unittest.TestCase):
 
         pkg_manager = MagicMock()
         all_missing, _ = _get_recommendations(
-            {"amd"}, pkg_manager, "stable", False, installed_set=set()
+            {"amd"}, pkg_manager, "stable", False, intel_gen=0, installed_set=set()
         )
         self.assertTrue(all_missing)
         keep = all_missing[0]["name"]
@@ -403,10 +363,109 @@ class TestRecommendationsAvailability(unittest.TestCase):
             pkg_manager,
             "stable",
             False,
+            intel_gen=0,
             installed_set=set(),
             available_set={keep},
         )
         self.assertEqual([p["name"] for p in filtered], [keep])
+
+
+class TestVideoPackageRules(unittest.TestCase):
+    """Home recommends exactly the packages the Video page lists for the GPU.
+
+    Oracles: intel-media-driver is "VAAPI for Broadwell+ iGPUs" and
+    libva-intel-driver covers the older Intel GPUs (pacman -Si descriptions);
+    libva-nvidia-driver, cuda and opencl-nvidia need the proprietary driver.
+    """
+
+    def _both(self, vendors, proprietary, intel_gen):
+        from ui.mesa_data import (
+            _PURPOSE_SECTIONS,
+            _get_recommendations,
+            _init_purpose_sections,
+            _section_packages,
+        )
+
+        _init_purpose_sections()
+        missing, _ = _get_recommendations(
+            vendors,
+            MagicMock(),
+            "stable",
+            proprietary,
+            intel_gen=intel_gen,
+            installed_set=set(),
+        )
+        listed = {
+            pkg["name"]
+            for section in _PURPOSE_SECTIONS
+            for pkg in _section_packages(
+                section, vendors, proprietary, intel_gen, show_all=False
+            )
+            if pkg.get("recommend", True)
+        }
+        return {pkg["name"] for pkg in missing}, listed
+
+    def test_intel_gen12_gets_media_driver_only(self):
+        home, page = self._both({"intel"}, False, 12)
+        self.assertIn("intel-media-driver", home)
+        self.assertNotIn("libva-intel-driver", home)
+        self.assertEqual(home, page)
+
+    def test_nouveau_gets_no_proprietary_packages(self):
+        home, page = self._both({"nvidia"}, False, 0)
+        for name in ("cuda", "opencl-nvidia", "libva-nvidia-driver"):
+            self.assertNotIn(name, page)
+        # libva-mesa-driver comes with Mesa Stable: listed, not recommended
+        self.assertEqual(home, page - {"libva-mesa-driver"})
+
+
+class TestIntelGeneration(unittest.TestCase):
+    """Names are pci.ids device names (lspci); generations are Intel's: Sandy
+    Bridge 6, Ivy Bridge and Haswell 7, Skylake to Coffee Lake 9, Xe 12."""
+
+    def test_generation_from_lspci_name(self):
+        from ui.mesa_data import _intel_gen_from_name
+
+        table = [
+            ("2nd Generation Core Processor Family Integrated Graphics Controller", 6),
+            (
+                "Xeon E3-1200/2nd Generation Core Processor Family Integrated Graphics Controller",
+                6,
+            ),
+            ("Xeon E3-1200 v2/3rd Gen Core processor Graphics Controller", 7),
+            (
+                "Xeon E3-1200 v3/4th Gen Core Processor Integrated Graphics Controller",
+                7,
+            ),
+            ("HD Graphics 620", 9),
+            ("Alder Lake-P GT2 [Iris Xe Graphics]", 12),
+            ("Unknown Graphics Controller", 0),
+        ]
+        for name, gen in table:
+            with self.subTest(name=name):
+                self.assertEqual(_intel_gen_from_name(f"Intel Corporation {name}"), gen)
+
+    def test_generation_limits_vulkan_and_compute(self):
+        # Oracles: Mesa's Vulkan drivers start at Gen 7 (hasvk: Ivy Bridge to
+        # Broadwell; anv: Skylake on); compute-runtime supports Gen 12 on and
+        # moved Gen 8 to 11 to legacy packages (intel/compute-runtime README).
+        from ui.mesa_data import _get_recommendations
+
+        def recommended(gen):
+            missing, _ = _get_recommendations(
+                {"intel"},
+                MagicMock(),
+                "stable",
+                False,
+                intel_gen=gen,
+                installed_set=set(),
+            )
+            return {pkg["name"] for pkg in missing}
+
+        self.assertFalse({"vulkan-intel", "intel-compute-runtime"} & recommended(6))
+        self.assertIn("vulkan-intel", recommended(9))
+        self.assertNotIn("intel-compute-runtime", recommended(9))
+        self.assertIn("intel-compute-runtime", recommended(12))
 
 
 class TestKernelCoveredDrivers(unittest.TestCase):
@@ -461,6 +520,37 @@ class TestNotificationIgnoreList(unittest.TestCase):
             self.assertTrue(dlg._is_blacklisted(key))
             other = dlg._blacklist_key("device-ids", "0BDA", "8179", "x")
             self.assertFalse(dlg._is_blacklisted(other))
+
+    def test_damaged_list_is_refused(self):
+        """Guards: persisted data: a damaged list is reported, never read as
+        an empty one that the next ignore would write over silently."""
+        dlg = self._load_dialog()
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}),
+        ):
+            path = Path(dlg._blacklist_path())
+            path.parent.mkdir(parents=True)
+            for damaged in ('["0BDA:81', '{"0BDA:8153": true}'):
+                path.write_text(damaged, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    dlg._load_blacklist()
+                with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    self.assertFalse(dlg._is_blacklisted("0BDA:8153"))
+                self.assertIn("not read", stderr.getvalue())
+
+    def test_failed_write_keeps_the_list(self):
+        """Guards: persisted data: a write that fails leaves the previous list
+        whole and no temporary file behind."""
+        from utils.state_file import replace_file
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ignored_devices.json"
+            replace_file(str(path), '["0BDA:8153"]')
+            with self.assertRaises(UnicodeEncodeError):
+                replace_file(str(path), '["\ud800"]')
+            self.assertEqual(path.read_text(encoding="utf-8"), '["0BDA:8153"]')
+            self.assertEqual(os.listdir(tmp), ["ignored_devices.json"])
 
     def test_firmware_key_uses_package(self):
         dlg = self._load_dialog()
@@ -551,6 +641,14 @@ class TestKernelDetectionByModules(unittest.TestCase):
         self.assertNotIn("source", page["linux618"])
         self.assertEqual(obsolete, [])
 
+    def test_installed_kernel_keeps_its_version(self):
+        with TemporaryDirectory() as t:
+            available = self._real_system(Path(t)).get_available_kernels()
+        page = {k["name"]: k for k in available}
+        self.assertEqual(page["linux618"]["installed_version"], "6.18.50-1")
+        self.assertEqual(page["linux618"]["version"], "1.0-1")
+        self.assertNotIn("installed_version", page["linux612"])
+
     def test_eol_official_kernel_is_still_obsolete(self):
         from core.kernel_manager import KernelManager
 
@@ -611,6 +709,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
         from core.kernel_manager import KernelManager
 
         km = KernelManager(package_manager=MagicMock())
+        km._thread_launcher = lambda target, args: target(*args)
         km.get_running_kernel = lambda: "7.2.15-2-big"
         km.get_running_kernel_package = lambda: running_name
         km.running_kernel_owner = lambda: owner
@@ -652,29 +751,26 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             self._km("linux-big73", "linux-big73").running_kernel_in(packages), ""
         )
 
-    def test_remove_kernel_refuses_before_running_pacman(self):
+    def test_remove_kernel_refuses_before_running_pamac(self):
         km = self._km("linux-big72", "")
-        km.run_pacman_command = MagicMock()
+        km._pamac_transaction = MagicMock()
         output, done = [], []
-        km.remove_kernel(
-            {"name": "linux-big72"},
+        km.remove_kernels(
+            [{"name": "linux-big72"}],
             packages=["linux-big72", "linux-big72-headers"],
             output_callback=output.append,
             complete_callback=done.append,
         )
-        km.run_pacman_command.assert_not_called()
+        km._pamac_transaction.assert_not_called()
         self.assertEqual(done, [False])
         self.assertTrue(any("running kernel" in line for line in output), output)
 
     def test_remove_kernel_goes_on_for_another_kernel(self):
         km = self._km("linux-big73", "linux-big73")
-        km.run_pacman_command = MagicMock()
-        km.remove_kernel({"name": "linux-big72"}, packages=["linux-big72"])
-        km.run_pacman_command.assert_called_once()
-        self.assertEqual(
-            km.run_pacman_command.call_args.kwargs["args"],
-            ["-R", "--noconfirm", "linux-big72"],
-        )
+        km._pamac_transaction = MagicMock()
+        km.remove_kernels([{"name": "linux-big72"}], packages=["linux-big72"])
+        km._pamac_transaction.assert_called_once()
+        self.assertEqual(km._pamac_transaction.call_args.args[1], ["linux-big72"])
 
     def test_the_command_line_refuses_it_too(self):
         import argparse
@@ -689,19 +785,17 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             {"name": "linux-big73", "version": "7.3.1-1", "installed": True},
         ]
         km.get_modules_for_remove = lambda name: [f"{name}-headers"]
-        args = argparse.Namespace(
-            name="linux-big72", yes=True, confirmed=True, json=False
-        )
+        args = argparse.Namespace(name="linux-big72", yes=True, json=False)
         err = io.StringIO()
         with (
             patch.object(kernel_cli, "KernelManager", return_value=km),
-            patch.object(kernel_cli, "_pacman") as pacman,
+            patch.object(kernel_cli, "run_pamac") as pamac,
             redirect_stdout(io.StringIO()),
             redirect_stderr(err),
         ):
             code = kernel_cli._remove(args)
         self.assertNotEqual(code, 0)
-        pacman.assert_not_called()
+        pamac.assert_not_called()
         self.assertIn("running kernel", err.getvalue())
 
 
@@ -889,7 +983,7 @@ class TestBigKernel(unittest.TestCase):
             obsolete = KernelManager.compute_obsolete_kernels(
                 km.get_installed_kernels(), available, "linux612"
             )
-        big = [k for k in available if k["name"] == "linux-big"][0]
+        big = next(k for k in available if k["name"] == "linux-big")
         self.assertEqual(big["source"], "local")
         self.assertEqual(obsolete, [])
 
@@ -991,13 +1085,12 @@ class TestBigKernel(unittest.TestCase):
     def test_install_command_keeps_current_kernel(self):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), {}, {})
-            with patch.object(km, "run_pacman_command") as run:
+            with patch.object(km, "run_pamac_installer") as pamac:
                 km.install_kernel(
                     {"name": "linux-big"}, packages=["linux-big", "linux-big-headers"]
                 )
-        args = run.call_args.kwargs["args"]
-        self.assertEqual(args[:2], ["-S", "--noconfirm"])
-        self.assertNotIn("-R", " ".join(args))
+        self.assertEqual(pamac.call_args.args[0], ["linux-big", "linux-big-headers"])
+        self.assertNotIn("remove", pamac.call_args.kwargs)
 
     def test_removal_never_takes_another_kernel(self):
         """Removing linux72 must not take linux72-comm (maybe the running one)."""

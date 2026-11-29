@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Standalone GTK4/Adw dialog for driver availability notifications.
 
 Launched by udev-notify.sh (hotplug) or login-check-drivers.sh (timer).
@@ -16,7 +14,6 @@ PACKAGE is the pacman package to install
 DESCRIPTION is a brief explanation of the driver
 """
 
-import gettext
 import json
 import os
 import subprocess
@@ -27,22 +24,12 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
+from utils.i18n import _
+from utils.state_file import replace_file
 
 # Use the same app ID as the main desktop file so Wayland taskbar/dock
 # resolves the proper icon instead of a generic fallback.
 _APP_ID = "br.com.biglinux.drivermanager"
-_DOMAIN = "biglinux-driver-manager"
-
-# --- i18n ---
-_locale_dir = "/usr/share/locale"
-_script_dir = os.path.dirname(os.path.abspath(__file__))
-_share_locale = os.path.join(os.path.dirname(os.path.dirname(_script_dir)), "locale")
-if os.path.isdir(_share_locale):
-    _locale_dir = _share_locale
-
-gettext.bindtextdomain(_DOMAIN, _locale_dir)
-gettext.textdomain(_DOMAIN)
-_ = gettext.gettext
 
 
 # --- Blacklist helpers ---
@@ -54,22 +41,19 @@ def _blacklist_path() -> str:
 
 
 def _load_blacklist() -> list[str]:
-    path = _blacklist_path()
-    if not os.path.isfile(path):
-        return []
+    """The ignored device keys; ValueError when the file is not a list."""
     try:
-        with open(path, encoding="utf-8") as fh:
+        with open(_blacklist_path(), encoding="utf-8") as fh:
             data = json.load(fh)
-            return data if isinstance(data, list) else []
-    except (json.JSONDecodeError, OSError):
+    except FileNotFoundError:
         return []
+    if not isinstance(data, list) or not all(isinstance(e, str) for e in data):
+        raise ValueError(f"{_blacklist_path()}: not a list of device keys")
+    return data
 
 
 def _save_blacklist(entries: list[str]) -> None:
-    path = _blacklist_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(sorted(set(entries)), fh, indent=2)
+    replace_file(_blacklist_path(), json.dumps(sorted(set(entries)), indent=2))
 
 
 def _blacklist_key(category: str, vid: str, did: str, package: str) -> str:
@@ -81,10 +65,15 @@ def _blacklist_key(category: str, vid: str, did: str, package: str) -> str:
 def _is_blacklisted(key: str) -> bool:
     """True if the user chose "Don't alert for this device again".
 
-    Checked here because udev-notify.sh (hotplug) runs as root and never
-    reads the user's list — only the login check did.
+    Checked here, where the hotplug notice and the login check both arrive:
+    udev-notify.sh runs as root and cannot read the user's list.
     """
-    return key.upper() in {entry.upper() for entry in _load_blacklist()}
+    try:
+        ignored = _load_blacklist()
+    except (OSError, ValueError) as error:
+        print(f"Ignored devices not read: {error}", file=sys.stderr)
+        return False
+    return key.upper() in {entry.upper() for entry in ignored}
 
 
 # --- Parse CLI args ---
@@ -148,9 +137,9 @@ class DriverDialog(Adw.Application):
         win.set_resizable(False)
         win.connect("close-request", self._on_close_request)
 
-        header = Gtk.HeaderBar()
-        header.set_show_title_buttons(True)
-        win.set_titlebar(header)
+        # An AdwApplicationWindow has no titlebar slot: set_titlebar aborts.
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(24)
@@ -201,6 +190,9 @@ class DriverDialog(Adw.Application):
         else:
             ignore_label_text = _("Don't alert for this device again")
         ignore_label = Gtk.Label(label=ignore_label_text)
+        self._ignore_switch.update_property(
+            [Gtk.AccessibleProperty.LABEL], [ignore_label_text]
+        )
         ignore_label.set_hexpand(True)
         ignore_label.set_xalign(0)
 
@@ -223,7 +215,8 @@ class DriverDialog(Adw.Application):
         btn_box.append(open_btn)
 
         box.append(btn_box)
-        win.set_content(box)
+        toolbar.set_content(box)
+        win.set_content(toolbar)
         win.present()
 
     def _blacklist_key(self) -> str:
@@ -231,7 +224,12 @@ class DriverDialog(Adw.Application):
 
     def _maybe_blacklist(self) -> None:
         if self._ignore_switch.get_active():
-            bl = _load_blacklist()
+            try:
+                bl = _load_blacklist()
+            except (OSError, ValueError) as error:
+                # Entries that cannot be read cannot be kept either.
+                print(f"Ignored devices not read: {error}", file=sys.stderr)
+                bl = []
             bl.append(self._blacklist_key())
             _save_blacklist(bl)
 
@@ -261,8 +259,8 @@ class DriverDialog(Adw.Application):
                 ],
                 start_new_session=True,
             )
-        except OSError:
-            pass
+        except OSError as error:
+            print(f"Driver Manager not started: {error}", file=sys.stderr)
         # Give a moment for the process to spawn, then quit
         GLib.timeout_add(500, self.quit)
 

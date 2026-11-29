@@ -1,7 +1,7 @@
 """Tests for pure functions from the UI layer (no GTK dependency)."""
 
-import sys
 import os
+import sys
 import unittest
 
 sys.path.insert(
@@ -10,7 +10,6 @@ sys.path.insert(
 )
 
 from ui.kernel_card_builder import classify_kernel, version_sort_key
-
 
 # ------------------------------------------------------------------
 # classify_kernel
@@ -95,6 +94,21 @@ class TestClassifyKernel(unittest.TestCase):
         self.assertFalse(info.is_rt)
         self.assertFalse(info.is_xanmod)
 
+    def test_release_candidate_is_testing(self):
+        # Manjaro names the 7.4 release candidates linux74, version 7.4.0rc2-3.
+        for version, testing in (
+            ("7.4.0rc2-3", True),
+            ("6.19-rc1", True),
+            ("6.12.10-rt1", False),
+            ("6.9.1-1", False),
+        ):
+            with self.subTest(version=version):
+                info = classify_kernel({"name": "linux74", "version": version})
+                self.assertEqual(info.is_testing, testing)
+                self.assertEqual(("Testing", "warning") in info.badge_entries, testing)
+        rc = classify_kernel({"name": "linux74", "version": "7.4.0rc2-3"})
+        self.assertNotEqual(rc.type_desc, "Latest features & drivers")
+
     def test_frozen_dataclass(self):
         info = classify_kernel({"name": "linux69"})
         with self.assertRaises(AttributeError):
@@ -160,7 +174,7 @@ class TestMesaHumanNames(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from ui.mesa_data import _init_mesa_names, _MESA_HUMAN_NAMES
+        from ui.mesa_data import _MESA_HUMAN_NAMES, _init_mesa_names
 
         _init_mesa_names()
         cls._names = _MESA_HUMAN_NAMES
@@ -284,23 +298,23 @@ class TestBuildTooltipBody(unittest.TestCase):
     def _make_driver(self, **kw):
         from core.driver_database import DriverModule
 
-        defaults = dict(
-            name="rtl8821cu-dkms",
-            category="wifi",
-            description="Driver for Realtek RTL8821CU",
-            package="rtl8821cu-dkms",
-        )
+        defaults = {
+            "name": "rtl8821cu-dkms",
+            "category": "wifi",
+            "description": "Driver for Realtek RTL8821CU",
+            "package": "rtl8821cu-dkms",
+        }
         defaults.update(kw)
         return DriverModule(**defaults)
 
     def _make_peripheral(self, **kw):
         from core.driver_database import PeripheralEntry
 
-        defaults = dict(
-            name="brother-dcp-t310",
-            description="Printing driver for Brother DCP-T310",
-            package="brother-dcp-t310",
-        )
+        defaults = {
+            "name": "brother-dcp-t310",
+            "description": "Printing driver for Brother DCP-T310",
+            "package": "brother-dcp-t310",
+        }
         defaults.update(kw)
         return PeripheralEntry(**defaults)
 
@@ -319,6 +333,11 @@ class TestBuildTooltipBody(unittest.TestCase):
         body = self.build(item, "wifi")
         # Should show some status text (locale-dependent)
         self.assertTrue(len(body) > 0)
+
+    def test_aur_package_is_not_called_a_repository_one(self):
+        body = self.build(self._make_driver(in_repo=False), "wifi")
+        self.assertIn("Built from the AUR", body)
+        self.assertNotIn("Available in repository", body)
 
     def test_device_name_shown(self):
         item = self._make_driver(
