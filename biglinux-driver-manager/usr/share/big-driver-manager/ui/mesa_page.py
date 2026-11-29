@@ -38,7 +38,7 @@ from ui.mesa_data import (
     _init_mesa_names,
     _init_purpose_sections,
     _intel_gen_from_name,
-    _intel_generation,
+    _intel_generations,
     _section_packages,
     _visible_mesa_variants,
 )
@@ -59,7 +59,7 @@ class MesaSection(BaseSection):
         self._gpu_vendors: set[str] = set()
         self._active_mesa: str = ""
         self._has_nvidia_proprietary: bool = False
-        self._intel_gen: int = 0  # Detected Intel GPU generation (0 = unknown)
+        self._intel_gens: frozenset[int] = frozenset()  # detected Intel GPU generations
         # VM detection is deferred to the background detection phase to keep
         # the UI construction blocking-free. Pessimistic default is False
         # (hides video-virtualmachine until detection confirms otherwise).
@@ -382,7 +382,7 @@ class MesaSection(BaseSection):
         self._hide_loading()
         self._update_gpu_card(gpu_info)
         self._gpu_vendors = self._extract_gpu_vendors(gpu_info)
-        self._intel_gen = _intel_generation(gpu_info)
+        self._intel_gens = _intel_generations(gpu_info)
         # Detect active Mesa variant for package compatibility
         self._active_mesa = ""
         for d in drivers:
@@ -713,17 +713,24 @@ class MesaSection(BaseSection):
             section,
             self._gpu_vendors,
             self._has_nvidia_proprietary,
-            self._intel_gen,
+            self._intel_gens,
             self._show_all,
         )
         if not relevant:
             return
 
-        # Check section status
+        # The status covers what this computer uses, whatever Show all adds.
+        applicable = _section_packages(
+            section,
+            self._gpu_vendors,
+            self._has_nvidia_proprietary,
+            self._intel_gens,
+            False,
+        )
         bundled = _MESA_BUNDLED.get(self._active_mesa or "stable", frozenset())
         all_ok = all(
             pkg["name"] in bundled or self.pkg_manager.is_package_installed(pkg["name"])
-            for pkg in relevant
+            for pkg in applicable
             if pkg.get("recommend", True)
         )
 

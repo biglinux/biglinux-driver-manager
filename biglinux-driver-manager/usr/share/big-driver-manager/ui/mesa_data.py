@@ -430,7 +430,17 @@ def _intel_gen_from_name(gpu_name: str) -> int:
         # UHD 6xx → Coffee Lake / Comet Lake (Gen 9.5)
         return 9
 
-    # Iris Plus / Iris Pro patterns
+    # Iris Pro 5200 is Haswell, 6200 Broadwell, 580 Skylake
+    m = re.search(r"iris pro(?: graphics)?\s+p?(\d+)", low)
+    if m:
+        num = int(m.group(1))
+        if num >= 6000:
+            return 8
+        if num >= 5000:
+            return 7
+        return 9
+
+    # Iris Plus patterns
     if "iris plus" in low or "iris pro" in low:
         # Iris Plus G1/G4/G7 → Ice Lake (Gen 11)
         if re.search(r"iris plus\s+g[147]", low):
@@ -462,18 +472,22 @@ def _intel_gen_from_name(gpu_name: str) -> int:
     return 0
 
 
-def _intel_generation(gpu_info: dict | None) -> int:
-    """The newest Intel GPU generation detected; 0 when unknown."""
+def _intel_generations(gpu_info: dict | None) -> frozenset[int]:
+    """The generations of the Intel GPUs detected, the unknown ones left out."""
     gpus = (gpu_info or {}).get("gpus", [])
-    return max((gpu.get("intel_gen", 0) for gpu in gpus), default=0)
+    return frozenset(gen for gpu in gpus if (gen := gpu.get("intel_gen", 0)))
 
 
 def _package_applies(
-    pkg: dict, gpu_vendors: set[str], nvidia_proprietary: bool, intel_gen: int
+    pkg: dict,
+    gpu_vendors: set[str],
+    nvidia_proprietary: bool,
+    intel_gens: frozenset[int],
 ) -> bool:
     """True when *pkg* serves a detected GPU with the driver it runs.
 
-    *intel_gen* 0 means the generation is unknown: no generation rule applies.
+    No *intel_gens* means no generation is known: no generation rule applies.
+    A package that serves one of them applies, as two Intel GPUs can differ.
     """
     name = pkg["name"]
     if not pkg["vendors"] & gpu_vendors:
@@ -486,16 +500,16 @@ def _package_applies(
         return "amd" in gpu_vendors or (
             "nvidia" in gpu_vendors and not nvidia_proprietary
         )
-    if intel_gen and name == "intel-media-driver":
-        return intel_gen >= 8
-    if intel_gen and name == "libva-intel-driver":
-        return intel_gen < 8
+    if intel_gens and name == "intel-media-driver":
+        return max(intel_gens) >= 8
+    if intel_gens and name == "libva-intel-driver":
+        return min(intel_gens) < 8
     # Mesa's Intel Vulkan drivers start at Gen 7 (hasvk to Broadwell, anv
     # from Skylake); compute-runtime moved Gen 8 to 11 to legacy packages.
-    if intel_gen and name in ("vulkan-intel", "lib32-vulkan-intel"):
-        return intel_gen >= 7
-    if intel_gen and name == "intel-compute-runtime":
-        return intel_gen >= 12
+    if intel_gens and name in ("vulkan-intel", "lib32-vulkan-intel"):
+        return max(intel_gens) >= 7
+    if intel_gens and name == "intel-compute-runtime":
+        return max(intel_gens) >= 12
     return True
 
 
@@ -503,7 +517,7 @@ def _section_packages(
     section: dict,
     gpu_vendors: set[str],
     nvidia_proprietary: bool,
-    intel_gen: int,
+    intel_gens: frozenset[int],
     show_all: bool,
 ) -> list[dict]:
     """The packages of a purpose section the Video page lists."""
@@ -512,7 +526,7 @@ def _section_packages(
     return [
         pkg
         for pkg in section["packages"]
-        if _package_applies(pkg, gpu_vendors, nvidia_proprietary, intel_gen)
+        if _package_applies(pkg, gpu_vendors, nvidia_proprietary, intel_gens)
     ]
 
 
@@ -522,7 +536,7 @@ def _get_recommendations(
     active_mesa: str,
     has_nvidia_proprietary: bool,
     *,
-    intel_gen: int,
+    intel_gens: frozenset[int],
     installed_set: set[str] | None = None,
     available_set: set[str] | None = None,
 ) -> tuple[list[dict], list[dict]]:
@@ -552,7 +566,7 @@ def _get_recommendations(
             if not pkg.get("recommend", True):
                 continue
             if not _package_applies(
-                pkg, gpu_vendors, has_nvidia_proprietary, intel_gen
+                pkg, gpu_vendors, has_nvidia_proprietary, intel_gens
             ):
                 continue
             name = pkg["name"]

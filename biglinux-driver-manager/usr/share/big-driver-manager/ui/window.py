@@ -857,7 +857,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         sync_age: float | None = None,
     ) -> None:
         """Populate the home dashboard with video recs, driver suggestions, and alerts."""
-        from ui.mesa_data import _get_recommendations, _intel_generation
+        from ui.mesa_data import _get_recommendations, _intel_generations
         from ui.mesa_page import MesaSection as _Mesa
 
         home = self._home
@@ -875,7 +875,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self.mesa_section.pkg_manager,
             active_mesa_id,
             has_nvidia_prop,
-            intel_gen=_intel_generation(gpu_info),
+            intel_gens=_intel_generations(gpu_info),
             installed_set=installed_pkgs,
             available_set=repo_pkgs,
         )

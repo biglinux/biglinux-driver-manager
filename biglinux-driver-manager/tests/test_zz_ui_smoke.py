@@ -915,10 +915,16 @@ def detect_without_system(win, window_mod, **failures):
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
             ("PackageManager", MagicMock()),
+            ("detect_network_printers", lambda **_: []),
         ):
             stack.enter_context(patch.object(window_mod, name, value))
         stack.enter_context(
             patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
+        )
+        stack.enter_context(
+            patch.object(
+                window_mod.MesaSection, "_detect_virtual_machine", return_value=False
+            )
         )
         stack.enter_context(
             patch.object(
@@ -1215,6 +1221,34 @@ def build_mesa(mesa_mod):
         mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
     ):
         return mesa_mod.MesaSection()
+
+
+class TestVideoSectionStatus(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_show_all_leaves_section_status(self):
+        # NVIDIA proprietary: Show all lists vulkan-nouveau, which this
+        # computer does not use, so its absence is no missing package.
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        from ui.mesa_data import _PURPOSE_SECTIONS, _init_purpose_sections
+
+        _init_purpose_sections()
+        gaming = next(s for s in _PURPOSE_SECTIONS if s["id"] == "gaming")
+        mesa = build_mesa(mesa_mod)
+        mesa._gpu_vendors = {"nvidia"}
+        mesa._has_nvidia_proprietary = True
+        mesa._active_mesa = "stable"
+        mesa.pkg_manager = MagicMock()
+        mesa.pkg_manager.is_package_installed.side_effect = lambda name: (
+            name != "vulkan-nouveau"
+        )
+        mesa._show_all = True
+        with patch.object(mesa_mod.Gtk.Image, "new_from_icon_name") as icon:
+            mesa._build_purpose_section(gaming)
+        names = [call.args[0] for call in icon.call_args_list]
+        self.assertIn("emblem-ok-symbolic", names)
+        self.assertNotIn("dialog-warning-symbolic", names)
 
 
 class TestMainLoopWork(unittest.TestCase):
