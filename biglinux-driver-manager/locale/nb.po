@@ -2659,3 +2659,283 @@ msgstr "Ikke kompatibel med grafikkortet ditt"
 #, python-brace-format
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA-driver {}"
+
+#: usr/share/big-driver-manager/core/base_manager.py:344
+#, python-brace-format
+msgid "{}  complete!"
+msgstr "{} fullført!"
+
+#: usr/share/big-driver-manager/core/base_manager.py:348
+#, python-brace-format
+msgid "{}  completed successfully."
+msgstr "{} fullført."
+
+#: usr/share/big-driver-manager/core/base_manager.py:354
+#, python-brace-format
+msgid "{}  failed."
+msgstr "{} mislyktes."
+
+#: usr/share/big-driver-manager/core/base_manager.py:358
+#, python-brace-format
+msgid "{}  failed (exit code: {})"
+msgstr "{} mislyktes (utgangskode: {})"
+
+#: usr/share/big-driver-manager/core/mhwd_manager.py:213
+#: usr/share/big-driver-manager/ui/mesa_page.py:1140
+#, python-brace-format
+msgid "Remove the installed NVIDIA driver ({}) first."
+msgstr "Fjern først den installerte NVIDIA-driveren ({})."
+
+#: usr/share/big-driver-manager/ui/application.py:246
+#: usr/share/big-driver-manager/ui/kernel_page.py:162
+#: usr/share/big-driver-manager/ui/mesa_page.py:431
+msgid "Error"
+msgstr "Feil"
+
+#: usr/share/big-driver-manager/ui/base_page.py:175
+msgid "Still loading… Check your network connection."
+msgstr "Laster fortsatt... Sjekk nettverkstilkoblingen."
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+msgid "1 driver"
+msgstr "1 driver"
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+#, python-brace-format
+msgid "{} drivers"
+msgstr "{} drivere"
+
+#: usr/share/big-driver-manager/ui/category_page.py:634
+#, python-brace-format
+msgid "{total} drivers · {detected} detected · {installed} installed"
+msgstr "{total} drivere · {detected} oppdaget · {installed} installert"
+
+#: usr/share/big-driver-manager/ui/home_page.py:271
+#, python-brace-format
+msgid "All {} recommended video packages for your {} hardware are installed."
+msgstr "Alle {} anbefalte videopakker for din {} maskinvare er installert."
+
+#: usr/share/big-driver-manager/ui/home_page.py:281
+#, python-brace-format
+msgid "{} of {} recommended packages are not installed."
+msgstr "{} av {} anbefalte pakker er ikke installert."
+
+#: usr/share/big-driver-manager/ui/home_page.py:524
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr ""
+"Installer <b>{}</b> pakker?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py:546
+#, python-brace-format
+msgid "Installing {} packages"
+msgstr "Installerer {} pakker"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:234
+#, python-brace-format
+msgid "{total} installed drivers across {cats} categories"
+msgstr "{total} installerte drivere i {cats} kategorier"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:256
+#, python-brace-format
+msgid "{n} installed"
+msgstr "{n} installert"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+msgid ""
+"BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
+"Clang ThinLTO, Intel fixes)"
+msgstr ""
+"BigLinux-kjerne (big-kernel), optimalisert for spilling og generell bruk "
+"(BORE, Clang ThinLTO, Intel-fikser)"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:460
+msgid ""
+"The BigLinux kernel (big-kernel), optimized for gaming and general use "
+"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
+"kernel."
+msgstr ""
+"BigLinux-kjernen (big-kernel), optimalisert for spilling og generell bruk "
+"(BORE, Clang ThinLTO, Intel-fikser). Den installeres i tillegg til din "
+"nåværende kjerne."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:597
+#: usr/share/big-driver-manager/ui/kernel_page.py:625
+#, python-brace-format
+msgid "Show {} available"
+msgstr "Vis {} tilgjengelig"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1194
+#, python-brace-format
+msgid ""
+"Switch from <b>{}</b> to <b>{}</b>?\n"
+"\n"
+"The current driver will be replaced automatically.\n"
+"A system reboot will be required."
+msgstr ""
+"Bytte fra <b>{}</b> til <b>{}</b>?\n"
+"\n"
+"Den nåværende driveren vil bli erstattet automatisk.\n"
+"En systemomstart vil være nødvendig."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1335
+msgid "Already included in your Mesa version"
+msgstr "Allerede inkludert i din Mesa-versjon"
+
+#: usr/share/big-driver-manager/ui/window.py:736
+msgid "Hardware detection for this category failed. Try refreshing later."
+msgstr ""
+"Maskinvaredeteksjon for denne kategorien feilet. Prøv å oppdatere senere."
+
+#: usr/share/big-driver-manager/ui/window.py:838
+#, python-brace-format
+msgid ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr ""
+"Pakkedatabasen ble sist oppdatert for {} dager siden. Oppdater systemet ditt "
+"før du installerer drivere for å unngå nedlastingsfeil og manglende pakker."
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:310
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:311
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"Den nyeste offisielle Mesa-utgivelsen, bygget av BigLinux med egen LLVM. Nye "
+"drivere tidligere enn i den vanlige utgivelsen, uten ekstra oppdateringer."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"Start på nytt. På den blå skjermen trykker du på en tast, velger “Enroll "
+"MOK”, “Continue” og “Yes”, skriver inn passordet {} og velger “Reboot”."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Enabling Secure Boot"
+msgstr "Aktiverer Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Disabling Secure Boot"
+msgstr "Deaktiverer Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+msgid ""
+"Could not change the Secure Boot setup. Check the terminal output for "
+"details."
+msgstr ""
+"Kunne ikke endre Secure Boot-oppsettet. Sjekk terminalutgangen for detaljer."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:56
+msgid "Two steps are left, each done only once:"
+msgstr "To trinn gjenstår, og hvert gjøres bare én gang:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Enable"
+msgstr "Aktiver"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Disable"
+msgstr "Deaktiver"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+msgid "Enable Secure Boot?"
+msgstr "Aktivere Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+msgid "Disable Secure Boot?"
+msgstr "Deaktivere Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:212
+msgid "Secure Boot is set up. Restart to confirm the key."
+msgstr "Secure Boot er satt opp. Start på nytt for å bekrefte nøkkelen."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+msgid "Secure Boot setup removed."
+msgstr "Secure Boot-oppsettet er fjernet."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:59
+msgid ""
+"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
+msgstr ""
+"Slå på Secure Boot i datamaskinens fastvareinnstillinger (UEFI) hvis det er "
+"av."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+msgid ""
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
+msgstr ""
+"Dette fjerner BigLinux-oppstartslasterne.\n"
+"\n"
+"Hvis Secure Boot er på, slå det av i fastvareinnstillingene før du starter "
+"på nytt, ellers vil ikke datamaskinen starte."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"Dette installerer oppstartslasterne signert med BigLinux-nøkkelen. "
+"Oppstartsmenyen din forblir som den er."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"Start med Secure Boot med BigLinux-nøkkelen: datamaskinen starter da bare "
+"oppstartslastere og kjerner med en klarert signatur."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"Fastvaren på denne datamaskinen godtar ikke oppstartslastere signert av "
+"Microsoft for andre systemer, noe Secure Boot med BigLinux-nøkkelen trenger. "
+"Slå på “Allow Microsoft 3rd Party UEFI CA” i fastvareinnstillingene, og åpne "
+"deretter denne siden på nytt."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"Fastvaren har ikke nok ledig plass til å legge til BigLinux-nøkkelen. Gamle "
+"krasjrapporter som den lagrer, fyller den vanligvis opp."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"Secure Boot er på med BigLinux-nøkkelen. Bare signerte kjernemoduler lastes "
+"inn."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+msgid ""
+"With Secure Boot on, the system only loads signed kernel modules: the "
+"BigLinux ones are signed, modules built locally with DKMS are not. "
+"Hibernation is not available either."
+msgstr ""
+"Med Secure Boot på laster systemet bare signerte kjernemoduler: modulene fra "
+"BigLinux er signert, moduler bygget lokalt med DKMS er det ikke. Dvalemodus "
+"er heller ikke tilgjengelig."

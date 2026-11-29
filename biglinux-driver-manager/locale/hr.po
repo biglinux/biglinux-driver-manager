@@ -2704,3 +2704,291 @@ msgstr "Nije kompatibilan s vašom grafičkom karticom"
 #, python-brace-format
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} upravljački program"
+
+#: usr/share/big-driver-manager/core/base_manager.py:344
+#, python-brace-format
+msgid "{}  complete!"
+msgstr "{} dovršeno!"
+
+#: usr/share/big-driver-manager/core/base_manager.py:348
+#, python-brace-format
+msgid "{}  completed successfully."
+msgstr "{} uspješno dovršeno."
+
+#: usr/share/big-driver-manager/core/base_manager.py:354
+#, python-brace-format
+msgid "{}  failed."
+msgstr "{} nije uspjelo."
+
+#: usr/share/big-driver-manager/core/base_manager.py:358
+#, python-brace-format
+msgid "{}  failed (exit code: {})"
+msgstr "{} nije uspjelo (izlazni kod: {})"
+
+#: usr/share/big-driver-manager/core/mhwd_manager.py:213
+#: usr/share/big-driver-manager/ui/mesa_page.py:1140
+#, python-brace-format
+msgid "Remove the installed NVIDIA driver ({}) first."
+msgstr "Prvo uklonite instalirani NVIDIA upravljački program ({})."
+
+#: usr/share/big-driver-manager/ui/application.py:246
+#: usr/share/big-driver-manager/ui/kernel_page.py:162
+#: usr/share/big-driver-manager/ui/mesa_page.py:431
+msgid "Error"
+msgstr "Greška"
+
+#: usr/share/big-driver-manager/ui/base_page.py:175
+msgid "Still loading… Check your network connection."
+msgstr "Još uvijek se učitava... Provjerite mrežnu vezu."
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+msgid "1 driver"
+msgstr "1 upravljački program"
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+#, python-brace-format
+msgid "{} drivers"
+msgstr "{} upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/category_page.py:634
+#, python-brace-format
+msgid "{total} drivers · {detected} detected · {installed} installed"
+msgstr ""
+"{total} upravljačkih programa · {detected} otkriveno · {installed} "
+"instalirano"
+
+#: usr/share/big-driver-manager/ui/home_page.py:271
+#, python-brace-format
+msgid "All {} recommended video packages for your {} hardware are installed."
+msgstr "Svi {} preporučeni video paketi za vaš {} hardver su instalirani."
+
+#: usr/share/big-driver-manager/ui/home_page.py:281
+#, python-brace-format
+msgid "{} of {} recommended packages are not installed."
+msgstr "{} od {} preporučenih paketa nije instalirano."
+
+#: usr/share/big-driver-manager/ui/home_page.py:524
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr ""
+"Instalirati <b>{}</b> paketa?\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py:546
+#, python-brace-format
+msgid "Installing {} packages"
+msgstr "Instaliranje {} paketa"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:234
+#, python-brace-format
+msgid "{total} installed drivers across {cats} categories"
+msgstr "{total} instaliranih upravljačkih programa u {cats} kategorija"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:256
+#, python-brace-format
+msgid "{n} installed"
+msgstr "{n} instalirano"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+msgid ""
+"BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
+"Clang ThinLTO, Intel fixes)"
+msgstr ""
+"BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
+"Clang ThinLTO, Intel ispravci)"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:460
+msgid ""
+"The BigLinux kernel (big-kernel), optimized for gaming and general use "
+"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
+"kernel."
+msgstr ""
+"BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
+"Clang ThinLTO, Intel ispravci). Instalira se uz vaš trenutni kernel."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:597
+#: usr/share/big-driver-manager/ui/kernel_page.py:625
+#, python-brace-format
+msgid "Show {} available"
+msgstr "Prikaži {} dostupno"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1194
+#, python-brace-format
+msgid ""
+"Switch from <b>{}</b> to <b>{}</b>?\n"
+"\n"
+"The current driver will be replaced automatically.\n"
+"A system reboot will be required."
+msgstr ""
+"Prebaciti s <b>{}</b> na <b>{}</b>?\n"
+"\n"
+"Trenutni upravljački program bit će automatski zamijenjen.\n"
+"Bit će potreban ponovni pokret sustava."
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1335
+msgid "Already included in your Mesa version"
+msgstr "Već uključeno u vašu verziju Mesa"
+
+#: usr/share/big-driver-manager/ui/window.py:736
+msgid "Hardware detection for this category failed. Try refreshing later."
+msgstr ""
+"Otkrivanje hardvera za ovu kategoriju nije uspjelo. Pokušajte osvježiti "
+"kasnije."
+
+#: usr/share/big-driver-manager/ui/window.py:838
+#, python-brace-format
+msgid ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr ""
+"Baza podataka paketa posljednji put je ažurirana prije {} dana. Ažurirajte "
+"svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
+"neuspjehe preuzimanja i nedostajuće pakete."
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:310
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:311
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"Najnovije službeno izdanje Mese, koje je BigLinux izgradio s vlastitim LLVM-"
+"om. Novi upravljački programi ranije nego u redovnom izdanju, bez dodatnih "
+"zakrpa."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"Ponovno pokrenite računalo. Na plavom zaslonu pritisnite bilo koju tipku, "
+"odaberite “Enroll MOK”, “Continue” i “Yes”, upišite lozinku {} i odaberite "
+"“Reboot”."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Enabling Secure Boot"
+msgstr "Uključivanje Secure Boota"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Disabling Secure Boot"
+msgstr "Isključivanje Secure Boota"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+msgid ""
+"Could not change the Secure Boot setup. Check the terminal output for "
+"details."
+msgstr ""
+"Nije moguće promijeniti postavke Secure Boota. Provjerite izlaz terminala za "
+"detalje."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:56
+msgid "Two steps are left, each done only once:"
+msgstr "Preostala su dva koraka, svaki se obavlja samo jednom:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Enable"
+msgstr "Uključi"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Disable"
+msgstr "Isključi"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+msgid "Enable Secure Boot?"
+msgstr "Uključiti Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+msgid "Disable Secure Boot?"
+msgstr "Isključiti Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:212
+msgid "Secure Boot is set up. Restart to confirm the key."
+msgstr ""
+"Secure Boot je postavljen. Ponovno pokrenite računalo da biste potvrdili "
+"ključ."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+msgid "Secure Boot setup removed."
+msgstr "Postavke Secure Boota uklonjene."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:59
+msgid ""
+"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
+msgstr ""
+"Uključite Secure Boot u postavkama firmwarea računala (UEFI), ako je "
+"isključen."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+msgid ""
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
+msgstr ""
+"Ovo uklanja BigLinux programe za pokretanje.\n"
+"\n"
+"Ako je Secure Boot uključen, isključite ga u postavkama firmwarea prije "
+"ponovnog pokretanja, inače se računalo neće pokrenuti."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"Ovo instalira programe za pokretanje potpisane BigLinux ključem. Vaš "
+"izbornik pokretanja ostaje nepromijenjen."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"Pokretanje sa Secure Bootom pomoću BigLinux ključa: računalo tada pokreće "
+"samo programe za pokretanje i jezgre s pouzdanim potpisom."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"Firmware ovog računala ne prihvaća programe za pokretanje koje je Microsoft "
+"potpisao za druge sustave, a koji su potrebni za Secure Boot s BigLinux "
+"ključem. Uključite “Allow Microsoft 3rd Party UEFI CA” u postavkama "
+"firmwarea, a zatim ponovno otvorite ovu stranicu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"Firmware nema dovoljno slobodnog prostora za dodavanje BigLinux ključa. "
+"Obično ga popunjavaju stara izvješća o rušenju koja čuva."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"Secure Boot je uključen s BigLinux ključem. Učitavaju se samo potpisani "
+"moduli jezgre."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+msgid ""
+"With Secure Boot on, the system only loads signed kernel modules: the "
+"BigLinux ones are signed, modules built locally with DKMS are not. "
+"Hibernation is not available either."
+msgstr ""
+"Kad je Secure Boot uključen, sustav učitava samo potpisane module jezgre: "
+"BigLinux moduli su potpisani, a moduli lokalno izgrađeni pomoću DKMS-a nisu. "
+"Hibernacija također nije dostupna."

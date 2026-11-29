@@ -2643,3 +2643,286 @@ msgstr "お使いのグラフィックカードとは互換性がありません
 #, python-brace-format
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} ドライバー"
+
+#: usr/share/big-driver-manager/core/base_manager.py:344
+#, python-brace-format
+msgid "{}  complete!"
+msgstr "{} 完了！"
+
+#: usr/share/big-driver-manager/core/base_manager.py:348
+#, python-brace-format
+msgid "{}  completed successfully."
+msgstr "{} は正常に完了しました。"
+
+#: usr/share/big-driver-manager/core/base_manager.py:354
+#, python-brace-format
+msgid "{}  failed."
+msgstr "{} 失敗しました。"
+
+#: usr/share/big-driver-manager/core/base_manager.py:358
+#, python-brace-format
+msgid "{}  failed (exit code: {})"
+msgstr "{} が失敗しました（終了コード: {}）"
+
+#: usr/share/big-driver-manager/core/mhwd_manager.py:213
+#: usr/share/big-driver-manager/ui/mesa_page.py:1140
+#, python-brace-format
+msgid "Remove the installed NVIDIA driver ({}) first."
+msgstr "まずインストールされているNVIDIAドライバー({})を削除してください。"
+
+#: usr/share/big-driver-manager/ui/application.py:246
+#: usr/share/big-driver-manager/ui/kernel_page.py:162
+#: usr/share/big-driver-manager/ui/mesa_page.py:431
+msgid "Error"
+msgstr "エラー"
+
+#: usr/share/big-driver-manager/ui/base_page.py:175
+msgid "Still loading… Check your network connection."
+msgstr "まだ読み込み中です…ネットワーク接続を確認してください。"
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+msgid "1 driver"
+msgstr "1つのドライバー"
+
+#: usr/share/big-driver-manager/ui/category_page.py:450
+#, python-brace-format
+msgid "{} drivers"
+msgstr "{} ドライバー"
+
+#: usr/share/big-driver-manager/ui/category_page.py:634
+#, python-brace-format
+msgid "{total} drivers · {detected} detected · {installed} installed"
+msgstr "{total} ドライバー · {detected} 検出 · {installed} インストール済み"
+
+#: usr/share/big-driver-manager/ui/home_page.py:271
+#, python-brace-format
+msgid "All {} recommended video packages for your {} hardware are installed."
+msgstr ""
+"推奨される {} 個のビデオパッケージは、お使いの {} ハードウェア用にすべてイン"
+"ストール済みです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py:281
+#, python-brace-format
+msgid "{} of {} recommended packages are not installed."
+msgstr "推奨パッケージのうち {} 個（全 {} 個）が未インストールです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py:524
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr ""
+"<b>{}</b>パッケージをインストールしますか？\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py:546
+#, python-brace-format
+msgid "Installing {} packages"
+msgstr "{} パッケージをインストール中"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:234
+#, python-brace-format
+msgid "{total} installed drivers across {cats} categories"
+msgstr "{cats} カテゴリに {total} 個のドライバーがインストールされています"
+
+#: usr/share/big-driver-manager/ui/installed_page.py:256
+#, python-brace-format
+msgid "{n} installed"
+msgstr "{n} インストール済み"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+msgid ""
+"BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
+"Clang ThinLTO, Intel fixes)"
+msgstr ""
+"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang "
+"ThinLTO、Intel 修正）"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:460
+msgid ""
+"The BigLinux kernel (big-kernel), optimized for gaming and general use "
+"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
+"kernel."
+msgstr ""
+"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang "
+"ThinLTO、Intel 修正）。現在のカーネルと並行してインストールされます。"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:597
+#: usr/share/big-driver-manager/ui/kernel_page.py:625
+#, python-brace-format
+msgid "Show {} available"
+msgstr "利用可能な {} を表示"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1194
+#, python-brace-format
+msgid ""
+"Switch from <b>{}</b> to <b>{}</b>?\n"
+"\n"
+"The current driver will be replaced automatically.\n"
+"A system reboot will be required."
+msgstr ""
+"<b>{}</b> から <b>{}</b> に切り替えますか？\n"
+"\n"
+"現在のドライバーは自動的に置き換えられます。\n"
+"システムの再起動が必要です。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py:1335
+msgid "Already included in your Mesa version"
+msgstr "お使いのMesaバージョンにすでに含まれています"
+
+#: usr/share/big-driver-manager/ui/window.py:736
+msgid "Hardware detection for this category failed. Try refreshing later."
+msgstr "このカテゴリのハードウェア検出に失敗しました。後で再試行してください。"
+
+#: usr/share/big-driver-manager/ui/window.py:838
+#, python-brace-format
+msgid ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr ""
+"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストー"
+"ルする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてく"
+"ださい。"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:310
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py:311
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"BigLinux が独自の LLVM でビルドした、最新の公式 Mesa リリース。通常版より早く"
+"新しいドライバーを利用でき、追加パッチはありません。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"再起動してください。青い画面で任意のキーを押し、“Enroll "
+"MOK”、“Continue”、“Yes” を選び、パスワード {} を入力して “Reboot” を選んでく"
+"ださい。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Enabling Secure Boot"
+msgstr "Secure Boot を有効化しています"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+msgid "Disabling Secure Boot"
+msgstr "Secure Boot を無効化しています"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+msgid ""
+"Could not change the Secure Boot setup. Check the terminal output for "
+"details."
+msgstr ""
+"Secure Boot の設定を変更できませんでした。詳細はターミナル出力を確認してくだ"
+"さい。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:56
+msgid "Two steps are left, each done only once:"
+msgstr "残りの手順は 2 つで、それぞれ一度だけ行います:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Enable"
+msgstr "有効にする"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+msgid "Disable"
+msgstr "無効にする"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+msgid "Enable Secure Boot?"
+msgstr "Secure Boot を有効にしますか?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+msgid "Disable Secure Boot?"
+msgstr "Secure Boot を無効にしますか?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:212
+msgid "Secure Boot is set up. Restart to confirm the key."
+msgstr "Secure Boot の設定が完了しました。再起動して鍵を確認してください。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+msgid "Secure Boot setup removed."
+msgstr "Secure Boot の設定を削除しました。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:59
+msgid ""
+"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
+msgstr ""
+"Secure Boot が無効な場合は、コンピューターのファームウェア設定 (UEFI) で有効"
+"にしてください。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+msgid ""
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
+msgstr ""
+"BigLinux のブートローダーを削除します。\n"
+"\n"
+"Secure Boot が有効な場合は、再起動する前にファームウェア設定で無効にしてくだ"
+"さい。そうしないとコンピューターが起動しなくなります。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"BigLinux の鍵で署名されたブートローダーをインストールします。ブートメニューは"
+"そのまま残ります。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"BigLinux の鍵を使って Secure Boot で起動します。コンピューターは信頼できる署"
+"名のあるブートローダーとカーネルのみを起動するようになります。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"このコンピューターのファームウェアは、Microsoft が他のシステム向けに署名した"
+"ブートローダーを受け付けません。これは BigLinux の鍵による Secure Boot に必要"
+"です。ファームウェア設定で “Allow Microsoft 3rd Party UEFI CA” を有効にしてか"
+"ら、このページを開き直してください。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"ファームウェアに BigLinux の鍵を追加するための空き容量が足りません。通常、"
+"ファームウェアに保存された古いクラッシュレポートで埋まっています。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"BigLinux の鍵で Secure Boot が有効になっています。署名されたカーネルモジュー"
+"ルのみが読み込まれます。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+msgid ""
+"With Secure Boot on, the system only loads signed kernel modules: the "
+"BigLinux ones are signed, modules built locally with DKMS are not. "
+"Hibernation is not available either."
+msgstr ""
+"Secure Boot が有効な場合、システムは署名されたカーネルモジュールのみを読み込"
+"みます。BigLinux のモジュールは署名されていますが、DKMS でローカルにビルドし"
+"たモジュールは署名されていません。また、ハイバネーションも利用できません。"
