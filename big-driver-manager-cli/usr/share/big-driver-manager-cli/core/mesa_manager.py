@@ -95,13 +95,9 @@ def plan_mesa_switch(
     # Back to Manjaro's mesa: each split package of mesa-big conflicts with
     # Manjaro's namesake, so asking for that brings Pamac to replace it.
     if "mesa" in plan.install:
-        for package in sorted(installed):
+        for package in sorted(conflicts):
             namesake = package.removesuffix("-big")
-            if (
-                package.endswith("-big")
-                and namesake not in plan.install
-                and not namesake.endswith("mesa")
-            ):
+            if package.endswith("-big") and namesake not in plan.install + plan.skipped:
                 plan.install.append(namesake)
     return plan
 
