@@ -191,6 +191,19 @@ class TestKernelInstall(unittest.TestCase):
         self.assertIn("linux99", err)
         pamac.assert_not_called()
 
+    def test_kernels_outside_repositories_refused(self):
+        manager = FakeKernels()
+        manager.available.append(
+            {"name": "linux-mine", "version": "7.0.0-1", "source": "local"}
+        )
+        for name in ("6.9.0-custom", "linux-mine"):
+            code, _out, _err, pamac, _e = _run(
+                kernel_cli._install, _args(name=name, yes=True), manager
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 1)
+                pamac.assert_not_called()
+
     def test_invalid_name_is_a_usage_error(self):
         code, _out, _err, pamac, _e = _run(
             kernel_cli._install, _args(name="--root=/tmp", yes=True), FakeKernels()
@@ -232,6 +245,20 @@ class TestKernelInstall(unittest.TestCase):
                 FakeKernels(),
                 stdin_tty=True,
             )
+        self.assertEqual(code, 1)
+        pamac.assert_not_called()
+
+    def test_ctrl_c_at_the_question_cancels(self):
+        with patch("builtins.input", side_effect=KeyboardInterrupt):
+            try:
+                code, _out, _err, pamac, _e = _run(
+                    kernel_cli._install,
+                    _args(name="linux612"),
+                    FakeKernels(),
+                    stdin_tty=True,
+                )
+            except KeyboardInterrupt:
+                self.fail("Ctrl+C at the question ended in a traceback")
         self.assertEqual(code, 1)
         pamac.assert_not_called()
 
@@ -284,6 +311,29 @@ class TestKernelRemove(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         pamac.assert_not_called()
+
+    def test_hand_built_kernel_is_no_spare(self):
+        manager = FakeKernels()
+        manager.installed = [
+            {"name": "linux618", "version": "6.18.55-1", "installed": True},
+            {"name": "6.9.0-custom", "installed": True, "source": "manual"},
+        ]
+        manager.get_running_kernel_package = lambda: "6.9.0-custom"
+        code, _out, _err, pamac, _e = _run(
+            kernel_cli._remove, _args(name="linux618", yes=True), manager
+        )
+        self.assertEqual(code, 1)
+        pamac.assert_not_called()
+
+    def test_pamac_failure_is_reported(self):
+        code, _out, err, _pamac, _e = _run(
+            kernel_cli._remove,
+            _args(name="linux618", yes=True),
+            FakeKernels(),
+            pamac=1,
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("exit code 1", err)
 
     def test_not_a_manual_kernel(self):
         code, _out, _err, pamac, _e = _run(
