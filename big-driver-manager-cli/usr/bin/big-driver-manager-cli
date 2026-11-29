@@ -193,11 +193,16 @@ def _removal_targets(args: argparse.Namespace) -> list[str]:
     return [*args.packages, *result.stdout.split()]
 
 
-def _still_installed(packages: list[str]) -> list[str]:
+def _still_installed(packages: list[str]) -> list[str] | None:
+    """The *packages* still installed, or None when pacman cannot list them
+    (its error reaches the terminal)."""
+    # The whole list: asked by name, pacman answers with a provider, and a
+    # name it no longer finds fails like an unreadable database.
     result = subprocess.run(
-        ["pacman", "-Qq", "--", *packages], capture_output=True, text=True, check=False
+        ["pacman", "-Qq"], stdout=subprocess.PIPE, text=True, check=False
     )
-    # pacman answers a name with the package providing it, under its own name.
+    if result.returncode != 0:
+        return None
     installed = set(result.stdout.split())
     return [p for p in packages if p in installed]
 
@@ -255,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.verb == "remove":
             # With --unneeded Pamac leaves a package others need and exits 0.
             kept = _still_installed(args.packages)
+            if kept is None:
+                return 1
             if kept:
                 print(
                     term.fail(

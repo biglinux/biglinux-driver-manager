@@ -144,11 +144,23 @@ class TestExecution(unittest.TestCase):
         popen.assert_not_called()
 
     def test_removed_package_provided_by_another_is_gone(self):
-        # pacman -Qq libgl prints libglvnd, which provides it.
-        result = subprocess.CompletedProcess([], 0, stdout="libglvnd\n")
-        with patch.object(cli.subprocess, "run", return_value=result):
+        # libglvnd provides libgl: the removed name itself is what counts.
+        result = subprocess.CompletedProcess([], 0, stdout="libglvnd\nmesa\n")
+        with patch.object(cli.subprocess, "run", return_value=result) as run:
             self.assertEqual(cli._still_installed(["libgl"]), [])
             self.assertEqual(cli._still_installed(["libglvnd"]), ["libglvnd"])
+        self.assertEqual(run.call_args.args[0], ["pacman", "-Qq"])
+
+    def test_unreadable_inventory_fails_removal(self):
+        failed = subprocess.CompletedProcess([], 1, stdout="")
+        with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli, "_removal_targets", return_value=[]),
+            patch.object(cli.kernel_cli, "run_pamac", return_value=0),
+            patch.object(cli.subprocess, "run", return_value=failed),
+        ):
+            self.assertIsNone(cli._still_installed(["mesa"]))
+            self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
     def test_live_root_requests_use_pacman(self):
         # Live media, as root: nobody there to answer Pamac.
