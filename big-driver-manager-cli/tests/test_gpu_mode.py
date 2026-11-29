@@ -970,7 +970,7 @@ class TestPrimeScripts(unittest.TestCase):
         self.assertEqual(ran, ["prime", "late"])
 
     def test_lightdm_wrapper_skips_unrunnable_previous(self):
-        # check=True: LightDM stops the display server when its setup script fails.
+        # check=True: as display-setup-script the wrapper must exit 0.
         with TemporaryDirectory() as t:
             ran = self._lightdm_wrapper_runs(
                 Path(t), {"50-sync.conf": "sync"}, executable=False

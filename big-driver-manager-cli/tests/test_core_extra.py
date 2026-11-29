@@ -32,6 +32,18 @@ class TestNetworkPrinters(unittest.TestCase):
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
 
+    def test_printer_without_manufacturer_detects_nothing(self):
+        # No manufacturer is no match: "" is in every package name.
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+        )
+        found = [NetworkPrinter("", "", "", "192.168.1.99", "_ipp._tcp")]
+        self.assertEqual(match_network_printers(db, found), 0)
+        self.assertFalse(db.printers[0].detected)
+
     def test_announced_manufacturers_reach_their_packages(self):
         from core.hardware_detect import _parse_avahi_output
 
