@@ -60,6 +60,16 @@ class TestNetworkPrinters(unittest.TestCase):
             ["Hp", "Konica", "Fuji", "Acme", "HPRT"],
         )
 
+    def test_printer_name_gives_manufacturer(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = "".join(
+            f'=;eth0;IPv4;{name};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"ty=M"\n'
+            for i, name in enumerate(("Canon_MF640", "HP-LaserJet", "HPRT_N41"))
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.manufacturer for p in printers], ["Canon", "Hp", ""])
+
     def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
 

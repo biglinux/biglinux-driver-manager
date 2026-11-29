@@ -537,7 +537,10 @@ def _manufacturer_key(text: str, prefix: bool = False) -> str:
         return "hp"
     if not prefix:
         return words[0] if words[0] in _MDNS_MFG_KEYWORDS else ""
-    return next((key for key in _MDNS_MFG_KEYWORDS if words[0].startswith(key)), "")
+    return next(
+        (key for key in _MDNS_MFG_KEYWORDS if re.match(rf"{key}(?![a-z])", words[0])),
+        "",
+    )
 
 
 def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
