@@ -564,7 +564,13 @@ class TestPamacSteps(unittest.TestCase):
                 ["modprobe", "nvidia_drm"],
             ],
         )
-        for installed in ({"nvidia-utils"}, {"mesa"}):
+        # Both paths: with the NVIDIA driver installed and without it.
+        for installed, present in (
+            ({"nvidia-utils"}, {"nvidia_drm"}),
+            ({"mesa"}, {"nvidia_drm"}),
+            ({"nvidia-utils"}, {"nvidia_drm", "wl"}),
+            ({"mesa"}, {"wl"}),
+        ):
             commands = []
             with (
                 patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
@@ -577,7 +583,7 @@ class TestPamacSteps(unittest.TestCase):
                 patch.object(gpu_cli, "_clean_up_nvidia"),
                 patch.object(gpu_cli, "_enable_services"),
                 patch.object(
-                    gpu_cli, "_module_exists", side_effect={"nvidia_drm"}.__contains__
+                    gpu_cli, "_module_exists", side_effect=present.__contains__
                 ),
                 patch.object(
                     gpu_cli,
@@ -586,8 +592,11 @@ class TestPamacSteps(unittest.TestCase):
                 ),
             ):
                 self.assertEqual(gpu_cli._configure(), 0)
-            self.assertNotIn(["modprobe", "-r", "b43"], commands, installed)
-            self.assertNotIn(["modprobe", "wl"], commands, installed)
+            loaded = "wl" in present
+            self.assertEqual(["modprobe", "-r", "b43"] in commands, loaded, present)
+            self.assertEqual(
+                ["modprobe", "wl"] in commands, loaded, (installed, present)
+            )
 
     def test_cmdline_free_install_loads_nothing(self):
         plan = gpu.GpuPlan(nvidia=None)
