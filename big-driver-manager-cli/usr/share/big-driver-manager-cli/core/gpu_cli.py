@@ -561,17 +561,19 @@ def _install(args: argparse.Namespace) -> int:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED
 
-    _set_up(plan, root)
+    if not _set_up(plan, root):
+        return EXIT_FAILED
     _done(_("Graphics drivers ready."))
     return EXIT_OK
 
 
-def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> None:
-    """The system files, module and services of the drivers just installed."""
+def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
+    """The system files, module and services of the drivers just installed;
+    False when the initramfs could not be rebuilt without the fallback."""
     for path in gpu.write_files(plan.files, root):
         _print(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
-    _clear_persisted_fallback(root)
+    rebuilt = _clear_persisted_fallback(root)
 
     # The running system (live session, GUI): load the new driver now, as
     # mhwd did, and make sure it took the card before anything else; another
@@ -582,6 +584,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> None:
         if plan.nvidia and plan.nvidia.branch:
             _verify_nvidia()
     _enable_services(plan, root)
+    return rebuilt
 
 
 def _module_exists(name: str) -> bool:
@@ -796,7 +799,8 @@ def _configure(load: bool = True) -> int:
         _error(_("The installed NVIDIA driver cannot be set up: {}").format(error))
         return EXIT_FAILED
     if branch:
-        _set_up(plan, Path("/"), load)
+        if not _set_up(plan, Path("/"), load):
+            return EXIT_FAILED
         _done(_("Graphics drivers ready."))
         return EXIT_OK
     cleaned = _clean_up_nvidia(Path("/"))
@@ -828,22 +832,26 @@ def _clean_up_nvidia(root: Path) -> bool:
     for relative in cleared:
         _print(term.info(_("Removed {}").format(root / relative)))
     rebuild = (change.needs_initramfs or in_initramfs) and not LIVE_MARKER.exists()
-    if rebuild and not _run(["mkinitcpio", "-P"]):
-        _error(_("Rebuilding the initramfs failed."))
-        return False
-    return True
+    return not rebuild or _rebuild_initramfs()
 
 
-def _clear_persisted_fallback(root: Path) -> None:
-    """The NVIDIA driver was installed again: let it try at the next boot."""
+def _clear_persisted_fallback(root: Path) -> bool:
+    """The NVIDIA driver was installed again: let it try at the next boot.
+    False when the initramfs that still blocks it could not be rebuilt."""
     cleared = gpu_fallback.clear_persisted(root)
     # Only the module blacklist reaches the initramfs, not the safe-video memory.
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
     rebuild = in_initramfs and root == Path("/") and not LIVE_MARKER.exists()
-    if rebuild and not _run(["mkinitcpio", "-P"]):
-        _error(_("Rebuilding the initramfs failed."))
+    return not rebuild or _rebuild_initramfs()
+
+
+def _rebuild_initramfs() -> bool:
+    if _run(["mkinitcpio", "-P"]):
+        return True
+    _error(_("Rebuilding the initramfs failed."))
+    return False
 
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
