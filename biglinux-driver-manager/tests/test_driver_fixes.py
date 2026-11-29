@@ -711,6 +711,32 @@ class TestKernelDetectionByModules(unittest.TestCase):
         self.assertIn("accent", [style for _t, style in local.badge_entries])
         self.assertIn("warning", [style for _t, style in manual.badge_entries])
 
+    def test_testing_flag_follows_shown_version(self):
+        from ui.kernel_card_builder import classify_kernel
+
+        for kernel, testing in (
+            ({"name": "linux-big", "version": "7.4.0rc2-1"}, True),
+            # Installed stable, the repositories offer the release candidate.
+            (
+                {
+                    "name": "linux-big",
+                    "version": "7.4.0rc2-1",
+                    "installed_version": "7.3.1-1",
+                },
+                False,
+            ),
+            (
+                {
+                    "name": "linux-big",
+                    "version": "7.3.1-1",
+                    "installed_version": "7.4.0rc1-1",
+                },
+                True,
+            ),
+        ):
+            with self.subTest(kernel=kernel):
+                self.assertEqual(classify_kernel(kernel).is_testing, testing)
+
 
 class TestRunningKernelNeverRemoved(unittest.TestCase):
     """As mhwd-kernel: the running kernel is never removed, however it is named.
