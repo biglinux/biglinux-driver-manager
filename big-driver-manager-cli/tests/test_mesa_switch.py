@@ -57,8 +57,14 @@ class TestPlan(unittest.TestCase):
     def test_big_without_multilib_skips_the_32_bit_package(self):
         big = next(d for d in MESA_DRIVERS if d["id"] == "big")
         plan = plan_mesa_switch(big, WITHOUT_LIB32, {"mesa-big"})
-        self.assertEqual(plan.install, ["mesa-big"])
-        self.assertEqual(plan.skipped, ["lib32-mesa-big"])
+        # Every split package: the 64-bit ones go to Pamac, the 32-bit ones
+        # are skipped on a system without 32-bit Mesa whose repositories lack them.
+        self.assertEqual(
+            plan.install, [p for p in big["packages"] if not p.startswith("lib32-")]
+        )
+        self.assertEqual(
+            plan.skipped, [p for p in big["packages"] if p.startswith("lib32-")]
+        )
 
 
 class TestDriversJson(unittest.TestCase):
@@ -69,9 +75,23 @@ class TestDriversJson(unittest.TestCase):
                 packages = drivers[variant]["packages"]
                 self.assertIn("lib32-mesa-" + variant, packages)
 
-    def test_big_brings_its_32_bit_package(self):
+    def test_big_brings_every_split_package(self):
         drivers = {d["id"]: d for d in MESA_DRIVERS}
-        self.assertEqual(drivers["big"]["packages"], ["mesa-big", "lib32-mesa-big"])
+        # mesa-big's split packages, 64- and 32-bit, as its PKGBUILD names them.
+        parts = ["mesa-big"] + [
+            f"vulkan-{part}-big"
+            for part in (
+                "intel",
+                "nouveau",
+                "radeon",
+                "swrast",
+                "virtio",
+                "mesa-implicit-layers",
+                "mesa-layers",
+            )
+        ]
+        expected = parts + ["lib32-" + p for p in parts]
+        self.assertEqual(sorted(drivers["big"]["packages"]), sorted(expected))
 
     def test_every_variant_conflicts_with_the_32_bit_packages_of_the_others(self):
         drivers = {d["id"]: d for d in MESA_DRIVERS}
