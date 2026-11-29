@@ -52,7 +52,6 @@ class KernelSection(BaseSection):
         self._running_kernel_package = ""
         self._all_kernels: list = []
         self._obsolete_kernels: list[dict] = []
-        self._selected_for_removal: set[str] = set()
         self._build_page()
         self._show_loading()
 
@@ -166,8 +165,6 @@ class KernelSection(BaseSection):
     # ------------------------------------------------------------------
 
     def _rebuild_ui(self) -> None:
-        self._selected_for_removal.clear()
-
         installed = sorted(
             [k for k in self._all_kernels if k.get("installed")],
             key=version_sort_key,
@@ -764,7 +761,7 @@ class KernelSection(BaseSection):
         )
 
     # ------------------------------------------------------------------
-    # Actions — remove (with undo countdown)
+    # Actions — remove
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:

@@ -205,39 +205,27 @@ class ProgressDialog(Adw.Dialog):
             text += "\n"
         GLib.idle_add(self._append_terminal_idle, text)
 
-    # Terminal coloring heuristics
+    # Terminal coloring: the output of big-driver-manager-cli (its term icons)
+    # and, on live media, of the pacman it runs.
     _PREFIX_TAGS: ClassVar[list[tuple[str, str]]] = [
-        ("❌", "error"),
-        ("✅", "success"),
-        ("⚠️", "warning"),
+        ("✖", "error"),
+        ("✔", "success"),
+        ("⚠", "warning"),
     ]
     # Word-boundary keyword matching. Patterns are precompiled at import time
     # and avoid false-positives like "no errors found" being tagged as error,
     # or "unsuccessful" matching as success.
     _KEYWORD_TAGS_RAW: ClassVar[list[tuple[str, str]]] = [
         (r"\berror:", "error"),
-        (r"\bfatal\b", "error"),
         (r"\bfailed\b", "error"),
         (r"\bcompleted successfully\b", "success"),
-        (r"\binstalled successfully\b", "success"),
         (r"\bwarning:", "warning"),
     ]
     _KEYWORD_TAGS: ClassVar = [
         (re.compile(pat, re.IGNORECASE), tag) for pat, tag in _KEYWORD_TAGS_RAW
     ]
     _STARTSWITH_TAGS: ClassVar[list[tuple[tuple[str, ...], str]]] = [
-        (
-            (
-                "Starting",
-                "Installing",
-                "Removing",
-                "Checking",
-                "Applying",
-                "resolving",
-                "looking",
-            ),
-            "info",
-        ),
+        (("Starting", "resolving", "looking", "checking"), "info"),
         (("Package", "Total", "::"), "dim"),
     ]
 
@@ -276,7 +264,7 @@ class ProgressDialog(Adw.Dialog):
                 prefix = self._TAG_TEXT_PREFIX.get(tag_name, "")
                 display = (
                     prefix + text
-                    if prefix and not text.lstrip().startswith(("❌", "✅", "⚠️", "["))
+                    if prefix and not text.lstrip().startswith(("✖", "✔", "⚠"))
                     else text
                 )
                 self._terminal_buffer.insert_with_tags(end_iter, display, tag)
@@ -286,9 +274,8 @@ class ProgressDialog(Adw.Dialog):
             vadj = self._terminal_view.get_vadjustment()
             if vadj:
                 vadj.set_value(vadj.get_upper() - vadj.get_page_size())
-        except Exception as exc:  # noqa: BLE001 - a drawing failure must not reach the pacman thread
-            # Never propagate UI-rendering errors back to the pacman thread;
-            # log them so the failure is greppable in the app log.
+        except Exception as exc:  # noqa: BLE001 - a drawing failure must not end the output
+            # Logged, so the failure is greppable in the app log.
             _logger.debug("terminal buffer update failed: %s", exc)
         return False
 

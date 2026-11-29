@@ -560,17 +560,17 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
         return FakeDialog()
 
-    def test_error_emoji(self):
+    def test_error_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("❌ Operation failed"), "error")
+        self.assertEqual(d._get_line_tag("✖ Removing the NVIDIA driver"), "error")
 
-    def test_success_emoji(self):
+    def test_success_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("✅ Done!"), "success")
+        self.assertEqual(d._get_line_tag("✔ Graphics drivers ready."), "success")
 
-    def test_warning_emoji(self):
+    def test_warning_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("⚠️ Caution"), "warning")
+        self.assertEqual(d._get_line_tag("⚠ No Wayland support"), "warning")
 
     def test_error_keyword(self):
         d = self._make_dialog()
@@ -578,11 +578,11 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
     def test_success_keyword(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("installed successfully"), "success")
+        self.assertEqual(d._get_line_tag("Setup completed successfully."), "success")
 
     def test_info_prefix(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("Installing linux612..."), "info")
+        self.assertEqual(d._get_line_tag("resolving dependencies..."), "info")
 
     def test_dim_prefix(self):
         d = self._make_dialog()

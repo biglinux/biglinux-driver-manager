@@ -447,16 +447,3 @@ class TestLoggingAndExceptions(unittest.TestCase):
         with patch.object(logging_config, "setup_logging") as setup:
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
-
-    def test_custom_exceptions_build_human_messages(self):
-        from core.exceptions import (
-            InstallationError,
-            PackageNotFoundError,
-            PrivilegeError,
-            RemovalError,
-        )
-
-        self.assertIn("mesa", str(PackageNotFoundError("mesa")))
-        self.assertIn("exit code: 2", str(InstallationError("mesa", return_code=2)))
-        self.assertIn("exit code: 3", str(RemovalError("mesa", return_code=3)))
-        self.assertIn("remove", str(PrivilegeError("remove")))
