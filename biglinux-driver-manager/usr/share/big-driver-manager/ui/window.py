@@ -560,9 +560,12 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._show_all_box.set_visible(False)
         return False
 
-    def _on_retry_detection(self, _button: Gtk.Button) -> None:
+    def _show_pages(self) -> None:
         self._content_state.set_visible_child_name("pages")
         self._select_sidebar_page(self._stack.get_visible_child_name() or "welcome")
+
+    def _on_retry_detection(self, _button: Gtk.Button) -> None:
+        self._show_pages()
         self.refresh_data_async()
 
     def _detect_hardware(self) -> None:
@@ -706,6 +709,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 except Exception:
                     self._logger.exception("Showing the detection results failed")
                     return self._show_detection_failed()
+                if self._content_state.get_visible_child_name() == "failed":
+                    # A refresh queued behind a failed detection succeeded.
+                    self._show_pages()
                 return False
 
             def _fill_phase2() -> None:

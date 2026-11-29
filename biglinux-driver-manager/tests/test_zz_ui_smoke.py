@@ -960,6 +960,16 @@ class TestDetectionFailure(unittest.TestCase):
                 self.assertEqual(win._content_state.get_visible_child_name(), "pages")
                 win._start_detection.assert_called_once()
 
+    def test_queued_refresh_success_shows_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, compute_obsolete_kernels=RuntimeError("boom")
+        )
+        self.assertEqual(win._content_state.get_visible_child_name(), "failed")
+        # The refresh queued behind it succeeds, with no Try Again pressed.
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(win._content_state.get_visible_child_name(), "pages")
+
     def test_detection_success_shows_the_pages(self):
         win = build_window(self.window_mod)
         detect_without_system(win, self.window_mod)
