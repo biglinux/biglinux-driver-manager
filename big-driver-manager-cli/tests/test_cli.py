@@ -107,6 +107,21 @@ class TestExecution(unittest.TestCase):
                 pamac.assert_not_called()
                 self.assertEqual(execve.call_args.args[1], expected)
 
+    def test_live_user_requests_stay_on_pamac(self):
+        # Only root on live media uses pacman; a user's request asks Pamac.
+        with TemporaryDirectory() as t:
+            marker = Path(t) / "livefs-pkgs.txt"
+            marker.touch()
+            with (
+                patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
+                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
+                patch.object(cli.os, "execve") as execve,
+            ):
+                self.assertEqual(cli.main(["install", "x"]), 0)
+        pamac.assert_called_once_with(["install", "x"])
+        execve.assert_not_called()
+
     def test_remove_refuses_the_running_kernel(self):
         with (
             patch.object(

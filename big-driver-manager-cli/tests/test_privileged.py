@@ -43,6 +43,12 @@ class TestPamacForms(unittest.TestCase):
                 if options[0] == "remove":
                     self.assertIn("--unneeded", options)
 
+    def test_live_pacman_refuses_option_names(self):
+        # Root's pacman must never read a package name as an option.
+        for name in ("-rf", "--overwrite=*", ""):
+            with self.subTest(name=name), self.assertRaises(PrivilegedRequestError):
+                privileged.cli_to_pacman("install", [], [name])
+
     def test_live_pacman_forms(self):
         self.assertEqual(
             privileged.cli_to_pacman("remove", [], ["x"]),
