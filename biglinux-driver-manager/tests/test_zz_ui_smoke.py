@@ -1212,6 +1212,29 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
+    def test_kernel_removal_plan_runs_in_a_worker(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.get_modules_for_remove.return_value = ["linux66-headers"]
+        section.kernel_manager.running_kernel_in.return_value = ""
+        section._all_kernels = [{"name": "linux66", "installed": True}]
+        button = gtk.Button(label="Remove")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
+        ):
+            section._on_remove_clicked(button, {"name": "linux66"})
+            section.kernel_manager.get_modules_for_remove.assert_not_called()
+            section.kernel_manager.running_kernel_in.assert_not_called()
+            self.assertFalse(button._sensitive)
+            thread.call_args.kwargs["target"]()
+        dialog.return_value.present.assert_called_once()
+        response = dialog.return_value.connect.call_args.args
+        self.assertEqual(response[-1], ["linux66", "linux66-headers"])
+        self.assertTrue(button._sensitive)
+
     def test_video_show_all_runs_no_pacman(self):
         from core import package_manager
 
