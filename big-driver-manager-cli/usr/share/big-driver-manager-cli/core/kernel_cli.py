@@ -158,22 +158,23 @@ def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     return answer[0] in {"y", _("y")[:1].lower()}
 
 
-def pamac_as_root_refused() -> PrivilegedRequestError:
-    return PrivilegedRequestError(
-        _(
-            "Pamac runs as your own user: run this without sudo or pkexec, and "
-            "Pamac asks for the password itself."
+def refuse_root() -> None:
+    """Pamac never runs as root: root came through sudo or a kept polkit
+    authorization, and Pamac would take its answers from whoever started the
+    request."""
+    if is_root():
+        raise PrivilegedRequestError(
+            _(
+                "Pamac runs as your own user: run this without sudo or pkexec, and "
+                "Pamac asks for the password itself."
+            )
         )
-    )
 
 
 def run_pamac(arguments: list[str]) -> int:
     """pamac as the calling user, in the terminal: it shows the transaction
     and asks its own questions there."""
-    if is_root():
-        # Root came through sudo or a kept polkit authorization: Pamac would
-        # take its answers from whoever started the request.
-        raise pamac_as_root_refused()
+    refuse_root()
     cmd = [PAMAC, *arguments]
     print(term.dim("$ " + " ".join(cmd)), flush=True)
     # Ctrl+C reaches Pamac too, which cancels or finishes and says so: this
@@ -457,6 +458,7 @@ def _install(args: argparse.Namespace) -> int:
 
     running = manager.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
+    refuse_root()
     if not confirm(_("Install these packages?"), True, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
@@ -517,6 +519,7 @@ def _remove(args: argparse.Namespace) -> int:
         return EXIT_FAILED
 
     _summary(_("Remove a kernel"), kernel, packages, running)
+    refuse_root()
     if not confirm(_("Remove these packages?"), False, args):
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED

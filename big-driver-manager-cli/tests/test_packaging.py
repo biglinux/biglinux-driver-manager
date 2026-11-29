@@ -134,6 +134,8 @@ class TestCleanupOnRemoval(unittest.TestCase):
         self.assertIn("Type = Path", hook)
         self.assertIn("Operation = Remove", hook)
         self.assertIn("When = PreTransaction", hook)
+        # Drop-ins left naming deleted scripts would break the login screen.
+        self.assertIn("AbortOnFail", hook.splitlines())
         # The target never moves: it is the script the hook runs.
         target = hook.split("Target = ", 1)[1].split()[0]
         script = hook.split("Exec = ", 1)[1].split()[0]

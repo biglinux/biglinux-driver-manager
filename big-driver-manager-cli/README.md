@@ -85,13 +85,14 @@ big-driver-manager-cli mhwd install|remove pci|usb CONFIG [--force]
 |---|---|
 | `install` | `pamac install` |
 | `install --reinstall` | `pamac reinstall` |
-| `remove` | `pamac remove --unneeded` |
+| `remove` | `pamac remove --unneeded --no-orphans` |
 | `remove --recursive` | `pamac remove --unneeded --recursive` |
 
 Pamac's `remove` takes everything that depends on the packages with them,
 the whole desktop when the package is `mesa`. Both forms pass `--unneeded`,
 so Pamac leaves a package that others need; the verb then names it and
-exits `1`.
+exits `1`. Without `--recursive`, `--no-orphans` keeps the dependencies the
+removal frees even when Pamac's preferences remove them.
 
 As root on live media, where nobody is there to answer Pamac, both verbs run
 pacman instead (`-S --noconfirm --needed`, `-S --noconfirm`, `-R --noconfirm`,

@@ -19,7 +19,7 @@ firmware_only() {
     $found
 }
 
-if [[ -e /run/big-driver-manager/safe-video.env ]]; then
+if [[ -e ${BIG_DRIVER_MANAGER_SAFE_VIDEO:-/run/big-driver-manager/safe-video.env} ]]; then
     title=$(gettext "Video in safe mode")
     body=$(gettext "The video driver did not start, so the screen is drawn without acceleration and may be slow. Use the Driver Manager to fix it.")
 elif firmware_only; then

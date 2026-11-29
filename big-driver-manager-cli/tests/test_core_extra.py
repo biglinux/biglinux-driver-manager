@@ -50,13 +50,25 @@ class TestNetworkPrinters(unittest.TestCase):
         output = "".join(
             f'=;eth0;IPv4;P{i};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"usb_MFG={mfg}" "ty=M"\n'
             for i, mfg in enumerate(
-                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme")
+                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme", "HPRT")
             )
         )
         printers = _parse_avahi_output(output, "_ipp._tcp")
+        # HPRT is a brand of its own, not HP.
         self.assertEqual(
-            [p.manufacturer for p in printers], ["Hp", "Konica", "Fuji", "Acme"]
+            [p.manufacturer for p in printers],
+            ["Hp", "Konica", "Fuji", "Acme", "HPRT"],
         )
+
+    def test_printer_name_gives_manufacturer(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = "".join(
+            f'=;eth0;IPv4;{name};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"ty=M"\n'
+            for i, name in enumerate(("Canon_MF640", "HP-LaserJet", "HPRT_N41"))
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.manufacturer for p in printers], ["Canon", "Hp", ""])
 
     def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
@@ -447,3 +459,23 @@ class TestLoggingAndExceptions(unittest.TestCase):
         with patch.object(logging_config, "setup_logging") as setup:
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
+
+
+class TestRepoPackageSet(unittest.TestCase):
+    def test_failed_lookup_retried(self):
+        import subprocess
+
+        from core import package_manager
+
+        failed = subprocess.CompletedProcess([], 1, stdout="")
+        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n")
+        with (
+            patch.object(package_manager, "_repo_cache", None),
+            patch.object(
+                package_manager.subprocess, "run", side_effect=[failed, listed]
+            ),
+        ):
+            self.assertEqual(package_manager.fetch_repo_package_set(), set())
+            self.assertEqual(
+                package_manager.fetch_repo_package_set(), {"mesa", "linux"}
+            )

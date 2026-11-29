@@ -51,10 +51,12 @@ class TestPlan(unittest.TestCase):
         # namesake in the plan, which it conflicts with, so Pamac replaces all.
         stable = next(d for d in MESA_DRIVERS if d["id"] == "stable")
         big = next(d for d in MESA_DRIVERS if d["id"] == "big")
-        installed = set(big["packages"]) | {"kwin"}
+        installed = set(big["packages"]) | {"kwin", "linux-big"}
         plan = plan_mesa_switch(stable, installed, set(stable["packages"]))
         for package in big["packages"]:
             self.assertIn(package.removesuffix("-big"), plan.install, package)
+        # The kernel's meta package is no Mesa package to take back.
+        self.assertNotIn("linux", plan.install)
 
     def test_tkg_replaces_big_packages_on_its_own(self):
         tkg = next(d for d in MESA_DRIVERS if d["id"] == "tkg-stable")

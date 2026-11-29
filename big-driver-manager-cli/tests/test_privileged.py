@@ -19,7 +19,7 @@ from core.privileged import (
 VERB_FORMS = [
     (("install", [], ["a", "b"]), ["install", "a", "b"]),
     (("install", ["--reinstall"], ["linux-big"]), ["reinstall", "linux-big"]),
-    (("remove", [], ["pkg"]), ["remove", "--unneeded", "pkg"]),
+    (("remove", [], ["pkg"]), ["remove", "--unneeded", "--no-orphans", "pkg"]),
     (
         ("remove", ["--recursive"], ["pkg"]),
         ["remove", "--unneeded", "--recursive", "pkg"],

@@ -427,10 +427,12 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(
                 gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
             ),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
-            patch.object(gpu_cli, "_clear_persisted_fallback"),
+            patch.object(gpu_cli, "_clear_persisted_fallback", return_value=True),
             patch.object(gpu_cli, "_integrated_mode", return_value=False),
+            patch.object(gpu_cli, "_enable_services"),
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(
                 gpu_cli, "_run", side_effect=lambda c: commands.append(c) or True
@@ -505,6 +507,35 @@ class TestPamacSteps(unittest.TestCase):
         commands = load.call_args.args[0]
         self.assertIn(["modprobe", "wl"], commands)
         self.assertNotIn(["modprobe", "nvidia_drm"], commands)
+
+    def test_configure_with_driver_reports_failed_rebuild(self):
+        # The old initramfs still blacklists nouveau's replacement.
+        plan = gpu.GpuPlan(nvidia=gpu.NvidiaChoice(branch="current"))
+        with (
+            patch.object(
+                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
+            patch.object(gpu_cli, "_build_plan", return_value=plan),
+            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(gpu_cli, "_clear_persisted_fallback", return_value=False),
+            patch.object(gpu_cli, "_enable_services"),
+        ):
+            self.assertEqual(gpu_cli._configure(load=False), gpu_cli.EXIT_FAILED)
+
+    def test_configure_reports_failed_rebuild(self):
+        # The old initramfs still blacklists or loads what was cleared.
+        with (
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL]),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
+            patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
+            patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
+            patch.object(gpu_cli, "_clean_up_nvidia", return_value=False),
+            patch.object(gpu_cli, "_enable_services"),
+        ):
+            self.assertEqual(gpu_cli._configure(load=False), gpu_cli.EXIT_FAILED)
 
     def test_configure_without_the_card_changes_nothing(self):
         with (
@@ -587,6 +618,7 @@ class TestPamacSteps(unittest.TestCase):
             code = (
                 "import sys; sys.path.insert(0, sys.argv[1]);"
                 "from core import kernel_cli; kernel_cli.PAMAC = sys.argv[2];"
+                "kernel_cli.is_root = lambda: False;"
                 "sys.exit(kernel_cli.run_pamac([]))"
             )
             child = subprocess.Popen(
@@ -595,8 +627,12 @@ class TestPamacSteps(unittest.TestCase):
                 text=True,
                 start_new_session=True,
             )
-            while "ready" not in child.stdout.readline():
-                pass
+            for line in child.stdout:
+                if "ready" in line:
+                    break
+            else:
+                child.wait(timeout=20)
+                self.fail("fake Pamac never started")
             os.killpg(child.pid, signal.SIGINT)
             out, _ = child.communicate(timeout=20)
         self.assertIn("cancelled", out)

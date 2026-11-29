@@ -32,7 +32,8 @@ for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-man
     except OSError:
         pass  # not empty, or not there
 
-# The live system boots the initramfs of its medium.
+# The live system boots the initramfs of its medium. A failed rebuild is the
+# person's to repeat, not a reason to abort the removal.
 if (
     any(not path.exists() for path in blacklists)
     and not Path("/livefs-pkgs.txt").exists()
@@ -40,5 +41,4 @@ if (
     print("Rebuilding the initramfs without the NVIDIA blacklist")
     if subprocess.run(["mkinitcpio", "-P"], check=False).returncode != 0:
         print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
-        failed = True
 sys.exit(1 if failed else 0)

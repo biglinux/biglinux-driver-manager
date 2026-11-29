@@ -33,6 +33,7 @@ class TestExecution(unittest.TestCase):
     def _run_as_root(self, argv):
         with (
             patch.object(cli, "is_root", return_value=True),
+            patch.object(cli.kernel_cli, "is_root", return_value=True),
             patch.object(cli.os, "execve") as execve,
         ):
             code = cli.main(argv)
@@ -46,7 +47,7 @@ class TestExecution(unittest.TestCase):
                 "nvidia-utils",
             ],
             ("install", "--reinstall", "x"): ["reinstall", "x"],
-            ("remove", "x"): ["remove", "--unneeded", "x"],
+            ("remove", "x"): ["remove", "--unneeded", "--no-orphans", "x"],
             ("remove", "--recursive", "x"): [
                 "remove",
                 "--unneeded",
@@ -61,6 +62,7 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
                 patch.object(cli.kernel_cli, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
+                patch.object(cli, "_removal_targets", return_value=[]),
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
                 self.assertEqual(cli.main(list(argv)), 0)
@@ -88,10 +90,40 @@ class TestExecution(unittest.TestCase):
     def test_remove_kept_by_pamac_fails(self):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.KernelManager, "running_kernel_in", return_value=""),
             patch.object(cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(cli, "_still_installed", return_value=["mesa"]),
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
+
+    def test_recursive_removal_keeps_running_kernel(self):
+        # The meta package frees the running kernel it depends on.
+        freed = subprocess.CompletedProcess([], 0, stdout="linux-big\nlinux-big72\n")
+        with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.subprocess, "run", return_value=freed) as run,
+            patch.object(
+                cli.KernelManager, "running_kernel_owner", return_value="linux-big72"
+            ),
+            patch.object(
+                cli.KernelManager, "get_running_kernel_package", return_value=""
+            ),
+            patch.object(cli.kernel_cli, "run_pamac") as pamac,
+        ):
+            self.assertEqual(cli.main(["remove", "--recursive", "linux-big"]), 1)
+        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsup"])
+        pamac.assert_not_called()
+
+    def test_unresolvable_removal_frees_nothing(self):
+        # pacman prints why it cannot remove on stdout: no package names there.
+        refused = subprocess.CompletedProcess(
+            [], 1, stdout=":: removing mkinitcpio breaks dependency 'linux-big72'\n"
+        )
+        args = cli._parser("big-drivers").parse_args(["remove", "--recursive", "x"])
+        with patch.object(cli.subprocess, "run", return_value=refused) as run:
+            self.assertEqual(cli._removal_targets(args), ["x"])
+        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsup"])
 
     def test_failed_or_declined_pamac_fails(self):
         for argv in (["install", "x"], ["remove", "x"]):
@@ -103,6 +135,29 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
                 self.assertEqual(cli.main(argv), 1)
+
+    def test_root_refused_before_asking(self):
+        for argv in (["kernel", "remove", "linux-big72"], ["mesa", "apply", "stable"]):
+            with (
+                self.subTest(argv=argv),
+                patch.object(cli.kernel_cli, "is_root", return_value=True),
+                patch.object(cli.kernel_cli, "confirm") as confirm,
+                patch.object(cli.kernel_cli, "_summary"),
+                patch.object(cli.kernel_cli, "KernelManager") as manager,
+                patch.object(cli.mesa_cli, "MesaManager"),
+                patch.object(cli.mesa_cli, "_driver", return_value={"id": "stable"}),
+                patch.object(cli.mesa_cli, "_describe"),
+            ):
+                kernel = {"name": "linux-big72", "source": "repo"}
+                other = {"name": "linux-big71", "source": "repo"}
+                manager.return_value.get_installed_kernels.return_value = [
+                    kernel,
+                    other,
+                ]
+                manager.return_value.get_modules_for_remove.return_value = []
+                manager.return_value.running_kernel_in.return_value = ""
+                self.assertEqual(cli.main(argv), cli.EXIT_USAGE)
+            confirm.assert_not_called()
 
     def test_pamac_never_runs_as_root(self):
         # Every verb that hands packages to Pamac: gpu remove stands for
@@ -123,11 +178,23 @@ class TestExecution(unittest.TestCase):
         popen.assert_not_called()
 
     def test_removed_package_provided_by_another_is_gone(self):
-        # pacman -Qq libgl prints libglvnd, which provides it.
-        result = subprocess.CompletedProcess([], 0, stdout="libglvnd\n")
-        with patch.object(cli.subprocess, "run", return_value=result):
+        # libglvnd provides libgl: the removed name itself is what counts.
+        result = subprocess.CompletedProcess([], 0, stdout="libglvnd\nmesa\n")
+        with patch.object(cli.subprocess, "run", return_value=result) as run:
             self.assertEqual(cli._still_installed(["libgl"]), [])
             self.assertEqual(cli._still_installed(["libglvnd"]), ["libglvnd"])
+        self.assertEqual(run.call_args.args[0], ["pacman", "-Qq"])
+
+    def test_unreadable_inventory_fails_removal(self):
+        failed = subprocess.CompletedProcess([], 1, stdout="")
+        with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli, "_removal_targets", return_value=[]),
+            patch.object(cli.kernel_cli, "run_pamac", return_value=0),
+            patch.object(cli.subprocess, "run", return_value=failed),
+        ):
+            self.assertIsNone(cli._still_installed(["mesa"]))
+            self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
     def test_live_root_requests_use_pacman(self):
         # Live media, as root: nobody there to answer Pamac.
@@ -150,6 +217,7 @@ class TestExecution(unittest.TestCase):
                     patch.object(
                         cli.KernelManager, "running_kernel_in", return_value=""
                     ),
+                    patch.object(cli, "_removal_targets", return_value=[]),
                     patch.object(cli.kernel_cli, "run_pamac") as pamac,
                 ):
                     _code, execve = self._run_as_root(list(argv))

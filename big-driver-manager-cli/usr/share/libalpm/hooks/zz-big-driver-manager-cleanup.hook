@@ -4,6 +4,8 @@
 # The target is the hook's own script and never moves: the installed hook of
 # the old version decides, and a path an upgrade drops counts as removed.
 # zz-: after other PreTransaction hooks, one of which may abort the removal.
+# A file it cannot clear aborts the removal: the package and the scripts its
+# drop-ins name stay until the cause is fixed.
 [Trigger]
 Type = Path
 Operation = Remove
@@ -13,3 +15,4 @@ Target = usr/share/libalpm/scripts/big-driver-manager-cleanup
 Description = Clearing the GPU mode and nouveau fallback files...
 When = PreTransaction
 Exec = /usr/share/libalpm/scripts/big-driver-manager-cleanup
+AbortOnFail
