@@ -13,7 +13,7 @@ from utils.i18n import _
 # Human-readable names and descriptions for Mesa driver variants
 _MESA_HUMAN_NAMES: dict[str, dict[str, str]] = {}
 
-# Short notes for specific MHWD drivers (shown in subtitle)
+# Short notes for specific video drivers (shown in subtitle)
 _DRIVER_NOTES: dict[str, str] = {}
 
 # GPU-specific optional packages grouped by vendor

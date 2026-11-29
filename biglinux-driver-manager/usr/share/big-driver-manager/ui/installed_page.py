@@ -117,7 +117,7 @@ class InstalledPage(BaseSection):
         scanners: list[PeripheralEntry],
         kernels: list[dict],
         running_kernel: str,
-        mhwd_video: list,
+        video_drivers: list,
         mesa_drivers: list[dict],
     ) -> None:
         """Receive all data and rebuild the view with only installed items."""
@@ -139,16 +139,16 @@ class InstalledPage(BaseSection):
         if kernel_items:
             self._groups["kernel"] = kernel_items
 
-        # MHWD video drivers (installed)
-        mhwd_items = []
-        for drv in mhwd_video:
+        # Video drivers (installed)
+        driver_items = []
+        for drv in video_drivers:
             if getattr(drv, "installed", False):
-                mhwd_items.append(
+                driver_items.append(
                     {
                         "name": drv.name,
                         "label": drv.display_name,
                         "description": getattr(drv, "info", ""),
-                        "kind": "mhwd",
+                        "kind": "video_driver",
                     }
                 )
         # Mesa installed drivers
@@ -163,7 +163,7 @@ class InstalledPage(BaseSection):
                         "kind": "mesa",
                     }
                 )
-        video_items = mhwd_items + mesa_items
+        video_items = driver_items + mesa_items
         if video_items:
             self._groups["video"] = video_items
 
@@ -275,7 +275,7 @@ class InstalledPage(BaseSection):
                     if item.get("running")
                     else _("Installed") + " ✓"
                 )
-            elif kind == "mhwd":
+            elif kind == "video_driver":
                 parts.append(_("Installed") + " ✓")
             elif kind == "mesa":
                 parts.append(
@@ -310,7 +310,7 @@ class InstalledPage(BaseSection):
         icon.set_pixel_size(ICON_SIZE_ITEM)
         row.add_prefix(icon)
 
-        # Remove button — skip for kernel/mesa/mhwd (managed via their own pages).
+        # Remove button — skip for kernels, Mesa and video drivers (their own pages).
         if not isinstance(item, dict):
             pkg = getattr(item, "package", item.name)
             btn = Gtk.Button(label=_("Remove"))

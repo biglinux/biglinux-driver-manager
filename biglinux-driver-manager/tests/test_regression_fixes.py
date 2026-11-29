@@ -402,15 +402,15 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# M9 — MHWD version display hides fake date-versions
+# M9 — video driver version display hides fake date-versions
 # ---------------------------------------------------------------------------
 
 
-class TestMhwdRowVersionDisplay(unittest.TestCase):
+class TestVideoDriverRowVersion(unittest.TestCase):
     """M9: date-like versions (2025.09.29) must not show as 'v...'."""
 
     def test_regex_rejects_date_version(self):
-        # Mirror the regex used in mesa_page._build_mhwd_row.
+        # Mirror the regex used in mesa_page._build_video_driver_row.
         pattern = re.compile(r"^\d{1,3}\.\d+(\.\d+)?([-.]\w+)?$")
         self.assertIsNone(pattern.match("2025.09.29"))  # date → hidden
         self.assertTrue(pattern.match("590.48.01"))  # real NVIDIA → shown
