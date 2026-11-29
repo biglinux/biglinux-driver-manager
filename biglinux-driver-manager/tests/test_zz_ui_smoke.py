@@ -1287,6 +1287,22 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
+    def test_plan_without_thread_frees_button(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        button = gtk.Button(label="Install")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod, "present_message") as message,
+        ):
+            thread.return_value.start.side_effect = RuntimeError("no thread")
+            section._on_install_clicked(button, {"name": "linux619"})
+        message.assert_called_once()
+        self.assertTrue(button._sensitive)
+        self.assertFalse(section.planning())
+
     def test_kernel_removal_plan_in_worker(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         gtk = importlib.import_module("gi.repository.Gtk")

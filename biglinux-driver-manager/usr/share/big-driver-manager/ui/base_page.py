@@ -260,7 +260,10 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
                 return
             GLib.idle_add(finish, on_plan, result)
 
-        threading.Thread(target=work, daemon=True).start()
+        try:
+            threading.Thread(target=work, daemon=True).start()
+        except RuntimeError as error:  # no thread to be had: shown like a failed plan
+            finish(on_error, error)
 
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler
