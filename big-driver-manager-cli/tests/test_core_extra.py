@@ -50,12 +50,14 @@ class TestNetworkPrinters(unittest.TestCase):
         output = "".join(
             f'=;eth0;IPv4;P{i};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"usb_MFG={mfg}" "ty=M"\n'
             for i, mfg in enumerate(
-                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme")
+                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme", "HPRT")
             )
         )
         printers = _parse_avahi_output(output, "_ipp._tcp")
+        # HPRT is a brand of its own, not HP.
         self.assertEqual(
-            [p.manufacturer for p in printers], ["Hp", "Konica", "Fuji", "Acme"]
+            [p.manufacturer for p in printers],
+            ["Hp", "Konica", "Fuji", "Acme", "HPRT"],
         )
 
     def test_blank_name_keeps_scanning(self):

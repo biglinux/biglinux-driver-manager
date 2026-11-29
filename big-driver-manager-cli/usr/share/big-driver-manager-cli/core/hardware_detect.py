@@ -526,12 +526,17 @@ _MDNS_MFG_KEYWORDS: dict[str, list[str]] = {
 }
 
 
-def _manufacturer_key(text: str) -> str:
+def _manufacturer_key(text: str, prefix: bool = False) -> str:
     """The table's key for a manufacturer as printers announce it ("KONICA
-    MINOLTA", "FUJI XEROX", "Hewlett-Packard"), or "" for one it lacks."""
+    MINOLTA", "FUJI XEROX", "Hewlett-Packard"), or "" for one it lacks.
+    ``prefix`` also takes a first word that only starts with a key, for a
+    printer's own name ("Canon_MF640"); never for an announced manufacturer,
+    where HPRT is not HP."""
     words = re.split(r"[\s-]+", text.strip().lower())
     if words[0] == "hewlett":
         return "hp"
+    if not prefix:
+        return words[0] if words[0] in _MDNS_MFG_KEYWORDS else ""
     return next((key for key in _MDNS_MFG_KEYWORDS if words[0].startswith(key)), "")
 
 
@@ -615,7 +620,7 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
                 model = product[1:-1]
 
         if not manufacturer and friendly_name:
-            manufacturer = _manufacturer_key(friendly_name).capitalize()
+            manufacturer = _manufacturer_key(friendly_name, prefix=True).capitalize()
 
         printers.append(
             NetworkPrinter(
