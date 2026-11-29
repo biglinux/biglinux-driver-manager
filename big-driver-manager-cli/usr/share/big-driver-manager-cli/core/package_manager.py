@@ -35,7 +35,7 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
 
     Runs ``pacman -Slq`` once and caches the result for the process lifetime,
     so availability checks don't spawn one ``pacman -Si`` per package.
-    Returns an empty set if pacman cannot be queried.
+    Returns an empty set, not cached, if pacman cannot be queried.
     """
     global _repo_cache
     with _repo_cache_lock:
@@ -49,11 +49,11 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
                     env=subprocess_env(),
                     check=False,
                 )
-                _repo_cache = (
-                    set(result.stdout.split()) if result.returncode == 0 else set()
-                )
             except (subprocess.TimeoutExpired, OSError):
-                _repo_cache = set()
+                return set()
+            if result.returncode != 0:
+                return set()
+            _repo_cache = set(result.stdout.split())
         return _repo_cache
 
 

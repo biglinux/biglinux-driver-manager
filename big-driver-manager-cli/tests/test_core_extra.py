@@ -447,3 +447,23 @@ class TestLoggingAndExceptions(unittest.TestCase):
         with patch.object(logging_config, "setup_logging") as setup:
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
+
+
+class TestRepoPackageSet(unittest.TestCase):
+    def test_failed_lookup_retried(self):
+        import subprocess
+
+        from core import package_manager
+
+        failed = subprocess.CompletedProcess([], 1, stdout="")
+        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n")
+        with (
+            patch.object(package_manager, "_repo_cache", None),
+            patch.object(
+                package_manager.subprocess, "run", side_effect=[failed, listed]
+            ),
+        ):
+            self.assertEqual(package_manager.fetch_repo_package_set(), set())
+            self.assertEqual(
+                package_manager.fetch_repo_package_set(), {"mesa", "linux"}
+            )

@@ -23,7 +23,8 @@ def _is_in_repo(package: str) -> bool:
     """Check if a package is available in the enabled pacman repositories.
 
     An empty list means pacman could not be read: the name goes to Pamac as
-    a repository package, which it resolves itself, never to an AUR build.
+    an install target, which it resolves and shows before anything changes,
+    rather than to an AUR build this side would have chosen blind.
     """
     repo = fetch_repo_package_set()
     return not repo or package in repo
