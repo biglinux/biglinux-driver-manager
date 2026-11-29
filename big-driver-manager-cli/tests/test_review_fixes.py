@@ -188,6 +188,16 @@ class TestInstallSafety(unittest.TestCase):
             [c.args[0] for c in run.call_args_list],
         )
 
+    def test_integrated_for_another_root_unloads_nothing(self):
+        with (
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
+            patch.object(gpu_cli, "_run", return_value=True) as run,
+            patch.object(gpu_cli.gpu_mode, "apply_mode") as apply_mode,
+        ):
+            apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
+            gpu_cli._apply_mode("integrated", Path("/mnt"), live=False)
+        self.assertNotIn("modprobe", [c.args[0][0] for c in run.call_args_list])
+
 
 class TestSddmChaining(unittest.TestCase):
     def test_runs_the_display_command_configured_before(self):
