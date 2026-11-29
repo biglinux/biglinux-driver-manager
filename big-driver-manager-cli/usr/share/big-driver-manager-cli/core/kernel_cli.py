@@ -30,6 +30,7 @@ from core.privileged import (
     PAMAC,
     PKEXEC,
     PrivilegedRequestError,
+    is_root,
     validate_packages,
 )
 
@@ -157,9 +158,22 @@ def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
     return answer[0] in {"y", _("y")[:1].lower()}
 
 
+def pamac_as_root_refused() -> PrivilegedRequestError:
+    return PrivilegedRequestError(
+        _(
+            "Pamac runs as your own user: run this without sudo or pkexec, and "
+            "Pamac asks for the password itself."
+        )
+    )
+
+
 def run_pamac(arguments: list[str]) -> int:
     """pamac as the calling user, in the terminal: it shows the transaction
     and asks its own questions there."""
+    if is_root():
+        # Root came through sudo or a kept polkit authorization: Pamac would
+        # take its answers from whoever started the request.
+        raise pamac_as_root_refused()
     cmd = [PAMAC, *arguments]
     print(term.dim("$ " + " ".join(cmd)), flush=True)
     # Ctrl+C reaches Pamac too, which cancels or finishes and says so: this

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:11-0300\n"
+"POT-Creation-Date: 2026-11-29 00:15-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -133,14 +133,6 @@ msgstr "예시:"
 #: usr/bin/big-driver-manager-cli
 msgid "graphics cards and their drivers"
 msgstr "그래픽 카드와 해당 드라이버"
-
-#: usr/bin/big-driver-manager-cli
-msgid ""
-"install and remove run as your own user, without sudo or pkexec: Pamac asks "
-"for the password itself."
-msgstr ""
-"install과 remove는 sudo나 pkexec 없이 본인 사용자로 실행하세요. 비밀번호는 "
-"Pamac이 직접 묻습니다."
 
 #: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
@@ -752,6 +744,14 @@ msgid "Packages:"
 msgstr "패키지:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac은 본인 사용자로 실행됩니다. sudo나 pkexec 없이 실행하세요. 비밀번호는 "
+"Pamac이 직접 묻습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "커널 제거"
 
@@ -1073,6 +1073,13 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "드라이버 관리자 열기"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install과 remove는 sudo나 pkexec 없이 본인 사용자로 실행하세요. 비밀번호"
+#~ "는 Pamac이 직접 묻습니다."
 
 #~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
 #~ msgstr "디스플레이 관리자가 실패한 후 nouveau로 대체(OnFailure)"

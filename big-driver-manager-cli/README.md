@@ -55,6 +55,9 @@ big-drivers gpu install                 # the drivers this machine needs
   before anything runs.
 - Then `pamac install` or `pamac remove` runs as the calling user: Pamac shows
   the transaction and asks its own questions in the terminal, `--yes` or not.
+  As root (sudo, pkexec) nothing goes to Pamac: the request stops with exit
+  code `2`, since polkit keeps an authorization for a few minutes and Pamac
+  run as root would take its answers from whoever started the request.
 - What needs root without Pamac (`gpu configure`, `gpu mode`) asks for the
   password through pkexec (polkit), in the terminal.
 - mhwd-kernel's options keep working: `big-drivers -li`, `-l`, `-i NAME`,
@@ -93,10 +96,8 @@ exits `1`.
 As root on live media, where nobody is there to answer Pamac, both verbs run
 pacman instead (`-S --noconfirm --needed`, `-S --noconfirm`, `-R --noconfirm`,
 `-Rns --noconfirm`; no cascade form). As root anywhere else both verbs refuse
-with exit code `2` before running anything: polkit keeps an authorization for
-a few minutes, and Pamac run as root would take its answers from whoever
-started the request. `remove` refuses the running kernel's package, as
-`kernel remove` does.
+with exit code `2` before running anything, as every request for Pamac does.
+`remove` refuses the running kernel's package, as `kernel remove` does.
 
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through

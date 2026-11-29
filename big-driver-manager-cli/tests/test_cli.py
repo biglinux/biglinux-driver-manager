@@ -104,6 +104,24 @@ class TestExecution(unittest.TestCase):
             ):
                 self.assertEqual(cli.main(argv), 1)
 
+    def test_pamac_never_runs_as_root(self):
+        # Every verb that hands packages to Pamac: gpu remove stands for
+        # kernel, mesa and gpu install, which reach Pamac the same way.
+        with (
+            TemporaryDirectory() as t,
+            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(cli.gpu_cli, "is_root", return_value=True),
+            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            patch.object(cli.gpu_cli, "nvidia_removal", return_value=["nvidia-utils"]),
+            patch.object(cli.gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(cli.gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(cli.kernel_cli.subprocess, "Popen") as popen,
+        ):
+            self.assertEqual(cli.main(["gpu", "remove"]), cli.EXIT_USAGE)
+            with self.assertRaises(cli.PrivilegedRequestError):
+                cli.kernel_cli.run_pamac(["install", "linux-big"])
+        popen.assert_not_called()
+
     def test_removed_package_provided_by_another_is_gone(self):
         # pacman -Qq libgl prints libglvnd, which provides it.
         result = subprocess.CompletedProcess([], 0, stdout="libglvnd\n")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:11-0300\n"
+"POT-Creation-Date: 2026-11-29 00:15-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -133,14 +133,6 @@ msgstr "eksempler:"
 #: usr/bin/big-driver-manager-cli
 msgid "graphics cards and their drivers"
 msgstr "grafikkort og driverne deres"
-
-#: usr/bin/big-driver-manager-cli
-msgid ""
-"install and remove run as your own user, without sudo or pkexec: Pamac asks "
-"for the password itself."
-msgstr ""
-"install og remove kjøres som din egen bruker, uten sudo eller pkexec: Pamac "
-"ber selv om passordet."
 
 #: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
@@ -759,6 +751,14 @@ msgid "Packages:"
 msgstr "Pakker:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac kjører som din egen bruker: kjør dette uten sudo eller pkexec, så ber "
+"Pamac selv om passordet."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "Fjern en kjerne"
 
@@ -1085,6 +1085,13 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Open the Driver Manager"
 msgstr "Åpne Driverbehandling"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "install og remove kjøres som din egen bruker, uten sudo eller pkexec: "
+#~ "Pamac ber selv om passordet."
 
 #~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
 #~ msgstr ""

@@ -170,15 +170,9 @@ def _command(args: argparse.Namespace) -> list[str]:
         return [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
     if not is_root():
         return cli_to_pamac(args.verb, _flags(args), args.packages)
-    # Off live media root came through a kept polkit authorization or sudo:
-    # Pamac run as root would take its answers from whoever holds stdin.
+    # As every Pamac request as root is (kernel_cli.run_pamac), before anything runs.
     if not gpu_cli.LIVE_MARKER.exists():
-        raise PrivilegedRequestError(
-            _(
-                "install and remove run as your own user, without sudo or pkexec: "
-                "Pamac asks for the password itself."
-            )
-        )
+        raise kernel_cli.pamac_as_root_refused()
     # Live media, as root: nobody there to answer Pamac's questions.
     return cli_to_pacman(args.verb, _flags(args), args.packages)
 
@@ -215,13 +209,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb is None:
         parser.print_help()
         return 0
-    if args.verb == "kernel":
-        return kernel_cli.run(args)
-    if args.verb == "gpu":
-        return gpu_cli.run(args)
-    if args.verb == "mesa":
-        return mesa_cli.run(args)
     try:
+        if args.verb == "kernel":
+            return kernel_cli.run(args)
+        if args.verb == "gpu":
+            return gpu_cli.run(args)
+        if args.verb == "mesa":
+            return mesa_cli.run(args)
         command = _command(args)
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
