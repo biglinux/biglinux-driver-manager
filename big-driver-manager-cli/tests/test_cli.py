@@ -2,10 +2,12 @@
 
 import importlib.machinery
 import importlib.util
+import io
 import os
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -136,6 +138,18 @@ class TestExecution(unittest.TestCase):
             ):
                 self.assertEqual(cli.main(argv), 1)
 
+    def test_root_hears_invalid_name_first(self):
+        err = io.StringIO()
+        with (
+            TemporaryDirectory() as t,
+            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            redirect_stderr(err),
+        ):
+            code, _execve = self._run_as_root(["install", "--", "-x"])
+        self.assertEqual(code, cli.EXIT_USAGE)
+        self.assertIn("invalid package name", err.getvalue())
+
     def test_root_refused_before_asking(self):
         for argv in (["kernel", "remove", "linux-big72"], ["mesa", "apply", "stable"]):
             with (
@@ -241,6 +255,7 @@ class TestExecution(unittest.TestCase):
 
     def test_remove_refuses_the_running_kernel(self):
         with (
+            patch.object(cli, "is_root", return_value=False),
             patch.object(
                 cli.KernelManager, "running_kernel_in", return_value="linux72"
             ),

@@ -171,12 +171,14 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
         return False, [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
     if not is_root():
         return True, cli_to_pamac(args.verb, _flags(args), args.packages)
+    # Validated first, so a bad name is reported as one even as root.
+    command = cli_to_pacman(args.verb, _flags(args), args.packages)
     # Pamac never runs as root: refuse_root raises here, before the running
     # kernel is looked up.
     if not gpu_cli.LIVE_MARKER.exists():
         kernel_cli.refuse_root()
     # Live media, as root: nobody there to answer Pamac's questions.
-    return False, cli_to_pacman(args.verb, _flags(args), args.packages)
+    return False, command
 
 
 def _removal_targets(args: argparse.Namespace) -> list[str]:

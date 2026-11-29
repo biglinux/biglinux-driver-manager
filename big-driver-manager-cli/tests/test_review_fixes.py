@@ -745,6 +745,7 @@ class TestPamacSteps(unittest.TestCase):
     def test_failed_initramfs_rebuild_is_reported(self):
         with TemporaryDirectory() as t:
             root = Path(t)
+            owed = root / "var/lib/big-driver-manager/initramfs-rebuild-owed"
             with (
                 patch.object(
                     gpu_cli.gpu_fallback,
@@ -752,12 +753,32 @@ class TestPamacSteps(unittest.TestCase):
                     return_value=[gpu_cli.gpu_fallback.PERSIST_MODPROBE],
                 ),
                 patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
                 patch.object(gpu_cli, "_run", return_value=False),
                 patch.object(gpu_cli, "_error") as error,
             ):
-                gpu_cli._clear_persisted_fallback(Path("/"))
-                gpu_cli._clean_up_nvidia(root)
-        self.assertEqual(error.call_count, 2)
+                self.assertFalse(gpu_cli._clear_persisted_fallback(Path("/")))
+                self.assertFalse(gpu_cli._clean_up_nvidia(root))
+            self.assertEqual(error.call_count, 2)
+            self.assertTrue(owed.exists())
+
+    def test_owed_initramfs_rebuild_retried(self):
+        # The files are gone after the failure: only the record says so.
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            owed = root / "initramfs-rebuild-owed"
+            owed.touch()
+            with (
+                patch.object(gpu_cli.gpu_fallback, "clear_persisted", return_value=[]),
+                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(gpu_cli, "_run", return_value=True) as run,
+            ):
+                self.assertTrue(gpu_cli._clear_persisted_fallback(Path("/")))
+                run.assert_called_once_with(["mkinitcpio", "-P"])
+                self.assertFalse(owed.exists())
+                self.assertTrue(gpu_cli._clear_persisted_fallback(Path("/")))
+                run.assert_called_once()
 
 
 class TestAtomicWriteLeftovers(unittest.TestCase):

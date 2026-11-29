@@ -69,6 +69,9 @@ BROADCOM_OPEN_MODULES = (
 NVIDIA_MODULES_LOAD = "etc/modules-load.d/big-driver-manager-nvidia.conf"
 NVIDIA_POWER_MODPROBE = "etc/modprobe.d/big-driver-manager-nvidia-power.conf"
 NVIDIA_POWER_UDEV = "etc/udev/rules.d/80-big-driver-manager-nvidia-power.rules"
+# An initramfs rebuild that failed after its files were cleared: kept until a
+# rebuild succeeds, since the files no longer show that one is owed.
+INITRAMFS_REBUILD_OWED = Path("/var/lib/big-driver-manager/initramfs-rebuild-owed")
 
 # NVIDIA README, "PCI-Express Runtime D3 (RTD3) Power Management": let the
 # dGPU sleep when idle, and drop the USB/UCSI functions some cards expose,

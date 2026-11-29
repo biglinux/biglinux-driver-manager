@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, "/usr/share/big-driver-manager-cli")
-from core import gpu_fallback, gpu_mode
+from core import gpu, gpu_fallback, gpu_mode
 
 MODPROBE_D = Path("/etc/modprobe.d")
 blacklists = set(MODPROBE_D.glob("*big-driver-manager*"))
@@ -26,6 +26,8 @@ for clear in (
     except OSError as error:
         print(f"big-driver-manager-cli: {error}", file=sys.stderr)
         failed = True
+rebuild_owed = gpu.INITRAMFS_REBUILD_OWED.exists()
+gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
 for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-manager")):
     try:
         directory.rmdir()
@@ -34,10 +36,9 @@ for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-man
 
 # The live system boots the initramfs of its medium. A failed rebuild is the
 # person's to repeat, not a reason to abort the removal.
-if (
-    any(not path.exists() for path in blacklists)
-    and not Path("/livefs-pkgs.txt").exists()
-):
+if (rebuild_owed or any(not path.exists() for path in blacklists)) and not Path(
+    "/livefs-pkgs.txt"
+).exists():
     print("Rebuilding the initramfs without the NVIDIA blacklist")
     if subprocess.run(["mkinitcpio", "-P"], check=False).returncode != 0:
         print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
