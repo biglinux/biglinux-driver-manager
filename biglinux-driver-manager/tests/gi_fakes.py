@@ -218,11 +218,18 @@ class FakeWidget:
             widget = widget._parent
         return widget
 
-    def connect(self, signal_name: str, callback, *extra) -> None:
-        self._signals.setdefault(signal_name, []).append((callback, extra))
+    def connect(self, signal_name: str, callback, *extra) -> tuple:
+        handler = (callback, extra)
+        self._signals.setdefault(signal_name, []).append(handler)
+        return handler
+
+    def disconnect(self, handler: tuple) -> None:
+        for handlers in self._signals.values():
+            if handler in handlers:
+                handlers.remove(handler)
 
     def _emit(self, signal_name: str, *args) -> None:
-        for callback, extra in self._signals.get(signal_name, []):
+        for callback, extra in list(self._signals.get(signal_name, [])):
             callback(self, *args, *extra)
 
     def set_visible(self, value: bool) -> None:

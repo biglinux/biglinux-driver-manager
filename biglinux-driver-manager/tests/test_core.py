@@ -21,6 +21,12 @@ sys.path.insert(
     0,
     os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
 )
+sys.path.insert(0, os.path.dirname(__file__))
+
+from gi_fakes import install_fake_gi
+
+# The dialog tests build ProgressDialog without GTK, as the whole suite does.
+install_fake_gi()
 
 
 class TestCoreUnderTest(unittest.TestCase):
@@ -31,6 +37,8 @@ class TestCoreUnderTest(unittest.TestCase):
         checkout = Path(__file__).resolve().parents[2] / (
             "big-driver-manager-cli/usr/share/big-driver-manager-cli"
         )
+        if os.geteuid() == 0:
+            self.skipTest("root never reads BDM_CLI_DIR (core_path)")
         expected = Path(os.environ.get("BDM_CLI_DIR", checkout)).resolve()
         self.assertTrue(
             Path(core.__file__).resolve().is_relative_to(expected), core.__file__
@@ -315,13 +323,16 @@ class TestGetLtsKernelVersions(unittest.TestCase):
         """On network error, returns DEFAULT_LTS_VERSIONS."""
         mock_urlopen.side_effect = OSError("Connection refused")
         mgr = self._make_manager()
-        mgr._lts_cache_file = (
-            Path(self.enterContext(tempfile.TemporaryDirectory())) / "none.json"
-        )  # no cache
+        mgr._lts_cache_file = self._scratch("none.json")  # no cache
         versions = mgr._get_lts_kernel_versions()
         from core.constants import DEFAULT_LTS_VERSIONS
 
         self.assertEqual(versions, DEFAULT_LTS_VERSIONS)
+
+    def _scratch(self, name: str) -> Path:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        return Path(directory.name) / name
 
     def _feed(self, mock_urlopen, xml: bytes):
         mock_response = MagicMock()
@@ -334,7 +345,7 @@ class TestGetLtsKernelVersions(unittest.TestCase):
     def test_offline_uses_last_fetched_list(self, mock_urlopen):
         """A friend's machine offline showed 6.18 without the LTS badge
         because the hardcoded fallback was stale; the cache avoids that."""
-        cache = Path(self.enterContext(tempfile.TemporaryDirectory())) / "lts.json"
+        cache = self._scratch("lts.json")
         self._feed(
             mock_urlopen,
             b"<rss><channel><item><title>6.18.53: longterm</title></item>"
@@ -357,9 +368,7 @@ class TestGetLtsKernelVersions(unittest.TestCase):
             b"<rss><channel><item><title>login</title></item></channel></rss>",
         )
         mgr = self._make_manager()
-        mgr._lts_cache_file = (
-            Path(self.enterContext(tempfile.TemporaryDirectory())) / "none.json"
-        )
+        mgr._lts_cache_file = self._scratch("none.json")
         from core.constants import DEFAULT_LTS_VERSIONS
 
         self.assertEqual(mgr._get_lts_kernel_versions(), DEFAULT_LTS_VERSIONS)

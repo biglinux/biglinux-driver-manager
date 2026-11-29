@@ -25,7 +25,12 @@ from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui.base_page import BaseSection, present_message
-from ui.kernel_card_builder import KernelTypeInfo, classify_kernel, version_sort_key
+from ui.kernel_card_builder import (
+    KernelTypeInfo,
+    classify_kernel,
+    shown_version,
+    version_sort_key,
+)
 from ui.secureboot_card import SecureBootCard
 
 _ICONS_DIR = os.path.join(
@@ -268,7 +273,7 @@ class KernelSection(BaseSection):
         name_lbl = Gtk.Label()
         name_lbl.set_markup(
             f"<big><b>{GLib.markup_escape_text(running['name'])}</b></big>  "
-            f"<small>{GLib.markup_escape_text(running['version'])}</small>"
+            f"<small>{GLib.markup_escape_text(shown_version(running))}</small>"
         )
         name_lbl.set_halign(Gtk.Align.START)
         name_row.append(name_lbl)
@@ -378,7 +383,7 @@ class KernelSection(BaseSection):
             title_row.append(self._create_badge(badge_text, badge_style))
         text_col.append(title_row)
 
-        subtitle_parts = [kernel.get("installed_version") or kernel["version"]]
+        subtitle_parts = [shown_version(kernel)]
         if ktype.type_desc:
             subtitle_parts.append(ktype.type_desc)
         sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))

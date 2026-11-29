@@ -423,6 +423,28 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
 
+    def test_running_card_shows_installed_version(self):
+        # The repositories already offer the next release candidate.
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        running = {
+            "name": "linux-big",
+            "version": "7.4.0rc2-1",
+            "installed_version": "7.3.1-1",
+            "installed": True,
+        }
+        section.set_preloaded_data([running], "linux-big", [])
+
+        def texts(widget):
+            found = [getattr(widget, "_text", None)]
+            for child in getattr(widget, "_children", []):
+                found.extend(texts(child))
+            return [text for text in found if isinstance(text, str)]
+
+        shown = " ".join(texts(section._running_box))
+        self.assertIn("7.3.1-1", shown)
+        self.assertNotIn("7.4.0rc2", shown)
+
     def test_kernel_mesa_window_settings_and_application(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
@@ -770,6 +792,41 @@ class TestCategoryVisibility(unittest.TestCase):
         self.assertEqual(shown_names(section), {"epson-model-4"})
         self.assertTrue(section._list_box.get_visible())
 
+    def test_error_keeps_retry_over_pending_search(self):
+        items = [
+            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+        ]
+        section = printer_section(self.category_mod, items)
+        glib = self.category_mod.GLib
+        pending = []
+        with (
+            patch.object(
+                glib,
+                "timeout_add",
+                side_effect=lambda _ms, callback: pending.append(callback) or 7,
+            ),
+            patch.object(
+                glib, "source_remove", side_effect=lambda _id: pending.clear()
+            ),
+        ):
+            section._search_entry.set_text("no-such-driver")
+            section._on_search_changed(section._search_entry)
+            section.show_error("boom")
+            for callback in pending:
+                callback()
+        self.assertTrue(section._empty_retry_btn.get_visible())
+
+    def test_hidden_search_filters_nothing(self):
+        many = [make_item(f"scanner-model-{i}", category="scanner") for i in range(8)]
+        section = printer_section(self.category_mod, many)
+        section.set_show_all(True)
+        section._search_entry.set_text("model-3")
+        section._apply_search_filter()
+        # Three drivers after a refresh: no search entry, every driver shown.
+        section.set_items(many[:3])
+        self.assertFalse(section._search_entry.get_visible())
+        self.assertEqual(len(shown_names(section)), 3)
+
     def test_escape_clears_search(self):
         items = [make_item(f"wifi-model-{idx}", category="wifi") for idx in range(8)]
         section = printer_section(self.category_mod, items)
@@ -888,10 +945,16 @@ def detect_without_system(win, window_mod, **failures):
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
             ("PackageManager", MagicMock()),
+            ("detect_network_printers", lambda **_: []),
         ):
             stack.enter_context(patch.object(window_mod, name, value))
         stack.enter_context(
             patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
+        )
+        stack.enter_context(
+            patch.object(
+                window_mod.MesaSection, "_detect_virtual_machine", return_value=False
+            )
         )
         stack.enter_context(
             patch.object(
@@ -926,6 +989,16 @@ class TestDetectionFailure(unittest.TestCase):
                 retry._emit("clicked")
                 self.assertEqual(win._content_state.get_visible_child_name(), "pages")
                 win._start_detection.assert_called_once()
+
+    def test_queued_refresh_success_shows_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, compute_obsolete_kernels=RuntimeError("boom")
+        )
+        self.assertEqual(win._content_state.get_visible_child_name(), "failed")
+        # The refresh queued behind it succeeds, with no Try Again pressed.
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(win._content_state.get_visible_child_name(), "pages")
 
     def test_detection_success_shows_the_pages(self):
         win = build_window(self.window_mod)
@@ -1190,6 +1263,34 @@ def build_mesa(mesa_mod):
         return mesa_mod.MesaSection()
 
 
+class TestVideoSectionStatus(unittest.TestCase):
+    def setUp(self):
+        reload_ui_modules()
+
+    def test_show_all_leaves_section_status(self):
+        # NVIDIA proprietary: Show all lists vulkan-nouveau, which this
+        # computer does not use, so its absence is no missing package.
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        from ui.mesa_data import _PURPOSE_SECTIONS, _init_purpose_sections
+
+        _init_purpose_sections()
+        gaming = next(s for s in _PURPOSE_SECTIONS if s["id"] == "gaming")
+        mesa = build_mesa(mesa_mod)
+        mesa._gpu_vendors = {"nvidia"}
+        mesa._has_nvidia_proprietary = True
+        mesa._active_mesa = "stable"
+        mesa.pkg_manager = MagicMock()
+        mesa.pkg_manager.is_package_installed.side_effect = lambda name: (
+            name != "vulkan-nouveau"
+        )
+        mesa._show_all = True
+        with patch.object(mesa_mod.Gtk.Image, "new_from_icon_name") as icon:
+            mesa._build_purpose_section(gaming)
+        names = [call.args[0] for call in icon.call_args_list]
+        self.assertIn("emblem-ok-symbolic", names)
+        self.assertNotIn("dialog-warning-symbolic", names)
+
+
 class TestMainLoopWork(unittest.TestCase):
     """Clicks and toggles leave pacman and per-row popovers off the main loop."""
 
@@ -1216,6 +1317,22 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
+    def test_plan_without_thread_frees_button(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        button = gtk.Button(label="Install")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod, "present_message") as message,
+        ):
+            thread.return_value.start.side_effect = RuntimeError("no thread")
+            section._on_install_clicked(button, {"name": "linux619"})
+        message.assert_called_once()
+        self.assertTrue(button._sensitive)
+        self.assertFalse(section.planning())
+
     def test_kernel_removal_plan_in_worker(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         gtk = importlib.import_module("gi.repository.Gtk")
@@ -1238,6 +1355,33 @@ class TestMainLoopWork(unittest.TestCase):
         response = dialog.return_value.connect.call_args.args
         self.assertEqual(response[-1], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
+
+    def test_plan_dialog_waits_for_open_dialog(self):
+        # Another operation's progress dialog is open when the plan ends.
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        adw = importlib.import_module("gi.repository.Adw")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.get_modules_for_remove.return_value = []
+        section.kernel_manager.running_kernel_in.return_value = ""
+        section._all_kernels = [{"name": "linux66", "installed": True}]
+        window = adw.ApplicationWindow()
+        section._parent = window
+        progress = adw.Dialog()
+        progress.present(window)
+        button = gtk.Button(label="Remove")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
+        ):
+            section._on_remove_clicked(button, {"name": "linux66"})
+            thread.call_args.kwargs["target"]()
+            dialog.return_value.present.assert_not_called()
+            self.assertTrue(section.planning())
+            progress.close()
+        dialog.return_value.present.assert_called_once()
+        self.assertFalse(section.planning())
 
     def test_video_show_all_runs_no_pacman(self):
         from core import package_manager

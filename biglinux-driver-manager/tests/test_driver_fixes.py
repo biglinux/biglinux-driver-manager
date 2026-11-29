@@ -354,7 +354,12 @@ class TestRecommendationsAvailability(unittest.TestCase):
 
         pkg_manager = MagicMock()
         all_missing, _ = _get_recommendations(
-            {"amd"}, pkg_manager, "stable", False, intel_gen=0, installed_set=set()
+            {"amd"},
+            pkg_manager,
+            "stable",
+            False,
+            intel_gens=frozenset(),
+            installed_set=set(),
         )
         self.assertTrue(all_missing)
         keep = all_missing[0]["name"]
@@ -363,7 +368,7 @@ class TestRecommendationsAvailability(unittest.TestCase):
             pkg_manager,
             "stable",
             False,
-            intel_gen=0,
+            intel_gens=frozenset(),
             installed_set=set(),
             available_set={keep},
         )
@@ -378,7 +383,7 @@ class TestVideoPackageRules(unittest.TestCase):
     libva-nvidia-driver, cuda and opencl-nvidia need the proprietary driver.
     """
 
-    def _both(self, vendors, proprietary, intel_gen):
+    def _both(self, vendors, proprietary, intel_gens):
         from ui.mesa_data import (
             _PURPOSE_SECTIONS,
             _get_recommendations,
@@ -392,27 +397,33 @@ class TestVideoPackageRules(unittest.TestCase):
             MagicMock(),
             "stable",
             proprietary,
-            intel_gen=intel_gen,
+            intel_gens=intel_gens,
             installed_set=set(),
         )
         listed = {
             pkg["name"]
             for section in _PURPOSE_SECTIONS
             for pkg in _section_packages(
-                section, vendors, proprietary, intel_gen, show_all=False
+                section, vendors, proprietary, intel_gens, show_all=False
             )
             if pkg.get("recommend", True)
         }
         return {pkg["name"] for pkg in missing}, listed
 
     def test_intel_gen12_gets_media_driver_only(self):
-        home, page = self._both({"intel"}, False, 12)
+        home, page = self._both({"intel"}, False, frozenset({12}))
         self.assertIn("intel-media-driver", home)
         self.assertNotIn("libva-intel-driver", home)
         self.assertEqual(home, page)
 
+    def test_each_intel_gpu_gets_its_media_driver(self):
+        # Haswell graphics beside an Arc card: each needs its own VAAPI driver.
+        home, page = self._both({"intel"}, False, frozenset({7, 12}))
+        self.assertLessEqual({"intel-media-driver", "libva-intel-driver"}, home)
+        self.assertEqual(home, page)
+
     def test_nouveau_gets_no_proprietary_packages(self):
-        home, page = self._both({"nvidia"}, False, 0)
+        home, page = self._both({"nvidia"}, False, frozenset())
         for name in ("cuda", "opencl-nvidia", "libva-nvidia-driver"):
             self.assertNotIn(name, page)
         # libva-mesa-driver comes with Mesa Stable: listed, not recommended
@@ -438,12 +449,24 @@ class TestIntelGeneration(unittest.TestCase):
                 7,
             ),
             ("HD Graphics 620", 9),
+            ("Crystal Well Integrated Iris Pro Graphics 5200", 7),
+            ("Broadwell-DT/H GT3 [Iris Pro Graphics 6200]", 8),
+            ("Broadwell-DT GT3 [Iris Pro Graphics P6300]", 8),
+            ("Skylake-H GT4 [Iris Pro Graphics P580]", 9),
             ("Alder Lake-P GT2 [Iris Xe Graphics]", 12),
             ("Unknown Graphics Controller", 0),
         ]
         for name, gen in table:
             with self.subTest(name=name):
                 self.assertEqual(_intel_gen_from_name(f"Intel Corporation {name}"), gen)
+
+    def test_unknown_intel_gpu_drops_generation_rules(self):
+        from ui.mesa_data import _intel_generations
+
+        known = {"gpus": [{"intel_gen": 7}, {"intel_gen": 12}, {"name": "AMD"}]}
+        self.assertEqual(_intel_generations(known), {7, 12})
+        unknown = {"gpus": [{"intel_gen": 0}, {"intel_gen": 12}]}
+        self.assertEqual(_intel_generations(unknown), frozenset())
 
     def test_generation_limits_vulkan_and_compute(self):
         # Oracles: Mesa's Vulkan drivers start at Gen 7 (hasvk: Ivy Bridge to
@@ -457,7 +480,7 @@ class TestIntelGeneration(unittest.TestCase):
                 MagicMock(),
                 "stable",
                 False,
-                intel_gen=gen,
+                intel_gens=frozenset({gen}),
                 installed_set=set(),
             )
             return {pkg["name"] for pkg in missing}
@@ -695,6 +718,32 @@ class TestKernelDetectionByModules(unittest.TestCase):
         manual = classify_kernel({"name": "6.20.0-custom", "source": "manual"})
         self.assertIn("accent", [style for _t, style in local.badge_entries])
         self.assertIn("warning", [style for _t, style in manual.badge_entries])
+
+    def test_testing_flag_follows_shown_version(self):
+        from ui.kernel_card_builder import classify_kernel
+
+        for kernel, testing in (
+            ({"name": "linux-big", "version": "7.4.0rc2-1"}, True),
+            # Installed stable, the repositories offer the release candidate.
+            (
+                {
+                    "name": "linux-big",
+                    "version": "7.4.0rc2-1",
+                    "installed_version": "7.3.1-1",
+                },
+                False,
+            ),
+            (
+                {
+                    "name": "linux-big",
+                    "version": "7.3.1-1",
+                    "installed_version": "7.4.0rc1-1",
+                },
+                True,
+            ),
+        ):
+            with self.subTest(kernel=kernel):
+                self.assertEqual(classify_kernel(kernel).is_testing, testing)
 
 
 class TestRunningKernelNeverRemoved(unittest.TestCase):
