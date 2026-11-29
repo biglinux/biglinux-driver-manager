@@ -1239,6 +1239,33 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertEqual(response[-1], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
 
+    def test_plan_dialog_waits_for_open_dialog(self):
+        # Another operation's progress dialog is open when the plan ends.
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        gtk = importlib.import_module("gi.repository.Gtk")
+        adw = importlib.import_module("gi.repository.Adw")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = MagicMock()
+        section.kernel_manager.get_modules_for_remove.return_value = []
+        section.kernel_manager.running_kernel_in.return_value = ""
+        section._all_kernels = [{"name": "linux66", "installed": True}]
+        window = adw.ApplicationWindow()
+        section._parent = window
+        progress = adw.Dialog()
+        progress.present(window)
+        button = gtk.Button(label="Remove")
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
+        ):
+            section._on_remove_clicked(button, {"name": "linux66"})
+            thread.call_args.kwargs["target"]()
+            dialog.return_value.present.assert_not_called()
+            self.assertTrue(section.planning())
+            progress.close()
+        dialog.return_value.present.assert_called_once()
+        self.assertFalse(section.planning())
+
     def test_video_show_all_runs_no_pacman(self):
         from core import package_manager
 

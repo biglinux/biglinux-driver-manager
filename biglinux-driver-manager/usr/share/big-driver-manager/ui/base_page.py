@@ -235,6 +235,17 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         button.set_child(Adw.Spinner())
 
         def finish(callback: Callable, value) -> bool:
+            window = self._get_window()
+            if window is not None and window.get_visible_dialog() is not None:
+                # Another operation's dialog is open, perhaps its progress:
+                # this plan's dialog waits until no dialog is.
+                def retry(*_args) -> None:
+                    if window.get_visible_dialog() is None:
+                        window.disconnect(handler)
+                        GLib.idle_add(finish, callback, value)
+
+                handler = window.connect("notify::visible-dialog", retry)
+                return GLib.SOURCE_REMOVE
             self._planning_button = None
             button.set_label(label)
             button.set_sensitive(True)
