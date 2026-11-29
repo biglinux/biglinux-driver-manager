@@ -770,6 +770,33 @@ class TestCategoryVisibility(unittest.TestCase):
         self.assertEqual(shown_names(section), {"epson-model-4"})
         self.assertTrue(section._list_box.get_visible())
 
+    def test_error_keeps_retry_over_pending_search(self):
+        items = [
+            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+        ]
+        section = printer_section(self.category_mod, items)
+        glib = self.category_mod.GLib
+        with (
+            patch.object(glib, "timeout_add", return_value=7),
+            patch.object(glib, "source_remove") as remove,
+        ):
+            section._search_entry.set_text("no-such-driver")
+            section._on_search_changed(section._search_entry)
+            section.show_error("boom")
+        remove.assert_called_once_with(7)
+        self.assertTrue(section._empty_retry_btn.get_visible())
+
+    def test_hidden_search_filters_nothing(self):
+        many = [make_item(f"scanner-model-{i}", category="scanner") for i in range(8)]
+        section = printer_section(self.category_mod, many)
+        section.set_show_all(True)
+        section._search_entry.set_text("model-3")
+        section._apply_search_filter()
+        # Three drivers after a refresh: no search entry, every driver shown.
+        section.set_items(many[:3])
+        self.assertFalse(section._search_entry.get_visible())
+        self.assertEqual(len(shown_names(section)), 3)
+
     def test_escape_clears_search(self):
         items = [make_item(f"wifi-model-{idx}", category="wifi") for idx in range(8)]
         section = printer_section(self.category_mod, items)

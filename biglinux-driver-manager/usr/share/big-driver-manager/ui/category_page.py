@@ -385,6 +385,10 @@ class CategorySection(BaseSection):
         """Display an error message, and a retry, in place of the items list."""
         self._hide_loading()
         self._failed = True
+        if self._search_timeout_id:
+            # A search typed just before would replace the error and its retry.
+            GLib.source_remove(self._search_timeout_id)
+            self._search_timeout_id = 0
         self._show_empty(
             "dialog-error-symbolic",
             _("Detection Error"),
@@ -661,7 +665,10 @@ class CategorySection(BaseSection):
 
     def _apply_visibility(self) -> None:
         """Show the rows the search, or else the Show all switch, selects."""
-        query = self._search_entry.get_text().strip().lower()
+        # A query left in a hidden search entry would filter rows unseen.
+        query = ""
+        if self._search_entry.get_visible():
+            query = self._search_entry.get_text().strip().lower()
         if self._is_grouped:
             shown = []
             for expander, brand, rows in self._brand_expanders:
