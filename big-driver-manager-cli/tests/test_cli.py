@@ -61,6 +61,7 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
                 patch.object(cli.kernel_cli, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
+                patch.object(cli, "_removal_targets", return_value=[]),
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
                 self.assertEqual(cli.main(list(argv)), 0)
@@ -88,10 +89,30 @@ class TestExecution(unittest.TestCase):
     def test_remove_kept_by_pamac_fails(self):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.KernelManager, "running_kernel_in", return_value=""),
             patch.object(cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(cli, "_still_installed", return_value=["mesa"]),
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
+
+    def test_recursive_removal_keeps_running_kernel(self):
+        # The meta package frees the running kernel it depends on.
+        freed = subprocess.CompletedProcess([], 0, stdout="linux-big\nlinux-big72\n")
+        with (
+            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.subprocess, "run", return_value=freed) as run,
+            patch.object(
+                cli.KernelManager, "running_kernel_owner", return_value="linux-big72"
+            ),
+            patch.object(
+                cli.KernelManager, "get_running_kernel_package", return_value=""
+            ),
+            patch.object(cli.kernel_cli, "run_pamac") as pamac,
+        ):
+            self.assertEqual(cli.main(["remove", "--recursive", "linux-big"]), 1)
+        self.assertEqual(run.call_args.args[0][:2], ["pacman", "-Rsp"])
+        pamac.assert_not_called()
 
     def test_failed_or_declined_pamac_fails(self):
         for argv in (["install", "x"], ["remove", "x"]):
@@ -150,6 +171,7 @@ class TestExecution(unittest.TestCase):
                     patch.object(
                         cli.KernelManager, "running_kernel_in", return_value=""
                     ),
+                    patch.object(cli, "_removal_targets", return_value=[]),
                     patch.object(cli.kernel_cli, "run_pamac") as pamac,
                 ):
                     _code, execve = self._run_as_root(list(argv))

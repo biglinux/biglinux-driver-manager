@@ -179,6 +179,20 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     return False, cli_to_pacman(args.verb, _flags(args), args.packages)
 
 
+def _removal_targets(args: argparse.Namespace) -> list[str]:
+    """The packages a removal takes: with --recursive, the dependencies it frees."""
+    if not args.recursive:
+        return args.packages
+    result = subprocess.run(
+        ["pacman", "-Rsp", "--print-format", "%n", "--", *args.packages],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    # A set pacman cannot resolve fails the removal the same way.
+    return [*args.packages, *result.stdout.split()]
+
+
 def _still_installed(packages: list[str]) -> list[str]:
     result = subprocess.run(
         ["pacman", "-Qq", "--", *packages], capture_output=True, text=True, check=False
@@ -223,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
     if args.verb == "remove":
-        in_use = KernelManager().running_kernel_in(args.packages)
+        in_use = KernelManager().running_kernel_in(_removal_targets(args))
         if in_use:
             print(
                 term.fail(

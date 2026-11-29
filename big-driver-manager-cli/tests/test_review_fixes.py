@@ -587,6 +587,7 @@ class TestPamacSteps(unittest.TestCase):
             code = (
                 "import sys; sys.path.insert(0, sys.argv[1]);"
                 "from core import kernel_cli; kernel_cli.PAMAC = sys.argv[2];"
+                "kernel_cli.is_root = lambda: False;"
                 "sys.exit(kernel_cli.run_pamac([]))"
             )
             child = subprocess.Popen(
@@ -595,8 +596,12 @@ class TestPamacSteps(unittest.TestCase):
                 text=True,
                 start_new_session=True,
             )
-            while "ready" not in child.stdout.readline():
-                pass
+            for line in child.stdout:
+                if "ready" in line:
+                    break
+            else:
+                child.wait(timeout=20)
+                self.fail("fake Pamac never started")
             os.killpg(child.pid, signal.SIGINT)
             out, _ = child.communicate(timeout=20)
         self.assertIn("cancelled", out)
