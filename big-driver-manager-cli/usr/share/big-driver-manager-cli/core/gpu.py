@@ -649,12 +649,17 @@ def write_atomically(target: Path, content: str) -> None:
     prefix = f".{target.name}."
     for leftover in target.parent.iterdir():
         pid = leftover.name.removeprefix(prefix)
-        if (
+        if not (
             leftover.name.startswith(prefix)
             and pid.isdigit()
             and not Path("/proc", pid).exists()
-            and leftover.lstat().st_uid == os.geteuid()
         ):
+            continue
+        try:
+            owned = leftover.lstat().st_uid == os.geteuid()
+        except FileNotFoundError:
+            continue  # another writer cleared it first
+        if owned:
             leftover.unlink(missing_ok=True)
     try:
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
