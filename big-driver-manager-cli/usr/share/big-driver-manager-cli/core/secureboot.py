@@ -91,9 +91,10 @@ def read_record(path: Path = _RECORD) -> dict | None:
     """What big-secureboot recorded as root; None when there is no record or
     it cannot be read."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    return record if isinstance(record, dict) else None
 
 
 def state(

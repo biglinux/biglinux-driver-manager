@@ -197,6 +197,8 @@ class TestManager(unittest.TestCase):
             self.assertEqual(manager.current_state(), SB_OFF)
             record.write_text("not json", encoding="utf-8")
             self.assertEqual(manager.current_state(), FAILED)
+            record.write_text('["not", "a", "record"]', encoding="utf-8")
+            self.assertEqual(manager.current_state(), FAILED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
             self.assertEqual(manager.current_state(), UNAVAILABLE)
 
