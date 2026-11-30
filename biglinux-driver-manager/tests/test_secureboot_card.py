@@ -112,6 +112,17 @@ class TestSecureBootCard(unittest.TestCase):
                 self.assertEqual(bool(progress.errors), not ready)
                 self.assertEqual(self.card._state, after)
 
+    def test_enrolled_key_promises_no_blue_screen(self):
+        # Set up again with the key already enrolled: what is left is the
+        # firmware switch, or nothing, never the blue screen.
+        for after in (self.sb.SB_OFF, self.sb.ACTIVE):
+            with self.subTest(after=after):
+                self.card.refresh = MagicMock(
+                    side_effect=lambda then=None, after=after: then and then(after)
+                )
+                progress = self._run(self.sb.OFF, success=True)
+                self.assertEqual(progress.success, [self.mod.state_text(after)])
+
     def test_disable_removes_and_reports_a_failure(self):
         progress = self._run(self.sb.ACTIVE, success=False)
         self.assertEqual(progress.shown, ["Disabling Secure Boot"])

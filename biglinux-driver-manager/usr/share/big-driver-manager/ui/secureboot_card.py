@@ -267,15 +267,22 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self.refresh()
 
     def _report_enabled(self, hint: str | None, state: str) -> bool:
-        ready = state in (PENDING, SB_OFF, ACTIVE)
+        # With the key already enrolled there is no blue screen: what is left
+        # is what the card says for that state.
+        if state == PENDING:
+            done = _(
+                "Secure Boot is set up. Restart and confirm the key on the blue screen."
+            )
+        else:
+            done = state_text(state)
         self._report_operation_result(
-            ready,
-            _("Secure Boot is set up. Restart and confirm the key on the blue screen."),
+            state in (PENDING, SB_OFF, ACTIVE),
+            done,
             _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),
             hint,
-            reboot=ready,
+            reboot=state in (PENDING, SB_OFF),
         )
         return self._show_state(state)
