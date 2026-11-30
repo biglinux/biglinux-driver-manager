@@ -27,7 +27,12 @@ from core.secureboot import (
 )
 
 # What big-secureboot records once it set itself up, with the key requested.
-SET_UP = {"loaders": "yes", "boot_entry": "yes", "key": "pending"}
+SET_UP = {
+    "loaders": "yes",
+    "boot_entry": "yes",
+    "signed_kernel": "yes",
+    "key": "pending",
+}
 
 
 def _state(**overrides):
@@ -69,6 +74,11 @@ class TestState(unittest.TestCase):
             ),
             FAILED,
         )
+
+    def test_no_signed_kernel_fails(self):
+        # With no kernel the CA signed, turning Secure Boot on stops the boot.
+        unsigned = {**SET_UP, "key": "enrolled", "signed_kernel": "no"}
+        self.assertEqual(_state(installed=True, record=unsigned), FAILED)
 
     def test_a_key_skipped_on_the_blue_screen_is_missing(self):
         self.assertEqual(
@@ -169,7 +179,8 @@ class TestManager(unittest.TestCase):
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
         record = root / "status.json"
         record.write_text(
-            '{"loaders":"yes","boot_entry":"yes","key":"enrolled"}', encoding="utf-8"
+            '{"loaders":"yes","boot_entry":"yes","signed_kernel":"yes","key":"enrolled"}',
+            encoding="utf-8",
         )
         with (
             patch.object(secureboot, "_EFI_DIR", root),
