@@ -80,6 +80,11 @@ class TestState(unittest.TestCase):
         unsigned = {**SET_UP, "key": "enrolled", "signed_kernel": "no"}
         self.assertEqual(_state(installed=True, record=unsigned), FAILED)
 
+    def test_firmware_refusing_shim_after_setup_fails(self):
+        # The third-party CA turned off once set up: shim would not start.
+        refused = {**SET_UP, "key": "enrolled", "firmware_trusts_shim": "no"}
+        self.assertEqual(_state(installed=True, record=refused), FAILED)
+
     def test_a_key_skipped_on_the_blue_screen_is_missing(self):
         self.assertEqual(
             _state(installed=True, record={**SET_UP, "key": "missing"}), KEY_MISSING

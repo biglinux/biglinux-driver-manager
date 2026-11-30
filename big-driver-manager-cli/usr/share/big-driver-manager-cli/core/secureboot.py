@@ -49,7 +49,7 @@ UNAVAILABLE = "unavailable"  # not BigCommunity, or not UEFI: nothing to show
 NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
 NO_SPACE = "no_space"  # no room in the firmware for the key
 OFF = "off"  # can be enabled
-FAILED = "failed"  # installed, but the loaders, the boot entry or a signed kernel are missing
+FAILED = "failed"  # installed, but something the boot needs is missing or refused
 KEY_MISSING = "key_missing"  # set up, but the key is neither enrolled nor requested
 PENDING = "pending"  # the key waits for the blue screen of the next boot
 SB_OFF = "sb_off"  # key enrolled: Secure Boot to turn on in the firmware
@@ -120,6 +120,7 @@ def state(
         or record.get("loaders") != "yes"
         or record.get("boot_entry") != "yes"
         or record.get("signed_kernel") != "yes"
+        or record.get("firmware_trusts_shim") == "no"
     ):
         return FAILED
     key = record.get("key")
