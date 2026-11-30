@@ -21,6 +21,7 @@ from core.secureboot import (
     KEY_MISSING,
     MOK_PASSWORD,
     NO_CA,
+    NO_KERNEL,
     NO_SPACE,
     OFF,
     PENDING,
@@ -62,6 +63,12 @@ def state_text(state: str) -> str:
         return _(
             "The firmware does not have enough free space to add the "
             "BigLinux key. Old crash reports it keeps usually fill it."
+        )
+    if state == NO_KERNEL:
+        return _(
+            "No installed kernel is signed with the BigLinux key: with Secure "
+            "Boot on, this computer would not start. Install linux-big, then "
+            "open this page again."
         )
     if state == FAILED:
         return _(
@@ -164,7 +171,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._text.set_text(state_text(state))
         enabling = state in (OFF, FAILED, KEY_MISSING)
         # Enabling would not work here: nothing to click until it is fixed.
-        self._button.set_visible(state not in (NO_CA, NO_SPACE))
+        self._button.set_visible(state not in (NO_CA, NO_SPACE, NO_KERNEL))
         if state == OFF:
             self._button.set_label(_("Enable"))
         elif state == FAILED:

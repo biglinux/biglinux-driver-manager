@@ -7,8 +7,11 @@ GRUB signed with the BigLinux key in the ESP, adds their boot entry and
 the kexec and IOMMU settings Easy Anti-Cheat checks, and schedules the key,
 which the user confirms once on the blue screen of the next boot
 (MokManager). Booted with Secure Boot, linux-big locks itself down. Removing
-the package takes all that out again. So enabling is installing, disabling is removing, both through
-the command line's usual pacman verbs; nothing here needs root.
+the package takes all that out again. So enabling is installing and
+disabling is removing, both through the command line's usual pacman verbs.
+Repairing an incomplete setup runs "big-secureboot enable" again, as root
+through pkexec, the one call here that does not go through
+big-driver-manager-cli.
 
 The state is read without root, too:
 
@@ -49,7 +52,8 @@ UNAVAILABLE = "unavailable"  # not BigCommunity, or not UEFI: nothing to show
 NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
 NO_SPACE = "no_space"  # no room in the firmware for the key
 OFF = "off"  # can be enabled
-FAILED = "failed"  # installed, but something the boot needs is missing or refused
+FAILED = "failed"  # installed, but the loaders or the boot entry are missing
+NO_KERNEL = "no_kernel"  # set up, but no kernel signed with the BigLinux key
 KEY_MISSING = "key_missing"  # set up, but the key is neither enrolled nor requested
 PENDING = "pending"  # the key waits for the blue screen of the next boot
 SB_OFF = "sb_off"  # key enrolled: Secure Boot to turn on in the firmware
@@ -120,10 +124,13 @@ def state(
         not record
         or record.get("loaders") != "yes"
         or record.get("boot_entry") != "yes"
-        or record.get("signed_kernel") != "yes"
-        or record.get("firmware_trusts_shim") == "no"
     ):
         return FAILED
+    # Neither is something setting up again can fix.
+    if record.get("firmware_trusts_shim") == "no":
+        return NO_CA
+    if record.get("signed_kernel") != "yes":
+        return NO_KERNEL
     key = record.get("key")
     if key == "pending":
         return PENDING
@@ -133,7 +140,7 @@ def state(
 
 
 class SecureBootManager(BaseManager):
-    """Reads the state and installs or removes big-secureboot."""
+    """Reads the state, installs or removes big-secureboot, and repairs it."""
 
     def __init__(self, package_manager, repo_packages, **kwargs) -> None:
         """*package_manager* answers is_package_installed(); *repo_packages*

@@ -12,6 +12,7 @@ from core.secureboot import (
     FAILED,
     KEY_MISSING,
     NO_CA,
+    NO_KERNEL,
     NO_SPACE,
     NVRAM_NEEDED,
     OFF,
@@ -75,15 +76,15 @@ class TestState(unittest.TestCase):
             FAILED,
         )
 
-    def test_no_signed_kernel_fails(self):
+    def test_no_signed_kernel_blocks(self):
         # With no kernel the CA signed, turning Secure Boot on stops the boot.
         unsigned = {**SET_UP, "key": "enrolled", "signed_kernel": "no"}
-        self.assertEqual(_state(installed=True, record=unsigned), FAILED)
+        self.assertEqual(_state(installed=True, record=unsigned), NO_KERNEL)
 
-    def test_firmware_refusing_shim_after_setup_fails(self):
+    def test_firmware_refusing_shim_after_setup(self):
         # The third-party CA turned off once set up: shim would not start.
         refused = {**SET_UP, "key": "enrolled", "firmware_trusts_shim": "no"}
-        self.assertEqual(_state(installed=True, record=refused), FAILED)
+        self.assertEqual(_state(installed=True, record=refused), NO_CA)
 
     def test_a_key_skipped_on_the_blue_screen_is_missing(self):
         self.assertEqual(

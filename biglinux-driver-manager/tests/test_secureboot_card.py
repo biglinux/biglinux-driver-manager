@@ -67,7 +67,7 @@ class TestSecureBootCard(unittest.TestCase):
                 self.assertEqual(self.card._button.get_label(), label)
 
     def test_no_button_where_enabling_would_not_work(self):
-        for state in (self.sb.NO_CA, self.sb.NO_SPACE):
+        for state in (self.sb.NO_CA, self.sb.NO_SPACE, self.sb.NO_KERNEL):
             with self.subTest(state=state):
                 self.card._show_state(state)
                 self.assertTrue(self.card.get_visible())
@@ -88,7 +88,12 @@ class TestSecureBootCard(unittest.TestCase):
         manager.last_error_hint = None
         self.card.manager = manager
         self.card._on_response(None, "go")
-        action = manager.enable if state == self.sb.OFF else manager.disable
+        if state == self.sb.OFF:
+            action = manager.enable
+        elif state in (self.sb.FAILED, self.sb.KEY_MISSING):
+            action = manager.repair
+        else:
+            action = manager.disable
         action.assert_called_once()
         complete = action.call_args.kwargs["complete_callback"]
         complete(success)
@@ -120,7 +125,7 @@ class TestSecureBootCard(unittest.TestCase):
                 self.card.refresh = MagicMock(
                     side_effect=lambda then=None, after=after: then and then(after)
                 )
-                progress = self._run(self.sb.OFF, success=True)
+                progress = self._run(self.sb.FAILED, success=True)
                 self.assertEqual(progress.success, [self.mod.state_text(after)])
 
     def test_disable_removes_and_reports_a_failure(self):
