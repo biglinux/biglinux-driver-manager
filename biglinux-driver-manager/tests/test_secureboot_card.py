@@ -54,7 +54,10 @@ class TestSecureBootCard(unittest.TestCase):
     def test_every_state_says_something_and_offers_one_action(self):
         for state, label in (
             (self.sb.OFF, "Enable"),
+            (self.sb.FAILED, "Set up again"),
+            (self.sb.KEY_MISSING, "Request the key again"),
             (self.sb.PENDING, "Disable"),
+            (self.sb.SB_OFF, "Disable"),
             (self.sb.ACTIVE, "Disable"),
         ):
             with self.subTest(state=state):
@@ -91,11 +94,23 @@ class TestSecureBootCard(unittest.TestCase):
         complete(success)
         return progress
 
-    def test_enable_installs_and_reports(self):
-        progress = self._run(self.sb.OFF, success=True)
-        self.assertEqual(progress.shown, ["Enabling Secure Boot"])
-        self.assertTrue(progress.success)
-        self.card.refresh.assert_called()
+    def test_enable_reports_the_state_it_left(self):
+        # Pamac succeeds even when the install script's enable failed: the
+        # state read afterwards decides between "restart" and a failure.
+        for after, ready in (
+            (self.sb.PENDING, True),
+            (self.sb.FAILED, False),
+            (self.sb.KEY_MISSING, False),
+        ):
+            with self.subTest(after=after):
+                self.card.refresh = MagicMock(
+                    side_effect=lambda then=None, after=after: then and then(after)
+                )
+                progress = self._run(self.sb.OFF, success=True)
+                self.assertEqual(progress.shown, ["Enabling Secure Boot"])
+                self.assertEqual(bool(progress.success), ready)
+                self.assertEqual(bool(progress.errors), not ready)
+                self.assertEqual(self.card._state, after)
 
     def test_disable_removes_and_reports_a_failure(self):
         progress = self._run(self.sb.ACTIVE, success=False)

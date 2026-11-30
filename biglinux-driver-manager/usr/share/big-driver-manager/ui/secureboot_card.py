@@ -17,11 +17,14 @@ gi.require_version("Adw", "1")
 from core.package_manager import PackageManager, fetch_repo_package_set
 from core.secureboot import (
     ACTIVE,
+    FAILED,
+    KEY_MISSING,
     MOK_PASSWORD,
     NO_CA,
     NO_SPACE,
     OFF,
     PENDING,
+    SB_OFF,
     UNAVAILABLE,
     SecureBootManager,
 )
@@ -60,17 +63,29 @@ def state_text(state: str) -> str:
             "The firmware does not have enough free space to add the "
             "BigLinux key. Old crash reports it keeps usually fill it."
         )
+    if state == FAILED:
+        return _(
+            "Secure Boot was not set up completely: with it on, this "
+            "computer would not start. Set it up again."
+        )
+    if state == KEY_MISSING:
+        return _(
+            "The BigLinux key is not enrolled: the blue screen was skipped, "
+            "or its request was lost. Request it again, then restart and "
+            "confirm it."
+        )
     if state == PENDING:
         return "\n".join(
             [
-                _("Two steps are left, each done only once:"),
-                "1. " + confirm_steps(),
-                "2. "
-                + _(
-                    "Turn on Secure Boot in the computer's firmware settings "
-                    "(UEFI), if it is off."
-                ),
+                _("One step is left, done only once:"),
+                confirm_steps(),
+                _("Only then turn on Secure Boot in the firmware settings."),
             ]
+        )
+    if state == SB_OFF:
+        return _(
+            "The BigLinux key is enrolled. Turn on Secure Boot in the "
+            "computer's firmware settings (UEFI) to finish."
         )
     if state == ACTIVE:
         return _(
@@ -131,25 +146,33 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
 
     # -- state ---------------------------------------------------------
 
-    def refresh(self) -> None:
-        """Read the state off the main loop (pacman -Slq can take a while)."""
-        threading.Thread(target=self._read_state, daemon=True).start()
+    def refresh(self, then=None) -> None:
+        """Read the state off the main loop (pacman -Slq can take a while),
+        then show it, or hand it to `then` on the main loop."""
+        threading.Thread(target=self._read_state, args=(then,), daemon=True).start()
 
-    def _read_state(self) -> None:
+    def _read_state(self, then) -> None:
         try:
             state = self.manager.current_state()
         except Exception:  # noqa: BLE001 - never let the card break the kernel page
             state = UNAVAILABLE
-        GLib.idle_add(self._show_state, state)
+        GLib.idle_add(then or self._show_state, state)
 
     def _show_state(self, state: str) -> bool:
         self._state = state
         self.set_visible(state != UNAVAILABLE)
         self._text.set_text(state_text(state))
-        enabling = state == OFF
+        enabling = state in (OFF, FAILED, KEY_MISSING)
         # Enabling would not work here: nothing to click until it is fixed.
         self._button.set_visible(state not in (NO_CA, NO_SPACE))
-        self._button.set_label(_("Enable") if enabling else _("Disable"))
+        if state == OFF:
+            self._button.set_label(_("Enable"))
+        elif state == FAILED:
+            self._button.set_label(_("Set up again"))
+        elif state == KEY_MISSING:
+            self._button.set_label(_("Request the key again"))
+        else:
+            self._button.set_label(_("Disable"))
         self._button.remove_css_class(
             "destructive-action" if enabling else "suggested-action"
         )
@@ -161,6 +184,10 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     # -- actions -------------------------------------------------------
 
     def _on_button_clicked(self, _button: Gtk.Button) -> None:
+        # Setting up again only completes what enabling started: no question.
+        if self._state in (FAILED, KEY_MISSING):
+            self._on_response(None, "go")
+            return
         dialog = Adw.AlertDialog()
         if self._state == OFF:
             dialog.set_heading(_("Enable Secure Boot?"))
@@ -200,12 +227,17 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         dialog.connect("response", self._on_response)
         dialog.present(self.get_root())
 
-    def _on_response(self, _dialog: Adw.AlertDialog, response: str) -> None:
+    def _on_response(self, _dialog: Adw.AlertDialog | None, response: str) -> None:
         if response != "go":
             return
-        enabling = self._state == OFF
+        enabling = self._state in (OFF, FAILED, KEY_MISSING)
         title = _("Enabling Secure Boot") if enabling else _("Disabling Secure Boot")
-        action = self.manager.enable if enabling else self.manager.disable
+        if self._state == OFF:
+            action = self.manager.enable
+        elif enabling:
+            action = self.manager.repair
+        else:
+            action = self.manager.disable
         self._button.set_sensitive(False)
         self._start_package_operation(
             self.manager,
@@ -217,16 +249,33 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     def _on_done(self, enabling: bool, success: bool, hint: str | None) -> None:
         self._button.set_sensitive(True)
         PackageManager.get_default().invalidate_cache()
+        if enabling and success:
+            # Pamac reports success even when the install script's
+            # "enable" failed: only the state says the restart is safe.
+            self.refresh(functools.partial(self._report_enabled, hint))
+            return
         self._report_operation_result(
             success,
-            _("Secure Boot is set up. Restart to confirm the key.")
-            if enabling
-            else _("Secure Boot setup removed."),
+            _("Secure Boot setup removed."),
             _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),
             hint,
-            reboot=enabling,
+            reboot=False,
         )
         self.refresh()
+
+    def _report_enabled(self, hint: str | None, state: str) -> bool:
+        ready = state in (PENDING, SB_OFF, ACTIVE)
+        self._report_operation_result(
+            ready,
+            _("Secure Boot is set up. Restart and confirm the key on the blue screen."),
+            _(
+                "Could not change the Secure Boot setup. Check the terminal "
+                "output for details."
+            ),
+            hint,
+            reboot=ready,
+        )
+        return self._show_state(state)

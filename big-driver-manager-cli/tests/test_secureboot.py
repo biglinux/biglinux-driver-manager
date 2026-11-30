@@ -9,12 +9,15 @@ from unittest.mock import patch
 from core import secureboot
 from core.secureboot import (
     ACTIVE,
+    FAILED,
+    KEY_MISSING,
     NO_CA,
     NO_SPACE,
     NVRAM_NEEDED,
     OFF,
     PACKAGE,
     PENDING,
+    SB_OFF,
     UNAVAILABLE,
     SecureBootManager,
     firmware_trusts_shim,
@@ -22,6 +25,9 @@ from core.secureboot import (
     secure_boot_enabled,
     state,
 )
+
+# What big-secureboot records once it set itself up, with the key requested.
+SET_UP = {"loaders": "yes", "boot_entry": "yes", "key": "pending"}
 
 
 def _state(**overrides):
@@ -38,12 +44,36 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(available=False), UNAVAILABLE)
 
     def test_installed_counts_even_if_no_repository_has_it(self):
-        self.assertEqual(_state(available=False, installed=True), PENDING)
+        self.assertEqual(
+            _state(available=False, installed=True, record=SET_UP), PENDING
+        )
 
     def test_the_way_to_the_anti_cheat_boot(self):
+        enrolled = {**SET_UP, "key": "enrolled"}
         self.assertEqual(_state(), OFF)
-        self.assertEqual(_state(installed=True), PENDING)
-        self.assertEqual(_state(installed=True, secure_boot=True), ACTIVE)
+        self.assertEqual(_state(installed=True, record=SET_UP), PENDING)
+        self.assertEqual(_state(installed=True, record=enrolled), SB_OFF)
+        self.assertEqual(
+            _state(installed=True, record=enrolled, secure_boot=True), ACTIVE
+        )
+
+    def test_a_setup_that_did_not_finish_is_not_shown_as_pending(self):
+        # Secure Boot turned on now would not start: the card must say so.
+        self.assertEqual(_state(installed=True), FAILED)
+        self.assertEqual(
+            _state(installed=True, record={**SET_UP, "boot_entry": "no"}), FAILED
+        )
+        self.assertEqual(
+            _state(
+                installed=True, record={**SET_UP, "loaders": "no"}, secure_boot=True
+            ),
+            FAILED,
+        )
+
+    def test_a_key_skipped_on_the_blue_screen_is_missing(self):
+        self.assertEqual(
+            _state(installed=True, record={**SET_UP, "key": "missing"}), KEY_MISSING
+        )
 
     def test_firmware_that_would_refuse_shim_blocks_enabling(self):
         self.assertEqual(_state(trusts_shim=False), NO_CA)
@@ -52,7 +82,9 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(free=None), OFF)  # not reported: no block
 
     def test_once_installed_the_checks_no_longer_matter(self):
-        self.assertEqual(_state(installed=True, trusts_shim=False, free=0), PENDING)
+        self.assertEqual(
+            _state(installed=True, trusts_shim=False, free=0, record=SET_UP), PENDING
+        )
 
     def test_secure_boot_alone_is_not_ours(self):
         # Secure Boot on with another distribution's chain: still to enable.
@@ -135,13 +167,20 @@ class TestManager(unittest.TestCase):
         root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
+        record = root / "status.json"
+        record.write_text(
+            '{"loaders":"yes","boot_entry":"yes","key":"enrolled"}', encoding="utf-8"
+        )
         with (
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", variable),
+            patch.object(secureboot, "_RECORD", record),
         ):
             self.assertEqual(manager.current_state(), ACTIVE)
             variable.write_bytes(b"\x06\x00\x00\x00\x00")
-            self.assertEqual(manager.current_state(), PENDING)
+            self.assertEqual(manager.current_state(), SB_OFF)
+            record.write_text("not json", encoding="utf-8")
+            self.assertEqual(manager.current_state(), FAILED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
             self.assertEqual(manager.current_state(), UNAVAILABLE)
 

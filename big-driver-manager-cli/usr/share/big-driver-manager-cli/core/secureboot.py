@@ -14,15 +14,18 @@ The state is read without root, too:
 
 - UEFI: /sys/firmware/efi exists.
 - Secure Boot on: the SecureBoot EFI variable, which any user may read.
-- The key enrolled: not readable by a user (MokListRT is root's), but implied:
-  with Secure Boot on, a system with big-secureboot only boots through its
-  shim and GRUB once the key is enrolled.
+- The rest (loaders in the ESP, the boot entry, the key enrolled or still
+  pending): root's, so big-secureboot records it at each boot and after each
+  change in /run/big-secureboot/status.json, which any user may read. An
+  installed package with no record never finished setting itself up.
 """
 
+import json
 import os
 from pathlib import Path
 
 from core.base_manager import BaseManager
+from core.privileged import PKEXEC
 
 PACKAGE = "big-secureboot"
 # The password the package sets for the blue screen (big-secureboot enable).
@@ -32,6 +35,7 @@ _EFI_DIR = Path("/sys/firmware/efi")
 _SECURE_BOOT_VAR = _EFI_DIR / "efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
 _DB_VAR = _EFI_DIR / "efivars/db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
 _EFIVARS = _EFI_DIR / "efivars"
+_RECORD = Path("/run/big-secureboot/status.json")
 # shim is signed with Microsoft's CAs for other systems. "Secured-core" PCs
 # leave both out of db until "Allow Microsoft 3rd Party UEFI CA" is turned
 # on in the firmware settings: shim would never start there.
@@ -45,7 +49,10 @@ UNAVAILABLE = "unavailable"  # not BigCommunity, or not UEFI: nothing to show
 NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
 NO_SPACE = "no_space"  # no room in the firmware for the key
 OFF = "off"  # can be enabled
-PENDING = "pending"  # installed; key to confirm and/or Secure Boot to turn on
+FAILED = "failed"  # installed, but the loaders or the boot entry are missing
+KEY_MISSING = "key_missing"  # set up, but the key is neither enrolled nor requested
+PENDING = "pending"  # the key waits for the blue screen of the next boot
+SB_OFF = "sb_off"  # key enrolled: Secure Boot to turn on in the firmware
 ACTIVE = "active"  # Secure Boot on with the BigLinux key: locked down
 
 
@@ -80,6 +87,15 @@ def nvram_free(path: Path = _EFIVARS) -> int | None:
     return info.f_bavail * info.f_frsize
 
 
+def read_record(path: Path = _RECORD) -> dict | None:
+    """What big-secureboot recorded as root; None when there is no record or
+    it cannot be read."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def state(
     *,
     uefi: bool,
@@ -88,6 +104,7 @@ def state(
     secure_boot: bool,
     trusts_shim: bool = True,
     free: int | None = None,
+    record: dict | None = None,
 ) -> str:
     """Where a machine is on the way to the anti-cheat boot."""
     if not uefi or not (available or installed):
@@ -98,9 +115,18 @@ def state(
         if free is not None and free < NVRAM_NEEDED:
             return NO_SPACE
         return OFF
-    if not secure_boot:
+    if (
+        not record
+        or record.get("loaders") != "yes"
+        or record.get("boot_entry") != "yes"
+    ):
+        return FAILED
+    key = record.get("key")
+    if key == "pending":
         return PENDING
-    return ACTIVE
+    if key != "enrolled":
+        return KEY_MISSING
+    return ACTIVE if secure_boot else SB_OFF
 
 
 class SecureBootManager(BaseManager):
@@ -121,12 +147,27 @@ class SecureBootManager(BaseManager):
             secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),
             trusts_shim=firmware_trusts_shim(_DB_VAR),
             free=nvram_free(_EFIVARS),
+            record=read_record(_RECORD),
         )
 
     def enable(self, **callbacks) -> None:
         """Install big-secureboot through Pamac, which asks first; its install
         script enables it."""
         self.run_pamac_installer(install=[PACKAGE], **callbacks)
+
+    def repair(self, **callbacks) -> None:
+        """Run big-secureboot enable again, as root: it puts back what is
+        missing and requests the key again when it was lost."""
+        self._thread_launcher(
+            self._run_command,
+            (
+                [PKEXEC, "/usr/bin/big-secureboot", "enable"],
+                callbacks.get("status_callback"),
+                callbacks.get("output_callback"),
+                callbacks.get("complete_callback"),
+                "Secure Boot",
+            ),
+        )
 
     def disable(self, **callbacks) -> None:
         """Remove big-secureboot alone through Pamac: its dependencies
