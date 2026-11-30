@@ -11,41 +11,137 @@ from core.gpu import PciDevice
 
 VGA = 0x030000
 ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
+SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
 
 
+def _leave_fallback_state(root: Path) -> None:
+    """The files an earlier nouveau fallback and the safe-video memory leave."""
+    for relative in (
+        gpu_fallback.PERSIST_MODPROBE,
+        gpu_fallback.PERSIST_MODULES_LOAD,
+        gpu_fallback.PERSIST_REASON,
+        *gpu_fallback.SAFE_VIDEO_REMEMBERED,
+    ):
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        (root / relative).write_text("earlier\n")
+
+
 class TestHelpers(unittest.TestCase):
-    def test_graphical_session(self):
-        greeter = {
-            "Type": "wayland",
-            "Class": "greeter",
-            "State": "online",
-            "Remote": "no",
-        }
-        user = {"Type": "x11", "Class": "user", "State": "active", "Remote": "no"}
-        tty = {"Type": "tty", "Class": "user", "State": "active", "Remote": "no"}
+    def test_remote_sessions_are_no_screen(self):
         ssh = {"Type": "x11", "Class": "user", "State": "active", "Remote": "yes"}
-        self.assertTrue(gpu_fallback.graphical_session([tty, greeter]))
-        self.assertTrue(gpu_fallback.graphical_session([user]))
-        self.assertFalse(gpu_fallback.graphical_session([tty, ssh]))
-        self.assertFalse(gpu_fallback.graphical_session([]))
+        closing = {"Type": "x11", "Class": "user", "State": "closing", "Remote": "no"}
+        self.assertFalse(gpu_fallback.visible_session([ssh, closing]))
+        self.assertFalse(gpu_fallback.visible_session([]))
+
+    def test_sddm_keeps_its_greeter_environment(self):
+        # SDDM's order: /usr/lib/sddm/sddm.conf.d, then /etc/sddm.conf.d, each
+        # sorted, then /etc/sddm.conf; the last GreeterEnvironment wins.
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            for relative, text in (
+                ("usr/lib/sddm/sddm.conf.d/a.conf", "GreeterEnvironment=OLD=1\n"),
+                (
+                    "usr/lib/sddm/sddm.conf.d/b.conf",
+                    (
+                        "[General]\n"
+                        "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell, "
+                        "LIBGL_ALWAYS_SOFTWARE=0 # comment\n"
+                        "[Wayland]\nGreeterEnvironment=WRONG=1\n"
+                    ),
+                ),
+                (
+                    "etc/sddm.conf.d/10-wayland.conf",
+                    "[Theme]\n# coment\xe1rio\nCurrent=x\n",
+                ),
+                ("etc/sddm.conf.d/.hidden.conf", "GreeterEnvironment=HIDDEN=1\n"),
+                # BigLinux's autologin, sorted before the link.
+                ("etc/sddm.conf.d/zz-biglinux-autologin.conf", "[Autologin]\nUser=a\n"),
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_bytes(text.encode("latin-1"))
+            (root / "etc/sddm.conf.d" / gpu_fallback.SDDM_SAFE_VIDEO_LINK).write_text(
+                "GreeterEnvironment=STALE=1\n"
+            )
+            config = gpu_fallback.sddm_greeter_config(root)
+            # Read after the link, sddm.conf's GreeterEnvironment would win.
+            (root / "etc/sddm.conf").write_text("GreeterEnvironment=MINE=1\n")
+            self.assertIsNone(gpu_fallback.sddm_greeter_config(root))
+        self.assertEqual(
+            config.splitlines(),
+            [
+                "[General]",
+                "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell,"
+                + ",".join(gpu_fallback.SAFE_VIDEO_TEXT.splitlines()),
+            ],
+        )
+
+    def test_empty_sddm_value_clears_earlier(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            for relative, text in (
+                (
+                    "usr/lib/sddm/sddm.conf.d/a.conf",
+                    "GreeterEnvironment=QT_SCALE_FACTOR=2\n",
+                ),
+                ("etc/sddm.conf.d/10-reset.conf", "[General]\nGreeterEnvironment=\n"),
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_text(text)
+            config = gpu_fallback.sddm_greeter_config(root)
+        self.assertNotIn("QT_SCALE_FACTOR", config)
+
+    def test_late_sddm_file_wins(self):
+        with TemporaryDirectory() as t:
+            late = Path(t) / "etc/sddm.conf.d/zzzz.conf"
+            late.parent.mkdir(parents=True)
+            late.write_text("[General]\nGreeterEnvironment=MINE=1\n")
+            self.assertIsNone(gpu_fallback.sddm_greeter_config(Path(t)))
+
+    def test_session_counts_while_its_compositor_draws(self):
+        def session(kind, role):
+            return {
+                "Type": kind,
+                "Class": role,
+                "State": "active",
+                "Remote": "no",
+                "User": "949",
+            }
+
+        for kind, role, drawing, shown in (
+            # Plasma Login, GDM, SDDM on Wayland, greetd's BigLinux greeter.
+            ("wayland", "greeter", True, True),
+            ("wayland", "greeter", False, False),
+            # Xorg draws as root; text shows on the console as it is, a
+            # compositor greetd starts from a text session included.
+            ("x11", "greeter", False, True),
+            ("tty", "greeter", False, True),
+            ("tty", "user", False, True),
+            ("wayland", "user", False, True),
+        ):
+            with self.subTest(kind=kind, role=role, drawing=drawing):
+                asked = []
+
+                def draws(uid, drawing=drawing, asked=asked):
+                    asked.append(uid)
+                    return drawing
+
+                self.assertEqual(
+                    gpu_fallback.visible_session([session(kind, role)], draws), shown
+                )
+                if asked:
+                    self.assertEqual(asked, ["949"])
 
     def test_nvidia_in_use(self):
         self.assertTrue(gpu_fallback.nvidia_in_use(ON_NVIDIA))
         self.assertFalse(gpu_fallback.nvidia_in_use(ON_NOUVEAU))
 
-    def test_persist_and_clear(self):
+    def test_clear_gives_the_driver_its_chance_again(self):
         with TemporaryDirectory() as t:
             root = Path(t)
-            gpu_fallback.persist(root, "why")
-            text = (root / gpu_fallback.PERSIST_MODPROBE).read_text()
-            for module in gpu_fallback.NVIDIA_MODULES:
-                self.assertIn(f"install {module} /bin/false", text)
-            self.assertIn(
-                "nouveau", (root / gpu_fallback.PERSIST_MODULES_LOAD).read_text()
-            )
-            self.assertEqual(gpu_fallback.persisted_reason(root), "why")
-            self.assertEqual(len(gpu_fallback.clear_persisted(root)), 3)
+            _leave_fallback_state(root)
+            self.assertEqual(gpu_fallback.persisted_reason(root), "earlier")
+            self.assertEqual(len(gpu_fallback.clear_persisted(root)), 6)
             self.assertIsNone(gpu_fallback.persisted_reason(root))
             self.assertEqual(gpu_fallback.clear_persisted(root), [])
 
@@ -54,123 +150,338 @@ class TestDisplayFailed(unittest.TestCase):
     def _run(
         self,
         *,
-        recorded=None,
-        scans,
-        live=False,
-        fall_back=True,
+        scans=ON_NVIDIA,
         uptime=60.0,
-        persisted=None,
-        failing=(),
+        display_manager="plasmalogin.service",
+        safe_video=False,
+        sessions=(),
+        sddm_settings=SDDM_SETTINGS,
+        live=False,
+    ):
+        calls = []
+        with TemporaryDirectory() as t:
+            (Path(t) / display_manager).touch()
+            if live:
+                (Path(t) / "livefs-pkgs.txt").touch()
+            (Path(t) / "display-manager.service").symlink_to(display_manager)
+            safe = Path(t) / "safe-video.env"
+            if safe_video:
+                safe.write_text("earlier\n")
+            with (
+                patch.object(
+                    gpu_cli, "DISPLAY_MANAGER", Path(t) / "display-manager.service"
+                ),
+                patch.object(gpu_fallback, "SAFE_VIDEO", safe),
+                patch.object(
+                    gpu_cli,
+                    "_logind_sessions",
+                    return_value=None if sessions is None else list(sessions),
+                ),
+                patch.object(gpu_cli, "_drm_holders", return_value={}),
+                patch.object(
+                    gpu_fallback, "sddm_greeter_config", return_value=sddm_settings
+                ),
+                patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+                patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
+                patch.object(gpu_cli, "_uptime", return_value=uptime),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=scans),
+                patch.object(gpu_cli, "_fall_back") as fb,
+                patch.object(
+                    gpu_cli, "_run", side_effect=lambda c: calls.append(c) or True
+                ),
+            ):
+                code = gpu_cli._display_failed()
+            self.safe_video = safe.read_text() if safe.exists() else None
+            sddm = safe.with_name("sddm.conf")
+            self.sddm = sddm.read_text() if sddm.exists() else None
+        fb.assert_not_called()  # the driver is never unloaded for a black screen
+        return code, calls
+
+    def test_software_first_for_every_gpu(self):
+        for scans in (ON_NVIDIA, ON_NOUVEAU):
+            with self.subTest(scans[0].driver):
+                code, calls = self._run(scans=scans)
+                self.assertEqual(code, 0)
+                self.assertIn("LIBGL_ALWAYS_SOFTWARE=1\n", self.safe_video)
+                self.assertEqual(
+                    calls,
+                    [
+                        [str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"],
+                        ["systemctl", "reset-failed", "display-manager.service"],
+                        [
+                            "systemctl",
+                            "restart",
+                            "--no-block",
+                            "display-manager.service",
+                        ],
+                    ],
+                )
+
+    def test_software_rendering_once_per_boot(self):
+        with patch.object(gpu_fallback, "forget_safe_video") as forget:
+            code, calls = self._run(safe_video=True)
+        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        # Software failed too: the next boots try the hardware driver again.
+        forget.assert_called_once_with(Path("/"))
+        self.assertEqual(self.safe_video, "earlier\n")
+
+    def test_a_session_up_by_the_time_of_the_lock_is_left_alone(self):
+        user = {"Type": "wayland", "Class": "user", "State": "active", "Remote": "no"}
+        self.assertEqual(self._run(sessions=[user]), (0, []))
+        self.assertIsNone(self.safe_video)
+
+    def test_logind_unreachable_never_acts(self):
+        self.assertEqual(self._run(sessions=None), (0, []))
+        self.assertIsNone(self.safe_video)
+
+    def test_a_late_failure_is_not_the_drivers_start(self):
+        self.assertEqual(self._run(uptime=3600), (0, []))
+
+    def test_software_for_every_display_manager_reading_it(self):
+        for display_manager in ("sddm.service", "gdm.service", "greetd.service"):
+            with self.subTest(display_manager):
+                code, _ = self._run(display_manager=display_manager)
+                self.assertEqual(code, 0)
+                self.assertIn("LIBGL_ALWAYS_SOFTWARE=1\n", self.safe_video)
+                # SDDM's own file, written only for SDDM.
+                sddm = display_manager == "sddm.service"
+                self.assertEqual(self.sddm, SDDM_SETTINGS if sddm else None)
+
+    def test_other_display_managers_blame_nvidia_alone(self):
+        for scans, blamed in ((ON_NVIDIA, True), (ON_NOUVEAU, False)):
+            with (
+                self.subTest(scans[0].driver),
+                patch.object(gpu_fallback, "recorded", return_value=None),
+                patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
+            ):
+                code, calls = self._run(scans=scans, display_manager="lightdm.service")
+                self.assertEqual((code, calls), (0, []))
+                self.assertIsNone(self.safe_video)
+                self.assertEqual(nouveau.called, blamed)
+
+    def test_sddm_late_settings_refused(self):
+        code, calls = self._run(display_manager="sddm.service", sddm_settings=None)
+        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        self.assertIsNone(self.safe_video)
+
+    def test_live_media_never_remember_safe_video(self):
+        code, calls = self._run(live=True)
+        self.assertEqual(code, 0)
+        self.assertNotIn([str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"], calls)
+
+    def test_nouveau_once_per_boot(self):
+        with (
+            patch.object(gpu_fallback, "recorded", return_value="earlier"),
+            patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
+        ):
+            code, calls = self._run(display_manager="lightdm.service")
+        self.assertEqual((code, calls), (0, []))
+        nouveau.assert_not_called()
+
+
+class TestNouveauFallback(unittest.TestCase):
+    """LightDM and the display managers that do not read the software settings."""
+
+    def _run(
+        self, *, switched, live=False, persisted=None, initramfs=True, fell_back=True
     ):
         calls = []
 
         def run(cmd):
             calls.append(cmd)
-            return cmd not in failing
+            return initramfs or cmd[0] != "mkinitcpio"
 
         with TemporaryDirectory() as t:
+            marker = Path(t) / "livefs-pkgs.txt"
+            if live:
+                marker.touch()
             with (
-                patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
-                patch.object(gpu_cli, "_uptime", return_value=uptime),
+                patch.object(gpu_cli, "LIVE_MARKER", marker),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
-                patch.object(gpu_fallback, "recorded", return_value=recorded),
-                patch.object(gpu_cli.gpu, "scan_pci", side_effect=scans),
                 patch.object(
-                    gpu_cli, "LIVE_MARKER", Path(t) / ("live" if live else "x")
+                    gpu_fallback, "persist", return_value=["persisted"]
+                ) as persist,
+                patch.object(gpu_cli, "_fall_back", return_value=fell_back),
+                patch.object(
+                    gpu_cli.gpu,
+                    "scan_pci",
+                    return_value=ON_NOUVEAU if switched else ON_NVIDIA,
                 ),
-                patch.object(gpu_cli, "_fall_back", return_value=fall_back) as fb,
-                patch.object(gpu_fallback, "persist", return_value=["p"]) as persist,
+                patch.object(gpu_cli, "_restart_display_manager") as restart,
                 patch.object(gpu_cli, "_run", side_effect=run),
             ):
-                if live:
-                    (Path(t) / "live").touch()
-                code = gpu_cli._display_failed()
-        return code, calls, fb, persist
+                code = gpu_cli._nouveau_fallback("no login screen")
+        return code, calls, persist.called, restart.called
 
-    def test_once_per_boot(self):
-        code, calls, fb, _ = self._run(recorded="earlier", scans=[ON_NVIDIA])
-        self.assertEqual((code, calls), (0, []))
-        fb.assert_not_called()
+    def test_switch_restarts_and_persists(self):
+        code, calls, persisted, restarted = self._run(switched=True)
+        self.assertEqual((code, persisted, restarted), (0, True, True))
+        self.assertEqual(calls, [["mkinitcpio", "-P"]])
 
-    def test_not_the_nvidia_drivers_doing(self):
-        code, calls, fb, _ = self._run(scans=[ON_NOUVEAU])
-        self.assertEqual((code, calls), (0, []))
-        fb.assert_not_called()
+    def test_live_switch_persists_nothing(self):
+        code, calls, persisted, restarted = self._run(switched=True, live=True)
+        self.assertEqual((code, calls, persisted, restarted), (0, [], False, True))
 
-    def test_switched_now_restarts_the_display_manager_and_persists(self):
-        code, calls, _, persist = self._run(scans=[ON_NVIDIA, ON_NOUVEAU])
+    def test_stuck_once_reboots_once(self):
+        code, calls, _, restarted = self._run(switched=False)
         self.assertEqual(code, 0)
-        self.assertIn(
-            ["systemctl", "restart", "--no-block", "display-manager.service"], calls
-        )
-        self.assertIn(["mkinitcpio", "-P"], calls)
-        persist.assert_called_once()
+        self.assertEqual(calls, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])
+        self.assertFalse(restarted)
 
-    def test_stuck_on_an_installed_system_persists_and_restarts_once(self):
-        code, calls, _, persist = self._run(scans=[ON_NVIDIA, ON_NVIDIA])
-        self.assertEqual(code, 0)
-        persist.assert_called_once()
-        self.assertEqual(calls[-1], ["systemctl", "reboot"])
+    def test_stuck_again_never_reboots(self):
+        code, calls, _, _ = self._run(switched=False, persisted="earlier")
+        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
 
-    def test_stuck_in_the_live_session_never_reboots(self):
-        code, calls, _, persist = self._run(scans=[ON_NVIDIA, ON_NVIDIA], live=True)
+    def test_failed_initramfs_blocks_reboot(self):
+        code, calls, _, _ = self._run(switched=False, initramfs=False)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertNotIn(["systemctl", "reboot"], calls)
-        persist.assert_not_called()
 
-    def test_live_switch_restarts_without_persisting(self):
-        code, calls, _, persist = self._run(scans=[ON_NVIDIA, ON_NOUVEAU], live=True)
-        self.assertEqual(code, 0)
-        self.assertIn(
-            ["systemctl", "restart", "--no-block", "display-manager.service"], calls
-        )
-        persist.assert_not_called()
+    def test_live_session_never_reboots(self):
+        code, calls, persisted, _ = self._run(switched=False, live=True)
+        self.assertEqual((code, calls, persisted), (gpu_cli.EXIT_FAILED, [], False))
 
     def test_nouveau_forbidden_stops_there(self):
-        code, calls, _, persist = self._run(scans=[ON_NVIDIA], fall_back=False)
-        self.assertEqual(code, gpu_cli.EXIT_FAILED)
-        persist.assert_not_called()
-
-
-class TestDisplayFailedSafety(TestDisplayFailed):
-    def test_a_late_failure_is_not_the_drivers_start(self):
-        code, calls, fb, persist = self._run(scans=[ON_NVIDIA], uptime=3600)
-        self.assertEqual((code, calls), (0, []))
-        fb.assert_not_called()
-        persist.assert_not_called()
-
-    def test_never_restarts_a_second_time(self):
-        code, calls, _, _ = self._run(scans=[ON_NVIDIA, ON_NVIDIA], persisted="earlier")
-        self.assertEqual(code, gpu_cli.EXIT_FAILED)
-        self.assertNotIn(["systemctl", "reboot"], calls)
-
-    def test_no_restart_when_the_initramfs_cannot_be_rebuilt(self):
-        code, calls, _, _ = self._run(
-            scans=[ON_NVIDIA, ON_NVIDIA], failing=(["mkinitcpio", "-P"],)
+        code, calls, persisted, restarted = self._run(switched=True, fell_back=False)
+        self.assertEqual(
+            (code, calls, persisted, restarted), (gpu_cli.EXIT_FAILED, [], False, False)
         )
-        self.assertEqual(code, gpu_cli.EXIT_FAILED)
-        self.assertNotIn(["systemctl", "reboot"], calls)
 
 
 class TestDisplayCheck(unittest.TestCase):
-    def test_no_nvidia_driver_no_wait(self):
+    def test_failed_logind_query_never_acts(self):
         with (
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NOUVEAU),
-            patch.object(gpu_cli, "_logind_sessions") as sessions,
+            patch.object(gpu_cli, "_logind_sessions", return_value=None),
+            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0),
         ):
-            self.assertEqual(gpu_cli._display_check(), 0)
-        sessions.assert_not_called()
+            self.assertIsNone(gpu_cli._wait_for_display())
 
-    def test_session_found(self):
+    def test_any_gpu_waits_for_a_login_screen(self):
         greeter = {
             "Type": "wayland",
             "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "Name": "plasmalogin",
+            "User": "949",
+        }
+        with (
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NOUVEAU),
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_drm_holders", return_value={"949": {1336}}),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_cli, "_display_failed") as failed,
+        ):
+            self.assertEqual(gpu_cli._display_check(), 0)
+        failed.assert_not_called()
+
+    def test_compositor_crash_loop_is_no_login_screen(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "User": "949",
+        }
+        restarted = ({"949": {pid}} for pid in range(1000, 2000))
+        with (
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_drm_holders", side_effect=lambda: next(restarted)),
+            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("compositor", failed.call_args.args[0])
+
+    def test_session_crash_loop_is_no_session(self):
+        def autologin():
+            for number in range(1000):
+                yield [{"Type": "wayland", "Class": "user", "State": "active",
+                        "Remote": "no", "Id": str(number)}]  # fmt: skip
+
+        sessions = autologin()
+        with (
+            patch.object(
+                gpu_cli, "_logind_sessions", side_effect=lambda: next(sessions)
+            ),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
+            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("no login screen", failed.call_args.args[0])
+
+    def test_drm_holders_by_real_uid(self):
+        with TemporaryDirectory() as t:
+            proc = Path(t)
+            for pid, uid, target, name in (
+                (1336, 949, "/dev/dri/card0", b"kwin_wayland"),  # a compositor
+                (862, 0, "/dev/dri/card0", b"systemd-logind"),
+                (2000, 1000, "/dev/dri/renderD128", b"client"),
+                # Any user can give a process a name that is not UTF-8.
+                (2100, 1000, "/dev/dri/card1", b"x\xff\xfe"),
+            ):
+                (proc / str(pid) / "fd").mkdir(parents=True)
+                (proc / str(pid) / "status").write_bytes(
+                    b"Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, uid, uid, uid, uid)
+                )
+                (proc / str(pid) / "fd" / "3").symlink_to(target)
+            (proc / "self").mkdir()
+            with patch.object(gpu_cli, "PROC", proc):
+                self.assertEqual(
+                    gpu_cli._drm_holders(), {"949": {1336}, "1000": {2100}}
+                )
+
+    def test_latin1_cmdline_is_read(self):
+        with TemporaryDirectory() as t:
+            cmdline = Path(t) / "cmdline"
+            cmdline.write_bytes(b"quiet module_blacklist=nvidia title=\xe9t\xe9\n")
+            self.assertIn("module_blacklist=nvidia", gpu_cli._cmdline_args(cmdline))
+
+    def test_greeter_without_its_compositor_fails_after_the_grace(self):
+        greeter = {
+            "Type": "wayland",
+            "Class": "greeter",
+            "State": "active",
+            "Remote": "no",
+            "Name": "plasmalogin",
+        }
+        with (
+            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
+            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertIn("compositor", failed.call_args.args[0])
+
+    def test_one_failure_without_nouveau_is_the_last(self):
+        with (
+            patch.object(gpu_cli, "_wait_for_display", side_effect=["first", "second"]),
+            patch.object(gpu_fallback, "recorded", return_value=None),
+            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+        ):
+            gpu_cli._display_check()
+        self.assertEqual(failed.call_count, 1)
+
+    def test_session_found(self):
+        session = {
+            "Type": "wayland",
+            "Class": "user",
             "State": "online",
             "Remote": "no",
         }
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
-            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
+            patch.object(gpu_cli, "_logind_sessions", return_value=[session]),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
+            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
             patch.object(gpu_cli, "_display_failed") as failed,
         ):
             self.assertEqual(gpu_cli._display_check(), 0)
@@ -180,8 +491,10 @@ class TestDisplayCheck(unittest.TestCase):
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
             patch.object(gpu_cli, "_logind_sessions", return_value=[]),
+            patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(gpu_fallback, "recorded", return_value=None),
             patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
         ):
             gpu_cli._display_check()
@@ -199,7 +512,7 @@ class TestInstallClearsTheFallback(unittest.TestCase):
             root = Path(t)
             for relative in ("etc", "usr", "usr/bin", "usr/lib"):
                 (root / relative).mkdir(parents=True, exist_ok=True)
-            gpu_fallback.persist(root, "earlier")
+            _leave_fallback_state(root)
             args = argparse.Namespace(root=root, pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),

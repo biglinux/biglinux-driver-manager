@@ -1,13 +1,10 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Kernel Manager Application - Package Manager
 
 This module provides a query-only interface to interact with pacman package
 manager for listing and checking packages (installed and available in the
-repositories). Actual install/remove operations are handled by
-BaseManager.run_pacman_command.
+repositories). Installing and removing goes through Pamac
+(BaseManager.run_pamac_installer).
 """
 
 import os
@@ -38,7 +35,7 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
 
     Runs ``pacman -Slq`` once and caches the result for the process lifetime,
     so availability checks don't spawn one ``pacman -Si`` per package.
-    Returns an empty set if pacman cannot be queried.
+    Returns an empty set, not cached, if pacman cannot be queried.
     """
     global _repo_cache
     with _repo_cache_lock:
@@ -50,12 +47,13 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
                     text=True,
                     timeout=30,
                     env=subprocess_env(),
-                )
-                _repo_cache = (
-                    set(result.stdout.split()) if result.returncode == 0 else set()
+                    check=False,
                 )
             except (subprocess.TimeoutExpired, OSError):
-                _repo_cache = set()
+                return set()
+            if result.returncode != 0:
+                return set()
+            _repo_cache = set(result.stdout.split())
         return _repo_cache
 
 

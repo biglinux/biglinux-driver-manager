@@ -1,8 +1,6 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Regression tests for shell notification scripts."""
 
+import contextlib
 import getpass
 import json
 import os
@@ -14,7 +12,6 @@ import textwrap
 import time
 import unittest
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 UDEV_SCRIPT = REPO_ROOT / "usr/share/big-driver-manager/udev-notify.sh"
@@ -100,7 +97,8 @@ class TestUdevNotifyScript(ScriptTestCase):
                     case "$4" in
                         Name) printf '%s\\n' '{self.user}' ;;
                         Type) printf 'wayland\\n' ;;
-                        State) printf 'active\\n' ;;
+                        State) printf '%s\\n' "${{FAKE_STATE:-active}}" ;;
+                        Class) printf '%s\\n' "${{FAKE_CLASS:-user}}" ;;
                         Display) printf ':0\\n' ;;
                         WaylandDisplay) printf 'wayland-0\\n' ;;
                     esac
@@ -151,20 +149,19 @@ class TestUdevNotifyScript(ScriptTestCase):
         self.assertEqual(len(log_lines), 1)
         self.assertIn(str(self.dialog_script), log_lines[0])
 
-
     def _udev_env(self, **extra):
-        return self._script_env(
-            BDM_CACHE_FILE=str(self.cache_file),
-            BDM_DIALOG_SCRIPT=str(self.dialog_script),
-            BDM_RUNTIME_DIR=str(self.runtime_dir),
-            BDM_SYSTEMD_RUN_LOG=str(self.systemd_run_log),
-            BDM_PACMAN_BIN=str(self.fakebin / "pacman"),
-            BDM_LOGINCTL_BIN=str(self.fakebin / "loginctl"),
-            BDM_SYSTEMD_RUN_BIN=str(self.fakebin / "systemd-run"),
-            BDM_PYTHON_BIN=sys.executable,
-            BDM_DRIVER_WAIT="1",
-            **extra,
-        )
+        values = {
+            "BDM_CACHE_FILE": str(self.cache_file),
+            "BDM_DIALOG_SCRIPT": str(self.dialog_script),
+            "BDM_RUNTIME_DIR": str(self.runtime_dir),
+            "BDM_SYSTEMD_RUN_LOG": str(self.systemd_run_log),
+            "BDM_PACMAN_BIN": str(self.fakebin / "pacman"),
+            "BDM_LOGINCTL_BIN": str(self.fakebin / "loginctl"),
+            "BDM_SYSTEMD_RUN_BIN": str(self.fakebin / "systemd-run"),
+            "BDM_PYTHON_BIN": sys.executable,
+            "BDM_DRIVER_WAIT": "1",
+        }
+        return self._script_env(**{**values, **extra})
 
     def _fake_usb_device(self, driver: str | None) -> tuple[Path, str]:
         """Create <root>/devices/usb2/2-2.3 with one interface (optionally bound)."""
@@ -189,6 +186,47 @@ class TestUdevNotifyScript(ScriptTestCase):
             cwd=REPO_ROOT,
         )
         self.assertFalse(self.systemd_run_log.exists())
+
+    def _notify(self, vendor="1234", device="5678", **extra) -> int:
+        subprocess.run(
+            ["bash", str(UDEV_SCRIPT), "usb", vendor, device],
+            check=True,
+            env=self._udev_env(**extra),
+            cwd=REPO_ROOT,
+        )
+        if not self.systemd_run_log.exists():
+            return 0
+        return len(self.systemd_run_log.read_text(encoding="utf-8").splitlines())
+
+    def test_only_active_person_notified(self):
+        # A device seen at the login screen is still offered once a person
+        # logs in: no cooldown starts without a dialog.
+        for extra in ({"FAKE_CLASS": "greeter"}, {"FAKE_STATE": "online"}):
+            with self.subTest(extra=extra):
+                self.assertEqual(self._notify(**extra), 0)
+        self.assertEqual(self._notify(), 1)
+
+    def test_installed_package_skipped(self):
+        self._write_fake_bin("pacman", "#!/bin/sh\nexit 0\n")
+        self.assertEqual(self._notify(), 0)
+
+    def test_only_the_device_id_column_matches(self):
+        self.cache_file.write_text(
+            "ABCD:0001\tdevice-ids\tother\tother-package\tAlso for 1234:5678\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self._notify(), 0)
+
+    def test_a_burst_of_devices_is_capped(self):
+        self.cache_file.write_text(
+            "".join(
+                f"1234:000{n}\tdevice-ids\td{n}\tp{n}\tDriver {n}\n" for n in range(3)
+            ),
+            encoding="utf-8",
+        )
+        for n in range(3):
+            count = self._notify(device=f"000{n}", BDM_MAX_CONCURRENT="2")
+        self.assertEqual(count, 2)
 
     def test_device_without_driver_still_notifies(self):
         root, devpath = self._fake_usb_device(None)
@@ -256,6 +294,53 @@ class TestLoginCheckScript(ScriptTestCase):
         time.sleep(0.2)
 
         self.assertFalse(self.dialog_log.exists())
+
+    def _check(self, **extra) -> list[str]:
+        env = self._script_env(
+            BDM_CACHE_FILE=str(self.cache_file),
+            BDM_DIALOG_SCRIPT=str(self.dialog_script),
+            BDM_BLACKLIST_FILE=str(self.blacklist_file),
+            BDM_SHOWN_FILE=str(self.shown_file),
+            BDM_FW_CACHE_FILE=str(self.fw_cache_file),
+            BDM_PACMAN_BIN=str(self.fakebin / "pacman"),
+            BDM_LSPCI_BIN=str(self.fakebin / "lspci"),
+            BDM_DMESG_BIN=str(self.fakebin / "dmesg"),
+            BDM_PYTHON_BIN=sys.executable,
+            **extra,
+        )
+        subprocess.run(["bash", str(LOGIN_SCRIPT)], check=True, env=env, cwd=REPO_ROOT)
+        time.sleep(0.3)
+        if not self.dialog_log.exists():
+            return []
+        return self.dialog_log.read_text(encoding="utf-8").splitlines()
+
+    def test_ignored_firmware_skipped(self):
+        self._write_fake_bin(
+            "dmesg",
+            "#!/bin/sh\necho 'Direct firmware load for vendor/fw.bin failed with error -2'\n",
+        )
+        self.cache_file.write_text("", encoding="utf-8")
+        self.fw_cache_file.write_text("vendor/fw.bin\tfw-package\tFirmware\n")
+        self.blacklist_file.write_text(json.dumps(["fw:fw-package"]), encoding="utf-8")
+        self.assertEqual(self._check(), [])
+        self.blacklist_file.write_text("[]", encoding="utf-8")
+        self.shown_file.unlink(missing_ok=True)
+        self.assertEqual(len(self._check()), 1)
+
+    def test_nothing_shown_holds_nothing_back(self):
+        self.cache_file.write_text("", encoding="utf-8")
+        self.assertEqual(self._check(), [])
+        self.assertFalse(self.shown_file.exists())
+
+    def test_no_more_dialogs_than_the_limit(self):
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\nprintf '00:02.0 0300: 1234:5678\\n00:03.0 0200: 1234:9999\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n1234:9999\tdevice-ids\tb\tpb\tB\n"
+        )
+        self.assertEqual(len(self._check(BDM_MAX_DIALOGS="1")), 1)
 
     def test_shown_file_blocks_repeat_dialogs(self):
         env = self._script_env(
@@ -351,6 +436,35 @@ class TestDialogTestScript(ScriptTestCase):
             logged,
             "firmware 0000 0000 firmware test-firmware-package test-firmware-package Test Firmware Package",
         )
+
+
+class TestDriverDialog(unittest.TestCase):
+    def test_hotplug_honours_the_ignore_list(self):
+        import importlib.util
+        from unittest.mock import patch
+
+        path = REPO_ROOT / "usr/share/big-driver-manager/udev-driver-dialog.py"
+        spec = importlib.util.spec_from_file_location("udev_driver_dialog", path)
+        dialog = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dialog)
+        argv = ["dialog", "usb", "1234", "abcd", "device-ids", "drv", "pkg", "Driver"]
+        with tempfile.TemporaryDirectory() as config:
+            ignored = Path(config) / "big-driver-manager" / "ignored_devices.json"
+            ignored.parent.mkdir()
+            # A hand-edited list holding a non-string is refused, never fatal.
+            for entries, shown in ((["1234:ABCD"], False), ([], True), ([1], True)):
+                ignored.write_text(json.dumps(entries), encoding="utf-8")
+                with (
+                    self.subTest(entries=entries),
+                    patch.dict(os.environ, {"XDG_CONFIG_HOME": config}),
+                    patch.object(sys, "argv", argv),
+                    patch.object(dialog, "DriverDialog") as window,
+                    self.assertRaises(SystemExit)
+                    if not shown
+                    else contextlib.nullcontext(),
+                ):
+                    dialog.main()
+                self.assertEqual(window.called, shown)
 
 
 if __name__ == "__main__":

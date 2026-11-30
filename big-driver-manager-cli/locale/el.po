@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-10-24 23:46-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -17,107 +17,83 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "χρήση: "
+#: etc/grub.d/11_big-driver-manager-safe-graphics
+msgid "Safe graphics"
+msgstr "Ασφαλή γραφικά"
 
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "ορίσματα θέσης"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "επιλογές"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "εμφάνιση αυτού του μηνύματος βοήθειας και έξοδος"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "τα ακόλουθα ορίσματα είναι υποχρεωτικά: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "μη αναγνωρισμένα ορίσματα: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "μη έγκυρη επιλογή: %(value)r (επιλέξτε από %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "όρισμα %(argument_name)s: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "δεν επιτρέπεται με το όρισμα %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "ένα από τα ορίσματα %s είναι υποχρεωτικό"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "αναμενόταν ένα όρισμα"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "ασαφής επιλογή: η %(option)s θα μπορούσε να αντιστοιχεί σε %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: σφάλμα: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Εγκατάσταση ή αφαίρεση οδηγών, πυρήνων και Mesa"
+#: locale/extra_msgids.py
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Απαιτείται πιστοποίηση για τη ρύθμιση των οδηγών γραφικών"
 
-#: locale/extra_msgids.py:29
-msgid "Authentication is required to install or remove drivers"
-msgstr "Απαιτείται πιστοποίηση για την εγκατάσταση ή αφαίρεση οδηγών"
+#: locale/extra_msgids.py
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Ρύθμιση οδηγών γραφικών και διαμορφώσεων υλικού"
 
-#: usr/bin/big-driver-manager-cli:53
-msgid "kernels you can install"
-msgstr "πυρήνες που μπορείτε να εγκαταστήσετε"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "ασαφής επιλογή: η %(option)s θα μπορούσε να αντιστοιχεί σε %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "a kernel with its modules"
-msgstr "ένας πυρήνας με τις μονάδες του"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "όρισμα %(argument_name)s: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel and its modules"
-msgstr "ένας πυρήνας και οι μονάδες του"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "αναμενόταν ένα όρισμα"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "graphics cards and their drivers"
-msgstr "κάρτες γραφικών και οι οδηγοί τους"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "μη έγκυρη επιλογή: %(value)r (επιλέξτε από %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "the drivers this machine needs"
-msgstr "οι οδηγοί που χρειάζεται αυτό το μηχάνημα"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "δεν επιτρέπεται με το όρισμα %s"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "which GPU draws the screen"
-msgstr "ποια GPU σχεδιάζει την οθόνη"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "ένα από τα ορίσματα %s είναι υποχρεωτικό"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "switch the Mesa variant"
-msgstr "αλλαγή παραλλαγής Mesa"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "επιλογές"
 
-#: usr/bin/big-driver-manager-cli:66
-msgid "examples:"
-msgstr "παραδείγματα:"
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "ορίσματα θέσης"
 
-#: usr/bin/big-driver-manager-cli:83
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "εμφάνιση αυτού του μηνύματος βοήθειας και έξοδος"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "τα ακόλουθα ορίσματα είναι υποχρεωτικά: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "μη αναγνωρισμένα ορίσματα: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "χρήση: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "ΕΝΤΟΛΗ"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -126,330 +102,243 @@ msgstr ""
 "εγκατάσταση των οδηγών γραφικών, εγκατάσταση πυρήνων μαζί με τις μονάδες "
 "τους."
 
-#: usr/bin/big-driver-manager-cli:95
-msgid "show the version and exit"
-msgstr "εμφάνιση της έκδοσης και έξοδος"
-
-#: usr/bin/big-driver-manager-cli:101
-msgid "colors: auto (terminal only), always or never; also --no-color"
-msgstr "χρώματα: auto (μόνο σε τερματικό), always ή never· επίσης --no-color"
-
-#: usr/bin/big-driver-manager-cli:103
-msgid "COMMAND"
-msgstr "ΕΝΤΟΛΗ"
-
-#: usr/bin/big-driver-manager-cli:110
-msgid "install packages from the repositories"
-msgstr "εγκατάσταση πακέτων από τα αποθετήρια"
-
-#: usr/bin/big-driver-manager-cli:115
-msgid "reinstall packages that are already installed"
-msgstr "επανεγκατάσταση πακέτων που είναι ήδη εγκατεστημένα"
-
-#: usr/bin/big-driver-manager-cli:117 usr/bin/big-driver-manager-cli:125
+#: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
 msgstr "ΠΑΚΕΤΟ"
 
-#: usr/bin/big-driver-manager-cli:119
-msgid "remove packages"
-msgstr "αφαίρεση πακέτων"
+#: usr/bin/big-driver-manager-cli
+#, python-brace-format
+msgid "Still installed, other packages need it: {}"
+msgstr "Παραμένει εγκατεστημένο, το χρειάζονται άλλα πακέτα: {}"
 
-#: usr/bin/big-driver-manager-cli:123
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "ένας πυρήνας και οι μονάδες του"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "ένας πυρήνας με τις μονάδες του"
+
+#: usr/bin/big-driver-manager-cli
 msgid "also remove dependencies nothing else needs"
 msgstr "αφαίρεση και των εξαρτήσεων που δεν χρειάζεται τίποτε άλλο"
 
-#: usr/bin/big-driver-manager-cli:127
+#: usr/bin/big-driver-manager-cli
+msgid "colors: auto (terminal only), always or never; also --no-color"
+msgstr "χρώματα: auto (μόνο σε τερματικό), always ή never· επίσης --no-color"
+
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "παραδείγματα:"
+
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "κάρτες γραφικών και οι οδηγοί τους"
+
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "εγκατάσταση ή αφαίρεση μιας διαμόρφωσης mhwd"
 
-#: usr/bin/big-driver-manager-cli:132
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "εγκατάσταση πακέτων από τα αποθετήρια"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "πυρήνες που μπορείτε να εγκαταστήσετε"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "επανεγκατάσταση πακέτων που είναι ήδη εγκατεστημένα"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "αφαίρεση πακέτων"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "αντικατάσταση μιας διαμόρφωσης σε σύγκρουση"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:38
-msgid "graphics drivers (replaces mhwd)"
-msgstr "οδηγοί γραφικών (αντικαθιστά το mhwd)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "εμφάνιση της έκδοσης και έξοδος"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:39
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:50
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "ACTION"
-msgstr "ΕΝΕΡΓΕΙΑ"
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "αλλαγή παραλλαγής Mesa"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:42
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:86
-msgid "target system (installer)"
-msgstr "σύστημα προορισμού (πρόγραμμα εγκατάστασης)"
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "οι οδηγοί που χρειάζεται αυτό το μηχάνημα"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:46
-msgid "pacman configuration, e.g. the live medium's offline repository"
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "ποια GPU σχεδιάζει την οθόνη"
+
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
 msgstr ""
-"διαμόρφωση pacman, π.χ. το αποθετήριο εκτός σύνδεσης του ζωντανού μέσου"
+"Το {} είναι ο τρέχων πυρήνας. Εκκινήστε τον υπολογιστή με άλλον πυρήνα για "
+"να το αφαιρέσετε."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:52
-msgid "open source drivers only"
-msgstr "μόνο οδηγοί ανοιχτού κώδικα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree από τη γραμμή εντολών του πυρήνα (ζωντανό μέσο)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:60
-msgid "show the hardware"
-msgstr "εμφάνιση του υλικού"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:61
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:40
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "έξοδος JSON"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:63
-msgid "show what install would do"
-msgstr "εμφάνιση του τι θα έκανε η εγκατάσταση"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:69
-msgid "install the drivers this machine needs"
-msgstr "εγκατάσταση των οδηγών που χρειάζεται αυτό το μηχάνημα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "αντί του προτεινόμενου οδηγού NVIDIA (πρέπει να υποστηρίζει τη GPU)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:80
-msgid "remove the NVIDIA proprietary driver"
-msgstr "αφαίρεση του ιδιόκτητου οδηγού NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:83
-msgid "choose which GPU drives a hybrid machine"
-msgstr "επιλογή της GPU που οδηγεί ένα υβριδικό μηχάνημα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:88
-msgid "recorded GPU mode and hardware"
-msgstr "καταγεγραμμένη λειτουργία GPU και υλικό"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:91
-msgid "run by big-driver-manager-gpu.service"
-msgstr "εκτελείται από το big-driver-manager-gpu.service"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr ""
-"προειδοποίηση για πυρήνες χωρίς τη μονάδα NVIDIA τους (άγκιστρο pacman)"
+"Ο οδηγός NVIDIA {branch} δεν υποστηρίζει αυτή τη GPU (συμβατοί: {compatible})"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "fall back to nouveau when no login screen appears (service)"
-msgstr "επιστροφή στο nouveau όταν δεν εμφανίζεται οθόνη σύνδεσης (υπηρεσία)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
 msgstr ""
-"επιστροφή στο nouveau μετά από αποτυχία του διαχειριστή οθόνης (OnFailure)"
+"Ο οδηγός NVIDIA {} δεν υποστηρίζει Wayland: χρησιμοποιήστε συνεδρία X11"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "no"
-msgstr "όχι"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "δεν υπάρχει GPU NVIDIA σε αυτόν τον υπολογιστή"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "yes"
-msgstr "ναι"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr ""
+"δεν υπάρχει πακέτο {module} για {kernels}: μεταγλωττίζεται με το {dkms}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:312
-msgid "boot display"
-msgstr "οθόνη εκκίνησης"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:322
-msgid "no driver"
-msgstr "χωρίς οδηγό"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:867
-msgid "Graphics"
-msgstr "Γραφικά"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
-msgid "no display controller"
-msgstr "χωρίς ελεγκτή οθόνης"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Kernels"
-msgstr "Πυρήνες"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "none"
 msgstr "κανένα"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:876
-msgid "Virtual machine"
-msgstr "Εικονική μηχανή"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:340
-msgid "open kernel module"
-msgstr "ανοιχτή μονάδα πυρήνα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:342
-msgid "proprietary kernel module"
-msgstr "ιδιόκτητη μονάδα πυρήνα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
-msgid "NVIDIA driver"
-msgstr "Οδηγός NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:873
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:901
-msgid "Hybrid"
-msgstr "Υβριδικό"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:89
-msgid "Install"
-msgstr "Εγκατάσταση"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-msgid "nothing"
-msgstr "τίποτα"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:356
-msgid "Not in the repositories"
-msgstr "Δεν υπάρχει στα αποθετήρια"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "Reading the offline repository failed."
-msgstr "Η ανάγνωση του αποθετηρίου εκτός σύνδεσης απέτυχε."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:434
+#: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Πακέτα οδηγού NVIDIA που λείπουν από τα αποθετήρια: {}"
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: κανένας υποστηριζόμενος οδηγός NVIDIA, διατηρείται το nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:447
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Ένα αρχείο που διαβάζει το SDDM μετά τις ρυθμίσεις λογισμικού ορίζει το "
+"GreeterEnvironment· η οθόνη σύνδεσης του SDDM κρατά το πρόγραμμα οδήγησης "
+"υλικού."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Ένας πυρήνας δεν έχει ακόμη μονάδα οδηγού NVIDIA· θα ξεκινούσε χωρίς τον "
+"οδηγό NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "ACTION"
+msgstr "ΕΝΕΡΓΕΙΑ"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Δεν ήταν δυνατή η επαναφορά: {}. Εγκαταστήστε τα ξανά με pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Η λήψη των οδηγών απέτυχε."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:454
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Αντικατάσταση: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:457
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Η αφαίρεση του εγκατεστημένου οδηγού NVIDIA απέτυχε."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:463
-msgid "Installing the drivers failed."
-msgstr "Η εγκατάσταση των οδηγών απέτυχε."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:467
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr ""
-"Επαναφορά του προηγούμενου οδηγού NVIDIA από την προσωρινή μνήμη πακέτων"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:713
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Εγγράφηκε: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:488
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "Αποτυχία: {}· θα φορτωθεί στην επόμενη εκκίνηση"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:496
-#, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Δεν ήταν δυνατή η ενεργοποίηση: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-msgid "Graphics drivers ready."
-msgstr "Οι οδηγοί γραφικών είναι έτοιμοι."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:514
-#, python-brace-format
-msgid ""
-"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
-"driver for the NVIDIA GPU this boot"
-msgstr ""
-"{}, και το module_blacklist= στη γραμμή εντολών του πυρήνα απαγορεύει το "
-"nouveau: κανένας οδηγός για τη GPU NVIDIA σε αυτή την εκκίνηση"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-#, python-brace-format
-msgid "{}: falling back to nouveau, the open source NVIDIA driver"
-msgstr "{}: επιστροφή στο nouveau, τον οδηγό ανοιχτού κώδικα για NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:552
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:589
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:592
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:595
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Αφαιρέθηκε: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:563
-msgid "The initramfs is not rebuilt here"
-msgstr "Το initramfs δεν αναδημιουργείται εδώ"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:565
-msgid "Rebuilding the initramfs failed."
-msgstr "Η αναδημιουργία του initramfs απέτυχε."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:569
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "GPU mode: {}"
 msgstr "Λειτουργία GPU: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Ο ιδιόκτητος οδηγός NVIDIA δεν είναι εγκατεστημένος"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "Κατάσταση GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:582
-msgid "Removing the NVIDIA driver failed."
-msgstr "Η αφαίρεση του οδηγού NVIDIA απέτυχε."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Γραφικά"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:598
-msgid "NVIDIA proprietary driver removed."
-msgstr "Ο ιδιόκτητος οδηγός NVIDIA αφαιρέθηκε."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "Οι οδηγοί γραφικών είναι έτοιμοι."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:606
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Υβριδικό"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "Μέσα σε chroot: οι ρυθμίσεις γραφικών μένουν ως έχουν."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Εγκατάσταση"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Αφαιρέθηκε: {} (εναλλακτική λύση nouveau)"
+msgid "Install it with: {}"
+msgstr "Εγκαταστήστε το με: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:699
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The display manager failed long after boot, not while the driver started"
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
+"administrator; on live media and with --root or --pmconfig, pacman installs "
+"them."
 msgstr ""
-"Ο διαχειριστής οθόνης απέτυχε πολύ μετά την εκκίνηση, όχι κατά την εκκίνηση "
-"του οδηγού"
+"Εγκαθιστά τους οδηγούς που χρειάζεται αυτό το μηχάνημα. Σε εγκατεστημένο "
+"σύστημα τους εγκαθιστά το Pamac και ζητά επιβεβαίωση στο τερματικό, και στη "
+"συνέχεια τα αρχεία συστήματος ρυθμίζονται ως διαχειριστής· σε ζωντανό μέσο "
+"και με --root ή --pmconfig τους εγκαθιστά το pacman."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:719
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Η αναδημιουργία του initramfs απέτυχε· στην επόμενη εκκίνηση ενδέχεται να "
-"φορτωθεί ξανά το NVIDIA."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Η εγκατάσταση των οδηγών απέτυχε (κωδικός εξόδου Pamac {})."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:726
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Δεν ήταν δυνατή η αποφόρτωση των μονάδων NVIDIA· επανεκκινήστε και επιλέξτε "
-"την καταχώριση εκκίνησης χωρίς ιδιόκτητους οδηγούς."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Η εγκατάσταση των οδηγών απέτυχε."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "έξοδος JSON"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Πυρήνες"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Λειτουργία"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "η NVIDIA σχεδιάζει την οθόνη (συνεδρίες Xorg)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "Οδηγός NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Πακέτα οδηγού NVIDIA που λείπουν από τα αποθετήρια: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -459,77 +348,355 @@ msgstr ""
 "γίνεται νέα επανεκκίνηση. Αναδημιουργήστε το initramfs (mkinitcpio -P) ή "
 "αφαιρέστε τον οδηγό NVIDIA από μια κονσόλα κειμένου."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:745
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA απενεργοποιημένη"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Δεν υπάρχει GPU NVIDIA σε αυτόν τον υπολογιστή: τίποτα για ρύθμιση."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Δεν υπάρχει εγκατεστημένος ιδιόκτητος οδηγός NVIDIA: οι ρυθμίσεις του "
+"αφαιρέθηκαν."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Δεν υπάρχει στα αποθετήρια"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Η ανάγνωση του αποθετηρίου εκτός σύνδεσης απέτυχε."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Η αναδημιουργία του initramfs απέτυχε."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "Η αναδημιουργία του initramfs απέτυχε· δεν γίνεται επανεκκίνηση στην ίδια "
 "κατάσταση."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Η αναδημιουργία του initramfs απέτυχε· στην επόμενη εκκίνηση ενδέχεται να "
+"φορτωθεί ξανά το NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "Αφαιρέθηκε: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "Αφαιρέθηκε: {} (εναλλακτική λύση nouveau)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "Η αφαίρεση του οδηγού NVIDIA απέτυχε (κωδικός εξόδου Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Η αφαίρεση του οδηγού NVIDIA απέτυχε."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Η αφαίρεση του εγκατεστημένου οδηγού NVIDIA απέτυχε."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Αντικατάσταση: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Restarting once to start with nouveau"
 msgstr "Επανεκκίνηση μία φορά για εκκίνηση με nouveau"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Επανεκκίνηση της οθόνης σύνδεσης με απόδοση λογισμικού"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr ""
+"Επαναφορά του προηγούμενου οδηγού NVIDIA από την προσωρινή μνήμη πακέτων"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
 msgstr ""
-"Ένας πυρήνας δεν έχει ακόμη μονάδα οδηγού NVIDIA· θα ξεκινούσε χωρίς τον "
-"οδηγό NVIDIA."
+"Δεν ήταν δυνατή η αποφόρτωση των μονάδων NVIDIA· επανεκκινήστε και επιλέξτε "
+"την καταχώριση εκκίνησης χωρίς ιδιόκτητους οδηγούς."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:837
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"Ο ιδιόκτητος οδηγός NVIDIA είναι εγκατεστημένος: αφαιρέστε τον πρώτα με 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Ο ιδιόκτητος οδηγός NVIDIA δεν είναι εγκατεστημένος"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"Ο διαχειριστής οθόνης απέτυχε πολύ μετά την εκκίνηση, όχι κατά την εκκίνηση "
+"του οδηγού"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "Το initramfs δεν αναδημιουργείται εδώ"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Install it with: {}"
-msgstr "Εγκαταστήστε το με: {}"
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Δεν είναι δυνατή η ρύθμιση του εγκατεστημένου οδηγού NVIDIA: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:850
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
 msgstr ""
-"η ενσωματωμένη GPU σχεδιάζει την οθόνη, NVIDIA κατ' απαίτηση (prime-run)"
+"Δεν ήταν δυνατή η ανάγνωση των εγκατεστημένων πακέτων· δεν έγινε καμία "
+"αλλαγή."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:851
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "η NVIDIA σχεδιάζει την οθόνη (συνεδρίες Xorg)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Η οθόνη σύνδεσης δεν εμφανίστηκε ούτε με απόδοση λογισμικού· δεν θα "
+"επανεκκινηθεί ξανά."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
-msgid "NVIDIA turned off"
-msgstr "NVIDIA απενεργοποιημένη"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Απαιτούνται δικαιώματα διαχειριστή."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:894
-msgid "GPU status"
-msgstr "Κατάσταση GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:899
-msgid "not set"
-msgstr "δεν έχει οριστεί"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:900
-msgid "Mode"
-msgstr "Λειτουργία"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:902
-msgid "NVIDIA GPU"
-msgstr "GPU NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:909
-msgid "not installed"
-msgstr "δεν είναι εγκατεστημένο"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:914
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Χρήση nouveau αντί του οδηγού NVIDIA: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:938
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:963
-msgid "This needs administrator rights."
-msgstr "Απαιτούνται δικαιώματα διαχειριστή."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Εικονική μηχανή"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:44
-msgid "list, install and remove kernels with their modules"
-msgstr "εμφάνιση, εγκατάσταση και αφαίρεση πυρήνων με τις μονάδες τους"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Εγγράφηκε: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "οθόνη εκκίνησης"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "επιλογή της GPU που οδηγεί ένα υβριδικό μηχάνημα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"σχεδίαση της οθόνης σύνδεσης μέσω λογισμικού ή με το nouveau, μετά από "
+"αποτυχία του διαχειριστή οθόνης (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"σχεδίαση της οθόνης σύνδεσης μέσω λογισμικού ή με το nouveau, όταν δεν "
+"εμφανίζεται (υπηρεσία)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree από τη γραμμή εντολών του πυρήνα (ζωντανό μέσο)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "οδηγοί γραφικών (αντικαθιστά το mhwd)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "εγκατάσταση των οδηγών που χρειάζεται αυτό το μηχάνημα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr "αντί του προτεινόμενου οδηγού NVIDIA (πρέπει να υποστηρίζει τη GPU)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "όχι"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "χωρίς ελεγκτή οθόνης"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "χωρίς οδηγό"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "δεν είναι εγκατεστημένο"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "δεν έχει οριστεί"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "τίποτα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "ανοιχτή μονάδα πυρήνα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "μόνο οδηγοί ανοιχτού κώδικα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr ""
+"διαμόρφωση pacman, π.χ. το αποθετήριο εκτός σύνδεσης του ζωντανού μέσου"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "ιδιόκτητη μονάδα πυρήνα"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "καταγεγραμμένη λειτουργία GPU και υλικό"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "αφαίρεση του ιδιόκτητου οδηγού NVIDIA μέσω του Pamac"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "εκτελείται από το big-driver-manager-gpu.service"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "ρύθμιση των αρχείων συστήματος για τον εγκατεστημένο οδηγό γραφικών"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "εμφάνιση του υλικού"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "εμφάνιση του τι θα έκανε η εγκατάσταση"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "σύστημα προορισμού (πρόγραμμα εγκατάστασης)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr ""
+"η ενσωματωμένη GPU σχεδιάζει την οθόνη, NVIDIA κατ' απαίτηση (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr ""
+"προειδοποίηση για πυρήνες χωρίς τη μονάδα NVIDIA τους (άγκιστρο pacman)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "ναι"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Δεν ήταν δυνατή η ενεργοποίηση: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "Αποτυχία: {}· θα φορτωθεί στην επόμενη εκκίνηση"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
+"driver for the NVIDIA GPU this boot"
+msgstr ""
+"{}, και το module_blacklist= στη γραμμή εντολών του πυρήνα απαγορεύει το "
+"nouveau: κανένας οδηγός για τη GPU NVIDIA σε αυτή την εκκίνηση"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{}: falling back to nouveau, the open source NVIDIA driver"
+msgstr "{}: επιστροφή στο nouveau, τον οδηγό ανοιχτού κώδικα για NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"Το /etc/lightdm/lightdm.conf ορίζει display-setup-script, το οποίο το "
+"LightDM εκτελεί αντί για αυτό της τρέχουσας λειτουργίας: μετακινήστε αυτή τη "
+"γραμμή σε ένα αρχείο στο /etc/lightdm/lightdm.conf.d, όπου αυτή η λειτουργία "
+"το εκτελεί μετά το δικό της"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "Οι λειτουργίες GPU απαιτούν ενσωματωμένη GPU και GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"Μετά από επανεκκίνηση η NVIDIA οδηγεί τις συνεδρίες Xorg· στις συνεδρίες "
+"Wayland η ενσωματωμένη GPU συνεχίζει να σχεδιάζει την οθόνη"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "το initramfs πρέπει να αναδημιουργηθεί (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "άγνωστη λειτουργία GPU: {mode} (χρησιμοποιήστε {modes})"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr "Το 'rmc' αγνοείται: ο τρέχων πυρήνας δεν αφαιρείται ποτέ."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Απαιτούνται δικαιώματα διαχειριστή· ζητείται ο κωδικός πρόσβασης..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Εγκατάσταση πυρήνα"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install a kernel with its headers and the modules the running kernel uses. "
+"After this program's question, pamac install shows the transaction and asks "
+"its own."
+msgstr ""
+"Εγκαθιστά έναν πυρήνα με τις κεφαλίδες του και τις μονάδες που χρησιμοποιεί "
+"ο τρέχων πυρήνας. Μετά την ερώτηση αυτού του προγράμματος, το pamac install "
+"εμφανίζει τη συναλλαγή και κάνει τη δική του ερώτηση."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
@@ -537,269 +704,266 @@ msgstr ""
 "Εγκατάσταση και αφαίρεση πυρήνων μαζί με τις μονάδες που χρησιμοποιεί ο "
 "τρέχων πυρήνας (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:53
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "πυρήνες στα αποθετήρια, με σήμανση των εγκατεστημένων"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install one with: "
+msgstr "Εγκαταστήστε έναν με: "
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:56
-msgid "only the installed kernels"
-msgstr "μόνο οι εγκατεστημένοι πυρήνες"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Να εγκατασταθούν αυτά τα πακέτα;"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:61
-msgid "install a kernel with its headers and modules"
-msgstr "εγκατάσταση ενός πυρήνα με τις κεφαλίδες και τις μονάδες του"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:63
-msgid "remove a kernel and its modules"
-msgstr "αφαίρεση ενός πυρήνα και των μονάδων του"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:65
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-msgid "KERNEL"
-msgstr "ΠΥΡΗΝΑΣ"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:67
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "do not ask for confirmation"
-msgstr "χωρίς αίτημα επιβεβαίωσης"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "installed kernels that left the repositories"
-msgstr "εγκατεστημένοι πυρήνες που αποσύρθηκαν από τα αποθετήρια"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr "Το 'rmc' αγνοείται: ο τρέχων πυρήνας δεν αφαιρείται ποτέ."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:110
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Απαιτούνται δικαιώματα διαχειριστή: εκτελέστε το με sudo ή pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:113
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Απαιτούνται δικαιώματα διαχειριστή· ζητείται ο κωδικός πρόσβασης..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:126
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Δεν υπάρχει τερματικό για επιβεβαίωση: προσθέστε --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[Y/n]"
-msgstr "[Ν/ο]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[y/N]"
-msgstr "[ν/Ο]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:139
-msgid "y"
-msgstr "ν"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:168
-msgid "running"
-msgstr "εκτελείται"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:174
-msgid "real-time"
-msgstr "πραγματικού χρόνου"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:182
-msgid "left the repositories"
-msgstr "αποσύρθηκε από τα αποθετήρια"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:184
-msgid "not from the repositories"
-msgstr "όχι από τα αποθετήρια"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:186
-msgid "installed without a package"
-msgstr "εγκατεστημένος χωρίς πακέτο"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:360
-msgid "Kernel"
-msgstr "Πυρήνας"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:362
-msgid "Version"
-msgstr "Έκδοση"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:202
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:364
-msgid "Repository"
-msgstr "Αποθετήριο"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Installed kernels"
 msgstr "Εγκατεστημένοι πυρήνες"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:293
-msgid "No kernels found."
-msgstr "Δεν βρέθηκαν πυρήνες."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "Η εγκατάσταση του {name} απέτυχε (κωδικός εξόδου Pamac {code})."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:296
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "Running"
-msgstr "Εκτελείται"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "ΠΥΡΗΝΑΣ"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "available"
-msgstr "διαθέσιμος"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Πυρήνας"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "installed"
-msgstr "εγκαταστάθηκε"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels that left the repositories"
+msgstr "Πυρήνες που αποσύρθηκαν από τα αποθετήρια"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:300
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Legend"
 msgstr "Υπόμνημα"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Looking for {} in the repositories..."
+msgstr "Αναζήτηση του {} στα αποθετήρια..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Δεν βρέθηκαν πυρήνες."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "No longer in the repositories: {}"
 msgstr "Δεν υπάρχουν πλέον στα αποθετήρια: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:305
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:337
-msgid "They receive no updates; remove them with:"
-msgstr "Δεν λαμβάνουν ενημερώσεις· αφαιρέστε τους με:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:314
-msgid "Install one with: "
-msgstr "Εγκαταστήστε έναν με: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:330
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "No obsolete kernels: every installed kernel is in the repositories."
 msgstr ""
 "Κανένας παρωχημένος πυρήνας: κάθε εγκατεστημένος πυρήνας υπάρχει στα "
 "αποθετήρια."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:334
-msgid "Kernels that left the repositories"
-msgstr "Πυρήνες που αποσύρθηκαν από τα αποθετήρια"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:352
-msgid "kernel"
-msgstr "πυρήνας"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:354
-msgid "headers, to build modules (DKMS)"
-msgstr "κεφαλίδες, για τη μεταγλώττιση μονάδων (DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:355
-msgid "module the running kernel uses"
-msgstr "μονάδα που χρησιμοποιεί ο τρέχων πυρήνας"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:368
-msgid "Packages:"
-msgstr "Πακέτα:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:388
-#, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Αναζήτηση του {} στα αποθετήρια..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:399
-#, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "Το {} δεν είναι πυρήνας στα ρυθμισμένα αποθετήρια."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:402
-msgid "See the kernels you can install with: "
-msgstr "Δείτε τους πυρήνες που μπορείτε να εγκαταστήσετε με: "
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:409
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "Το {} δεν μπορεί να εγκατασταθεί τώρα."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:419
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "Το {} είναι ήδη εγκατεστημένο, με όλες τις μονάδες του."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:428
-msgid "Install a kernel"
-msgstr "Εγκατάσταση πυρήνα"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:429
-msgid "Install these packages?"
-msgstr "Να εγκατασταθούν αυτά τα πακέτα;"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:430
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:490
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:179
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:183
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Nothing was changed."
 msgstr "Δεν έγινε καμία αλλαγή."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:439
-#, python-brace-format
-msgid "Installing {name} failed (pacman exit code {code})."
-msgstr "Η εγκατάσταση του {name} απέτυχε (κωδικός εξόδου pacman {code})."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Πακέτα:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "{} installed."
-msgstr "Το {} εγκαταστάθηκε."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Το Pamac εκτελείται ως ο δικός σας χρήστης: εκτελέστε αυτό χωρίς sudo ή "
+"pkexec και το Pamac θα ζητήσει μόνο του τον κωδικό πρόσβασης."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:445
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Αφαίρεση πυρήνα"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Remove a kernel and its modules, never the running one. After this program's "
+"question, pamac remove shows the transaction and asks its own."
+msgstr ""
+"Αφαιρεί έναν πυρήνα και τις μονάδες του, ποτέ τον τρέχοντα. Μετά την ερώτηση "
+"αυτού του προγράμματος, το pamac remove εμφανίζει τη συναλλαγή και κάνει τη "
+"δική του ερώτηση."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Να αφαιρεθούν αυτά τα πακέτα;"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Η αφαίρεση του {name} απέτυχε (κωδικός εξόδου Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "Αποθετήριο"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Restart to use it; the other kernels stay in the boot menu."
 msgstr ""
 "Επανεκκινήστε για να το χρησιμοποιήσετε· οι άλλοι πυρήνες παραμένουν στο "
 "μενού εκκίνησης."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:460
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Εκτελείται"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "Δείτε τους πυρήνες που μπορείτε να εγκαταστήσετε με: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Δεν υπάρχει τερματικό για επιβεβαίωση: προσθέστε --yes."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Δεν λαμβάνουν ενημερώσεις· αφαιρέστε τους με:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Απαιτούνται δικαιώματα διαχειριστή: εκτελέστε το με sudo ή pkexec."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Έκδοση"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[Ν/ο]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[ν/Ο]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "διαθέσιμος"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr ""
+"χωρίς την ερώτηση αυτού του προγράμματος· το Pamac κάνει πάντα τη δική του"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "κεφαλίδες, για τη μεταγλώττιση μονάδων (DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr ""
+"εγκατάσταση ενός πυρήνα με τις κεφαλίδες και τις μονάδες του μέσω του Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "εγκαταστάθηκε"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "εγκατεστημένοι πυρήνες που αποσύρθηκαν από τα αποθετήρια"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "εγκατεστημένος χωρίς πακέτο"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "πυρήνας"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "πυρήνες στα αποθετήρια, με σήμανση των εγκατεστημένων"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "αποσύρθηκε από τα αποθετήρια"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "εμφάνιση, εγκατάσταση και αφαίρεση πυρήνων με τις μονάδες τους"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "μονάδα που χρησιμοποιεί ο τρέχων πυρήνας"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "όχι από τα αποθετήρια"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "μόνο οι εγκατεστημένοι πυρήνες"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "πραγματικού χρόνου"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "αφαίρεση ενός πυρήνα και των μονάδων του μέσω του Pamac"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "εκτελείται"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "ν"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "Το {} δεν μπορεί να εγκατασταθεί τώρα."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "Το {} εγκαταστάθηκε."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "Το {} είναι ήδη εγκατεστημένο, με όλες τις μονάδες του."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "Το {} δεν είναι πυρήνας στα ρυθμισμένα αποθετήρια."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "Το {} δεν είναι εγκατεστημένο."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:464
-#, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "Το {} εγκαταστάθηκε χωρίς πακέτο· αφαιρέστε τα αρχεία του χειροκίνητα."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:473
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"Το {} είναι ο τρέχων πυρήνας. Εκκινήστε τον υπολογιστή με άλλον πυρήνα για "
-"να το αφαιρέσετε."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:483
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is the only installed kernel."
 msgstr "Το {} είναι ο μόνος εγκατεστημένος πυρήνας."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:488
-msgid "Remove a kernel"
-msgstr "Αφαίρεση πυρήνα"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:489
-msgid "Remove these packages?"
-msgstr "Να αφαιρεθούν αυτά τα πακέτα;"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:499
-#, python-brace-format
-msgid "Removing {name} failed (pacman exit code {code})."
-msgstr "Η αφαίρεση του {name} απέτυχε (κωδικός εξόδου pacman {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "Το {} αφαιρέθηκε."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:684
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "Το {} δεν είναι διαθέσιμο στα ρυθμισμένα αποθετήρια."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "Το {} εγκαταστάθηκε χωρίς πακέτο· αφαιρέστε τα αρχεία του χειροκίνητα."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:711
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
+"The linux-big modules for this version are still being published. Try again "
+"in a few minutes."
+msgstr ""
+"Οι μονάδες linux-big για αυτήν την έκδοση εξακολουθούν να δημοσιεύονται. "
+"Δοκιμάστε ξανά σε λίγα λεπτά."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -816,147 +980,233 @@ msgstr ""
 "Χωρίς αυτές, το linux-big θα ξεκινούσε χωρίς αυτούς τους οδηγούς (για "
 "παράδειγμα χωρίς τον οδηγό NVIDIA), επομένως δεν προσφέρεται προς το παρόν."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Οι μονάδες linux-big για αυτήν την έκδοση εξακολουθούν να δημοσιεύονται. "
-"Δοκιμάστε ξανά σε λίγα λεπτά."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:728
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "Το pacman ανέφερε:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "εναλλαγή μεταξύ των παραλλαγών Mesa (stable, tkg, amber)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:32
-msgid ""
-"Switch the Mesa graphics stack between its variants. The old variant is "
-"replaced in a single transaction: nothing that depends on Mesa is removed."
-msgstr ""
-"Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Η παλιά παραλλαγή "
-"αντικαθίσταται σε μία συναλλαγή: τίποτα που εξαρτάται από το Mesa δεν "
-"αφαιρείται."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:39
-msgid "the variants, the one in use marked"
-msgstr "οι παραλλαγές, με σημειωμένη αυτή σε χρήση"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:42
-msgid "show what switching would do"
-msgstr "εμφάνιση του τι θα έκανε η αλλαγή"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "VARIANT"
-msgstr "ΠΑΡΑΛΛΑΓΗ"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:46
-msgid "switch to a variant"
-msgstr "αλλαγή σε παραλλαγή"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:67
-msgid "Variant"
-msgstr "Παραλλαγή"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:68
-msgid "Package"
-msgstr "Πακέτο"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:79
-msgid "in use"
-msgstr "σε χρήση"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:87
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Αλλαγή του Mesa σε {}"
+msgid "{} is not available in the configured repositories."
+msgstr "Το {} δεν είναι διαθέσιμο στα ρυθμισμένα αποθετήρια."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-msgid "Replaced"
-msgstr "Αντικαθίστανται"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:91
-msgid "Removed first, put back if the switch fails"
-msgstr "Αφαιρούνται πρώτα, επανέρχονται αν η αλλαγή αποτύχει"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Παραλείφθηκαν (δεν υπάρχει εγκατεστημένο Mesa 32-bit)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:128
-msgid "Downloading the packages failed. Nothing was changed."
-msgstr "Η λήψη των πακέτων απέτυχε. Δεν άλλαξε τίποτα."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:138
-msgid "Removing the old packages failed. Nothing was changed."
-msgstr "Η αφαίρεση των παλιών πακέτων απέτυχε. Δεν άλλαξε τίποτα."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:147
-#, python-brace-format
-msgid "Installing {} failed."
-msgstr "Η εγκατάσταση του {} απέτυχε."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
-msgid "Putting back the packages removed for the switch"
-msgstr "Επαναφορά των πακέτων που αφαιρέθηκαν για την αλλαγή"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Δεν ήταν δυνατή η επαναφορά: {}. Εγκαταστήστε τα ξανά με pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:167
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:304
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:341
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "Το πρόγραμμα οδήγησης δεν βρέθηκε: {}"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:170
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Πακέτο"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"Το Pamac δείχνει τι αντικαθιστούν και ζητά επιβεβαίωση πριν αλλάξει "
+"οτιδήποτε."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Επανεκκινήστε τον υπολογιστή για να το χρησιμοποιήσετε."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
 msgstr "Δείτε τις παραλλαγές με: "
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:182
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Παραλείφθηκαν (δεν υπάρχει εγκατεστημένο Mesa 32-bit)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Αλλαγή του Mesa σε {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Switch Mesa?"
 msgstr "Αλλαγή του Mesa;"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:192
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid ""
+"Switch the Mesa graphics stack between its variants. Pamac installs the "
+"variant's packages and shows what they replace before anything changes."
+msgstr ""
+"Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Το Pamac "
+"εγκαθιστά τα πακέτα της παραλλαγής και δείχνει τι αντικαθιστούν πριν αλλάξει "
+"οτιδήποτε."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switching to {name} failed (Pamac exit code {code})."
+msgstr "Η αλλαγή σε {name} απέτυχε (κωδικός εξόδου Pamac {code})."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "ΠΑΡΑΛΛΑΓΗ"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Παραλλαγή"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "σε χρήση"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "εμφάνιση των πακέτων που θα εγκαθιστούσε η αλλαγή"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "εναλλαγή μεταξύ των παραλλαγών Mesa (stable, big, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "αλλαγή σε παραλλαγή μέσω του Pamac (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "οι παραλλαγές, με σημειωμένη αυτή σε χρήση"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "{} driver applied successfully!"
+msgstr "Το πρόγραμμα οδήγησης {} εφαρμόστηκε με επιτυχία!"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "Το {} δεν είναι το Mesa σε χρήση μετά την αλλαγή."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:196
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ Το πρόγραμμα οδήγησης {} εφαρμόστηκε με επιτυχία!"
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Video in safe mode"
+msgstr "Βίντεο σε ασφαλή λειτουργία"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:197
-msgid "Restart the computer to use it."
-msgstr "Επανεκκινήστε τον υπολογιστή για να το χρησιμοποιήσετε."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:180
-#, python-brace-format
-msgid "{} is not in the configured repositories."
-msgstr "Το {} δεν βρίσκεται στα ρυθμισμένα αποθετήρια."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:183
-msgid "No packages available to install."
-msgstr "Δεν υπάρχουν πακέτα για εγκατάσταση."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:227
-#, python-brace-format
-msgid "{package} is needed by {users}, which would stop working."
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
 msgstr ""
-"Το {package} χρειάζεται για το {users}, που θα σταματούσε να λειτουργεί."
+"Το πρόγραμμα οδήγησης γραφικών δεν ξεκίνησε, οπότε η οθόνη σχεδιάζεται χωρίς "
+"επιτάχυνση και μπορεί να είναι αργή. Χρησιμοποιήστε τη Διαχείριση "
+"προγραμμάτων οδήγησης για να το διορθώσετε."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:352
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "No video driver"
+msgstr "Κανένα πρόγραμμα οδήγησης γραφικών"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Δεν έχει φορτωθεί πρόγραμμα οδήγησης γραφικών: η οθόνη χρησιμοποιεί τη "
+"βασική έξοδο βίντεο του υπολογιστή, με σταθερή ανάλυση και χωρίς επιτάχυνση. "
+"Εγκαταστήστε ένα από τη Διαχείριση προγραμμάτων οδήγησης."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Open the Driver Manager"
+msgstr "Άνοιγμα Διαχείρισης προγραμμάτων οδήγησης"
+
 #, python-brace-format
-msgid "Installing {} driver"
-msgstr "Εγκατάσταση του προγράμματος οδήγησης {}"
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ Το πρόγραμμα οδήγησης {} εφαρμόστηκε με επιτυχία!"
+
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "Τα install και remove εκτελούνται ως ο δικός σας χρήστης, χωρίς sudo ή "
+#~ "pkexec: το Pamac ζητά μόνο του τον κωδικό πρόσβασης."
+
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr ""
+#~ "επιστροφή στο nouveau μετά από αποτυχία του διαχειριστή οθόνης (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr ""
+#~ "επιστροφή στο nouveau όταν δεν εμφανίζεται οθόνη σύνδεσης (υπηρεσία)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "εναλλαγή μεταξύ των παραλλαγών Mesa (stable, tkg, amber)"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr "Απαιτείται πιστοποίηση για την εγκατάσταση ή αφαίρεση οδηγών"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Εγκατάσταση ή αφαίρεση οδηγών, πυρήνων και Mesa"
+
+#~ msgid "remove the NVIDIA proprietary driver"
+#~ msgstr "αφαίρεση του ιδιόκτητου οδηγού NVIDIA"
+
+#~ msgid "NVIDIA proprietary driver removed."
+#~ msgstr "Ο ιδιόκτητος οδηγός NVIDIA αφαιρέθηκε."
+
+#~ msgid "install a kernel with its headers and modules"
+#~ msgstr "εγκατάσταση ενός πυρήνα με τις κεφαλίδες και τις μονάδες του"
+
+#~ msgid "remove a kernel and its modules"
+#~ msgstr "αφαίρεση ενός πυρήνα και των μονάδων του"
+
+#~ msgid "do not ask for confirmation"
+#~ msgstr "χωρίς αίτημα επιβεβαίωσης"
+
+#, python-brace-format
+#~ msgid "Installing {name} failed (pacman exit code {code})."
+#~ msgstr "Η εγκατάσταση του {name} απέτυχε (κωδικός εξόδου pacman {code})."
+
+#, python-brace-format
+#~ msgid "Removing {name} failed (pacman exit code {code})."
+#~ msgstr "Η αφαίρεση του {name} απέτυχε (κωδικός εξόδου pacman {code})."
+
+#~ msgid ""
+#~ "Switch the Mesa graphics stack between its variants. The old variant is "
+#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
+#~ msgstr ""
+#~ "Αλλάζει τη στοίβα γραφικών Mesa μεταξύ των παραλλαγών της. Η παλιά "
+#~ "παραλλαγή αντικαθίσταται σε μία συναλλαγή: τίποτα που εξαρτάται από το "
+#~ "Mesa δεν αφαιρείται."
+
+#~ msgid "show what switching would do"
+#~ msgstr "εμφάνιση του τι θα έκανε η αλλαγή"
+
+#~ msgid "switch to a variant"
+#~ msgstr "αλλαγή σε παραλλαγή"
+
+#~ msgid "Replaced"
+#~ msgstr "Αντικαθίστανται"
+
+#~ msgid "Removed first, put back if the switch fails"
+#~ msgstr "Αφαιρούνται πρώτα, επανέρχονται αν η αλλαγή αποτύχει"
+
+#~ msgid "Downloading the packages failed. Nothing was changed."
+#~ msgstr "Η λήψη των πακέτων απέτυχε. Δεν άλλαξε τίποτα."
+
+#~ msgid "Removing the old packages failed. Nothing was changed."
+#~ msgstr "Η αφαίρεση των παλιών πακέτων απέτυχε. Δεν άλλαξε τίποτα."
+
+#, python-brace-format
+#~ msgid "Installing {} failed."
+#~ msgstr "Η εγκατάσταση του {} απέτυχε."
+
+#~ msgid "Putting back the packages removed for the switch"
+#~ msgstr "Επαναφορά των πακέτων που αφαιρέθηκαν για την αλλαγή"
+
+#, python-brace-format
+#~ msgid "{} is not in the configured repositories."
+#~ msgstr "Το {} δεν βρίσκεται στα ρυθμισμένα αποθετήρια."
+
+#~ msgid "No packages available to install."
+#~ msgstr "Δεν υπάρχουν πακέτα για εγκατάσταση."
+
+#, python-brace-format
+#~ msgid "{package} is needed by {users}, which would stop working."
+#~ msgstr ""
+#~ "Το {package} χρειάζεται για το {users}, που θα σταματούσε να λειτουργεί."
+
+#, python-brace-format
+#~ msgid "Installing {} driver"
+#~ msgstr "Εγκατάσταση του προγράμματος οδήγησης {}"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "αντικατάσταση αρχείων σε σύγκρουση (αλλαγή παραλλαγής Mesa)"

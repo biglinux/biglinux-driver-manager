@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Constants and Configuration
 
@@ -14,19 +11,16 @@ import re
 # Application Metadata
 APP_NAME = "Big Driver Manager"
 APP_ID = "br.com.biglinux.drivermanager"
-APP_VERSION = "2.0.1"
+# The package writes its own version here (pkgbuild/PKGBUILD).
+APP_VERSION = "source"
 APP_AUTHOR = "BigLinux Team"
-APP_WEBSITE = "https://github.com/communitybig/big-driver-manager"
+APP_WEBSITE = "https://github.com/biglinux/biglinux-driver-manager"
 
 # Paths
 CONFIG_DIR = os.path.expanduser("~/.config/big-driver-manager")
 SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 LOG_DIR = os.path.expanduser("~/.local/share/big-driver-manager/logs")
 LOG_FILE = os.path.join(LOG_DIR, "app.log")
-
-# Package Manager Settings
-SUDO_COMMAND = "pkexec"
-PACMAN_COMMAND = "pacman"
 
 # Kernel Patterns - True kernel packages (not modules)
 KERNEL_PATTERNS = [
@@ -100,6 +94,5 @@ KERNEL_ORG_FEED_URL = "https://www.kernel.org/feeds/kdist.xml"
 # sync with https://www.kernel.org/category/releases.html.
 DEFAULT_LTS_VERSIONS = ["61", "66", "510", "515", "612", "618"]
 
-# Progress update intervals (seconds)
-PROGRESS_UPDATE_INTERVAL = 0.5
+# Seconds without output before a command is reported as still working
 STATUS_UPDATE_INTERVAL = 5.0

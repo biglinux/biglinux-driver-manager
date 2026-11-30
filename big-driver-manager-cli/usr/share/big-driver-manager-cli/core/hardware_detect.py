@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Hardware Detection — detects PCI/USB/SDIO devices and matches them against
 the driver database.  Also detects missing firmware via dmesg.
@@ -46,6 +43,7 @@ def _run(args: list[str], timeout: int = 10) -> str:
             text=True,
             timeout=timeout,
             env=subprocess_env(),
+            check=False,
         )
         return result.stdout
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as exc:
@@ -487,9 +485,8 @@ def _match_peripheral_vendor(
 
     pkg = entry.package.lower()
     for vendor_id, keywords in _USB_VENDOR_BRANDS.items():
-        if vendor_id in connected_vendors:
-            if any(kw in pkg for kw in keywords):
-                return True
+        if vendor_id in connected_vendors and any(kw in pkg for kw in keywords):
+            return True
     return False
 
 
@@ -527,6 +524,23 @@ _MDNS_MFG_KEYWORDS: dict[str, list[str]] = {
     "fuji": ["fuji"],
     "develop": ["develop"],
 }
+
+
+def _manufacturer_key(text: str, prefix: bool = False) -> str:
+    """The table's key for a manufacturer as printers announce it ("KONICA
+    MINOLTA", "FUJI XEROX", "Hewlett-Packard"), or "" for one it lacks.
+    ``prefix`` also takes a first word that only starts with a key, for a
+    printer's own name ("Canon_MF640"); never for an announced manufacturer,
+    where HPRT is not HP."""
+    words = re.split(r"[\s-]+", text.strip().lower())
+    if words[0] == "hewlett":
+        return "hp"
+    if not prefix:
+        return words[0] if words[0] in _MDNS_MFG_KEYWORDS else ""
+    return next(
+        (key for key in _MDNS_MFG_KEYWORDS if re.match(rf"{key}(?![a-z])", words[0])),
+        "",
+    )
 
 
 def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
@@ -599,7 +613,8 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
                 k, v = entry.split("=", 1)
                 txt_dict[k.strip().lower()] = v.strip()
 
-        manufacturer = txt_dict.get("usb_mfg", "")
+        announced = txt_dict.get("usb_mfg", "")
+        manufacturer = _manufacturer_key(announced).capitalize() or announced
         model = txt_dict.get("usb_mdl", "") or txt_dict.get("ty", "")
         if not model:
             # Try product field: product=(Model Name)
@@ -608,12 +623,7 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
                 model = product[1:-1]
 
         if not manufacturer and friendly_name:
-            # Guess manufacturer from the friendly name
-            first_word = friendly_name.split()[0].lower() if friendly_name else ""
-            for mfg_key in _MDNS_MFG_KEYWORDS:
-                if first_word.startswith(mfg_key):
-                    manufacturer = mfg_key.capitalize()
-                    break
+            manufacturer = _manufacturer_key(friendly_name, prefix=True).capitalize()
 
         printers.append(
             NetworkPrinter(
@@ -661,9 +671,11 @@ def match_network_printers(
                 p.detected = True
                 # Use the network printer name as the device name
                 for np in net_printers:
-                    if np.manufacturer.lower() in pkg or any(
-                        k in pkg
-                        for k in _MDNS_MFG_KEYWORDS.get(np.manufacturer.lower(), [])
+                    mfg = np.manufacturer.lower()
+                    # No manufacturer is no match: "" is in every name.
+                    if mfg and (
+                        mfg in pkg
+                        or any(k in pkg for k in _MDNS_MFG_KEYWORDS.get(mfg, []))
                     ):
                         display = np.model or np.name
                         if np.ip:

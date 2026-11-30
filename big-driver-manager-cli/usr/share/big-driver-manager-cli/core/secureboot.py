@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Secure Boot (BigLinux)
 
@@ -126,19 +123,12 @@ class SecureBootManager(BaseManager):
             free=nvram_free(_EFIVARS),
         )
 
-    def enable(self, operation_name: str, **callbacks) -> None:
-        """Install big-secureboot; its install script enables it."""
-        self.run_pacman_command(
-            ["-S", "--noconfirm", "--needed", PACKAGE],
-            operation_name=operation_name,
-            **callbacks,
-        )
+    def enable(self, **callbacks) -> None:
+        """Install big-secureboot through Pamac, which asks first; its install
+        script enables it."""
+        self.run_pamac_installer(install=[PACKAGE], **callbacks)
 
-    def disable(self, operation_name: str, **callbacks) -> None:
-        """Remove big-secureboot alone: its dependencies (mokutil, efibootmgr)
-        may serve something else."""
-        self.run_pacman_command(
-            ["-R", "--noconfirm", PACKAGE],
-            operation_name=operation_name,
-            **callbacks,
-        )
+    def disable(self, **callbacks) -> None:
+        """Remove big-secureboot alone through Pamac: its dependencies
+        (mokutil, efibootmgr) may serve something else."""
+        self.run_pamac_installer(remove=[PACKAGE], **callbacks)

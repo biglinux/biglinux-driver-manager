@@ -1,5 +1,7 @@
 [Unit]
 Description=Big Driver Manager — periodic driver check
+# People only: never the login screen's system accounts.
+ConditionUser=!@system
 
 [Timer]
 # First check ~90 seconds after login

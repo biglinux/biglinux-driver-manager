@@ -1,31 +1,31 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Base Manager
 
-This module provides a base class for all manager classes (Kernel, Mesa, Package)
-containing shared functionality for progress handling, output callbacks, and
-thread management.
+Shared base of the managers (Kernel, Mesa, drivers): the interface's package
+changes open Pamac in its own window, and the few root requests of the command
+line (``gpu configure``, the live session's ``gpu install``) run through
+pkexec. Both run off the main loop and report through callbacks.
 """
 
+import os
 import re
+import selectors
+import shutil
 import subprocess
 import threading
 import time
-from typing import Callable
+from collections.abc import Callable, Sequence
+from typing import ClassVar
 
-from core.constants import (
-    SUDO_COMMAND,
-    PROGRESS_UPDATE_INTERVAL,
-    STATUS_UPDATE_INTERVAL,
-)
-from core.privileged import cli_command, pacman_command
-from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
+from core.constants import STATUS_UPDATE_INTERVAL
 from core.i18n import _
+from core.logging_config import get_logger
+from core.privileged import PrivilegedRequestError, cli_command, validate_packages
+from core.subprocess_env import subprocess_env
 
 _logger = get_logger("BaseManager")
+
+PAMAC_INSTALLER = "pamac-installer"
 
 
 class BaseManager:
@@ -38,9 +38,6 @@ class BaseManager:
             thread_launcher: Optional callable(target, args) that starts work
                 asynchronously. Defaults to launching a daemon thread.
         """
-        self.sudo_command = SUDO_COMMAND
-        self._current_process: subprocess.Popen | None = None
-        self._cancelled = False
         self._last_output_lines: list[str] = []
         # User-facing hint for the last failed operation (see _ERROR_SUGGESTIONS)
         self.last_error_hint: str | None = None
@@ -51,174 +48,174 @@ class BaseManager:
         thread = threading.Thread(target=target, args=args, daemon=True)
         thread.start()
 
-    def cancel_operation(self) -> bool:
-        """Try to cancel the current operation by terminating its subprocess.
-
-        Returns True when nothing is left running. Returns False when the
-        process could not be stopped — e.g. pacman already running as root
-        after pkexec authentication, which an unprivileged process cannot
-        signal. Killing pacman mid-transaction would also leave the database
-        locked, so in that case the operation is left to finish.
-        """
-        proc = self._current_process
-        if proc is None or proc.poll() is not None:
-            self._cancelled = True
-            return True
-        try:
-            proc.terminate()
-            proc.wait(timeout=2)
-        except PermissionError:
-            _logger.warning("Cannot cancel privileged process %d", proc.pid)
-            return False
-        except subprocess.TimeoutExpired:
-            try:
-                proc.kill()
-                proc.wait(timeout=2)
-            except (PermissionError, subprocess.TimeoutExpired):
-                _logger.warning("Process %d did not stop", proc.pid)
-                return False
-        except OSError as e:
-            _logger.error("Error terminating process: %s", e)
-            return False
-        self._cancelled = True
-        return True
-
-    def run_pacman_command(
+    def run_pamac_installer(
         self,
-        args: list[str],
-        progress_callback: Callable | None = None,
+        install: Sequence[str] = (),
+        remove: Sequence[str] = (),
+        build: Sequence[str] = (),
+        status_callback: Callable | None = None,
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
-        operation_name: str = "Operation",
     ) -> None:
-        """
-        Run a pacman command in a background thread with progress tracking.
+        """Open ``pamac-installer`` for one transaction and wait for it.
 
-        This is the single public entry point for UI code to trigger a
-        pacman operation with progress streaming and cancellation support.
-
-        Args:
-            args: List of arguments to pass to pacman (without the binary).
-            progress_callback: Callback for progress updates (fraction, text).
-            output_callback: Callback for terminal output (one line at a time).
-            complete_callback: Callback for completion (success: bool).
-            operation_name: Human-readable name used in progress messages.
+        Pamac reviews the transaction, asks whatever it needs and applies it
+        as the user's own request; ``complete_callback(True)`` only when it
+        did.
         """
         self._thread_launcher(
-            self._execute_command_thread,
+            self._pamac_transaction,
             (
-                args,
-                progress_callback,
+                list(install),
+                list(remove),
+                list(build),
+                status_callback,
                 output_callback,
                 complete_callback,
-                operation_name,
             ),
         )
+
+    def _pamac_transaction(
+        self,
+        install: list[str],
+        remove: list[str],
+        build: list[str],
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+        configure_gpu: bool = False,
+    ) -> None:
+        """The transaction, and with ``configure_gpu`` then ``gpu configure``
+        as root: at once when there is nothing for Pamac to do."""
+        self.last_error_hint = None
+        applied = True
+        if install or remove or build:
+            applied = self._wait_for_pamac(
+                install, remove, build, status_callback, output_callback
+            )
+        if applied and configure_gpu:
+
+            def configured(success: bool) -> None:
+                if not success:
+                    self.last_error_hint = _(
+                        "Setting up the graphics driver failed: run "
+                        "'big-drivers gpu configure' as administrator to finish."
+                    )
+                if complete_callback:
+                    complete_callback(success)
+
+            self._run_command(
+                cli_command(["gpu", "configure"]),
+                status_callback,
+                output_callback,
+                configured,
+                _("Graphics driver setup"),
+            )
+            return
+        if complete_callback:
+            complete_callback(applied)
+
+    def _wait_for_pamac(
+        self,
+        install: list[str],
+        remove: list[str],
+        build: list[str],
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+    ) -> bool:
+        try:
+            validate_packages([*install, *remove, *build])
+        except PrivilegedRequestError as error:
+            self._output(output_callback, _("Error: {}").format(error))
+            return False
+        pamac = shutil.which(PAMAC_INSTALLER)
+        if not pamac:
+            self.last_error_hint = _(
+                "pamac-installer was not found: install the pamac-gtk package."
+            )
+            self._output(output_callback, self.last_error_hint)
+            return False
+        cmd = [pamac, *install]
+        if remove:
+            cmd += ["--remove", *remove]
+        if build:
+            cmd += ["--build", *build]
+        self._output(output_callback, _("Command: {}").format(" ".join(cmd)))
+        self._status(
+            status_callback,
+            _(
+                "Continue in the Pamac window: it shows what will change and "
+                "asks before changing anything."
+            ),
+        )
+        try:
+            # A window of the user's own session, in the user's language.
+            returncode = subprocess.run(
+                cmd, stdin=subprocess.DEVNULL, check=False
+            ).returncode
+        except OSError as error:
+            _logger.error("Failed to launch pamac-installer: %s", error)
+            self._output(output_callback, _("Error: {}").format(error))
+            return False
+        if returncode != 0:
+            self.last_error_hint = _(
+                "Pamac did not apply the changes: they were cancelled in its "
+                "window or failed there."
+            )
+            self._output(
+                output_callback,
+                _("pamac-installer finished with exit code {}.").format(returncode),
+            )
+            return False
+        return True
 
     def run_cli_command(
         self,
         args: list[str],
-        progress_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-        operation_name: str = "Operation",
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+        operation_name: str,
     ) -> None:
-        """Run a big-driver-manager-cli verb (e.g. ``["gpu", "install"]``) in
-        the background, with the same progress, retry and cancel handling as
-        a pacman operation: the command prints pacman's output."""
+        """Run a big-driver-manager-cli request as root (e.g. ``["gpu",
+        "configure"]``) in the background, its output and result reported
+        through the callbacks."""
         self._thread_launcher(
-            self._execute_command_thread,
+            self._run_command,
             (
-                args,
-                progress_callback,
+                cli_command(args),
+                status_callback,
                 output_callback,
                 complete_callback,
                 operation_name,
-                cli_command(args),
             ),
-        )
-
-    def install_repo_packages(
-        self,
-        packages: list[str],
-        progress_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-        operation_name: str = "",
-    ) -> None:
-        """Install packages from the enabled repositories (no AUR fallback)."""
-        self.run_pacman_command(
-            ["-S", "--noconfirm", "--needed", *packages],
-            progress_callback=progress_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
-            operation_name=operation_name or _("Installing packages"),
-        )
-
-    def remove_packages(
-        self,
-        packages: list[str],
-        progress_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-        operation_name: str = "",
-    ) -> None:
-        """Remove packages together with their unneeded dependencies."""
-        self.run_pacman_command(
-            ["-Rns", "--noconfirm", *packages],
-            progress_callback=progress_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
-            operation_name=operation_name or _("Removing packages"),
         )
 
     # Retry delays (in seconds) for transient pacman errors (e.g. db.lck)
     _RETRY_DELAYS = (5, 10)
 
-    def _execute_command_thread(
+    def _run_command(
         self,
-        args: list[str],
-        progress_callback: Callable | None,
+        cmd: list[str],
+        status_callback: Callable | None,
         output_callback: Callable | None,
         complete_callback: Callable | None,
         operation_name: str,
-        command: list[str] | None = None,
     ) -> None:
-        """
-        Thread function for executing pacman commands.
-
-        On transient errors (database lock), retries up to 2 times with
-        increasing delays before reporting failure.
-
-        Args:
-            args: List of arguments for pacman
-            progress_callback: Callback for progress updates
-            output_callback: Callback for terminal output
-            complete_callback: Callback for completion notification
-            operation_name: Name of the operation
-        """
-        self._cancelled = False
+        """Run *cmd*, retrying up to 2 times with increasing delays while
+        pacman finds its database locked, and report the result."""
         self.last_error_hint = None
-        try:
-            cmd = command or pacman_command(args)
-        except ValueError as e:
-            self._output(output_callback, _("Error: {}").format(str(e)))
-            if complete_callback:
-                complete_callback(False)
-            return
-
+        returncode = 1
         for attempt in range(1 + len(self._RETRY_DELAYS)):
-            success = self._run_single_attempt(
-                cmd, attempt, progress_callback, output_callback, operation_name
+            returncode = self._run_single_attempt(
+                cmd, attempt, status_callback, output_callback, operation_name
             )
-            if success is None:
+            if returncode is None:
                 # Exception occurred — already reported
                 if complete_callback:
                     complete_callback(False)
                 return
-            if success or self._cancelled:
-                break
-            if not self._is_retryable_error():
+            if returncode == 0 or not self._is_retryable_error():
                 break
             if attempt < len(self._RETRY_DELAYS):
                 delay = self._RETRY_DELAYS[attempt]
@@ -226,10 +223,8 @@ class BaseManager:
                     output_callback,
                     _("Database locked. Retrying in {} seconds...").format(delay),
                 )
-                self._progress(
-                    progress_callback,
-                    0.0,
-                    _("Waiting {} s before retry...").format(delay),
+                self._status(
+                    status_callback, _("Waiting {} s before retry...").format(delay)
                 )
                 time.sleep(delay)
                 self._output(
@@ -239,36 +234,30 @@ class BaseManager:
                     ),
                 )
 
-        returncode = self._current_process.returncode if self._current_process else 1
-        self._current_process = None
         self._report_result(
-            bool(success),
+            returncode,
             operation_name,
-            progress_callback,
+            status_callback,
             output_callback,
             complete_callback,
-            returncode,
         )
 
     def _run_single_attempt(
         self,
         cmd: list[str],
         attempt: int,
-        progress_callback: Callable | None,
+        status_callback: Callable | None,
         output_callback: Callable | None,
         operation_name: str,
-    ) -> bool | None:
-        """
-        Execute one attempt of the pacman command.
+    ) -> int | None:
+        """Execute one attempt of the command.
 
-        Returns True on success, False on failure, None on exception.
+        Returns its exit code, or None when it could not be started.
         """
         if attempt == 0:
             self._output(output_callback, _("Starting {}...").format(operation_name))
             self._output(output_callback, _("Command: {}").format(" ".join(cmd)))
-        self._progress(
-            progress_callback, 0.1, _("Starting {}...").format(operation_name)
-        )
+        self._status(status_callback, _("Starting {}...").format(operation_name))
 
         try:
             process = subprocess.Popen(
@@ -276,21 +265,14 @@ class BaseManager:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
-                text=True,
-                bufsize=1,
                 env=subprocess_env(),
             )
-            self._current_process = process
+            self._read_process_output(process, status_callback, output_callback)
+            return process.wait()
 
-            self._read_process_output(process, progress_callback, output_callback)
-
-            success = self._finalize_process(process)
-            return success
-
-        except Exception as e:
-            self._current_process = None
+        except Exception as e:  # noqa: BLE001 - any failure is shown to the user
             error_msg = _("Error: {}").format(str(e))
-            self._progress(progress_callback, 0.0, error_msg)
+            self._status(status_callback, error_msg)
             self._output(output_callback, error_msg)
             return None
 
@@ -302,98 +284,81 @@ class BaseManager:
     def _read_process_output(
         self,
         process: subprocess.Popen,
-        progress_callback: Callable | None,
+        status_callback: Callable | None,
         output_callback: Callable | None,
-    ) -> float:
-        """Read process stdout line by line, updating progress and output."""
-        progress = 0.1
-        status_text: str | None = None
-        last_progress_update = time.time()
-        last_line_time = time.time()
+    ) -> None:
+        """Read process stdout line by line, updating status and output.
+
+        Waits on the pipe itself, so a command silent for longer than
+        STATUS_UPDATE_INTERVAL is reported as still working; raw reads keep
+        no line in a buffer the wait cannot see.
+        """
         self._last_output_lines = []
-
+        status_text: str | None = None
         if not process.stdout:
-            return progress
+            return
 
-        for line in iter(process.stdout.readline, ""):
-            if self._cancelled:
-                self._output(output_callback, _("Operation cancelled by user."))
-                break
+        def handle(raw: bytes) -> None:
+            nonlocal status_text
+            line = raw.decode("utf-8", errors="replace").strip()
+            if not line:
+                return
+            self._output(output_callback, line)
+            self._last_output_lines.append(line)
+            # Keep only last 50 lines to bound memory
+            if len(self._last_output_lines) > 50:
+                self._last_output_lines.pop(0)
+            parsed_text = self._parse_status(line)
+            if parsed_text and parsed_text != status_text:
+                status_text = parsed_text
+                self._status(status_callback, status_text)
 
-            line = line.strip()
-            if line:
-                self._output(output_callback, line)
-                self._last_output_lines.append(line)
-                # Keep only last 50 lines to bound memory
-                if len(self._last_output_lines) > 50:
-                    self._last_output_lines.pop(0)
-                last_line_time = time.time()
-                progress, parsed_text = self._parse_progress(line, progress)
-                if parsed_text:
-                    status_text = parsed_text
-
-            current_time = time.time()
-            if current_time - last_progress_update > PROGRESS_UPDATE_INTERVAL:
-                self._progress(progress_callback, progress, status_text)
-                last_progress_update = current_time
-
-            if current_time - last_line_time > STATUS_UPDATE_INTERVAL:
-                self._output(
-                    output_callback,
-                    _("Still working... ({:.0%} complete)").format(progress),
-                )
-                last_line_time = current_time
-
-            time.sleep(0.01)
-
-        return progress
-
-    def _finalize_process(self, process: subprocess.Popen) -> bool:
-        """Wait for process to finish and return success status."""
-        if not self._cancelled:
-            process.wait()
-            return process.returncode == 0
-        return False
+        fd = process.stdout.fileno()
+        pending = b""
+        with selectors.DefaultSelector() as selector:
+            selector.register(fd, selectors.EVENT_READ)
+            while True:
+                if not selector.select(timeout=STATUS_UPDATE_INTERVAL):
+                    self._output(output_callback, _("Still working..."))
+                    continue
+                chunk = os.read(fd, 65536)
+                if not chunk:
+                    break
+                *lines, pending = (pending + chunk).split(b"\n")
+                for raw in lines:
+                    handle(raw)
+        handle(pending)
 
     def _report_result(
         self,
-        success: bool,
+        returncode: int,
         operation_name: str,
-        progress_callback: Callable | None,
+        status_callback: Callable | None,
         output_callback: Callable | None,
         complete_callback: Callable | None,
-        returncode: int,
     ) -> None:
         """Report operation result to callbacks."""
-        if self._cancelled:
-            self._progress(progress_callback, 0.0, _("Operation cancelled"))
-            self._output(output_callback, _("Operation was cancelled."))
-            if complete_callback:
-                complete_callback(False)
-        elif success:
-            self._progress(
-                progress_callback, 1.0, _("{}  complete!").format(operation_name)
-            )
+        if returncode == 0:
+            self._status(status_callback, _("{} complete!").format(operation_name))
             self._output(
                 output_callback,
-                _("{}  completed successfully.").format(operation_name),
+                _("{} completed successfully.").format(operation_name),
             )
             if complete_callback:
                 complete_callback(True)
         else:
-            self._progress(
-                progress_callback, 0.0, _("{}  failed.").format(operation_name)
-            )
+            self._status(status_callback, _("{} failed.").format(operation_name))
             self._output(
                 output_callback,
-                _("{}  failed (exit code: {})").format(operation_name, returncode),
+                _("{} failed (exit code: {})").format(operation_name, returncode),
             )
             self._suggest_error_recovery(output_callback)
             if complete_callback:
                 complete_callback(False)
 
-    # Common pacman error patterns mapped to user-friendly suggestions
-    _ERROR_SUGGESTIONS: list[tuple[str, str]] = [
+    # pacman's errors mapped to suggestions. Only pacman's own output matches,
+    # which only live media produce: elsewhere Pamac runs in its own window.
+    _ERROR_SUGGESTIONS: ClassVar[list[tuple[str, str]]] = [
         (
             "target not found",
             _(
@@ -482,86 +447,31 @@ class BaseManager:
                 self._output(output_callback, f"💡 {suggestion}")
                 return
 
-    # Keyword → fixed progress mapping for pacman output phases
-    _PROGRESS_KEYWORDS: list[tuple[str, float, str]] = [
-        ("generating grub configuration", 0.9, _("Generating GRUB configuration...")),
-        ("running post-transaction hooks", 0.8, _("Running post-transaction hooks...")),
-        ("installing", 0.5, _("Installing packages...")),
-        ("removing", 0.5, _("Removing packages...")),
-        ("checking for file conflicts", 0.4, _("Checking for file conflicts...")),
-        ("checking dependencies", 0.2, _("Checking dependencies...")),
-        (
-            "synchronizing package databases",
-            0.1,
-            _("Synchronizing package databases..."),
-        ),
+    # Keyword → status of the pacman phase a line belongs to
+    _STATUS_KEYWORDS: ClassVar[list[tuple[str, str]]] = [
+        ("generating grub configuration", _("Generating GRUB configuration...")),
+        ("running post-transaction hooks", _("Running post-transaction hooks...")),
+        ("installing", _("Installing packages...")),
+        ("removing", _("Removing packages...")),
+        ("checking for file conflicts", _("Checking for file conflicts...")),
+        ("checking dependencies", _("Checking dependencies...")),
+        ("synchronizing package databases", _("Synchronizing package databases...")),
     ]
 
-    def _parse_progress(
-        self, line: str, current_progress: float
-    ) -> tuple[float, str | None]:
-        """
-        Parse a line of output to estimate progress.
-
-        Args:
-            line: Output line to parse
-            current_progress: Current progress value
-
-        Returns:
-            Tuple of (updated progress value, status text or None)
-        """
+    def _parse_status(self, line: str) -> str | None:
+        """The status a line of pacman output announces, or None."""
         line_lower = line.lower()
-
-        # Download phase (10-50%) — parse percentage or (n/total)
         if "download" in line_lower:
-            new_progress = self._parse_download_progress(line, current_progress)
-            if new_progress != current_progress:
-                return new_progress, _("Downloading packages...")
-            return current_progress, None
-
-        # Keyword-based fixed progress values
-        for keyword, progress, label in self._PROGRESS_KEYWORDS:
+            return _("Downloading packages...")
+        for keyword, label in self._STATUS_KEYWORDS:
             if keyword in line_lower:
-                return max(current_progress, progress), label
+                return label
+        return None
 
-        return current_progress, None
-
-    def _parse_download_progress(self, line: str, current_progress: float) -> float:
-        """Extract download progress from percentage or (n/total) patterns."""
-        percent_match = re.search(r"(\d+)%", line)
-        if percent_match:
-            percent = float(percent_match.group(1))
-            return 0.1 + (percent / 100.0) * 0.4
-
-        match = re.search(r"\((\d+)/(\d+)\)", line)
-        if match:
-            current = int(match.group(1))
-            total = int(match.group(2))
-            return 0.1 + (current / total) * 0.4
-
-        return current_progress
-
-    def _progress(
-        self, callback: Callable | None, fraction: float, text: str | None
-    ) -> None:
-        """
-        Send progress update if callback is provided.
-
-        Args:
-            callback: Progress callback function
-            fraction: Progress fraction (0.0 to 1.0)
-            text: Optional text to display
-        """
+    def _status(self, callback: Callable | None, text: str) -> None:
         if callback:
-            callback(fraction, text)
+            callback(text)
 
     def _output(self, callback: Callable | None, text: str) -> None:
-        """
-        Send output text if callback is provided.
-
-        Args:
-            callback: Output callback function
-            text: Text to output
-        """
         if callback:
             callback(text)

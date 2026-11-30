@@ -10,7 +10,8 @@ _build_cache() {
 # big-driver-manager-gpu: before the display manager on every boot (replaces
 # nvidia-manager-verify). big-driver-manager-live: live media only, guarded by
 # its own conditions (replaces mhwd-live). big-driver-manager-display-check:
-# falls back to nouveau when no login screen appears with the NVIDIA driver.
+# when no login screen appears, draws it in software under Plasma Login, SDDM,
+# GDM and greetd (nouveau for the NVIDIA driver under the others).
 _units=(big-driver-manager-gpu.service big-driver-manager-live.service
     big-driver-manager-display-check.service)
 
@@ -25,10 +26,17 @@ post_upgrade() {
     _build_cache
 }
 
+# The GPU mode and nouveau fallback files are cleared by
+# big-driver-manager-cleanup.hook, which a replacing package does not trigger.
 pre_remove() {
     systemctl disable "${_units[@]}" 2>/dev/null || true
 }
 
 post_remove() {
     rm -rf /var/cache/big-driver-manager
+    # The Safe graphics boot entry: its update hook left with the package.
+    # Same condition as that hook: machines without GRUB keep /etc/grub.d.
+    if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ]; then
+        update-grub
+    fi
 }

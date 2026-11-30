@@ -27,7 +27,9 @@ from core.gpu import (
     VENDOR_NVIDIA,
     PciDevice,
     display_devices,
+    write_atomically,
 )
+from core.i18n import _
 
 MODES = ("hybrid", "nvidia", "integrated")
 
@@ -157,9 +159,13 @@ def apply_mode(
 ) -> ModeChange:
     """Write the files for ``mode`` and remove those of the other modes."""
     if mode not in MODES:
-        raise GpuModeError(f"unknown GPU mode: {mode} (use {', '.join(MODES)})")
+        raise GpuModeError(
+            _("unknown GPU mode: {mode} (use {modes})").format(
+                mode=mode, modes=", ".join(MODES)
+            )
+        )
     if not is_hybrid(devices):
-        raise GpuModeError("GPU modes need an integrated GPU and an NVIDIA GPU")
+        raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
     for relative in sorted(_ALL_FILES - set(wanted)):
@@ -174,12 +180,9 @@ def apply_mode(
         target = root / relative
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        write_atomically(target, content)
         change.written.append(relative)
-    mode_file = root / MODE_FILE
-    mode_file.parent.mkdir(parents=True, exist_ok=True)
-    mode_file.write_text(mode + "\n", encoding="utf-8")
+    write_atomically(root / MODE_FILE, mode + "\n")
     legacy = root / LEGACY_MODE_FILE
     if legacy.is_file():
         legacy.unlink()
@@ -187,12 +190,44 @@ def apply_mode(
         change.services.append("switcheroo-control.service")
     if mode == "nvidia":
         change.notes.append(
-            "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep "
-            "the integrated GPU on the screen"
+            _(
+                "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep "
+                "the integrated GPU on the screen"
+            )
         )
+        if (root / LIGHTDM_DROPIN).is_file() and _lightdm_conf_sets_setup_script(root):
+            change.notes.append(
+                _(
+                    "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM "
+                    "runs instead of this mode's: move that line into a file in "
+                    "/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+                )
+            )
     if change.needs_initramfs:
-        change.notes.append("the initramfs must be rebuilt (mkinitcpio -P)")
+        change.notes.append(_("the initramfs must be rebuilt (mkinitcpio -P)"))
     return change
+
+
+def _lightdm_conf_sets_setup_script(root: Path) -> bool:
+    """lightdm.conf, read after lightdm.conf.d, sets a seat's display-setup-script."""
+    try:
+        text = (root / "etc/lightdm/lightdm.conf").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    section = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            section = line
+            continue
+        key, _sep, value = line.partition("=")
+        if (
+            section.startswith("[Seat")
+            and key.strip() == "display-setup-script"
+            and value.strip()
+        ):
+            return True
+    return False
 
 
 def clear_mode(root: Path = Path("/")) -> ModeChange:

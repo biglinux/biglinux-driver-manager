@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Home Page (Dashboard)
 
@@ -8,43 +5,43 @@ System health dashboard that answers "Is everything OK?"
 without requiring the user to click anything.
 """
 
+import os
 from collections.abc import Callable
 from functools import partial
-import os
 from typing import TYPE_CHECKING
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 from core.driver_installer import DriverInstaller
-from ui.base_page import PackageOperationMixin
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.i18n import _
+from utils.i18n import _, ngettext
+from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
+
+from ui.base_page import PackageOperationMixin
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
-    from ui.progress_dialog import ProgressDialog
 
 
 class HomePage(PackageOperationMixin, Gtk.Box):
     """Dashboard landing page with status banner, summary cards, and alerts."""
 
-    def __init__(self, on_navigate: Callable[[str], None]) -> None:
+    def __init__(
+        self, on_navigate: Callable[[str], None], on_refresh: Callable[[], None]
+    ) -> None:
+        """*on_refresh* reloads every page after an install changed the system."""
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         self.set_margin_top(24)
         self.set_margin_bottom(24)
         self._on_navigate = on_navigate
+        self._on_refresh = on_refresh
 
         self._alerts: list[dict] = []
-        self._video_missing_count: int = 0
         self._video_missing_pkgs: list[dict] = []
-        self._rec_total_count: int = 0
         self._installer = DriverInstaller()
-        self.progress_dialog = None
 
         self._build_ui()
 
@@ -153,11 +150,13 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         )
         rec_icon.set_pixel_size(ICON_SIZE_HEADER)
         rec_hdr.append(rec_icon)
-        rec_title = Gtk.Label(label=_("Recommended for your hardware"))
+        rec_title = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING,
+            label=_("Recommended for your hardware"),
+        )
         rec_title.add_css_class("title-4")
         rec_title.set_halign(Gtk.Align.START)
         rec_title.set_hexpand(True)
-        rec_title.set_accessible_role(Gtk.AccessibleRole.HEADING)
         rec_hdr.append(rec_title)
         self._rec_inner.append(rec_hdr)
 
@@ -258,47 +257,47 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             child = nxt
 
         total = len(missing) + len(installed)
-        self._video_missing_count = len(missing)
         self._video_missing_pkgs = list(missing)
-        self._rec_total_count = total
-        if not missing and total == 0:
+        if total == 0:
             self._rec_card.set_visible(False)
             return
 
-        if not missing:
-            self._rec_desc.set_text(
-                _(
-                    "All {} recommended video packages for your {} hardware "
-                    "are installed."
-                ).format(total, vendor_names)
+        if missing:
+            description = ngettext(
+                "{missing} of {total} recommended packages is not installed.",
+                "{missing} of {total} recommended packages are not installed.",
+                len(missing),
             )
-            self._rec_details_btn.set_visible(False)
-            self._rec_btn_box.set_visible(False)
-            self._rec_card.set_visible(True)
-            return
-
+        else:
+            description = ngettext(
+                "The recommended video package for your {vendor} hardware is "
+                "installed.",
+                "All {total} recommended video packages for your {vendor} "
+                "hardware are installed.",
+                total,
+            )
         self._rec_desc.set_text(
-            _("{} of {} recommended packages are not installed.").format(
-                len(missing), total
-            )
+            description.format(missing=len(missing), total=total, vendor=vendor_names)
         )
 
         for pkg in missing:
             self._rec_rows_box.append(self._build_missing_row(pkg))
 
-        if len(missing) > 1:
+        install_all = len(missing) > 1
+        if install_all:
             self._rec_details_btn.set_label(
-                _("Install all {} recommended").format(len(missing))
+                ngettext(
+                    "Install all {} recommended",
+                    "Install all {} recommended",
+                    len(missing),
+                ).format(len(missing))
             )
             self._rec_details_btn.update_property(
                 [Gtk.AccessibleProperty.LABEL],
                 [self._rec_details_btn.get_label()],
             )
-            self._rec_details_btn.set_visible(True)
-            self._rec_btn_box.set_visible(True)
-        else:
-            self._rec_details_btn.set_visible(False)
-            self._rec_btn_box.set_visible(False)
+        self._rec_details_btn.set_visible(install_all)
+        self._rec_btn_box.set_visible(install_all)
 
         self._populate_installed_revealer(installed)
         self._rec_card.set_visible(True)
@@ -331,10 +330,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         pkg_btn.add_css_class("suggested-action")
         pkg_btn.set_valign(Gtk.Align.CENTER)
         pkg_btn.set_tooltip_text(_("Install {}").format(pkg["name"]))
-        pkg_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [pkg_btn.get_tooltip_text()],
-        )
         pkg_name = pkg["name"]
         pkg_btn.connect(
             "clicked",
@@ -457,9 +452,10 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         img = Gtk.Image.new_from_file(svg_path)
         img.set_pixel_size(40)
 
-        lbl_title = Gtk.Label(label=title, xalign=0.5)
+        lbl_title = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING, label=title, xalign=0.5
+        )
         lbl_title.add_css_class("title-3")
-        lbl_title.set_accessible_role(Gtk.AccessibleRole.HEADING)
 
         header = Gtk.CenterBox()
         header.set_start_widget(img)
@@ -489,14 +485,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         return card
 
-    # ------------------------------------------------------------------
-    # Install handler
-    # ------------------------------------------------------------------
-
-    def set_install_handler(self, progress_dialog: "ProgressDialog") -> None:
-        """Set the progress dialog used for installing packages."""
-        self.progress_dialog = progress_dialog
-
     def _on_rec_toggle(self, _btn: Gtk.Button) -> None:
         """Toggle the installed packages revealer."""
         revealed = self._rec_revealer.get_reveal_child()
@@ -521,10 +509,11 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         dialog.set_heading(_("Install Recommended Packages"))
         dialog.set_body_use_markup(True)
         dialog.set_body(
-            _("Install <b>{}</b> packages?\n\n{}").format(
+            ngettext(
+                "Install <b>{}</b> package?\n\n{}",
+                "Install <b>{}</b> packages?\n\n{}",
                 len(names),
-                GLib.markup_escape_text(", ".join(names)),
-            )
+            ).format(len(names), GLib.markup_escape_text(", ".join(names)))
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("install", _("Install All"))
@@ -539,23 +528,19 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if response != "install":
             return
-        # Recommendations are pre-filtered to repo packages, so plain
-        # pacman is correct here (no AUR fallback wanted for lib32-*).
+        # Recommendations are pre-filtered to repo packages: no AUR build
+        # wanted for lib32-*.
         self._start_package_operation(
             self._installer,
-            _("Installing {} packages").format(len(names)),
-            partial(
-                self._installer.install_repo_packages,
-                names,
-                operation_name=_("Installing recommended packages"),
-            ),
+            ngettext(
+                "Installing {} package", "Installing {} packages", len(names)
+            ).format(len(names)),
+            partial(self._installer.run_pamac_installer, names),
             self._on_rec_install_done,
-            subtitle=_("Downloading packages..."),
         )
 
     def _on_rec_install_done(self, success: bool, hint: str | None) -> None:
         if success:
-            self._video_missing_count = 0
             self._video_missing_pkgs = []
             self._rec_card.set_visible(False)
             self.update_banner()
@@ -564,7 +549,9 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("All recommended packages installed successfully!"),
             _("Package installation failed."),
             hint,
+            reboot=False,
         )
+        self._on_refresh()
 
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
@@ -587,13 +574,8 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._start_package_operation(
             self._installer,
             _("Installing {}").format(pkg_name),
-            partial(
-                self._installer.install_repo_packages,
-                [pkg_name],
-                operation_name=_("Installing {}").format(pkg_name),
-            ),
+            partial(self._installer.run_pamac_installer, [pkg_name]),
             partial(self._on_single_install_done, pkg_name, btn),
-            subtitle=_("Downloading package..."),
         )
 
     def _on_single_install_done(
@@ -601,10 +583,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if success:
             btn.set_label(_("Installed"))
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Installed {}").format(pkg_name)],
-            )
+            btn.set_tooltip_text(_("Installed {}").format(pkg_name))
             btn.set_sensitive(False)
             btn.remove_css_class("pill")
             btn.add_css_class("success")
@@ -613,7 +592,9 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("{} installed successfully!").format(pkg_name),
             _("Installation of {} failed.").format(pkg_name),
             hint,
+            reboot=False,
         )
+        self._on_refresh()
 
     # ------------------------------------------------------------------
     # Private

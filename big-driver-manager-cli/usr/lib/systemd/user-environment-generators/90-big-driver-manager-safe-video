@@ -1,0 +1,7 @@
+#!/bin/sh
+# Every user manager started on a boot where the display only came up drawn
+# in software (big-driver-manager-cli gpu display-check or display-failed)
+# passes Mesa's software settings to its services: the login screen's and the
+# Plasma session's.
+grep -v '^#' /run/big-driver-manager/safe-video.env 2>/dev/null
+exit 0

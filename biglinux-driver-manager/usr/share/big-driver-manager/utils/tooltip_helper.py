@@ -8,13 +8,15 @@ does not flash on quick mouse moves.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from functools import partial
+
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, GLib
+from gi.repository import GLib, Gtk
 
 from utils.i18n import _
-
 
 # ------------------------------------------------------------------
 # Didactic tips per category — shown in every tooltip of that type
@@ -105,6 +107,8 @@ def build_tooltip_body(
         lines.append(f"{_('Status')}: {_('Detected — not yet installed')}")
     elif installed:
         lines.append(f"{_('Status')}: {_('Installed')} ✓")
+    elif getattr(item, "in_repo", None) is False:
+        lines.append(f"{_('Status')}: {_('Built from the AUR')}")
     else:
         lines.append(f"{_('Status')}: {_('Available in repository')}")
 
@@ -129,57 +133,36 @@ def build_tooltip_body(
 
 
 class TooltipHelper:
-    """Manages rich popover tooltips across the application."""
+    """Rich popover tooltips: one shown at a time, built when the pointer
+    rests on its row, so a long list costs no popover per row."""
 
     def __init__(self) -> None:
-        self._popovers: dict[int, Gtk.Popover] = {}
-        self._timers: dict[int, int] = {}
-
-    # ------------------------------------------------------------------
-    # Public API
-    # ------------------------------------------------------------------
+        self._timer = 0
+        self._popover: Gtk.Popover | None = None
 
     def add_tooltip(
         self,
         widget: Gtk.Widget,
         title: str,
-        body: str,
+        body: Callable[[], str],
         icon_name: str = "dialog-information-symbolic",
     ) -> None:
-        """Attach a rich popover tooltip to *widget*.
-
-        Parameters
-        ----------
-        widget:
-            Target widget (usually a row Box).
-        title:
-            Bold heading shown in the popover.
-        body:
-            Multi-line descriptive text.
-        icon_name:
-            Symbolic icon displayed beside the title.
-        """
-        popover = self._build_popover(widget, title, body, icon_name)
-        wid = id(widget)
-        self._popovers[wid] = popover
-
+        """Show a popover with *title* and the text *body* returns while the
+        pointer rests on *widget*."""
         motion = Gtk.EventControllerMotion.new()
-        motion.connect("enter", self._on_enter, wid, popover)
-        motion.connect("leave", self._on_leave, wid, popover)
+        motion.connect("enter", self._on_enter, title, body, icon_name)
+        motion.connect("leave", lambda _ctrl: self.hide())
         widget.add_controller(motion)
 
-    def cleanup(self) -> None:
-        """Remove all popovers and cancel pending timers."""
-        for timer_id in self._timers.values():
-            GLib.source_remove(timer_id)
-        self._timers.clear()
-        for popover in self._popovers.values():
-            popover.unparent()
-        self._popovers.clear()
-
-    # ------------------------------------------------------------------
-    # Internal helpers
-    # ------------------------------------------------------------------
+    def hide(self) -> None:
+        """Cancel a pending popover and remove the one shown."""
+        if self._timer:
+            GLib.source_remove(self._timer)
+            self._timer = 0
+        if self._popover is not None:
+            self._popover.popdown()
+            self._popover.unparent()
+            self._popover = None
 
     @staticmethod
     def _build_popover(
@@ -231,32 +214,31 @@ class TooltipHelper:
         popover.set_child(outer)
         return popover
 
-    # -- Hover handlers ------------------------------------------------
-
     def _on_enter(
         self,
-        _ctrl: Gtk.EventControllerMotion,
+        ctrl: Gtk.EventControllerMotion,
         _x: float,
         _y: float,
-        wid: int,
-        popover: Gtk.Popover,
+        title: str,
+        body: Callable[[], str],
+        icon_name: str,
     ) -> None:
-        if wid in self._timers:
-            GLib.source_remove(self._timers[wid])
-        self._timers[wid] = GLib.timeout_add(200, self._show_popover, wid, popover)
+        self.hide()
+        widget = ctrl.get_widget()
+        if widget is None:
+            return
+        self._timer = GLib.timeout_add(
+            200, partial(self._show_popover, widget, title, body, icon_name)
+        )
 
-    def _on_leave(
+    def _show_popover(
         self,
-        _ctrl: Gtk.EventControllerMotion,
-        wid: int,
-        popover: Gtk.Popover,
-    ) -> None:
-        if wid in self._timers:
-            GLib.source_remove(self._timers[wid])
-            del self._timers[wid]
-        popover.popdown()
-
-    def _show_popover(self, wid: int, popover: Gtk.Popover) -> bool:
-        self._timers.pop(wid, None)
-        popover.popup()
-        return False  # one-shot
+        widget: Gtk.Widget,
+        title: str,
+        body: Callable[[], str],
+        icon_name: str,
+    ) -> bool:
+        self._timer = 0
+        self._popover = self._build_popover(widget, title, body(), icon_name)
+        self._popover.popup()
+        return GLib.SOURCE_REMOVE

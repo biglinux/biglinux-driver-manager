@@ -17,19 +17,31 @@ can be audited afterwards.
 
 import os
 import shlex
-import sys
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
-# The core lives in big-driver-manager-cli; core_path finds it (installed, the
-# sibling clone, or $BDM_CLI_DIR) before any test imports from it.
+# Tests compare the program's English messages; gettext reads the language
+# from the environment when the modules under test are imported, below.
+os.environ["LANGUAGE"] = "C"
+
+# The core lives in big-driver-manager-cli; core_path prefers $BDM_CLI_DIR to
+# the installed copy, so the tests run this checkout's core unless told otherwise.
+os.environ.setdefault(
+    "BDM_CLI_DIR",
+    str(
+        Path(__file__).resolve().parents[2]
+        / "big-driver-manager-cli/usr/share/big-driver-manager-cli"
+    ),
+)
 sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager")
 )
-import core_path  # noqa: E402,F401
+import core_path  # noqa: F401
 
 # Always refused, whatever the arguments
 _ALWAYS_BLOCKED = frozenset(
@@ -194,3 +206,9 @@ def _block_system_commands():
             os.environ.pop("XDG_CACHE_HOME", None)
         else:
             os.environ["XDG_CACHE_HOME"] = old_cache
+        # Kept only when it holds blocked attempts to audit.
+        blocked = stub_dir / "blocked.log"
+        if blocked.exists() and blocked.stat().st_size:
+            print(f"\nblocked commands logged in {blocked}", file=sys.stderr)
+        else:
+            shutil.rmtree(stub_dir)

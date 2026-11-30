@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Installed Drivers Page — consolidated view of all installed drivers.
 
@@ -8,19 +5,20 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
+from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, GLib, Adw
-
-from utils.ui_constants import ICON_SIZE_ITEM
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
-from ui.base_page import BaseSection
+from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
-from utils.i18n import _
+from utils.i18n import _, ngettext
+from utils.ui_constants import ICON_SIZE_ITEM
+
+from ui.base_page import BaseSection, needs_reboot
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -48,7 +46,6 @@ class InstalledPage(BaseSection):
         self._installer = DriverInstaller()
         self._groups: dict[str, list] = {}
         self._row_data: list[tuple[Adw.ActionRow, object]] = []
-        self.progress_dialog = None
         self._create_content()
         self._show_loading()
 
@@ -58,7 +55,7 @@ class InstalledPage(BaseSection):
 
     def _create_content(self) -> None:
         # Page header — matches category_page header scale (size='large').
-        title_lbl = Gtk.Label()
+        title_lbl = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         title_lbl.set_markup(
             f"<span size='large' weight='bold'>"
             f"{GLib.markup_escape_text(_('Installed Drivers'))}</span>"
@@ -66,7 +63,6 @@ class InstalledPage(BaseSection):
         title_lbl.set_halign(Gtk.Align.START)
         title_lbl.set_margin_start(4)
         title_lbl.set_margin_bottom(4)
-        title_lbl.set_accessible_role(Gtk.AccessibleRole.HEADING)
         self.append(title_lbl)
 
         desc_lbl = Gtk.Label(
@@ -121,7 +117,7 @@ class InstalledPage(BaseSection):
         scanners: list[PeripheralEntry],
         kernels: list[dict],
         running_kernel: str,
-        mhwd_video: list,
+        video_drivers: list,
         mesa_drivers: list[dict],
     ) -> None:
         """Receive all data and rebuild the view with only installed items."""
@@ -143,15 +139,16 @@ class InstalledPage(BaseSection):
         if kernel_items:
             self._groups["kernel"] = kernel_items
 
-        # MHWD video drivers (installed)
-        mhwd_items = []
-        for drv in mhwd_video:
+        # Video drivers (installed)
+        driver_items = []
+        for drv in video_drivers:
             if getattr(drv, "installed", False):
-                mhwd_items.append(
+                driver_items.append(
                     {
                         "name": drv.name,
+                        "label": drv.display_name,
                         "description": getattr(drv, "info", ""),
-                        "kind": "mhwd",
+                        "kind": "video_driver",
                     }
                 )
         # Mesa installed drivers
@@ -166,7 +163,7 @@ class InstalledPage(BaseSection):
                         "kind": "mesa",
                     }
                 )
-        video_items = mhwd_items + mesa_items
+        video_items = driver_items + mesa_items
         if video_items:
             self._groups["video"] = video_items
 
@@ -230,11 +227,11 @@ class InstalledPage(BaseSection):
             self._empty_status.set_visible(False)
             self._list_box.set_visible(True)
             n_cats = len([c for c in _INSTALLED_CATEGORIES if c[0] in self._groups])
-            self._summary_label.set_text(
-                _("{total} installed drivers across {cats} categories").format(
-                    total=total_installed, cats=n_cats
-                )
-            )
+            drivers = ngettext(
+                "{} installed driver", "{} installed drivers", total_installed
+            ).format(total_installed)
+            categories = ngettext("{} category", "{} categories", n_cats).format(n_cats)
+            self._summary_label.set_text(f"{drivers} · {categories}")
             self._summary_label.set_visible(True)
 
     def _build_category_group(
@@ -253,7 +250,11 @@ class InstalledPage(BaseSection):
         group.set_title(cat_label)
         # Put the count in the group description slot so it aligns with the
         # standard Adwaita group layout instead of a bespoke header bar.
-        group.set_description(_("{n} installed").format(n=len(items)))
+        group.set_description(
+            GLib.markup_escape_text(
+                ngettext("{} installed", "{} installed", len(items)).format(len(items))
+            )
+        )
         # Left-edge accent for visual parity with kernel/mesa/purpose cards.
         group.add_css_class("installed-group")
 
@@ -265,7 +266,7 @@ class InstalledPage(BaseSection):
     def _describe_item(self, item: object) -> tuple[str, str]:
         """Return (display_name, subtitle) for a row, regardless of item kind."""
         if isinstance(item, dict):
-            display_name = item["name"].replace("-", " ").title()
+            display_name = item.get("label") or item["name"].replace("-", " ").title()
             parts: list[str] = []
             kind = item.get("kind", "")
             if kind == "kernel":
@@ -274,8 +275,8 @@ class InstalledPage(BaseSection):
                     if item.get("running")
                     else _("Installed") + " ✓"
                 )
-            elif kind == "mhwd":
-                parts.append(_("MHWD driver") + " · " + _("Installed") + " ✓")
+            elif kind == "video_driver":
+                parts.append(_("Installed") + " ✓")
             elif kind == "mesa":
                 parts.append(
                     _("Active") + " ✓" if item.get("active") else _("Installed") + " ✓"
@@ -309,23 +310,14 @@ class InstalledPage(BaseSection):
         icon.set_pixel_size(ICON_SIZE_ITEM)
         row.add_prefix(icon)
 
-        raw_name = item["name"] if isinstance(item, dict) else item.name
-        row.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            ["{}: {}".format(raw_name, "installed")],
-        )
-
-        # Remove button — skip for kernel/mesa/mhwd (managed via their own pages).
+        # No remove button for kernels, Mesa and video drivers: their own pages have it.
         if not isinstance(item, dict):
             pkg = getattr(item, "package", item.name)
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.add_css_class("flat")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove {}").format(pkg)],
-            )
+            btn.set_tooltip_text(_("Remove {}").format(pkg))
             btn.connect("clicked", self._on_remove_clicked, item)
             row.add_suffix(btn)
             self._row_data.append((row, item))
@@ -362,26 +354,12 @@ class InstalledPage(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(
-                _("Removing {}").format(pkg),
-                _("Please wait..."),
-                cancel_callback=self._installer.cancel_operation,
-            )
-        self._installer.remove_package(
-            package=pkg,
-            progress_callback=self._on_progress,
-            output_callback=self._on_output,
-            complete_callback=lambda success: self._on_complete(success, item),
+        self._start_package_operation(
+            self._installer,
+            _("Removing {}").format(pkg),
+            partial(self._installer.remove_package, pkg),
+            partial(self._on_complete, item),
         )
-
-    def _on_progress(self, fraction: float, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
-
-    def _on_output(self, line: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.append_terminal_output(line)
 
     def _remove_item_from_groups(
         self, item: DriverModule | FirmwareEntry | PeripheralEntry
@@ -399,29 +377,18 @@ class InstalledPage(BaseSection):
 
     def _on_complete(
         self,
+        item: DriverModule | FirmwareEntry | PeripheralEntry,
         success: bool,
-        item: DriverModule | FirmwareEntry | PeripheralEntry | None = None,
+        hint: str | None,
     ) -> None:
-        def _update() -> bool:
-            if success:
-                if item is not None:
-                    self._remove_item_from_groups(item)
-                    self._rebuild_ui()
-                self._request_refresh()
-                window = self.get_root()
-                if hasattr(window, "show_reboot_banner"):
-                    window.show_reboot_banner()
-            if self.progress_dialog:
-                if success:
-                    self.progress_dialog.show_success(
-                        _("Operation completed successfully.")
-                    )
-                else:
-                    message = _("Operation failed. Check logs for details.")
-                    hint = self._installer.last_error_hint
-                    self.progress_dialog.show_error(
-                        f"{message}\n\n{hint}" if hint else message
-                    )
-            return False
-
-        GLib.idle_add(_update)
+        if success:
+            self._remove_item_from_groups(item)
+            self._rebuild_ui()
+            self._request_refresh()
+        self._report_operation_result(
+            success,
+            _("Operation completed successfully."),
+            _("Operation failed. Check logs for details."),
+            hint,
+            reboot=needs_reboot(item),
+        )

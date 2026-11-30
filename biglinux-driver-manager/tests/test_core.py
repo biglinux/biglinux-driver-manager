@@ -1,29 +1,48 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Test Suite
 
 Unit tests for core functionality covering:
 - Mesa driver detection and _is_real_package_installed
-- _get_active_driver logic
+- active_driver logic
 - Kernel package identification (_is_kernel_package)
 - Kernel flag assignment (_add_kernel_flags)
 - LTS version fetching with urllib
 """
 
-import sys
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 # Add the application source to path
 sys.path.insert(
     0,
     os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
 )
+sys.path.insert(0, os.path.dirname(__file__))
+
+from gi_fakes import install_fake_gi
+
+# The dialog tests build ProgressDialog without GTK, as the whole suite does.
+install_fake_gi()
+
+
+class TestCoreUnderTest(unittest.TestCase):
+    def test_core_comes_from_checkout(self):
+        # An installed copy of the core would test released code, not this tree.
+        import core
+
+        checkout = Path(__file__).resolve().parents[2] / (
+            "big-driver-manager-cli/usr/share/big-driver-manager-cli"
+        )
+        if os.geteuid() == 0:
+            self.skipTest("root never reads BDM_CLI_DIR (core_path)")
+        expected = Path(os.environ.get("BDM_CLI_DIR", checkout)).resolve()
+        self.assertTrue(
+            Path(core.__file__).resolve().is_relative_to(expected), core.__file__
+        )
 
 
 class TestIsRealPackageInstalled(unittest.TestCase):
@@ -84,7 +103,7 @@ class TestIsRealPackageInstalled(unittest.TestCase):
 
 
 class TestGetActiveDriver(unittest.TestCase):
-    """Tests for MesaManager._get_active_driver."""
+    """Tests for MesaManager.active_driver."""
 
     def _make_manager(self):
         with patch("core.mesa_manager.get_logger"):
@@ -107,7 +126,7 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "tkg-stable")
+        self.assertEqual(mgr.active_driver(), "tkg-stable")
 
     @patch("subprocess.run")
     def test_stable_detected(self, mock_run):
@@ -124,14 +143,14 @@ class TestGetActiveDriver(unittest.TestCase):
 
         mock_run.side_effect = side_effect
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
     @patch("subprocess.run")
     def test_fallback_to_stable(self, mock_run):
         """When no driver is detected, falls back to 'stable'."""
         mock_run.return_value = MagicMock(returncode=1, stdout="")
         mgr = self._make_manager()
-        self.assertEqual(mgr._get_active_driver(), "stable")
+        self.assertEqual(mgr.active_driver(), "stable")
 
 
 class TestIsKernelPackage(unittest.TestCase):
@@ -304,11 +323,16 @@ class TestGetLtsKernelVersions(unittest.TestCase):
         """On network error, returns DEFAULT_LTS_VERSIONS."""
         mock_urlopen.side_effect = OSError("Connection refused")
         mgr = self._make_manager()
-        mgr._lts_cache_file = Path(tempfile.mkdtemp()) / "none.json"  # no cache
+        mgr._lts_cache_file = self._scratch("none.json")  # no cache
         versions = mgr._get_lts_kernel_versions()
         from core.constants import DEFAULT_LTS_VERSIONS
 
         self.assertEqual(versions, DEFAULT_LTS_VERSIONS)
+
+    def _scratch(self, name: str) -> Path:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        return Path(directory.name) / name
 
     def _feed(self, mock_urlopen, xml: bytes):
         mock_response = MagicMock()
@@ -321,7 +345,7 @@ class TestGetLtsKernelVersions(unittest.TestCase):
     def test_offline_uses_last_fetched_list(self, mock_urlopen):
         """A friend's machine offline showed 6.18 without the LTS badge
         because the hardcoded fallback was stale; the cache avoids that."""
-        cache = Path(tempfile.mkdtemp()) / "lts.json"
+        cache = self._scratch("lts.json")
         self._feed(
             mock_urlopen,
             b"<rss><channel><item><title>6.18.53: longterm</title></item>"
@@ -344,7 +368,7 @@ class TestGetLtsKernelVersions(unittest.TestCase):
             b"<rss><channel><item><title>login</title></item></channel></rss>",
         )
         mgr = self._make_manager()
-        mgr._lts_cache_file = Path(tempfile.mkdtemp()) / "none.json"
+        mgr._lts_cache_file = self._scratch("none.json")
         from core.constants import DEFAULT_LTS_VERSIONS
 
         self.assertEqual(mgr._get_lts_kernel_versions(), DEFAULT_LTS_VERSIONS)
@@ -390,86 +414,31 @@ class TestPackageManager(unittest.TestCase):
         self.assertEqual(packages[1]["name"], "mesa")
 
 
-class TestParseProgress(unittest.TestCase):
-    """Tests for BaseManager._parse_progress."""
+class TestParseStatus(unittest.TestCase):
+    """Tests for BaseManager._parse_status."""
 
-    def _make_manager(self):
+    def test_each_pacman_phase_has_a_status(self):
         from core.base_manager import BaseManager
 
-        return BaseManager()
+        mgr = BaseManager()
+        for line in (
+            "Downloading linux612 (50%)",
+            "downloading packages (2/4)...",
+            "installing linux612...",
+            "removing linux612...",
+            "running post-transaction hooks...",
+            "Generating grub configuration file...",
+            "checking dependencies...",
+            "checking for file conflicts...",
+            "synchronizing package databases...",
+        ):
+            with self.subTest(line=line):
+                self.assertTrue(mgr._parse_status(line))
 
-    def test_download_percentage(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("Downloading linux612 (50%)", 0.1)
-        self.assertAlmostEqual(progress, 0.1 + 0.5 * 0.4)
-        self.assertIsNotNone(text)
+    def test_unrecognized_line_has_none(self):
+        from core.base_manager import BaseManager
 
-    def test_download_fraction(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("downloading packages (2/4)...", 0.1)
-        self.assertAlmostEqual(progress, 0.1 + 0.5 * 0.4)
-        self.assertIsNotNone(text)
-
-    def test_installing_phase(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("installing linux612...", 0.3)
-        self.assertEqual(progress, 0.5)
-        self.assertIsNotNone(text)
-
-    def test_installing_does_not_decrease(self):
-        mgr = self._make_manager()
-        progress, _text = mgr._parse_progress("installing linux612...", 0.7)
-        self.assertEqual(progress, 0.7)
-
-    def test_removing_phase(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("removing linux612...", 0.3)
-        self.assertEqual(progress, 0.5)
-        self.assertIsNotNone(text)
-
-    def test_post_transaction_hooks(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("running post-transaction hooks...", 0.5)
-        self.assertEqual(progress, 0.8)
-        self.assertIsNotNone(text)
-
-    def test_grub_configuration(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress(
-            "Generating grub configuration file...", 0.8
-        )
-        self.assertEqual(progress, 0.9)
-        self.assertIsNotNone(text)
-
-    def test_checking_dependencies(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("checking dependencies...", 0.1)
-        self.assertEqual(progress, 0.2)
-        self.assertIsNotNone(text)
-
-    def test_checking_file_conflicts(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("checking for file conflicts...", 0.2)
-        self.assertEqual(progress, 0.4)
-        self.assertIsNotNone(text)
-
-    def test_synchronizing_databases(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("synchronizing package databases...", 0.0)
-        self.assertEqual(progress, 0.1)
-        self.assertIsNotNone(text)
-
-    def test_unrecognized_line_keeps_current(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("some random output", 0.42)
-        self.assertEqual(progress, 0.42)
-        self.assertIsNone(text)
-
-    def test_download_no_percent_no_fraction(self):
-        mgr = self._make_manager()
-        progress, text = mgr._parse_progress("downloading packages...", 0.15)
-        self.assertEqual(progress, 0.15)
-        self.assertIsNone(text)
+        self.assertIsNone(BaseManager()._parse_status("some random output"))
 
 
 class TestSettingsManager(unittest.TestCase):
@@ -478,7 +447,9 @@ class TestSettingsManager(unittest.TestCase):
     def setUp(self):
         import tempfile
 
-        self._tmpdir = tempfile.mkdtemp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self._tmpdir = tmp.name
         self._settings_file = os.path.join(self._tmpdir, "settings.json")
         self._patch_dir = patch("ui.application.CONFIG_DIR", self._tmpdir)
         self._patch_file = patch("ui.application.SETTINGS_FILE", self._settings_file)
@@ -486,11 +457,8 @@ class TestSettingsManager(unittest.TestCase):
         self._patch_file.start()
 
     def tearDown(self):
-        import shutil
-
         self._patch_file.stop()
         self._patch_dir.stop()
-        shutil.rmtree(self._tmpdir, ignore_errors=True)
 
     def _make_manager(self):
         from ui.application import SettingsManager
@@ -518,11 +486,33 @@ class TestSettingsManager(unittest.TestCase):
 
     def test_set_persists(self):
         mgr = self._make_manager()
-        result = mgr.set("theme", "dark")
+        result = mgr.update(theme="dark")
         self.assertTrue(result)
 
         mgr2 = self._make_manager()
         self.assertEqual(mgr2.get("theme"), "dark")
+
+    def test_window_geometry_saved_in_one_write(self):
+        """Guards: persisted format: the smallest window the interface allows
+        is restored, and its geometry costs one atomic write, no fsync."""
+        from utils.ui_constants import WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH
+
+        mgr = self._make_manager()
+        with (
+            patch("os.replace", wraps=os.replace) as replace,  # noqa: TID251 - observes the owner's replace
+            patch("os.fsync", side_effect=AssertionError("fsync")),
+        ):
+            self.assertTrue(
+                mgr.update(
+                    window_width=WINDOW_MIN_WIDTH,
+                    window_height=WINDOW_MIN_HEIGHT,
+                    window_maximized=False,
+                )
+            )
+        replace.assert_called_once()
+        restored = self._make_manager()
+        self.assertEqual(restored.get("window_width"), WINDOW_MIN_WIDTH)
+        self.assertEqual(restored.get("window_height"), WINDOW_MIN_HEIGHT)
 
     def test_load_corrupted_file(self):
         with open(self._settings_file, "w") as f:
@@ -578,17 +568,17 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
         return FakeDialog()
 
-    def test_error_emoji(self):
+    def test_error_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("❌ Operation failed"), "error")
+        self.assertEqual(d._get_line_tag("✖ Removing the NVIDIA driver"), "error")
 
-    def test_success_emoji(self):
+    def test_success_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("✅ Done!"), "success")
+        self.assertEqual(d._get_line_tag("✔ Graphics drivers ready."), "success")
 
-    def test_warning_emoji(self):
+    def test_warning_icon(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("⚠️ Caution"), "warning")
+        self.assertEqual(d._get_line_tag("⚠ No Wayland support"), "warning")
 
     def test_error_keyword(self):
         d = self._make_dialog()
@@ -596,11 +586,11 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
     def test_success_keyword(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("installed successfully"), "success")
+        self.assertEqual(d._get_line_tag("Setup completed successfully."), "success")
 
     def test_info_prefix(self):
         d = self._make_dialog()
-        self.assertEqual(d._get_line_tag("Installing linux612..."), "info")
+        self.assertEqual(d._get_line_tag("resolving dependencies..."), "info")
 
     def test_dim_prefix(self):
         d = self._make_dialog()
@@ -612,26 +602,11 @@ class TestProgressDialogGetLineTag(unittest.TestCase):
 
 
 class TestProgressDialogRunningState(unittest.TestCase):
-    """Tests for ProgressDialog.show_progress cancel semantics."""
+    """Tests for the running and finished states of ProgressDialog."""
 
     class _FakeLabel:
         def __init__(self):
             self.text = None
-            self.visible = None
-
-        def set_text(self, text):
-            self.text = text
-
-        def set_visible(self, visible):
-            self.visible = visible
-
-    class _FakeProgressBar:
-        def __init__(self):
-            self.fraction = None
-            self.text = None
-
-        def set_fraction(self, fraction):
-            self.fraction = fraction
 
         def set_text(self, text):
             self.text = text
@@ -653,13 +628,9 @@ class TestProgressDialogRunningState(unittest.TestCase):
     class _FakeButton:
         def __init__(self):
             self.visible = None
-            self.sensitive = True
 
         def set_visible(self, visible):
             self.visible = visible
-
-        def set_sensitive(self, sensitive):
-            self.sensitive = sensitive
 
     class _FakeStack:
         def __init__(self):
@@ -686,71 +657,37 @@ class TestProgressDialogRunningState(unittest.TestCase):
         dialog._parent_window = object()
         dialog._title_label = self._FakeLabel()
         dialog._status_label = self._FakeLabel()
-        dialog._step_label = self._FakeLabel()
-        dialog._progress_bar = self._FakeProgressBar()
         dialog._terminal_buffer = self._FakeBuffer()
         dialog._terminal_expander = self._FakeExpander()
-        dialog._cancel_btn = self._FakeButton()
         dialog._close_btn = self._FakeButton()
         dialog._icon_stack = self._FakeStack()
         dialog._spinner = self._FakeSpinner()
         dialog.set_can_close = lambda value: setattr(dialog, "_can_close", value)
         dialog.present = lambda _parent: None
+        dialog.update_property = lambda *_args: None
         return dialog
 
-    def test_show_progress_hides_cancel_without_callback(self):
+    def test_running_dialog_cannot_be_closed(self):
         dialog = self._make_dialog()
         dialog.show_progress("Title", "Working")
-        self.assertIsNone(dialog._cancel_callback)
-        self.assertFalse(dialog._cancel_btn.visible)
-
-    def test_show_progress_shows_cancel_with_callback(self):
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: None)
-        self.assertTrue(dialog._cancel_btn.visible)
-
-    def test_cancel_click_without_callback_is_noop(self):
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working")
-        dialog._on_cancel_clicked(None)
-        self.assertFalse(getattr(dialog, "_is_complete", False))
+        self.assertEqual(dialog._title_label.text, "Title")
         self.assertEqual(dialog._status_label.text, "Working")
+        self.assertTrue(dialog._spinner.started)
+        self.assertFalse(dialog._close_btn.visible)
+        self.assertFalse(dialog._can_close)
 
-    def test_cancel_click_invokes_callback_and_marks_state(self):
-        dialog = self._make_dialog()
-        called = []
-        dialog.show_progress(
-            "Title", "Working", cancel_callback=lambda: called.append(True)
-        )
-        dialog._on_cancel_clicked(None)
-        from utils import _
-
-        self.assertEqual(called, [True])
-        self.assertTrue(dialog._is_complete)
-        self.assertEqual(dialog._status_label.text, _("Operation cancelled by user."))
-
-    def test_cancel_refused_keeps_dialog_running(self):
-        """cancel_operation() returning False (pacman already running as
-        root) must not pretend the operation was cancelled."""
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: False)
-        dialog._on_cancel_clicked(None)
-
-        self.assertFalse(dialog._is_complete)
-        self.assertFalse(dialog._cancelled_by_user)
-        self.assertFalse(dialog._cancel_btn.sensitive)
-
-    def test_cancelled_dialog_ignores_late_result_updates(self):
-        from utils import _
-
-        dialog = self._make_dialog()
-        dialog.show_progress("Title", "Working", cancel_callback=lambda: None)
-        dialog._on_cancel_clicked(None)
-
-        dialog._show_result_idle(False, "Operation failed later.")
-        self.assertEqual(dialog._status_label.text, _("Operation cancelled by user."))
-        self.assertEqual(dialog._progress_bar.text, _("Cancelled"))
-        self.assertEqual(dialog._icon_stack.name, "error")
+    def test_result_lets_the_dialog_close(self):
+        for success, icon in ((True, "success"), (False, "error")):
+            with self.subTest(success=success):
+                dialog = self._make_dialog()
+                dialog.show_progress("Title", "Working")
+                dialog._show_result_idle(success, "Result")
+                self.assertEqual(dialog._icon_stack.name, icon)
+                self.assertEqual(dialog._status_label.text, "Result")
+                self.assertTrue(dialog._close_btn.visible)
+                self.assertTrue(dialog._can_close)
+                # A failure opens the details to show why.
+                self.assertEqual(bool(dialog._terminal_expander.expanded), not success)
 
 
 class TestRetryableError(unittest.TestCase):
@@ -803,161 +740,6 @@ class TestRetryDelays(unittest.TestCase):
         from core.base_manager import BaseManager
 
         self.assertEqual(BaseManager._RETRY_DELAYS, (5, 10))
-
-
-# ======================================================================
-# MHWD Manager tests
-# ======================================================================
-
-
-class TestMhwdManager(unittest.TestCase):
-    """Tests for MhwdManager parsing and conflict detection."""
-
-    def _make_manager(self):
-        with patch("core.mhwd_manager.get_logger"):
-            from core.mhwd_manager import MhwdManager
-
-            return MhwdManager()
-
-    SAMPLE_LA_OUTPUT = """> All PCI configs:
---------------------------------------------------------------------------------
-                  NAME               VERSION          FREEDRIVER           TYPE
---------------------------------------------------------------------------------
-          video-nvidia            2025.09.29               false            PCI
-    video-nvidia-570xx            2025.09.29               false            PCI
-           video-linux            2024.05.06                true            PCI
-     video-modesetting            2020.01.13                true            PCI
-     network-r8168            2023.09.12                true            PCI
-
-Warning: No USB configs found!
-"""
-
-    @patch("subprocess.run")
-    def test_parse_all_drivers(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        self.assertEqual(len(drivers), 5)
-        names = [d.name for d in drivers]
-        self.assertIn("video-nvidia", names)
-        self.assertIn("video-linux", names)
-        self.assertIn("network-r8168", names)
-
-    @patch("subprocess.run")
-    def test_driver_categories(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        r8168 = next(d for d in drivers if d.name == "network-r8168")
-        self.assertEqual(nvidia.category, "video")
-        self.assertEqual(r8168.category, "network")
-
-    @patch("subprocess.run")
-    def test_free_driver_flag(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        linux = next(d for d in drivers if d.name == "video-linux")
-        self.assertFalse(nvidia.free_driver)
-        self.assertTrue(linux.free_driver)
-
-    @patch("subprocess.run")
-    def test_is_nvidia_property(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia = next(d for d in drivers if d.name == "video-nvidia")
-        linux = next(d for d in drivers if d.name == "video-linux")
-        self.assertTrue(nvidia.is_nvidia)
-        self.assertFalse(linux.is_nvidia)
-
-    def test_nvidia_conflict_detection(self):
-        mgr = self._make_manager()
-        from core.mhwd_manager import MhwdDriver
-
-        installed_nvidia = MhwdDriver(
-            name="video-nvidia",
-            version="2025",
-            free_driver=False,
-            bus_type="PCI",
-            installed=True,
-        )
-        with patch.object(
-            mgr, "get_installed_drivers", return_value=[installed_nvidia]
-        ):
-            allowed, reason = mgr.can_install_nvidia("video-nvidia-570xx")
-            self.assertFalse(allowed)
-            self.assertIn("video-nvidia", reason)
-
-    def test_nvidia_same_driver_allowed(self):
-        mgr = self._make_manager()
-        from core.mhwd_manager import MhwdDriver
-
-        installed = MhwdDriver(
-            name="video-nvidia",
-            version="2025",
-            free_driver=False,
-            bus_type="PCI",
-            installed=True,
-        )
-        with patch.object(mgr, "get_installed_drivers", return_value=[installed]):
-            allowed, _ = mgr.can_install_nvidia("video-nvidia")
-            self.assertTrue(allowed)
-
-    def test_non_nvidia_always_allowed(self):
-        mgr = self._make_manager()
-        allowed, _ = mgr.can_install_nvidia("video-linux")
-        self.assertTrue(allowed)
-
-    @patch("subprocess.run")
-    def test_display_name(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0, stdout=self.SAMPLE_LA_OUTPUT)
-        mgr = self._make_manager()
-        drivers = mgr.get_all_drivers()
-        nvidia570 = next(d for d in drivers if d.name == "video-nvidia-570xx")
-        self.assertEqual(nvidia570.display_name, "video nvidia 570xx")
-
-    SAMPLE_DETAILED_OUTPUT = """--------------------------------------------------------------------------------
-> PCI Device: /devices/pci0000:00/0000:01:00.0 (0300:10de:2182)
-  Display controller nVidia Corporation TU116 [GeForce GTX 1660 Ti]
---------------------------------------------------------------------------------
-  > INSTALLED:
-
-   NAME:        video-nvidia
-   ATTACHED:    PCI
-   VERSION:     2025.09.29
-   INFO:        Closed source NVIDIA drivers for linux.
-   PRIORITY:    7
-   FREEDRIVER:  false
-
-  > AVAILABLE:
-
-   NAME:        video-nvidia-570xx
-   ATTACHED:    PCI
-   VERSION:     2025.09.29
-   INFO:        Closed source NVIDIA 570xx drivers for linux.
-   PRIORITY:    5
-   FREEDRIVER:  false
-
-"""
-
-    @patch("subprocess.run")
-    def test_parse_detailed(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout=self.SAMPLE_DETAILED_OUTPUT
-        )
-        mgr = self._make_manager()
-        devices = mgr.get_detailed_devices()
-        self.assertEqual(len(devices), 1)
-        dev = devices[0]
-        self.assertEqual(dev.class_id, "0300")
-        self.assertIn("nVidia", dev.description)
-        self.assertEqual(len(dev.installed_configs), 1)
-        self.assertEqual(dev.installed_configs[0].name, "video-nvidia")
-        self.assertEqual(len(dev.available_configs), 1)
-        self.assertEqual(dev.available_configs[0].name, "video-nvidia-570xx")
 
 
 # ======================================================================
@@ -1059,44 +841,6 @@ class TestFilterExistingInRepos(unittest.TestCase):
         mgr = self._make_manager()
         result = mgr._filter_existing_in_repos(["linux614-headers"], "linux614")
         self.assertEqual(result, [])
-
-
-class TestBaseManagerCancelOperation(unittest.TestCase):
-    """Tests for BaseManager.cancel_operation."""
-
-    def test_cancel_sets_flag(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        self.assertFalse(mgr._cancelled)
-        mgr.cancel_operation()
-        self.assertTrue(mgr._cancelled)
-
-    def test_cancel_terminates_process(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        mock_proc = MagicMock()
-        mock_proc.poll.return_value = None
-        mock_proc.wait.return_value = None
-        mgr._current_process = mock_proc
-
-        mgr.cancel_operation()
-        mock_proc.terminate.assert_called_once()
-
-    def test_cancel_force_kills_on_timeout(self):
-        import subprocess as sp
-
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        mock_proc = MagicMock()
-        mock_proc.poll.return_value = None
-        mock_proc.wait.side_effect = [sp.TimeoutExpired("cmd", 2), None]
-        mgr._current_process = mock_proc
-
-        mgr.cancel_operation()
-        mock_proc.kill.assert_called_once()
 
 
 class TestThreadLauncherInjection(unittest.TestCase):

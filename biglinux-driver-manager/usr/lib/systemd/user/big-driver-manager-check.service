@@ -1,5 +1,11 @@
 [Unit]
 Description=Big Driver Manager — check for available drivers at login
+# Checked at each run, after the session imported its environment: never a
+# login screen's account (GDM's says so), and only with a display to show on.
+ConditionUser=!@system
+ConditionEnvironment=!XDG_SESSION_CLASS=greeter
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
 
 [Service]
 Type=oneshot

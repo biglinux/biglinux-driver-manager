@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-10-24 23:46-0300\n"
+"POT-Creation-Date: 2026-11-29 00:25-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -17,108 +17,83 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: locale/extra_msgids.py:12
-msgid "usage: "
-msgstr "használat: "
+#: etc/grub.d/11_big-driver-manager-safe-graphics
+msgid "Safe graphics"
+msgstr "Biztonságos grafika"
 
-#: locale/extra_msgids.py:13
-msgid "positional arguments"
-msgstr "pozícionális argumentumok"
-
-#: locale/extra_msgids.py:14
-msgid "options"
-msgstr "kapcsolók"
-
-#: locale/extra_msgids.py:15
-msgid "show this help message and exit"
-msgstr "ezen súgóüzenet megjelenítése és kilépés"
-
-#: locale/extra_msgids.py:16
-#, python-format
-msgid "the following arguments are required: %s"
-msgstr "a következő argumentumok kötelezők: %s"
-
-#: locale/extra_msgids.py:17
-#, python-format
-msgid "unrecognized arguments: %s"
-msgstr "ismeretlen argumentumok: %s"
-
-#: locale/extra_msgids.py:18
-#, python-format
-msgid "invalid choice: %(value)r (choose from %(choices)s)"
-msgstr "érvénytelen választás: %(value)r (választható: %(choices)s)"
-
-#: locale/extra_msgids.py:19
-#, python-format
-msgid "argument %(argument_name)s: %(message)s"
-msgstr "%(argument_name)s argumentum: %(message)s"
-
-#: locale/extra_msgids.py:20
-#, python-format
-msgid "not allowed with argument %s"
-msgstr "nem engedélyezett a következő argumentummal: %s"
-
-#: locale/extra_msgids.py:21
-#, python-format
-msgid "one of the arguments %s is required"
-msgstr "a következő argumentumok egyike kötelező: %s"
-
-#: locale/extra_msgids.py:22
-msgid "expected one argument"
-msgstr "egy argumentum szükséges"
-
-#: locale/extra_msgids.py:23
-#, python-format
-msgid "ambiguous option: %(option)s could match %(matches)s"
-msgstr "nem egyértelmű kapcsoló: %(option)s egyezhet ezekkel: %(matches)s"
-
-#: locale/extra_msgids.py:24
+#: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: hiba: %(message)s\n"
 
-#: locale/extra_msgids.py:28
-msgid "Install or remove drivers, kernels and Mesa"
-msgstr "Illesztőprogramok, kernelek és a Mesa telepítése vagy eltávolítása"
+#: locale/extra_msgids.py
+msgid "Authentication is required to set up graphics drivers"
+msgstr "A grafikus illesztőprogramok beállításához hitelesítés szükséges"
 
-#: locale/extra_msgids.py:29
-msgid "Authentication is required to install or remove drivers"
-msgstr ""
-"Illesztőprogramok telepítéséhez vagy eltávolításához hitelesítés szükséges"
+#: locale/extra_msgids.py
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Grafikus illesztőprogramok és hardverkonfigurációk beállítása"
 
-#: usr/bin/big-driver-manager-cli:53
-msgid "kernels you can install"
-msgstr "telepíthető kernelek"
+#: locale/extra_msgids.py
+#, python-format
+msgid "ambiguous option: %(option)s could match %(matches)s"
+msgstr "nem egyértelmű kapcsoló: %(option)s egyezhet ezekkel: %(matches)s"
 
-#: usr/bin/big-driver-manager-cli:54
-msgid "a kernel with its modules"
-msgstr "egy kernel a moduljaival"
+#: locale/extra_msgids.py
+#, python-format
+msgid "argument %(argument_name)s: %(message)s"
+msgstr "%(argument_name)s argumentum: %(message)s"
 
-#: usr/bin/big-driver-manager-cli:55
-msgid "a kernel and its modules"
-msgstr "egy kernel és a moduljai"
+#: locale/extra_msgids.py
+msgid "expected one argument"
+msgstr "egy argumentum szükséges"
 
-#: usr/bin/big-driver-manager-cli:56
-msgid "graphics cards and their drivers"
-msgstr "videokártyák és illesztőprogramjaik"
+#: locale/extra_msgids.py
+#, python-format
+msgid "invalid choice: %(value)r (choose from %(choices)s)"
+msgstr "érvénytelen választás: %(value)r (választható: %(choices)s)"
 
-#: usr/bin/big-driver-manager-cli:57
-msgid "the drivers this machine needs"
-msgstr "a gép számára szükséges illesztőprogramok"
+#: locale/extra_msgids.py
+#, python-format
+msgid "not allowed with argument %s"
+msgstr "nem engedélyezett a következő argumentummal: %s"
 
-#: usr/bin/big-driver-manager-cli:58
-msgid "which GPU draws the screen"
-msgstr "melyik GPU rajzolja a képernyőt"
+#: locale/extra_msgids.py
+#, python-format
+msgid "one of the arguments %s is required"
+msgstr "a következő argumentumok egyike kötelező: %s"
 
-#: usr/bin/big-driver-manager-cli:59
-msgid "switch the Mesa variant"
-msgstr "Mesa-változat váltása"
+#: locale/extra_msgids.py
+msgid "options"
+msgstr "kapcsolók"
 
-#: usr/bin/big-driver-manager-cli:66
-msgid "examples:"
-msgstr "példák:"
+#: locale/extra_msgids.py
+msgid "positional arguments"
+msgstr "pozícionális argumentumok"
 
-#: usr/bin/big-driver-manager-cli:83
+#: locale/extra_msgids.py
+msgid "show this help message and exit"
+msgstr "ezen súgóüzenet megjelenítése és kilépés"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "the following arguments are required: %s"
+msgstr "a következő argumentumok kötelezők: %s"
+
+#: locale/extra_msgids.py
+#, python-format
+msgid "unrecognized arguments: %s"
+msgstr "ismeretlen argumentumok: %s"
+
+#: locale/extra_msgids.py
+msgid "usage: "
+msgstr "használat: "
+
+#: usr/bin/big-driver-manager-cli
+msgid "COMMAND"
+msgstr "PARANCS"
+
+#: usr/bin/big-driver-manager-cli
 msgid ""
 "Drivers and kernels for BigLinux and BigCommunity: detect the hardware, "
 "install the graphics drivers, install kernels together with their modules."
@@ -127,328 +102,241 @@ msgstr ""
 "hardverfelismerés, grafikus illesztőprogramok telepítése, kernelek "
 "telepítése a moduljaikkal együtt."
 
-#: usr/bin/big-driver-manager-cli:95
-msgid "show the version and exit"
-msgstr "verzió megjelenítése és kilépés"
-
-#: usr/bin/big-driver-manager-cli:101
-msgid "colors: auto (terminal only), always or never; also --no-color"
-msgstr "színek: auto (csak terminálban), always vagy never; illetve --no-color"
-
-#: usr/bin/big-driver-manager-cli:103
-msgid "COMMAND"
-msgstr "PARANCS"
-
-#: usr/bin/big-driver-manager-cli:110
-msgid "install packages from the repositories"
-msgstr "csomagok telepítése a tárolókból"
-
-#: usr/bin/big-driver-manager-cli:115
-msgid "reinstall packages that are already installed"
-msgstr "már telepített csomagok újratelepítése"
-
-#: usr/bin/big-driver-manager-cli:117 usr/bin/big-driver-manager-cli:125
+#: usr/bin/big-driver-manager-cli
 msgid "PACKAGE"
 msgstr "CSOMAG"
 
-#: usr/bin/big-driver-manager-cli:119
-msgid "remove packages"
-msgstr "csomagok eltávolítása"
+#: usr/bin/big-driver-manager-cli
+#, python-brace-format
+msgid "Still installed, other packages need it: {}"
+msgstr "Továbbra is telepítve, más csomagoknak szükségük van rá: {}"
 
-#: usr/bin/big-driver-manager-cli:123
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel and its modules"
+msgstr "egy kernel és a moduljai"
+
+#: usr/bin/big-driver-manager-cli
+msgid "a kernel with its modules"
+msgstr "egy kernel a moduljaival"
+
+#: usr/bin/big-driver-manager-cli
 msgid "also remove dependencies nothing else needs"
 msgstr "a máshoz nem szükséges függőségek eltávolítása is"
 
-#: usr/bin/big-driver-manager-cli:127
+#: usr/bin/big-driver-manager-cli
+msgid "colors: auto (terminal only), always or never; also --no-color"
+msgstr "színek: auto (csak terminálban), always vagy never; illetve --no-color"
+
+#: usr/bin/big-driver-manager-cli
+msgid "examples:"
+msgstr "példák:"
+
+#: usr/bin/big-driver-manager-cli
+msgid "graphics cards and their drivers"
+msgstr "videokártyák és illesztőprogramjaik"
+
+#: usr/bin/big-driver-manager-cli
 msgid "install or remove an mhwd configuration"
 msgstr "mhwd-konfiguráció telepítése vagy eltávolítása"
 
-#: usr/bin/big-driver-manager-cli:132
+#: usr/bin/big-driver-manager-cli
+msgid "install packages from the repositories"
+msgstr "csomagok telepítése a tárolókból"
+
+#: usr/bin/big-driver-manager-cli
+msgid "kernels you can install"
+msgstr "telepíthető kernelek"
+
+#: usr/bin/big-driver-manager-cli
+msgid "reinstall packages that are already installed"
+msgstr "már telepített csomagok újratelepítése"
+
+#: usr/bin/big-driver-manager-cli
+msgid "remove packages"
+msgstr "csomagok eltávolítása"
+
+#: usr/bin/big-driver-manager-cli
 msgid "replace a conflicting configuration"
 msgstr "ütköző konfiguráció lecserélése"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:38
-msgid "graphics drivers (replaces mhwd)"
-msgstr "grafikus illesztőprogramok (az mhwd helyett)"
+#: usr/bin/big-driver-manager-cli
+msgid "show the version and exit"
+msgstr "verzió megjelenítése és kilépés"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:39
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:50
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:37
-msgid "ACTION"
-msgstr "MŰVELET"
+#: usr/bin/big-driver-manager-cli
+msgid "switch the Mesa variant"
+msgstr "Mesa-változat váltása"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:42
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:86
-msgid "target system (installer)"
-msgstr "célrendszer (telepítő)"
+#: usr/bin/big-driver-manager-cli
+msgid "the drivers this machine needs"
+msgstr "a gép számára szükséges illesztőprogramok"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:46
-msgid "pacman configuration, e.g. the live medium's offline repository"
-msgstr "pacman-konfiguráció, pl. az élő adathordozó offline tárolója"
+#: usr/bin/big-driver-manager-cli
+msgid "which GPU draws the screen"
+msgstr "melyik GPU rajzolja a képernyőt"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:52
-msgid "open source drivers only"
-msgstr "csak nyílt forrású illesztőprogramok"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:57
-msgid "driver=free|nonfree from the kernel command line (live media)"
-msgstr "driver=free|nonfree a kernel parancssorából (élő adathordozó)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:60
-msgid "show the hardware"
-msgstr "hardver megjelenítése"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:61
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:66
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:89
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:58
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:75
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:40
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:44
-msgid "JSON output"
-msgstr "JSON kimenet"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:63
-msgid "show what install would do"
-msgstr "annak megjelenítése, mit tenne az install"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:69
-msgid "install the drivers this machine needs"
-msgstr "a gép számára szükséges illesztőprogramok telepítése"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:77
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "az ajánlott NVIDIA illesztőprogram helyett (kezelnie kell a GPU-t)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:80
-msgid "remove the NVIDIA proprietary driver"
-msgstr "a zárt NVIDIA illesztőprogram eltávolítása"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:83
-msgid "choose which GPU drives a hybrid machine"
-msgstr "annak kiválasztása, melyik GPU hajtja a hibrid gépet"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:88
-msgid "recorded GPU mode and hardware"
-msgstr "rögzített GPU-mód és hardver"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:91
-msgid "run by big-driver-manager-gpu.service"
-msgstr "a big-driver-manager-gpu.service futtatja"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:93
-msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "figyelmeztetés az NVIDIA modul nélküli kernelekről (pacman hook)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:97
-msgid "fall back to nouveau when no login screen appears (service)"
+#: usr/bin/big-driver-manager-cli
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
 msgstr ""
-"visszaváltás nouveau-ra, ha nem jelenik meg a bejelentkezési képernyő "
-"(szolgáltatás)"
+"A futó kernel: {}. Az eltávolításához indítsa a gépet egy másik kernellel."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:101
-msgid "fall back to nouveau after the display manager failed (OnFailure)"
-msgstr "visszaváltás nouveau-ra a képernyőkezelő hibája után (OnFailure)"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr ""
+"Az NVIDIA {branch} nem kezeli ezt a GPU-t (kompatibilisek: {compatible})"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "no"
-msgstr "nem"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "Az NVIDIA {} nem támogatja a Waylandet: használjon X11 munkamenetet"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:301
-msgid "yes"
-msgstr "igen"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "ebben a számítógépben nincs NVIDIA GPU"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:312
-msgid "boot display"
-msgstr "rendszerindítási kijelző"
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "nincs {module} csomag ehhez: {kernels}; fordítás ezzel: {dkms}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:322
-msgid "no driver"
-msgstr "nincs illesztőprogram"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:330
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:867
-msgid "Graphics"
-msgstr "Grafika"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:332
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:870
-msgid "no display controller"
-msgstr "nincs kijelzővezérlő"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Kernels"
-msgstr "Kernelek"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:335
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:874
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "none"
 msgstr "nincs"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:337
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:876
-msgid "Virtual machine"
-msgstr "Virtuális gép"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:340
-msgid "open kernel module"
-msgstr "nyílt kernelmodul"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:342
-msgid "proprietary kernel module"
-msgstr "zárt kernelmodul"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:346
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:906
-msgid "NVIDIA driver"
-msgstr "NVIDIA illesztőprogram"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:350
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:873
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:901
-msgid "Hybrid"
-msgstr "Hibrid"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:89
-msgid "Install"
-msgstr "Telepítés"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:352
-msgid "nothing"
-msgstr "semmi"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:356
-msgid "Not in the repositories"
-msgstr "Nincs a tárolókban"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:415
-msgid "Reading the offline repository failed."
-msgstr "Az offline tároló olvasása sikertelen."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:434
+#: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "A tárolókból hiányzó NVIDIA illesztőprogram-csomagok: {}"
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: nincs támogatott NVIDIA illesztőprogram, a nouveau marad"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:447
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A file SDDM reads after the software settings sets GreeterEnvironment; "
+"SDDM's login screen keeps the hardware driver."
+msgstr ""
+"Egy fájl, amelyet az SDDM a szoftveres beállítások után olvas be, beállítja "
+"a GreeterEnvironment értékét; az SDDM bejelentkezési képernyője a hardveres "
+"illesztőprogramot használja tovább."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Egy kernelhez még nincs NVIDIA illesztőprogram-modul; NVIDIA illesztőprogram "
+"nélkül indulna."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "ACTION"
+msgstr "MŰVELET"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr ""
+"Nem sikerült visszaállítani: {}. Telepítse őket újra a pacman -S paranccsal."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Az illesztőprogramok letöltése sikertelen."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:454
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Csere: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:457
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "A telepített NVIDIA illesztőprogram eltávolítása sikertelen."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:463
-msgid "Installing the drivers failed."
-msgstr "Az illesztőprogramok telepítése sikertelen."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:467
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Az előző NVIDIA illesztőprogram visszaállítása a csomaggyorsítótárból"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:476
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:550
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:713
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Kiírva: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:488
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "Sikertelen: {}; a következő rendszerindításkor betöltődik"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:496
-#, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Nem engedélyezhető: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:497
-msgid "Graphics drivers ready."
-msgstr "A grafikus illesztőprogramok készen állnak."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:514
-#, python-brace-format
-msgid ""
-"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
-"driver for the NVIDIA GPU this boot"
-msgstr ""
-"{}, és a kernel parancssorában lévő module_blacklist= tiltja a nouveau-t: "
-"ebben a rendszerindításban nincs illesztőprogram az NVIDIA GPU-hoz"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:520
-#, python-brace-format
-msgid "{}: falling back to nouveau, the open source NVIDIA driver"
-msgstr "{}: visszaváltás nouveau-ra, a nyílt forrású NVIDIA illesztőprogramra"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:552
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:589
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:592
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:595
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Eltávolítva: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:563
-msgid "The initramfs is not rebuilt here"
-msgstr "Az initramfs itt nem kerül újraépítésre"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:565
-msgid "Rebuilding the initramfs failed."
-msgstr "Az initramfs újraépítése sikertelen."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:569
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "GPU mode: {}"
 msgstr "GPU-mód: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:577
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "A zárt NVIDIA illesztőprogram nincs telepítve"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "GPU status"
+msgstr "GPU-állapot"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:582
-msgid "Removing the NVIDIA driver failed."
-msgstr "Az NVIDIA illesztőprogram eltávolítása sikertelen."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics"
+msgstr "Grafika"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:598
-msgid "NVIDIA proprietary driver removed."
-msgstr "A zárt NVIDIA illesztőprogram eltávolítva."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Graphics drivers ready."
+msgstr "A grafikus illesztőprogramok készen állnak."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:606
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Hybrid"
+msgstr "Hibrid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Inside a chroot: the graphics settings stay as they are."
+msgstr "chroot környezetben: a grafikus beállítások változatlanok maradnak."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Telepítés"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Eltávolítva: {} (nouveau tartalék)"
+msgid "Install it with: {}"
+msgstr "Telepítés ezzel: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:699
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"The display manager failed long after boot, not while the driver started"
+"Install the drivers this machine needs. On an installed system Pamac "
+"installs them and asks in the terminal, then the system files are set up as "
+"administrator; on live media and with --root or --pmconfig, pacman installs "
+"them."
 msgstr ""
-"A képernyőkezelő jóval a rendszerindítás után hibásodott meg, nem az "
-"illesztőprogram indulásakor"
+"Telepíti a gép számára szükséges illesztőprogramokat. Telepített rendszeren "
+"a Pamac telepíti őket, és a terminálban kér megerősítést, majd a "
+"rendszerfájlok beállítása rendszergazdaként történik; élő adathordozón, "
+"valamint a --root vagy --pmconfig kapcsolóval a pacman telepíti őket."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:719
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Az initramfs újraépítése sikertelen; a következő rendszerindításkor az "
-"NVIDIA ismét betöltődhet."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Az illesztőprogramok telepítése sikertelen (Pamac kilépési kód: {})."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:726
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Az NVIDIA modulok nem távolíthatók el a memóriából; indítsa újra a gépet, és "
-"válassza a zárt illesztőprogramok nélküli rendszerindítási bejegyzést."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Installing the drivers failed."
+msgstr "Az illesztőprogramok telepítése sikertelen."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:737
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "JSON output"
+msgstr "JSON kimenet"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Kernelek"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Mode"
+msgstr "Mód"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "az NVIDIA rajzolja a képernyőt (Xorg munkamenetek)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA illesztőprogram"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "A tárolókból hiányzó NVIDIA illesztőprogram-csomagok: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "NVIDIA still loads although the fallback blocks it; not restarting again. "
 "Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
@@ -458,77 +346,352 @@ msgstr ""
 "történik újabb újraindítás. Építse újra az initramfs-t (mkinitcpio -P), vagy "
 "távolítsa el az NVIDIA illesztőprogramot egy szöveges konzolról."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:745
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA kikapcsolva"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Ebben a számítógépben nincs NVIDIA GPU: nincs mit beállítani."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Nincs telepítve zárt NVIDIA illesztőprogram: a beállításai eltávolításra "
+"kerültek."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Not in the repositories"
+msgstr "Nincs a tárolókban"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Reading the offline repository failed."
+msgstr "Az offline tároló olvasása sikertelen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Az initramfs újraépítése sikertelen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
 "Az initramfs újraépítése sikertelen; nem történik újraindítás ugyanabba az "
 "állapotba."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:748
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr ""
+"Az initramfs újraépítése sikertelen; a következő rendszerindításkor az "
+"NVIDIA ismét betöltődhet."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {}"
+msgstr "Eltávolítva: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removed {} (nouveau fallback)"
+msgstr "Eltávolítva: {} (nouveau tartalék)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr ""
+"Az NVIDIA illesztőprogram eltávolítása sikertelen (Pamac kilépési kód: {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Az NVIDIA illesztőprogram eltávolítása sikertelen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "A telepített NVIDIA illesztőprogram eltávolítása sikertelen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Csere: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Restarting once to start with nouveau"
 msgstr "Egyszeri újraindítás a nouveau használatához"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:831
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restarting the login screen with software rendering"
+msgstr "A bejelentkezési képernyő újraindítása szoftveres megjelenítéssel"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Az előző NVIDIA illesztőprogram visszaállítása a csomaggyorsítótárból"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
 msgstr ""
-"Egy kernelhez még nincs NVIDIA illesztőprogram-modul; NVIDIA illesztőprogram "
-"nélkül indulna."
+"Az NVIDIA modulok nem távolíthatók el a memóriából; indítsa újra a gépet, és "
+"válassza a zárt illesztőprogramok nélküli rendszerindítási bejegyzést."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:837
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"A zárt NVIDIA illesztőprogram telepítve van: előbb távolítsa el a 'big-"
+"drivers gpu remove' paranccsal."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "A zárt NVIDIA illesztőprogram nincs telepítve"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"A képernyőkezelő jóval a rendszerindítás után hibásodott meg, nem az "
+"illesztőprogram indulásakor"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The initramfs is not rebuilt here"
+msgstr "Az initramfs itt nem kerül újraépítésre"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
-msgid "Install it with: {}"
-msgstr "Telepítés ezzel: {}"
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "A telepített NVIDIA illesztőprogram nem állítható be: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:850
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "The installed packages could not be read; nothing was changed."
+msgstr "A telepített csomagok nem olvashatók be; nem történt változtatás."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
 msgstr ""
-"az integrált GPU rajzolja a képernyőt, az NVIDIA igény szerint (prime-run)"
+"A bejelentkezési képernyő szoftveres megjelenítéssel sem jelent meg; nem "
+"indul újra."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:851
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "az NVIDIA rajzolja a képernyőt (Xorg munkamenetek)"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "This needs administrator rights."
+msgstr "Ehhez rendszergazdai jogosultság szükséges."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:852
-msgid "NVIDIA turned off"
-msgstr "NVIDIA kikapcsolva"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:894
-msgid "GPU status"
-msgstr "GPU-állapot"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:899
-msgid "not set"
-msgstr "nincs beállítva"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:900
-msgid "Mode"
-msgstr "Mód"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:902
-msgid "NVIDIA GPU"
-msgstr "NVIDIA GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:909
-msgid "not installed"
-msgstr "nincs telepítve"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:914
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "A nouveau használata az NVIDIA illesztőprogram helyett: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:938
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py:963
-msgid "This needs administrator rights."
-msgstr "Ehhez rendszergazdai jogosultság szükséges."
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Virtual machine"
+msgstr "Virtuális gép"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:44
-msgid "list, install and remove kernels with their modules"
-msgstr "kernelek listázása, telepítése és eltávolítása a moduljaikkal"
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Kiírva: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:46
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "boot display"
+msgstr "rendszerindítási kijelző"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "choose which GPU drives a hybrid machine"
+msgstr "annak kiválasztása, melyik GPU hajtja a hibrid gépet"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, after the display "
+"manager failed (OnFailure)"
+msgstr ""
+"a bejelentkezési képernyő megrajzolása szoftveresen vagy nouveau-val a "
+"képernyőkezelő hibája után (OnFailure)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"draw the login screen in software, or with nouveau, when none appears "
+"(service)"
+msgstr ""
+"a bejelentkezési képernyő megrajzolása szoftveresen vagy nouveau-val, ha nem "
+"jelenik meg (szolgáltatás)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "driver=free|nonfree from the kernel command line (live media)"
+msgstr "driver=free|nonfree a kernel parancssorából (élő adathordozó)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "graphics drivers (replaces mhwd)"
+msgstr "grafikus illesztőprogramok (az mhwd helyett)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "install the drivers this machine needs"
+msgstr "a gép számára szükséges illesztőprogramok telepítése"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgstr "az ajánlott NVIDIA illesztőprogram helyett (kezelnie kell a GPU-t)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no"
+msgstr "nem"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no display controller"
+msgstr "nincs kijelzővezérlő"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "no driver"
+msgstr "nincs illesztőprogram"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not installed"
+msgstr "nincs telepítve"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "not set"
+msgstr "nincs beállítva"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nothing"
+msgstr "semmi"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open kernel module"
+msgstr "nyílt kernelmodul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "open source drivers only"
+msgstr "csak nyílt forrású illesztőprogramok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman configuration, e.g. the live medium's offline repository"
+msgstr "pacman-konfiguráció, pl. az élő adathordozó offline tárolója"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "proprietary kernel module"
+msgstr "zárt kernelmodul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "recorded GPU mode and hardware"
+msgstr "rögzített GPU-mód és hardver"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "remove the NVIDIA proprietary driver, through Pamac"
+msgstr "a zárt NVIDIA illesztőprogram eltávolítása a Pamac segítségével"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "run by big-driver-manager-gpu.service"
+msgstr "a big-driver-manager-gpu.service futtatja"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "set up the system files for the installed graphics driver"
+msgstr "a rendszerfájlok beállítása a telepített grafikus illesztőprogramhoz"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show the hardware"
+msgstr "hardver megjelenítése"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "show what install would do"
+msgstr "annak megjelenítése, mit tenne az install"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "target system (installer)"
+msgstr "célrendszer (telepítő)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr ""
+"az integrált GPU rajzolja a képernyőt, az NVIDIA igény szerint (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "warn about kernels without their NVIDIA module (pacman hook)"
+msgstr "figyelmeztetés az NVIDIA modul nélküli kernelekről (pacman hook)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "yes"
+msgstr "igen"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Nem engedélyezhető: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{} failed; it loads on the next boot"
+msgstr "Sikertelen: {}; a következő rendszerindításkor betöltődik"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{}, and module_blacklist= on the kernel command line forbids nouveau: no "
+"driver for the NVIDIA GPU this boot"
+msgstr ""
+"{}, és a kernel parancssorában lévő module_blacklist= tiltja a nouveau-t: "
+"ebben a rendszerindításban nincs illesztőprogram az NVIDIA GPU-hoz"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "{}: falling back to nouveau, the open source NVIDIA driver"
+msgstr "{}: visszaváltás nouveau-ra, a nyílt forrású NVIDIA illesztőprogramra"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
+"instead of this mode's: move that line into a file in /etc/lightdm/"
+"lightdm.conf.d, where this mode runs it after its own"
+msgstr ""
+"Az /etc/lightdm/lightdm.conf beállítja a display-setup-script opciót, "
+"amelyet a LightDM ennek a módnak a szkriptje helyett futtat: helyezze át ezt "
+"a sort egy fájlba az /etc/lightdm/lightdm.conf.d könyvtárban, ahol ez a mód "
+"a saját szkriptje után futtatja"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
+msgstr "A GPU-módokhoz integrált GPU és NVIDIA GPU szükséges"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid ""
+"NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
+"integrated GPU on the screen"
+msgstr ""
+"Újraindítás után az NVIDIA kezeli az Xorg munkameneteket; a Wayland "
+"munkamenetekben az integrált GPU marad a képernyőn"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+msgid "the initramfs must be rebuilt (mkinitcpio -P)"
+msgstr "az initramfs-t újra kell építeni (mkinitcpio -P)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_mode.py
+#, python-brace-format
+msgid "unknown GPU mode: {mode} (use {modes})"
+msgstr "ismeretlen GPU-mód: {mode} (használható: {modes})"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "'rmc' is ignored: the running kernel is never removed."
+msgstr ""
+"Az 'rmc' figyelmen kívül marad: a futó kernel sosem kerül eltávolításra."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Administrator rights are needed; asking for the password..."
+msgstr "Rendszergazdai jogosultság szükséges; jelszó bekérése..."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install a kernel"
+msgstr "Kernel telepítése"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Install a kernel with its headers and the modules the running kernel uses. "
+"After this program's question, pamac install shows the transaction and asks "
+"its own."
+msgstr ""
+"Telepít egy kernelt a fejléceivel és a futó kernel által használt "
+"modulokkal. A program kérdése után a pamac install megmutatja a tranzakciót, "
+"és felteszi a saját kérdését."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
 "Install and remove kernels together with the modules the running kernel uses "
 "(NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
@@ -536,270 +699,265 @@ msgstr ""
 "Kernelek telepítése és eltávolítása a futó kernel által használt modulokkal "
 "együtt (NVIDIA, Broadcom Wi-Fi, VirtualBox...)."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:53
-msgid "kernels in the repositories, the installed ones marked"
-msgstr "a tárolókban lévő kernelek, a telepítettek megjelölve"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:56
-msgid "only the installed kernels"
-msgstr "csak a telepített kernelek"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:61
-msgid "install a kernel with its headers and modules"
-msgstr "kernel telepítése a fejléceivel és moduljaival"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:63
-msgid "remove a kernel and its modules"
-msgstr "kernel és moduljainak eltávolítása"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:65
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:315
-msgid "KERNEL"
-msgstr "KERNEL"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:67
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:49
-msgid "do not ask for confirmation"
-msgstr "ne kérjen megerősítést"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:73
-msgid "installed kernels that left the repositories"
-msgstr "telepített kernelek, amelyek kikerültek a tárolókból"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:90
-msgid "'rmc' is ignored: the running kernel is never removed."
-msgstr ""
-"Az 'rmc' figyelmen kívül marad: a futó kernel sosem kerül eltávolításra."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:110
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr ""
-"Ehhez rendszergazdai jogosultság szükséges: futtassa sudo vagy pkexec "
-"segítségével."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:113
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Rendszergazdai jogosultság szükséges; jelszó bekérése..."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:126
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Nincs terminál a megerősítéshez: adja meg a --yes kapcsolót."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[Y/n]"
-msgstr "[I/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:128
-msgid "[y/N]"
-msgstr "[i/N]"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:139
-msgid "y"
-msgstr "i"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:168
-msgid "running"
-msgstr "fut"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:174
-msgid "real-time"
-msgstr "valós idejű"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:182
-msgid "left the repositories"
-msgstr "kikerült a tárolókból"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:184
-msgid "not from the repositories"
-msgstr "nem a tárolókból származik"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:186
-msgid "installed without a package"
-msgstr "csomag nélkül telepítve"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:360
-msgid "Kernel"
-msgstr "Rendszermag"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:201
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:362
-msgid "Version"
-msgstr "Verzió"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:202
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:364
-msgid "Repository"
-msgstr "Tároló"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:288
-msgid "Installed kernels"
-msgstr "Telepített kernelek"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:293
-msgid "No kernels found."
-msgstr "Nem található kernel."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:296
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:366
-msgid "Running"
-msgstr "Fut"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "available"
-msgstr "elérhető"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:299
-msgid "installed"
-msgstr "telepítve"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:300
-msgid "Legend"
-msgstr "Jelmagyarázat"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:304
-#, python-brace-format
-msgid "No longer in the repositories: {}"
-msgstr "Már nincsenek a tárolókban: {}"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:305
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:337
-msgid "They receive no updates; remove them with:"
-msgstr "Nem kapnak frissítéseket; eltávolítás ezzel:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:314
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install one with: "
 msgstr "Telepítés ezzel: "
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:330
-msgid "No obsolete kernels: every installed kernel is in the repositories."
-msgstr ""
-"Nincs elavult kernel: minden telepített kernel megtalálható a tárolókban."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Install these packages?"
+msgstr "Telepíti ezeket a csomagokat?"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:334
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Installed kernels"
+msgstr "Telepített kernelek"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Installing {name} failed (Pamac exit code {code})."
+msgstr "A telepítés sikertelen: {name} (Pamac kilépési kód: {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "KERNEL"
+msgstr "KERNEL"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernel"
+msgstr "Rendszermag"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels that left the repositories"
 msgstr "Tárolókból kikerült kernelek"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:352
-msgid "kernel"
-msgstr "kernel"
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Legend"
+msgstr "Jelmagyarázat"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:354
-msgid "headers, to build modules (DKMS)"
-msgstr "fejlécek, modulok fordításához (DKMS)"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:355
-msgid "module the running kernel uses"
-msgstr "a futó kernel által használt modul"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:368
-msgid "Packages:"
-msgstr "Csomagok:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:388
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "Looking for {} in the repositories..."
 msgstr "Keresés a tárolókban: {}..."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:399
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No kernels found."
+msgstr "Nem található kernel."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "Nem kernel a beállított tárolókban: {}."
+msgid "No longer in the repositories: {}"
+msgstr "Már nincsenek a tárolókban: {}"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:402
-msgid "See the kernels you can install with: "
-msgstr "A telepíthető kernelek megtekintése ezzel: "
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "No obsolete kernels: every installed kernel is in the repositories."
+msgstr ""
+"Nincs elavult kernel: minden telepített kernel megtalálható a tárolókban."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:409
-#, python-brace-format
-msgid "{} cannot be installed now."
-msgstr "Most nem telepíthető: {}."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:419
-#, python-brace-format
-msgid "{} is already installed, with all its modules."
-msgstr "Már telepítve van, az összes moduljával együtt: {}."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:428
-msgid "Install a kernel"
-msgstr "Kernel telepítése"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:429
-msgid "Install these packages?"
-msgstr "Telepíti ezeket a csomagokat?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:430
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:490
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:179
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:183
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Nothing was changed."
 msgstr "Nem történt változtatás."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:439
-#, python-brace-format
-msgid "Installing {name} failed (pacman exit code {code})."
-msgstr "A telepítés sikertelen: {name} (pacman kilépési kód: {code})."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Packages:"
+msgstr "Csomagok:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:444
-#, python-brace-format
-msgid "{} installed."
-msgstr "Telepítve: {}."
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"A Pamac az Ön felhasználójaként fut: futtassa ezt sudo és pkexec nélkül, a "
+"Pamac maga kéri majd a jelszót."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:445
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove a kernel"
+msgstr "Kernel eltávolítása"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid ""
+"Remove a kernel and its modules, never the running one. After this program's "
+"question, pamac remove shows the transaction and asks its own."
+msgstr ""
+"Eltávolít egy kernelt és a moduljait, a futó kernelt soha. A program kérdése "
+"után a pamac remove megmutatja a tranzakciót, és felteszi a saját kérdését."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Remove these packages?"
+msgstr "Eltávolítja ezeket a csomagokat?"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "Removing {name} failed (Pamac exit code {code})."
+msgstr "Az eltávolítás sikertelen: {name} (Pamac kilépési kód: {code})."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Repository"
+msgstr "Tároló"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Restart to use it; the other kernels stay in the boot menu."
 msgstr ""
 "A használatához indítsa újra a gépet; a többi kernel a rendszerindító "
 "menüben marad."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:460
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Running"
+msgstr "Fut"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "See the kernels you can install with: "
+msgstr "A telepíthető kernelek megtekintése ezzel: "
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Nincs terminál a megerősítéshez: adja meg a --yes kapcsolót."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "They receive no updates; remove them with:"
+msgstr "Nem kapnak frissítéseket; eltávolítás ezzel:"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr ""
+"Ehhez rendszergazdai jogosultság szükséges: futtassa sudo vagy pkexec "
+"segítségével."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Version"
+msgstr "Verzió"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[Y/n]"
+msgstr "[I/n]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "[y/N]"
+msgstr "[i/N]"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "available"
+msgstr "elérhető"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "do not ask this program's question; Pamac still asks its own"
+msgstr ""
+"a program saját kérdésének kihagyása; a Pamac ettől még felteszi a sajátját"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "headers, to build modules (DKMS)"
+msgstr "fejlécek, modulok fordításához (DKMS)"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "install a kernel with its headers and modules, through Pamac"
+msgstr "kernel telepítése a fejléceivel és moduljaival, a Pamac segítségével"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed"
+msgstr "telepítve"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed kernels that left the repositories"
+msgstr "telepített kernelek, amelyek kikerültek a tárolókból"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "installed without a package"
+msgstr "csomag nélkül telepítve"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernel"
+msgstr "kernel"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "kernels in the repositories, the installed ones marked"
+msgstr "a tárolókban lévő kernelek, a telepítettek megjelölve"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "left the repositories"
+msgstr "kikerült a tárolókból"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "list, install and remove kernels with their modules"
+msgstr "kernelek listázása, telepítése és eltávolítása a moduljaikkal"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "module the running kernel uses"
+msgstr "a futó kernel által használt modul"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "not from the repositories"
+msgstr "nem a tárolókból származik"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "only the installed kernels"
+msgstr "csak a telepített kernelek"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "real-time"
+msgstr "valós idejű"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "remove a kernel and its modules, through Pamac"
+msgstr "kernel és moduljainak eltávolítása, a Pamac segítségével"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "running"
+msgstr "fut"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "y"
+msgstr "i"
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} cannot be installed now."
+msgstr "Most nem telepíthető: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} installed."
+msgstr "Telepítve: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is already installed, with all its modules."
+msgstr "Már telepítve van, az összes moduljával együtt: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid "{} is not a kernel in the configured repositories."
+msgstr "Nem kernel a beállított tárolókban: {}."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not installed."
 msgstr "Nincs telepítve: {}."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:464
-#, python-brace-format
-msgid "{} was installed without a package; remove its files by hand."
-msgstr "Csomag nélkül lett telepítve: {}; fájljait kézzel távolítsa el."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:473
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"A futó kernel: {}. Az eltávolításához indítsa a gépet egy másik kernellel."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:483
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is the only installed kernel."
 msgstr "Ez az egyetlen telepített kernel: {}."
 
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:488
-msgid "Remove a kernel"
-msgstr "Kernel eltávolítása"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:489
-msgid "Remove these packages?"
-msgstr "Eltávolítja ezeket a csomagokat?"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:499
-#, python-brace-format
-msgid "Removing {name} failed (pacman exit code {code})."
-msgstr "Az eltávolítás sikertelen: {name} (pacman kilépési kód: {code})."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py:504
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} removed."
 msgstr "Eltávolítva: {}."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:684
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "A(z) {} nem érhető el a beállított tárolókban."
+msgid "{} was installed without a package; remove its files by hand."
+msgstr "Csomag nélkül lett telepítve: {}; fájljait kézzel távolítsa el."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:711
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
+"The linux-big modules for this version are still being published. Try again "
+"in a few minutes."
+msgstr ""
+"Ehhez a verzióhoz tartozó linux-big modulok még közzététel alatt vannak. "
+"Próbálja újra néhány perc múlva."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -816,146 +974,231 @@ msgstr ""
 "Ezek nélkül a linux-big ezen illesztőprogramok nélkül indulna (például "
 "NVIDIA illesztőprogram nélkül), ezért egyelőre nem kínáljuk fel."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:724
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Ehhez a verzióhoz tartozó linux-big modulok még közzététel alatt vannak. "
-"Próbálja újra néhány perc múlva."
-
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py:728
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "A pacman a következőt jelentette:"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:30
-msgid "switch between the Mesa variants (stable, tkg, amber)"
-msgstr "váltás a Mesa-változatok között (stable, tkg, amber)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:32
-msgid ""
-"Switch the Mesa graphics stack between its variants. The old variant is "
-"replaced in a single transaction: nothing that depends on Mesa is removed."
-msgstr ""
-"Váltja a Mesa grafikus réteget a változatai között. A régi változat egyetlen "
-"tranzakcióban cserélődik: semmi, ami a Mesától függ, nem lesz eltávolítva."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:39
-msgid "the variants, the one in use marked"
-msgstr "a változatok, a használt megjelölve"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:42
-msgid "show what switching would do"
-msgstr "megmutatja, mit tenne a váltás"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:43
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:47
-msgid "VARIANT"
-msgstr "VÁLTOZAT"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:46
-msgid "switch to a variant"
-msgstr "váltás egy változatra"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:67
-msgid "Variant"
-msgstr "Változat"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:68
-msgid "Package"
-msgstr "Csomag"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:79
-msgid "in use"
-msgstr "használatban"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:87
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
-msgid "Switch Mesa to {}"
-msgstr "Mesa váltása erre: {}"
+msgid "{} is not available in the configured repositories."
+msgstr "A(z) {} nem érhető el a beállított tárolókban."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:90
-msgid "Replaced"
-msgstr "Lecserélve"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:91
-msgid "Removed first, put back if the switch fails"
-msgstr "Előbb eltávolítva, sikertelen váltáskor visszaállítva"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:92
-msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Kihagyva (nincs telepítve 32 bites Mesa)"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:128
-msgid "Downloading the packages failed. Nothing was changed."
-msgstr "A csomagok letöltése sikertelen. Semmi sem változott."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:138
-msgid "Removing the old packages failed. Nothing was changed."
-msgstr "A régi csomagok eltávolítása sikertelen. Semmi sem változott."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:147
-#, python-brace-format
-msgid "Installing {} failed."
-msgstr "{} telepítése sikertelen."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:149
-msgid "Putting back the packages removed for the switch"
-msgstr "A váltáshoz eltávolított csomagok visszaállítása"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:156
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr ""
-"Nem sikerült visszaállítani: {}. Telepítse őket újra a pacman -S paranccsal."
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:167
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:304
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:341
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "Driver not found: {}"
 msgstr "Illesztőprogram nem található: {}"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:170
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Package"
+msgstr "Csomag"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr ""
+"A Pamac megmutatja, mit cserélnek le, és bármilyen módosítás előtt rákérdez."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Restart the computer to use it."
+msgstr "Indítsa újra a számítógépet a használatához."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
 msgstr "A változatok listája: "
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:182
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Skipped (no 32-bit Mesa installed)"
+msgstr "Kihagyva (nincs telepítve 32 bites Mesa)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switch Mesa to {}"
+msgstr "Mesa váltása erre: {}"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Switch Mesa?"
 msgstr "Váltja a Mesát?"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:192
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid ""
+"Switch the Mesa graphics stack between its variants. Pamac installs the "
+"variant's packages and shows what they replace before anything changes."
+msgstr ""
+"Váltja a Mesa grafikus réteget a változatai között. A Pamac telepíti a "
+"változat csomagjait, és bármilyen módosítás előtt megmutatja, mit cserélnek "
+"le."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switching to {name} failed (Pamac exit code {code})."
+msgstr "A váltás sikertelen: {name} (Pamac kilépési kód: {code})."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "VARIANT"
+msgstr "VÁLTOZAT"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Variant"
+msgstr "Változat"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "in use"
+msgstr "használatban"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "show the packages switching would install"
+msgstr "megmutatja, milyen csomagokat telepítene a váltás"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch between the Mesa variants (stable, big, tkg, amber)"
+msgstr "váltás a Mesa-változatok között (stable, big, tkg, amber)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "switch to a variant, through Pamac (pamac install)"
+msgstr "váltás egy változatra a Pamac segítségével (pamac install)"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "the variants, the one in use marked"
+msgstr "a változatok, a használt megjelölve"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "{} driver applied successfully!"
+msgstr "A(z) {} illesztőprogram sikeresen alkalmazva!"
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} a váltás után nem a használt Mesa."
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:196
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Video in safe mode"
+msgstr "Videó csökkentett módban"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"A videóillesztő nem indult el, ezért a képernyő gyorsítás nélkül jelenik "
+"meg, és lassú lehet. Javítsa az Illesztőprogram-kezelővel."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "No video driver"
+msgstr "Nincs videóillesztő"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Nincs betöltve videóillesztő: a képernyő a számítógép alap videójelét "
+"használja, rögzített felbontással és gyorsítás nélkül. Telepítsen egyet az "
+"Illesztőprogram-kezelővel."
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "Open the Driver Manager"
+msgstr "Illesztőprogram-kezelő megnyitása"
+
 #, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ A(z) {} illesztőprogram sikeresen alkalmazva!"
+#~ msgid "✅ {} driver applied successfully!"
+#~ msgstr "✅ A(z) {} illesztőprogram sikeresen alkalmazva!"
 
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py:197
-msgid "Restart the computer to use it."
-msgstr "Indítsa újra a számítógépet a használatához."
+#~ msgid ""
+#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
+#~ "asks for the password itself."
+#~ msgstr ""
+#~ "Az install és a remove a saját felhasználójával fut, sudo és pkexec "
+#~ "nélkül: a Pamac maga kéri a jelszót."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:180
+#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
+#~ msgstr "visszaváltás nouveau-ra a képernyőkezelő hibája után (OnFailure)"
+
+#~ msgid "fall back to nouveau when no login screen appears (service)"
+#~ msgstr ""
+#~ "visszaváltás nouveau-ra, ha nem jelenik meg a bejelentkezési képernyő "
+#~ "(szolgáltatás)"
+
+#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
+#~ msgstr "váltás a Mesa-változatok között (stable, tkg, amber)"
+
+#~ msgid "Authentication is required to install or remove drivers"
+#~ msgstr ""
+#~ "Illesztőprogramok telepítéséhez vagy eltávolításához hitelesítés szükséges"
+
+#~ msgid "Install or remove drivers, kernels and Mesa"
+#~ msgstr "Illesztőprogramok, kernelek és a Mesa telepítése vagy eltávolítása"
+
+#~ msgid "remove the NVIDIA proprietary driver"
+#~ msgstr "a zárt NVIDIA illesztőprogram eltávolítása"
+
+#~ msgid "NVIDIA proprietary driver removed."
+#~ msgstr "A zárt NVIDIA illesztőprogram eltávolítva."
+
+#~ msgid "install a kernel with its headers and modules"
+#~ msgstr "kernel telepítése a fejléceivel és moduljaival"
+
+#~ msgid "remove a kernel and its modules"
+#~ msgstr "kernel és moduljainak eltávolítása"
+
+#~ msgid "do not ask for confirmation"
+#~ msgstr "ne kérjen megerősítést"
+
 #, python-brace-format
-msgid "{} is not in the configured repositories."
-msgstr "{} nincs a beállított tárolókban."
+#~ msgid "Installing {name} failed (pacman exit code {code})."
+#~ msgstr "A telepítés sikertelen: {name} (pacman kilépési kód: {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:183
-msgid "No packages available to install."
-msgstr "Nincs telepíthető csomag."
-
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:227
 #, python-brace-format
-msgid "{package} is needed by {users}, which would stop working."
-msgstr "{package} szükséges ehhez: {users}, amely nem működne tovább."
+#~ msgid "Removing {name} failed (pacman exit code {code})."
+#~ msgstr "Az eltávolítás sikertelen: {name} (pacman kilépési kód: {code})."
 
-#: usr/share/big-driver-manager-cli/core/mesa_manager.py:352
+#~ msgid ""
+#~ "Switch the Mesa graphics stack between its variants. The old variant is "
+#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
+#~ msgstr ""
+#~ "Váltja a Mesa grafikus réteget a változatai között. A régi változat "
+#~ "egyetlen tranzakcióban cserélődik: semmi, ami a Mesától függ, nem lesz "
+#~ "eltávolítva."
+
+#~ msgid "show what switching would do"
+#~ msgstr "megmutatja, mit tenne a váltás"
+
+#~ msgid "switch to a variant"
+#~ msgstr "váltás egy változatra"
+
+#~ msgid "Replaced"
+#~ msgstr "Lecserélve"
+
+#~ msgid "Removed first, put back if the switch fails"
+#~ msgstr "Előbb eltávolítva, sikertelen váltáskor visszaállítva"
+
+#~ msgid "Downloading the packages failed. Nothing was changed."
+#~ msgstr "A csomagok letöltése sikertelen. Semmi sem változott."
+
+#~ msgid "Removing the old packages failed. Nothing was changed."
+#~ msgstr "A régi csomagok eltávolítása sikertelen. Semmi sem változott."
+
 #, python-brace-format
-msgid "Installing {} driver"
-msgstr "{} illesztőprogram telepítése"
+#~ msgid "Installing {} failed."
+#~ msgstr "{} telepítése sikertelen."
+
+#~ msgid "Putting back the packages removed for the switch"
+#~ msgstr "A váltáshoz eltávolított csomagok visszaállítása"
+
+#, python-brace-format
+#~ msgid "{} is not in the configured repositories."
+#~ msgstr "{} nincs a beállított tárolókban."
+
+#~ msgid "No packages available to install."
+#~ msgstr "Nincs telepíthető csomag."
+
+#, python-brace-format
+#~ msgid "{package} is needed by {users}, which would stop working."
+#~ msgstr "{package} szükséges ehhez: {users}, amely nem működne tovább."
+
+#, python-brace-format
+#~ msgid "Installing {} driver"
+#~ msgstr "{} illesztőprogram telepítése"
 
 #~ msgid "overwrite conflicting files (Mesa variant switch)"
 #~ msgstr "ütköző fájlok felülírása (Mesa-változat váltása)"

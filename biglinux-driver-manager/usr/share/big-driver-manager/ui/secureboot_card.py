@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Secure Boot card (kernel page)
 
@@ -17,8 +14,6 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
 from core.package_manager import PackageManager, fetch_repo_package_set
 from core.secureboot import (
     ACTIVE,
@@ -30,9 +25,11 @@ from core.secureboot import (
     UNAVAILABLE,
     SecureBootManager,
 )
-from ui.base_page import PackageOperationMixin
+from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER
+
+from ui.base_page import PackageOperationMixin
 
 
 def confirm_steps() -> str:
@@ -77,8 +74,7 @@ def state_text(state: str) -> str:
         )
     if state == ACTIVE:
         return _(
-            "Secure Boot is on with the BigLinux key. Only signed kernel "
-            "modules load."
+            "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
         )
     return ""
 
@@ -108,12 +104,11 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         icon.set_pixel_size(ICON_SIZE_HEADER)
         icon.set_valign(Gtk.Align.CENTER)
         header.append(icon)
-        title = Gtk.Label()
+        title = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         title.set_markup("<b>" + _("Secure Boot") + "</b>")
         title.set_halign(Gtk.Align.START)
         title.set_hexpand(True)
         title.add_css_class("kernel-group-header")
-        title.set_accessible_role(Gtk.AccessibleRole.HEADING)
         header.append(title)
 
         self._button = Gtk.Button()
@@ -143,7 +138,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     def _read_state(self) -> None:
         try:
             state = self.manager.current_state()
-        except Exception:  # never let the card break the kernel page
+        except Exception:  # noqa: BLE001 - never let the card break the kernel page
             state = UNAVAILABLE
         GLib.idle_add(self._show_state, state)
 
@@ -215,7 +210,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._start_package_operation(
             self.manager,
             title,
-            functools.partial(action, title),
+            action,
             functools.partial(self._on_done, enabling),
         )
 
@@ -232,9 +227,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 "output for details."
             ),
             hint,
+            reboot=enabling,
         )
-        if success and enabling:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
         self.refresh()

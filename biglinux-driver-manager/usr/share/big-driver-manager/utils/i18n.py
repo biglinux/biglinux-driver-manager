@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Internationalization support for Big Driver Manager."""
 
 import gettext
@@ -24,9 +22,8 @@ if "APPIMAGE" in os.environ or "APPDIR" in os.environ:
     if os.path.isdir(appimage_locale):
         locale_dir = appimage_locale
 
-# Configure the translation text domain for big-driver-manager
-gettext.bindtextdomain("biglinux-driver-manager", locale_dir)
-gettext.textdomain("biglinux-driver-manager")
-
-# Export _ directly as the translation function
-_ = gettext.gettext
+# One catalog for the process: gettext.gettext looks the catalog up again on
+# every call, a cost that long lists such as the printers pay per row.
+_translation = gettext.translation("biglinux-driver-manager", locale_dir, fallback=True)
+_ = _translation.gettext
+ngettext = _translation.ngettext

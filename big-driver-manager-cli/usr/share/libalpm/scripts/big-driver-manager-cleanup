@@ -1,0 +1,44 @@
+#!/usr/bin/python3 -I
+"""Clear what gpu mode and the nouveau fallback wrote, before the package goes.
+
+Left behind, display manager drop-ins name scripts the removal deletes (a
+black LightDM login screen in NVIDIA mode) and modprobe.d files keep NVIDIA
+off for good. A blacklist that leaves /etc leaves the initramfs too.
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/usr/share/big-driver-manager-cli")
+from core import gpu, gpu_cli, gpu_fallback, gpu_mode
+
+MODPROBE_D = Path("/etc/modprobe.d")
+blacklists = set(MODPROBE_D.glob("*big-driver-manager*"))
+failed = False
+for clear in (
+    lambda: gpu_mode.clear_mode().removed,
+    lambda: gpu_fallback.clear_persisted(Path("/")),
+):
+    try:
+        for relative in clear():
+            print(f"Removed /{relative}")
+    except OSError as error:
+        print(f"big-driver-manager-cli: {error}", file=sys.stderr)
+        failed = True
+
+# The live system boots the initramfs of its medium. A failed rebuild is the
+# person's to repeat, not a reason to abort the removal: its record stays for a
+# retried removal or the next gpu configure.
+try:
+    if gpu_cli.LIVE_MARKER.exists():
+        gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
+    elif not gpu_cli.rebuild_initramfs(any(not path.exists() for path in blacklists)):
+        print("big-driver-manager-cli: run mkinitcpio -P by hand", file=sys.stderr)
+except OSError as error:
+    print(f"big-driver-manager-cli: {error}", file=sys.stderr)
+for directory in (Path("/etc/big-driver-manager"), Path("/var/lib/big-driver-manager")):
+    try:
+        directory.rmdir()
+    except OSError:
+        pass  # not empty, or not there
+sys.exit(1 if failed else 0)

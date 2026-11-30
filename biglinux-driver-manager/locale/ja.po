@@ -14,111 +14,92 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py:131
-msgid "Installing packages"
-msgstr "パッケージをインストール中"
-
-#: usr/share/big-driver-manager/core/base_manager.py:148
-msgid "Removing packages"
-msgstr "パッケージを削除しています"
-
-#: usr/share/big-driver-manager/core/base_manager.py:196
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Database locked. Retrying in {} seconds..."
 msgstr "データベースがロックされました。 {} 秒後に再試行します..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:201
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Waiting {} s before retry..."
 msgstr "再試行まで {} 秒待っています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:206
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
 msgid "Retry attempt {} of {}..."
-msgstr "再試行 {} 回目 / {} 回目..."
+msgstr "再試行 {} 回目 / 全 {} 回..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:236
-#: usr/share/big-driver-manager/core/base_manager.py:239
-#: usr/share/big-driver-manager/core/mhwd_manager.py:312
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mhwd_manager.py
 #, python-brace-format
 msgid "Starting {}..."
 msgstr "{} を開始しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:237
-#: usr/share/big-driver-manager/core/mhwd_manager.py:310
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mhwd_manager.py
 #, python-brace-format
 msgid "Command: {}"
 msgstr "コマンド: {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:261
-#: usr/share/big-driver-manager/core/mesa_manager.py:202
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/core/mesa_manager.py
 #, python-brace-format
 msgid "Error: {}"
 msgstr "エラー: {}"
 
-#: usr/share/big-driver-manager/core/base_manager.py:289
-#: usr/share/big-driver-manager/ui/progress_dialog.py:454
-msgid "Operation cancelled by user."
-msgstr "ユーザーにより操作がキャンセルされました。"
-
-#: usr/share/big-driver-manager/core/base_manager.py:312
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
-msgid "Still working... ({:.0%} complete)"
-msgstr "作業中... ({:.0%} 完了)"
-
-#: usr/share/big-driver-manager/core/base_manager.py:338
-msgid "Operation cancelled"
-msgstr "操作がキャンセルされました"
-
-#: usr/share/big-driver-manager/core/base_manager.py:339
-msgid "Operation was cancelled."
-msgstr "操作がキャンセルされました。"
-
-#: usr/share/big-driver-manager/core/base_manager.py:344
-#, python-brace-format
-msgid "{}  complete!"
+msgid "{} complete!"
 msgstr "{} 完了！"
 
-#: usr/share/big-driver-manager/core/base_manager.py:348
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
-msgid "{}  completed successfully."
+msgid "{} completed successfully."
 msgstr "{} は正常に完了しました。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:354
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
-msgid "{}  failed."
+msgid "{} failed."
 msgstr "{} 失敗しました。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:358
+#: usr/share/big-driver-manager/core/base_manager.py
 #, python-brace-format
-msgid "{}  failed (exit code: {})"
+msgid "{} failed (exit code: {})"
 msgstr "{} が失敗しました（終了コード: {}）"
 
-#: usr/share/big-driver-manager/core/base_manager.py:369
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, belong to a disabled repository (such as multilib), or the package database may be outdated.\n"
+"Package not available in the enabled repositories. It may come from the AUR, "
+"belong to a disabled repository (such as multilib), or the package database "
+"may be outdated.\n"
 "Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
 msgstr ""
-"有効なリポジトリにパッケージがありません。AURから来ているか、無効なリポジトリ（例えばmultilib）に属しているか、パッケージデータベースが古くなっている可能性があります。  \n"
+"有効なリポジトリにパッケージがありません。AURから来ているか、無効なリポジトリ"
+"（例えばmultilib）に属しているか、パッケージデータベースが古くなっている可能"
+"性があります。  \n"
 "提案：'sudo pacman -Syu'でシステム全体を更新し、再試行してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:379
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
+"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
+"'sudo pacman -Syyu'."
 msgstr ""
 "競合により操作が完了できませんでした。\n"
-"提案: キャッシュをクリアし、'sudo pacman -Scc' の後に 'sudo pacman -Syyu' で更新してください。"
+"提案: キャッシュをクリアし、'sudo pacman -Scc' の後に 'sudo pacman -Syyu' で"
+"更新してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:387
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' and resolve the conflict."
+"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
+"and resolve the conflict."
 msgstr ""
 "このパッケージの一部のファイルはすでにシステムに存在します。\n"
-"提案: 'pacman -Qo <file_path>' でどのパッケージがファイルを所有しているか確認し、競合を解決してください。"
+"提案: 'pacman -Qo <file_path>' でどのパッケージがファイルを所有しているか確認"
+"し、競合を解決してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:395
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Required dependencies could not be resolved.\n"
 "Suggestion: Update the full system first with 'sudo pacman -Syu'."
@@ -126,39 +107,46 @@ msgstr ""
 "必要な依存関係を解決できませんでした。\n"
 "提案: まず 'sudo pacman -Syu' でシステム全体を更新してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:402
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring manjaro-keyring'."
+"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
+"manjaro-keyring'."
 msgstr ""
 "パッケージの署名を検証できませんでした。\n"
-"提案: 'sudo pacman -S archlinux-keyring manjaro-keyring' でキーリングを更新してください。"
+"提案: 'sudo pacman -S archlinux-keyring manjaro-keyring' でキーリングを更新し"
+"てください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:410
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/lib/pacman/db.lck'."
+"If no other package manager is running, remove the lock with 'sudo rm /var/"
+"lib/pacman/db.lck'."
 msgstr ""
 "パッケージデータベースは別のプロセスによってロックされています。\n"
-"他にパッケージマネージャが実行されていない場合は、'sudo rm /var/lib/pacman/db.lck' でロックを解除してください。"
+"他にパッケージマネージャが実行されていない場合は、'sudo rm /var/lib/pacman/"
+"db.lck' でロックを解除してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:418
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Not enough disk space to complete the operation.\n"
 "Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
 msgstr ""
 "操作を完了するのに十分なディスク容量がありません。\n"
-"提案：'sudo pacman -Scc' でパッケージキャッシュをクリアして空き容量を増やしてください。"
+"提案：'sudo pacman -Scc' でパッケージキャッシュをクリアして空き容量を増やして"
+"ください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:426
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try updating your mirror list."
+"Suggestion: Check your internet connection. If the problem persists, try "
+"updating your mirror list."
 msgstr ""
 "必要なファイルをダウンロードできませんでした。\n"
-"提案：インターネット接続を確認してください。問題が続く場合は、ミラーリストの更新を試みてください。"
+"提案：インターネット接続を確認してください。問題が続く場合は、ミラーリストの"
+"更新を試みてください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:434
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid ""
 "A downloaded package is corrupted.\n"
 "Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
@@ -166,1021 +154,868 @@ msgstr ""
 "ダウンロードしたパッケージが破損しています。\n"
 "提案：'sudo pacman -Scc' でキャッシュをクリアしてから再試行してください。"
 
-#: usr/share/big-driver-manager/core/base_manager.py:456
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Generating GRUB configuration..."
 msgstr "GRUB 構成を生成しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:457
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Running post-transaction hooks..."
 msgstr "トランザクション後のフックを実行しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:458
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Installing packages..."
 msgstr "パッケージをインストールしています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:459
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Removing packages..."
 msgstr "パッケージを削除しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:460
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Checking for file conflicts..."
 msgstr "ファイルの競合をチェックしています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:461
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Checking dependencies..."
 msgstr "依存関係を確認しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:465
+#: usr/share/big-driver-manager/core/base_manager.py
 msgid "Synchronizing package databases..."
 msgstr "パッケージデータベースを同期しています..."
 
-#: usr/share/big-driver-manager/core/base_manager.py:488
-#: usr/share/big-driver-manager/ui/home_page.py:553
+#: usr/share/big-driver-manager/core/base_manager.py
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Downloading packages..."
 msgstr "パッケージをダウンロード中..."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:75
-#: usr/share/big-driver-manager/ui/base_page.py:95
-#: usr/share/big-driver-manager/ui/category_page.py:779
-#: usr/share/big-driver-manager/ui/installed_page.py:368
-#: usr/share/big-driver-manager/ui/progress_dialog.py:221
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Please wait..."
 msgstr "お待ちください..."
 
-#: usr/share/big-driver-manager/core/driver_installer.py:82
-msgid "Continue the installation in the pamac window that was opened."
-msgstr "開かれたpamacウィンドウでインストールを続行してください。"
-
-#: usr/share/big-driver-manager/core/driver_installer.py:105
-#: usr/share/big-driver-manager/ui/category_page.py:736
-#: usr/share/big-driver-manager/ui/home_page.py:589
-#: usr/share/big-driver-manager/ui/home_page.py:593
-#: usr/share/big-driver-manager/ui/kernel_page.py:740
-#: usr/share/big-driver-manager/ui/mesa_page.py:1174
-#: usr/share/big-driver-manager/ui/mesa_page.py:1430
-#: usr/share/big-driver-manager/ui/mesa_page.py:1434
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Installing {}"
 msgstr "{} をインストール中"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:136
-#, python-brace-format
-msgid "Installing build prerequisites: {}"
-msgstr "ビルドの前提条件をインストール中: {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py:143
-msgid "Installing build prerequisites"
-msgstr "ビルドの前提条件をインストールしています"
-
-#: usr/share/big-driver-manager/core/driver_installer.py:160
-#: usr/share/big-driver-manager/ui/category_page.py:778
-#: usr/share/big-driver-manager/ui/installed_page.py:367
-#: usr/share/big-driver-manager/ui/kernel_page.py:847
-#: usr/share/big-driver-manager/ui/kernel_page.py:917
-#: usr/share/big-driver-manager/ui/mesa_page.py:1252
-#: usr/share/big-driver-manager/ui/mesa_page.py:1465
-#: usr/share/big-driver-manager/ui/mesa_page.py:1469
+#: usr/share/big-driver-manager/core/driver_installer.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Removing {}"
 msgstr "{} を削除中"
 
-#: usr/share/big-driver-manager/core/driver_installer.py:174
-#, python-brace-format
-msgid "pamac-installer not found. Cannot install AUR package {}."
-msgstr "pamac-installer が見つかりません。AURパッケージ {} をインストールできません。"
-
-#: usr/share/big-driver-manager/core/driver_installer.py:190
-msgid ""
-"Continue the installation in the pamac window that was opened. This dialog "
-"is only monitoring the result."
-msgstr "開かれたpamacウィンドウでインストールを続行してください。このダイアログは結果を監視するだけです。"
-
-#: usr/share/big-driver-manager/core/kernel_manager.py:681
+#: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} は設定済みのリポジトリでは利用できません。"
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:708
+#: usr/share/big-driver-manager/core/kernel_manager.py
 #, python-brace-format
 msgid ""
-"Your current kernel uses driver modules that are not available for linux-big yet:\n"
+"Your current kernel uses driver modules that are not available for linux-big "
+"yet:\n"
 "{}\n"
 "\n"
-"Without them linux-big would start without these drivers (for example without the NVIDIA driver), so it is not offered for now."
+"Without them linux-big would start without these drivers (for example "
+"without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"現在のカーネルは、linux-big ではまだ利用できないドライバーモジュールを使用しています:\n"
+"現在のカーネルは、linux-big ではまだ利用できないドライバーモジュールを使用し"
+"ています:\n"
 "{}\n"
 "\n"
-"これらがないと、linux-big はこれらのドライバーなし（例えば NVIDIA ドライバーなし）で起動してしまうため、現在は提供されていません。"
+"これらがないと、linux-big はこれらのドライバーなし（例えば NVIDIA ドライバー"
+"なし）で起動してしまうため、現在は提供されていません。"
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:721
+#: usr/share/big-driver-manager/core/kernel_manager.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
-msgstr "このバージョンの linux-big モジュールはまだ公開中です。数分後にもう一度お試しください。"
+msgstr ""
+"このバージョンの linux-big モジュールはまだ公開中です。数分後にもう一度お試し"
+"ください。"
 
-#: usr/share/big-driver-manager/core/kernel_manager.py:725
+#: usr/share/big-driver-manager/core/kernel_manager.py
 msgid "pacman reported:"
 msgstr "pacman の報告:"
 
-#: usr/share/big-driver-manager/core/mesa_manager.py:141
-#, python-brace-format
-msgid "Driver not found: {}"
-msgstr "ドライバーが見つかりません: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:191
-#, python-brace-format
-msgid "Applying {} driver..."
-msgstr "{} ドライバーを適用中..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:195
-#, python-brace-format
-msgid "Starting {} driver installation..."
-msgstr "{} ドライバーのインストールを開始しています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:203
-#, python-brace-format
-msgid "❌ Error: {}"
-msgstr "❌ エラー: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:222
-msgid "Failed to remove conflicting packages."
-msgstr "競合するパッケージを削除できませんでした。"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:238
-#, python-brace-format
-msgid "Removing conflicts: {}"
-msgstr "競合を削除中: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:243
-msgid "Removing conflicting packages..."
-msgstr "競合するパッケージを削除しています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:253
-msgid "Removing conflicting packages"
-msgstr "競合するパッケージを削除しています"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:278
-msgid "Checking for conflicting packages..."
-msgstr "競合するパッケージをチェックしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:289
-#, python-brace-format
-msgid "Checking {} packages..."
-msgstr "{} パッケージをチェックしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:294
-#: usr/share/big-driver-manager/core/mesa_manager.py:305
-msgid "❌ No packages available to install."
-msgstr "❌ インストール可能なパッケージがありません。"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:301
-#, python-brace-format
-msgid "⚠️ Package {} not available, skipping..."
-msgstr "⚠️ パッケージ {} は利用できません。スキップします..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:326
-#, python-brace-format
-msgid "Installing: {}"
-msgstr "インストール中: {}"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:331
-#, python-brace-format
-msgid "Installing {} driver..."
-msgstr "{} ドライバーをインストールしています..."
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:352
-msgid "Driver applied successfully!"
-msgstr "ドライバーが正常に適用されました！"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:356
-#, python-brace-format
-msgid "✅ {} driver applied successfully!"
-msgstr "✅ {} ドライバーが正常に適用されました！"
-
-#: usr/share/big-driver-manager/core/mesa_manager.py:366
-#, python-brace-format
-msgid "Installing {} driver"
-msgstr "{}ドライバーをインストール中"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:213
-#: usr/share/big-driver-manager/ui/mesa_page.py:1140
-#, python-brace-format
-msgid "Remove the installed NVIDIA driver ({}) first."
-msgstr "まずインストールされているNVIDIAドライバー({})を削除してください。"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
-msgid "Completed"
-msgstr "完了しました"
-
-#: usr/share/big-driver-manager/core/mhwd_manager.py:335
-#: usr/share/big-driver-manager/ui/progress_dialog.py:399
-msgid "Failed"
-msgstr "失敗した"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py:108
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Firmware available"
 msgstr "ファームウェア利用可能"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:109
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Printer driver available"
 msgstr "プリンタードライバー利用可能"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:110
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Scanner driver available"
 msgstr "スキャナードライバー利用可能"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:112
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Driver available"
 msgstr "ドライバー利用可能"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:117
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager to review and install this firmware."
-msgstr "ドライバーマネージャーを開いて、このファームウェアを確認してインストールしてください。"
+msgstr ""
+"ドライバーマネージャーを開いて、このファームウェアを確認してインストールして"
+"ください。"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:118
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager to review and install this driver."
-msgstr "ドライバーマネージャーを開いて、このドライバーを確認およびインストールします。"
+msgstr ""
+"ドライバーマネージャーを開いて、このドライバーを確認およびインストールしま"
+"す。"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:147
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Driver Manager"
 msgstr "ドライバーマネージャー"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:200
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Don't alert for this firmware again"
 msgstr "このファームウェアについて再度警告しない"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:202
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Don't alert for this device again"
 msgstr "このデバイスについては今後通知しない"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:216
-#: usr/share/big-driver-manager/ui/progress_dialog.py:164
+#: usr/share/big-driver-manager/udev-driver-dialog.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Close"
 msgstr "閉じる"
 
-#: usr/share/big-driver-manager/udev-driver-dialog.py:220
+#: usr/share/big-driver-manager/udev-driver-dialog.py
 msgid "Open Driver Manager"
 msgstr "ドライバーマネージャーを開く"
 
-#: usr/share/big-driver-manager/ui/application.py:157
+#: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
 msgstr "ドライバパッケージのページを開き、インストールを提案します。"
 
-#: usr/share/big-driver-manager/ui/application.py:246
-#: usr/share/big-driver-manager/ui/kernel_page.py:162
-#: usr/share/big-driver-manager/ui/mesa_page.py:431
-msgid "Error"
-msgstr "エラー"
-
-#: usr/share/big-driver-manager/ui/base_page.py:23
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
 "This package is not in the official repositories. It will be built from the "
 "AUR on your computer, which can take several minutes and is not reviewed by "
 "the distribution."
 msgstr ""
-"このパッケージは公式リポジトリにはありません。あなたのコンピュータ上でAURからビルドされますが、これには数分かかる場合があり、ディストリビューションによってレビューされていません。"
+"このパッケージは公式リポジトリにはありません。あなたのコンピュータ上でAURから"
+"ビルドされますが、これには数分かかる場合があり、ディストリビューションによっ"
+"てレビューされていません。"
 
-#: usr/share/big-driver-manager/ui/base_page.py:58
-#: usr/share/big-driver-manager/ui/home_page.py:573
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "{}をインストールしますか？"
 
-#: usr/share/big-driver-manager/ui/base_page.py:61
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid ""
 "Your device already works with the built-in driver {}, which is the "
 "recommended option. Only install this third-party driver to work around a "
 "specific problem — it may conflict with the built-in one."
 msgstr ""
-"デバイスはすでに推奨オプションである組み込みドライバー{}で動作しています。このサードパーティ製ドライバーは特定の問題を回避するためにのみインストールしてください"
-" — 組み込みドライバーと競合する可能性があります。"
+"デバイスはすでに推奨オプションである組み込みドライバー{}で動作しています。こ"
+"のサードパーティ製ドライバーは特定の問題を回避するためにのみインストールして"
+"ください — 組み込みドライバーと競合する可能性があります。"
 
-#: usr/share/big-driver-manager/ui/base_page.py:159
-#: usr/share/big-driver-manager/ui/base_page.py:164
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "読み込み中..."
 
-#: usr/share/big-driver-manager/ui/base_page.py:160
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading"
 msgstr "読み込み中"
 
-#: usr/share/big-driver-manager/ui/base_page.py:175
-msgid "Still loading… Check your network connection."
-msgstr "まだ読み込み中です…ネットワーク接続を確認してください。"
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "This is taking longer than usual…"
+msgstr "通常より時間がかかっています…"
 
-#: usr/share/big-driver-manager/ui/category_page.py:90
-#: usr/share/big-driver-manager/ui/category_page.py:389
-#: usr/share/big-driver-manager/ui/installed_page.py:39
-#: usr/share/big-driver-manager/ui/window.py:126
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "OK"
+msgstr "OK"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Other"
 msgstr "その他"
 
-#: usr/share/big-driver-manager/ui/category_page.py:152
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Search drivers..."
 msgstr "ドライバーを検索..."
 
-#: usr/share/big-driver-manager/ui/category_page.py:156
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Search drivers"
 msgstr "ドライバーを検索する"
 
-#: usr/share/big-driver-manager/ui/category_page.py:186
-#: usr/share/big-driver-manager/ui/category_page.py:189
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Searching for printers on the network"
 msgstr "ネットワーク上のプリンターを検索中"
 
-#: usr/share/big-driver-manager/ui/category_page.py:192
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Searching for printers on the network…"
 msgstr "ネットワーク上のプリンターを検索中…"
 
-#: usr/share/big-driver-manager/ui/category_page.py:211
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "No more automatically detected compatible drivers in this category."
-msgstr "このカテゴリでは、互換性のあるドライバーが自動的に検出されなくなりました。"
+msgstr "このカテゴリには、自動検出された互換ドライバーは他にありません。"
 
-#: usr/share/big-driver-manager/ui/category_page.py:219
-#: usr/share/big-driver-manager/ui/category_page.py:243
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Show drivers without detected compatibility"
-msgstr "検出された互換性のないドライバーを表示"
+msgstr "互換性が検出されていないドライバーを表示"
 
-#: usr/share/big-driver-manager/ui/category_page.py:231
-#: usr/share/big-driver-manager/ui/category_page.py:373
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "No drivers needed for this category"
 msgstr "このカテゴリにはドライバーは不要です"
 
-#: usr/share/big-driver-manager/ui/category_page.py:234
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No drivers in this category were automatically detected as compatible with "
 "your hardware."
-msgstr "このカテゴリのドライバーは、お使いのハードウェアに自動的に互換性があるものは検出されませんでした。"
+msgstr ""
+"このカテゴリのドライバーは、お使いのハードウェアに自動的に互換性があるものは"
+"検出されませんでした。"
 
-#: usr/share/big-driver-manager/ui/category_page.py:281
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "Adapter {} — working (driver {})"
 msgstr "アダプター {} — 動作中 (ドライバー {})"
 
-#: usr/share/big-driver-manager/ui/category_page.py:282
-#: usr/share/big-driver-manager/ui/category_page.py:529
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "unknown"
 msgstr "不明"
 
-#: usr/share/big-driver-manager/ui/category_page.py:290
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
 msgstr "ケーブル接続済み"
 
-#: usr/share/big-driver-manager/ui/category_page.py:294
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Interface disabled"
 msgstr "インターフェースが無効になっています"
 
-#: usr/share/big-driver-manager/ui/category_page.py:297
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No cable or link detected. Check the cable and the router/switch port — no "
 "extra driver is needed."
-msgstr "ケーブルまたはリンクが検出されません。ケーブルとルーター/スイッチポートを確認してください — 追加のドライバーは必要ありません。"
+msgstr ""
+"ケーブルまたはリンクが検出されません。ケーブルとルーター/スイッチポートを確認"
+"してください — 追加のドライバーは必要ありません。"
 
-#: usr/share/big-driver-manager/ui/category_page.py:352
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Detection Error"
 msgstr "検出エラー"
 
-#: usr/share/big-driver-manager/ui/category_page.py:376
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
 "No drivers in this category were detected as necessary for your hardware."
-msgstr "このカテゴリのドライバーは、お使いのハードウェアに必要なものは検出されませんでした。"
+msgstr ""
+"このカテゴリのドライバーは、お使いのハードウェアに必要なものは検出されません"
+"でした。"
 
-#: usr/share/big-driver-manager/ui/category_page.py:450
-msgid "1 driver"
-msgstr "1つのドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py:450
-#, python-brace-format
-msgid "{} drivers"
-msgstr "{} ドライバー"
-
-#: usr/share/big-driver-manager/ui/category_page.py:452
-#, python-brace-format
-msgid "{} detected"
-msgstr "{}が検出されました"
-
-#: usr/share/big-driver-manager/ui/category_page.py:454
-#, python-brace-format
-msgid "{} installed"
-msgstr "{}がインストールされました"
-
-#: usr/share/big-driver-manager/ui/category_page.py:516
-#: usr/share/big-driver-manager/ui/installed_page.py:290
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Detected"
 msgstr "検出されました"
 
-#: usr/share/big-driver-manager/ui/category_page.py:518
-#: usr/share/big-driver-manager/ui/home_page.py:386
-#: usr/share/big-driver-manager/ui/home_page.py:402
-#: usr/share/big-driver-manager/ui/home_page.py:603
-#: usr/share/big-driver-manager/ui/installed_page.py:275
-#: usr/share/big-driver-manager/ui/installed_page.py:278
-#: usr/share/big-driver-manager/ui/installed_page.py:281
-#: usr/share/big-driver-manager/ui/installed_page.py:288
-#: usr/share/big-driver-manager/ui/window.py:263
-#: usr/share/big-driver-manager/ui/window.py:336
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:107
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Installed"
 msgstr "インストール済み"
 
-#: usr/share/big-driver-manager/ui/category_page.py:520
+#: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
 msgstr "インストールされていません"
 
-#: usr/share/big-driver-manager/ui/category_page.py:528
+#: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "Not needed: device already works with built-in driver {}"
 msgstr "不要: デバイスはすでに組み込みドライバーで動作しています {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py:553
-#: usr/share/big-driver-manager/ui/category_page.py:760
-#: usr/share/big-driver-manager/ui/installed_page.py:321
-#: usr/share/big-driver-manager/ui/installed_page.py:349
-#: usr/share/big-driver-manager/ui/kernel_page.py:368
-#: usr/share/big-driver-manager/ui/kernel_page.py:446
-#: usr/share/big-driver-manager/ui/kernel_page.py:827
-#: usr/share/big-driver-manager/ui/mesa_page.py:912
-#: usr/share/big-driver-manager/ui/mesa_page.py:1077
-#: usr/share/big-driver-manager/ui/mesa_page.py:1239
-#: usr/share/big-driver-manager/ui/mesa_page.py:1359
-#: usr/share/big-driver-manager/ui/mesa_page.py:1450
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove"
 msgstr "削除"
 
-#: usr/share/big-driver-manager/ui/category_page.py:557
-#: usr/share/big-driver-manager/ui/category_page.py:717
-#: usr/share/big-driver-manager/ui/home_page.py:330
-#: usr/share/big-driver-manager/ui/home_page.py:575
-#: usr/share/big-driver-manager/ui/kernel_page.py:675
-#: usr/share/big-driver-manager/ui/kernel_page.py:721
-#: usr/share/big-driver-manager/ui/mesa_page.py:919
-#: usr/share/big-driver-manager/ui/mesa_page.py:1104
-#: usr/share/big-driver-manager/ui/mesa_page.py:1161
-#: usr/share/big-driver-manager/ui/mesa_page.py:1374
-#: usr/share/big-driver-manager/ui/mesa_page.py:1399
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install"
 msgstr "インストール"
 
-#: usr/share/big-driver-manager/ui/category_page.py:566
-#: usr/share/big-driver-manager/ui/home_page.py:333
-#: usr/share/big-driver-manager/ui/kernel_page.py:706
-#: usr/share/big-driver-manager/ui/mesa_page.py:921
-#: usr/share/big-driver-manager/ui/mesa_page.py:1110
-#: usr/share/big-driver-manager/ui/mesa_page.py:1379
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Install {}"
 msgstr "インストール {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py:568
-#: usr/share/big-driver-manager/ui/installed_page.py:327
-#: usr/share/big-driver-manager/ui/kernel_page.py:808
-#: usr/share/big-driver-manager/ui/mesa_page.py:914
-#: usr/share/big-driver-manager/ui/mesa_page.py:1082
-#: usr/share/big-driver-manager/ui/mesa_page.py:1364
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Remove {}"
 msgstr "{}を削除"
 
-#: usr/share/big-driver-manager/ui/category_page.py:634
-#, python-brace-format
-msgid "{total} drivers · {detected} detected · {installed} installed"
-msgstr "{total} ドライバー · {detected} 検出 · {installed} インストール済み"
-
-#: usr/share/big-driver-manager/ui/category_page.py:709
-#: usr/share/big-driver-manager/ui/home_page.py:572
-#: usr/share/big-driver-manager/ui/mesa_page.py:1152
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Driver"
 msgstr "ドライバーのインストール"
 
-#: usr/share/big-driver-manager/ui/category_page.py:716
-#: usr/share/big-driver-manager/ui/category_page.py:759
-#: usr/share/big-driver-manager/ui/home_page.py:529
-#: usr/share/big-driver-manager/ui/home_page.py:574
-#: usr/share/big-driver-manager/ui/installed_page.py:348
-#: usr/share/big-driver-manager/ui/kernel_page.py:720
-#: usr/share/big-driver-manager/ui/kernel_page.py:826
-#: usr/share/big-driver-manager/ui/kernel_page.py:894
-#: usr/share/big-driver-manager/ui/mesa_page.py:581
-#: usr/share/big-driver-manager/ui/mesa_page.py:1160
-#: usr/share/big-driver-manager/ui/mesa_page.py:1202
-#: usr/share/big-driver-manager/ui/mesa_page.py:1238
-#: usr/share/big-driver-manager/ui/mesa_page.py:1398
-#: usr/share/big-driver-manager/ui/mesa_page.py:1449
-#: usr/share/big-driver-manager/ui/progress_dialog.py:158
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: usr/share/big-driver-manager/ui/category_page.py:757
-#: usr/share/big-driver-manager/ui/installed_page.py:346
-#: usr/share/big-driver-manager/ui/mesa_page.py:1231
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove Driver"
 msgstr "ドライバーの削除"
 
-#: usr/share/big-driver-manager/ui/category_page.py:758
-#: usr/share/big-driver-manager/ui/installed_page.py:347
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
 msgid "Remove {}?"
 msgstr "{}を削除しますか？"
 
-#: usr/share/big-driver-manager/ui/category_page.py:808
-#: usr/share/big-driver-manager/ui/installed_page.py:417
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Operation completed successfully."
 msgstr "操作は正常に完了しました。"
 
-#: usr/share/big-driver-manager/ui/category_page.py:811
-#: usr/share/big-driver-manager/ui/installed_page.py:420
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Operation failed. Check logs for details."
 msgstr "操作に失敗しました。詳細はログを確認してください。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:73
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "What is Kernel?"
 msgstr "カーネルとは何ですか？"
 
-#: usr/share/big-driver-manager/ui/home_page.py:75
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
 "The kernel is the heart of your operating system. It controls your "
-"processor, memory, and all hardware. Most drivers already come built-in with"
-" the kernel."
+"processor, memory, and all hardware. Most drivers already come built-in with "
+"the kernel."
 msgstr ""
-"カーネルはオペレーティング "
-"システムの中心です。プロセッサ、メモリ、およびすべてのハードウェアを制御します。ほとんどのドライバーはすでにカーネルに組み込まれています。"
+"カーネルはオペレーティング システムの中心です。プロセッサ、メモリ、およびすべ"
+"てのハードウェアを制御します。ほとんどのドライバーはすでにカーネルに組み込ま"
+"れています。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:86
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "What are Drivers?"
 msgstr "ドライバーとは何ですか？"
 
-#: usr/share/big-driver-manager/ui/home_page.py:88
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
 "Drivers allow each device — like your video card, Wi-Fi, or sound — to "
 "communicate with the system. If everything is already working, you probably "
 "don't need to change anything."
 msgstr ""
-"ドライバーは、ビデオカード、Wi-"
-"Fi、サウンドなどの各デバイスがシステムと通信できるようにします。すでにすべて正常に動作している場合は、変更の必要はないでしょう。"
+"ドライバーは、ビデオカード、Wi-Fi、サウンドなどの各デバイスがシステムと通信で"
+"きるようにします。すでにすべて正常に動作している場合は、変更の必要はないで"
+"しょう。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:113
-#: usr/share/big-driver-manager/ui/home_page.py:116
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Checking your system"
 msgstr "システムをチェックしています"
 
-#: usr/share/big-driver-manager/ui/home_page.py:120
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Checking your system…"
 msgstr "システムをチェックしています…"
 
-#: usr/share/big-driver-manager/ui/home_page.py:126
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Detecting hardware and installed drivers."
 msgstr "ハードウェアとインストールされているドライバーを検出します。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:156
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Recommended for your hardware"
 msgstr "お使いのハードウェアへの推奨項目"
 
-#: usr/share/big-driver-manager/ui/home_page.py:209
-#: usr/share/big-driver-manager/ui/home_page.py:213
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install recommended"
 msgstr "推奨をインストール"
 
-#: usr/share/big-driver-manager/ui/home_page.py:239
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "{} has no driver loaded. A compatible driver is available: {}"
-msgstr "{}にはドライバーが読み込まれていません。互換性のあるドライバーが利用可能です: {}"
+msgstr ""
+"{}にはドライバーが読み込まれていません。互換性のあるドライバーが利用可能で"
+"す: {}"
 
-#: usr/share/big-driver-manager/ui/home_page.py:242
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Go to drivers"
 msgstr "ドライバーに移動"
 
-#: usr/share/big-driver-manager/ui/home_page.py:271
-#, python-brace-format
-msgid "All {} recommended video packages for your {} hardware are installed."
-msgstr "推奨される {} 個のビデオパッケージは、お使いの {} ハードウェア用にすべてインストール済みです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py:281
-#, python-brace-format
-msgid "{} of {} recommended packages are not installed."
-msgstr "推奨パッケージのうち {} 個（全 {} 個）が未インストールです。"
-
-#: usr/share/big-driver-manager/ui/home_page.py:291
-#, python-brace-format
-msgid "Install all {} recommended"
-msgstr "すべての{}推奨パッケージをインストール"
-
-#: usr/share/big-driver-manager/ui/home_page.py:356
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Already installed ({})"
 msgstr "すでにインストール済み（{}）"
 
-#: usr/share/big-driver-manager/ui/home_page.py:368
-#: usr/share/big-driver-manager/ui/home_page.py:371
-#: usr/share/big-driver-manager/ui/home_page.py:509
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Show installed packages"
 msgstr "インストール済みパッケージを表示"
 
-#: usr/share/big-driver-manager/ui/home_page.py:506
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Hide installed packages"
 msgstr "インストール済みパッケージを非表示"
 
-#: usr/share/big-driver-manager/ui/home_page.py:521
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install Recommended Packages"
 msgstr "推奨パッケージをインストール"
 
-#: usr/share/big-driver-manager/ui/home_page.py:524
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr ""
-"<b>{}</b>パッケージをインストールしますか？\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py:530
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "すべてインストール"
 
-#: usr/share/big-driver-manager/ui/home_page.py:546
-#, python-brace-format
-msgid "Installing {} packages"
-msgstr "{} パッケージをインストール中"
-
-#: usr/share/big-driver-manager/ui/home_page.py:550
-msgid "Installing recommended packages"
-msgstr "推奨パッケージをインストール中"
-
-#: usr/share/big-driver-manager/ui/home_page.py:564
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "All recommended packages installed successfully!"
 msgstr "すべての推奨パッケージが正常にインストールされました！"
 
-#: usr/share/big-driver-manager/ui/home_page.py:565
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Package installation failed."
 msgstr "パッケージのインストールに失敗しました。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:596
-#: usr/share/big-driver-manager/ui/mesa_page.py:1437
-msgid "Downloading package..."
-msgstr "パッケージをダウンロード中..."
-
-#: usr/share/big-driver-manager/ui/home_page.py:606
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Installed {}"
 msgstr "{}をインストールしました。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:613
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "{} installed successfully!"
 msgstr "{} が正常にインストールされました！"
 
-#: usr/share/big-driver-manager/ui/home_page.py:614
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid "Installation of {} failed."
 msgstr "{} のインストールに失敗しました。"
 
-#: usr/share/big-driver-manager/ui/home_page.py:644
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Information"
 msgstr "情報"
 
-#: usr/share/big-driver-manager/ui/home_page.py:644
-#: usr/share/big-driver-manager/ui/kernel_page.py:348
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Warning"
 msgstr "警告"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:27
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "推奨パッケージ {total} 個のうち {missing} 個が未インストールです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"お使いの {vendor} ハードウェアに推奨されるビデオパッケージ {total} 個はすべて"
+"インストール済みです。"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "推奨パッケージ {} 個をすべてインストール"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid ""
+"Install <b>{}</b> package?\n"
+"\n"
+"{}"
+msgid_plural ""
+"Install <b>{}</b> packages?\n"
+"\n"
+"{}"
+msgstr[0] ""
+"<b>{}</b> 個のパッケージをインストールしますか？\n"
+"\n"
+"{}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "{} 個のパッケージをインストール中"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Kernels"
 msgstr "カーネル"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:28
-#: usr/share/big-driver-manager/ui/window.py:60
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Video / GPU"
 msgstr "ビデオ / GPU"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:29
-#: usr/share/big-driver-manager/ui/window.py:66
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:30
-#: usr/share/big-driver-manager/ui/window.py:72
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Ethernet"
 msgstr "イーサネット"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:31
-#: usr/share/big-driver-manager/ui/window.py:78
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Bluetooth"
 msgstr "ブルートゥース"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:32
-#: usr/share/big-driver-manager/ui/window.py:84
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "DVB / TV"
 msgstr "DVB / TV"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:33
-#: usr/share/big-driver-manager/ui/window.py:90
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Audio"
 msgstr "オーディオ"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:34
-#: usr/share/big-driver-manager/ui/window.py:96
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Webcam"
 msgstr "ウェブカメラ"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:35
-#: usr/share/big-driver-manager/ui/window.py:102
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen"
 msgstr "タッチスクリーン"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:36
-#: usr/share/big-driver-manager/ui/window.py:108
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Printers"
 msgstr "プリンター"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:37
-#: usr/share/big-driver-manager/ui/window.py:114
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "3D Printers"
 msgstr "3Dプリンター"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:38
-#: usr/share/big-driver-manager/ui/window.py:120
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Scanners"
 msgstr "スキャナー"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:64
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Installed Drivers"
 msgstr "インストールされたドライバー"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:74
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid ""
 "All drivers and firmware currently installed on your system, grouped by "
 "category."
-msgstr "システムに現在インストールされているすべてのドライバーとファームウェア（カテゴリ別）。"
+msgstr ""
+"システムに現在インストールされているすべてのドライバーとファームウェア（カテ"
+"ゴリ別）。"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:102
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "No extra drivers installed"
 msgstr "追加ドライバーはインストールされていません"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:104
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Your system is using only default drivers."
 msgstr "システムはデフォルトのドライバーのみを使用しています。"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:234
-#, python-brace-format
-msgid "{total} installed drivers across {cats} categories"
-msgstr "{cats} カテゴリに {total} 個のドライバーがインストールされています"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:256
-#, python-brace-format
-msgid "{n} installed"
-msgstr "{n} インストール済み"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:273
+#: usr/share/big-driver-manager/ui/installed_page.py
 msgid "Running"
 msgstr "実行中"
 
-#: usr/share/big-driver-manager/ui/installed_page.py:278
-msgid "MHWD driver"
-msgstr "MHWDドライバー"
-
-#: usr/share/big-driver-manager/ui/installed_page.py:281
-#: usr/share/big-driver-manager/ui/mesa_page.py:536
-#: usr/share/big-driver-manager/ui/mesa_page.py:542
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Active"
 msgstr "アクティブ"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:44
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "インストール済みドライバー {} 個"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "カテゴリー {} 個"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Stable, long-term support"
 msgstr "安定版、長期サポート"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:47
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Receives security updates for years. Best choice for most users — reliable "
 "and well-tested."
-msgstr "数年間のセキュリティアップデートを受け取ります。ほとんどのユーザーに最適な選択肢 — 信頼性が高く十分にテストされています。"
+msgstr ""
+"数年間のセキュリティアップデートを受け取ります。ほとんどのユーザーに最適な選"
+"択肢 — 信頼性が高く十分にテストされています。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:53
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Low-latency, real-time"
 msgstr "低遅延、リアルタイム"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:56
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be"
-" incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced"
-" users."
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
 msgstr ""
-"オーディオ/ビデオ制作や正確なタイミングが必要な作業向けに設計されています。一部のドライバー（例：NVIDIA）と互換性がない場合があります。上級ユーザーのみ推奨。"
+"オーディオ/ビデオ制作や正確なタイミングが必要な作業向けに設計されています。一"
+"部のドライバー（例：NVIDIA）と互換性がない場合があります。上級ユーザーのみ推"
+"奨。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:63
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Gaming & performance optimized"
 msgstr "ゲーム＆パフォーマンス最適化"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:66
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Tuned for faster gaming and a more responsive desktop. Great for daily use "
 "if you want extra performance."
-msgstr "より高速なゲームと応答性の高いデスクトップのために調整されています。追加のパフォーマンスを求める場合、日常使用に最適です。"
+msgstr ""
+"より高速なゲームと応答性の高いデスクトップのために調整されています。追加のパ"
+"フォーマンスを求める場合、日常使用に最適です。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:72
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Performance optimized by CachyOS"
 msgstr "CachyOSによるパフォーマンス最適化"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:75
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for"
-" gaming and desktop responsiveness."
-msgstr "LTO、AutoFDO、Propeller最適化を備えたEEVDFスケジューラー。ゲームやデスクトップの応答性に優れています。"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
-msgid ""
-"BigLinux kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes)"
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
 msgstr ""
-"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang ThinLTO、Intel 修正）"
+"LTO、AutoFDO、Propeller最適化を備えたEEVDFスケジューラー。ゲームやデスクトッ"
+"プの応答性に優れています。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:90
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Official kernel.org kernel with Manjaro's configuration and patches, plus "
 "the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
 "(Arrow Lake / Meteor Lake)."
 msgstr ""
-"Manjaro の設定とパッチに加え、BORE スケジューラー、Clang + ThinLTO ビルド、最新の Intel GPU（Arrow Lake"
-" / Meteor Lake）向けの修正を含む公式 kernel.org カーネルです。"
+"Manjaro の設定とパッチに加え、BORE スケジューラー、Clang + ThinLTO ビルド、最"
+"新の Intel GPU（Arrow Lake / Meteor Lake）向けの修正を含む公式 kernel.org "
+"カーネルです。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:100
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Package from outside the official repositories"
 msgstr "公式リポジトリ外のパッケージ"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:103
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "Installed from a package that the enabled repositories don't provide "
 "(community or self-built). It is updated by whoever provides the package, "
 "not by system updates."
 msgstr ""
-"有効なリポジトリでは提供されないパッケージからインストールされています（コミュニティ版または自己ビルド）。パッケージの提供者によって更新され、システムの更新では更新されません。"
+"有効なリポジトリでは提供されないパッケージからインストールされています（コ"
+"ミュニティ版または自己ビルド）。パッケージの提供者によって更新され、システム"
+"の更新では更新されません。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:108
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Local"
 msgstr "ローカル"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:110
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Installed manually, outside the package manager"
 msgstr "パッケージマネージャーを使わずに手動でインストールされました"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:113
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "This kernel was not installed by a package, so it can't be updated or "
 "removed here. Manage it the same way it was installed."
 msgstr ""
-"このカーネルはパッケージからインストールされていないため、ここで更新または削除できません。インストールした方法と同じ方法で管理してください。"
+"このカーネルはパッケージからインストールされていないため、ここで更新または削"
+"除できません。インストールした方法と同じ方法で管理してください。"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:117
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Manual"
 msgstr "手動"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:119
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Latest features & drivers"
 msgstr "最新の機能とドライバー"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:123
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid "Always up to date with the newest features and hardware support."
 msgstr "常に最新の機能とハードウェアサポートに対応しています。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:108
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "テスト用のリリース候補版で、不安定な場合があります"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"次のカーネルバージョンのプレビュー版で、テスト用に公開されています。最終版で"
+"修正される不具合が含まれる場合があります。起動用に安定版のカーネルをインス"
+"トールしたままにしてください。"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+msgid "Testing"
+msgstr "テスト"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Installed Kernels"
 msgstr "インストール済みカーネル"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:120
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove all obsolete kernels"
 msgstr "すべての古いカーネルを削除"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:262
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel in use"
 msgstr "使用中のカーネル"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:268
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "In Use"
 msgstr "使用中"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:332
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Obsolete Kernels — Removal Recommended"
 msgstr "廃止されたカーネル — 削除を推奨"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:361
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "No longer receives security updates"
 msgstr "もはやセキュリティ更新を受けていません"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:373
-#: usr/share/big-driver-manager/ui/kernel_page.py:451
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Remove kernel {}"
 msgstr "カーネル {} を削除"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:422
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Last backup"
 msgstr "最後の予備カーネル"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:426
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "At least one backup kernel must remain installed"
-msgstr "少なくとも 1 つのバックアップ カーネルをインストールしたままにしておく必要があります"
+msgstr ""
+"少なくとも 1 つのバックアップ カーネルをインストールしたままにしておく必要が"
+"あります"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:433
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Not removable here"
 msgstr "ここでは削除できません"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:438
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Installed outside the package manager. Remove its files from /boot and "
-"/usr/lib/modules the same way it was installed."
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
 msgstr ""
-"パッケージマネージャーを使わずにインストールされています。インストールした方法と同じ方法で、/boot と /usr/lib/modules "
-"からファイルを削除してください。"
+"パッケージマネージャーを使わずにインストールされています。インストールした方"
+"法と同じ方法で、/boot と /usr/lib/modules からファイルを削除してください。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"The BigLinux kernel (big-kernel), optimized for gaming and general use "
-"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
-"kernel."
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
 msgstr ""
-"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang ThinLTO、Intel "
-"修正）。現在のカーネルと並行してインストールされます。"
+"ほとんどのユーザーに推奨されます。これらのカーネルは何年もセキュリティ更新を"
+"受けており、十分にテストされています。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:465
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Recommended for most users. These kernels receive security updates for years"
-" and are thoroughly tested."
-msgstr "ほとんどのユーザーに推奨されます。これらのカーネルは何年もセキュリティ更新を受けており、十分にテストされています。"
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
+msgstr ""
+"常に最新の機能とハードウェアサポートに対応。最新のドライバーが必要な場合に適"
+"しています。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:469
-msgid ""
-"Always up to date with the latest features and hardware support. Good if you"
-" need the newest drivers."
-msgstr "常に最新の機能とハードウェアサポートに対応。最新のドライバーが必要な場合に適しています。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:473
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Tuned for gaming and desktop responsiveness. A good option for daily use "
 "with extra performance."
-msgstr "ゲームやデスクトップの応答性に最適化。日常使用に適した追加パフォーマンスを提供します。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:477
-msgid ""
-"Built for audio/video production needing precise timing. May be incompatible"
-" with some drivers (e.g. NVIDIA). Only for advanced users."
 msgstr ""
-"正確なタイミングが必要なオーディオ/ビデオ制作向けに構築。いくつかのドライバー（例：NVIDIA）と互換性がない場合があります。上級者向けのみ。"
+"ゲームやデスクトップの応答性に最適化。日常使用に適した追加パフォーマンスを提"
+"供します。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:523
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
+msgstr ""
+"正確なタイミングが必要なオーディオ/ビデオ制作向けに構築。いくつかのドライバー"
+"（例：NVIDIA）と互換性がない場合があります。上級者向けのみ。"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "LTS — Long Term Support (Recommended)"
 msgstr "LTS — 長期サポート（推奨）"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:524
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Standard"
 msgstr "標準"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:525
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Xanmod (Performance)"
 msgstr "Xanmod（パフォーマンス）"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:526
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Real-Time (Advanced)"
 msgstr "リアルタイム（上級者向け）"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:597
-#: usr/share/big-driver-manager/ui/kernel_page.py:625
-#, python-brace-format
-msgid "Show {} available"
-msgstr "利用可能な {} を表示"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:628
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Hide available kernels"
 msgstr "利用可能なカーネルを非表示にする"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:678
-#: usr/share/big-driver-manager/ui/kernel_page.py:681
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "Install kernel {}"
 msgstr "カーネルをインストール {}"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:697
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "{} can't be installed yet"
 msgstr "{} はまだインストールできません"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:709
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} は削除できません"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Your current kernel stays installed; you can choose between them in the boot menu (GRUB).\n"
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB).\n"
 "\n"
 "The following packages will be installed:"
 msgstr ""
-"現在のカーネルはインストールされたままになり、起動メニュー（GRUB）で選択できます。\n"
+"現在のカーネルはインストールされたままになり、起動メニュー（GRUB）で選択でき"
+"ます。\n"
 "\n"
 "次のパッケージがインストールされます:"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:741
-#: usr/share/big-driver-manager/ui/mesa_page.py:1175
-msgid "Preparing installation..."
-msgstr "インストールを準備しています..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:765
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installed successfully.\n"
 "You may need to reboot to use it."
@@ -1188,7 +1023,7 @@ msgstr ""
 "カーネルのインストールに成功しました。\n"
 "使用するには再起動が必要な場合があります。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:772
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel installation failed.\n"
 "Check the terminal output for details."
@@ -1196,37 +1031,35 @@ msgstr ""
 "カーネルのインストールに失敗しました。\n"
 "詳細はターミナルの出力を確認してください。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:786
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Cannot Remove Running Kernel"
 msgstr "実行中のカーネルは削除できません"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:788
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "This kernel is currently in use. Boot into a different kernel first."
 msgstr "このカーネルは現在使用中です。別のカーネルで起動してください。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:813
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will have no fallback.\n"
+"⚠ This is your last backup kernel. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""
-"⚠ これは最後のバックアップカーネルです。実行中のカーネルが失敗すると、フォールバックがありません。\n"
+"⚠ これは最後のバックアップカーネルです。実行中のカーネルが失敗すると、フォー"
+"ルバックがありません。\n"
 "\n"
 "以下のパッケージが削除されます："
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:819
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The following packages will be removed:"
 msgstr "以下のパッケージが削除されます:"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:848
-msgid "Preparing removal…"
-msgstr "削除の準備中…"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:869
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Kernel removed successfully."
 msgstr "カーネルは正常に削除されました。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:872
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "Kernel removal failed.\n"
 "Check the terminal output for details."
@@ -1234,11 +1067,11 @@ msgstr ""
 "カーネルの削除に失敗しました。\n"
 "詳細は端末の出力を確認してください。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:886
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "古いカーネルを削除する"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:890
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid ""
 "Remove all obsolete kernels?\n"
@@ -1253,322 +1086,333 @@ msgstr ""
 "\n"
 "これらのカーネルはセキュリティアップデートを受け取らなくなっています。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:895
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "すべて削除"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:918
-#, python-brace-format
-msgid "Removing kernel {} ({}/{})..."
-msgstr "カーネル {} ({}/{}) を削除しています..."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:936
-#, python-brace-format
-msgid "Failed to remove {}. Stopping."
-msgstr "{} を削除できませんでした。停止中。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py:947
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "All obsolete kernels removed successfully."
 msgstr "すべての古いカーネルが正常に削除されました。"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:986
-#: usr/share/big-driver-manager/ui/kernel_page.py:989
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
 msgid "What's new in Linux {}"
 msgstr "Linux {} の新機能"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:37
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "利用可能なカーネル {} 個を表示"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"テスト用の次期カーネルバージョンのプレビュー版です。日常的な使用にはおすすめ"
+"しません。"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Testing (Release Candidates)"
+msgstr "テスト（リリース候補版）"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Latest NVIDIA driver — best performance and newest features"
 msgstr "最新のNVIDIAドライバー — 最高のパフォーマンスと最新機能"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:40
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA 575 series — use if the latest driver causes issues"
 msgstr "NVIDIA 575シリーズ — 最新ドライバーで問題がある場合に使用"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:43
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA 570 series — use if the latest driver causes issues"
 msgstr "NVIDIA 570シリーズ — 最新ドライバーで問題がある場合に使用"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:47
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
 msgstr "Intel + NVIDIAノートパソコン用 — バッテリー節約のためGPUを切り替え"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:50
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
 msgstr "Intel + NVIDIAノートパソコン用 — NVIDIA 575シリーズ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:53
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
 msgstr "Intel + NVIDIAノートパソコン用 — NVIDIA 570シリーズ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:56
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
 msgstr "Intel + NVIDIAノートパソコン用 — NVIDIA 470（レガシー、Wayland非対応）"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:59
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
 msgstr "Intel + NVIDIAノートパソコン用 — NVIDIA 390（非常に古いGPUのみ）"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:63
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
 msgstr "AMD + NVIDIAノートパソコン用 — バッテリー節約のためGPUを切り替え"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:66
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
 msgstr "AMD + NVIDIAノートパソコン向け — NVIDIA 575シリーズ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:69
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
 msgstr "AMD + NVIDIAノートパソコン向け — NVIDIA 570シリーズ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:72
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
 msgstr "AMD + NVIDIAノートパソコン向け — NVIDIA 470（レガシー、Wayland非対応）"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:76
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
 msgstr "仮想マシン（VirtualBox、VMware、QEMU/KVM）向け最適化ディスプレイ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:90
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Gaming & 3D Graphics"
 msgstr "ゲームと 3D グラフィックス"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:93
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
 "applications."
-msgstr "ゲーム、Steam、Wine/Proton、3Dアプリケーションに必須のVulkanおよびOpenGLライブラリ"
+msgstr ""
+"ゲーム、Steam、Wine/Proton、3Dアプリケーションに必須のVulkanおよびOpenGLライ"
+"ブラリ"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:99
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Vulkan for AMD Radeon GPUs"
 msgstr "AMD Radeon GPU用Vulkan"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:106
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
 msgstr "32ビットVulkan（AMD） — Steam、Wine/Proton、旧ゲームに必要"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:114
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Vulkan for Intel GPUs"
 msgstr "Intel GPU用Vulkan"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:121
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
 msgstr "32ビットVulkan（Intel） — Steam、Wine/Proton、旧ゲームに必要"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:130
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
 msgstr "オープンソースVulkan（Nouveau） — NVIDIA専用ドライバー不要"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:139
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
 msgstr "32ビットOpenGL — Steam、Wine/Proton、旧32ビットゲームに必要"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:149
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Video Playback"
 msgstr "動画の再生"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:152
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
 "and video calls smoother while reducing CPU and power usage."
 msgstr ""
-"ハードウェアアクセラレーションによるビデオデコード（VAAPI/VDPAU）。動画、ストリーミング、ビデオ通話を滑らかにし、CPUと電力消費を削減。"
+"ハードウェアアクセラレーションによるビデオデコード（VAAPI/VDPAU）。動画、スト"
+"リーミング、ビデオ通話を滑らかにし、CPUと電力消費を削減。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:159
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "NVIDIA専用ドライバー用VAAPI"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:165
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
 msgstr "Intel 用 VAAPI (Broadwell / Gen 8 以降)"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:172
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
 msgstr "旧Intel（Haswell～Coffee Lake / Gen 4–9）用VAAPI"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:179
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
 msgstr "AMDおよびNVIDIAオープンソース（Nouveau）用VAAPI"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:186
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
 "Vulkan. Probably not needed."
-msgstr "AMD/NVIDIA用VDPAUオープンソース — レガシーAPIはVAAPIとVulkanに置き換えられています。おそらく不要です。"
+msgstr ""
+"AMD/NVIDIA用VDPAUオープンソース — レガシーAPIはVAAPIとVulkanに置き換えられて"
+"います。おそらく不要です。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:197
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "GPU Compute (AI / ML)"
 msgstr "GPUコンピュート（AI / ML）"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:200
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Your graphics card can do more than display images — it can also help with "
 "heavy processing tasks. These libraries allow programs to use the GPU for "
 "things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants"
-" (Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
 "Blender, applying filters in GIMP or Darktable, generating images with "
 "Stable Diffusion, and running physics simulations."
 msgstr ""
-"あなたのグラフィックスカードは画像表示だけでなく、重い処理タスクも支援できます。これらのライブラリは、人工知能、ビデオ編集、3Dレンダリング、画像処理、科学シミュレーションなどのためにGPUを利用するプログラムを可能にします。例：ローカルAIアシスタントの実行（Ollama、LocalAI）、Whisperによる音声の文字起こし、Blenderでの3Dシーンレンダリング、GIMPやDarktableでのフィルター適用、Stable"
-" Diffusionによる画像生成、物理シミュレーションの実行。"
+"あなたのグラフィックスカードは画像表示だけでなく、重い処理タスクも支援できま"
+"す。これらのライブラリは、人工知能、ビデオ編集、3Dレンダリング、画像処理、科"
+"学シミュレーションなどのためにGPUを利用するプログラムを可能にします。例：ロー"
+"カルAIアシスタントの実行（Ollama、LocalAI）、Whisperによる音声の文字起こし、"
+"Blenderでの3Dシーンレンダリング、GIMPやDarktableでのフィルター適用、Stable "
+"Diffusionによる画像生成、物理シミュレーションの実行。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:215
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "NVIDIA CUDA — Ollama, Whisper, Stable Diffusion, Blender"
 msgstr "NVIDIA CUDA — Ollama、Whisper、Stable Diffusion、Blender"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:222
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
 msgstr "NVIDIA用OpenCL — Blender、GIMP、Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:228
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for AMD — Blender, GIMP, Darktable"
 msgstr "AMD用OpenCL — Blender、GIMP、Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:234
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "OpenCL for Intel — Blender, GIMP, Darktable"
 msgstr "Intel用OpenCL — Blender、GIMP、Darktable"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:279
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Stable"
 msgstr "安定版"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:281
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Officially tested by the Mesa team. The safest and most reliable choice for "
 "everyday use, gaming, and video playback."
-msgstr "Mesaチームが公式にテスト済み。日常使用、ゲーム、ビデオ再生に最も安全で信頼できる選択肢です。"
+msgstr ""
+"Mesaチームが公式にテスト済み。日常使用、ゲーム、ビデオ再生に最も安全で信頼で"
+"きる選択肢です。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:284
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Recommended"
 msgstr "推奨"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:288
-#: usr/share/big-driver-manager/ui/mesa_data.py:294
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:290
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Modified version with gaming optimizations for extra performance. Reliable "
 "for most users but may rarely cause instabilities."
-msgstr "ゲーム向け最適化を施した改良版。ほとんどのユーザーにとって信頼性がありますが、まれに不安定になることがあります。"
+msgstr ""
+"ゲーム向け最適化を施した改良版。ほとんどのユーザーにとって信頼性があります"
+"が、まれに不安定になることがあります。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:298
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Development"
 msgstr "開発版"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:300
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "Built from the very latest source code with cutting-edge features. Offers "
 "the best gaming performance but is the least tested — only for advanced "
 "users."
-msgstr "最新のソースコードからビルドされた最先端機能搭載版。最高のゲームパフォーマンスを提供しますが、テストは最小限で上級者向けです。"
+msgstr ""
+"最新のソースコードからビルドされた最先端機能搭載版。最高のゲームパフォーマン"
+"スを提供しますが、テストは最小限で上級者向けです。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:308
-#: usr/share/big-driver-manager/ui/mesa_data.py:314
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "Legacy"
 msgstr "レガシー"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
 "install this if newer Mesa versions don't work with your hardware."
 msgstr ""
-"OpenGL "
-"2.1以前のみをサポートする非常に古いグラフィックスカード向け。新しいMesaバージョンがハードウェアで動作しない場合のみインストールしてください。"
+"OpenGL 2.1以前のみをサポートする非常に古いグラフィックスカード向け。新しい"
+"Mesaバージョンがハードウェアで動作しない場合のみインストールしてください。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:135
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Video Drivers"
 msgstr "ビデオドライバ"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:147
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
 "are built into a single project called <b>Mesa</b>. Below you can choose a "
 "Mesa variant and manage extra packages for gaming, video playback, compute "
 "and AI."
 msgstr ""
-"Linuxでは、AMD、Intel、NVIDIA（フリーソフトウェアのNouveau）のビデオドライバーは<b>Mesa</b>という単一のプロジェクトに統合されています。以下からMesaのバリアントを選択し、ゲーム、ビデオ再生、コンピュート、AI向けの追加パッケージを管理できます。"
+"Linuxでは、AMD、Intel、NVIDIA（フリーソフトウェアのNouveau）のビデオドライ"
+"バーは<b>Mesa</b>という単一のプロジェクトに統合されています。以下からMesaのバ"
+"リアントを選択し、ゲーム、ビデオ再生、コンピュート、AI向けの追加パッケージを"
+"管理できます。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:170
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Your computer has an <b>NVIDIA</b> graphics card. You can install the "
 "official proprietary driver for the best performance in gaming, AI and "
 "professional applications."
 msgstr ""
-"お使いのコンピューターには<b>NVIDIA</b>のグラフィックスカードが搭載されています。ゲーム、AI、プロフェッショナル用途で最高のパフォーマンスを得るために公式の専用ドライバーをインストールできます。"
+"お使いのコンピューターには<b>NVIDIA</b>のグラフィックスカードが搭載されていま"
+"す。ゲーム、AI、プロフェッショナル用途で最高のパフォーマンスを得るために公式"
+"の専用ドライバーをインストールできます。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:203
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Mesa Variant"
 msgstr "Mesa の種類"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:214
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Choose which Mesa build to use. Only one variant can be active at a time."
-msgstr "使用するMesaビルドを選択してください。アクティブにできるのは1つのバリアントのみです。"
+msgstr ""
+"使用するMesaビルドを選択してください。アクティブにできるのは1つのバリアントの"
+"みです。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:227
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant"
-" — other versions will not improve performance and may cause instabilities."
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
+"— other versions will not improve performance and may cause instabilities."
 msgstr ""
-"<b>注意：</b>現在NVIDIAの独自ドライバーを使用しています。この場合、Mesaは軽微なタスクにのみ使用されます。<b>安定版</b>バリアントの使用を推奨します。他のバージョンはパフォーマンスを向上させず、不安定になる可能性があります。"
+"<b>注意：</b>現在NVIDIAの独自ドライバーを使用しています。この場合、Mesaは軽微"
+"なタスクにのみ使用されます。<b>安定版</b>バリアントの使用を推奨します。他の"
+"バージョンはパフォーマンスを向上させず、不安定になる可能性があります。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:397
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Detected graphics cards:"
 msgstr "検出されたグラフィックカード:"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:401
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "NVIDIA proprietary driver (not Mesa)"
 msgstr "NVIDIA独自ドライバー（Mesaではありません）"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:406
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Mesa driver"
 msgstr "Mesaドライバー"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:546
-#: usr/share/big-driver-manager/ui/mesa_page.py:1087
-#: usr/share/big-driver-manager/ui/mesa_page.py:1203
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Switch"
 msgstr "切り替え"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:549
-#: usr/share/big-driver-manager/ui/mesa_page.py:1098
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switch to {}"
 msgstr "{}に切り替え"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:573
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Change Video Driver"
 msgstr "ビデオドライバーの変更"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:577
-#, python-brace-format
-msgid ""
-"Switch to <b>{}</b>?\n"
-"\n"
-"A system reboot will be required for the change to take effect."
-msgstr ""
-"<b>{}</b>に切り替えますか？\n"
-"\n"
-"変更を有効にするにはシステムの再起動が必要です。"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:582
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Apply"
 msgstr "適用"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:598
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Applying {}"
 msgstr "{}を適用中"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:599
-msgid "Preparing to apply driver..."
-msgstr "ドライバーを適用する準備をしています..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:620
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Video driver changed successfully!\n"
 "\n"
@@ -1578,7 +1422,7 @@ msgstr ""
 "\n"
 "新しいドライバーを有効にするにはシステムを再起動してください。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:626
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Driver change failed.\n"
 "Check the terminal output for details."
@@ -1586,85 +1430,83 @@ msgstr ""
 "ドライバーの変更に失敗しました。\n"
 "詳細はターミナルの出力を確認してください。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:706
+#: usr/share/big-driver-manager/ui/mesa_page.py
+#, python-brace-format
+msgid "{} is not the Mesa in use after the switch."
+msgstr "切り替え後、{} が使用中の Mesa ではありません。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "NVIDIA Proprietary Driver"
 msgstr "NVIDIA プロプライエタリドライバー"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:718
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Official closed-source driver with the best performance for gaming, AI, and "
 "professional workloads."
-msgstr "ゲーム、AI、プロフェッショナルな作業に最適なパフォーマンスを提供する公式のクローズドソースドライバー。"
+msgstr ""
+"ゲーム、AI、プロフェッショナルな作業に最適なパフォーマンスを提供する公式のク"
+"ローズドソースドライバー。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:730
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Only one version can be active at a time."
 msgstr "同時に有効にできるバージョンは1つだけです。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:827
-#: usr/share/big-driver-manager/ui/mesa_page.py:830
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "All recommended packages installed"
 msgstr "推奨されるすべてのパッケージがインストールされました"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:836
-#: usr/share/big-driver-manager/ui/mesa_page.py:839
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Some packages not installed"
 msgstr "一部のパッケージがインストールされていません"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:897
-#: usr/share/big-driver-manager/ui/mesa_page.py:1352
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Included"
 msgstr "含まれる"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:904
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Already included in your Mesa version ({})"
 msgstr "Mesa バージョンにすでに含まれています ({})"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:948
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Other Drivers"
 msgstr "その他のドライバー"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:960
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
-"Additional drivers for special hardware configurations like virtual "
-"machines."
+"Additional drivers for special hardware configurations like virtual machines."
 msgstr "仮想マシンなどの特殊なハードウェア構成向けの追加ドライバー。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1054
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Compatible"
 msgstr "互換性がある"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1055
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Open Source"
 msgstr "オープンソース"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1055
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Proprietary"
 msgstr "プロプライエタリ"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1062
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "⚠ No Wayland support · No longer maintained"
 msgstr "⚠ Wayland非対応・メンテナンス終了"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1091
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switch from {} to {}"
 msgstr "{} から {} に切り替えます"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1122
-#, python-brace-format
-msgid "Install {} unavailable"
-msgstr "インストール {} 利用できません"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1150
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "open-source"
 msgstr "オープンソース"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1150
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "proprietary"
 msgstr "プロプライエタリ"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1156
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Install <b>{}</b> ({} driver)?\n"
@@ -1675,33 +1517,31 @@ msgstr ""
 "\n"
 "インストール後にシステムの再起動が必要な場合があります。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1190
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Switch NVIDIA Driver"
 msgstr "NVIDIA ドライバーを切り替える"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1194
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Switch from <b>{}</b> to <b>{}</b>?\n"
 "\n"
-"The current driver will be replaced automatically.\n"
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it.\n"
 "A system reboot will be required."
 msgstr ""
 "<b>{}</b> から <b>{}</b> に切り替えますか？\n"
 "\n"
-"現在のドライバーは自動的に置き換えられます。\n"
+"Pamac は同じトランザクションで現在のドライバーを置き換え、適用前に確認を求め"
+"ます。\n"
 "システムの再起動が必要です。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1216
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Switching to {}"
 msgstr "{} に切り替える"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1217
-msgid "Replacing current NVIDIA driver..."
-msgstr "現在のNVIDIAドライバーを置き換えています..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1235
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Remove <b>{}</b>?\n"
@@ -1712,25 +1552,19 @@ msgstr ""
 "\n"
 "削除後にシステムの再起動が必要な場合があります。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1253
-msgid "Preparing removal..."
-msgstr "削除の準備中..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1273
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "activated"
 msgstr "有効化"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1275
-#: usr/share/big-driver-manager/ui/mesa_page.py:1483
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "installed"
 msgstr "インストール"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1277
-#: usr/share/big-driver-manager/ui/mesa_page.py:1483
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "removed"
 msgstr "削除"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1280
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "{} was {} successfully!\n"
@@ -1741,7 +1575,7 @@ msgstr ""
 "\n"
 "システムの再起動が必要になる場合があります。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1286
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Driver operation failed.\n"
 "Check the terminal output for details."
@@ -1749,15 +1583,11 @@ msgstr ""
 "ドライバー操作に失敗しました。\n"
 "詳細は端末の出力を確認してください。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1335
-msgid "Already included in your Mesa version"
-msgstr "お使いのMesaバージョンにすでに含まれています"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1390
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Install Package"
 msgstr "パッケージをインストール"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1393
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid ""
 "Install <b>{}</b>?\n"
@@ -1768,650 +1598,652 @@ msgstr ""
 "\n"
 "{}"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1412
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Unavailable"
 msgstr "利用不可"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1416
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid ""
 "Not available in the enabled repositories. 32-bit (lib32) packages require "
 "the multilib repository."
-msgstr "有効なリポジトリでは利用できません。32ビット（lib32）パッケージにはmultilibリポジトリが必要です。"
+msgstr ""
+"有効なリポジトリでは利用できません。32ビット（lib32）パッケージにはmultilibリ"
+"ポジトリが必要です。"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1444
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Remove Package"
 msgstr "パッケージの削除"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1447
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "Remove <b>{}</b>?"
 msgstr "<b>{}</b>を削除しますか？"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1472
-msgid "Removing package..."
-msgstr "パッケージを削除しています..."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py:1486
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #, python-brace-format
 msgid "{} was {} successfully!"
 msgstr "{} の{}が正常に完了しました！"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py:1487
+#: usr/share/big-driver-manager/ui/mesa_page.py
 msgid "Package operation failed."
 msgstr "パッケージ操作に失敗しました。"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:81
-#: usr/share/big-driver-manager/ui/progress_dialog.py:84
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation in progress"
 msgstr "処理中"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:130
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Technical details"
 msgstr "技術的な詳細"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:144
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Terminal output"
 msgstr "ターミナル出力"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:244
-#, python-brace-format
-msgid "Step {} of {}: {}"
-msgstr "ステップ {} / {}: {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:246
-#, python-brace-format
-msgid "Step {} of {}"
-msgstr "ステップ {} / {}"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:363
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation completed successfully!"
 msgstr "操作は正常に完了しました！"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:368
+#: usr/share/big-driver-manager/ui/progress_dialog.py
 msgid "Operation failed. Check terminal output for details."
 msgstr "操作に失敗しました。詳細はターミナル出力を確認してください。"
 
-#: usr/share/big-driver-manager/ui/progress_dialog.py:396
-msgid "Completed!"
-msgstr "完了！"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:442
-msgid "This step can no longer be cancelled safely. Waiting for it to finish…"
-msgstr "このステップはもはや安全にキャンセルできません。完了するのを待っています…"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py:455
-msgid "Cancelled"
-msgstr "キャンセルされました"
-
-#: usr/share/big-driver-manager/ui/window.py:61
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Mesa, NVIDIA, and GPU drivers."
 msgstr "Mesa、NVIDIA、および GPU ドライバー。"
 
-#: usr/share/big-driver-manager/ui/window.py:67
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wireless network adapter drivers."
 msgstr "ワイヤレスネットワークアダプターのドライバー。"
 
-#: usr/share/big-driver-manager/ui/window.py:73
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Wired network adapter drivers."
 msgstr "有線ネットワークアダプターのドライバー。"
 
-#: usr/share/big-driver-manager/ui/window.py:79
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Bluetooth adapter drivers."
 msgstr "Bluetooth アダプターのドライバー。"
 
-#: usr/share/big-driver-manager/ui/window.py:85
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Digital TV tuner firmware."
 msgstr "デジタルテレビチューナーのファームウェア。"
 
-#: usr/share/big-driver-manager/ui/window.py:91
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Audio device firmware."
 msgstr "オーディオデバイスのファームウェア。"
 
-#: usr/share/big-driver-manager/ui/window.py:97
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Webcam device firmware."
 msgstr "ウェブカメラデバイスのファームウェア。"
 
-#: usr/share/big-driver-manager/ui/window.py:103
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
 msgstr "タッチスクリーンデバイスのファームウェア。"
 
-#: usr/share/big-driver-manager/ui/window.py:109
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Printer drivers and support packages."
 msgstr "プリンタードライバーとサポートパッケージ。"
 
-#: usr/share/big-driver-manager/ui/window.py:115
+#: usr/share/big-driver-manager/ui/window.py
 msgid "3D printer firmware."
 msgstr "3Dプリンタのファームウェア。"
 
-#: usr/share/big-driver-manager/ui/window.py:121
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Scanner drivers and SANE backends."
 msgstr "スキャナードライバーと SANE バックエンド。"
 
-#: usr/share/big-driver-manager/ui/window.py:127
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Additional firmware packages."
 msgstr "追加のファームウェアパッケージ。"
 
-#: usr/share/big-driver-manager/ui/window.py:258
-#: usr/share/big-driver-manager/ui/window.py:300
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
 msgstr "カテゴリー"
 
-#: usr/share/big-driver-manager/ui/window.py:262
-#: usr/share/big-driver-manager/ui/window.py:329
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Home"
 msgstr "ホーム"
 
-#: usr/share/big-driver-manager/ui/window.py:264
-#: usr/share/big-driver-manager/ui/window.py:343
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Kernel"
 msgstr "カーネル"
 
-#: usr/share/big-driver-manager/ui/window.py:265
-#: usr/share/big-driver-manager/ui/window.py:350
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Video"
 msgstr "ビデオ"
 
-#: usr/share/big-driver-manager/ui/window.py:313
+#: usr/share/big-driver-manager/ui/window.py
 msgid "A system reboot is recommended to apply changes."
 msgstr "変更を適用するには、システムを再起動することをお勧めします。"
 
-#: usr/share/big-driver-manager/ui/window.py:368
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Content"
 msgstr "コンテンツ"
 
-#: usr/share/big-driver-manager/ui/window.py:421
-#: usr/share/big-driver-manager/ui/window.py:892
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing drivers detected as compatible with your computer"
 msgstr "お使いのコンピューターと互換性が検出されたドライバーを表示中"
 
-#: usr/share/big-driver-manager/ui/window.py:431
-#: usr/share/big-driver-manager/ui/window.py:433
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Show all drivers"
 msgstr "すべてのドライバーを表示"
 
-#: usr/share/big-driver-manager/ui/window.py:445
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Menu"
 msgstr "メニュー"
 
-#: usr/share/big-driver-manager/ui/window.py:447
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Application menu"
 msgstr "アプリケーションメニュー"
 
-#: usr/share/big-driver-manager/ui/window.py:450
+#: usr/share/big-driver-manager/ui/window.py
 msgid "About"
 msgstr "について"
 
-#: usr/share/big-driver-manager/ui/window.py:677
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Hardware detection failed. Check system logs for details."
-msgstr "ハードウェアの検出に失敗しました。詳細はシステムログを確認してください。"
+msgstr ""
+"ハードウェアの検出に失敗しました。詳細はシステムログを確認してください。"
 
-#: usr/share/big-driver-manager/ui/window.py:736
-msgid "Hardware detection for this category failed. Try refreshing later."
-msgstr "このカテゴリのハードウェア検出に失敗しました。後で再試行してください。"
-
-#: usr/share/big-driver-manager/ui/window.py:828
+#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid "Obsolete kernel: {} — no longer receives security updates"
 msgstr "古いカーネル：{} — セキュリティ更新は提供されていません"
 
-#: usr/share/big-driver-manager/ui/window.py:832
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Manage"
 msgstr "管理"
 
-#: usr/share/big-driver-manager/ui/window.py:838
-#, python-brace-format
-msgid ""
-"The package database was last updated {} days ago. Update your system before"
-" installing drivers to avoid download failures and missing packages."
-msgstr ""
-"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストールする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてください。"
-
-#: usr/share/big-driver-manager/ui/window.py:888
+#: usr/share/big-driver-manager/ui/window.py
 msgid "Showing all drivers, including incompatible ones"
 msgstr "互換性のないドライバーも含めてすべてのドライバーを表示"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:173
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "非表示"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "再試行"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} はこのプログラムが提供するドライバーに含まれていません。"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"パッケージデータベースは{}日前に最後に更新されました。ドライバーをインストー"
+"ルする前にシステムを更新して、ダウンロードの失敗やパッケージの欠落を避けてく"
+"ださい。"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printing driver for"
 msgstr "印刷用ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:174
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Printer driver for"
 msgstr "プリンタードライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:175
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver for the"
 msgstr "ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:176
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver for"
 msgstr "ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:177
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Driver set (printing and scanning) for"
 msgstr "ドライバーセット（印刷・スキャン）："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:178
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Complete stand-alone driver set (printing and scanning) for"
 msgstr "完全な独立型ドライバーセット（印刷・スキャン）："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:179
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR and CUPS driver for the"
 msgstr "LPR および CUPS ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:180
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR and CUPS driver for"
 msgstr "LPR および CUPS ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:181
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR driver and CUPS wrapper for"
 msgstr "LPR ドライバーと CUPS ラッパー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:182
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "LPR driver for"
 msgstr "LPR ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:183
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS wrapper for"
 msgstr "CUPS ラッパー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:184
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver for the"
 msgstr "CUPS ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:185
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver for"
 msgstr "CUPS ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:186
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS and LPR drivers for the"
 msgstr "CUPS および LPR ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:187
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS printer driver"
 msgstr "CUPSプリンタードライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:188
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "CUPS driver"
 msgstr "CUPSドライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:189
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "color multifunction printer"
 msgstr "カラーマルチファンクションプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:190
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction printer"
 msgstr "マルチファンクションプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:191
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "ink tank multifunction printer"
 msgstr "インクタンクマルチファンクションプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:192
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi multifunction printer"
 msgstr "Wi-Fiマルチファンクションプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:193
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "color laser printer"
 msgstr "カラーレーザープリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:194
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printer driver"
 msgstr "レーザープリンタードライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:195
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printer"
 msgstr "レーザープリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:196
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printer driver"
 msgstr "インクジェットプリンタードライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:197
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printer"
 msgstr "インクジェットプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:198
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "inkjet printers"
 msgstr "インクジェットプリンター（複数）"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:199
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "label and receipt printer"
 msgstr "ラベルおよびレシートプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:200
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "label printer"
 msgstr "ラベルプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:201
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "laser printers"
 msgstr "レーザープリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:202
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printer communication"
 msgstr "プリンター通信"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:203
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "print system integration"
 msgstr "印刷システム統合"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:204
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "series inkjet printer"
 msgstr "シリーズインクジェットプリンター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:205
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction inkjet"
 msgstr "複合機インクジェット"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:206
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(printer communication)"
 msgstr "(プリンター通信)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:207
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(print system integration)"
 msgstr "(印刷システム統合)"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:208
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi driver for"
 msgstr "Wi-Fi ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:209
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "DKMS driver for"
 msgstr "DKMS ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:210
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "有線ネットワークドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:211
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
 msgstr "Bluetooth ドライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:212
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Kernel driver module for"
 msgstr "カーネルドライバーモジュール："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:213
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless driver"
 msgstr "無線ドライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:214
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless adapters"
 msgstr "無線アダプター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:215
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB wireless adapters"
 msgstr "USB無線アダプター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:216
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB dual-band wireless adapters"
 msgstr "USBデュアルバンド無線アダプター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:217
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB tri-band wireless adapters"
 msgstr "USBトライバンド無線アダプター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:218
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Ethernet driver"
 msgstr "イーサネットドライバー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:219
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "monitor mode & frame injection support"
 msgstr "モニターモード＆フレーム注入サポート"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:220
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Firmware for"
 msgstr "ファームウェア："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:221
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth firmware for"
 msgstr "Bluetooth ファームウェア："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:222
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Firmware files for"
 msgstr "ファームウェアファイル："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:223
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV (DVB) receivers"
 msgstr "デジタルテレビ（DVB）受信機"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:224
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV (DVB) tuners"
 msgstr "デジタルテレビ（DVB）チューナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:225
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "digital TV tuner"
 msgstr "デジタルテレビチューナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:226
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless networking chips"
 msgstr "無線ネットワーキングチップ"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:227
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wi-Fi chips"
 msgstr "Wi-Fiチップ"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:228
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "wireless cards"
 msgstr "無線カード"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:229
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "network adapters"
 msgstr "ネットワークアダプター"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:230
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "touchscreen controllers"
 msgstr "タッチスクリーンコントローラー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:231
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB audio interfaces"
 msgstr "USBオーディオインターフェース"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:232
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB logic analyzers"
 msgstr "USBロジックアナライザー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:233
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB MIDI interfaces"
 msgstr "USB MIDIインターフェース"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:234
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "controller cards"
 msgstr "コントローラカード"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:235
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "controller chips"
 msgstr "コントローラチップ"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:236
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "SCSI controllers"
 msgstr "SCSIコントローラ"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:237
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "legacy devices only"
 msgstr "レガシーデバイスのみ"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:238
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "stable tested version"
 msgstr "安定版テスト済みバージョン"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:239
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "latest release"
 msgstr "最新リリース"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:240
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Scanner software for"
 msgstr "スキャナーソフトウェア："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:241
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Scanner driver for"
 msgstr "スキャナードライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:242
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "SANE scanner driver for"
 msgstr "SANE スキャナードライバー："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:243
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanner plugin for Image Scan!"
 msgstr "Image Scan!用スキャナープラグイン"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:244
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Image Scan! plugin for"
 msgstr "Image Scan! プラグイン："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:245
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Image Scan! frontend for"
 msgstr "Image Scan! フロントエンド："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:246
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Data files required by"
 msgstr "データファイル（利用元）："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:247
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanners and multifunction printers"
 msgstr "スキャナーおよび複合機"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:248
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "multifunction printers"
 msgstr "複合機"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:249
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "flatbed and all-in-one scanners"
 msgstr "フラットベッドおよびオールインワンスキャナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:250
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "USB and network scanners"
 msgstr "USBおよびネットワークスキャナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:251
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "network and USB scanners"
 msgstr "ネットワークおよびUSBスキャナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:252
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "portable document scanner"
 msgstr "携帯型ドキュメントスキャナー"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:253
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "one-touch scanning"
 msgstr "ワンタッチスキャン"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:254
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "scanner panel button"
 msgstr "スキャナーパネルボタン"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:255
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers, supplied by"
 msgstr "プリンター、提供元："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:256
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "PPD files for"
 msgstr "PPD ファイル："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:257
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Administration tool for managing"
 msgstr "管理ツール、管理対象："
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:258
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "printers on your network"
 msgstr "ネットワーク上のプリンター管理用"
 
-#: usr/share/big-driver-manager/utils/desc_translate.py:259
+#: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "(proprietary)"
 msgstr "（プロプライエタリ）"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:28
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "If your Wi-Fi is already working, the built-in kernel driver is usually the "
 "best option. Install an alternative only if you have connection problems."
 msgstr ""
-"Wi-"
-"Fiがすでに動作している場合、組み込みのカーネルドライバーが通常最適な選択です。接続に問題がある場合のみ、代替ドライバーをインストールしてください。"
+"Wi-Fiがすでに動作している場合、組み込みのカーネルドライバーが通常最適な選択で"
+"す。接続に問題がある場合のみ、代替ドライバーをインストールしてください。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:33
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is"
-" only needed for very new or rare hardware."
-msgstr "有線ネットワークアダプターはほとんどの場合、すぐに動作します。非常に新しいか珍しいハードウェアの場合のみ、追加のドライバーが必要です。"
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
+msgstr ""
+"有線ネットワークアダプターはほとんどの場合、すぐに動作します。非常に新しいか"
+"珍しいハードウェアの場合のみ、追加のドライバーが必要です。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:37
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Some Bluetooth adapters need extra firmware to work. If pairing fails, "
 "installing the firmware for your adapter may solve the problem."
 msgstr ""
-"一部のBluetoothアダプターは動作に追加のファームウェアが必要です。ペアリングに失敗した場合は、アダプター用のファームウェアをインストールすると問題が解決することがあります。"
+"一部のBluetoothアダプターは動作に追加のファームウェアが必要です。ペアリングに"
+"失敗した場合は、アダプター用のファームウェアをインストールすると問題が解決す"
+"ることがあります。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:42
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Digital TV tuners usually need specific firmware. Without it the device "
 "won't be recognized by the system."
-msgstr "デジタルTVチューナーは通常、特定のファームウェアが必要です。これがないと、システムがデバイスを認識しません。"
+msgstr ""
+"デジタルTVチューナーは通常、特定のファームウェアが必要です。これがないと、シ"
+"ステムがデバイスを認識しません。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:46
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Most audio devices work with ALSA built into the kernel. Extra firmware is "
 "only needed for specific USB audio interfaces."
 msgstr ""
-"ほとんどのオーディオデバイスはカーネルに組み込まれたALSAで動作します。特定のUSBオーディオインターフェースには追加のファームウェアが必要です。"
+"ほとんどのオーディオデバイスはカーネルに組み込まれたALSAで動作します。特定の"
+"USBオーディオインターフェースには追加のファームウェアが必要です。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:50
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or"
-" enable additional features."
-msgstr "ほとんどのウェブカメラは自動で動作します。追加のファームウェアで画質が向上したり、追加機能が有効になることがあります。"
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
+msgstr ""
+"ほとんどのウェブカメラは自動で動作します。追加のファームウェアで画質が向上し"
+"たり、追加機能が有効になることがあります。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:54
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "If your touchscreen doesn't respond, installing the matching firmware "
 "usually fixes it."
-msgstr "タッチスクリーンが反応しない場合は、対応するファームウェアをインストールすると通常は修正されます。"
+msgstr ""
+"タッチスクリーンが反応しない場合は、対応するファームウェアをインストールする"
+"と通常は修正されます。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:58
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Printer drivers let the system communicate with your model. If the printer "
 "was detected on your network or USB, installing the matching driver is "
 "recommended."
 msgstr ""
-"プリンタードライバーはシステムとモデル間の通信を可能にします。ネットワークやUSBでプリンターが検出された場合は、対応するドライバーのインストールを推奨します。"
+"プリンタードライバーはシステムとモデル間の通信を可能にします。ネットワークや"
+"USBでプリンターが検出された場合は、対応するドライバーのインストールを推奨しま"
+"す。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:63
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
-"3D printer firmware enables communication between the slicer and the printer"
-" hardware."
-msgstr "3Dプリンターファームウェアはスライサーとプリンターハードウェア間の通信を可能にします。"
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
+msgstr ""
+"3Dプリンターファームウェアはスライサーとプリンターハードウェア間の通信を可能"
+"にします。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:67
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid ""
 "Scanner drivers (SANE backends) allow scanning applications to communicate "
 "with your scanner model."
-msgstr "スキャナードライバー（SANEバックエンド）はスキャンアプリケーションがスキャナーモデルと通信することを可能にします。"
+msgstr ""
+"スキャナードライバー（SANEバックエンド）はスキャンアプリケーションがスキャ"
+"ナーモデルと通信することを可能にします。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:70
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Additional firmware packages for specialized hardware."
 msgstr "特殊ハードウェア用の追加ファームウェアパッケージ。"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:97
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
 msgstr "パッケージ"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:103
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Detected and installed"
 msgstr "検出され、インストールされました"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:103
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:105
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:107
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:109
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Status"
 msgstr "ステータス"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:105
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Detected — not yet installed"
 msgstr "検出されました — まだインストールされていません"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:109
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Available in repository"
 msgstr "リポジトリに利用可能"
 
-#: usr/share/big-driver-manager/utils/tooltip_helper.py:114
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
+msgid "Built from the AUR"
+msgstr "AUR からビルド"
+
+#: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Device"
 msgstr "デバイス"
 
@@ -2427,21 +2259,171 @@ msgstr "NVIDIA プロプライエタリドライバー（X11 のみ）"
 msgid "Virtual machine guest tools"
 msgstr "仮想マシンのゲストツール"
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Switch to <b>{}</b>?"
+msgstr "<b>{}</b> に切り替えますか？"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Install: {}"
+msgstr "インストール: {}"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "A system reboot will be required for the change to take effect."
+msgstr "変更を有効にするにはシステムの再起動が必要です。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "{} cannot be applied now:"
+msgstr "{} は現在適用できません:"
+
+#: usr/share/big-driver-manager/ui/mesa_data.py
+msgid "New"
+msgstr "新規"
+
+#: usr/share/big-driver-manager/ui/application.py
+msgid "Open on a page, such as video, wifi or kernel"
+msgstr "video、wifi、kernel などのページで開く"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No matching drivers"
+msgstr "一致するドライバーはありません"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No driver in this category matches the search."
+msgstr "このカテゴリーには検索に一致するドライバーがありません。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} はすでにインストールされています。"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} 個のドライバー"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} 個検出"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} 個インストール済み"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbps"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"グラフィックドライバーの設定に失敗しました。完了するには管理者として 'big-"
+"drivers gpu configure' を実行してください。"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Graphics driver setup"
+msgstr "グラフィックドライバーの設定"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr ""
+"pamac-installer が見つかりません。pamac-gtk パッケージをインストールしてくだ"
+"さい。"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Pamac ウィンドウで続行してください。変更内容が表示され、変更前に確認を求めら"
+"れます。"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac did not apply the changes: they were cancelled in its window or failed "
+"there."
+msgstr ""
+"Pamac は変更を適用しませんでした。Pamac のウィンドウで取り消されたか、失敗し"
+"ました。"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "pamac-installer が終了コード {} で終了しました。"
+
+#: big-driver-manager-cli:
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "Still working..."
+msgstr "まだ処理中です..."
+
+#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "リポジトリにない NVIDIA ドライバーパッケージ: {}"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Pamac shows what they replace and asks before changing anything."
+msgstr "Pamac は置き換えられるものを表示し、変更前に確認を求めます。"
+
+#: usr/share/big-driver-manager/ui/mesa_page.py
+msgid "Not compatible with your graphics card"
+msgstr "お使いのグラフィックカードとは互換性がありません"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} ドライバー"
+
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+msgid ""
+"BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
+"Clang ThinLTO, Intel fixes)"
+msgstr ""
+"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang "
+"ThinLTO、Intel 修正）"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py:460
+msgid ""
+"The BigLinux kernel (big-kernel), optimized for gaming and general use "
+"(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
+"kernel."
+msgstr ""
+"BigLinux カーネル（big-kernel）、ゲームや一般用途向けに最適化（BORE、Clang "
+"ThinLTO、Intel 修正）。現在のカーネルと並行してインストールされます。"
+
 #: usr/share/big-driver-manager/ui/mesa_data.py:310
 msgid "BigLinux"
 msgstr "BigLinux"
 
 #: usr/share/big-driver-manager/ui/mesa_data.py:311
-msgid "The latest official Mesa release, built by BigLinux with its own LLVM. New drivers sooner than the regular release, without extra patches."
-msgstr "BigLinux が独自の LLVM でビルドした、最新の公式 Mesa リリース。通常版より早く新しいドライバーを利用でき、追加パッチはありません。"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py:316
-msgid "New"
-msgstr "新規"
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"BigLinux が独自の LLVM でビルドした、最新の公式 Mesa リリース。通常版より早く"
+"新しいドライバーを利用でき、追加パッチはありません。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:40
-msgid "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” and “Yes”, type the password {} and choose “Reboot”."
-msgstr "再起動してください。青い画面で任意のキーを押し、“Enroll MOK”、“Continue”、“Yes” を選び、パスワード {} を入力して “Reboot” を選んでください。"
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"再起動してください。青い画面で任意のキーを押し、“Enroll "
+"MOK”、“Continue”、“Yes” を選び、パスワード {} を入力して “Reboot” を選んでく"
+"ださい。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:197
 msgid "Enabling Secure Boot"
@@ -2452,8 +2434,12 @@ msgid "Disabling Secure Boot"
 msgstr "Secure Boot を無効化しています"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:215
-msgid "Could not change the Secure Boot setup. Check the terminal output for details."
-msgstr "Secure Boot の設定を変更できませんでした。詳細はターミナル出力を確認してください。"
+msgid ""
+"Could not change the Secure Boot setup. Check the terminal output for "
+"details."
+msgstr ""
+"Secure Boot の設定を変更できませんでした。詳細はターミナル出力を確認してくだ"
+"さい。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:56
 msgid "Two steps are left, each done only once:"
@@ -2484,37 +2470,77 @@ msgid "Secure Boot setup removed."
 msgstr "Secure Boot の設定を削除しました。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid "Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr "Secure Boot が無効な場合は、コンピューターのファームウェア設定 (UEFI) で有効にしてください。"
+msgid ""
+"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
+msgstr ""
+"Secure Boot が無効な場合は、コンピューターのファームウェア設定 (UEFI) で有効"
+"にしてください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:177
-msgid "This removes the BigLinux boot loaders.\n\nIf Secure Boot is on, turn it off in the firmware settings before restarting, or the computer will not start."
-msgstr "BigLinux のブートローダーを削除します。\n\nSecure Boot が有効な場合は、再起動する前にファームウェア設定で無効にしてください。そうしないとコンピューターが起動しなくなります。"
+msgid ""
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
+msgstr ""
+"BigLinux のブートローダーを削除します。\n"
+"\n"
+"Secure Boot が有効な場合は、再起動する前にファームウェア設定で無効にしてくだ"
+"さい。そうしないとコンピューターが起動しなくなります。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:157
-msgid "This installs the boot loaders signed with the BigLinux key. Your boot menu stays as it is."
-msgstr "BigLinux の鍵で署名されたブートローダーをインストールします。ブートメニューはそのまま残ります。"
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"BigLinux の鍵で署名されたブートローダーをインストールします。ブートメニューは"
+"そのまま残ります。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:49
-msgid "Start with Secure Boot using the BigLinux key: the computer then only starts boot loaders and kernels with a trusted signature."
-msgstr "BigLinux の鍵を使って Secure Boot で起動します。コンピューターは信頼できる署名のあるブートローダーとカーネルのみを起動するようになります。"
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"BigLinux の鍵を使って Secure Boot で起動します。コンピューターは信頼できる署"
+"名のあるブートローダーとカーネルのみを起動するようになります。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:55
-msgid "This computer's firmware does not accept boot loaders signed by Microsoft for other systems, which Secure Boot with the BigLinux key needs. Turn on “Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this page again."
-msgstr "このコンピューターのファームウェアは、Microsoft が他のシステム向けに署名したブートローダーを受け付けません。これは BigLinux の鍵による Secure Boot に必要です。ファームウェア設定で “Allow Microsoft 3rd Party UEFI CA” を有効にしてから、このページを開き直してください。"
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"このコンピューターのファームウェアは、Microsoft が他のシステム向けに署名した"
+"ブートローダーを受け付けません。これは BigLinux の鍵による Secure Boot に必要"
+"です。ファームウェア設定で “Allow Microsoft 3rd Party UEFI CA” を有効にしてか"
+"ら、このページを開き直してください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:62
-msgid "The firmware does not have enough free space to add the BigLinux key. Old crash reports it keeps usually fill it."
-msgstr "ファームウェアに BigLinux の鍵を追加するための空き容量が足りません。通常、ファームウェアに保存された古いクラッシュレポートで埋まっています。"
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"ファームウェアに BigLinux の鍵を追加するための空き容量が足りません。通常、"
+"ファームウェアに保存された古いクラッシュレポートで埋まっています。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:79
-msgid "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
-msgstr "BigLinux の鍵で Secure Boot が有効になっています。署名されたカーネルモジュールのみが読み込まれます。"
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"BigLinux の鍵で Secure Boot が有効になっています。署名されたカーネルモジュー"
+"ルのみが読み込まれます。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:112
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:178
-msgid "With Secure Boot on, the system only loads signed kernel modules: the BigLinux ones are signed, modules built locally with DKMS are not. Hibernation is not available either."
-msgstr "Secure Boot が有効な場合、システムは署名されたカーネルモジュールのみを読み込みます。BigLinux のモジュールは署名されていますが、DKMS でローカルにビルドしたモジュールは署名されていません。また、ハイバネーションも利用できません。"
+msgid ""
+"With Secure Boot on, the system only loads signed kernel modules: the "
+"BigLinux ones are signed, modules built locally with DKMS are not. "
+"Hibernation is not available either."
+msgstr ""
+"Secure Boot が有効な場合、システムは署名されたカーネルモジュールのみを読み込"
+"みます。BigLinux のモジュールは署名されていますが、DKMS でローカルにビルドし"
+"たモジュールは署名されていません。また、ハイバネーションも利用できません。"

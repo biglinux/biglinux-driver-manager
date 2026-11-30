@@ -23,7 +23,7 @@ class ProgressSpy:
     def __init__(self) -> None:
         self.shown, self.success, self.errors = [], [], []
 
-    def show_progress(self, title, message, cancel_callback=None) -> None:
+    def show_progress(self, title, message="", cancel_callback=None) -> None:
         self.shown.append(title)
 
     def update_progress(self, fraction, text) -> None:

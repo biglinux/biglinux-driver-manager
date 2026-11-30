@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Big Driver Manager - Kernel Management Page
 
@@ -12,21 +9,29 @@ List-based layout with:
   - Available kernels grouped by type (LTS / Standard / Performance)
 """
 
-import gi
 import os
 import re
+from functools import partial
+from typing import ClassVar
+
+import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, GLib
-
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
-from core.kernel_manager import KernelManager
-from ui.base_page import BaseSection
-from ui.kernel_card_builder import KernelTypeInfo, classify_kernel, version_sort_key
-from ui.secureboot_card import SecureBootCard
+from core.kernel_manager import KernelInstallPlan, KernelManager
+from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.i18n import _
+from utils.i18n import _, ngettext
+from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
+
+from ui.base_page import BaseSection, present_message
+from ui.kernel_card_builder import (
+    KernelTypeInfo,
+    classify_kernel,
+    shown_version,
+    version_sort_key,
+)
+from ui.secureboot_card import SecureBootCard
 
 _ICONS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -52,8 +57,6 @@ class KernelSection(BaseSection):
         self._running_kernel_package = ""
         self._all_kernels: list = []
         self._obsolete_kernels: list[dict] = []
-        self.progress_dialog = None
-        self._selected_for_removal: set[str] = set()
         self._build_page()
         self._show_loading()
 
@@ -114,11 +117,12 @@ class KernelSection(BaseSection):
         installed_icon.set_valign(Gtk.Align.CENTER)
         installed_hdr.append(installed_icon)
 
-        self._installed_label = Gtk.Label()
-        self._installed_label.set_markup("<b>" + _("Installed Kernels") + "</b>")
+        self._installed_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
+        self._installed_label.set_markup(
+            "<b>" + GLib.markup_escape_text(_("Installed Kernels")) + "</b>"
+        )
         self._installed_label.set_halign(Gtk.Align.START)
         self._installed_label.add_css_class("kernel-group-header")
-        self._installed_label.set_accessible_role(Gtk.AccessibleRole.HEADING)
         installed_hdr.append(self._installed_label)
         installed_inner.append(installed_hdr)
 
@@ -144,35 +148,9 @@ class KernelSection(BaseSection):
         self._available_container.set_visible(False)
         self.append(self._available_container)
 
-        # Keep kernel_listbox reference for compatibility (tests)
-        self.kernel_listbox = self._installed_list
-
     # ------------------------------------------------------------------
     # Data loading
     # ------------------------------------------------------------------
-
-    def _load_kernels_async(self) -> None:
-        import threading
-
-        self.kernel_manager.package_manager.invalidate_cache()
-        threading.Thread(target=self._load_kernels_thread, daemon=True).start()
-
-    def _load_kernels_thread(self) -> None:
-        try:
-            kernels = self.kernel_manager.get_available_kernels()
-            running_pkg = self.kernel_manager.get_running_kernel_package()
-            installed = self.kernel_manager.get_installed_kernels()
-            obsolete = KernelManager.compute_obsolete_kernels(
-                installed, kernels, running_pkg
-            )
-            GLib.idle_add(self._update_kernel_list, kernels, running_pkg, obsolete)
-        except Exception as e:
-            GLib.idle_add(
-                self._show_completion_dialog,
-                _("Error"),
-                str(e),
-                "error",
-            )
 
     def _update_kernel_list(
         self,
@@ -187,18 +165,11 @@ class KernelSection(BaseSection):
         self._rebuild_ui()
         return False
 
-    def _load_kernels(self) -> None:
-        kernels = self.kernel_manager.get_available_kernels()
-        running_pkg = self.kernel_manager.get_running_kernel_package()
-        self._update_kernel_list(kernels, running_pkg)
-
     # ------------------------------------------------------------------
     # UI rebuild
     # ------------------------------------------------------------------
 
     def _rebuild_ui(self) -> None:
-        self._selected_for_removal.clear()
-
         installed = sorted(
             [k for k in self._all_kernels if k.get("installed")],
             key=version_sort_key,
@@ -270,7 +241,7 @@ class KernelSection(BaseSection):
         title_row.append(icon)
 
         title = Gtk.Label()
-        title.set_markup("<b>" + _("Kernel in use") + "</b>")
+        title.set_markup("<b>" + GLib.markup_escape_text(_("Kernel in use")) + "</b>")
         title.set_halign(Gtk.Align.START)
         title.add_css_class("title-4")
         title_row.append(title)
@@ -302,7 +273,7 @@ class KernelSection(BaseSection):
         name_lbl = Gtk.Label()
         name_lbl.set_markup(
             f"<big><b>{GLib.markup_escape_text(running['name'])}</b></big>  "
-            f"<small>{GLib.markup_escape_text(running['version'])}</small>"
+            f"<small>{GLib.markup_escape_text(shown_version(running))}</small>"
         )
         name_lbl.set_halign(Gtk.Align.START)
         name_row.append(name_lbl)
@@ -339,11 +310,14 @@ class KernelSection(BaseSection):
             return
 
         # Section heading
-        heading = Gtk.Label()
-        heading.set_markup("<b>" + _("Obsolete Kernels — Removal Recommended") + "</b>")
+        heading = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
+        heading.set_markup(
+            "<b>"
+            + GLib.markup_escape_text(_("Obsolete Kernels — Removal Recommended"))
+            + "</b>"
+        )
         heading.set_halign(Gtk.Align.START)
         heading.set_margin_start(4)
-        heading.set_accessible_role(Gtk.AccessibleRole.HEADING)
         self._obsolete_box.append(heading)
 
         for k in obsolete:
@@ -379,10 +353,7 @@ class KernelSection(BaseSection):
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Remove kernel {}").format(k["name"])],
-            )
+            btn.set_tooltip_text(_("Remove kernel {}").format(k["name"]))
             btn.connect("clicked", self._on_remove_clicked, k)
             card.append(btn)
 
@@ -412,7 +383,7 @@ class KernelSection(BaseSection):
             title_row.append(self._create_badge(badge_text, badge_style))
         text_col.append(title_row)
 
-        subtitle_parts = [kernel["version"]]
+        subtitle_parts = [shown_version(kernel)]
         if ktype.type_desc:
             subtitle_parts.append(ktype.type_desc)
         sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
@@ -457,16 +428,13 @@ class KernelSection(BaseSection):
         btn = Gtk.Button(label=_("Remove"))
         btn.add_css_class("destructive-action")
         btn.set_valign(Gtk.Align.CENTER)
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [_("Remove kernel {}").format(kernel["name"])],
-        )
+        btn.set_tooltip_text(_("Remove kernel {}").format(kernel["name"]))
         btn.connect("clicked", self._on_remove_clicked, kernel)
         row.append(btn)
 
         return row
 
-    _GROUP_DESCRIPTIONS = {
+    _GROUP_DESCRIPTIONS: ClassVar = {
         "kernel-group-big": _(
             "The BigLinux kernel (big-kernel), optimized for gaming and general "
             "use (BORE, Clang ThinLTO, Intel fixes). It is installed alongside "
@@ -489,14 +457,19 @@ class KernelSection(BaseSection):
             "May be incompatible with some drivers (e.g. NVIDIA). "
             "Only for advanced users."
         ),
+        "kernel-group-testing": _(
+            "Previews of the next kernel version, for testing. "
+            "Not recommended for daily use."
+        ),
     }
 
-    _GROUP_ICONS = {
+    _GROUP_ICONS: ClassVar = {
         "kernel-group-big": "icon_kernel_xanmod.svg",
         "kernel-group-lts": "icon_kernel_lts.svg",
         "kernel-group-standard": "icon_kernel_standard.svg",
         "kernel-group-xanmod": "icon_kernel_xanmod.svg",
         "kernel-group-rt": "icon_kernel_rt.svg",
+        "kernel-group-testing": "icon_kernel_standard.svg",
     }
 
     def _build_available_groups(self, available: list[dict]) -> None:
@@ -515,10 +488,13 @@ class KernelSection(BaseSection):
             "kernel-group-standard": [],
             "kernel-group-xanmod": [],
             "kernel-group-rt": [],
+            "kernel-group-testing": [],
         }
         for k in available:
             ktype = classify_kernel(k)
-            if ktype.is_big:
+            if ktype.is_testing:
+                buckets["kernel-group-testing"].append(k)
+            elif ktype.is_big:
                 buckets["kernel-group-big"].append(k)
             elif ktype.is_rt:
                 buckets["kernel-group-rt"].append(k)
@@ -535,6 +511,7 @@ class KernelSection(BaseSection):
             (_("Standard"), "kernel-group-standard"),
             (_("Xanmod (Performance)"), "kernel-group-xanmod"),
             (_("Real-Time (Advanced)"), "kernel-group-rt"),
+            (_("Testing (Release Candidates)"), "kernel-group-testing"),
         ]
 
         for group_title, css_class in groups:
@@ -566,11 +543,10 @@ class KernelSection(BaseSection):
             grp_icon.set_valign(Gtk.Align.CENTER)
             group_hdr.append(grp_icon)
 
-        label = Gtk.Label()
-        label.set_markup(f"<b>{group_title}</b>")
+        label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
+        label.set_markup(f"<b>{GLib.markup_escape_text(group_title)}</b>")
         label.set_halign(Gtk.Align.START)
         label.add_css_class("kernel-group-header")
-        label.set_accessible_role(Gtk.AccessibleRole.HEADING)
         group_hdr.append(label)
         group_inner.append(group_hdr)
 
@@ -605,7 +581,11 @@ class KernelSection(BaseSection):
         toggle_btn.set_halign(Gtk.Align.START)
         toggle_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         toggle_icon = Gtk.Image.new_from_icon_name("pan-end-symbolic")
-        toggle_lbl = Gtk.Label(label=_("Show {} available").format(count))
+        toggle_lbl = Gtk.Label(
+            label=ngettext(
+                "Show {} available kernel", "Show {} available kernels", count
+            ).format(count)
+        )
         toggle_box.append(toggle_icon)
         toggle_box.append(toggle_lbl)
         toggle_btn.set_child(toggle_box)
@@ -633,7 +613,11 @@ class KernelSection(BaseSection):
             rev.set_reveal_child(not revealed)
             if revealed:
                 ico.set_from_icon_name("pan-end-symbolic")
-                lbl.set_label(_("Show {} available").format(cnt))
+                lbl.set_label(
+                    ngettext(
+                        "Show {} available kernel", "Show {} available kernels", cnt
+                    ).format(cnt)
+                )
             else:
                 ico.set_from_icon_name("pan-down-symbolic")
                 lbl.set_label(_("Hide available kernels"))
@@ -687,30 +671,43 @@ class KernelSection(BaseSection):
             row.append(self._build_info_button(kernel, mm))
 
         btn = Gtk.Button(label=_("Install"))
-        btn.add_css_class("suggested-action")
+        if not ktype.is_testing:
+            btn.add_css_class("suggested-action")
         btn.set_valign(Gtk.Align.CENTER)
         btn.set_tooltip_text(_("Install kernel {}").format(kernel["name"]))
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [_("Install kernel {}").format(kernel["name"])],
-        )
         btn.connect("clicked", self._on_install_clicked, kernel)
         row.append(btn)
 
         return row
 
     # ------------------------------------------------------------------
-    # Actions — install
+    # Actions: install
     # ------------------------------------------------------------------
 
     def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
+        self._plan_in_background(
+            button,
+            partial(self.kernel_manager.plan_kernel_install, kernel["name"]),
+            partial(self._confirm_kernel_install, kernel, button),
+            partial(self._kernel_plan_failed, kernel["name"]),
+        )
+
+    def _kernel_plan_failed(self, kernel_name: str, error: Exception) -> None:
+        present_message(
+            self.get_root(),
+            _("{} can't be installed yet").format(kernel_name),
+            str(error),
+        )
+
+    def _confirm_kernel_install(
+        self, kernel: dict, button: Gtk.Button, plan: KernelInstallPlan
+    ) -> None:
         kernel_name = kernel["name"]
-        plan = self.kernel_manager.plan_kernel_install(kernel_name)
         if not plan.allowed:
-            self._show_completion_dialog(
+            present_message(
+                self.get_root(),
                 _("{} can't be installed yet").format(kernel_name),
                 plan.blocked_reason,
-                status="warning",
             )
             return
         packages = plan.packages
@@ -747,69 +744,67 @@ class KernelSection(BaseSection):
         button: Gtk.Button,
         packages: list[str],
     ) -> None:
-        if response != "install" or not self.progress_dialog:
+        if response != "install":
             return
-
-        self.progress_dialog.show_progress(
-            _("Installing {}").format(kernel["name"]),
-            _("Preparing installation..."),
-            cancel_callback=self.kernel_manager.cancel_operation,
-        )
         button.set_sensitive(False)
-        self.kernel_manager.install_kernel(
-            kernel,
-            packages=packages,
-            progress_callback=self._on_progress_update,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._install_complete, button, success
-            ),
+        self._start_package_operation(
+            self.kernel_manager,
+            _("Installing {}").format(kernel["name"]),
+            partial(self.kernel_manager.install_kernel, kernel, packages=packages),
+            partial(self._install_complete, button),
         )
 
-    def _install_complete(self, button: Gtk.Button, success: bool) -> bool:
+    def _install_complete(
+        self, button: Gtk.Button, success: bool, hint: str | None
+    ) -> None:
         button.set_sensitive(True)
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(
-                    _(
-                        "Kernel installed successfully.\n"
-                        "You may need to reboot to use it."
-                    )
-                )
-            else:
-                self.progress_dialog.show_error(
-                    _(
-                        "Kernel installation failed.\n"
-                        "Check the terminal output for details."
-                    )
-                )
-        self._load_kernels_async()
-        return False
+        self._finish(
+            success,
+            _("Kernel installed successfully.\nYou may need to reboot to use it."),
+            _("Kernel installation failed.\nCheck the terminal output for details."),
+            hint,
+        )
 
     # ------------------------------------------------------------------
-    # Actions — remove (with undo countdown)
+    # Actions: remove
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:
-        kernel_name = kernel["name"]
-        modules = self.kernel_manager.get_modules_for_remove(kernel_name)
-        packages = [kernel_name] + modules
+        self._plan_in_background(
+            button,
+            partial(self._removal_plan, kernel["name"]),
+            partial(self._confirm_kernel_remove, kernel, button),
+            partial(self._removal_plan_failed, kernel["name"]),
+        )
 
+    def _removal_plan(self, kernel_name: str) -> tuple[list[str], str]:
+        """The packages removing *kernel_name* takes, and the running kernel's
+        package among them ("" for none). Both ask pacman."""
+        packages = [
+            kernel_name,
+            *self.kernel_manager.get_modules_for_remove(kernel_name),
+        ]
+        return packages, self.kernel_manager.running_kernel_in(packages)
+
+    def _removal_plan_failed(self, kernel_name: str, error: Exception) -> None:
+        present_message(
+            self.get_root(), _("{} can't be removed").format(kernel_name), str(error)
+        )
+
+    def _confirm_kernel_remove(
+        self, kernel: dict, button: Gtk.Button, plan: tuple[list[str], str]
+    ) -> None:
+        kernel_name = kernel["name"]
+        packages, running = plan
         # By name and by the package that owns the running image: the
-        # running kernel is never removed (remove_kernel() refuses it too).
-        if kernel_name == self._running_kernel_package or (
-            self.kernel_manager.running_kernel_in(packages)
-        ):
-            self._show_completion_dialog(
+        # running kernel is never removed (remove_kernels() refuses it too).
+        if kernel_name == self._running_kernel_package or running:
+            present_message(
+                self.get_root(),
                 _("Cannot Remove Running Kernel"),
                 _(
                     "This kernel is currently in use. Boot into a different kernel first."
                 ),
-                status="warning",
             )
             return
 
@@ -857,40 +852,26 @@ class KernelSection(BaseSection):
         button: Gtk.Button,
         packages: list[str],
     ) -> None:
-        if response != "remove" or not self.progress_dialog:
+        if response != "remove":
             return
-
         button.set_sensitive(False)
-        self.progress_dialog.show_progress(
+        self._start_package_operation(
+            self.kernel_manager,
             _("Removing {}").format(kernel["name"]),
-            _("Preparing removal…"),
-            cancel_callback=self.kernel_manager.cancel_operation,
-        )
-        self.kernel_manager.remove_kernel(
-            kernel,
-            packages=packages,
-            progress_callback=self._on_progress_update,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._remove_complete, button, success
-            ),
+            partial(self.kernel_manager.remove_kernels, [kernel], packages=packages),
+            partial(self._remove_complete, button),
         )
 
-    def _remove_complete(self, button: Gtk.Button, success: bool) -> bool:
+    def _remove_complete(
+        self, button: Gtk.Button, success: bool, hint: str | None
+    ) -> None:
         button.set_sensitive(True)
-        if success:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if self.progress_dialog:
-            if success:
-                self.progress_dialog.show_success(_("Kernel removed successfully."))
-            else:
-                self.progress_dialog.show_error(
-                    _("Kernel removal failed.\nCheck the terminal output for details.")
-                )
-        self._load_kernels_async()
-        return False
+        self._finish(
+            success,
+            _("Kernel removed successfully."),
+            _("Kernel removal failed.\nCheck the terminal output for details."),
+            hint,
+        )
 
     # ------------------------------------------------------------------
     # Bulk remove obsolete
@@ -918,68 +899,36 @@ class KernelSection(BaseSection):
         dialog.present(self.get_root())
 
     def _on_bulk_remove_response(self, _dialog: Adw.AlertDialog, response: str) -> None:
-        if response != "remove":
-            return
         kernels = list(self._obsolete_kernels)
-        if kernels:
-            self._remove_sequence(kernels, 0)
-
-    def _remove_sequence(self, kernels: list, index: int) -> None:
-        if index >= len(kernels):
-            self._load_kernels_async()
+        if response != "remove" or not kernels:
             return
-        kernel = kernels[index]
-        if not self.progress_dialog:
-            return
-        self.progress_dialog.show_progress(
-            _("Removing {}").format(kernel["name"]),
-            _("Removing kernel {} ({}/{})...").format(
-                kernel["name"], index + 1, len(kernels)
-            ),
-            cancel_callback=self.kernel_manager.cancel_operation,
-        )
-        self.kernel_manager.remove_kernel(
-            kernel,
-            progress_callback=self._on_progress_update,
-            output_callback=self._on_terminal_output,
-            complete_callback=lambda success: GLib.idle_add(
-                self._sequence_step_done, kernels, index, success
-            ),
+        self._start_package_operation(
+            self.kernel_manager,
+            _("Remove Obsolete Kernels"),
+            partial(self.kernel_manager.remove_kernels, kernels),
+            self._bulk_remove_complete,
         )
 
-    def _sequence_step_done(self, kernels: list, index: int, success: bool) -> bool:
-        if not success:
-            if self.progress_dialog:
-                self.progress_dialog.show_error(
-                    _("Failed to remove {}. Stopping.").format(kernels[index]["name"])
-                )
-            self._load_kernels_async()
-            return False
-        next_idx = index + 1
-        if next_idx >= len(kernels):
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-            if self.progress_dialog:
-                self.progress_dialog.show_success(
-                    _("All obsolete kernels removed successfully.")
-                )
-            self._load_kernels_async()
-        else:
-            self._remove_sequence(kernels, next_idx)
-        return False
+    def _bulk_remove_complete(self, success: bool, hint: str | None) -> None:
+        self._finish(
+            success,
+            _("All obsolete kernels removed successfully."),
+            _("Kernel removal failed.\nCheck the terminal output for details."),
+            hint,
+        )
 
-    # ------------------------------------------------------------------
-    # Progress callbacks
-    # ------------------------------------------------------------------
-
-    def _on_progress_update(self, fraction: float, text: str | None = None) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.update_progress(fraction, text)
-
-    def _on_terminal_output(self, text: str) -> None:
-        if self.progress_dialog and text:
-            self.progress_dialog.append_terminal_output(text)
+    def _finish(
+        self,
+        success: bool,
+        success_message: str,
+        failure_message: str,
+        hint: str | None,
+    ) -> None:
+        """The result of a kernel operation; every page refreshes."""
+        self._report_operation_result(
+            success, success_message, failure_message, hint, reboot=True
+        )
+        self._request_refresh()
 
     # ------------------------------------------------------------------
     # Helpers
@@ -1015,12 +964,6 @@ class KernelSection(BaseSection):
         return btn
 
     @staticmethod
-    def _icon(name: str) -> Gtk.Image:
-        img = Gtk.Image.new_from_icon_name(name)
-        img.set_pixel_size(ICON_SIZE_ITEM)
-        return img
-
-    @staticmethod
     def _row_type_icon(ktype: KernelTypeInfo) -> Gtk.Image:
         """Return an SVG icon matching the kernel type."""
         if ktype.is_xanmod or ktype.is_cachyos or ktype.is_big:
@@ -1034,12 +977,6 @@ class KernelSection(BaseSection):
         img = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, _ROW_ICONS[key]))
         img.set_pixel_size(ICON_SIZE_ITEM)
         return img
-
-    @staticmethod
-    def _clear_listbox(listbox: Gtk.ListBox) -> None:
-        from utils.gtk_helpers import clear_listbox
-
-        clear_listbox(listbox)
 
     @staticmethod
     def _clear_box(box: Gtk.Box) -> None:

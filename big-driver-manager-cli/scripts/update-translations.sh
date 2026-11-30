@@ -12,19 +12,25 @@ domain=big-driver-manager-cli
 core=usr/share/big-driver-manager-cli/core
 policy=usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
 
-xgettext --language=Python --from-code=UTF-8 \
+xgettext --language=Python --from-code=UTF-8 --add-location=file \
     --keyword=_ --keyword=N_ --keyword=ngettext:1,2 \
     --add-comments=Translators --sort-by-file \
     --package-name="$domain" --msgid-bugs-address="https://github.com/biglinux/$domain" \
     --output="locale/$domain.pot" \
     usr/bin/big-driver-manager-cli \
-    "$core/kernel_cli.py" "$core/gpu_cli.py" "$core/kernel_manager.py" \
+    "$core/kernel_cli.py" "$core/gpu_cli.py" "$core/gpu.py" "$core/gpu_mode.py" \
+    "$core/kernel_manager.py" \
     "$core/mesa_cli.py" "$core/mesa_manager.py" \
     locale/extra_msgids.py
+xgettext --language=Shell --from-code=UTF-8 --add-location=file --join-existing --sort-by-file \
+    --package-name="$domain" --msgid-bugs-address="https://github.com/biglinux/$domain" \
+    --output="locale/$domain.pot" \
+    usr/share/big-driver-manager-cli/video-notice \
+    etc/grub.d/11_big-driver-manager-safe-graphics
 
 for po in locale/*.po; do
     lang=$(basename "$po" .po)
-    msgmerge --quiet --update --backup=none --no-fuzzy-matching "$po" "locale/$domain.pot"
+    msgmerge --quiet --update --backup=none --no-fuzzy-matching --add-location=file "$po" "locale/$domain.pot"
     mkdir -p "usr/share/locale/$lang/LC_MESSAGES"
     msgfmt --check --output-file="usr/share/locale/$lang/LC_MESSAGES/$domain.mo" "$po"
 done

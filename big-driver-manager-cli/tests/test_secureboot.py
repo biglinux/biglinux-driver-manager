@@ -7,7 +7,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from core import secureboot
-from core.privileged import pacman_to_cli
 from core.secureboot import (
     ACTIVE,
     NO_CA,
@@ -26,7 +25,7 @@ from core.secureboot import (
 
 
 def _state(**overrides):
-    values = dict(uefi=True, available=True, installed=False, secure_boot=False)
+    values = {"uefi": True, "available": True, "installed": False, "secure_boot": False}
     values.update(overrides)
     return state(**values)
 
@@ -60,9 +59,15 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(secure_boot=True), OFF)
 
 
+def _temporary_dir(test: unittest.TestCase) -> Path:
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    return Path(directory.name)
+
+
 class TestReading(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        self.dir = _temporary_dir(self)
 
     def file(self, name, data):
         path = self.dir / name
@@ -79,7 +84,7 @@ class TestReading(unittest.TestCase):
 
 class TestFirmware(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp())
+        self.dir = _temporary_dir(self)
 
     def test_db_with_either_third_party_ca(self):
         for ca in (b"Microsoft Corporation UEFI CA 2011", b"Microsoft UEFI CA 2023"):
@@ -114,28 +119,20 @@ class TestManager(unittest.TestCase):
         manager = SecureBootManager(
             _Installed(set(installed)),
             lambda: set(repo),
-            thread_launcher=lambda target, args: calls.append(args[0]),
+            thread_launcher=lambda target, args: calls.append(args[:2]),
         )
         return manager, calls
 
     def test_enable_installs_and_disable_removes_only_the_package(self):
+        # One Pamac transaction each, which shows it and asks.
         manager, calls = self.manager()
-        manager.enable("Enabling")
-        manager.disable("Disabling")
-        self.assertEqual(calls[0], ["-S", "--noconfirm", "--needed", PACKAGE])
-        self.assertEqual(calls[1], ["-R", "--noconfirm", PACKAGE])
-
-    def test_both_are_requests_the_command_line_accepts(self):
-        manager, calls = self.manager()
-        manager.enable("Enabling")
-        manager.disable("Disabling")
-        for args in calls:
-            with self.subTest(args=args):
-                self.assertEqual(pacman_to_cli(args)[-1], PACKAGE)
+        manager.enable()
+        manager.disable()
+        self.assertEqual(calls, [([PACKAGE], []), ([], [PACKAGE])])
 
     def test_current_state_reads_the_machine(self):
         manager, _calls = self.manager(installed={PACKAGE})
-        root = Path(tempfile.mkdtemp())
+        root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
         with (

@@ -11,7 +11,7 @@ readonly CACHE_FILE="${BDM_CACHE_FILE:-/var/cache/big-driver-manager/ids_cache.t
 readonly DIALOG_SCRIPT="${BDM_DIALOG_SCRIPT:-/usr/share/big-driver-manager/udev-driver-dialog.py}"
 readonly BLACKLIST_FILE="${BDM_BLACKLIST_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/ignored_devices.json}"
 readonly SHOWN_FILE="${BDM_SHOWN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/login_check_shown}"
-readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}"  # Don't overwhelm the user
+readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}" # Don't overwhelm the user
 readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly PYTHON_BIN="${BDM_PYTHON_BIN:-python3}"
 readonly LSPCI_BIN="${BDM_LSPCI_BIN:-lspci}"
@@ -21,10 +21,10 @@ readonly USB_SYSFS="${BDM_USB_SYSFS:-/sys/bus/usb/devices}"
 [[ -f "$CACHE_FILE" ]] || exit 0
 [[ -f "$DIALOG_SCRIPT" ]] || exit 0
 
-# Avoid showing the same batch of dialogs repeatedly within the same session.
-# The shown file is cleaned on each fresh login by the timer's OnStartupSec trigger.
+# The same batch of dialogs at most once an hour: a run within an hour of the
+# last one (the shown file's age) shows nothing.
 if [[ -f "$SHOWN_FILE" ]]; then
-    SHOWN_AGE=$(( $(date +%s) - $(stat -c %Y "$SHOWN_FILE" 2>/dev/null || echo 0) ))
+    SHOWN_AGE=$(($(date +%s) - $(stat -c %Y "$SHOWN_FILE" 2>/dev/null || echo 0)))
     # If shown less than 1 hour ago, skip
     [[ $SHOWN_AGE -lt 3600 ]] && exit 0
 fi
@@ -77,7 +77,7 @@ done
 pci_id=""
 while IFS= read -r line; do
     if [[ "$line" != [[:space:]]* ]]; then
-        pci_id=$(grep -oP '\b[0-9a-fA-F]{4}:[0-9a-fA-F]{4}\b' <<< "$line" | head -1 || true)
+        pci_id=$(grep -oP '\b[0-9a-fA-F]{4}:[0-9a-fA-F]{4}\b' <<<"$line" | head -1 || true)
         pci_id="${pci_id^^}"
         [[ -n "$pci_id" ]] && ALL_IDS["$pci_id"]="pci"
     elif [[ -n "$pci_id" && "$line" == *"Kernel driver in use:"* ]]; then
@@ -157,6 +157,8 @@ if [[ -f "$FW_CACHE" ]] && [[ $dialog_count -lt $MAX_DIALOGS ]]; then
     fi
 fi
 
-# Mark as shown for this session
-mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
-touch "$SHOWN_FILE"
+# Only a run that showed something holds the next one back for an hour.
+if ((dialog_count > 0)); then
+    mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
+    touch "$SHOWN_FILE"
+fi

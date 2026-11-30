@@ -1,18 +1,13 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Additional unit coverage for core and logging modules."""
 
 from __future__ import annotations
 
 import logging
 import os
-import subprocess
 import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
-
 
 sys.path.insert(
     0,
@@ -22,63 +17,164 @@ sys.path.insert(
 )
 
 
+class TestNetworkPrinters(unittest.TestCase):
+    def test_unbranded_printer_names_no_other(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+        )
+        found = [
+            NetworkPrinter("Office", "", "LaserJet 9000", "192.168.1.99", "_ipp._tcp"),
+            NetworkPrinter("HL", "Brother", "HL-1210W", "192.168.1.5", "_ipp._tcp"),
+        ]
+        match_network_printers(db, found)
+        self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
+
+    def test_printer_without_manufacturer_detects_nothing(self):
+        # No manufacturer is no match: "" is in every package name.
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+        )
+        found = [NetworkPrinter("", "", "", "192.168.1.99", "_ipp._tcp")]
+        self.assertEqual(match_network_printers(db, found), 0)
+        self.assertFalse(db.printers[0].detected)
+
+    def test_announced_manufacturers_reach_their_packages(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = "".join(
+            f'=;eth0;IPv4;P{i};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"usb_MFG={mfg}" "ty=M"\n'
+            for i, mfg in enumerate(
+                ("Hewlett-Packard", "KONICA MINOLTA", "FUJI XEROX", "Acme", "HPRT")
+            )
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        # HPRT is a brand of its own, not HP.
+        self.assertEqual(
+            [p.manufacturer for p in printers],
+            ["Hp", "Konica", "Fuji", "Acme", "HPRT"],
+        )
+
+    def test_printer_name_gives_manufacturer(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = "".join(
+            f'=;eth0;IPv4;{name};_ipp._tcp;local;h{i}.local;10.0.0.{i};631;"ty=M"\n'
+            for i, name in enumerate(("Canon_MF640", "HP-LaserJet", "HPRT_N41"))
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.manufacturer for p in printers], ["Canon", "Hp", ""])
+
+    def test_blank_name_keeps_scanning(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = (
+            '=;eth0;IPv4;\\032;_ipp._tcp;local;h.local;10.0.0.7;631;"ty=X"\n'
+            '=;eth0;IPv4;Epson L3150;_ipp._tcp;local;e.local;10.0.0.8;631;"ty=L3150"\n'
+        )
+        printers = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
+
+
 class TestBaseManagerExtra(unittest.TestCase):
-    def test_run_pacman_command_uses_custom_thread_launcher(self):
+    def test_cli_request_uses_the_launcher(self):
         captured = []
 
         def launcher(target, args):
             captured.append((target.__name__, args))
 
-        from core.base_manager import BaseManager
+        from core import base_manager, privileged
 
-        mgr = BaseManager(thread_launcher=launcher)
-        mgr.run_pacman_command(args=["-S", "mesa"], operation_name="Install")
+        mgr = base_manager.BaseManager(thread_launcher=launcher)
+        with patch.object(privileged, "is_root", return_value=False):
+            mgr.run_cli_command(["gpu", "configure"], None, None, None, "Setup")
 
-        self.assertEqual(captured[0][0], "_execute_command_thread")
-        self.assertEqual(captured[0][1][0], ["-S", "mesa"])
-        self.assertEqual(captured[0][1][-1], "Install")
+        self.assertEqual(captured[0][0], "_run_command")
+        self.assertEqual(
+            captured[0][1][0], ["pkexec", privileged.CLI_BIN, "gpu", "configure"]
+        )
+        self.assertEqual(captured[0][1][-1], "Setup")
 
-    def test_cancel_operation_kills_process_after_timeout(self):
-        from core.base_manager import BaseManager
+    def _pamac(self, returncode=0, found="/usr/bin/pamac-installer", **request):
+        from core import base_manager
 
-        process = MagicMock()
-        process.poll.return_value = None
-        process.wait.side_effect = [
-            subprocess.TimeoutExpired(cmd="pacman", timeout=2),
-            None,
-        ]
+        mgr = base_manager.BaseManager(
+            thread_launcher=lambda target, args: target(*args)
+        )
+        statuses, completed = [], []
+        with (
+            patch.object(base_manager.shutil, "which", return_value=found),
+            patch.object(base_manager.subprocess, "run") as run,
+        ):
+            run.return_value.returncode = returncode
+            mgr.run_pamac_installer(
+                status_callback=statuses.append,
+                complete_callback=completed.append,
+                **request,
+            )
+        return mgr, run, statuses, completed
 
-        mgr = BaseManager()
-        mgr._current_process = process
+    def test_pamac_installer_gets_the_whole_transaction(self):
+        _mgr, run, statuses, completed = self._pamac(
+            install=["linux612", "linux612-headers"], remove=["linux66"], build=["x"]
+        )
+        self.assertEqual(
+            run.call_args.args[0],
+            [
+                "/usr/bin/pamac-installer",
+                "linux612",
+                "linux612-headers",
+                "--remove",
+                "linux66",
+                "--build",
+                "x",
+            ],
+        )
+        self.assertNotIn("--no-confirm", run.call_args.args[0])
+        self.assertEqual(completed, [True])
+        self.assertTrue(statuses)
 
-        mgr.cancel_operation()
+    def test_unapplied_transaction_fails_with_cause(self):
+        mgr, _run, _statuses, completed = self._pamac(1, remove=["r8168"])
+        self.assertEqual(completed, [False])
+        self.assertIn("Pamac", mgr.last_error_hint)
 
-        self.assertTrue(mgr._cancelled)
-        process.terminate.assert_called_once()
-        process.kill.assert_called_once()
+    def test_option_like_name_never_reaches_pamac(self):
+        _mgr, run, _statuses, completed = self._pamac(install=["--no-confirm"])
+        run.assert_not_called()
+        self.assertEqual(completed, [False])
 
-    def test_execute_command_thread_retries_on_locked_database(self):
+    def test_without_pamac_installer_nothing_runs(self):
+        mgr, run, _statuses, completed = self._pamac(found=None, install=["x"])
+        run.assert_not_called()
+        self.assertEqual(completed, [False])
+        self.assertIn("pamac-installer", mgr.last_error_hint)
+
+    def test_run_command_retries_on_locked_database(self):
         from core.base_manager import BaseManager
 
         mgr = BaseManager()
         outputs = []
-        progress = []
         completed = []
 
-        def fake_attempt(_cmd, attempt, progress_callback, output_callback, _op):
-            mgr._current_process = SimpleNamespace(returncode=0 if attempt else 1)
+        def fake_attempt(_cmd, attempt, _status, _output, _op):
             if attempt == 0:
                 mgr._last_output_lines = ["error: unable to lock database"]
-                return False
-            return True
+                return 1
+            return 0
 
         with (
             patch.object(mgr, "_run_single_attempt", side_effect=fake_attempt),
             patch("core.base_manager.time.sleep") as sleep_mock,
         ):
-            mgr._execute_command_thread(
-                ["-S", "--noconfirm", "--needed", "pkg"],
-                lambda frac, text: progress.append((frac, text)),
+            mgr._run_command(
+                ["pkexec", "big-driver-manager-cli", "gpu", "install"],
+                None,
                 outputs.append,
                 completed.append,
                 "Installing pkg",
@@ -93,36 +189,54 @@ class TestBaseManagerExtra(unittest.TestCase):
 
         mgr = BaseManager()
         outputs = []
-        progress = []
+        statuses = []
 
         with patch("core.base_manager.subprocess.Popen", side_effect=OSError("boom")):
             result = mgr._run_single_attempt(
-                ["sudo", "pacman"],
+                ["pkexec", "big-driver-manager-cli"],
                 0,
-                lambda frac, text: progress.append((frac, text)),
+                statuses.append,
                 outputs.append,
                 "Install",
             )
 
         self.assertIsNone(result)
         self.assertTrue(any("boom" in line for line in outputs))
-        self.assertTrue(any(item[1] and "boom" in item[1] for item in progress))
+        self.assertTrue(any("boom" in text for text in statuses))
 
-    def test_progress_parsing_and_error_recovery(self):
+    def test_status_parsing_and_error_recovery(self):
         from core.base_manager import BaseManager
 
         mgr = BaseManager()
-        self.assertEqual(mgr._parse_download_progress("downloading foo 75%", 0.1), 0.4)
-        self.assertEqual(mgr._parse_download_progress("downloading (3/4)", 0.1), 0.4)
-        progress, text = mgr._parse_progress("checking dependencies", 0.0)
-        self.assertEqual(progress, 0.2)
-        self.assertTrue(text)
+        self.assertTrue(mgr._parse_status("downloading foo 75%"))
+        self.assertTrue(mgr._parse_status("checking dependencies"))
+        self.assertIsNone(mgr._parse_status("nothing to report"))
 
         outputs = []
         mgr._last_output_lines = ["target not found: nonexistent"]
         mgr._suggest_error_recovery(outputs.append)
         self.assertEqual(len(outputs), 1)
         self.assertIn("pac", outputs[0].lower())
+
+
+class TestSilentCommand(unittest.TestCase):
+    def test_silence_is_reported_and_every_line_arrives(self):
+        import subprocess
+
+        from core import base_manager
+
+        manager = base_manager.BaseManager()
+        outputs = []
+        script = "echo start; sleep 1; printf 'end\\nlast'"
+        with patch.object(base_manager, "STATUS_UPDATE_INTERVAL", 0.3):
+            process = subprocess.Popen(["sh", "-c", script], stdout=subprocess.PIPE)
+            manager._read_process_output(process, None, outputs.append)
+            process.wait()
+        lines = [o for o in outputs if o != base_manager._("Still working...")]
+        self.assertEqual(lines, ["start", "end", "last"])
+        # The silent second is reported, between the lines around it.
+        still = outputs.index(base_manager._("Still working..."))
+        self.assertEqual(outputs[still - 1], "start")
 
 
 class TestKernelManagerExtra(unittest.TestCase):
@@ -223,22 +337,54 @@ class TestKernelManagerExtra(unittest.TestCase):
 
     def test_install_and_remove_kernel_use_precomputed_packages(self):
         mgr = self._make_manager()
-        with patch.object(mgr, "run_pacman_command") as run_cmd:
+        mgr._thread_launcher = lambda target, args: target(*args)
+        with (
+            patch.object(mgr, "run_pamac_installer") as pamac,
+            patch.object(mgr, "_pamac_transaction") as transaction,
+            patch.object(mgr, "running_kernel_in", return_value=""),
+        ):
             mgr.install_kernel(
                 {"name": "linux612"}, packages=["linux612", "linux612-headers"]
             )
-            mgr.remove_kernel(
-                {"name": "linux612"}, packages=["linux612", "linux612-headers"]
+            mgr.remove_kernels(
+                [{"name": "linux612"}], packages=["linux612", "linux612-headers"]
             )
 
+        self.assertEqual(pamac.call_args.args[0], ["linux612", "linux612-headers"])
         self.assertEqual(
-            run_cmd.call_args_list[0].kwargs["args"],
-            ["-S", "--noconfirm", "linux612", "linux612-headers"],
+            transaction.call_args.args[1], ["linux612", "linux612-headers"]
         )
+
+    def test_obsolete_kernels_leave_in_one_transaction(self):
+        mgr = self._make_manager()
+        mgr._thread_launcher = lambda target, args: target(*args)
+        modules = {"linux66": ["linux66-headers"], "linux61": ["linux61-nvidia"]}
+        with (
+            patch.object(mgr, "_pamac_transaction") as transaction,
+            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
+        ):
+            mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])
+
+        transaction.assert_called_once()
         self.assertEqual(
-            run_cmd.call_args_list[1].kwargs["args"],
-            ["-R", "--noconfirm", "linux612", "linux612-headers"],
+            transaction.call_args.args[1],
+            ["linux66", "linux66-headers", "linux61", "linux61-nvidia"],
         )
+
+    def test_removal_runs_off_calling_thread(self):
+        # The interface calls remove_kernels on its main loop.
+        mgr = self._make_manager()
+        launched = []
+        mgr._thread_launcher = lambda target, args: launched.append(target)
+        with (
+            patch.object(mgr, "running_kernel_in") as running,
+            patch.object(mgr, "_get_installed_kernel_modules") as modules,
+        ):
+            mgr.remove_kernels([{"name": "linux66"}])
+        running.assert_not_called()
+        modules.assert_not_called()
+        self.assertEqual(len(launched), 1)
 
 
 class TestMesaManagerExtra(unittest.TestCase):
@@ -270,33 +416,6 @@ class TestMesaManagerExtra(unittest.TestCase):
         active = {driver["id"]: driver["active"] for driver in drivers}
         self.assertFalse(active["stable"])
         self.assertTrue(active["tkg-stable"])
-
-    def test_apply_driver_reports_missing_driver(self):
-        mgr = self._make_manager()
-        outputs = []
-        completed = []
-        mgr.apply_driver(
-            "missing",
-            output_callback=outputs.append,
-            complete_callback=completed.append,
-        )
-        self.assertIn("missing", outputs[0])
-        self.assertEqual(completed, [False])
-
-    def test_apply_driver_runs_the_whole_switch_as_one_cli_request(self):
-        # One pkexec request: the switch (download, replace, roll back) runs
-        # as root in "mesa apply", never as separate remove/install steps.
-        mgr = self._make_manager()
-        captured = []
-        with (
-            patch.object(
-                mgr, "run_cli_command", side_effect=lambda *a, **k: captured.append(a)
-            ),
-            patch.object(mgr, "run_pacman_command") as run_pacman,
-        ):
-            mgr.apply_driver("tkg-stable")
-        self.assertEqual(captured[0][0], ["mesa", "apply", "tkg-stable", "--confirmed"])
-        run_pacman.assert_not_called()
 
     def test_packages_available_parses_multiple_name_blocks(self):
         mgr = self._make_manager()
@@ -341,15 +460,22 @@ class TestLoggingAndExceptions(unittest.TestCase):
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
 
-    def test_custom_exceptions_build_human_messages(self):
-        from core.exceptions import (
-            InstallationError,
-            PackageNotFoundError,
-            PrivilegeError,
-            RemovalError,
-        )
 
-        self.assertIn("mesa", str(PackageNotFoundError("mesa")))
-        self.assertIn("exit code: 2", str(InstallationError("mesa", return_code=2)))
-        self.assertIn("exit code: 3", str(RemovalError("mesa", return_code=3)))
-        self.assertIn("remove", str(PrivilegeError("remove")))
+class TestRepoPackageSet(unittest.TestCase):
+    def test_failed_lookup_retried(self):
+        import subprocess
+
+        from core import package_manager
+
+        failed = subprocess.CompletedProcess([], 1, stdout="")
+        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n")
+        with (
+            patch.object(package_manager, "_repo_cache", None),
+            patch.object(
+                package_manager.subprocess, "run", side_effect=[failed, listed]
+            ),
+        ):
+            self.assertEqual(package_manager.fetch_repo_package_set(), set())
+            self.assertEqual(
+                package_manager.fetch_repo_package_set(), {"mesa", "linux"}
+            )

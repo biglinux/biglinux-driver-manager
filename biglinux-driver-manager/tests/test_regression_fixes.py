@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """Regression tests guarding the audit-driven fixes.
 
 Each test asserts a single invariant established by a specific audit item
@@ -12,13 +9,14 @@ fails.
 from __future__ import annotations
 
 import configparser
+import os
 import re
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
-
 
 # Source roots
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -36,48 +34,10 @@ sys.path.insert(0, str(APP_SRC))
 class TestMesaApplyIsSafe(unittest.TestCase):
     """C1 + C2: a Mesa switch never removes what depends on Mesa.
 
-    The interface hands the whole switch to ``big-driver-manager-cli mesa
-    apply`` (one pkexec request); it never runs a removal itself. The old
-    flow's ``pacman -Rnc --noconfirm mesa`` (-c = cascade) removed the whole
-    Plasma desktop.
+    The interface asks Pamac to install the variant and never asks for a
+    removal itself. The old flow's ``pacman -Rnc --noconfirm mesa``
+    (-c = cascade) removed the whole Plasma desktop.
     """
-
-    def _make_manager(self):
-        with patch("core.mesa_manager.get_logger"):
-            from core.mesa_manager import MesaManager
-
-            mgr = MesaManager()
-            mgr.drivers = [
-                {"id": "stable", "name": "mesa", "packages": ["mesa"], "conflicts": []},
-                {
-                    "id": "tkg-stable",
-                    "name": "mesa-tkg-stable",
-                    "detect_package": "mesa-tkg-stable",
-                    "packages": ["mesa-tkg-stable"],
-                    "conflicts": ["mesa"],
-                },
-            ]
-            return mgr
-
-    def test_apply_is_one_cli_request(self):
-        mgr = self._make_manager()
-        mgr.run_cli_command = MagicMock()
-        mgr.run_pacman_command = MagicMock()
-        mgr.apply_driver("tkg-stable")
-        mgr.run_cli_command.assert_called_once()
-        self.assertEqual(
-            mgr.run_cli_command.call_args.args[0],
-            ["mesa", "apply", "tkg-stable", "--confirmed"],
-        )
-        mgr.run_pacman_command.assert_not_called()
-
-    def test_unknown_driver_fails_without_running_anything(self):
-        mgr = self._make_manager()
-        mgr.run_cli_command = MagicMock()
-        completed: list[bool] = []
-        mgr.apply_driver("nope", complete_callback=completed.append)
-        self.assertEqual(completed, [False])
-        mgr.run_cli_command.assert_not_called()
 
     def test_no_cascade_removal_anywhere_in_the_core(self):
         from core import mesa_cli, mesa_manager, privileged
@@ -159,6 +119,34 @@ class TestPackagingMetadata(unittest.TestCase):
             f"pkgbuild.install missing shebang (got {first_line!r})",
         )
 
+    def test_roles_set_at_construction(self):
+        # Gtk.Widget.set_accessible_role is a class method in PyGObject: on one
+        # label it turns every Gtk.Label of the program into that role.
+        for path in (APP_SRC / "ui").glob("*.py"):
+            with self.subTest(path=path.name):
+                self.assertNotIn(
+                    ".set_accessible_role(", path.read_text(encoding="utf-8")
+                )
+
+    def test_check_timer_for_every_user(self):
+        wants = REPO_ROOT / "usr/lib/systemd/user/timers.target.wants"
+        link = wants / "big-driver-manager-check.timer"
+        self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")
+        self.assertTrue(link.resolve().is_file())
+        hook = (PKGBUILD_DIR / "biglinux-driver-manager.install").read_text()
+        self.assertNotIn("--user", hook)  # no unit enabled in anyone's home
+        # Checked at each run: never a login screen's account, only with a display.
+        service = (
+            REPO_ROOT / "usr/lib/systemd/user/big-driver-manager-check.service"
+        ).read_text()
+        for condition in (
+            "ConditionUser=!@system",
+            "ConditionEnvironment=!XDG_SESSION_CLASS=greeter",
+            "ConditionEnvironment=|WAYLAND_DISPLAY",
+            "ConditionEnvironment=|DISPLAY",
+        ):
+            self.assertIn(condition, service)
+
     def test_desktop_file_has_keywords_and_hardware_category(self):
         # L10: discoverability in GNOME Shell / KRunner.
         parser = configparser.RawConfigParser(strict=False)
@@ -218,43 +206,6 @@ class TestAnimationsEnabledHeadless(unittest.TestCase):
 
         with patch.object(accessibility.Gtk, "Settings", FakeSettings):
             self.assertFalse(accessibility.animations_enabled())
-
-
-# ---------------------------------------------------------------------------
-# H1 — Public run_pacman_command API
-# ---------------------------------------------------------------------------
-
-
-class TestRunPacmanCommandIsPublic(unittest.TestCase):
-    """H1: ``run_pacman_command`` is public; UI must not touch underscore APIs."""
-
-    def test_base_manager_exposes_public_method(self):
-        from core.base_manager import BaseManager
-
-        self.assertTrue(hasattr(BaseManager, "run_pacman_command"))
-        self.assertTrue(callable(BaseManager.run_pacman_command))
-
-    def test_ui_modules_do_not_call_private_run_pacman(self):
-        for name in ("home_page.py", "mesa_page.py", "kernel_page.py"):
-            src = (APP_SRC / "ui" / name).read_text(encoding="utf-8")
-            self.assertNotIn(
-                "_run_pacman_command",
-                src,
-                f"{name} still references private _run_pacman_command",
-            )
-
-    def test_old_private_alias_is_removed(self):
-        from core.base_manager import BaseManager
-
-        self.assertFalse(
-            hasattr(BaseManager, "_run_pacman_command"),
-            "_run_pacman_command alias should be removed after migration",
-        )
-
-
-# ---------------------------------------------------------------------------
-# H2 / H3 — Shared PackageManager and cached DriverDatabase
-# ---------------------------------------------------------------------------
 
 
 class TestSharedPackageManager(unittest.TestCase):
@@ -354,6 +305,7 @@ class TestNoPycacheTracked(unittest.TestCase):
                 text=True,
                 cwd=str(REPO_ROOT),
                 timeout=15,
+                check=False,
             )
         except (FileNotFoundError, subprocess.TimeoutExpired):
             self.skipTest("git not available")
@@ -450,15 +402,15 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# M9 — MHWD version display hides fake date-versions
+# M9: video driver version display hides fake date-versions
 # ---------------------------------------------------------------------------
 
 
-class TestMhwdRowVersionDisplay(unittest.TestCase):
+class TestVideoDriverRowVersion(unittest.TestCase):
     """M9: date-like versions (2025.09.29) must not show as 'v...'."""
 
     def test_regex_rejects_date_version(self):
-        # Mirror the regex used in mesa_page._build_mhwd_row.
+        # Mirror the regex used in mesa_page._build_video_driver_row.
         pattern = re.compile(r"^\d{1,3}\.\d+(\.\d+)?([-.]\w+)?$")
         self.assertIsNone(pattern.match("2025.09.29"))  # date → hidden
         self.assertTrue(pattern.match("590.48.01"))  # real NVIDIA → shown
@@ -523,7 +475,7 @@ class TestProgressTagWordBoundary(unittest.TestCase):
             dlg._get_line_tag("Transaction completed successfully."), "success"
         )
         self.assertEqual(dlg._get_line_tag("warning: signature is invalid"), "warning")
-        self.assertEqual(dlg._get_line_tag("Installing linux612"), "info")
+        self.assertEqual(dlg._get_line_tag("Starting Graphics driver setup..."), "info")
 
 
 # ---------------------------------------------------------------------------
@@ -532,12 +484,6 @@ class TestProgressTagWordBoundary(unittest.TestCase):
 
 
 class TestGtkHelpersModule(unittest.TestCase):
-    def test_module_exports_clear_functions(self):
-        from utils import gtk_helpers
-
-        for name in ("clear_box", "clear_listbox", "clear_flow"):
-            self.assertTrue(hasattr(gtk_helpers, name), name)
-
     def test_clear_box_handles_empty_box(self):
         from utils.gtk_helpers import clear_box
 
@@ -588,7 +534,7 @@ class TestGtkHelpersModule(unittest.TestCase):
 
 
 class TestShellScriptsValid(unittest.TestCase):
-    SCRIPTS = [
+    SCRIPTS: ClassVar = [
         REPO_ROOT / "usr" / "bin" / "big-driver-manager",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "login-check-drivers.sh",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "udev-notify.sh",
@@ -604,6 +550,7 @@ class TestShellScriptsValid(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     timeout=10,
+                    check=False,
                 )
                 self.assertEqual(result.returncode, 0, msg=result.stderr)
 
@@ -629,15 +576,6 @@ class TestShellScriptsValid(unittest.TestCase):
 
 class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
     """M8: the bash wrapper resolves install dir without brace-range hacks."""
-
-    def test_wrapper_uses_glob_not_brace_range(self):
-        text = (REPO_ROOT / "usr" / "bin" / "big-driver-manager").read_text(
-            encoding="utf-8"
-        )
-        # The old wrapper looped python3.{25..6}; we replaced it with a
-        # glob + version sort that won't age out.
-        self.assertNotIn("python3.{25..6}", text)
-        self.assertIn("/usr/lib/python3.*/site-packages/big-driver-manager", text)
 
     def test_find_install_dir_returns_dev_tree_fallback(self):
         """When nothing is installed system-wide the wrapper uses ../share."""
@@ -669,6 +607,7 @@ class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 timeout=10,
+                check=False,
             )
             self.assertEqual(probe.returncode, 0, msg=probe.stderr)
             # The probe prints the install directory on stdout; we require
@@ -696,6 +635,68 @@ class TestI18NSmoke(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # .gitignore sanity
 # ---------------------------------------------------------------------------
+
+
+class TestOperationProgressOwner(unittest.TestCase):
+    def test_pages_report_through_the_mixin(self):
+        """Only PackageOperationMixin drives the progress dialog, so every
+        page reports a result and its cause the same way."""
+        import ast
+
+        callers = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            if path.name == "base_page.py":
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Attribute)
+                    and node.func.value.attr == "progress_dialog"
+                ):
+                    callers.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(callers, [])
+
+
+class TestDialogLabelsTranslated(unittest.TestCase):
+    def test_response_labels_reach_gettext(self):
+        """A dialog button label written as a bare literal shows in English
+        in every language."""
+        import ast
+
+        bare = []
+        for path in sorted((APP_SRC / "ui").glob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and getattr(node.func, "attr", "") == "add_response"
+                    and isinstance(node.args[1], ast.Constant)
+                ):
+                    bare.append(f"{path.name}:{node.lineno}")
+        self.assertEqual(bare, [])
+
+
+class TestPluralCatalogs(unittest.TestCase):
+    def test_counts_take_the_language_form(self):
+        """Each catalog's msgstr[i] must be the form its own Plural-Forms
+        picks; Ukrainian and Slovak number their forms unusually. Oracle:
+        Russian, Ukrainian and Slovak grammar (1, 2, 5, 21 drivers)."""
+        import gettext
+
+        expected = {
+            "ru": ("1 драйвер", "2 драйвера", "5 драйверов", "21 драйвер"),
+            "uk": ("1 драйвер", "2 драйвери", "5 драйверів", "21 драйвер"),
+            "sk": ("1 ovládač", "2 ovládače", "5 ovládačov", "21 ovládačov"),
+        }
+        for lang, forms in expected.items():
+            catalog = gettext.translation(
+                "biglinux-driver-manager",
+                REPO_ROOT / "usr" / "share" / "locale",
+                languages=[lang],
+            )
+            for n, form in zip((1, 2, 5, 21), forms, strict=True):
+                text = catalog.ngettext("{} driver", "{} drivers", n).format(n)
+                self.assertEqual(text, form, f"{lang} n={n}")
 
 
 class TestGitignoreSanity(unittest.TestCase):
