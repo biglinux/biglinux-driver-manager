@@ -127,7 +127,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         icon.set_valign(Gtk.Align.CENTER)
         header.append(icon)
         title = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
-        title.set_markup("<b>" + _("Secure Boot") + "</b>")
+        title.set_markup("<b>" + GLib.markup_escape_text(_("Secure Boot")) + "</b>")
         title.set_halign(Gtk.Align.START)
         title.set_hexpand(True)
         title.add_css_class("kernel-group-header")
