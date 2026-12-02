@@ -17,6 +17,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core.gpu import detect_virtualization
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
@@ -74,18 +75,7 @@ class MesaSection(BaseSection):
     @staticmethod
     def _detect_virtual_machine() -> bool:
         """Return True if running inside a virtual machine."""
-        try:
-            result = subprocess.run(
-                ["systemd-detect-virt"],
-                capture_output=True,
-                text=True,
-                timeout=5,
-                env=subprocess_env(),
-                check=False,
-            )
-            return result.returncode == 0
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            return False
+        return detect_virtualization() is not None
 
     def set_is_vm(self, is_vm: bool) -> None:
         """Inform this section whether the host is a VM.
