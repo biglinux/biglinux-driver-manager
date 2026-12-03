@@ -81,7 +81,8 @@ class TestSecureBootCard(unittest.TestCase):
 
     def test_the_steps_give_the_password(self):
         self.assertIn(self.sb.MOK_PASSWORD, self.mod.confirm_steps())
-        self.assertIn(self.sb.MOK_PASSWORD, self.mod.state_text(self.sb.PENDING))
+        for state in (self.sb.PENDING, self.sb.UNREPORTED):
+            self.assertIn(self.sb.MOK_PASSWORD, self.mod.state_text(state))
 
     def _run(self, state, *, success):
         self.card._show_state(state)

@@ -2,9 +2,10 @@
 Big Driver Manager - Secure Boot card (kernel page)
 
 Secure Boot with the BigLinux key. Enabling installs big-secureboot,
-disabling removes it (core/secureboot.py). The card says where the machine is and what
-is left to do; it is hidden where big-secureboot does not exist (outside
-BigCommunity) or the machine did not boot in UEFI mode.
+setting up again runs it as root, disabling removes it (core/secureboot.py).
+The card says where the machine is and what is left to do; it is hidden
+where big-secureboot does not exist (outside BigCommunity) or the machine did
+not boot in UEFI mode.
 """
 
 import functools
@@ -101,10 +102,15 @@ def state_text(state: str) -> str:
             "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
         )
     if state == UNREPORTED:
-        return _(
-            "Secure Boot with the BigLinux key is installed. Update "
-            "big-secureboot to see here whether the key is enrolled and "
-            "Secure Boot is on."
+        return "\n".join(
+            [
+                _(
+                    "Secure Boot with the BigLinux key is installed. If its key "
+                    "is not confirmed yet:"
+                ),
+                confirm_steps(),
+                _("Only then turn on Secure Boot in the firmware settings."),
+            ]
         )
     return ""
 
@@ -297,10 +303,12 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
             )
         else:
             done = state_text(state)
+        # A state that names what stopped the setup says more than the log.
         self._report_operation_result(
             state in (PENDING, UNREPORTED, SB_OFF, ACTIVE),
             done,
-            _(
+            state_text(state)
+            or _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),

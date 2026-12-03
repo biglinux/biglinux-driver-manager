@@ -88,14 +88,31 @@ class TestState(unittest.TestCase):
         record.write_text('{"key": "enrolled"}', encoding="utf-8")
         record.chmod(0o644)
         root.chmod(0o755)
-        with patch.object(secureboot, "_RECORD_OWNER", os.getuid()):
+        mine = (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
+            patch.object(secureboot, "_RECORD_GROUP", os.getgid()),
+        )
+        with mine[0], mine[1]:
             self.assertEqual(read_record(record), {"key": "enrolled"})
-            root.chmod(0o775)
-            self.assertIsNone(read_record(record))
+            root.chmod(0o775)  # written by the owner's group: still trusted
+            self.assertEqual(read_record(record), {"key": "enrolled"})
+            with patch.object(secureboot, "_RECORD_GROUP", os.getgid() + 1):
+                self.assertIsNone(read_record(record))
             root.chmod(0o755)
-            record.chmod(0o664)
-            self.assertIsNone(read_record(record))
+            real_fstat = os.fstat
+
+            def everyone_writes(fd):
+                info = real_fstat(fd)
+                return os.stat_result((info.st_mode | 0o002, *tuple(info)[1:]))
+
+            with patch.object(secureboot.os, "fstat", everyone_writes):
+                self.assertIsNone(read_record(record))
         self.assertIsNone(read_record(record))  # owned by someone but root
+
+    def test_late_record_with_secure_boot_on_is_active(self):
+        """Guards: regression: a working setup opened before its status
+        service ran was told it would not start."""
+        self.assertEqual(_state(installed=True, secure_boot=True), ACTIVE)
 
     def test_old_helper_without_record_is_not_failed(self):
         """Guards: regression: a working setup by big-secureboot 1.2.0, which
@@ -142,7 +159,7 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(free=NVRAM_NEEDED), OFF)
         self.assertEqual(_state(free=None), OFF)  # not reported: no block
 
-    def test_once_installed_the_checks_no_longer_matter(self):
+    def test_a_record_outranks_the_live_checks(self):
         self.assertEqual(
             _state(installed=True, trusts_shim=False, free=0, record=SET_UP), PENDING
         )

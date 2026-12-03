@@ -41,8 +41,10 @@ _SECURE_BOOT_VAR = _EFI_DIR / "efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098
 _DB_VAR = _EFI_DIR / "efivars/db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
 _EFIVARS = _EFI_DIR / "efivars"
 _RECORD = Path("/run/big-secureboot/status.json")
-# Who must own the record and its folder, with no one else allowed to write.
+# Who must own the record and its folder: root, with only root's group
+# allowed to write besides.
 _RECORD_OWNER = 0
+_RECORD_GROUP = 0
 # Ships with the big-secureboot that writes _RECORD; older ones write none.
 _RECORDING_UNIT = Path("/usr/lib/systemd/system/big-secureboot-status.service")
 # shim is signed with Microsoft's CAs for other systems. "Secured-core" PCs
@@ -111,7 +113,9 @@ def read_record(path: Path = _RECORD) -> dict | None:
     except (OSError, ValueError):
         return None
     for owned in (folder, info):
-        if owned.st_uid != _RECORD_OWNER or owned.st_mode & 0o022:
+        others_write = owned.st_mode & 0o002
+        group_writes = owned.st_mode & 0o020 and owned.st_gid != _RECORD_GROUP
+        if owned.st_uid != _RECORD_OWNER or others_write or group_writes:
             return None
     return record if isinstance(record, dict) else None
 
@@ -141,8 +145,13 @@ def state(
         return UNREPORTED
     # Neither a firmware refusing shim nor a missing signed kernel is
     # something setting up again can fix, and either stops it before the
-    # loaders go in, sometimes before the record is written.
+    # loaders go in, sometimes before the record is written: the firmware can
+    # be read here, the kernels only once the record names them.
     if not record:
+        if secure_boot:
+            # Started through shim with Secure Boot on: the setup works, its
+            # record is only late (the status service not run yet, or off).
+            return ACTIVE
         return FAILED if trusts_shim else CA_LOST
     if record.get("firmware_trusts_shim") == "no":
         return CA_LOST

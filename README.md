@@ -101,8 +101,8 @@ the same version.
   `big-secureboot` records as root, sets up again what is missing and asks
   for a restart only when the computer will start. It does not offer to
   enable it where it could not work: a firmware that does not accept
-  Microsoft's third-party CA, no room left for the key, or no kernel signed
-  with the BigLinux key.
+  Microsoft's third-party CA, no room left for the key, or, once
+  `big-secureboot` recorded it, no kernel signed with the BigLinux key.
 
 ### Devices
 - Wi-Fi, Ethernet, Bluetooth, DVB/TV, audio, webcams, touchscreens, printers,
