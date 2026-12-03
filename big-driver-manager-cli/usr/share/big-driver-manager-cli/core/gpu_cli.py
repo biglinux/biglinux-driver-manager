@@ -343,51 +343,53 @@ def packages_to_replace(
     installed: set[str],
     kernels: list[str],
     pacman_root: Path | None = None,
-) -> list[str]:
+) -> tuple[list[str], set[str] | None]:
     """NVIDIA packages installed now that the plan does not keep: another
     branch, or the other module flavour (open/proprietary) of the same one.
     They conflict with the plan's packages, and pacman --noconfirm answers
     no to removing a conflicting package, so they go first. A plan that
-    declines the only branch for nouveau keeps none of them."""
-    if plan.nvidia and plan.nvidia.declined:
-        packages = nvidia_removal(installed, kernels)
-        # The removal may break no dependency: the branch's own dependents
-        # (opencl-nvidia-470xx) go with it, anything else stops it.
-        broken = gpu.removal_breaks(packages, pacman_root) if packages else None
-        while dependents := sorted(
-            name for name in broken or () if plan.nvidia.declined in name
-        ):
-            packages = packages + dependents
-            broken = gpu.removal_breaks(packages, pacman_root)
-        return packages
-    if not (plan.nvidia and plan.nvidia.branch):
-        return []
-    # What the plan wants, installed already or not (a lib32 package whose
-    # multilib repository is gone is wanted, not something to remove).
-    keep = set(plan.install) | set(plan.wanted)
-    return [p for p in installed_nvidia_packages(installed, kernels) if p not in keep]
+    declines the only branch for nouveau keeps none of them.
+
+    With them, the installed packages outside them that removing them would
+    break (CUDA), which stop the switch: empty when none, None when pacman
+    could not tell. Only the switch to nouveau leaves nothing in their place,
+    so only it asks pacman."""
+    if not (plan.nvidia and plan.nvidia.declined):
+        if not (plan.nvidia and plan.nvidia.branch):
+            return [], set()
+        # What the plan wants, installed already or not (a lib32 package whose
+        # multilib repository is gone is wanted, not something to remove).
+        keep = set(plan.install) | set(plan.wanted)
+        installed_now = installed_nvidia_packages(installed, kernels)
+        return [p for p in installed_now if p not in keep], set()
+    packages = nvidia_removal(installed, kernels)
+    if not packages:
+        return [], set()
+    # The branch's own dependents (opencl-nvidia-470xx) go with it.
+    broken = gpu.removal_breaks(packages, pacman_root)
+    while broken and (
+        dependents := sorted(n for n in broken if plan.nvidia.declined in n)
+    ):
+        packages = packages + dependents
+        broken = gpu.removal_breaks(packages, pacman_root)
+    return packages, broken
 
 
-def _removal_refused(
-    replaced: list[str], branch: str, pacman_root: Path | None
-) -> bool:
+def _removal_refused(blocked: set[str] | None, branch: str | None) -> bool:
     """Packages outside the NVIDIA driver need it (CUDA): pacman refuses to
     break them and Pamac would remove them too, so the switch to nouveau
     stops and names them."""
-    if not replaced:
-        return False
-    broken = gpu.removal_breaks(replaced, pacman_root)
-    if broken is None:
+    if blocked is None:
         _error(_("pacman could not check what removing the NVIDIA driver breaks."))
         return True
-    if broken:
+    if blocked:
         _error(
             _(
                 "These packages need the NVIDIA driver: {packages}. Remove them "
                 "first, or keep NVIDIA {branch} with --nvidia-branch {branch}."
-            ).format(packages=" ".join(sorted(broken)), branch=branch)
+            ).format(packages=" ".join(sorted(blocked)), branch=branch)
         )
-    return bool(broken)
+    return bool(blocked)
 
 
 def essential_missing(plan: gpu.GpuPlan) -> list[str]:
@@ -578,9 +580,9 @@ def _install(args: argparse.Namespace) -> int:
                 _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
             return EXIT_FAILED
 
-    replaced = packages_to_replace(plan, installed, kernels, pacman_root)
+    replaced, blocked = packages_to_replace(plan, installed, kernels, pacman_root)
     declined = plan.nvidia.declined if plan.nvidia else None
-    if declined and _removal_refused(replaced, declined, pacman_root):
+    if _removal_refused(blocked, declined):
         return EXIT_FAILED
     if replaced:
         _print(term.step(_("Replacing: {}").format(" ".join(replaced))))
@@ -825,9 +827,9 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
             )
         )
         return EXIT_FAILED
-    replaced = packages_to_replace(plan, installed, kernels)
+    replaced, blocked = packages_to_replace(plan, installed, kernels)
     declined = plan.nvidia.declined if plan.nvidia else None
-    if declined and _removal_refused(replaced, declined, None):
+    if _removal_refused(blocked, declined):
         return EXIT_FAILED
     request = []
     if declined and replaced:
@@ -1491,11 +1493,14 @@ def run(args: argparse.Namespace) -> int:
             _error(str(error))
             return EXIT_USAGE
         if args.json:
+            replace, blocked = packages_to_replace(
+                plan, installed, kernels, _pacman_root(args)
+            )
             info = {
                 **plan.to_dict(),
-                "replace": packages_to_replace(
-                    plan, installed, kernels, _pacman_root(args)
-                ),
+                "replace": replace,
+                # What else removing them breaks; null when pacman cannot tell.
+                "blocked": None if blocked is None else sorted(blocked),
                 "missing": essential_missing(plan),
             }
             _print(json.dumps(info, indent=2))

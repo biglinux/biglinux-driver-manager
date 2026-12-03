@@ -71,7 +71,7 @@ class TestPlanBookkeeping(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils"}
         self.assertNotIn(
             "lib32-nvidia-utils",
-            gpu_cli.packages_to_replace(plan, installed, ["linux-big"]),
+            gpu_cli.packages_to_replace(plan, installed, ["linux-big"])[0],
         )
 
     def test_replacement_keeps_what_the_plan_wants(self):
@@ -84,7 +84,7 @@ class TestPlanBookkeeping(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils", "linux-big-nvidia"}
         self.assertEqual(
             gpu_cli.packages_to_replace(plan, installed, ["linux-big"]),
-            ["linux-big-nvidia"],
+            (["linux-big-nvidia"], set()),
         )
 
     def test_essential_missing(self):

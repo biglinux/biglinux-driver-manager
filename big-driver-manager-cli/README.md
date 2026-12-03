@@ -162,9 +162,10 @@ next boot, so `remove` comes first. `gpu plan --json` gives what both need: `ins
 other module flavour, or the whole driver, with `nvidia-prime` and the
 branch's packages that depend on it, when nouveau takes its place), `missing`
 (driver packages the repositories lack, which stop the install before Pamac
-runs) and `services`. The switch to nouveau removes nothing when another
-package still needs the driver (CUDA): `pacman -Rp` decides, and the error names
-it. On live media nouveau then takes the card right away, with modesetting
+runs), `blocked` (other packages that removing `replace` would break, which
+stop the switch to nouveau; null when pacman cannot tell) and `services`.
+The switch to nouveau removes nothing when another package still needs the
+driver (CUDA): `pacman -Rp` decides, and the error names it. On live media nouveau then takes the card right away, with modesetting
 even when the boot entry set `nouveau.modeset=0`; an installed system loads
 it at the next boot.
 
