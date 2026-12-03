@@ -164,8 +164,9 @@ branch's packages that depend on it, when nouveau takes its place), `missing`
 (driver packages the repositories lack, which stop the install before Pamac
 runs) and `services`. The switch to nouveau removes nothing when another
 package still needs the driver (CUDA): `pacman -Rp` decides, and the error names
-it. On the running system nouveau then takes the card right away, with
-modesetting even when the live boot set `nouveau.modeset=0`.
+it. On live media nouveau then takes the card right away, with modesetting
+even when the boot entry set `nouveau.modeset=0`; an installed system loads
+it at the next boot.
 
 `--root DIR` changes another system from outside it: every file under `DIR`
 resolves as a chroot into it would see it, so a symbolic link never leads out

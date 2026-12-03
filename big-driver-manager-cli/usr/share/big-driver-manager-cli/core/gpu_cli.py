@@ -633,8 +633,7 @@ def _install(args: argparse.Namespace) -> int:
 def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     """The system files, module and services of the drivers just installed;
     False when the initramfs could not be rebuilt without the fallback, or
-    when nouveau, kept instead of the NVIDIA driver, did not take the card on
-    live media."""
+    when nouveau, kept instead of the NVIDIA driver, did not take the card."""
     for path in gpu.write_files(plan.files, root):
         _print(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
@@ -655,10 +654,11 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
 
 
 def _hand_to_nouveau(branch: str) -> bool:
-    """The plan keeps nouveau: it takes the NVIDIA cards now, with modesetting,
-    before the display manager starts (a live boot's nouveau.modeset=0 kept it
-    off for the NVIDIA driver). False when it did not on live media, whose
-    display manager comes next; an installed system loads it at the next boot."""
+    """The plan keeps nouveau on live media, the one running system gpu
+    install drives with pacman: nouveau takes the NVIDIA cards now, with
+    modesetting, before the display manager starts (the proprietary boot
+    entry's nouveau.modeset=0 kept it off for the NVIDIA driver). False when
+    it did not."""
     _settle()
     if gpu_fallback.nouveau_drives(gpu.scan_pci()):
         return True
@@ -667,11 +667,8 @@ def _hand_to_nouveau(branch: str) -> bool:
     )
     if gpu_fallback.nouveau_drives(gpu.scan_pci()):
         return True
-    if LIVE_MARKER.exists():
-        _error(_("nouveau did not take the NVIDIA GPU."))
-        return False
-    _note(_("{} failed; it loads on the next boot").format("modprobe nouveau"))
-    return True
+    _error(_("nouveau did not take the NVIDIA GPU."))
+    return False
 
 
 def _module_exists(name: str) -> bool:
