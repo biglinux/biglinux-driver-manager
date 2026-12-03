@@ -343,16 +343,14 @@ def packages_to_replace(
     declines the only branch for nouveau keeps none of them."""
     if plan.nvidia and plan.nvidia.declined:
         packages = nvidia_removal(installed, kernels)
-        # -Rns refuses to leave a package without what it depends on: the
-        # branch's own dependents (opencl-nvidia-470xx) go with it.
-        dependents = packages
-        while dependents:
-            dependents = sorted(
-                name
-                for name in gpu.required_by(dependents, pacman_root)
-                if plan.nvidia.declined in name and name not in packages
-            )
+        # The removal may break no dependency: the branch's own dependents
+        # (opencl-nvidia-470xx) go with it, anything else stops it.
+        broken = gpu.removal_breaks(packages, pacman_root) if packages else None
+        while dependents := sorted(
+            name for name in broken or () if plan.nvidia.declined in name
+        ):
             packages = packages + dependents
+            broken = gpu.removal_breaks(packages, pacman_root)
         return packages
     if not (plan.nvidia and plan.nvidia.branch):
         return []
@@ -360,6 +358,28 @@ def packages_to_replace(
     # multilib repository is gone is wanted, not something to remove).
     keep = set(plan.install) | set(plan.wanted)
     return [p for p in installed_nvidia_packages(installed, kernels) if p not in keep]
+
+
+def _removal_refused(
+    replaced: list[str], branch: str, pacman_root: Path | None
+) -> bool:
+    """Packages outside the NVIDIA driver need it (CUDA): pacman refuses to
+    break them and Pamac would remove them too, so the switch to nouveau
+    stops and names them."""
+    if not replaced:
+        return False
+    broken = gpu.removal_breaks(replaced, pacman_root)
+    if broken is None:
+        _error(_("pacman could not check what removing the NVIDIA driver breaks."))
+        return True
+    if broken:
+        _error(
+            _(
+                "These packages need the NVIDIA driver: {packages}. Remove them "
+                "first, or keep NVIDIA {branch} with --nvidia-branch {branch}."
+            ).format(packages=" ".join(sorted(broken)), branch=branch)
+        )
+    return bool(broken)
 
 
 def essential_missing(plan: gpu.GpuPlan) -> list[str]:
@@ -550,11 +570,15 @@ def _install(args: argparse.Namespace) -> int:
             return EXIT_FAILED
 
     replaced = packages_to_replace(plan, installed, kernels, pacman_root)
+    declined = plan.nvidia.declined if plan.nvidia else None
+    if declined and _removal_refused(replaced, declined, pacman_root):
+        return EXIT_FAILED
     if replaced:
         _print(term.step(_("Replacing: {}").format(" ".join(replaced))))
         # -dd: the new branch provides nvidia-utils again right after. Without
-        # one (nouveau) the driver goes as gpu remove takes it.
-        mode = "-Rdd" if nvidia else "-Rns"
+        # one (nouveau) nothing may break, and no dependency goes after it:
+        # a kernel installed as one is the target's only kernel.
+        mode = "-Rdd" if nvidia else "-Rn"
         if not _run(_pacman_remove(replaced, mode, args)):
             _error(_("Removing the installed NVIDIA driver failed."))
             return EXIT_FAILED
@@ -762,14 +786,20 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
         )
         return EXIT_FAILED
     replaced = packages_to_replace(plan, installed, kernels)
+    declined = plan.nvidia.declined if plan.nvidia else None
+    if declined and _removal_refused(replaced, declined, None):
+        return EXIT_FAILED
     request = []
-    if plan.install:
+    if declined and replaced:
+        # nouveau instead of the driver: no dependency left unused goes with
+        # it, whatever Pamac's settings say (a kernel installed as one).
+        request = ["remove", "--no-orphans", *replaced]
+        if plan.install:
+            request += ["--install", *plan.install]
+    elif plan.install:
         request = ["install", *plan.install]
         if replaced:
             request += ["--remove", *replaced]
-    elif replaced:
-        # nouveau instead of the installed driver, nothing else to install
-        request = ["remove", *replaced]
     if request:
         code = kernel_cli.run_pamac(request)
         if code != 0:
@@ -793,11 +823,13 @@ def _remove() -> int:
         if not is_root():
             return kernel_cli.elevate(["gpu", "remove"])
         no_target = argparse.Namespace(root=None, pmconfig=None)
-        if not _run(_pacman_remove(packages, "-Rns", no_target)):
+        # No -s: a kernel installed as a dependency of its module package
+        # would go too.
+        if not _run(_pacman_remove(packages, "-Rn", no_target)):
             _error(_("Removing the NVIDIA driver failed."))
             return EXIT_FAILED
         return _configure()
-    code = kernel_cli.run_pamac(["remove", *packages])
+    code = kernel_cli.run_pamac(["remove", "--no-orphans", *packages])
     if code != 0:
         _error(
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-03 13:50-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -486,6 +486,15 @@ msgstr ""
 "nicht erneut gestartet."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"Diese Pakete benötigen den NVIDIA-Treiber: {packages}. Entfernen Sie sie "
+"zuerst oder behalten Sie NVIDIA {branch} mit --nvidia-branch {branch}."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "Dafür sind Administratorrechte erforderlich."
 
@@ -578,6 +587,12 @@ msgstr "nur Open-Source-Treiber"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "pacman-Konfiguration, z. B. das Offline-Repository des Live-Mediums"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr ""
+"pacman konnte nicht prüfen, was das Entfernen des NVIDIA-Treibers kaputt "
+"machen würde."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

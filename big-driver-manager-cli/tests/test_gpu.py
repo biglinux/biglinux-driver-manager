@@ -453,44 +453,44 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
-    def test_required_by_reads_pacman_qi(self):
-        # pacman -Qi under LC_ALL=C; a terminal wraps a long value onto
-        # indented lines, and "None" stands for no package.
-        output = (
-            "Name            : nvidia-470xx-utils\n"
-            "Depends On      : libglvnd  egl-wayland\n"
-            "Required By     : opencl-nvidia-470xx  nvidia-prime\n"
-            "                  lib32-nvidia-470xx-utils\n"
-            "Optional For    : cuda\n"
-            "Build Date      : Wed Nov 18 16:46:29 2026\n"
-            "\n"
-            "Name            : opencl-nvidia-470xx\n"
-            "Required By     : None\n"
-            "Optional For    : None\n"
-            "\n"
+    def test_removal_breaks_reads_pacman_dry_run(self):
+        # pacman -Rp under LC_ALL=C: each broken dependency on stdout.
+        broken = (
+            ":: removing nvidia-470xx-utils breaks dependency "
+            "'nvidia-470xx-utils' required by opencl-nvidia-470xx\n"
+            ":: removing nvidia-470xx-utils breaks dependency "
+            "'nvidia-utils>=470' required by cuda\n"
+            ":: removing lib32-nvidia-470xx-utils breaks dependency "
+            "'lib32-nvidia-470xx-utils' required by lib32-opencl-nvidia-470xx\n"
         )
-        result = unittest.mock.Mock(stdout=output, returncode=0)
-        with unittest.mock.patch.object(
-            gpu.subprocess, "run", return_value=result
-        ) as run:
-            names = gpu.required_by(
-                ["nvidia-470xx-utils", "opencl-nvidia-470xx"], Path("/mnt")
+        packages = ["nvidia-470xx-utils", "lib32-nvidia-470xx-utils"]
+        for returncode, stdout, stderr, expected in (
+            (0, "nvidia-470xx-utils\nlib32-nvidia-470xx-utils\n", "", set()),
+            (
+                1,
+                broken,
+                "error: failed to prepare transaction\n",
+                {"opencl-nvidia-470xx", "cuda", "lib32-opencl-nvidia-470xx"},
+            ),
+            # Anything else is no answer, never "nothing breaks".
+            (1, "", "error: target not found: nvidia-470xx-utils\n", None),
+        ):
+            result = unittest.mock.Mock(
+                returncode=returncode, stdout=stdout, stderr=stderr
             )
-        self.assertEqual(
-            names, {"opencl-nvidia-470xx", "nvidia-prime", "lib32-nvidia-470xx-utils"}
-        )
-        self.assertEqual(
-            run.call_args.args[0],
-            [
-                "pacman",
-                "-Qi",
-                "--root",
-                "/mnt",
-                "nvidia-470xx-utils",
-                "opencl-nvidia-470xx",
-            ],
-        )
-        self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
+            with (
+                self.subTest(returncode=returncode, stdout=stdout[:20]),
+                unittest.mock.patch.object(
+                    gpu.subprocess, "run", return_value=result
+                ) as run,
+            ):
+                self.assertEqual(gpu.removal_breaks(packages, Path("/mnt")), expected)
+                self.assertEqual(
+                    run.call_args.args[0],
+                    ["pacman", "-Rp", "--print-format", "%n", "--root", "/mnt"]
+                    + packages,
+                )
+                self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
 
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:

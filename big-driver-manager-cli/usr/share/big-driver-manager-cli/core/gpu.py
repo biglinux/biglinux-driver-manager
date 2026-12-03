@@ -653,10 +653,12 @@ def repo_packages(
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
 
 
-def required_by(packages: list[str], root: Path | None = None) -> set[str]:
-    """Installed packages that depend on any of ``packages`` (``pacman -Qi``);
-    empty when pacman cannot say, and its removal then names them itself."""
-    cmd = ["pacman", "-Qi"] + (["--root", str(root)] if root else []) + packages
+def removal_breaks(packages: list[str], root: Path | None = None) -> set[str] | None:
+    """Installed packages whose dependencies removing ``packages`` would
+    break, as pacman's own dry run (``pacman -Rp``) decides, other providers
+    counted; None when pacman fails for another reason."""
+    cmd = ["pacman", "-Rp", "--print-format", "%n"]
+    cmd += (["--root", str(root)] if root else []) + packages
     try:
         result = subprocess.run(
             cmd,
@@ -667,18 +669,19 @@ def required_by(packages: list[str], root: Path | None = None) -> set[str]:
             env=subprocess_env(),
         )
     except (OSError, subprocess.TimeoutExpired) as error:
-        _logger.warning("pacman -Qi failed: %s", error)
+        _logger.warning("pacman -Rp failed: %s", error)
+        return None
+    if result.returncode == 0:
         return set()
-    names: set[str] = set()
-    field_name = ""
-    for line in result.stdout.splitlines():
-        # A field starts at the first column; a wrapped value continues indented.
-        if line[:1].strip():
-            name, _colon, line = line.partition(":")
-            field_name = name.strip()
-        if field_name == "Required By":
-            names.update(package for package in line.split() if package != "None")
-    return names
+    # ":: removing nvidia-utils breaks dependency 'nvidia-utils' required by x"
+    broken = {
+        line.rsplit(" required by ", 1)[1].strip()
+        for line in result.stdout.splitlines()
+        if " breaks dependency " in line and " required by " in line
+    }
+    if not broken:
+        _logger.warning("pacman -Rp failed: %s", result.stderr.strip())
+    return broken or None
 
 
 def installed_packages(root: Path | None = None) -> set[str]:

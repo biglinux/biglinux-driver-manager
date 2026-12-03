@@ -152,15 +152,19 @@ On an installed system, `install` hands the plan's packages to Pamac in one
 transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
 applied it runs `gpu configure` as root, which also loads the module. `remove`
-hands `pamac remove` every package of the installed NVIDIA branch, plus
-`nvidia-prime`, and needs nothing after it. `install --free` refuses while the
+hands `pamac remove --no-orphans` every package of the installed NVIDIA
+branch, plus `nvidia-prime`, and needs nothing after it; live media remove
+them with `pacman -Rn`. Neither removes the dependencies left unused: a kernel
+installed as one would go with its module package. `install --free` refuses while the
 proprietary NVIDIA driver is installed: its module would still load at the
 next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
 (the installed NVIDIA packages the plan does not keep: another branch, the
 other module flavour, or the whole driver, with `nvidia-prime` and the
 branch's packages that depend on it, when nouveau takes its place), `missing`
 (driver packages the repositories lack, which stop the install before Pamac
-runs) and `services`.
+runs) and `services`. The switch to nouveau removes nothing when another
+package still needs the driver (CUDA): `pacman -Rp` decides, and the error names
+it.
 
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted
