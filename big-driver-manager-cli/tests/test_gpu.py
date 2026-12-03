@@ -215,6 +215,46 @@ class TestPlan(unittest.TestCase):
         self.assertIn("linux618-nvidia-470xx", plan.install)
         self.assertTrue(any("Wayland" in note for note in plan.notes))
 
+    def test_kepler_without_x11_session_keeps_nouveau(self):
+        for wayland_only, branch, expected in (
+            (False, None, "470xx"),
+            (True, None, None),
+            (True, "470xx", "470xx"),
+        ):
+            with self.subTest(wayland_only=wayland_only, branch=branch):
+                plan = plan_for(
+                    [KEPLER], wayland_only=wayland_only, nvidia_branch=branch
+                )
+                self.assertEqual(plan.nvidia.branch, expected)
+                nvidia = [p for p in plan.install if "nvidia" in p]
+                self.assertEqual(bool(nvidia), expected is not None)
+                self.assertEqual(gpu.NVIDIA_MODULES_LOAD in plan.files, bool(expected))
+                self.assertEqual(plan.nvidia.declined, None if expected else "470xx")
+                if not expected:
+                    self.assertTrue(any("nouveau" in note for note in plan.notes))
+
+    def test_wayland_only_keeps_wayland_branches(self):
+        plan = plan_for([PASCAL], wayland_only=True)
+        self.assertEqual((plan.nvidia.branch, plan.nvidia.declined), ("580xx", None))
+
+    def test_plasma_without_x11_session(self):
+        wayland = "usr/share/wayland-sessions/plasma.desktop"
+        x11 = "usr/share/xsessions/plasmax11.desktop"
+        plasma5_x11 = "usr/share/xsessions/plasma.desktop"
+        for sessions, expected in (
+            ((wayland,), True),
+            ((wayland, x11), False),
+            ((wayland, plasma5_x11), False),
+            ((x11,), False),
+            (("usr/share/wayland-sessions/gnome.desktop",), False),
+            ((), False),
+        ):
+            with self.subTest(sessions=sessions), TemporaryDirectory() as t:
+                for relative in sessions:
+                    (Path(t) / relative).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(t) / relative).write_text("[Desktop Entry]\n")
+                self.assertEqual(gpu.plasma_without_x11(Path(t)), expected)
+
     def test_fermi_keeps_nouveau(self):
         plan = plan_for([INTEL, FERMI])
         self.assertNotIn("nvidia-utils", plan.install)

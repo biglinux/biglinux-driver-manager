@@ -217,6 +217,19 @@ def installed_kernels(root: Path = Path("/")) -> list[str]:
     return names
 
 
+def plasma_without_x11(root: Path = Path("/")) -> bool:
+    """Plasma offers only its Wayland session (6.8 dropped the X11 one): a
+    driver without Wayland support leaves it no session to start."""
+    sessions = root / "usr" / "share"
+    if not (sessions / "wayland-sessions" / "plasma.desktop").exists():
+        return False
+    # plasmax11.desktop from Plasma 6.0, plasma.desktop before it.
+    return not any(
+        (sessions / "xsessions" / name).exists()
+        for name in ("plasmax11.desktop", "plasma.desktop")
+    )
+
+
 # --------------------------------------------------------------------------
 # NVIDIA driver choice
 # --------------------------------------------------------------------------
@@ -313,6 +326,9 @@ class NvidiaChoice:
     open_capable: bool = False
     # Branches that drive every chip, newest first.
     compatible: list[str] = field(default_factory=list)
+    # The branch that drives every chip but no session of the desktop: nouveau
+    # takes the card, and an installed copy of the branch is removed.
+    declined: str | None = None
 
 
 # Besides its own branch, a chip of the current driver still runs on 580xx,
@@ -504,6 +520,7 @@ def build_plan(
     broadcom_wl_ids: set[str] | None = None,
     installed: set[str] | None = None,
     nvidia_branch: str | None = None,
+    wayland_only: bool = False,
 ) -> GpuPlan:
     """Everything the machine needs, as packages, units and files.
 
@@ -511,6 +528,9 @@ def build_plan(
     (``pacman -Slq``); a wanted package outside it is reported, not installed,
     unless it is already in ``installed``. ``nvidia_branch`` replaces the
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
+    ``wayland_only``: the desktop has no X11 session, so a recommended branch
+    without Wayland support gives way to nouveau; ``nvidia_branch`` still
+    installs it.
     """
     display = display_devices(devices)
     nvidia = nvidia_gpus(devices)
@@ -533,6 +553,14 @@ def build_plan(
         choice = choose_nvidia(devices, chips if chips is not None else {})
         if nvidia_branch:
             force_branch(choice, nvidia_branch)
+        elif wayland_only and choice.branch and not BRANCHES[choice.branch].wayland:
+            plan.notes.append(
+                _(
+                    "NVIDIA {} has no Wayland support and Plasma has no X11 "
+                    "session: keeping nouveau"
+                ).format(choice.branch)
+            )
+            choice.declined, choice.branch = choice.branch, None
         plan.nvidia = choice
         for label in choice.unsupported:
             plan.notes.append(

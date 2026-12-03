@@ -362,8 +362,100 @@ class TestBranchSwitching(unittest.TestCase):
             [],
         )
 
-    def _install(self, plan, installed, results):
-        args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch="580xx")
+    INSTALLED_470XX = frozenset(
+        {
+            "nvidia-470xx-utils",
+            "linux-big-nvidia-470xx",
+            "linux-xanmod-nvidia-470xx",
+            "nvidia-prime",
+            "mesa",
+        }
+    )
+    REMOVED_470XX = (
+        "linux-big-nvidia-470xx",
+        "linux-xanmod-nvidia-470xx",
+        "nvidia-470xx-utils",
+        "nvidia-prime",
+    )
+
+    def _nouveau_plan(self, install=()):
+        """A 470xx-only GPU on a desktop without an X11 session."""
+        from core import gpu
+
+        choice = gpu.NvidiaChoice(branch=None, compatible=["470xx"], declined="470xx")
+        return gpu.GpuPlan(nvidia=choice, kernels=self.KERNELS, install=list(install))
+
+    def test_nouveau_plan_replaces_the_installed_driver(self):
+        self.assertEqual(
+            gpu_cli.packages_to_replace(
+                self._nouveau_plan(), set(self.INSTALLED_470XX), self.KERNELS
+            ),
+            list(self.REMOVED_470XX),
+        )
+
+    def test_nouveau_plan_removes_driver_and_files(self):
+        from core import gpu
+
+        with TemporaryDirectory() as t:
+            # The installer's target, from live media.
+            root = Path(t)
+            live = root / "livefs-pkgs.txt"
+            live.touch()
+            gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            with patch.object(gpu_cli, "LIVE_MARKER", live):
+                code, commands = self._install(
+                    self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
+                )
+            self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
+        self.assertEqual(code, 0)
+        # -Rns as gpu remove: no other branch provides nvidia-utils afterwards.
+        self.assertEqual(
+            commands,
+            [["pacman", "-Rns", "--noconfirm", "--root", t, *self.REMOVED_470XX]],
+        )
+
+    def test_nouveau_plan_removes_through_pamac(self):
+        code, pamac, configure = self._install_with_pamac(
+            self._nouveau_plan(), set(self.INSTALLED_470XX)
+        )
+        self.assertEqual(code, 0)
+        pamac.assert_called_once_with(["remove", *self.REMOVED_470XX])
+        configure.assert_called_once()
+
+    def test_plan_reads_the_target_sessions(self):
+        kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
+        chips = {
+            "1004": gpu_cli.gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset())
+        }
+        for x11, expected in ((False, None), (True, "470xx")):
+            with TemporaryDirectory() as t:
+                root = Path(t)
+                sessions = ["wayland-sessions/plasma.desktop"]
+                if x11:
+                    sessions.append("xsessions/plasmax11.desktop")
+                for relative in sessions:
+                    path = root / "usr/share" / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("[Desktop Entry]\n")
+                args = argparse.Namespace(
+                    root=root, pmconfig=None, free=False, nvidia_branch=None
+                )
+                with (
+                    patch.object(gpu_cli.gpu, "scan_pci", return_value=[kepler]),
+                    patch.object(gpu_cli.gpu, "repo_packages", return_value=set()),
+                    patch.object(
+                        gpu_cli.gpu, "detect_virtualization", return_value=None
+                    ),
+                    patch.object(
+                        gpu_cli.gpu, "load_supported_gpus", return_value=chips
+                    ),
+                ):
+                    plan = gpu_cli._build_plan(args, set(), ["linux-big"])
+            with self.subTest(x11=x11):
+                self.assertEqual(plan.nvidia.branch, expected)
+
+    def _install(self, plan, installed, results, root=None):
+        args = argparse.Namespace(root=root, pmconfig=None, nvidia_branch="580xx")
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),

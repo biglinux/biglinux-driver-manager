@@ -142,7 +142,7 @@ What `install` decides, and from where:
 | Question | Answer from |
 |---|---|
 | Which GPUs | `/sys/bus/pci/devices`, PCI class 0x03xx, by vendor ID |
-| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only); older → nouveau. Several chips: the oldest branch, open module only if all support it |
+| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only), or nouveau when the target's Plasma has no X11 session (`usr/share/wayland-sessions/plasma.desktop` without `usr/share/xsessions/plasmax11.desktop` or `plasma.desktop`) unless `--nvidia-branch 470xx` asks for it; older → nouveau. Several chips: the oldest branch, open module only if all support it |
 | Which module package | every installed kernel's `pkgbase` → `<pkgbase>-nvidia[-open\|-580xx\|-470xx]`; a kernel without one gets the `-dkms` driver and its headers. linux-big, linux-xanmod, linux-xanmod-lts and linuxNN(-comm) need nothing special |
 | Hybrid laptop | `nvidia-prime`, `switcheroo-control`; RTD3 power management when the chip supports it |
 | Virtual machine | VirtualBox, VMware or QEMU/KVM guest tools and their services |
@@ -156,8 +156,9 @@ hands `pamac remove` every package of the installed NVIDIA branch, plus
 `nvidia-prime`, and needs nothing after it. `install --free` refuses while the
 proprietary NVIDIA driver is installed: its module would still load at the
 next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
-(the installed NVIDIA packages the plan does not keep: another branch, or the
-other module flavour), `missing` (driver packages the repositories lack, which
+(the installed NVIDIA packages the plan does not keep: another branch, the
+other module flavour, or the whole driver, plus `nvidia-prime`, when nouveau
+takes its place), `missing` (driver packages the repositories lack, which
 stop the install before Pamac runs) and `services`.
 
 `configure` makes the system files match the installed packages. With an
