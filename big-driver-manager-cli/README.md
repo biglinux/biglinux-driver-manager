@@ -142,7 +142,7 @@ What `install` decides, and from where:
 | Question | Answer from |
 |---|---|
 | Which GPUs | `/sys/bus/pci/devices`, PCI class 0x03xx, by vendor ID |
-| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only), or nouveau when the target has a Wayland session and no X11 one (`usr/share/wayland-sessions/*.desktop`, no `usr/share/xsessions/*.desktop`) unless `--nvidia-branch 470xx` asks for it; older → nouveau. Several chips: the oldest branch, open module only if all support it |
+| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only), or nouveau when the target has a Wayland session and no X11 one (a `wayland-sessions/*.desktop` entry and no `xsessions/*.desktop` one under `usr/local/share` or `usr/share`, dangling links left out) unless `--nvidia-branch 470xx` asks for it; older → nouveau. Several chips: the oldest branch, open module only if all support it |
 | Which module package | every installed kernel's `pkgbase` → `<pkgbase>-nvidia[-open\|-580xx\|-470xx]`; a kernel without one gets the `-dkms` driver and its headers. linux-big, linux-xanmod, linux-xanmod-lts and linuxNN(-comm) need nothing special |
 | Hybrid laptop | `nvidia-prime`, `switcheroo-control`; RTD3 power management when the chip supports it |
 | Virtual machine | VirtualBox, VMware or QEMU/KVM guest tools and their services |

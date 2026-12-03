@@ -251,18 +251,27 @@ class TestPlan(unittest.TestCase):
             ((gnome, gnome_x11), False),
             ((plasma, gnome, xfce), False),
             ((xfce,), False),
+            # SDDM and GDM read /usr/local/share too.
+            ((plasma, "usr/local/share/xsessions/i3.desktop"), False),
+            (("usr/local/share/wayland-sessions/sway.desktop",), True),
+            # A dangling link ("@") is no session.
+            ((plasma, "usr/share/xsessions/gone.desktop@"), True),
+            (("usr/share/wayland-sessions/gone.desktop@",), False),
             # An empty session directory, then none at all.
             (("usr/share/wayland-sessions/",), False),
             ((), False),
         ):
             with self.subTest(sessions=sessions), TemporaryDirectory() as t:
                 for relative in sessions:
-                    path = Path(t) / relative
+                    path = Path(t) / relative.removesuffix("@")
                     if relative.endswith("/"):
                         path.mkdir(parents=True)
                         continue
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text("[Desktop Entry]\n")
+                    if relative.endswith("@"):
+                        path.symlink_to(Path(t) / "nonexistent.desktop")
+                    else:
+                        path.write_text("[Desktop Entry]\n")
                 self.assertEqual(gpu.no_x11_session(Path(t)), expected)
 
     def test_fermi_keeps_nouveau(self):
