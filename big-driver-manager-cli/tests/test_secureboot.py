@@ -1,6 +1,7 @@
 """core.secureboot: the Secure Boot state, read without root, and the two
 operations, which go through the command line's usual pacman verbs."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from core import secureboot
 from core.secureboot import (
     ACTIVE,
+    CA_LOST,
     FAILED,
     KEY_MISSING,
     NO_CA,
@@ -24,6 +26,7 @@ from core.secureboot import (
     SecureBootManager,
     firmware_trusts_shim,
     nvram_free,
+    read_record,
     secure_boot_enabled,
     state,
 )
@@ -74,14 +77,34 @@ class TestState(unittest.TestCase):
         )
         self.assertEqual(
             _state(installed=True, record={**stopped, "firmware_trusts_shim": "no"}),
-            NO_CA,
+            CA_LOST,
         )
+
+    def test_record_others_could_write_is_refused(self):
+        """Guards: security refusal: a status file in a folder another user can
+        write would let them pick what the card offers to run as root."""
+        root = _temporary_dir(self)
+        record = root / "status.json"
+        record.write_text('{"key": "enrolled"}', encoding="utf-8")
+        record.chmod(0o644)
+        root.chmod(0o755)
+        with patch.object(secureboot, "_RECORD_OWNER", os.getuid()):
+            self.assertEqual(read_record(record), {"key": "enrolled"})
+            root.chmod(0o775)
+            self.assertIsNone(read_record(record))
+            root.chmod(0o755)
+            record.chmod(0o664)
+            self.assertIsNone(read_record(record))
+        self.assertIsNone(read_record(record))  # owned by someone but root
 
     def test_old_helper_without_record_is_not_failed(self):
         """Guards: regression: a working setup by big-secureboot 1.2.0, which
         writes no record, offered to set it up again."""
         self.assertEqual(_state(installed=True, records=False), UNREPORTED)
-        self.assertEqual(_state(installed=True, records=False, record=SET_UP), PENDING)
+        # A record a newer big-secureboot left before a downgrade is stale.
+        self.assertEqual(
+            _state(installed=True, records=False, record=SET_UP), UNREPORTED
+        )
 
     def test_a_setup_that_did_not_finish_is_not_shown_as_pending(self):
         # Secure Boot turned on now would not start: the card must say so.
@@ -104,7 +127,9 @@ class TestState(unittest.TestCase):
     def test_firmware_refusing_shim_after_setup(self):
         # The third-party CA turned off once set up: shim would not start.
         refused = {**SET_UP, "key": "enrolled", "firmware_trusts_shim": "no"}
-        self.assertEqual(_state(installed=True, record=refused), NO_CA)
+        self.assertEqual(_state(installed=True, record=refused), CA_LOST)
+        # Enable stopped before writing its record: the firmware says why.
+        self.assertEqual(_state(installed=True, trusts_shim=False), CA_LOST)
 
     def test_a_key_skipped_on_the_blue_screen_is_missing(self):
         self.assertEqual(
@@ -210,7 +235,10 @@ class TestManager(unittest.TestCase):
         )
         unit = root / "big-secureboot-status.service"
         unit.touch()
+        record.chmod(0o644)
+        root.chmod(0o755)
         with (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", variable),
             patch.object(secureboot, "_RECORD", record),

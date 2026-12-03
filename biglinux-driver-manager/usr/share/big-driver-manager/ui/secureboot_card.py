@@ -17,6 +17,7 @@ gi.require_version("Adw", "1")
 from core.package_manager import PackageManager, fetch_repo_package_set
 from core.secureboot import (
     ACTIVE,
+    CA_LOST,
     FAILED,
     KEY_MISSING,
     MOK_PASSWORD,
@@ -53,7 +54,7 @@ def state_text(state: str) -> str:
             "then only starts boot loaders and kernels with a trusted "
             "signature."
         )
-    if state == NO_CA:
+    if state in (NO_CA, CA_LOST):
         return _(
             "This computer's firmware does not accept boot loaders signed by "
             "Microsoft for other systems, which Secure Boot with the "
@@ -182,10 +183,10 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._button.set_visible(state not in (NO_CA, NO_SPACE))
         if state == OFF:
             self._button.set_label(_("Enable"))
-        elif state == FAILED:
+        elif state in (FAILED, KEY_MISSING):
+            # Both run the whole setup again, which may also rewrite the boot
+            # entry: the label must not promise only the key.
             self._button.set_label(_("Set up again"))
-        elif state == KEY_MISSING:
-            self._button.set_label(_("Request the key again"))
         else:
             self._button.set_label(_("Disable"))
         self._button.remove_css_class(
@@ -199,12 +200,15 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     # -- actions -------------------------------------------------------
 
     def _on_button_clicked(self, _button: Gtk.Button) -> None:
+        # The answer acts on the state the question was asked in: a refresh
+        # while the dialog is open must not turn Enable into a repair.
+        state = self._state
         # Setting up again only completes what enabling started: no question.
-        if self._state in (FAILED, KEY_MISSING):
-            self._on_response(None, "go")
+        if state in (FAILED, KEY_MISSING):
+            self._on_response(None, "go", state)
             return
         dialog = Adw.AlertDialog()
-        if self._state == OFF:
+        if state == OFF:
             dialog.set_heading(_("Enable Secure Boot?"))
             dialog.set_body(
                 _(
@@ -239,15 +243,17 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
             dialog.set_response_appearance("go", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_response)
+        dialog.connect("response", self._on_response, state)
         dialog.present(self.get_root())
 
-    def _on_response(self, _dialog: Adw.AlertDialog | None, response: str) -> None:
+    def _on_response(
+        self, _dialog: Adw.AlertDialog | None, response: str, state: str
+    ) -> None:
         if response != "go":
             return
-        enabling = self._state in (OFF, FAILED, KEY_MISSING)
+        enabling = state in (OFF, FAILED, KEY_MISSING)
         title = _("Enabling Secure Boot") if enabling else _("Disabling Secure Boot")
-        if self._state == OFF:
+        if state == OFF:
             action = self.manager.enable
         elif enabling:
             action = self.manager.repair
@@ -284,8 +290,8 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     def _report_enabled(self, hint: str | None, state: str) -> bool:
         # With the key already enrolled there is no blue screen: what is left
         # is what the card says for that state. A big-secureboot that records
-        # nothing requested the key as the current one does.
-        if state in (PENDING, UNREPORTED):
+        # nothing cannot say whether its setup worked: no restart is promised.
+        if state == PENDING:
             done = _(
                 "Secure Boot is set up. Restart and confirm the key on the blue screen."
             )
@@ -299,6 +305,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 "output for details."
             ),
             hint,
-            reboot=state in (PENDING, UNREPORTED, SB_OFF),
+            reboot=state in (PENDING, SB_OFF),
         )
         return self._show_state(state)

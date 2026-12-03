@@ -41,6 +41,8 @@ _SECURE_BOOT_VAR = _EFI_DIR / "efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098
 _DB_VAR = _EFI_DIR / "efivars/db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
 _EFIVARS = _EFI_DIR / "efivars"
 _RECORD = Path("/run/big-secureboot/status.json")
+# Who must own the record and its folder, with no one else allowed to write.
+_RECORD_OWNER = 0
 # Ships with the big-secureboot that writes _RECORD; older ones write none.
 _RECORDING_UNIT = Path("/usr/lib/systemd/system/big-secureboot-status.service")
 # shim is signed with Microsoft's CAs for other systems. "Secured-core" PCs
@@ -54,6 +56,7 @@ NVRAM_NEEDED = 8192
 # States, in the order a user goes through them.
 UNAVAILABLE = "unavailable"  # not BigCommunity, or not UEFI: nothing to show
 NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
+CA_LOST = "ca_lost"  # installed, but the firmware no longer accepts shim
 NO_SPACE = "no_space"  # no room in the firmware for the key
 OFF = "off"  # can be enabled
 FAILED = "failed"  # installed, but the loaders or the boot entry are missing
@@ -97,12 +100,19 @@ def nvram_free(path: Path = _EFIVARS) -> int | None:
 
 
 def read_record(path: Path = _RECORD) -> dict | None:
-    """What big-secureboot recorded as root; None when there is no record or
-    it cannot be read."""
+    """What big-secureboot recorded as root; None when there is no record, it
+    cannot be read, or someone other than root could have written it."""
     try:
-        record = json.loads(path.read_text(encoding="utf-8"))
+        folder = path.parent.stat()
+        with path.open("rb") as file:
+            info = os.fstat(file.fileno())
+            data = file.read()
+        record = json.loads(data)
     except (OSError, ValueError):
         return None
+    for owned in (folder, info):
+        if owned.st_uid != _RECORD_OWNER or owned.st_mode & 0o022:
+            return None
     return record if isinstance(record, dict) else None
 
 
@@ -126,12 +136,16 @@ def state(
         if free is not None and free < NVRAM_NEEDED:
             return NO_SPACE
         return OFF
+    # A record left by a newer big-secureboot, downgraded since, is stale.
+    if not records:
+        return UNREPORTED
+    # Neither a firmware refusing shim nor a missing signed kernel is
+    # something setting up again can fix, and either stops it before the
+    # loaders go in, sometimes before the record is written.
     if not record:
-        return FAILED if records else UNREPORTED
-    # Neither is something setting up again can fix, and either stops it
-    # before the loaders go in.
+        return FAILED if trusts_shim else CA_LOST
     if record.get("firmware_trusts_shim") == "no":
-        return NO_CA
+        return CA_LOST
     if record.get("signed_kernel") != "yes":
         return NO_KERNEL
     if record.get("loaders") != "yes" or record.get("boot_entry") != "yes":
