@@ -462,6 +462,15 @@ msgstr "Initramfs nu este reconstruit aici"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"Initramfs-ul sistemului {} conține încă setările eliminate: reconstruiți-l "
+"acolo (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Driverul NVIDIA instalat nu poate fi configurat: {}"
 

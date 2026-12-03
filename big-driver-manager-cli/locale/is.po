@@ -455,6 +455,15 @@ msgstr "initramfs er ekki endurbyggt hér"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"initramfs kerfisins {} inniheldur enn stillingarnar sem voru fjarlægðar: "
+"endurbyggðu það þar (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Ekki er hægt að stilla uppsetta NVIDIA-rekilinn: {}"
 

@@ -166,11 +166,19 @@ runs) and `services`. The switch to nouveau removes nothing when another
 package still needs the driver (CUDA): `pacman -Rp` decides, and the error names
 it.
 
+`--root DIR` changes another system from outside it: every file under `DIR`
+resolves as a chroot into it would see it, so a symbolic link never leads out
+of it, and the initramfs of `DIR` is that system's to rebuild, which `install`
+names when its files changed.
+
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted
 nouveau fallback, loads the module (unless the mode is `integrated`), checks
 that the card took it and enables the plan's services; with none installed it
-removes the NVIDIA files, the GPU mode and the fallback, rebuilds the
+removes the NVIDIA files, what mhwd's NVIDIA profiles wrote (its
+`mhwd-gpu.conf` blacklists nouveau and drm, its Xorg file forces the NVIDIA
+driver; nothing while an NVIDIA driver, mhwd's 390xx included, is still
+installed), the GPU mode and the fallback, rebuilds the
 initramfs (not on live media) and enables the plan's services (the virtual
 machine tools, switcheroo-control). With a branch installed and no NVIDIA card
 (CUDA, an external GPU unplugged) it changes nothing.

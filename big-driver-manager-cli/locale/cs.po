@@ -458,6 +458,15 @@ msgstr "Initramfs se zde znovu nesestavuje"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"initramfs systému {} stále obsahuje odebraná nastavení: sestavte jej tam "
+"znovu (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Nainstalovaný ovladač NVIDIA nelze nastavit: {}"
 

@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -70,6 +72,27 @@ BROADCOM_OPEN_MODULES = (
 NVIDIA_MODULES_LOAD = "etc/modules-load.d/big-driver-manager-nvidia.conf"
 NVIDIA_POWER_MODPROBE = "etc/modprobe.d/big-driver-manager-nvidia-power.conf"
 NVIDIA_POWER_UDEV = "etc/udev/rules.d/80-big-driver-manager-nvidia-power.rules"
+# What mhwd's NVIDIA profiles (video-nvidia*, video-hybrid-*-nvidia-*) and
+# mhwd-gpu --setmod nvidia write besides their packages. Their post_remove
+# undoes it, which a pacman removal of the packages never runs; left behind,
+# mhwd-gpu.conf keeps nouveau and drm blacklisted and no driver takes the card.
+MHWD_PROFILES = "var/lib/mhwd/local/pci"
+MHWD_NVIDIA_FILES = (
+    "etc/X11/mhwd.d/nvidia.conf",
+    "etc/udev/rules.d/90-mhwd-prime-powermanagement.rules",
+)
+MHWD_XORG_LINK = "etc/X11/xorg.conf.d/90-mhwd.conf"
+MHWD_NVIDIA_LINES = {
+    "etc/modprobe.d/mhwd-gpu.conf": (
+        "blacklist nouveau",
+        "blacklist ttm",
+        "blacklist drm_kms_helper",
+        "blacklist drm",
+        "options nvidia",
+    ),
+    "etc/modules-load.d/mhwd-gpu.conf": ("nvidia",),
+}
+_NVIDIA_USERSPACE = re.compile(r"nvidia(-\d+xx)?-utils")
 # An initramfs rebuild that failed after its files were cleared: kept until a
 # rebuild succeeds, since the files no longer show that one is owed.
 INITRAMFS_REBUILD_OWED = Path("/var/lib/big-driver-manager/initramfs-rebuild-owed")
@@ -739,10 +762,83 @@ def write_atomically(target: Path, content: str) -> None:
         raise
 
 
+def in_root(root: Path, relative: str) -> Path:
+    """``root / relative`` as a chroot into ``root`` sees it: a symbolic link
+    on the way, absolute or with "..", resolves inside ``root``, never into
+    the running system. The last component is not followed: it is replaced
+    or removed."""
+    if root == Path("/"):
+        return root / relative
+    pending = list(Path(relative).parent.parts)
+    resolved: list[str] = []
+    links = 0
+    while pending:
+        part = pending.pop(0)
+        if part == "..":
+            if resolved:
+                resolved.pop()
+            continue
+        path = root.joinpath(*resolved, part)
+        if not path.is_symlink():
+            resolved.append(part)
+            continue
+        links += 1
+        if links > 40:  # the kernel's own limit (ELOOP)
+            raise OSError(f"{root / relative}: too many levels of symbolic links")
+        link = os.readlink(path)
+        if link.startswith("/"):
+            resolved = []
+        pending = [p for p in Path(link).parts if p not in ("/", ".")] + pending
+    return root.joinpath(*resolved, Path(relative).name)
+
+
+def remove_files(root: Path, relatives: list[str]) -> list[str]:
+    """Remove those of ``relatives`` that are files under ``root``; the ones
+    removed, in order."""
+    removed = []
+    for relative in relatives:
+        target = in_root(root, relative)
+        if target.is_file():
+            target.unlink()
+            removed.append(relative)
+    return removed
+
+
+def clear_mhwd_nvidia(root: Path, installed: set[str]) -> list[str]:
+    """Undo what mhwd's NVIDIA profiles set up, as their post_remove does, and
+    drop their records, once no NVIDIA driver is installed: nothing while one
+    is (mhwd's 390xx, which this module does not manage) or while the package
+    list is unknown (empty). Returns the files changed or removed."""
+    if not installed or any(_NVIDIA_USERSPACE.fullmatch(name) for name in installed):
+        return []
+    pattern = in_root(root, f"{MHWD_PROFILES}/video-*nvidia*")
+    profiles = sorted(p for p in pattern.parent.glob(pattern.name) if p.is_dir())
+    if not profiles:
+        return []
+    changed = remove_files(root, list(MHWD_NVIDIA_FILES))
+    link = in_root(root, MHWD_XORG_LINK)
+    if link.is_symlink() and os.readlink(link).endswith("/mhwd.d/nvidia.conf"):
+        link.unlink()
+        changed.append(MHWD_XORG_LINK)
+    for relative, prefixes in MHWD_NVIDIA_LINES.items():
+        target = in_root(root, relative)
+        if not target.is_file():
+            continue
+        lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
+        kept = [line for line in lines if not line.startswith(prefixes)]
+        if kept != lines:
+            write_atomically(target, "".join(kept))
+            changed.append(relative)
+    for profile in profiles:
+        shutil.rmtree(profile)
+        changed.append(str(profile.relative_to(root)))
+    return changed
+
+
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
     written = []
     for relative, content in files.items():
-        target = root / relative
+        target = in_root(root, relative)
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
         write_atomically(target, content)

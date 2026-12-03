@@ -466,6 +466,15 @@ msgstr "ここでは initramfs を再構築しません"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"{} の initramfs には削除した設定がまだ含まれています: そちらで再構築してくだ"
+"さい (mkinitcpio -P)。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "インストール済みの NVIDIA ドライバーを設定できません: {}"
 

@@ -462,6 +462,15 @@ msgstr "Initramfs'i siin uuesti ei ehitata"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"Süsteemi {} initramfs sisaldab endiselt eemaldatud sätteid: ehita see seal "
+"uuesti (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Paigaldatud NVIDIA draiverit ei saa seadistada: {}"
 

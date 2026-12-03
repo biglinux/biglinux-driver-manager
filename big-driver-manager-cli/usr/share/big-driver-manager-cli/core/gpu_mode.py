@@ -27,6 +27,8 @@ from core.gpu import (
     VENDOR_NVIDIA,
     PciDevice,
     display_devices,
+    in_root,
+    remove_files,
     write_atomically,
 )
 from core.i18n import _
@@ -168,24 +170,18 @@ def apply_mode(
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
-    for relative in sorted(_ALL_FILES - set(wanted)):
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            change.removed.append(relative)
+    change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
     for relative, content in wanted.items():
         marker = _DM_FILES.get(relative)
         if marker and not (root / marker).exists():
             continue
-        target = root / relative
+        target = in_root(root, relative)
         if target.is_file() and target.read_text(encoding="utf-8") == content:
             continue
         write_atomically(target, content)
         change.written.append(relative)
-    write_atomically(root / MODE_FILE, mode + "\n")
-    legacy = root / LEGACY_MODE_FILE
-    if legacy.is_file():
-        legacy.unlink()
+    write_atomically(in_root(root, MODE_FILE), mode + "\n")
+    remove_files(root, [LEGACY_MODE_FILE])
     if mode != "integrated":
         change.services.append("switcheroo-control.service")
     if mode == "nvidia":
@@ -233,9 +229,7 @@ def _lightdm_conf_sets_setup_script(root: Path) -> bool:
 def clear_mode(root: Path = Path("/")) -> ModeChange:
     """Remove every mode file: the NVIDIA driver is gone."""
     change = ModeChange(mode="none")
-    for relative in sorted(_ALL_FILES | {MODE_FILE, LEGACY_MODE_FILE}):
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            change.removed.append(relative)
+    change.removed = remove_files(
+        root, sorted(_ALL_FILES | {MODE_FILE, LEGACY_MODE_FILE})
+    )
     return change

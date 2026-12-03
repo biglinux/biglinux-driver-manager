@@ -755,11 +755,19 @@ class TestPamacSteps(unittest.TestCase):
                 ),
                 patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
                 patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                # The running system's own files stay untouched.
+                patch.object(gpu_cli.gpu, "remove_files", return_value=[]),
+                patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
+                patch.object(
+                    gpu_cli.gpu_mode,
+                    "clear_mode",
+                    return_value=gpu_mode.ModeChange("none"),
+                ),
                 patch.object(gpu_cli, "_run", return_value=False),
                 patch.object(gpu_cli, "_error") as error,
             ):
                 self.assertFalse(gpu_cli._clear_persisted_fallback(Path("/")))
-                self.assertFalse(gpu_cli._clean_up_nvidia(root))
+                self.assertFalse(gpu_cli._clean_up_nvidia(Path("/"), {"mesa"}))
             self.assertEqual(error.call_count, 2)
             self.assertTrue(owed.exists())
 

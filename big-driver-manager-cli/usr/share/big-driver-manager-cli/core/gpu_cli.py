@@ -606,10 +606,16 @@ def _install(args: argparse.Namespace) -> int:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return EXIT_FAILED
 
-    # SETUP_FOLLOWS kept the package hook from clearing the removed driver's files.
-    if replaced and not nvidia and not _clean_up_nvidia(root):
-        return EXIT_FAILED
-    if not _set_up(plan, root):
+    try:
+        # SETUP_FOLLOWS kept the package hook from clearing the removed
+        # driver's files.
+        left = installed - set(replaced)
+        if replaced and not nvidia and not _clean_up_nvidia(root, left):
+            return EXIT_FAILED
+        if not _set_up(plan, root):
+            return EXIT_FAILED
+    except OSError as error:
+        _error(str(error))
         return EXIT_FAILED
     _done(_("Graphics drivers ready."))
     return EXIT_OK
@@ -864,7 +870,7 @@ def _configure(load: bool = True) -> int:
             return EXIT_FAILED
         _done(_("Graphics drivers ready."))
         return EXIT_OK
-    cleaned = _clean_up_nvidia(Path("/"))
+    cleaned = _clean_up_nvidia(Path("/"), installed)
     if load:
         # The plan recommends an NVIDIA branch nobody installed: its module
         # stays out, the rest (Broadcom's wl) loads.
@@ -876,15 +882,17 @@ def _configure(load: bool = True) -> int:
     return EXIT_OK
 
 
-def _clean_up_nvidia(root: Path) -> bool:
-    """The NVIDIA driver's own files, the GPU mode and the nouveau fallback;
-    False when the initramfs that still holds them could not be rebuilt."""
+def _clean_up_nvidia(root: Path, installed: set[str]) -> bool:
+    """The NVIDIA driver's own files, mhwd's NVIDIA settings, the GPU mode and
+    the nouveau fallback; False when the initramfs that still holds them could
+    not be rebuilt."""
     files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
-    for relative in files:
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            _print(term.info(_("Removed {}").format(target)))
+    for relative in gpu.remove_files(root, files):
+        _print(term.info(_("Removed {}").format(root / relative)))
+    mhwd = gpu.clear_mhwd_nvidia(root, installed)
+    for relative in mhwd:
+        done = _("Wrote {}") if (root / relative).exists() else _("Removed {}")
+        _print(term.info(done.format(root / relative)))
     change = gpu_mode.clear_mode(root)
     for relative in change.removed:
         _print(term.info(_("Removed {}").format(root / relative)))
@@ -894,7 +902,9 @@ def _clean_up_nvidia(root: Path) -> bool:
         _print(term.info(_("Removed {}").format(root / relative)))
     if LIVE_MARKER.exists():
         return True
-    return rebuild_initramfs(change.needs_initramfs or bool(in_initramfs))
+    return rebuild_initramfs(
+        change.needs_initramfs or bool(in_initramfs) or bool(mhwd), root
+    )
 
 
 def _clear_persisted_fallback(root: Path) -> bool:
@@ -905,13 +915,24 @@ def _clear_persisted_fallback(root: Path) -> bool:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
-    if root != Path("/") or LIVE_MARKER.exists():
+    if LIVE_MARKER.exists():
         return True
-    return rebuild_initramfs(bool(in_initramfs))
+    return rebuild_initramfs(bool(in_initramfs), root)
 
 
-def rebuild_initramfs(needed: bool) -> bool:
-    """mkinitcpio -P when *needed*, or still owed by an earlier failure."""
+def rebuild_initramfs(needed: bool, root: Path = Path("/")) -> bool:
+    """mkinitcpio -P when *needed*, or still owed by an earlier failure. The
+    initramfs of another root is that system's to rebuild: mkinitcpio here
+    would rebuild the running system's, so it is named instead."""
+    if root != Path("/"):
+        if needed:
+            _note(
+                _(
+                    "The initramfs of {} still holds the removed settings: "
+                    "rebuild it there (mkinitcpio -P)."
+                ).format(root)
+            )
+        return True
     owed = gpu.INITRAMFS_REBUILD_OWED
     if not (needed or owed.exists()):
         return True

@@ -465,6 +465,15 @@ msgstr "El initramfs no se reconstruye aquí"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"El initramfs de {} aún contiene los ajustes eliminados: reconstrúyalo allí "
+"(mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "No se puede configurar el controlador NVIDIA instalado: {}"
 

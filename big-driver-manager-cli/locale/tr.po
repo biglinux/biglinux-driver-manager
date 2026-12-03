@@ -459,6 +459,15 @@ msgstr "initramfs burada yeniden oluşturulmuyor"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"{} sisteminin initramfs dosyası kaldırılan ayarları hâlâ içeriyor: onu orada "
+"yeniden oluşturun (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Yüklü NVIDIA sürücüsü yapılandırılamıyor: {}"
 
