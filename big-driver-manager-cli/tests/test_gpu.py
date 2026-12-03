@@ -434,6 +434,45 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
+    def test_required_by_reads_pacman_qi(self):
+        # pacman -Qi under LC_ALL=C; a terminal wraps a long value onto
+        # indented lines, and "None" stands for no package.
+        output = (
+            "Name            : nvidia-470xx-utils\n"
+            "Depends On      : libglvnd  egl-wayland\n"
+            "Required By     : opencl-nvidia-470xx  nvidia-prime\n"
+            "                  lib32-nvidia-470xx-utils\n"
+            "Optional For    : cuda\n"
+            "Build Date      : Wed Nov 18 16:46:29 2026\n"
+            "\n"
+            "Name            : opencl-nvidia-470xx\n"
+            "Required By     : None\n"
+            "Optional For    : None\n"
+            "\n"
+        )
+        result = unittest.mock.Mock(stdout=output, returncode=0)
+        with unittest.mock.patch.object(
+            gpu.subprocess, "run", return_value=result
+        ) as run:
+            names = gpu.required_by(
+                ["nvidia-470xx-utils", "opencl-nvidia-470xx"], Path("/mnt")
+            )
+        self.assertEqual(
+            names, {"opencl-nvidia-470xx", "nvidia-prime", "lib32-nvidia-470xx-utils"}
+        )
+        self.assertEqual(
+            run.call_args.args[0],
+            [
+                "pacman",
+                "-Qi",
+                "--root",
+                "/mnt",
+                "nvidia-470xx-utils",
+                "opencl-nvidia-470xx",
+            ],
+        )
+        self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
+
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"

@@ -157,9 +157,10 @@ hands `pamac remove` every package of the installed NVIDIA branch, plus
 proprietary NVIDIA driver is installed: its module would still load at the
 next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
 (the installed NVIDIA packages the plan does not keep: another branch, the
-other module flavour, or the whole driver, plus `nvidia-prime`, when nouveau
-takes its place), `missing` (driver packages the repositories lack, which
-stop the install before Pamac runs) and `services`.
+other module flavour, or the whole driver, with `nvidia-prime` and the
+branch's packages that depend on it, when nouveau takes its place), `missing`
+(driver packages the repositories lack, which stop the install before Pamac
+runs) and `services`.
 
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted

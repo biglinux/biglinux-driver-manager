@@ -7,6 +7,7 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import patch
 
 from core import gpu_cli, gpu_mode
@@ -385,12 +386,32 @@ class TestBranchSwitching(unittest.TestCase):
         choice = gpu.NvidiaChoice(branch=None, compatible=["470xx"], declined="470xx")
         return gpu.GpuPlan(nvidia=choice, kernels=self.KERNELS, install=list(install))
 
-    def test_nouveau_plan_replaces_the_installed_driver(self):
+    # pacman -Qi's Required By: the branch's OpenCL packages, nvidia-prime, and
+    # CUDA, which takes any nvidia-utils and is no part of the branch.
+    REQUIRED_BY: ClassVar[dict[str, set[str]]] = {
+        "nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime", "cuda"},
+        "opencl-nvidia-470xx": {"lib32-opencl-nvidia-470xx"},
+    }
+    DEPENDENTS_470XX = ("opencl-nvidia-470xx", "lib32-opencl-nvidia-470xx")
+
+    def _required_by(self):
+        def required_by(packages, root=None):
+            return set().union(*(self.REQUIRED_BY.get(p, set()) for p in packages))
+
+        return patch.object(gpu_cli.gpu, "required_by", side_effect=required_by)
+
+    def test_nouveau_plan_replaces_driver_and_dependents(self):
+        with self._required_by() as required_by:
+            replaced = gpu_cli.packages_to_replace(
+                self._nouveau_plan(),
+                set(self.INSTALLED_470XX),
+                self.KERNELS,
+                Path("/mnt"),
+            )
+        self.assertEqual(replaced, [*self.REMOVED_470XX, *self.DEPENDENTS_470XX])
+        # The target's own packages, not the running system's.
         self.assertEqual(
-            gpu_cli.packages_to_replace(
-                self._nouveau_plan(), set(self.INSTALLED_470XX), self.KERNELS
-            ),
-            list(self.REMOVED_470XX),
+            {c.args[1] for c in required_by.call_args_list}, {Path("/mnt")}
         )
 
     def test_nouveau_plan_removes_driver_and_files(self):
@@ -402,7 +423,7 @@ class TestBranchSwitching(unittest.TestCase):
             live = root / "livefs-pkgs.txt"
             live.touch()
             gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
-            with patch.object(gpu_cli, "LIVE_MARKER", live):
+            with patch.object(gpu_cli, "LIVE_MARKER", live), self._required_by():
                 code, commands = self._install(
                     self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
                 )
@@ -411,15 +432,28 @@ class TestBranchSwitching(unittest.TestCase):
         # -Rns as gpu remove: no other branch provides nvidia-utils afterwards.
         self.assertEqual(
             commands,
-            [["pacman", "-Rns", "--noconfirm", "--root", t, *self.REMOVED_470XX]],
+            [
+                [
+                    "pacman",
+                    "-Rns",
+                    "--noconfirm",
+                    "--root",
+                    t,
+                    *self.REMOVED_470XX,
+                    *self.DEPENDENTS_470XX,
+                ]
+            ],
         )
 
     def test_nouveau_plan_removes_through_pamac(self):
-        code, pamac, configure = self._install_with_pamac(
-            self._nouveau_plan(), set(self.INSTALLED_470XX)
-        )
+        with self._required_by():
+            code, pamac, configure = self._install_with_pamac(
+                self._nouveau_plan(), set(self.INSTALLED_470XX)
+            )
         self.assertEqual(code, 0)
-        pamac.assert_called_once_with(["remove", *self.REMOVED_470XX])
+        pamac.assert_called_once_with(
+            ["remove", *self.REMOVED_470XX, *self.DEPENDENTS_470XX]
+        )
         configure.assert_called_once()
 
     def test_plan_reads_the_target_sessions(self):

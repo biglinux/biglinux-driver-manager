@@ -28,6 +28,7 @@ from pathlib import Path
 from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
+from core.subprocess_env import subprocess_env
 
 _logger = get_logger("Gpu")
 
@@ -646,6 +647,34 @@ def repo_packages(
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def required_by(packages: list[str], root: Path | None = None) -> set[str]:
+    """Installed packages that depend on any of ``packages`` (``pacman -Qi``);
+    empty when pacman cannot say, and its removal then names them itself."""
+    cmd = ["pacman", "-Qi"] + (["--root", str(root)] if root else []) + packages
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env=subprocess_env(),
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        _logger.warning("pacman -Qi failed: %s", error)
+        return set()
+    names: set[str] = set()
+    field_name = ""
+    for line in result.stdout.splitlines():
+        # A field starts at the first column; a wrapped value continues indented.
+        if line[:1].strip():
+            name, _colon, line = line.partition(":")
+            field_name = name.strip()
+        if field_name == "Required By":
+            names.update(package for package in line.split() if package != "None")
+    return names
 
 
 def installed_packages(root: Path | None = None) -> set[str]:

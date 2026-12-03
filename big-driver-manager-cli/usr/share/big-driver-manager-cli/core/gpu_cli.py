@@ -331,7 +331,10 @@ def nvidia_removal(installed: set[str], kernels: list[str]) -> list[str]:
 
 
 def packages_to_replace(
-    plan: gpu.GpuPlan, installed: set[str], kernels: list[str]
+    plan: gpu.GpuPlan,
+    installed: set[str],
+    kernels: list[str],
+    pacman_root: Path | None = None,
 ) -> list[str]:
     """NVIDIA packages installed now that the plan does not keep: another
     branch, or the other module flavour (open/proprietary) of the same one.
@@ -339,7 +342,18 @@ def packages_to_replace(
     no to removing a conflicting package, so they go first. A plan that
     declines the only branch for nouveau keeps none of them."""
     if plan.nvidia and plan.nvidia.declined:
-        return nvidia_removal(installed, kernels)
+        packages = nvidia_removal(installed, kernels)
+        # -Rns refuses to leave a package without what it depends on: the
+        # branch's own dependents (opencl-nvidia-470xx) go with it.
+        dependents = packages
+        while dependents:
+            dependents = sorted(
+                name
+                for name in gpu.required_by(dependents, pacman_root)
+                if plan.nvidia.declined in name and name not in packages
+            )
+            packages = packages + dependents
+        return packages
     if not (plan.nvidia and plan.nvidia.branch):
         return []
     # What the plan wants, installed already or not (a lib32 package whose
@@ -535,7 +549,7 @@ def _install(args: argparse.Namespace) -> int:
                 _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
             return EXIT_FAILED
 
-    replaced = packages_to_replace(plan, installed, kernels)
+    replaced = packages_to_replace(plan, installed, kernels, pacman_root)
     if replaced:
         _print(term.step(_("Replacing: {}").format(" ".join(replaced))))
         # -dd: the new branch provides nvidia-utils again right after. Without
@@ -1358,7 +1372,9 @@ def run(args: argparse.Namespace) -> int:
         if args.json:
             info = {
                 **plan.to_dict(),
-                "replace": packages_to_replace(plan, installed, kernels),
+                "replace": packages_to_replace(
+                    plan, installed, kernels, _pacman_root(args)
+                ),
                 "missing": essential_missing(plan),
             }
             _print(json.dumps(info, indent=2))
