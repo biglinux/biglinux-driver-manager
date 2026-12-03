@@ -309,7 +309,7 @@ def _build_plan(
         if installed is not None
         else gpu.installed_packages(pacman_root),
         nvidia_branch=getattr(args, "nvidia_branch", None),
-        wayland_only=gpu.plasma_without_x11(root),
+        wayland_only=gpu.no_x11_session(root),
     )
 
 

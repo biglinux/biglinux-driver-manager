@@ -218,16 +218,13 @@ def installed_kernels(root: Path = Path("/")) -> list[str]:
     return names
 
 
-def plasma_without_x11(root: Path = Path("/")) -> bool:
-    """Plasma offers only its Wayland session (6.8 dropped the X11 one): a
-    driver without Wayland support leaves it no session to start."""
+def no_x11_session(root: Path = Path("/")) -> bool:
+    """The installed desktops offer Wayland sessions only (Plasma 6.8 and
+    GNOME 50 dropped their X11 ones): a driver without Wayland support leaves
+    no session to start."""
     sessions = root / "usr" / "share"
-    if not (sessions / "wayland-sessions" / "plasma.desktop").exists():
-        return False
-    # plasmax11.desktop from Plasma 6.0, plasma.desktop before it.
-    return not any(
-        (sessions / "xsessions" / name).exists()
-        for name in ("plasmax11.desktop", "plasma.desktop")
+    return any((sessions / "wayland-sessions").glob("*.desktop")) and not any(
+        (sessions / "xsessions").glob("*.desktop")
     )
 
 
@@ -557,8 +554,8 @@ def build_plan(
         elif wayland_only and choice.branch and not BRANCHES[choice.branch].wayland:
             plan.notes.append(
                 _(
-                    "NVIDIA {} has no Wayland support and Plasma has no X11 "
-                    "session: keeping nouveau"
+                    "NVIDIA {} has no Wayland support and no X11 session is "
+                    "installed: keeping nouveau"
                 ).format(choice.branch)
             )
             choice.declined, choice.branch = choice.branch, None

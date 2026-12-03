@@ -237,23 +237,33 @@ class TestPlan(unittest.TestCase):
         plan = plan_for([PASCAL], wayland_only=True)
         self.assertEqual((plan.nvidia.branch, plan.nvidia.declined), ("580xx", None))
 
-    def test_plasma_without_x11_session(self):
-        wayland = "usr/share/wayland-sessions/plasma.desktop"
-        x11 = "usr/share/xsessions/plasmax11.desktop"
-        plasma5_x11 = "usr/share/xsessions/plasma.desktop"
+    def test_no_x11_session(self):
+        plasma = "usr/share/wayland-sessions/plasma.desktop"
+        plasma_x11 = "usr/share/xsessions/plasmax11.desktop"
+        gnome = "usr/share/wayland-sessions/gnome.desktop"
+        gnome_x11 = "usr/share/xsessions/gnome-xorg.desktop"
+        xfce = "usr/share/xsessions/xfce.desktop"
         for sessions, expected in (
-            ((wayland,), True),
-            ((wayland, x11), False),
-            ((wayland, plasma5_x11), False),
-            ((x11,), False),
-            (("usr/share/wayland-sessions/gnome.desktop",), False),
+            ((plasma,), True),
+            ((gnome,), True),
+            ((plasma, gnome), True),
+            ((plasma, plasma_x11), False),
+            ((gnome, gnome_x11), False),
+            ((plasma, gnome, xfce), False),
+            ((xfce,), False),
+            # An empty session directory, then none at all.
+            (("usr/share/wayland-sessions/",), False),
             ((), False),
         ):
             with self.subTest(sessions=sessions), TemporaryDirectory() as t:
                 for relative in sessions:
-                    (Path(t) / relative).parent.mkdir(parents=True, exist_ok=True)
-                    (Path(t) / relative).write_text("[Desktop Entry]\n")
-                self.assertEqual(gpu.plasma_without_x11(Path(t)), expected)
+                    path = Path(t) / relative
+                    if relative.endswith("/"):
+                        path.mkdir(parents=True)
+                        continue
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("[Desktop Entry]\n")
+                self.assertEqual(gpu.no_x11_session(Path(t)), expected)
 
     def test_fermi_keeps_nouveau(self):
         plan = plan_for([INTEL, FERMI])
