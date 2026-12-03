@@ -485,6 +485,44 @@ class TestBranchSwitching(unittest.TestCase):
         configure.assert_not_called()
         self.assertIn("cuda", error.call_args.args[0])
 
+    def test_live_nouveau_plan_takes_the_card_with_modesetting(self):
+        """A live boot with nouveau.modeset=0 (the proprietary entry) left
+        nouveau loaded without a card: the plan that keeps it must bind it,
+        with modesetting, before the display manager starts."""
+        from core import gpu_fallback
+
+        unbound = [PciDevice("0000:01:00.0", "10de", "1004", VGA)]
+        bound = [PciDevice("0000:01:00.0", "10de", "1004", VGA, driver="nouveau")]
+        for after, expected in ((bound, 0), (unbound, gpu_cli.EXIT_FAILED)):
+            commands = []
+            args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch=None)
+            with (
+                TemporaryDirectory() as t,
+                patch.object(gpu_cli, "LIVE_MARKER", Path(t)),
+                patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(gpu_cli.gpu, "scan_pci", side_effect=[unbound, after]),
+                patch.object(
+                    gpu_cli, "_cmdline_args", return_value=["nouveau.modeset=0"]
+                ),
+                patch.object(gpu_cli, "_integrated_mode", return_value=False),
+                patch.object(gpu_fallback, "clear_persisted", return_value=[]),
+                patch.object(gpu_fallback, "record"),
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_cli, "_print"),
+                patch.object(gpu_cli, "_error"),
+                patch.object(
+                    gpu_cli,
+                    "_run",
+                    side_effect=lambda c, commands=commands: commands.append(c) or True,
+                ),
+            ):
+                code = gpu_cli._install(args)
+            with self.subTest(bound=after is bound):
+                self.assertEqual(code, expected)
+                self.assertEqual(commands[-1], ["modprobe", "nouveau", "modeset=1"])
+
     def test_plan_reads_the_target_sessions(self):
         kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         chips = {

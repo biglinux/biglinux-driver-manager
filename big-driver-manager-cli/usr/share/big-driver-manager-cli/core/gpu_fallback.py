@@ -133,6 +133,13 @@ def nvidia_in_use(devices: list[PciDevice]) -> bool:
     )
 
 
+def nouveau_drives(devices: list[PciDevice]) -> bool:
+    """Every NVIDIA display controller is bound to nouveau, which binds only
+    with modesetting on."""
+    cards = [d for d in display_devices(devices) if d.vendor == VENDOR_NVIDIA]
+    return bool(cards) and all(d.driver == "nouveau" for d in cards)
+
+
 def visible_session(
     sessions: list[dict[str, str]],
     draws: Callable[[str], bool] = lambda uid: True,

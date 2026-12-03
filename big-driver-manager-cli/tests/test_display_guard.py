@@ -13,6 +13,8 @@ VGA = 0x030000
 ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
 SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
+# NVIDIA unloaded and nouveau never bound (nouveau.modeset=0, a failed probe).
+UNBOUND = [PciDevice("0000:01:00.0", "10de", "28a0", VGA)]
 
 
 def _leave_fallback_state(root: Path) -> None:
@@ -317,7 +319,14 @@ class TestNouveauFallback(unittest.TestCase):
     """LightDM and the display managers that do not read the software settings."""
 
     def _run(
-        self, *, switched, live=False, persisted=None, initramfs=True, fell_back=True
+        self,
+        *,
+        switched,
+        live=False,
+        persisted=None,
+        initramfs=True,
+        fell_back=True,
+        scans=None,
     ):
         calls = []
 
@@ -339,10 +348,11 @@ class TestNouveauFallback(unittest.TestCase):
                 patch.object(
                     gpu_cli.gpu,
                     "scan_pci",
-                    return_value=ON_NOUVEAU if switched else ON_NVIDIA,
+                    return_value=scans or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
                 patch.object(gpu_cli, "_restart_display_manager") as restart,
                 patch.object(gpu_cli, "_run", side_effect=run),
+                patch.object(gpu_cli, "_error"),
             ):
                 code = gpu_cli._nouveau_fallback("no login screen")
         return code, calls, persist.called, restart.called
@@ -374,6 +384,21 @@ class TestNouveauFallback(unittest.TestCase):
     def test_live_session_never_reboots(self):
         code, calls, persisted, _ = self._run(switched=False, live=True)
         self.assertEqual((code, calls, persisted), (gpu_cli.EXIT_FAILED, [], False))
+
+    def test_unbound_card_is_no_switch(self):
+        """NVIDIA unloaded but nouveau never bound: the login screen would
+        start again on no driver at all."""
+        for live, persisted, expected in (
+            (False, None, (0, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])),
+            (False, "earlier", (gpu_cli.EXIT_FAILED, [])),
+            (True, None, (gpu_cli.EXIT_FAILED, [])),
+        ):
+            with self.subTest(live=live, persisted=persisted):
+                code, calls, _, restarted = self._run(
+                    switched=False, live=live, persisted=persisted, scans=UNBOUND
+                )
+                self.assertEqual((code, calls), expected)
+                self.assertFalse(restarted)
 
     def test_nouveau_forbidden_stops_there(self):
         code, calls, persisted, restarted = self._run(switched=True, fell_back=False)

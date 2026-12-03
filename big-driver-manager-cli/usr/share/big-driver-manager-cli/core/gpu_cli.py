@@ -623,7 +623,9 @@ def _install(args: argparse.Namespace) -> int:
 
 def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     """The system files, module and services of the drivers just installed;
-    False when the initramfs could not be rebuilt without the fallback."""
+    False when the initramfs could not be rebuilt without the fallback, or
+    when nouveau, kept instead of the NVIDIA driver, did not take the card on
+    live media."""
     for path in gpu.write_files(plan.files, root):
         _print(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
@@ -637,8 +639,30 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
         _load_modules(plan.load)
         if plan.nvidia and plan.nvidia.branch:
             _verify_nvidia()
+        elif plan.nvidia and plan.nvidia.declined:
+            rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
     _enable_services(plan, root)
     return rebuilt
+
+
+def _hand_to_nouveau(branch: str) -> bool:
+    """The plan keeps nouveau: it takes the NVIDIA cards now, with modesetting,
+    before the display manager starts (a live boot's nouveau.modeset=0 kept it
+    off for the NVIDIA driver). False when it did not on live media, whose
+    display manager comes next; an installed system loads it at the next boot."""
+    _settle()
+    if gpu_fallback.nouveau_drives(gpu.scan_pci()):
+        return True
+    _fall_back(
+        f"NVIDIA {branch} has no Wayland support and no X11 session is installed"
+    )
+    if gpu_fallback.nouveau_drives(gpu.scan_pci()):
+        return True
+    if LIVE_MARKER.exists():
+        _error(_("nouveau did not take the NVIDIA GPU."))
+        return False
+    _note(_("{} failed; it loads on the next boot").format("modprobe nouveau"))
+    return True
 
 
 def _module_exists(name: str) -> bool:
@@ -1193,7 +1217,10 @@ def _nouveau_fallback(cause: str) -> int:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return EXIT_FAILED
-    switched = not gpu_fallback.nvidia_in_use(gpu.scan_pci())
+    # NVIDIA unloaded is not enough: nouveau must have bound to the card.
+    devices = gpu.scan_pci()
+    switched = gpu_fallback.nouveau_drives(devices)
+    unbound = not switched and not gpu_fallback.nvidia_in_use(devices)
     if not live:
         for relative in gpu_fallback.persist(Path("/"), reason):
             _print(term.info(_("Wrote {}").format(f"/{relative}")))
@@ -1206,6 +1233,9 @@ def _nouveau_fallback(cause: str) -> int:
                 )
             )
         return EXIT_OK
+    if live and unbound:
+        _error(_("nouveau did not take the NVIDIA GPU."))
+        return EXIT_FAILED
     if live:
         _error(
             _(
@@ -1213,6 +1243,9 @@ def _nouveau_fallback(cause: str) -> int:
                 "the boot entry without proprietary drivers."
             )
         )
+        return EXIT_FAILED
+    if persisted_before and unbound:
+        _error(_("nouveau did not take the NVIDIA GPU."))
         return EXIT_FAILED
     if persisted_before:
         # This boot already ran under the fallback and NVIDIA still came up

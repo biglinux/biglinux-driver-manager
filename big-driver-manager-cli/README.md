@@ -164,7 +164,8 @@ branch's packages that depend on it, when nouveau takes its place), `missing`
 (driver packages the repositories lack, which stop the install before Pamac
 runs) and `services`. The switch to nouveau removes nothing when another
 package still needs the driver (CUDA): `pacman -Rp` decides, and the error names
-it.
+it. On the running system nouveau then takes the card right away, with
+modesetting even when the live boot set `nouveau.modeset=0`.
 
 `--root DIR` changes another system from outside it: every file under `DIR`
 resolves as a chroot into it would see it, so a symbolic link never leads out
@@ -263,9 +264,11 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   installed system the next boots use nouveau too (modprobe.d blocks the
   NVIDIA modules, modules-load.d loads nouveau, the reason is in
   `/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
-  installed, switched or removed again; when the NVIDIA modules cannot be
-  unloaded right away (the console holds nvidia_drm's framebuffer) the system
-  restarts once. In the live session nothing persists and it never restarts.
+  installed, switched or removed again; the login screen starts again only
+  once nouveau has bound to the card. When the NVIDIA modules cannot be
+  unloaded right away (the console holds nvidia_drm's framebuffer), or nouveau
+  does not bind, the system restarts once. In the live session nothing
+  persists and it never restarts.
 
 A pacman hook (`big-driver-manager-kernel.hook`) runs `gpu check` whenever a
 kernel is installed or upgraded: on machines using the NVIDIA proprietary
