@@ -157,6 +157,8 @@ class TestDisplayFailed(unittest.TestCase):
         sessions=(),
         sddm_settings=SDDM_SETTINGS,
         live=False,
+        installed=frozenset({"nvidia-utils"}),
+        no_x11_session=True,
     ):
         calls = []
         with TemporaryDirectory() as t:
@@ -185,6 +187,12 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=scans),
+                patch.object(
+                    gpu_cli.gpu, "installed_packages", return_value=set(installed)
+                ),
+                patch.object(
+                    gpu_cli.gpu, "no_x11_session", return_value=no_x11_session
+                ),
                 patch.object(gpu_cli, "_fall_back") as fb,
                 patch.object(
                     gpu_cli, "_run", side_effect=lambda c: calls.append(c) or True
@@ -258,6 +266,32 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertEqual((code, calls), (0, []))
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
+
+    def test_driver_without_wayland_and_x11_goes_to_nouveau(self):
+        nvidia_470xx = frozenset({"nvidia-470xx-utils", "linux-big-nvidia-470xx"})
+        for installed, no_x11_session, scans, nouveau_first in (
+            (nvidia_470xx, True, ON_NVIDIA, True),
+            (nvidia_470xx, False, ON_NVIDIA, False),
+            (nvidia_470xx, True, ON_NOUVEAU, False),
+            (frozenset({"nvidia-utils"}), True, ON_NVIDIA, False),
+        ):
+            with (
+                self.subTest(
+                    installed=sorted(installed),
+                    no_x11_session=no_x11_session,
+                    driver=scans[0].driver,
+                ),
+                patch.object(gpu_fallback, "recorded", return_value=None),
+                patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
+            ):
+                code, calls = self._run(
+                    scans=scans, installed=installed, no_x11_session=no_x11_session
+                )
+                self.assertEqual(code, 0)
+                self.assertEqual(nouveau.called, nouveau_first)
+                # Neither software settings nor a login screen restart.
+                self.assertEqual(self.safe_video is None, nouveau_first)
+                self.assertEqual(calls == [], nouveau_first)
 
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)

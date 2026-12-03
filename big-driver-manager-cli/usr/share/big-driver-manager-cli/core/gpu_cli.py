@@ -1043,8 +1043,9 @@ def _display_failed(cause: str = "the display manager failed") -> int:
     """The display did not come up, once per boot: where the display manager
     reads the software settings, start its login screen again drawn in
     software, the same for every GPU, with the driver left installed and
-    loaded (NVIDIA's console keeps its modules in use); elsewhere the NVIDIA
-    driver is blamed and nouveau takes the card."""
+    loaded (NVIDIA's console keeps its modules in use); elsewhere, or with an
+    NVIDIA driver no installed session can start on, the NVIDIA driver is
+    blamed and nouveau takes the card."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:
@@ -1075,13 +1076,27 @@ def _display_failed_locked(cause: str) -> int:
         sessions, _drm_holders().__contains__
     ):
         return EXIT_OK
-    if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS:
+    nvidia = gpu_fallback.nvidia_in_use(gpu.scan_pci())
+    if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS and not (
+        nvidia and _nvidia_without_session()
+    ):
         return _safe_video(cause)
-    # Other display managers do not read the software settings: there the
-    # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
-    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+    # Other display managers do not read the software settings, and a driver
+    # without Wayland support where no X11 session is installed is the cause
+    # itself: there the NVIDIA driver is blamed, and nouveau takes over once
+    # per boot.
+    if gpu_fallback.recorded() or not nvidia:
         return EXIT_OK
     return _nouveau_fallback(cause)
+
+
+def _nvidia_without_session() -> bool:
+    """The installed NVIDIA driver has no Wayland support (470xx), and the
+    desktops offer no X11 session to start on it."""
+    branch = gpu.installed_branch(gpu.installed_packages())
+    return (
+        branch is not None and not gpu.BRANCHES[branch].wayland and gpu.no_x11_session()
+    )
 
 
 def _safe_video(cause: str) -> int:

@@ -238,7 +238,9 @@ and drop-ins add `OnFailure=big-driver-manager-display-failed.service` to
 Plasma Login, GDM, SDDM, greetd and LightDM.
 
 - Plasma Login, GDM, SDDM and greetd start their login screen again drawn in
-  software (Mesa's llvmpipe), whatever the GPU: the driver stays installed and
+  software (Mesa's llvmpipe), whatever the GPU, except an NVIDIA driver
+  without Wayland support (470xx) where no X11 session is installed, which
+  goes to nouveau as under LightDM: the driver stays installed and
   loaded, and the session after that login screen is drawn in software too,
   with a notice that opens the Driver Manager. The next 3 boots with the same
   kernel, Mesa and NVIDIA versions start in software straight away

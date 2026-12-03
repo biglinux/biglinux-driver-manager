@@ -11,8 +11,9 @@ A card that has its driver but leaves the login screen black is not moved
 to nouveau where the display manager reads the software settings (Plasma
 Login, GDM, SDDM, greetd): the login screen is started again drawn in
 software (Mesa's llvmpipe), which needs no module unloaded and works on every
-GPU. Under the others the NVIDIA driver alone is blamed and nouveau takes the
-card, for this boot and the next ones (``persist``).
+GPU. Under the others, and with an NVIDIA driver without Wayland support where
+no X11 session is installed, the NVIDIA driver alone is blamed and nouveau
+takes the card, for this boot and the next ones (``persist``).
 
 nouveau can only come back if the kernel command line does not forbid it:
 ``module_blacklist=nouveau`` refuses every load, ``modprobe.blacklist=`` and
