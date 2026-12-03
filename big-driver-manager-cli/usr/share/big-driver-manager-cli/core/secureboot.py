@@ -20,7 +20,9 @@ The state is read without root, too:
 - The rest (loaders in the ESP, the boot entry, the key enrolled or still
   pending): root's, so big-secureboot records it at each boot and after each
   change in /run/big-secureboot/status.json, which any user may read. An
-  installed package with no record never finished setting itself up.
+  installed package with no record never finished setting itself up, unless
+  it predates the record (no big-secureboot-status.service): then what is
+  in place cannot be read, and setting it up again is not offered.
 """
 
 import json
@@ -39,6 +41,8 @@ _SECURE_BOOT_VAR = _EFI_DIR / "efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098
 _DB_VAR = _EFI_DIR / "efivars/db-d719b2cb-3d3a-4596-a3bc-dad00e67656f"
 _EFIVARS = _EFI_DIR / "efivars"
 _RECORD = Path("/run/big-secureboot/status.json")
+# Ships with the big-secureboot that writes _RECORD; older ones write none.
+_RECORDING_UNIT = Path("/usr/lib/systemd/system/big-secureboot-status.service")
 # shim is signed with Microsoft's CAs for other systems. "Secured-core" PCs
 # leave both out of db until "Allow Microsoft 3rd Party UEFI CA" is turned
 # on in the firmware settings: shim would never start there.
@@ -53,6 +57,7 @@ NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
 NO_SPACE = "no_space"  # no room in the firmware for the key
 OFF = "off"  # can be enabled
 FAILED = "failed"  # installed, but the loaders or the boot entry are missing
+UNREPORTED = "unreported"  # installed by a big-secureboot that records nothing
 NO_KERNEL = "no_kernel"  # set up, but no kernel signed with the BigLinux key
 KEY_MISSING = "key_missing"  # set up, but the key is neither enrolled nor requested
 PENDING = "pending"  # the key waits for the blue screen of the next boot
@@ -110,6 +115,7 @@ def state(
     trusts_shim: bool = True,
     free: int | None = None,
     record: dict | None = None,
+    records: bool = True,
 ) -> str:
     """Where a machine is on the way to the anti-cheat boot."""
     if not uefi or not (available or installed):
@@ -120,17 +126,16 @@ def state(
         if free is not None and free < NVRAM_NEEDED:
             return NO_SPACE
         return OFF
-    if (
-        not record
-        or record.get("loaders") != "yes"
-        or record.get("boot_entry") != "yes"
-    ):
-        return FAILED
-    # Neither is something setting up again can fix.
+    if not record:
+        return FAILED if records else UNREPORTED
+    # Neither is something setting up again can fix, and either stops it
+    # before the loaders go in.
     if record.get("firmware_trusts_shim") == "no":
         return NO_CA
     if record.get("signed_kernel") != "yes":
         return NO_KERNEL
+    if record.get("loaders") != "yes" or record.get("boot_entry") != "yes":
+        return FAILED
     key = record.get("key")
     if key == "pending":
         return PENDING
@@ -158,6 +163,7 @@ class SecureBootManager(BaseManager):
             trusts_shim=firmware_trusts_shim(_DB_VAR),
             free=nvram_free(_EFIVARS),
             record=read_record(_RECORD),
+            records=_RECORDING_UNIT.exists(),
         )
 
     def enable(self, **callbacks) -> None:

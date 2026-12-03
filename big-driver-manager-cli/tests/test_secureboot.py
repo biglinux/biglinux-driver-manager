@@ -20,6 +20,7 @@ from core.secureboot import (
     PENDING,
     SB_OFF,
     UNAVAILABLE,
+    UNREPORTED,
     SecureBootManager,
     firmware_trusts_shim,
     nvram_free,
@@ -62,6 +63,25 @@ class TestState(unittest.TestCase):
         self.assertEqual(
             _state(installed=True, record=enrolled, secure_boot=True), ACTIVE
         )
+
+    def test_a_blocker_is_named_before_a_broken_setup(self):
+        """Guards: regression: enable stopped by a missing signed kernel offered
+        to set it up again, which stops the same way."""
+        stopped = {**SET_UP, "loaders": "no", "boot_entry": "no"}
+        self.assertEqual(
+            _state(installed=True, record={**stopped, "signed_kernel": "no"}),
+            NO_KERNEL,
+        )
+        self.assertEqual(
+            _state(installed=True, record={**stopped, "firmware_trusts_shim": "no"}),
+            NO_CA,
+        )
+
+    def test_old_helper_without_record_is_not_failed(self):
+        """Guards: regression: a working setup by big-secureboot 1.2.0, which
+        writes no record, offered to set it up again."""
+        self.assertEqual(_state(installed=True, records=False), UNREPORTED)
+        self.assertEqual(_state(installed=True, records=False, record=SET_UP), PENDING)
 
     def test_a_setup_that_did_not_finish_is_not_shown_as_pending(self):
         # Secure Boot turned on now would not start: the card must say so.
@@ -188,10 +208,13 @@ class TestManager(unittest.TestCase):
             '{"loaders":"yes","boot_entry":"yes","signed_kernel":"yes","key":"enrolled"}',
             encoding="utf-8",
         )
+        unit = root / "big-secureboot-status.service"
+        unit.touch()
         with (
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", variable),
             patch.object(secureboot, "_RECORD", record),
+            patch.object(secureboot, "_RECORDING_UNIT", unit),
         ):
             self.assertEqual(manager.current_state(), ACTIVE)
             variable.write_bytes(b"\x06\x00\x00\x00\x00")
@@ -200,6 +223,8 @@ class TestManager(unittest.TestCase):
             self.assertEqual(manager.current_state(), FAILED)
             record.write_text('["not", "a", "record"]', encoding="utf-8")
             self.assertEqual(manager.current_state(), FAILED)
+            unit.unlink()
+            self.assertEqual(manager.current_state(), UNREPORTED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
             self.assertEqual(manager.current_state(), UNAVAILABLE)
 

@@ -59,6 +59,8 @@ class TestSecureBootCard(unittest.TestCase):
             (self.sb.PENDING, "Disable"),
             (self.sb.SB_OFF, "Disable"),
             (self.sb.ACTIVE, "Disable"),
+            (self.sb.UNREPORTED, "Disable"),
+            (self.sb.NO_KERNEL, "Disable"),
         ):
             with self.subTest(state=state):
                 self.card._show_state(state)
@@ -67,7 +69,7 @@ class TestSecureBootCard(unittest.TestCase):
                 self.assertEqual(self.card._button.get_label(), label)
 
     def test_no_button_where_enabling_would_not_work(self):
-        for state in (self.sb.NO_CA, self.sb.NO_SPACE, self.sb.NO_KERNEL):
+        for state in (self.sb.NO_CA, self.sb.NO_SPACE):
             with self.subTest(state=state):
                 self.card._show_state(state)
                 self.assertTrue(self.card.get_visible())
@@ -104,6 +106,7 @@ class TestSecureBootCard(unittest.TestCase):
         # state read afterwards decides between "restart" and a failure.
         for after, ready in (
             (self.sb.PENDING, True),
+            (self.sb.UNREPORTED, True),
             (self.sb.FAILED, False),
             (self.sb.KEY_MISSING, False),
         ):

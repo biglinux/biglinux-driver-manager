@@ -27,6 +27,7 @@ from core.secureboot import (
     PENDING,
     SB_OFF,
     UNAVAILABLE,
+    UNREPORTED,
     SecureBootManager,
 )
 from gi.repository import Adw, GLib, Gtk
@@ -97,6 +98,12 @@ def state_text(state: str) -> str:
     if state == ACTIVE:
         return _(
             "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+        )
+    if state == UNREPORTED:
+        return _(
+            "Secure Boot with the BigLinux key is installed. Update "
+            "big-secureboot to see here whether the key is enrolled and "
+            "Secure Boot is on."
         )
     return ""
 
@@ -171,7 +178,8 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._text.set_text(state_text(state))
         enabling = state in (OFF, FAILED, KEY_MISSING)
         # Enabling would not work here: nothing to click until it is fixed.
-        self._button.set_visible(state not in (NO_CA, NO_SPACE, NO_KERNEL))
+        # Without a signed kernel the package is installed, so it can go.
+        self._button.set_visible(state not in (NO_CA, NO_SPACE))
         if state == OFF:
             self._button.set_label(_("Enable"))
         elif state == FAILED:
@@ -275,21 +283,22 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
 
     def _report_enabled(self, hint: str | None, state: str) -> bool:
         # With the key already enrolled there is no blue screen: what is left
-        # is what the card says for that state.
-        if state == PENDING:
+        # is what the card says for that state. A big-secureboot that records
+        # nothing requested the key as the current one does.
+        if state in (PENDING, UNREPORTED):
             done = _(
                 "Secure Boot is set up. Restart and confirm the key on the blue screen."
             )
         else:
             done = state_text(state)
         self._report_operation_result(
-            state in (PENDING, SB_OFF, ACTIVE),
+            state in (PENDING, UNREPORTED, SB_OFF, ACTIVE),
             done,
             _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),
             hint,
-            reboot=state in (PENDING, SB_OFF),
+            reboot=state in (PENDING, UNREPORTED, SB_OFF),
         )
         return self._show_state(state)
