@@ -129,7 +129,7 @@ reports the switch as failed. The interface does the same through
 big-driver-manager-cli gpu detect [--json]           # display controllers, kernels, VM
 big-driver-manager-cli gpu plan   [--free] [--json]  # what install would do
 big-driver-manager-cli gpu install [--free | --from-cmdline] [--nvidia-branch current|580xx|470xx]
-                                   [--root DIR] [--pmconfig FILE]
+                                   [--root DIR] [--pmconfig FILE] [--no-load]
 big-driver-manager-cli gpu remove                 # the NVIDIA proprietary driver, through Pamac
 big-driver-manager-cli gpu configure              # system files for the installed driver (root)
 big-driver-manager-cli gpu mode hybrid|nvidia|integrated
@@ -171,6 +171,11 @@ modesetting even when the live boot set `nouveau.modeset=0`.
 resolves as a chroot into it would see it, so a symbolic link never leads out
 of it, and the initramfs of `DIR` is that system's to rebuild, which `install`
 names when its files changed.
+
+`--no-load` is for inside a chroot of another system (`manjaro-chroot /mnt
+big-driver-manager-cli gpu install --no-load`): pacman installs, the files
+follow, the initramfs is rebuilt inside, and no module is loaded or unloaded
+in the running kernel.
 
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted

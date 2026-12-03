@@ -85,6 +85,14 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     )
     driver_options(install)
     target_options(install)
+    install.add_argument(
+        "--no-load",
+        action="store_true",
+        help=_(
+            "change packages and files only, with pacman: no module is loaded "
+            "or unloaded (inside a chroot of another system)"
+        ),
+    )
     for sub in (plan, install):
         sub.add_argument(
             "--nvidia-branch",
@@ -530,7 +538,8 @@ def _fall_back_if_driverless(reason: str) -> None:
 def _install(args: argparse.Namespace) -> int:
     root = _target_root(args)
     pacman_root = _pacman_root(args)
-    running = pacman_root is None
+    # --no-load: this root is a chroot of another system, not the running one.
+    running = pacman_root is None and not getattr(args, "no_load", False)
     if not _sync_offline_repository(args):
         _error(_("Reading the offline repository failed."))
         if running:
@@ -612,7 +621,7 @@ def _install(args: argparse.Namespace) -> int:
         left = installed - set(replaced)
         if replaced and not nvidia and not _clean_up_nvidia(root, left):
             return EXIT_FAILED
-        if not _set_up(plan, root):
+        if not _set_up(plan, root, load=running):
             return EXIT_FAILED
     except OSError as error:
         _error(str(error))
@@ -770,9 +779,13 @@ def _apply_mode(mode: str, root: Path, live: bool) -> int:
 
 
 def _uses_pacman(args: argparse.Namespace) -> bool:
-    """Live media and the installer install with pacman; an installed system
-    goes through Pamac."""
-    return bool(args.root or args.pmconfig) or LIVE_MARKER.exists()
+    """Live media, the installer and a chroot (--no-load) install with
+    pacman; an installed system goes through Pamac."""
+    return (
+        bool(args.root or args.pmconfig)
+        or getattr(args, "no_load", False)
+        or LIVE_MARKER.exists()
+    )
 
 
 def _configure_as_root(load: bool = True) -> int:

@@ -523,6 +523,56 @@ class TestBranchSwitching(unittest.TestCase):
                 self.assertEqual(code, expected)
                 self.assertEqual(commands[-1], ["modprobe", "nouveau", "modeset=1"])
 
+    def test_no_load_changes_packages_and_files_only(self):
+        """Inside a chroot of another system (biglinux-grub-restore), / is
+        that system, while modprobe would reach the rescue system's kernel."""
+        from core import gpu_fallback
+
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(gpu_cli, "is_root", return_value=True),
+            patch.object(gpu_cli, "_install_with_pamac") as pamac,
+            patch.object(gpu_cli, "_install", return_value=0) as pacman,
+        ):
+            args = argparse.Namespace(
+                gpu_action="install",
+                argv=["gpu", "install", "--no-load"],
+                root=None,
+                pmconfig=None,
+                no_load=True,
+            )
+            gpu_cli.run(args)
+        pamac.assert_not_called()  # no Pamac daemon in a chroot, and as root
+        pacman.assert_called_once_with(args)
+
+        commands = []
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
+            patch.object(
+                gpu_cli.gpu,
+                "installed_packages",
+                return_value=set(self.INSTALLED_470XX),
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(gpu_cli, "_clean_up_nvidia", return_value=True) as clean_up,
+            patch.object(gpu_fallback, "clear_persisted", return_value=[]),
+            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(gpu_cli, "_print"),
+            patch.object(
+                gpu_cli,
+                "_run",
+                side_effect=lambda c, commands=commands: commands.append(c) or True,
+            ),
+            self._removal_breaks(),
+        ):
+            code = gpu_cli._install(args)
+        self.assertEqual(code, 0)
+        self.assertEqual([c[:2] for c in commands], [["pacman", "-Rn"]])
+        clean_up.assert_called_once()
+
     def test_plan_reads_the_target_sessions(self):
         kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         chips = {
