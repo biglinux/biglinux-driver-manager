@@ -256,9 +256,7 @@ and drop-ins add `OnFailure=big-driver-manager-display-failed.service` to
 Plasma Login, GDM, SDDM, greetd and LightDM.
 
 - Plasma Login, GDM, SDDM and greetd start their login screen again drawn in
-  software (Mesa's llvmpipe), whatever the GPU, except an NVIDIA driver
-  without Wayland support (470xx) where no X11 session is installed, which
-  goes to nouveau as under LightDM: the driver stays installed and
+  software (Mesa's llvmpipe), whatever the GPU: the driver stays installed and
   loaded, and the session after that login screen is drawn in software too,
   with a notice that opens the Driver Manager. The next 3 boots with the same
   kernel, Mesa and NVIDIA versions start in software straight away
@@ -269,11 +267,14 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   installed system the next boots use nouveau too (modprobe.d blocks the
   NVIDIA modules, modules-load.d loads nouveau, the reason is in
   `/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
-  installed, switched or removed again; the login screen starts again only
-  once nouveau has bound to the card. When the NVIDIA modules cannot be
-  unloaded right away (the console holds nvidia_drm's framebuffer), or nouveau
-  does not bind, the system restarts once. In the live session nothing
-  persists and it never restarts.
+  installed, switched or removed again; when the NVIDIA modules cannot be
+  unloaded right away (the console holds nvidia_drm's framebuffer) the system
+  restarts once. In the live session nothing persists and it never restarts.
+- An NVIDIA driver without Wayland support (470xx) where no X11 session is
+  installed starts no login screen, in software or not: under Plasma Login,
+  GDM, SDDM and greetd nouveau gets the card first, once per boot, as under
+  LightDM. Only when nouveau does not bind is the NVIDIA driver loaded back
+  and the login screen started again in software.
 
 A pacman hook (`big-driver-manager-kernel.hook`) runs `gpu check` whenever a
 kernel is installed or upgraded: on machines using the NVIDIA proprietary

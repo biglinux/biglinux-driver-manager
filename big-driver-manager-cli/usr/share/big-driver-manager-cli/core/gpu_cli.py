@@ -1133,9 +1133,8 @@ def _display_failed(cause: str = "the display manager failed") -> int:
     """The display did not come up, once per boot: where the display manager
     reads the software settings, start its login screen again drawn in
     software, the same for every GPU, with the driver left installed and
-    loaded (NVIDIA's console keeps its modules in use); elsewhere, or with an
-    NVIDIA driver no installed session can start on, the NVIDIA driver is
-    blamed and nouveau takes the card."""
+    loaded (NVIDIA's console keeps its modules in use); elsewhere the NVIDIA
+    driver is blamed and nouveau takes the card."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:
@@ -1166,27 +1165,47 @@ def _display_failed_locked(cause: str) -> int:
         sessions, _drm_holders().__contains__
     ):
         return EXIT_OK
-    nvidia = gpu_fallback.nvidia_in_use(gpu.scan_pci())
-    if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS and not (
-        nvidia and _nvidia_without_session()
-    ):
+    if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS:
+        if _nouveau_first(cause):
+            return EXIT_OK
         return _safe_video(cause)
-    # Other display managers do not read the software settings, and a driver
-    # without Wayland support where no X11 session is installed is the cause
-    # itself: there the NVIDIA driver is blamed, and nouveau takes over once
-    # per boot.
-    if gpu_fallback.recorded() or not nvidia:
+    # Other display managers do not read the software settings: there the
+    # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
         return EXIT_OK
     return _nouveau_fallback(cause)
 
 
-def _nvidia_without_session() -> bool:
-    """The installed NVIDIA driver has no Wayland support (470xx), and the
-    desktops offer no X11 session to start on it."""
+def _nouveau_first(cause: str) -> bool:
+    """An NVIDIA driver without Wayland support (470xx) where no X11 session
+    is installed starts no login screen, in software or not: nouveau gets the
+    card first, once per boot. True once it drives it and the login screen
+    starts again; otherwise the NVIDIA driver is loaded back and the caller
+    goes on as for any other driver."""
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+        return False
     branch = gpu.installed_branch(gpu.installed_packages())
-    return (
-        branch is not None and not gpu.BRANCHES[branch].wayland and gpu.no_x11_session()
-    )
+    if not branch or gpu.BRANCHES[branch].wayland or not gpu.no_x11_session():
+        return False
+    reason = f"{cause} with the NVIDIA driver"
+    if not _fall_back(reason):
+        return False
+    if not gpu_fallback.nouveau_drives(gpu.scan_pci()):
+        _error(_("nouveau did not take the NVIDIA GPU."))
+        _run(["modprobe", "-r", "nouveau"])
+        _run(["modprobe", "nvidia_drm"])
+        _settle()
+        return False
+    live = LIVE_MARKER.exists()
+    if not live:
+        for relative in gpu_fallback.persist(Path("/"), reason):
+            _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    _restart_display_manager()
+    if not live and not _run(["mkinitcpio", "-P"]):
+        _error(
+            _("Rebuilding the initramfs failed; the next boot may load NVIDIA again.")
+        )
+    return True
 
 
 def _safe_video(cause: str) -> int:
@@ -1230,10 +1249,7 @@ def _nouveau_fallback(cause: str) -> int:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return EXIT_FAILED
-    # NVIDIA unloaded is not enough: nouveau must have bound to the card.
-    devices = gpu.scan_pci()
-    switched = gpu_fallback.nouveau_drives(devices)
-    unbound = not switched and not gpu_fallback.nvidia_in_use(devices)
+    switched = not gpu_fallback.nvidia_in_use(gpu.scan_pci())
     if not live:
         for relative in gpu_fallback.persist(Path("/"), reason):
             _print(term.info(_("Wrote {}").format(f"/{relative}")))
@@ -1246,9 +1262,6 @@ def _nouveau_fallback(cause: str) -> int:
                 )
             )
         return EXIT_OK
-    if live and unbound:
-        _error(_("nouveau did not take the NVIDIA GPU."))
-        return EXIT_FAILED
     if live:
         _error(
             _(
@@ -1256,9 +1269,6 @@ def _nouveau_fallback(cause: str) -> int:
                 "the boot entry without proprietary drivers."
             )
         )
-        return EXIT_FAILED
-    if persisted_before and unbound:
-        _error(_("nouveau did not take the NVIDIA GPU."))
         return EXIT_FAILED
     if persisted_before:
         # This boot already ran under the fallback and NVIDIA still came up
