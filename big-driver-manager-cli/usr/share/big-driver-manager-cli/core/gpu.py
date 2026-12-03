@@ -697,9 +697,15 @@ def pacman_install_command(
     return cmd + list(packages)
 
 
-def enable_units_command(units: list[str], root: Path | None = None) -> list[str]:
-    """Enable units; on the running system also start them, without waiting
-    (this runs during boot, before the display manager)."""
+def enable_units_command(
+    units: list[str], root: Path | None = None, live: bool = False
+) -> list[str]:
+    """Turn units on: enabled in `root`; enabled and started without waiting on
+    the running system (this runs during boot, before the display manager);
+    only started in the live session, which keeps nothing, where enabling
+    costs a daemon reload per unit on every boot."""
     if root and root != Path("/"):
         return ["systemctl", "--root", str(root), "enable", *units]
+    if live:
+        return ["systemctl", "start", "--no-block", *units]
     return ["systemctl", "enable", "--now", "--no-block", *units]

@@ -615,7 +615,7 @@ def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
     # One unit at a time, and never fatal: a service missing from the
     # repositories must not cost the rest of the setup.
     for unit in plan.services:
-        if not _run(gpu.enable_units_command([unit], root)):
+        if not _run(gpu.enable_units_command([unit], root, LIVE_MARKER.exists())):
             _note(_("{} could not be enabled").format(unit))
 
 
@@ -672,7 +672,7 @@ def _apply_mode(mode: str, root: Path, live: bool) -> int:
     for path in change.removed:
         _print(term.info(_("Removed {}").format(f"/{path}")))
     if change.services:
-        _run(gpu.enable_units_command(change.services, root))
+        _run(gpu.enable_units_command(change.services, root, live))
     if mode == "integrated" and root == Path("/"):
         # Already loaded this boot (the live session installs and loads the
         # driver first): unload now, the blacklist takes over from here.
