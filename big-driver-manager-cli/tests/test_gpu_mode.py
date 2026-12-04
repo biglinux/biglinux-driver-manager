@@ -56,6 +56,19 @@ class TestModes(unittest.TestCase):
             change = gpu_mode.apply_mode("nvidia", HYBRID, root)
             self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
 
+    def test_linked_mode_file_is_removed(self):
+        """Guards: regression: a managed link whose target exists only inside
+        the root was left, keeping the NVIDIA blacklist of integrated mode."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-only.conf").write_text("blacklist nvidia\n")
+            (root / gpu_mode.MODE_MODPROBE).parent.mkdir(parents=True)
+            (root / gpu_mode.MODE_MODPROBE).symlink_to("/target-only.conf")
+            change = gpu_mode.apply_mode("hybrid", HYBRID, root)
+            self.assertIn(gpu_mode.MODE_MODPROBE, change.removed)
+            self.assertFalse((root / gpu_mode.MODE_MODPROBE).is_symlink())
+            self.assertTrue(change.needs_initramfs)
+
     def test_mode_read_where_it_was_written(self):
         """Guards: regression: under a linked folder of another root the mode
         was read from the running system."""

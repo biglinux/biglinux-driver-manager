@@ -795,12 +795,13 @@ def in_root(root: Path, relative: str) -> Path:
 
 
 def remove_files(root: Path, relatives: list[str]) -> list[str]:
-    """Remove those of ``relatives`` that are files under ``root``; the ones
-    removed, in order."""
+    """Remove those of ``relatives`` that are files or links under ``root``;
+    the ones removed, in order. A link is not followed: its target may exist
+    only inside ``root``."""
     removed = []
     for relative in relatives:
         target = in_root(root, relative)
-        if target.is_file():
+        if target.is_symlink() or target.is_file():
             target.unlink()
             removed.append(relative)
     return removed
