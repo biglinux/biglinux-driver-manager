@@ -107,7 +107,8 @@ class TestState(unittest.TestCase):
 
             with patch.object(secureboot.os, "fstat", everyone_writes):
                 self.assertIsNone(read_record(record))
-        self.assertIsNone(read_record(record))  # owned by someone but root
+        with patch.object(secureboot, "_RECORD_OWNER", os.getuid() + 1):
+            self.assertIsNone(read_record(record))  # owned by someone else
 
     def test_late_record_with_secure_boot_on_is_active(self):
         """Guards: regression: a working setup opened before its status
