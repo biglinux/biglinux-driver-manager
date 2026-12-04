@@ -1,6 +1,7 @@
 """core.secureboot: the Secure Boot state, read without root, and the two
 operations, which go through the command line's usual pacman verbs."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,19 +10,34 @@ from unittest.mock import patch
 from core import secureboot
 from core.secureboot import (
     ACTIVE,
+    CA_LOST,
+    FAILED,
+    KEY_MISSING,
     NO_CA,
+    NO_KERNEL,
     NO_SPACE,
     NVRAM_NEEDED,
     OFF,
     PACKAGE,
     PENDING,
+    SB_OFF,
     UNAVAILABLE,
+    UNREPORTED,
     SecureBootManager,
     firmware_trusts_shim,
     nvram_free,
+    read_record,
     secure_boot_enabled,
     state,
 )
+
+# What big-secureboot records once it set itself up, with the key requested.
+SET_UP = {
+    "loaders": "yes",
+    "boot_entry": "yes",
+    "signed_kernel": "yes",
+    "key": "pending",
+}
 
 
 def _state(**overrides):
@@ -38,12 +54,125 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(available=False), UNAVAILABLE)
 
     def test_installed_counts_even_if_no_repository_has_it(self):
-        self.assertEqual(_state(available=False, installed=True), PENDING)
+        self.assertEqual(
+            _state(available=False, installed=True, record=SET_UP), PENDING
+        )
 
     def test_the_way_to_the_anti_cheat_boot(self):
+        enrolled = {**SET_UP, "key": "enrolled"}
         self.assertEqual(_state(), OFF)
-        self.assertEqual(_state(installed=True), PENDING)
+        self.assertEqual(_state(installed=True, record=SET_UP), PENDING)
+        self.assertEqual(_state(installed=True, record=enrolled), SB_OFF)
+        self.assertEqual(
+            _state(installed=True, record=enrolled, secure_boot=True), ACTIVE
+        )
+
+    def test_a_blocker_is_named_before_a_broken_setup(self):
+        """Guards: regression: enable stopped by a missing signed kernel offered
+        to set it up again, which stops the same way."""
+        stopped = {**SET_UP, "loaders": "no", "boot_entry": "no"}
+        self.assertEqual(
+            _state(installed=True, record={**stopped, "signed_kernel": "no"}),
+            NO_KERNEL,
+        )
+        self.assertEqual(
+            _state(installed=True, record={**stopped, "firmware_trusts_shim": "no"}),
+            CA_LOST,
+        )
+
+    def test_record_others_could_write_is_refused(self):
+        """Guards: security refusal: a status file in a folder another user can
+        write would let them pick what the card offers to run as root."""
+        root = _temporary_dir(self)
+        record = root / "status.json"
+        record.write_text('{"key": "enrolled"}', encoding="utf-8")
+        record.chmod(0o644)
+        root.chmod(0o755)
+        mine = (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
+            patch.object(secureboot, "_RECORD_GROUP", os.getgid()),
+        )
+        with mine[0], mine[1]:
+            self.assertEqual(read_record(record), {"key": "enrolled"})
+            root.chmod(0o775)  # written by the owner's group: still trusted
+            self.assertEqual(read_record(record), {"key": "enrolled"})
+            with patch.object(secureboot, "_RECORD_GROUP", os.getgid() + 1):
+                self.assertIsNone(read_record(record))
+            root.chmod(0o755)
+            real_fstat = os.fstat
+
+            def everyone_writes(fd):
+                info = real_fstat(fd)
+                return os.stat_result((info.st_mode | 0o002, *tuple(info)[1:]))
+
+            with patch.object(secureboot.os, "fstat", everyone_writes):
+                self.assertIsNone(read_record(record))
+        with patch.object(secureboot, "_RECORD_OWNER", os.getuid() + 1):
+            self.assertIsNone(read_record(record))  # owned by someone else
+
+    def test_record_not_a_small_file_is_refused(self):
+        """Guards: security refusal: a FIFO would hang the card's refresh and
+        a link or a huge file would be read in its place."""
+        root = _temporary_dir(self)
+        target = root / "target.json"
+        target.write_text('{"key": "enrolled"}', encoding="utf-8")
+        (root / "link.json").symlink_to(target)
+        os.mkfifo(root / "fifo.json")
+        (root / "huge.json").write_text(
+            '{"key": "' + "x" * secureboot._RECORD_MAX_SIZE + '"}', encoding="utf-8"
+        )
+        with (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
+            patch.object(secureboot, "_RECORD_GROUP", os.getgid()),
+        ):
+            self.assertEqual(read_record(target), {"key": "enrolled"})
+            for name in ("link.json", "fifo.json", "huge.json"):
+                with self.subTest(name):
+                    self.assertIsNone(read_record(root / name))
+
+    def test_late_record_with_secure_boot_on_is_active(self):
+        """Guards: regression: a working setup opened before its status
+        service ran was told it would not start."""
         self.assertEqual(_state(installed=True, secure_boot=True), ACTIVE)
+
+    def test_old_helper_without_record_is_not_failed(self):
+        """Guards: regression: a working setup by big-secureboot 1.2.0, which
+        writes no record, offered to set it up again."""
+        self.assertEqual(_state(installed=True, records=False), UNREPORTED)
+        # A record a newer big-secureboot left before a downgrade is stale.
+        self.assertEqual(
+            _state(installed=True, records=False, record=SET_UP), UNREPORTED
+        )
+
+    def test_a_setup_that_did_not_finish_is_not_shown_as_pending(self):
+        # Secure Boot turned on now would not start: the card must say so.
+        self.assertEqual(_state(installed=True), FAILED)
+        self.assertEqual(
+            _state(installed=True, record={**SET_UP, "boot_entry": "no"}), FAILED
+        )
+        self.assertEqual(
+            _state(
+                installed=True, record={**SET_UP, "loaders": "no"}, secure_boot=True
+            ),
+            FAILED,
+        )
+
+    def test_no_signed_kernel_blocks(self):
+        # With no kernel the CA signed, turning Secure Boot on stops the boot.
+        unsigned = {**SET_UP, "key": "enrolled", "signed_kernel": "no"}
+        self.assertEqual(_state(installed=True, record=unsigned), NO_KERNEL)
+
+    def test_firmware_refusing_shim_after_setup(self):
+        # The third-party CA turned off once set up: shim would not start.
+        refused = {**SET_UP, "key": "enrolled", "firmware_trusts_shim": "no"}
+        self.assertEqual(_state(installed=True, record=refused), CA_LOST)
+        # Enable stopped before writing its record: the firmware says why.
+        self.assertEqual(_state(installed=True, trusts_shim=False), CA_LOST)
+
+    def test_a_key_skipped_on_the_blue_screen_is_missing(self):
+        self.assertEqual(
+            _state(installed=True, record={**SET_UP, "key": "missing"}), KEY_MISSING
+        )
 
     def test_firmware_that_would_refuse_shim_blocks_enabling(self):
         self.assertEqual(_state(trusts_shim=False), NO_CA)
@@ -51,8 +180,10 @@ class TestState(unittest.TestCase):
         self.assertEqual(_state(free=NVRAM_NEEDED), OFF)
         self.assertEqual(_state(free=None), OFF)  # not reported: no block
 
-    def test_once_installed_the_checks_no_longer_matter(self):
-        self.assertEqual(_state(installed=True, trusts_shim=False, free=0), PENDING)
+    def test_a_record_outranks_the_live_checks(self):
+        self.assertEqual(
+            _state(installed=True, trusts_shim=False, free=0, record=SET_UP), PENDING
+        )
 
     def test_secure_boot_alone_is_not_ours(self):
         # Secure Boot on with another distribution's chain: still to enable.
@@ -135,13 +266,31 @@ class TestManager(unittest.TestCase):
         root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
+        record = root / "status.json"
+        record.write_text(
+            '{"loaders":"yes","boot_entry":"yes","signed_kernel":"yes","key":"enrolled"}',
+            encoding="utf-8",
+        )
+        unit = root / "big-secureboot-status.service"
+        unit.touch()
+        record.chmod(0o644)
+        root.chmod(0o755)
         with (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", variable),
+            patch.object(secureboot, "_RECORD", record),
+            patch.object(secureboot, "_RECORDING_UNIT", unit),
         ):
             self.assertEqual(manager.current_state(), ACTIVE)
             variable.write_bytes(b"\x06\x00\x00\x00\x00")
-            self.assertEqual(manager.current_state(), PENDING)
+            self.assertEqual(manager.current_state(), SB_OFF)
+            record.write_text("not json", encoding="utf-8")
+            self.assertEqual(manager.current_state(), FAILED)
+            record.write_text('["not", "a", "record"]', encoding="utf-8")
+            self.assertEqual(manager.current_state(), FAILED)
+            unit.unlink()
+            self.assertEqual(manager.current_state(), UNREPORTED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
             self.assertEqual(manager.current_state(), UNAVAILABLE)
 

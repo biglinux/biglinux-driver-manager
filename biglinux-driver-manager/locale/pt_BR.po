@@ -2474,10 +2474,6 @@ msgstr ""
 "Não foi possível alterar a configuração do Secure Boot. Verifique a saída do "
 "terminal para mais detalhes."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Faltam duas etapas, cada uma feita só uma vez:"
-
 #: usr/share/big-driver-manager/ui/secureboot_card.py:147
 msgid "Enable"
 msgstr "Ativar"
@@ -2494,20 +2490,9 @@ msgstr "Ativar o Secure Boot?"
 msgid "Disable Secure Boot?"
 msgstr "Desativar o Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "O Secure Boot está configurado. Reinicie para confirmar a chave."
-
 #: usr/share/big-driver-manager/ui/secureboot_card.py:214
 msgid "Secure Boot setup removed."
 msgstr "Configuração do Secure Boot removida."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Ative o Secure Boot nas configurações de firmware do computador (UEFI), se "
-"estiver desativado."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py:177
 msgid ""
@@ -2566,6 +2551,14 @@ msgstr ""
 "O Secure Boot está ativado com a chave do BigLinux. Só módulos do kernel "
 "assinados são carregados."
 
+#: usr/share/big-driver-manager/ui/secureboot_card.py:104
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"O Secure Boot com a chave do BigLinux está instalado. Se a chave ainda não "
+"foi confirmada:"
+
 #: usr/share/big-driver-manager/ui/secureboot_card.py:112
 msgid "Secure Boot"
 msgstr "Secure Boot"
@@ -2579,3 +2572,54 @@ msgstr ""
 "Com o Secure Boot ativado, o sistema só carrega módulos do kernel assinados: "
 "os do BigLinux são assinados, os módulos compilados localmente com DKMS não. "
 "A hibernação também fica indisponível."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py:68
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page "
+"again."
+msgstr ""
+"Nenhum kernel instalado está assinado com a chave do BigLinux: com o Secure "
+"Boot ligado, este computador não iniciaria. Instale o linux-big e abra esta "
+"página de novo."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"O Secure Boot não foi configurado por completo: com ele ligado, este "
+"computador não iniciaria. Configure de novo."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"A chave do BigLinux não está cadastrada: a tela azul foi pulada ou o pedido "
+"se perdeu. Peça de novo, depois reinicie e confirme."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Falta um passo, feito uma única vez:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Só depois disso ligue o Secure Boot nas configurações do firmware."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"A chave do BigLinux está cadastrada. Ligue o Secure Boot nas configurações "
+"do firmware (UEFI) do computador para concluir."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Configurar de novo"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"O Secure Boot está configurado. Reinicie e confirme a chave na tela azul."

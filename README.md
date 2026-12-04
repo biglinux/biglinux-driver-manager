@@ -97,9 +97,12 @@ the same version.
   BigLinux key by installing `big-secureboot`. The card explains what
   changes (only signed kernel modules load, no hibernation) and what is left
   to do: confirming the key once on the blue screen after restarting, then
-  turning Secure Boot on in the firmware settings. It does not offer to
+  turning Secure Boot on in the firmware settings. It reads the state
+  `big-secureboot` records as root, sets up again what is missing and asks
+  for a restart only when the computer will start. It does not offer to
   enable it where it could not work: a firmware that does not accept
-  Microsoft's third-party CA, or without room left for the key.
+  Microsoft's third-party CA, no room left for the key, or, once
+  `big-secureboot` recorded it, no kernel signed with the BigLinux key.
 
 ### Devices
 - Wi-Fi, Ethernet, Bluetooth, DVB/TV, audio, webcams, touchscreens, printers,
