@@ -147,7 +147,7 @@ def read_mode(root: Path = Path("/")) -> str | None:
     """The recorded mode, or None. Understands biglinux-gpu-manager's file."""
     for relative in (MODE_FILE, LEGACY_MODE_FILE):
         try:
-            value = (root / relative).read_text(encoding="utf-8").strip()
+            value = in_root(root, relative).read_text(encoding="utf-8").strip()
         except OSError:
             continue
         if value in MODES:

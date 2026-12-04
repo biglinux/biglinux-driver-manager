@@ -56,6 +56,16 @@ class TestModes(unittest.TestCase):
             change = gpu_mode.apply_mode("nvidia", HYBRID, root)
             self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
 
+    def test_mode_read_where_it_was_written(self):
+        """Guards: regression: under a linked folder of another root the mode
+        was read from the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-etc").mkdir()
+            (root / "etc").symlink_to("/target-etc")
+            gpu_mode.apply_mode("integrated", HYBRID, root)
+            self.assertEqual(gpu_mode.read_mode(root), "integrated")
+
     def test_lightdm_conf_overriding_the_mode_is_reported(self):
         # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
         for conf, reported in (
