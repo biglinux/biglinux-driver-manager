@@ -110,6 +110,26 @@ class TestState(unittest.TestCase):
         with patch.object(secureboot, "_RECORD_OWNER", os.getuid() + 1):
             self.assertIsNone(read_record(record))  # owned by someone else
 
+    def test_record_not_a_small_file_is_refused(self):
+        """Guards: security refusal: a FIFO would hang the card's refresh and
+        a link or a huge file would be read in its place."""
+        root = _temporary_dir(self)
+        target = root / "target.json"
+        target.write_text('{"key": "enrolled"}', encoding="utf-8")
+        (root / "link.json").symlink_to(target)
+        os.mkfifo(root / "fifo.json")
+        (root / "huge.json").write_text(
+            '{"key": "' + "x" * secureboot._RECORD_MAX_SIZE + '"}', encoding="utf-8"
+        )
+        with (
+            patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
+            patch.object(secureboot, "_RECORD_GROUP", os.getgid()),
+        ):
+            self.assertEqual(read_record(target), {"key": "enrolled"})
+            for name in ("link.json", "fifo.json", "huge.json"):
+                with self.subTest(name):
+                    self.assertIsNone(read_record(root / name))
+
     def test_late_record_with_secure_boot_on_is_active(self):
         """Guards: regression: a working setup opened before its status
         service ran was told it would not start."""

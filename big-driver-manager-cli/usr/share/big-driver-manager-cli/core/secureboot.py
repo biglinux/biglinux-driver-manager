@@ -27,6 +27,7 @@ The state is read without root, too:
 
 import json
 import os
+import stat
 from pathlib import Path
 
 from core.base_manager import BaseManager
@@ -45,6 +46,8 @@ _RECORD = Path("/run/big-secureboot/status.json")
 # allowed to write besides.
 _RECORD_OWNER = 0
 _RECORD_GROUP = 0
+# A few hundred bytes in practice.
+_RECORD_MAX_SIZE = 64 * 1024
 # Ships with the big-secureboot that writes _RECORD; older ones write none.
 _RECORDING_UNIT = Path("/usr/lib/systemd/system/big-secureboot-status.service")
 # shim is signed with Microsoft's CAs for other systems. "Secured-core" PCs
@@ -101,22 +104,30 @@ def nvram_free(path: Path = _EFIVARS) -> int | None:
     return info.f_bavail * info.f_frsize
 
 
+def _only_root_writes(info: os.stat_result) -> bool:
+    others_write = info.st_mode & 0o002
+    group_writes = info.st_mode & 0o020 and info.st_gid != _RECORD_GROUP
+    return info.st_uid == _RECORD_OWNER and not others_write and not group_writes
+
+
 def read_record(path: Path = _RECORD) -> dict | None:
     """What big-secureboot recorded as root; None when there is no record, it
     cannot be read, or someone other than root could have written it."""
     try:
-        folder = path.parent.stat()
-        with path.open("rb") as file:
-            info = os.fstat(file.fileno())
-            data = file.read()
+        if not _only_root_writes(path.parent.stat()):
+            return None
+        # Non-blocking: opening a FIFO would wait for a writer.
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with open(fd, "rb") as file:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or not _only_root_writes(info):
+                return None
+            data = file.read(_RECORD_MAX_SIZE + 1)
+        if len(data) > _RECORD_MAX_SIZE:
+            return None
         record = json.loads(data)
     except (OSError, ValueError):
         return None
-    for owned in (folder, info):
-        others_write = owned.st_mode & 0o002
-        group_writes = owned.st_mode & 0o020 and owned.st_gid != _RECORD_GROUP
-        if owned.st_uid != _RECORD_OWNER or others_write or group_writes:
-            return None
     return record if isinstance(record, dict) else None
 
 
