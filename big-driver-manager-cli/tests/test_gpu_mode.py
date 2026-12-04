@@ -1013,7 +1013,7 @@ class TestBranchSwitching(unittest.TestCase):
         from core import gpu
 
         conf = "big-driver-manager-nvidia.conf"
-        for kind in ("absolute", "dot-dot", "inside"):
+        for kind in ("absolute", "double-slash", "dot-dot", "inside"):
             with TemporaryDirectory() as t, TemporaryDirectory() as host:
                 root = Path(t)
                 (Path(host) / conf).write_text("nvidia\n")
@@ -1025,6 +1025,7 @@ class TestBranchSwitching(unittest.TestCase):
                 link.symlink_to(
                     {
                         "absolute": host,
+                        "double-slash": "/" + host,
                         "dot-dot": "../" * len(root.parts) + host.lstrip("/"),
                         "inside": "/usr/lib/modules-load.d",
                     }[kind]

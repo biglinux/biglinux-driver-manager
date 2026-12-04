@@ -785,10 +785,12 @@ def in_root(root: Path, relative: str) -> Path:
         links += 1
         if links > 40:  # the kernel's own limit (ELOOP)
             raise OSError(f"{root / relative}: too many levels of symbolic links")
-        link = os.readlink(path)
-        if link.startswith("/"):
-            resolved = []
-        pending = [p for p in Path(link).parts if p not in ("/", ".")] + pending
+        link = Path(os.readlink(path))
+        parts = list(link.parts)
+        if link.is_absolute():
+            # The anchor is "//" for a link starting with exactly two slashes.
+            resolved, parts = [], parts[1:]
+        pending = parts + pending
     return root.joinpath(*resolved, Path(relative).name)
 
 
