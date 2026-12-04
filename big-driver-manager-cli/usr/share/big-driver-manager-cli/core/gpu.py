@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -28,6 +30,7 @@ from pathlib import Path
 from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
+from core.subprocess_env import subprocess_env
 
 _logger = get_logger("Gpu")
 
@@ -69,6 +72,27 @@ BROADCOM_OPEN_MODULES = (
 NVIDIA_MODULES_LOAD = "etc/modules-load.d/big-driver-manager-nvidia.conf"
 NVIDIA_POWER_MODPROBE = "etc/modprobe.d/big-driver-manager-nvidia-power.conf"
 NVIDIA_POWER_UDEV = "etc/udev/rules.d/80-big-driver-manager-nvidia-power.rules"
+# What mhwd's NVIDIA profiles (video-nvidia*, video-hybrid-*-nvidia-*) and
+# mhwd-gpu --setmod nvidia write besides their packages. Their post_remove
+# undoes it, which a pacman removal of the packages never runs; left behind,
+# mhwd-gpu.conf keeps nouveau and drm blacklisted and no driver takes the card.
+MHWD_PROFILES = "var/lib/mhwd/local/pci"
+MHWD_NVIDIA_FILES = (
+    "etc/X11/mhwd.d/nvidia.conf",
+    "etc/udev/rules.d/90-mhwd-prime-powermanagement.rules",
+)
+MHWD_XORG_LINK = "etc/X11/xorg.conf.d/90-mhwd.conf"
+MHWD_NVIDIA_LINES = {
+    "etc/modprobe.d/mhwd-gpu.conf": (
+        "blacklist nouveau",
+        "blacklist ttm",
+        "blacklist drm_kms_helper",
+        "blacklist drm",
+        "options nvidia",
+    ),
+    "etc/modules-load.d/mhwd-gpu.conf": ("nvidia",),
+}
+_NVIDIA_USERSPACE = re.compile(r"nvidia(-\d+xx)?-utils")
 # An initramfs rebuild that failed after its files were cleared: kept until a
 # rebuild succeeds, since the files no longer show that one is owed.
 INITRAMFS_REBUILD_OWED = Path("/var/lib/big-driver-manager/initramfs-rebuild-owed")
@@ -217,6 +241,23 @@ def installed_kernels(root: Path = Path("/")) -> list[str]:
     return names
 
 
+def no_x11_session(root: Path = Path("/")) -> bool:
+    """The installed desktops offer Wayland sessions only (Plasma 6.8 and
+    GNOME 50 dropped their X11 ones): a driver without Wayland support leaves
+    no session to start."""
+
+    def sessions(kind: str) -> bool:
+        # The display managers' default data directories; a dangling link
+        # starts nothing.
+        return any(
+            entry.is_file()
+            for share in ("usr/local/share", "usr/share")
+            for entry in (root / share / kind).glob("*.desktop")
+        )
+
+    return sessions("wayland-sessions") and not sessions("xsessions")
+
+
 # --------------------------------------------------------------------------
 # NVIDIA driver choice
 # --------------------------------------------------------------------------
@@ -313,6 +354,9 @@ class NvidiaChoice:
     open_capable: bool = False
     # Branches that drive every chip, newest first.
     compatible: list[str] = field(default_factory=list)
+    # The branch that drives every chip but no session of the desktop: nouveau
+    # takes the card, and an installed copy of the branch is removed.
+    declined: str | None = None
 
 
 # Besides its own branch, a chip of the current driver still runs on 580xx,
@@ -504,6 +548,7 @@ def build_plan(
     broadcom_wl_ids: set[str] | None = None,
     installed: set[str] | None = None,
     nvidia_branch: str | None = None,
+    wayland_only: bool = False,
 ) -> GpuPlan:
     """Everything the machine needs, as packages, units and files.
 
@@ -511,6 +556,9 @@ def build_plan(
     (``pacman -Slq``); a wanted package outside it is reported, not installed,
     unless it is already in ``installed``. ``nvidia_branch`` replaces the
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
+    ``wayland_only``: the desktop has no X11 session, so a recommended branch
+    without Wayland support gives way to nouveau; ``nvidia_branch`` still
+    installs it.
     """
     display = display_devices(devices)
     nvidia = nvidia_gpus(devices)
@@ -533,6 +581,14 @@ def build_plan(
         choice = choose_nvidia(devices, chips if chips is not None else {})
         if nvidia_branch:
             force_branch(choice, nvidia_branch)
+        elif wayland_only and choice.branch and not BRANCHES[choice.branch].wayland:
+            plan.notes.append(
+                _(
+                    "NVIDIA {} has no Wayland support and no X11 session is "
+                    "installed: keeping nouveau"
+                ).format(choice.branch)
+            )
+            choice.declined, choice.branch = choice.branch, None
         plan.nvidia = choice
         for label in choice.unsupported:
             plan.notes.append(
@@ -565,7 +621,7 @@ def build_plan(
                 if choice.runtime_pm:
                     plan.files[NVIDIA_POWER_UDEV] = NVIDIA_POWER_UDEV_RULES
                     plan.files[NVIDIA_POWER_MODPROBE] = NVIDIA_POWER_MODPROBE_TEXT
-    elif plan.hybrid:
+    if plan.hybrid and not (plan.nvidia and plan.nvidia.branch):
         # Two GPUs on free drivers: still offer "launch on the other GPU".
         wanted.append("switcheroo-control")
         plan.services.append("switcheroo-control.service")
@@ -618,6 +674,37 @@ def repo_packages(
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def removal_breaks(packages: list[str], root: Path | None = None) -> set[str] | None:
+    """Installed packages whose dependencies removing ``packages`` would
+    break, as pacman's own dry run (``pacman -Rp``) decides, other providers
+    counted; None when pacman fails for another reason."""
+    cmd = ["pacman", "-Rp", "--print-format", "%n"]
+    cmd += (["--root", str(root)] if root else []) + packages
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env=subprocess_env(),
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        _logger.warning("pacman -Rp failed: %s", error)
+        return None
+    if result.returncode == 0:
+        return set()
+    # ":: removing nvidia-utils breaks dependency 'nvidia-utils' required by x"
+    broken = {
+        line.rsplit(" required by ", 1)[1].strip()
+        for line in result.stdout.splitlines()
+        if " breaks dependency " in line and " required by " in line
+    }
+    if not broken:
+        _logger.warning("pacman -Rp failed: %s", result.stderr.strip())
+    return broken or None
 
 
 def installed_packages(root: Path | None = None) -> set[str]:
@@ -675,11 +762,101 @@ def write_atomically(target: Path, content: str) -> None:
         raise
 
 
+def in_root(root: Path, relative: str, follow: bool = False) -> Path:
+    """``root / relative`` as a chroot into ``root`` sees it: a symbolic link
+    on the way, absolute or with "..", resolves inside ``root``, never into
+    the running system. The last component is followed only with ``follow``,
+    to read it; otherwise it is replaced or removed."""
+    if root == Path("/"):
+        return root / relative
+    asked = Path(relative)
+    pending = list(asked.parts if follow else asked.parent.parts)
+    resolved: list[str] = []
+    links = 0
+    while pending:
+        part = pending.pop(0)
+        if part == "..":
+            if resolved:
+                resolved.pop()
+            continue
+        path = root.joinpath(*resolved, part)
+        if not path.is_symlink():
+            resolved.append(part)
+            continue
+        links += 1
+        if links > 40:  # the kernel's own limit (ELOOP)
+            raise OSError(f"{root / relative}: too many levels of symbolic links")
+        link = Path(os.readlink(path))
+        parts = list(link.parts)
+        if link.is_absolute():
+            # The anchor is "//" for a link starting with exactly two slashes.
+            resolved, parts = [], parts[1:]
+        pending = parts + pending
+    if follow:
+        return root.joinpath(*resolved)
+    return root.joinpath(*resolved, asked.name)
+
+
+def remove_files(root: Path, relatives: list[str]) -> list[str]:
+    """Remove those of ``relatives`` that are files or links under ``root``;
+    the ones removed, in order. A link is not followed: its target may exist
+    only inside ``root``."""
+    removed = []
+    for relative in relatives:
+        target = in_root(root, relative)
+        if target.is_symlink() or target.is_file():
+            target.unlink()
+            removed.append(relative)
+    return removed
+
+
+def clear_mhwd_nvidia(root: Path, installed: set[str]) -> list[str]:
+    """Undo what mhwd's NVIDIA profiles set up, as their post_remove does, and
+    drop their records, once no NVIDIA driver is installed: nothing while one
+    is (mhwd's 390xx, which this module does not manage) or while the package
+    list is unknown (empty). Returns the files changed or removed."""
+    if not installed or any(_NVIDIA_USERSPACE.fullmatch(name) for name in installed):
+        return []
+    pattern = in_root(root, f"{MHWD_PROFILES}/video-*nvidia*")
+    profiles = sorted(p for p in pattern.parent.glob(pattern.name) if p.is_dir())
+    if not profiles:
+        return []
+    changed = remove_files(root, list(MHWD_NVIDIA_FILES))
+    link = in_root(root, MHWD_XORG_LINK)
+    if link.is_symlink() and os.readlink(link).endswith("/mhwd.d/nvidia.conf"):
+        link.unlink()
+        changed.append(MHWD_XORG_LINK)
+    for relative, prefixes in MHWD_NVIDIA_LINES.items():
+        target = in_root(root, relative)
+        if not target.is_file():
+            continue
+        lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
+        kept = [line for line in lines if not line.startswith(prefixes)]
+        if kept != lines:
+            write_atomically(target, "".join(kept))
+            changed.append(relative)
+    for profile in profiles:
+        shutil.rmtree(profile)
+        changed.append(str(profile.relative_to(root)))
+    return changed
+
+
+def is_written(target: Path, content: str) -> bool:
+    """``target`` already holds ``content`` as a file of its own: a link is
+    replaced, since in another root it would be read through the running
+    system."""
+    return (
+        not target.is_symlink()
+        and target.is_file()
+        and target.read_text(encoding="utf-8") == content
+    )
+
+
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
     written = []
     for relative, content in files.items():
-        target = root / relative
-        if target.is_file() and target.read_text(encoding="utf-8") == content:
+        target = in_root(root, relative)
+        if is_written(target, content):
             continue
         write_atomically(target, content)
         written.append(target)

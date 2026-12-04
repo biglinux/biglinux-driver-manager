@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -187,6 +187,13 @@ msgstr "{} 是執行中的核心。請以其他核心啟動電腦後再移除它
 #, python-brace-format
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr "NVIDIA {branch} 不支援此 GPU（相容：{compatible}）"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr "NVIDIA {} 不支援 Wayland，且系統未安裝 X11 工作階段：保留 nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -437,6 +444,14 @@ msgstr "此處不重建 initramfs"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"{} 的 initramfs 仍包含已移除的設定：請在該系統中重建它（mkinitcpio -P）。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "無法設定已安裝的 NVIDIA 驅動程式：{}"
 
@@ -449,6 +464,15 @@ msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr "使用軟體算圖後登入畫面仍未出現；不會再次重新啟動。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"這些套件需要 NVIDIA 驅動程式：{packages}。請先移除它們，或使用 --nvidia-"
+"branch {branch} 保留 NVIDIA {branch}。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -471,6 +495,14 @@ msgstr "已寫入 {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "開機顯示"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"只用 pacman 變更套件與檔案：不載入也不卸載任何模組（在另一個系統的 chroot "
+"中）"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -529,6 +561,10 @@ msgid "nothing"
 msgstr "無"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau 未接管 NVIDIA GPU。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "開放核心模組"
 
@@ -539,6 +575,10 @@ msgstr "僅開放原始碼驅動程式"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "pacman 設定，例如 Live 媒體的離線軟體庫"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr "pacman 無法檢查移除 NVIDIA 驅動程式會破壞什麼。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

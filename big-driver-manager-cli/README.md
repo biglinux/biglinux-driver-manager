@@ -129,7 +129,7 @@ reports the switch as failed. The interface does the same through
 big-driver-manager-cli gpu detect [--json]           # display controllers, kernels, VM
 big-driver-manager-cli gpu plan   [--free] [--json]  # what install would do
 big-driver-manager-cli gpu install [--free | --from-cmdline] [--nvidia-branch current|580xx|470xx]
-                                   [--root DIR] [--pmconfig FILE]
+                                   [--root DIR] [--pmconfig FILE] [--no-load]
 big-driver-manager-cli gpu remove                 # the NVIDIA proprietary driver, through Pamac
 big-driver-manager-cli gpu configure              # system files for the installed driver (root)
 big-driver-manager-cli gpu mode hybrid|nvidia|integrated
@@ -142,7 +142,7 @@ What `install` decides, and from where:
 | Question | Answer from |
 |---|---|
 | Which GPUs | `/sys/bus/pci/devices`, PCI class 0x03xx, by vendor ID |
-| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only); older → nouveau. Several chips: the oldest branch, open module only if all support it |
+| Which NVIDIA driver | NVIDIA's `supported-gpus.json` (nvidia-driver-assistant): no legacy branch → current driver with the open module; `580.xx` → `nvidia-580xx`; `470.xx` → `nvidia-470xx` (X11 only), or nouveau when the target has a Wayland session and no X11 one (a `wayland-sessions/*.desktop` entry and no `xsessions/*.desktop` one under `usr/local/share` or `usr/share`, dangling links left out) unless `--nvidia-branch 470xx` asks for it; older → nouveau. Several chips: the oldest branch, open module only if all support it |
 | Which module package | every installed kernel's `pkgbase` → `<pkgbase>-nvidia[-open\|-580xx\|-470xx]`; a kernel without one gets the `-dkms` driver and its headers. linux-big, linux-xanmod, linux-xanmod-lts and linuxNN(-comm) need nothing special |
 | Hybrid laptop | `nvidia-prime`, `switcheroo-control`; RTD3 power management when the chip supports it |
 | Virtual machine | VirtualBox, VMware or QEMU/KVM guest tools and their services |
@@ -152,19 +152,41 @@ On an installed system, `install` hands the plan's packages to Pamac in one
 transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
 applied it runs `gpu configure` as root, which also loads the module. `remove`
-hands `pamac remove` every package of the installed NVIDIA branch, plus
-`nvidia-prime`, and needs nothing after it. `install --free` refuses while the
+hands `pamac remove --no-orphans` every package of the installed NVIDIA
+branch, plus `nvidia-prime`, and needs nothing after it; live media remove
+them with `pacman -Rn`. Neither removes the dependencies left unused: a kernel
+installed as one would go with its module package. `install --free` refuses while the
 proprietary NVIDIA driver is installed: its module would still load at the
 next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
-(the installed NVIDIA packages the plan does not keep: another branch, or the
-other module flavour), `missing` (driver packages the repositories lack, which
-stop the install before Pamac runs) and `services`.
+(the installed NVIDIA packages the plan does not keep: another branch, the
+other module flavour, or the whole driver, with `nvidia-prime` and the
+branch's packages that depend on it, when nouveau takes its place), `missing`
+(driver packages the repositories lack, which stop the install before Pamac
+runs), `blocked` (other packages that removing `replace` would break, which
+stop the switch to nouveau; null when pacman cannot tell) and `services`.
+The switch to nouveau removes nothing when another package still needs the
+driver (CUDA): `pacman -Rp` decides, and the error names it. On live media nouveau then takes the card right away, with modesetting
+even when the boot entry set `nouveau.modeset=0`; an installed system loads
+it at the next boot.
+
+`--root DIR` changes another system from outside it: every file under `DIR`
+resolves as a chroot into it would see it, so a symbolic link never leads out
+of it, and the initramfs of `DIR` is that system's to rebuild, which `install`
+names when its files changed.
+
+`--no-load` is for inside a chroot of another system (`manjaro-chroot /mnt
+big-driver-manager-cli gpu install --no-load`): pacman installs, the files
+follow, the initramfs is rebuilt inside, and no module is loaded or unloaded
+in the running kernel.
 
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted
 nouveau fallback, loads the module (unless the mode is `integrated`), checks
 that the card took it and enables the plan's services; with none installed it
-removes the NVIDIA files, the GPU mode and the fallback, rebuilds the
+removes the NVIDIA files, what mhwd's NVIDIA profiles wrote (its
+`mhwd-gpu.conf` blacklists nouveau and drm, its Xorg file forces the NVIDIA
+driver; nothing while an NVIDIA driver, mhwd's 390xx included, is still
+installed), the GPU mode and the fallback, rebuilds the
 initramfs (not on live media) and enables the plan's services (the virtual
 machine tools, switcheroo-control). With a branch installed and no NVIDIA card
 (CUDA, an external GPU unplugged) it changes nothing.
@@ -250,6 +272,11 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   installed, switched or removed again; when the NVIDIA modules cannot be
   unloaded right away (the console holds nvidia_drm's framebuffer) the system
   restarts once. In the live session nothing persists and it never restarts.
+- An NVIDIA driver without Wayland support (470xx) where no X11 session is
+  installed starts no login screen, in software or not: under Plasma Login,
+  GDM, SDDM and greetd nouveau gets the card first, once per boot, as under
+  LightDM. Only when nouveau does not bind is the NVIDIA driver loaded back
+  and the login screen started again in software.
 
 A pacman hook (`big-driver-manager-kernel.hook`) runs `gpu check` whenever a
 kernel is installed or upgraded: on machines using the NVIDIA proprietary

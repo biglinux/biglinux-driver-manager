@@ -71,7 +71,7 @@ class TestPlanBookkeeping(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils"}
         self.assertNotIn(
             "lib32-nvidia-utils",
-            gpu_cli.packages_to_replace(plan, installed, ["linux-big"]),
+            gpu_cli.packages_to_replace(plan, installed, ["linux-big"])[0],
         )
 
     def test_replacement_keeps_what_the_plan_wants(self):
@@ -84,7 +84,7 @@ class TestPlanBookkeeping(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils", "linux-big-nvidia"}
         self.assertEqual(
             gpu_cli.packages_to_replace(plan, installed, ["linux-big"]),
-            ["linux-big-nvidia"],
+            (["linux-big-nvidia"], set()),
         )
 
     def test_essential_missing(self):
@@ -460,7 +460,7 @@ class TestPamacSteps(unittest.TestCase):
             ):
                 self.assertEqual(gpu_cli._remove(), 0)
         pamac.assert_not_called()
-        self.assertEqual(run.call_args.args[0][:3], ["pacman", "-Rns", "--noconfirm"])
+        self.assertEqual(run.call_args.args[0][:3], ["pacman", "-Rn", "--noconfirm"])
 
     def test_free_install_loads_no_nvidia_module(self):
         plan = gpu.GpuPlan(nvidia=None, install=["mesa"])
@@ -755,11 +755,19 @@ class TestPamacSteps(unittest.TestCase):
                 ),
                 patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
                 patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                # The running system's own files stay untouched.
+                patch.object(gpu_cli.gpu, "remove_files", return_value=[]),
+                patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
+                patch.object(
+                    gpu_cli.gpu_mode,
+                    "clear_mode",
+                    return_value=gpu_mode.ModeChange("none"),
+                ),
                 patch.object(gpu_cli, "_run", return_value=False),
                 patch.object(gpu_cli, "_error") as error,
             ):
                 self.assertFalse(gpu_cli._clear_persisted_fallback(Path("/")))
-                self.assertFalse(gpu_cli._clean_up_nvidia(root))
+                self.assertFalse(gpu_cli._clean_up_nvidia(Path("/"), {"mesa"}))
             self.assertEqual(error.call_count, 2)
             self.assertTrue(owed.exists())
 

@@ -1,6 +1,7 @@
 """The black screen guard: nouveau when the display never comes up."""
 
 import argparse
+import contextlib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +14,8 @@ VGA = 0x030000
 ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
 SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
+# NVIDIA unloaded and nouveau never bound (a failed probe).
+UNBOUND = [PciDevice("0000:01:00.0", "10de", "28a0", VGA)]
 
 
 def _leave_fallback_state(root: Path) -> None:
@@ -157,7 +160,14 @@ class TestDisplayFailed(unittest.TestCase):
         sessions=(),
         sddm_settings=SDDM_SETTINGS,
         live=False,
+        installed=frozenset({"nvidia-utils"}),
+        no_x11_session=True,
+        fell_back=None,
+        after=None,
+        recorded=None,
     ):
+        """``fell_back``: what the nouveau fallback returns, None when it must
+        not run; ``after``: the cards it leaves."""
         calls = []
         with TemporaryDirectory() as t:
             (Path(t) / display_manager).touch()
@@ -184,17 +194,38 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=scans),
-                patch.object(gpu_cli, "_fall_back") as fb,
+                patch.object(
+                    gpu_cli.gpu,
+                    "installed_packages",
+                    return_value=set(installed),
+                ),
+                patch.object(
+                    gpu_cli.gpu, "no_x11_session", return_value=no_x11_session
+                ),
+                # A test may patch the record itself, around this call.
+                patch.object(gpu_fallback, "recorded", return_value=recorded)
+                if recorded
+                else contextlib.nullcontext(),
+                patch.object(gpu_fallback, "persist", return_value=[]) as persist,
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_cli, "_error"),
+                patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
+                patch.object(
+                    gpu_cli.gpu,
+                    "scan_pci",
+                    side_effect=lambda: after if fb.called else scans,
+                ),
                 patch.object(
                     gpu_cli, "_run", side_effect=lambda c: calls.append(c) or True
                 ),
             ):
                 code = gpu_cli._display_failed()
+            self.persisted = persist.called
             self.safe_video = safe.read_text() if safe.exists() else None
             sddm = safe.with_name("sddm.conf")
             self.sddm = sddm.read_text() if sddm.exists() else None
-        fb.assert_not_called()  # the driver is never unloaded for a black screen
+        if fell_back is None:
+            fb.assert_not_called()  # the driver is never unloaded for a black screen
         return code, calls
 
     def test_software_first_for_every_gpu(self):
@@ -258,6 +289,41 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertEqual((code, calls), (0, []))
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
+
+    def test_470xx_without_x11_session_tries_nouveau_first(self):
+        """No login screen starts on 470xx without an X11 session, in software
+        or not: nouveau first; anything short of nouveau driving the card goes
+        on exactly as for any other driver."""
+        nvidia_470xx = frozenset({"nvidia-470xx-utils", "linux-big-nvidia-470xx"})
+        restart = [
+            ["systemctl", "reset-failed", "display-manager.service"],
+            ["systemctl", "restart", "--no-block", "display-manager.service"],
+        ]
+        software = [[str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"], *restart]
+        reload_nvidia = [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
+        for name, kwargs, expected in (
+            (
+                "nouveau binds",
+                {"fell_back": True, "after": ON_NOUVEAU},
+                [*restart, ["mkinitcpio", "-P"]],
+            ),
+            (
+                "nouveau does not bind",
+                {"fell_back": True, "after": UNBOUND},
+                [*reload_nvidia, *software],
+            ),
+            ("nouveau forbidden", {"fell_back": False}, software),
+            ("tried this boot", {"recorded": "earlier"}, software),
+            ("an X11 session", {"no_x11_session": False}, software),
+            ("nouveau already", {"scans": ON_NOUVEAU}, software),
+        ):
+            with self.subTest(name):
+                kwargs.setdefault("installed", nvidia_470xx)
+                code, calls = self._run(**kwargs)
+                self.assertEqual((code, calls), (0, expected))
+                bound = kwargs.get("after") is ON_NOUVEAU
+                self.assertEqual(self.safe_video is None, bound)
+                self.assertEqual(self.persisted, bound)
 
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)

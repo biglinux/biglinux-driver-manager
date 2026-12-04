@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -188,6 +188,15 @@ msgstr ""
 #, python-brace-format
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr "NVIDIA {branch}은(는) 이 GPU를 지원하지 않습니다(호환: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr ""
+"NVIDIA {}은(는) Wayland를 지원하지 않고 시스템에 설치된 X11 세션도 없어 "
+"nouveau를 유지합니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -447,6 +456,15 @@ msgstr "여기서는 initramfs를 다시 빌드하지 않습니다"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"{}의 initramfs에 제거한 설정이 아직 들어 있습니다: 그 시스템에서 다시 빌드하"
+"세요(mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "설치된 NVIDIA 드라이버를 설정할 수 없습니다: {}"
 
@@ -461,6 +479,15 @@ msgid ""
 msgstr ""
 "소프트웨어 렌더링으로도 로그인 화면이 나타나지 않았습니다. 다시 재시작하지 않"
 "습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"다음 패키지에는 NVIDIA 드라이버가 필요합니다: {packages}. 먼저 제거하거나 --"
+"nvidia-branch {branch}로 NVIDIA {branch}을(를) 유지하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -483,6 +510,14 @@ msgstr "{}을(를) 기록했습니다"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "부팅 디스플레이"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"pacman으로 패키지와 파일만 변경하며 모듈을 로드하거나 언로드하지 않음(다른 시"
+"스템의 chroot 안)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -543,6 +578,10 @@ msgid "nothing"
 msgstr "없음"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau가 NVIDIA GPU를 넘겨받지 못했습니다."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "오픈 커널 모듈"
 
@@ -553,6 +592,10 @@ msgstr "오픈 소스 드라이버만"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "pacman 구성, 예: 라이브 미디어의 오프라인 저장소"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr "pacman이 NVIDIA 드라이버 제거로 무엇이 깨지는지 확인하지 못했습니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

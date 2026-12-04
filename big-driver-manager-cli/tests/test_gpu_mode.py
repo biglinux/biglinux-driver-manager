@@ -7,6 +7,7 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import patch
 
 from core import gpu_cli, gpu_mode
@@ -43,6 +44,73 @@ class TestModes(unittest.TestCase):
             self.assertIn("0x00", (root / gpu_mode.MODE_MODPROBE).read_text())
             self.assertTrue(change.needs_initramfs)
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
+
+    def test_display_manager_found_through_a_link_in_the_target(self):
+        """Guards: regression: an absolute link on the way to the marker was
+        followed into the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-usr/bin").mkdir(parents=True)
+            (root / "target-usr/bin/sddm").write_text("")
+            (root / "usr").symlink_to("/target-usr")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
+
+    def test_links_resolve_inside_the_target_to_the_end(self):
+        """Guards: regression: a marker, the mode file or LightDM's folder as
+        an absolute link were read through the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "usr/bin").mkdir(parents=True)
+            # Exists in the running system, not in the target: no SDDM there.
+            (root / "usr/bin/sddm").symlink_to("/proc")
+            (root / "srv/lightdm").mkdir(parents=True)
+            (root / "srv/lightdm/lightdm.conf").write_text(
+                "[Seat:*]\ndisplay-setup-script=/usr/bin/x\n"
+            )
+            (root / "etc").mkdir()
+            (root / "etc/lightdm").symlink_to("/srv/lightdm")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertNotIn(gpu_mode.SDDM_DROPIN, change.written)
+            self.assertIn(gpu_mode.LIGHTDM_DROPIN, change.written)
+            self.assertTrue(any("lightdm.conf sets" in n for n in change.notes))
+
+            (root / "srv/mode").write_text("hybrid\n")
+            (root / gpu_mode.MODE_FILE).unlink()
+            (root / gpu_mode.MODE_FILE).symlink_to("/srv/mode")
+            self.assertEqual(gpu_mode.read_mode(root), "hybrid")
+
+    def test_marker_in_a_link_loop_is_absent(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "usr/bin").mkdir(parents=True)
+            (root / "usr/bin/sddm").symlink_to("/usr/bin/sddm")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertNotIn(gpu_mode.SDDM_DROPIN, change.written)
+            self.assertEqual(gpu_mode.read_mode(root), "nvidia")
+
+    def test_linked_mode_file_is_removed(self):
+        """Guards: regression: a managed link whose target exists only inside
+        the root was left, keeping the NVIDIA blacklist of integrated mode."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-only.conf").write_text("blacklist nvidia\n")
+            (root / gpu_mode.MODE_MODPROBE).parent.mkdir(parents=True)
+            (root / gpu_mode.MODE_MODPROBE).symlink_to("/target-only.conf")
+            change = gpu_mode.apply_mode("hybrid", HYBRID, root)
+            self.assertIn(gpu_mode.MODE_MODPROBE, change.removed)
+            self.assertFalse((root / gpu_mode.MODE_MODPROBE).is_symlink())
+            self.assertTrue(change.needs_initramfs)
+
+    def test_mode_read_where_it_was_written(self):
+        """Guards: regression: under a linked folder of another root the mode
+        was read from the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-etc").mkdir()
+            (root / "etc").symlink_to("/target-etc")
+            gpu_mode.apply_mode("integrated", HYBRID, root)
+            self.assertEqual(gpu_mode.read_mode(root), "integrated")
 
     def test_lightdm_conf_overriding_the_mode_is_reported(self):
         # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
@@ -330,13 +398,16 @@ class TestBranchSwitching(unittest.TestCase):
         }
         self.assertEqual(
             gpu_cli.packages_to_replace(self._plan(), installed, self.KERNELS),
-            [
-                "lib32-nvidia-utils",
-                "linux-big-nvidia-open",
-                "linux-xanmod-nvidia-open",
-                "nvidia-settings",
-                "nvidia-utils",
-            ],
+            (
+                [
+                    "lib32-nvidia-utils",
+                    "linux-big-nvidia-open",
+                    "linux-xanmod-nvidia-open",
+                    "nvidia-settings",
+                    "nvidia-utils",
+                ],
+                set(),
+            ),
         )
 
     def test_other_module_flavour_of_the_same_branch_is_replaced(self):
@@ -347,7 +418,7 @@ class TestBranchSwitching(unittest.TestCase):
         installed = {"nvidia-utils", "linux-big-nvidia", "linux-xanmod-nvidia"}
         self.assertEqual(
             gpu_cli.packages_to_replace(plan, installed, self.KERNELS),
-            ["linux-big-nvidia", "linux-xanmod-nvidia"],
+            (["linux-big-nvidia", "linux-xanmod-nvidia"], set()),
         )
 
     def test_nothing_replaced_when_already_right_or_on_free_drivers(self):
@@ -355,15 +426,265 @@ class TestBranchSwitching(unittest.TestCase):
 
         plan = self._plan()
         self.assertEqual(
-            gpu_cli.packages_to_replace(plan, set(plan.install), self.KERNELS), []
+            gpu_cli.packages_to_replace(plan, set(plan.install), self.KERNELS),
+            ([], set()),
         )
         self.assertEqual(
             gpu_cli.packages_to_replace(gpu.GpuPlan(), {"nvidia-utils"}, self.KERNELS),
-            [],
+            ([], set()),
         )
 
-    def _install(self, plan, installed, results):
-        args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch="580xx")
+    INSTALLED_470XX = frozenset(
+        {
+            "nvidia-470xx-utils",
+            "linux-big-nvidia-470xx",
+            "linux-xanmod-nvidia-470xx",
+            "nvidia-prime",
+            "mesa",
+        }
+    )
+    REMOVED_470XX = (
+        "linux-big-nvidia-470xx",
+        "linux-xanmod-nvidia-470xx",
+        "nvidia-470xx-utils",
+        "nvidia-prime",
+    )
+
+    def _nouveau_plan(self, install=()):
+        """A 470xx-only GPU on a desktop without an X11 session."""
+        from core import gpu
+
+        choice = gpu.NvidiaChoice(branch=None, compatible=["470xx"], declined="470xx")
+        return gpu.GpuPlan(nvidia=choice, kernels=self.KERNELS, install=list(install))
+
+    # Who needs what, for pacman's dry run: the branch's OpenCL packages and
+    # nvidia-prime; CUDA, no part of the branch, only where a test adds it.
+    REQUIRED_BY: ClassVar[dict[str, set[str]]] = {
+        "nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime"},
+        "opencl-nvidia-470xx": {"lib32-opencl-nvidia-470xx"},
+    }
+    DEPENDENTS_470XX = ("opencl-nvidia-470xx", "lib32-opencl-nvidia-470xx")
+
+    def _removal_breaks(self, extra=None):
+        """pacman -Rp: what removing ``packages`` leaves without a dependency."""
+        required_by = {**self.REQUIRED_BY, **(extra or {})}
+
+        def removal_breaks(packages, root=None):
+            needing = set().union(*(required_by.get(p, set()) for p in packages))
+            return needing - set(packages)
+
+        return patch.object(gpu_cli.gpu, "removal_breaks", side_effect=removal_breaks)
+
+    def test_nouveau_plan_replaces_driver_and_dependents(self):
+        with self._removal_breaks() as removal_breaks:
+            replaced, blocked = gpu_cli.packages_to_replace(
+                self._nouveau_plan(),
+                set(self.INSTALLED_470XX),
+                self.KERNELS,
+                Path("/mnt"),
+            )
+        self.assertEqual(replaced, [*self.REMOVED_470XX, *self.DEPENDENTS_470XX])
+        self.assertEqual(blocked, set())
+        # The target's own packages, not the running system's.
+        self.assertEqual(
+            {c.args[1] for c in removal_breaks.call_args_list}, {Path("/mnt")}
+        )
+
+    def test_nouveau_plan_removes_driver_and_files(self):
+        from core import gpu
+
+        with TemporaryDirectory() as t:
+            # The installer's target, from live media.
+            root = Path(t)
+            live = root / "livefs-pkgs.txt"
+            live.touch()
+            gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            with patch.object(gpu_cli, "LIVE_MARKER", live), self._removal_breaks():
+                code, commands = self._install(
+                    self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
+                )
+            self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
+        self.assertEqual(code, 0)
+        # No -s: a kernel installed as a dependency of its module package
+        # would go with it.
+        self.assertEqual(
+            commands,
+            [
+                [
+                    "pacman",
+                    "-Rn",
+                    "--noconfirm",
+                    "--root",
+                    t,
+                    *self.REMOVED_470XX,
+                    *self.DEPENDENTS_470XX,
+                ]
+            ],
+        )
+
+    def test_nouveau_plan_removes_through_pamac(self):
+        for install in ([], ["switcheroo-control"]):
+            with (
+                self.subTest(install=install),
+                self._removal_breaks() as removal_breaks,
+            ):
+                code, pamac, configure = self._install_with_pamac(
+                    self._nouveau_plan(install), set(self.INSTALLED_470XX)
+                )
+                self.assertEqual(code, 0)
+                # One dry run per round: the driver, OpenCL, its 32-bit
+                # package; none repeated for the answer.
+                self.assertEqual(removal_breaks.call_count, 3)
+                # Pamac's own setting would remove unused dependencies too.
+                request = [
+                    "remove",
+                    "--no-orphans",
+                    *self.REMOVED_470XX,
+                    *self.DEPENDENTS_470XX,
+                ]
+                if install:
+                    request += ["--install", *install]
+                pamac.assert_called_once_with(request)
+                configure.assert_called_once()
+
+    def test_nouveau_plan_stops_at_other_dependents(self):
+        """CUDA needs the driver: pacman would refuse, Pamac remove it too."""
+        cuda = {"nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime", "cuda"}}
+        with self._removal_breaks(cuda), patch.object(gpu_cli, "_error") as error:
+            code, commands = self._install(
+                self._nouveau_plan(), set(self.INSTALLED_470XX), []
+            )
+            pamac_code, pamac, configure = self._install_with_pamac(
+                self._nouveau_plan(), set(self.INSTALLED_470XX)
+            )
+        self.assertEqual((code, commands), (gpu_cli.EXIT_FAILED, []))
+        self.assertEqual(pamac_code, gpu_cli.EXIT_FAILED)
+        pamac.assert_not_called()
+        configure.assert_not_called()
+        self.assertIn("cuda", error.call_args.args[0])
+
+    def test_live_nouveau_plan_takes_the_card_with_modesetting(self):
+        """A live boot with nouveau.modeset=0 (the proprietary entry) left
+        nouveau loaded without a card: the plan that keeps it must bind it,
+        with modesetting, before the display manager starts."""
+        from core import gpu_fallback
+
+        unbound = [PciDevice("0000:01:00.0", "10de", "1004", VGA)]
+        bound = [PciDevice("0000:01:00.0", "10de", "1004", VGA, driver="nouveau")]
+        for after, expected in ((bound, 0), (unbound, gpu_cli.EXIT_FAILED)):
+            commands = []
+            args = argparse.Namespace(root=None, pmconfig=None, nvidia_branch=None)
+            with (
+                TemporaryDirectory() as t,
+                patch.object(gpu_cli, "LIVE_MARKER", Path(t)),
+                patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(gpu_cli.gpu, "scan_pci", side_effect=[unbound, after]),
+                patch.object(
+                    gpu_cli, "_cmdline_args", return_value=["nouveau.modeset=0"]
+                ),
+                patch.object(gpu_cli, "_integrated_mode", return_value=False),
+                patch.object(gpu_fallback, "clear_persisted", return_value=[]),
+                patch.object(gpu_fallback, "record"),
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_cli, "_print"),
+                patch.object(gpu_cli, "_error"),
+                patch.object(
+                    gpu_cli,
+                    "_run",
+                    side_effect=lambda c, commands=commands: commands.append(c) or True,
+                ),
+            ):
+                code = gpu_cli._install(args)
+            with self.subTest(bound=after is bound):
+                self.assertEqual(code, expected)
+                self.assertEqual(commands[-1], ["modprobe", "nouveau", "modeset=1"])
+
+    def test_no_load_changes_packages_and_files_only(self):
+        """Inside a chroot of another system (biglinux-grub-restore), / is
+        that system, while modprobe would reach the rescue system's kernel."""
+        from core import gpu_fallback
+
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(gpu_cli, "is_root", return_value=True),
+            patch.object(gpu_cli, "_install_with_pamac") as pamac,
+            patch.object(gpu_cli, "_install", return_value=0) as pacman,
+        ):
+            args = argparse.Namespace(
+                gpu_action="install",
+                argv=["gpu", "install", "--no-load"],
+                root=None,
+                pmconfig=None,
+                no_load=True,
+            )
+            gpu_cli.run(args)
+        pamac.assert_not_called()  # no Pamac daemon in a chroot, and as root
+        pacman.assert_called_once_with(args)
+
+        commands = []
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
+            patch.object(
+                gpu_cli.gpu,
+                "installed_packages",
+                return_value=set(self.INSTALLED_470XX),
+            ),
+            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(gpu_cli, "_clean_up_nvidia", return_value=True) as clean_up,
+            patch.object(gpu_fallback, "clear_persisted", return_value=[]),
+            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(gpu_cli, "_print"),
+            patch.object(
+                gpu_cli,
+                "_run",
+                side_effect=lambda c, commands=commands: commands.append(c) or True,
+            ),
+            self._removal_breaks(),
+        ):
+            code = gpu_cli._install(args)
+        self.assertEqual(code, 0)
+        self.assertEqual([c[:2] for c in commands], [["pacman", "-Rn"]])
+        clean_up.assert_called_once()
+
+    def test_plan_reads_the_target_sessions(self):
+        kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
+        chips = {
+            "1004": gpu_cli.gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset())
+        }
+        for x11, expected in ((False, None), (True, "470xx")):
+            with TemporaryDirectory() as t:
+                root = Path(t)
+                sessions = ["wayland-sessions/plasma.desktop"]
+                if x11:
+                    sessions.append("xsessions/plasmax11.desktop")
+                for relative in sessions:
+                    path = root / "usr/share" / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("[Desktop Entry]\n")
+                args = argparse.Namespace(
+                    root=root, pmconfig=None, free=False, nvidia_branch=None
+                )
+                with (
+                    patch.object(gpu_cli.gpu, "scan_pci", return_value=[kepler]),
+                    patch.object(gpu_cli.gpu, "repo_packages", return_value=set()),
+                    patch.object(
+                        gpu_cli.gpu, "detect_virtualization", return_value=None
+                    ),
+                    patch.object(
+                        gpu_cli.gpu, "load_supported_gpus", return_value=chips
+                    ),
+                ):
+                    plan = gpu_cli._build_plan(args, set(), ["linux-big"])
+            with self.subTest(x11=x11):
+                self.assertEqual(plan.nvidia.branch, expected)
+
+    def _install(self, plan, installed, results, root=None):
+        args = argparse.Namespace(root=root, pmconfig=None, nvidia_branch="580xx")
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
@@ -437,7 +758,13 @@ class TestBranchSwitching(unittest.TestCase):
         code, pamac, configure = self._remove(installed)
         self.assertEqual(code, 0)
         pamac.assert_called_once_with(
-            ["remove", "linux-big-nvidia-open", "nvidia-utils", "nvidia-prime"]
+            [
+                "remove",
+                "--no-orphans",
+                "linux-big-nvidia-open",
+                "nvidia-utils",
+                "nvidia-prime",
+            ]
         )
         # The package hook clears the files: no second password.
         configure.assert_not_called()
@@ -470,7 +797,7 @@ class TestBranchSwitching(unittest.TestCase):
             self.assertEqual(gpu_cli._remove(), 0)
         pamac.assert_not_called()
         command = run.call_args.args[0]
-        self.assertEqual(command[:3], ["pacman", "-Rns", "--noconfirm"])
+        self.assertEqual(command[:3], ["pacman", "-Rn", "--noconfirm"])
         self.assertEqual(sorted(command[3:]), ["linux-big-nvidia-open", "nvidia-utils"])
         configure.assert_called_once_with()
 
@@ -588,6 +915,49 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(info["missing"], [])
         self.assertEqual(info["services"], ["switcheroo-control.service"])
 
+    def test_plan_json_names_what_stops_the_switch(self):
+        """What install would refuse shows in the plan: another package that
+        needs the driver, or no answer from pacman at all."""
+        import io
+        import json
+        from contextlib import redirect_stdout
+
+        cuda = {"nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime", "cuda"}}
+        for name, breaks, blocked in (
+            ("cuda", self._removal_breaks(cuda), ["cuda"]),
+            (
+                "pacman failed",
+                patch.object(gpu_cli.gpu, "removal_breaks", return_value=None),
+                None,
+            ),
+        ):
+            out = io.StringIO()
+            args = argparse.Namespace(
+                gpu_action="plan", json=True, root=None, pmconfig=None
+            )
+            with (
+                self.subTest(name),
+                breaks,
+                patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
+                patch.object(
+                    gpu_cli.gpu,
+                    "installed_packages",
+                    return_value=set(self.INSTALLED_470XX),
+                ),
+                patch.object(
+                    gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS
+                ),
+            ):
+                with redirect_stdout(out):
+                    self.assertEqual(gpu_cli.run(args), 0)
+                with patch.object(gpu_cli, "_error"):
+                    code, pamac, _configure = self._install_with_pamac(
+                        self._nouveau_plan(), set(self.INSTALLED_470XX)
+                    )
+                self.assertEqual(json.loads(out.getvalue())["blocked"], blocked)
+                self.assertEqual(code, gpu_cli.EXIT_FAILED)
+                pamac.assert_not_called()
+
     def _configure(self, installed, plan=None):
         from core import gpu
 
@@ -616,7 +986,7 @@ class TestBranchSwitching(unittest.TestCase):
         code, _build, set_up, clean_up, services = self._configure({"mesa"})
         self.assertEqual(code, 0)
         set_up.assert_not_called()
-        clean_up.assert_called_once_with(Path("/"))
+        clean_up.assert_called_once_with(Path("/"), {"mesa"})
         services.assert_called_once()
 
     def test_unreadable_packages_change_nothing(self):
@@ -639,12 +1009,16 @@ class TestBranchSwitching(unittest.TestCase):
                 patch.object(gpu_cli, "_print"),
                 patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
                 patch.object(gpu_cli, "_run") as run,
+                patch.object(gpu_cli, "_note") as note,
                 patch.object(gpu_fallback, "clear_persisted", return_value=[]),
             ):
-                gpu_cli._clean_up_nvidia(root)
+                self.assertTrue(gpu_cli._clean_up_nvidia(root, {"mesa"}))
             self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
             self.assertIsNone(gpu_mode.read_mode(root))
-        run.assert_called_once_with(["mkinitcpio", "-P"])
+        # Another root's initramfs (a rescue system's --root): mkinitcpio here
+        # would rebuild the running system's, so the caller is told instead.
+        run.assert_not_called()
+        self.assertIn(str(root), note.call_args.args[0])
 
     def test_live_media_never_rebuild_the_initramfs(self):
         """The live system boots the initramfs of its medium."""
@@ -667,15 +1041,139 @@ class TestBranchSwitching(unittest.TestCase):
                     "clear_persisted",
                     return_value=[gpu_fallback.PERSIST_MODPROBE],
                 ),
+                patch.object(gpu_cli.gpu, "remove_files", return_value=[]),
+                patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
                 patch.object(gpu_cli, "_print"),
                 patch.object(gpu_cli, "_run", return_value=True) as run,
             ):
                 gpu_cli._apply_mode("integrated", Path("/"), live)
-                gpu_cli._clean_up_nvidia(Path(t))
+                gpu_cli._clean_up_nvidia(Path("/"), {"mesa"})
                 gpu_cli._clear_persisted_fallback(Path("/"))
             rebuilds = [c for c in run.call_args_list if c.args[0][0] == "mkinitcpio"]
             with self.subTest(live=live):
                 self.assertEqual(len(rebuilds), 0 if live else 3)
+
+    def test_clean_up_stays_inside_the_target(self):
+        """Guards: security refusal: a link in another system's tree resolves
+        inside it, as in a chroot, never into the running system."""
+        from core import gpu
+
+        conf = "big-driver-manager-nvidia.conf"
+        for kind in ("absolute", "double-slash", "dot-dot", "inside"):
+            with TemporaryDirectory() as t, TemporaryDirectory() as host:
+                root = Path(t)
+                (Path(host) / conf).write_text("nvidia\n")
+                inside = root / "usr/lib/modules-load.d"
+                inside.mkdir(parents=True)
+                (inside / conf).write_text("nvidia\n")
+                link = root / "etc/modules-load.d"
+                link.parent.mkdir(parents=True)
+                link.symlink_to(
+                    {
+                        "absolute": host,
+                        "double-slash": "/" + host,
+                        "dot-dot": "../" * len(root.parts) + host.lstrip("/"),
+                        "inside": "/usr/lib/modules-load.d",
+                    }[kind]
+                )
+                with (
+                    patch.object(gpu_cli, "_print"),
+                    patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                ):
+                    gpu_cli._clean_up_nvidia(root, {"mesa"})
+                    removed_inside = not (inside / conf).exists()
+                    written = gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "x\n"}, root)
+                with self.subTest(kind):
+                    self.assertEqual((Path(host) / conf).read_text(), "nvidia\n")
+                    self.assertEqual(removed_inside, kind == "inside")
+                    self.assertTrue(written[0].is_relative_to(root))
+
+    def test_link_to_the_same_text_is_replaced(self):
+        """Guards: regression: a link whose target in the running system held
+        the same text was kept, though inside the root it reads another file."""
+        from core import gpu
+
+        cases = (
+            (gpu_mode.NVIDIA_PRIMARY_XORG, gpu_mode.NVIDIA_PRIMARY_XORG_TEXT),
+            (gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_MODULES_LOAD_TEXT),
+        )
+        for relative, text in cases:
+            with TemporaryDirectory() as t, TemporaryDirectory() as host:
+                root = Path(t)
+                outside = Path(host) / "same.conf"
+                outside.write_text(text)
+                (root / relative).parent.mkdir(parents=True)
+                (root / relative).symlink_to(outside)
+                if relative == gpu_mode.NVIDIA_PRIMARY_XORG:
+                    gpu_mode.apply_mode("nvidia", HYBRID, root)
+                else:
+                    gpu.write_files({relative: text}, root)
+                with self.subTest(relative):
+                    self.assertFalse((root / relative).is_symlink())
+                    self.assertEqual((root / relative).read_text(), text)
+                    self.assertEqual(outside.read_text(), text)
+
+    def _mhwd_nvidia_root(self, root: Path) -> None:
+        """What mhwd's video-nvidia-470xx profile leaves on an installed system."""
+        for relative, text in (
+            ("var/lib/mhwd/local/pci/video-nvidia-470xx/MHWDCONFIG", "NAME=x\n"),
+            ("var/lib/mhwd/local/pci/video-linux/MHWDCONFIG", "NAME=y\n"),
+            (
+                "etc/modprobe.d/mhwd-gpu.conf",
+                (
+                    "##\n## Generated by mhwd\n##\n \nblacklist nouveau\n"
+                    "blacklist ttm\nblacklist drm_kms_helper\nblacklist drm\n"
+                    "options nvidia_drm modeset=1\noptions snd_hda_intel power_save=1\n"
+                ),
+            ),
+            ("etc/modules-load.d/mhwd-gpu.conf", "##\n \nnvidia\nnvidia-drm\n"),
+            ("etc/X11/mhwd.d/nvidia.conf", 'Section "Device"\n'),
+        ):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_text(text)
+        link = root / "etc/X11/xorg.conf.d/90-mhwd.conf"
+        link.parent.mkdir(parents=True)
+        link.symlink_to("/etc/X11/mhwd.d/nvidia.conf")
+
+    def test_clean_up_clears_mhwd_nvidia_settings(self):
+        """mhwd's post_remove never runs when pacman removes the packages:
+        its blacklist of nouveau and drm would leave no driver at all."""
+        for installed, cleared in (
+            ({"mesa"}, True),
+            # mhwd's 390xx, which this program does not manage, still in use.
+            ({"mesa", "nvidia-390xx-utils"}, False),
+            # The package list could not be read.
+            (set(), False),
+        ):
+            with TemporaryDirectory() as t:
+                root = Path(t)
+                self._mhwd_nvidia_root(root)
+                with (
+                    patch.object(gpu_cli, "_print"),
+                    patch.object(gpu_cli, "_note"),
+                    patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                ):
+                    gpu_cli._clean_up_nvidia(root, installed)
+                modprobe = (root / "etc/modprobe.d/mhwd-gpu.conf").read_text()
+                modules = (root / "etc/modules-load.d/mhwd-gpu.conf").read_text()
+                gone = [
+                    not (root / relative).exists()
+                    and not (root / relative).is_symlink()
+                    for relative in (
+                        "etc/X11/mhwd.d/nvidia.conf",
+                        "etc/X11/xorg.conf.d/90-mhwd.conf",
+                        "var/lib/mhwd/local/pci/video-nvidia-470xx",
+                    )
+                ]
+                with self.subTest(installed=sorted(installed)):
+                    self.assertEqual(gone, [cleared] * 3)
+                    self.assertEqual("nouveau" not in modprobe, cleared)
+                    self.assertEqual("nvidia" not in modules, cleared)
+                    # What mhwd did not write, and its other profile, stay.
+                    self.assertIn("options snd_hda_intel power_save=1", modprobe)
+                    self.assertTrue(
+                        (root / "var/lib/mhwd/local/pci/video-linux").is_dir()
+                    )
 
     def test_clear_mode_removes_every_mode_file(self):
         with TemporaryDirectory() as t:

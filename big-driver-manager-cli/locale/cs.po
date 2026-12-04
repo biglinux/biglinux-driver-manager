@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -187,6 +187,15 @@ msgstr "{} je běžící jádro. Pro jeho odebrání spusťte počítač s jiný
 #, python-brace-format
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr "NVIDIA {branch} tento GPU neovládá (kompatibilní: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr ""
+"NVIDIA {} nepodporuje Wayland a není nainstalována žádná relace X11: "
+"ponechává se nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -449,6 +458,15 @@ msgstr "Initramfs se zde znovu nesestavuje"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"initramfs systému {} stále obsahuje odebraná nastavení: sestavte jej tam "
+"znovu (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Nainstalovaný ovladač NVIDIA nelze nastavit: {}"
 
@@ -463,6 +481,15 @@ msgid ""
 msgstr ""
 "Přihlašovací obrazovka se nezobrazila ani se softwarovým vykreslováním; "
 "znovu se nerestartuje."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"Tyto balíčky potřebují ovladač NVIDIA: {packages}. Nejprve je odeberte, nebo "
+"ponechte NVIDIA {branch} pomocí --nvidia-branch {branch}."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -485,6 +512,14 @@ msgstr "Zapsáno: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "displej při startu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"měnit jen balíčky a soubory, pomocí pacman: žádný modul se nezavádí ani "
+"neuvolňuje (uvnitř chrootu jiného systému)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -547,6 +582,10 @@ msgid "nothing"
 msgstr "nic"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau nepřevzal GPU NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "otevřený modul jádra"
 
@@ -557,6 +596,10 @@ msgstr "pouze ovladače s otevřeným zdrojovým kódem"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "konfigurace pacman, např. offline repozitář živého média"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr "pacman nemohl ověřit, co by odebrání ovladače NVIDIA narušilo."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

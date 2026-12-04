@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -191,6 +191,15 @@ msgstr ""
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr ""
 "Ο οδηγός NVIDIA {branch} δεν υποστηρίζει αυτή τη GPU (συμβατοί: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr ""
+"Ο οδηγός NVIDIA {} δεν υποστηρίζει Wayland και δεν είναι εγκατεστημένη καμία "
+"συνεδρία X11: διατηρείται το nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -460,6 +469,15 @@ msgstr "Το initramfs δεν αναδημιουργείται εδώ"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"Το initramfs του {} περιέχει ακόμη τις ρυθμίσεις που αφαιρέθηκαν: "
+"αναδημιουργήστε το εκεί (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Δεν είναι δυνατή η ρύθμιση του εγκατεστημένου οδηγού NVIDIA: {}"
 
@@ -476,6 +494,15 @@ msgid ""
 msgstr ""
 "Η οθόνη σύνδεσης δεν εμφανίστηκε ούτε με απόδοση λογισμικού· δεν θα "
 "επανεκκινηθεί ξανά."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"Αυτά τα πακέτα χρειάζονται τον οδηγό NVIDIA: {packages}. Πρώτα αφαιρέστε τα "
+"ή διατηρήστε τον NVIDIA {branch} με --nvidia-branch {branch}."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -498,6 +525,14 @@ msgstr "Εγγράφηκε: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "οθόνη εκκίνησης"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"αλλαγή μόνο πακέτων και αρχείων, με το pacman: καμία μονάδα δεν φορτώνεται ή "
+"αποφορτώνεται (μέσα σε chroot άλλου συστήματος)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -560,6 +595,10 @@ msgid "nothing"
 msgstr "τίποτα"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "Το nouveau δεν ανέλαβε την GPU της NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "ανοιχτή μονάδα πυρήνα"
 
@@ -571,6 +610,11 @@ msgstr "μόνο οδηγοί ανοιχτού κώδικα"
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr ""
 "διαμόρφωση pacman, π.χ. το αποθετήριο εκτός σύνδεσης του ζωντανού μέσου"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr ""
+"Το pacman δεν μπόρεσε να ελέγξει τι χαλάει η αφαίρεση του οδηγού NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

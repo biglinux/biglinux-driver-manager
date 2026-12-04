@@ -27,6 +27,9 @@ from core.gpu import (
     VENDOR_NVIDIA,
     PciDevice,
     display_devices,
+    in_root,
+    is_written,
+    remove_files,
     write_atomically,
 )
 from core.i18n import _
@@ -143,7 +146,8 @@ def read_mode(root: Path = Path("/")) -> str | None:
     """The recorded mode, or None. Understands biglinux-gpu-manager's file."""
     for relative in (MODE_FILE, LEGACY_MODE_FILE):
         try:
-            value = (root / relative).read_text(encoding="utf-8").strip()
+            value = in_root(root, relative, follow=True).read_text(encoding="utf-8")
+            value = value.strip()
         except OSError:
             continue
         if value in MODES:
@@ -168,24 +172,20 @@ def apply_mode(
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
-    for relative in sorted(_ALL_FILES - set(wanted)):
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            change.removed.append(relative)
+    absent = {
+        relative for relative, marker in _DM_FILES.items() if not _present(root, marker)
+    }
+    change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
     for relative, content in wanted.items():
-        marker = _DM_FILES.get(relative)
-        if marker and not (root / marker).exists():
+        if relative in absent:
             continue
-        target = root / relative
-        if target.is_file() and target.read_text(encoding="utf-8") == content:
+        target = in_root(root, relative)
+        if is_written(target, content):
             continue
         write_atomically(target, content)
         change.written.append(relative)
-    write_atomically(root / MODE_FILE, mode + "\n")
-    legacy = root / LEGACY_MODE_FILE
-    if legacy.is_file():
-        legacy.unlink()
+    write_atomically(in_root(root, MODE_FILE), mode + "\n")
+    remove_files(root, [LEGACY_MODE_FILE])
     if mode != "integrated":
         change.services.append("switcheroo-control.service")
     if mode == "nvidia":
@@ -195,7 +195,8 @@ def apply_mode(
                 "the integrated GPU on the screen"
             )
         )
-        if (root / LIGHTDM_DROPIN).is_file() and _lightdm_conf_sets_setup_script(root):
+        dropin = in_root(root, LIGHTDM_DROPIN, follow=True)
+        if dropin.is_file() and _lightdm_conf_sets_setup_script(root):
             change.notes.append(
                 _(
                     "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM "
@@ -208,10 +209,18 @@ def apply_mode(
     return change
 
 
+def _present(root: Path, marker: str) -> bool:
+    try:
+        return in_root(root, marker, follow=True).exists()
+    except OSError:  # a loop of links: no display manager starts from there
+        return False
+
+
 def _lightdm_conf_sets_setup_script(root: Path) -> bool:
     """lightdm.conf, read after lightdm.conf.d, sets a seat's display-setup-script."""
     try:
-        text = (root / "etc/lightdm/lightdm.conf").read_text(encoding="utf-8")
+        conf = in_root(root, "etc/lightdm/lightdm.conf", follow=True)
+        text = conf.read_text(encoding="utf-8")
     except OSError:
         return False
     section = ""
@@ -233,9 +242,7 @@ def _lightdm_conf_sets_setup_script(root: Path) -> bool:
 def clear_mode(root: Path = Path("/")) -> ModeChange:
     """Remove every mode file: the NVIDIA driver is gone."""
     change = ModeChange(mode="none")
-    for relative in sorted(_ALL_FILES | {MODE_FILE, LEGACY_MODE_FILE}):
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            change.removed.append(relative)
+    change.removed = remove_files(
+        root, sorted(_ALL_FILES | {MODE_FILE, LEGACY_MODE_FILE})
+    )
     return change

@@ -12,7 +12,10 @@ to nouveau where the display manager reads the software settings (Plasma
 Login, GDM, SDDM, greetd): the login screen is started again drawn in
 software (Mesa's llvmpipe), which needs no module unloaded and works on every
 GPU. Under the others the NVIDIA driver alone is blamed and nouveau takes the
-card, for this boot and the next ones (``persist``).
+card, for this boot and the next ones (``persist``). An NVIDIA driver without
+Wayland support where no X11 session is installed gets nouveau first under
+the former too; only when nouveau does not bind is it loaded back and the
+login screen drawn in software.
 
 nouveau can only come back if the kernel command line does not forbid it:
 ``module_blacklist=nouveau`` refuses every load, ``modprobe.blacklist=`` and
@@ -25,7 +28,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices, write_atomically
+from core.gpu import (
+    VENDOR_NVIDIA,
+    PciDevice,
+    display_devices,
+    remove_files,
+    write_atomically,
+)
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
@@ -126,6 +135,13 @@ def nvidia_in_use(devices: list[PciDevice]) -> bool:
     )
 
 
+def nouveau_drives(devices: list[PciDevice]) -> bool:
+    """Every NVIDIA display controller is bound to nouveau, which binds only
+    with modesetting on."""
+    cards = [d for d in display_devices(devices) if d.vendor == VENDOR_NVIDIA]
+    return bool(cards) and all(d.driver == "nouveau" for d in cards)
+
+
 def visible_session(
     sessions: list[dict[str, str]],
     draws: Callable[[str], bool] = lambda uid: True,
@@ -167,12 +183,9 @@ def persist(root: Path, reason: str) -> list[str]:
 
 def clear_persisted(root: Path) -> list[str]:
     """Give the NVIDIA driver its chance again. Returns the files removed."""
-    removed = []
-    for relative in (PERSIST_MODPROBE, PERSIST_MODULES_LOAD, PERSIST_REASON):
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            removed.append(relative)
+    removed = remove_files(
+        root, [PERSIST_MODPROBE, PERSIST_MODULES_LOAD, PERSIST_REASON]
+    )
     return removed + forget_safe_video(root)
 
 
@@ -231,13 +244,7 @@ SAFE_VIDEO_REMEMBERED = (
 
 def forget_safe_video(root: Path) -> list[str]:
     """The next boots try the hardware driver again. Returns the files removed."""
-    removed = []
-    for relative in SAFE_VIDEO_REMEMBERED:
-        target = root / relative
-        if target.is_file():
-            target.unlink()
-            removed.append(relative)
-    return removed
+    return remove_files(root, list(SAFE_VIDEO_REMEMBERED))
 
 
 def _sddm_greeter_environment(path: Path) -> list[str] | None:

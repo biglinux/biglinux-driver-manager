@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -192,6 +192,15 @@ msgstr ""
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr ""
 "NVIDIA {branch} ne prend pas en charge ce GPU (compatibles : {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr ""
+"NVIDIA {} ne prend pas en charge Wayland et aucune session X11 n'est "
+"installée : nouveau est conservé"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -456,6 +465,15 @@ msgstr "L'initramfs n'est pas reconstruit ici"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"L'initramfs de {} contient encore les réglages supprimés : reconstruisez-le "
+"là-bas (mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Impossible de configurer le pilote NVIDIA installé : {}"
 
@@ -470,6 +488,15 @@ msgid ""
 msgstr ""
 "L'écran de connexion n'est pas apparu non plus avec le rendu logiciel ; il "
 "ne sera pas redémarré à nouveau."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"Ces paquets ont besoin du pilote NVIDIA : {packages}. Supprimez-les d'abord, "
+"ou conservez NVIDIA {branch} avec --nvidia-branch {branch}."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -492,6 +519,14 @@ msgstr "Écrit : {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "affichage au démarrage"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"ne modifie que les paquets et les fichiers, avec pacman : aucun module n'est "
+"chargé ni déchargé (dans un chroot d'un autre système)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -555,6 +590,10 @@ msgid "nothing"
 msgstr "rien"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau n'a pas pris le contrôle du GPU NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "module noyau ouvert"
 
@@ -565,6 +604,11 @@ msgstr "pilotes open source uniquement"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "configuration de pacman, par ex. le dépôt hors ligne du support live"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr ""
+"pacman n'a pas pu vérifier ce que casse la suppression du pilote NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"

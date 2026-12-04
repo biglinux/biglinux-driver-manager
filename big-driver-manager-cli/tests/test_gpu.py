@@ -215,6 +215,72 @@ class TestPlan(unittest.TestCase):
         self.assertIn("linux618-nvidia-470xx", plan.install)
         self.assertTrue(any("Wayland" in note for note in plan.notes))
 
+    def test_kepler_without_x11_session_keeps_nouveau(self):
+        for wayland_only, branch, expected in (
+            (False, None, "470xx"),
+            (True, None, None),
+            (True, "470xx", "470xx"),
+        ):
+            with self.subTest(wayland_only=wayland_only, branch=branch):
+                plan = plan_for(
+                    [KEPLER], wayland_only=wayland_only, nvidia_branch=branch
+                )
+                self.assertEqual(plan.nvidia.branch, expected)
+                nvidia = [p for p in plan.install if "nvidia" in p]
+                self.assertEqual(bool(nvidia), expected is not None)
+                self.assertEqual(gpu.NVIDIA_MODULES_LOAD in plan.files, bool(expected))
+                self.assertEqual(plan.nvidia.declined, None if expected else "470xx")
+                if not expected:
+                    self.assertTrue(any("nouveau" in note for note in plan.notes))
+
+    def test_declined_hybrid_keeps_free_gpu_switching(self):
+        plan = plan_for([INTEL, KEPLER], wayland_only=True)
+        self.assertEqual(plan.nvidia.declined, "470xx")
+        self.assertIn("switcheroo-control", plan.install)
+        self.assertNotIn("nvidia-prime", plan.install)
+        self.assertIn("switcheroo-control.service", plan.services)
+
+    def test_wayland_only_keeps_wayland_branches(self):
+        plan = plan_for([PASCAL], wayland_only=True)
+        self.assertEqual((plan.nvidia.branch, plan.nvidia.declined), ("580xx", None))
+
+    def test_no_x11_session(self):
+        plasma = "usr/share/wayland-sessions/plasma.desktop"
+        plasma_x11 = "usr/share/xsessions/plasmax11.desktop"
+        gnome = "usr/share/wayland-sessions/gnome.desktop"
+        gnome_x11 = "usr/share/xsessions/gnome-xorg.desktop"
+        xfce = "usr/share/xsessions/xfce.desktop"
+        for sessions, expected in (
+            ((plasma,), True),
+            ((gnome,), True),
+            ((plasma, gnome), True),
+            ((plasma, plasma_x11), False),
+            ((gnome, gnome_x11), False),
+            ((plasma, gnome, xfce), False),
+            ((xfce,), False),
+            # SDDM and GDM read /usr/local/share too.
+            ((plasma, "usr/local/share/xsessions/i3.desktop"), False),
+            (("usr/local/share/wayland-sessions/sway.desktop",), True),
+            # A dangling link ("@") is no session.
+            ((plasma, "usr/share/xsessions/gone.desktop@"), True),
+            (("usr/share/wayland-sessions/gone.desktop@",), False),
+            # An empty session directory, then none at all.
+            (("usr/share/wayland-sessions/",), False),
+            ((), False),
+        ):
+            with self.subTest(sessions=sessions), TemporaryDirectory() as t:
+                for relative in sessions:
+                    path = Path(t) / relative.removesuffix("@")
+                    if relative.endswith("/"):
+                        path.mkdir(parents=True)
+                        continue
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    if relative.endswith("@"):
+                        path.symlink_to(Path(t) / "nonexistent.desktop")
+                    else:
+                        path.write_text("[Desktop Entry]\n")
+                self.assertEqual(gpu.no_x11_session(Path(t)), expected)
+
     def test_fermi_keeps_nouveau(self):
         plan = plan_for([INTEL, FERMI])
         self.assertNotIn("nvidia-utils", plan.install)
@@ -394,6 +460,45 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
+    def test_removal_breaks_reads_pacman_dry_run(self):
+        # pacman -Rp under LC_ALL=C: each broken dependency on stdout.
+        broken = (
+            ":: removing nvidia-470xx-utils breaks dependency "
+            "'nvidia-470xx-utils' required by opencl-nvidia-470xx\n"
+            ":: removing nvidia-470xx-utils breaks dependency "
+            "'nvidia-utils>=470' required by cuda\n"
+            ":: removing lib32-nvidia-470xx-utils breaks dependency "
+            "'lib32-nvidia-470xx-utils' required by lib32-opencl-nvidia-470xx\n"
+        )
+        packages = ["nvidia-470xx-utils", "lib32-nvidia-470xx-utils"]
+        for returncode, stdout, stderr, expected in (
+            (0, "nvidia-470xx-utils\nlib32-nvidia-470xx-utils\n", "", set()),
+            (
+                1,
+                broken,
+                "error: failed to prepare transaction\n",
+                {"opencl-nvidia-470xx", "cuda", "lib32-opencl-nvidia-470xx"},
+            ),
+            # Anything else is no answer, never "nothing breaks".
+            (1, "", "error: target not found: nvidia-470xx-utils\n", None),
+        ):
+            result = unittest.mock.Mock(
+                returncode=returncode, stdout=stdout, stderr=stderr
+            )
+            with (
+                self.subTest(returncode=returncode, stdout=stdout[:20]),
+                unittest.mock.patch.object(
+                    gpu.subprocess, "run", return_value=result
+                ) as run,
+            ):
+                self.assertEqual(gpu.removal_breaks(packages, Path("/mnt")), expected)
+                self.assertEqual(
+                    run.call_args.args[0],
+                    ["pacman", "-Rp", "--print-format", "%n", "--root", "/mnt"]
+                    + packages,
+                )
+                self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
+
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"

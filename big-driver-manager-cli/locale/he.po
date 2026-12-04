@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-11-29 00:25-0300\n"
+"POT-Creation-Date: 2026-12-03 14:54-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -187,6 +187,13 @@ msgstr "{} היא הליבה הפועלת. יש להפעיל את המחשב ע�
 #, python-brace-format
 msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
 msgstr "NVIDIA {branch} אינו תומך ב-GPU זה (תואמים: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/gpu.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr "NVIDIA {} אינו תומך ב-Wayland ולא מותקנת הפעלת X11: נשאר nouveau"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -443,6 +450,15 @@ msgstr "ה-initramfs אינו נבנה מחדש כאן"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"ה-initramfs של {} עדיין מכיל את ההגדרות שהוסרו: יש לבנות אותו מחדש שם "
+"(mkinitcpio -P)."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "לא ניתן להגדיר את מנהל ההתקן המותקן של NVIDIA: {}"
 
@@ -455,6 +471,15 @@ msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr "מסך הכניסה לא הופיע גם בעיבוד תוכנה; הוא לא יופעל מחדש שוב."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"החבילות האלה צריכות את מנהל ההתקן של NVIDIA: {packages}. יש להסיר אותן קודם, "
+"או להשאיר את NVIDIA {branch} עם --nvidia-branch {branch}."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
@@ -477,6 +502,14 @@ msgstr "נכתב: {}"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "boot display"
 msgstr "תצוגת אתחול"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"change packages and files only, with pacman: no module is loaded or unloaded "
+"(inside a chroot of another system)"
+msgstr ""
+"שינוי חבילות וקבצים בלבד, באמצעות pacman: אף מודול אינו נטען או נפרק (בתוך "
+"chroot של מערכת אחרת)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
@@ -536,6 +569,10 @@ msgid "nothing"
 msgstr "כלום"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau לא השתלט על ה-GPU של NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
 msgstr "מודול ליבה פתוח"
 
@@ -546,6 +583,10 @@ msgstr "מנהלי התקנים בקוד פתוח בלבד"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "תצורת pacman, למשל המאגר הלא מקוון של המדיה החיה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "pacman could not check what removing the NVIDIA driver breaks."
+msgstr "pacman לא הצליח לבדוק מה הסרת מנהל ההתקן של NVIDIA תשבור."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "proprietary kernel module"
