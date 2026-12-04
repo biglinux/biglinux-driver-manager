@@ -29,6 +29,7 @@ from core.gpu import (
     PciDevice,
     display_devices,
     in_root,
+    is_written,
     remove_files,
     write_atomically,
 )
@@ -178,7 +179,7 @@ def apply_mode(
         if marker and not os.path.lexists(in_root(root, marker)):
             continue
         target = in_root(root, relative)
-        if target.is_file() and target.read_text(encoding="utf-8") == content:
+        if is_written(target, content):
             continue
         write_atomically(target, content)
         change.written.append(relative)

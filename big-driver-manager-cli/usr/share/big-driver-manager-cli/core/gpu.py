@@ -835,11 +835,22 @@ def clear_mhwd_nvidia(root: Path, installed: set[str]) -> list[str]:
     return changed
 
 
+def is_written(target: Path, content: str) -> bool:
+    """``target`` already holds ``content`` as a file of its own: a link is
+    replaced, since in another root it would be read through the running
+    system."""
+    return (
+        not target.is_symlink()
+        and target.is_file()
+        and target.read_text(encoding="utf-8") == content
+    )
+
+
 def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
     written = []
     for relative, content in files.items():
         target = in_root(root, relative)
-        if target.is_file() and target.read_text(encoding="utf-8") == content:
+        if is_written(target, content):
             continue
         write_atomically(target, content)
         written.append(target)

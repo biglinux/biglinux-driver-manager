@@ -1031,6 +1031,31 @@ class TestBranchSwitching(unittest.TestCase):
                     self.assertEqual(removed_inside, kind == "inside")
                     self.assertTrue(written[0].is_relative_to(root))
 
+    def test_link_to_the_same_text_is_replaced(self):
+        """Guards: regression: a link whose target in the running system held
+        the same text was kept, though inside the root it reads another file."""
+        from core import gpu
+
+        cases = (
+            (gpu_mode.NVIDIA_PRIMARY_XORG, gpu_mode.NVIDIA_PRIMARY_XORG_TEXT),
+            (gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_MODULES_LOAD_TEXT),
+        )
+        for relative, text in cases:
+            with TemporaryDirectory() as t, TemporaryDirectory() as host:
+                root = Path(t)
+                outside = Path(host) / "same.conf"
+                outside.write_text(text)
+                (root / relative).parent.mkdir(parents=True)
+                (root / relative).symlink_to(outside)
+                if relative == gpu_mode.NVIDIA_PRIMARY_XORG:
+                    gpu_mode.apply_mode("nvidia", HYBRID, root)
+                else:
+                    gpu.write_files({relative: text}, root)
+                with self.subTest(relative):
+                    self.assertFalse((root / relative).is_symlink())
+                    self.assertEqual((root / relative).read_text(), text)
+                    self.assertEqual(outside.read_text(), text)
+
     def _mhwd_nvidia_root(self, root: Path) -> None:
         """What mhwd's video-nvidia-470xx profile leaves on an installed system."""
         for relative, text in (
