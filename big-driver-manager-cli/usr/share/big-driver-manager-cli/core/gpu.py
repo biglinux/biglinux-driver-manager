@@ -621,7 +621,7 @@ def build_plan(
                 if choice.runtime_pm:
                     plan.files[NVIDIA_POWER_UDEV] = NVIDIA_POWER_UDEV_RULES
                     plan.files[NVIDIA_POWER_MODPROBE] = NVIDIA_POWER_MODPROBE_TEXT
-    elif plan.hybrid:
+    if plan.hybrid and not (plan.nvidia and plan.nvidia.branch):
         # Two GPUs on free drivers: still offer "launch on the other GPU".
         wanted.append("switcheroo-control")
         plan.services.append("switcheroo-control.service")

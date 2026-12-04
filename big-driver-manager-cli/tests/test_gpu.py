@@ -233,6 +233,13 @@ class TestPlan(unittest.TestCase):
                 if not expected:
                     self.assertTrue(any("nouveau" in note for note in plan.notes))
 
+    def test_declined_hybrid_keeps_free_gpu_switching(self):
+        plan = plan_for([INTEL, KEPLER], wayland_only=True)
+        self.assertEqual(plan.nvidia.declined, "470xx")
+        self.assertIn("switcheroo-control", plan.install)
+        self.assertNotIn("nvidia-prime", plan.install)
+        self.assertIn("switcheroo-control.service", plan.services)
+
     def test_wayland_only_keeps_wayland_branches(self):
         plan = plan_for([PASCAL], wayland_only=True)
         self.assertEqual((plan.nvidia.branch, plan.nvidia.declined), ("580xx", None))
