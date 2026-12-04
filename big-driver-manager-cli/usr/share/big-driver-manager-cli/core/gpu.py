@@ -762,14 +762,15 @@ def write_atomically(target: Path, content: str) -> None:
         raise
 
 
-def in_root(root: Path, relative: str) -> Path:
+def in_root(root: Path, relative: str, follow: bool = False) -> Path:
     """``root / relative`` as a chroot into ``root`` sees it: a symbolic link
     on the way, absolute or with "..", resolves inside ``root``, never into
-    the running system. The last component is not followed: it is replaced
-    or removed."""
+    the running system. The last component is followed only with ``follow``,
+    to read it; otherwise it is replaced or removed."""
     if root == Path("/"):
         return root / relative
-    pending = list(Path(relative).parent.parts)
+    asked = Path(relative)
+    pending = list(asked.parts if follow else asked.parent.parts)
     resolved: list[str] = []
     links = 0
     while pending:
@@ -791,7 +792,9 @@ def in_root(root: Path, relative: str) -> Path:
             # The anchor is "//" for a link starting with exactly two slashes.
             resolved, parts = [], parts[1:]
         pending = parts + pending
-    return root.joinpath(*resolved, Path(relative).name)
+    if follow:
+        return root.joinpath(*resolved)
+    return root.joinpath(*resolved, asked.name)
 
 
 def remove_files(root: Path, relatives: list[str]) -> list[str]:

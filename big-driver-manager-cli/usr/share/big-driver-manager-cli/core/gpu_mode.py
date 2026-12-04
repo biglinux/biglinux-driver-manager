@@ -18,7 +18,6 @@ mode file is still read so existing choices survive the move.
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -147,7 +146,8 @@ def read_mode(root: Path = Path("/")) -> str | None:
     """The recorded mode, or None. Understands biglinux-gpu-manager's file."""
     for relative in (MODE_FILE, LEGACY_MODE_FILE):
         try:
-            value = in_root(root, relative).read_text(encoding="utf-8").strip()
+            value = in_root(root, relative, follow=True).read_text(encoding="utf-8")
+            value = value.strip()
         except OSError:
             continue
         if value in MODES:
@@ -172,11 +172,15 @@ def apply_mode(
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
+    # Read before any change, so a marker that cannot be resolved changes nothing.
+    absent = {
+        relative
+        for relative, marker in _DM_FILES.items()
+        if not in_root(root, marker, follow=True).exists()
+    }
     change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
     for relative, content in wanted.items():
-        marker = _DM_FILES.get(relative)
-        # A link as the marker is the display manager installed all the same.
-        if marker and not os.path.lexists(in_root(root, marker)):
+        if relative in absent:
             continue
         target = in_root(root, relative)
         if is_written(target, content):
@@ -194,7 +198,8 @@ def apply_mode(
                 "the integrated GPU on the screen"
             )
         )
-        if (root / LIGHTDM_DROPIN).is_file() and _lightdm_conf_sets_setup_script(root):
+        dropin = in_root(root, LIGHTDM_DROPIN, follow=True)
+        if dropin.is_file() and _lightdm_conf_sets_setup_script(root):
             change.notes.append(
                 _(
                     "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM "
@@ -210,7 +215,8 @@ def apply_mode(
 def _lightdm_conf_sets_setup_script(root: Path) -> bool:
     """lightdm.conf, read after lightdm.conf.d, sets a seat's display-setup-script."""
     try:
-        text = (root / "etc/lightdm/lightdm.conf").read_text(encoding="utf-8")
+        conf = in_root(root, "etc/lightdm/lightdm.conf", follow=True)
+        text = conf.read_text(encoding="utf-8")
     except OSError:
         return False
     section = ""

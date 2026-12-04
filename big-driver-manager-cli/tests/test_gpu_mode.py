@@ -56,6 +56,30 @@ class TestModes(unittest.TestCase):
             change = gpu_mode.apply_mode("nvidia", HYBRID, root)
             self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
 
+    def test_links_resolve_inside_the_target_to_the_end(self):
+        """Guards: regression: a marker, the mode file or LightDM's folder as
+        an absolute link were read through the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "usr/bin").mkdir(parents=True)
+            # Exists in the running system, not in the target: no SDDM there.
+            (root / "usr/bin/sddm").symlink_to("/proc")
+            (root / "srv/lightdm").mkdir(parents=True)
+            (root / "srv/lightdm/lightdm.conf").write_text(
+                "[Seat:*]\ndisplay-setup-script=/usr/bin/x\n"
+            )
+            (root / "etc").mkdir()
+            (root / "etc/lightdm").symlink_to("/srv/lightdm")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertNotIn(gpu_mode.SDDM_DROPIN, change.written)
+            self.assertIn(gpu_mode.LIGHTDM_DROPIN, change.written)
+            self.assertTrue(any("lightdm.conf sets" in n for n in change.notes))
+
+            (root / "srv/mode").write_text("hybrid\n")
+            (root / gpu_mode.MODE_FILE).unlink()
+            (root / gpu_mode.MODE_FILE).symlink_to("/srv/mode")
+            self.assertEqual(gpu_mode.read_mode(root), "hybrid")
+
     def test_linked_mode_file_is_removed(self):
         """Guards: regression: a managed link whose target exists only inside
         the root was left, keeping the NVIDIA blacklist of integrated mode."""
