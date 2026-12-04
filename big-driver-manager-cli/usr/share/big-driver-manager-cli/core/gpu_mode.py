@@ -172,11 +172,8 @@ def apply_mode(
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
-    # Read before any change, so a marker that cannot be resolved changes nothing.
     absent = {
-        relative
-        for relative, marker in _DM_FILES.items()
-        if not in_root(root, marker, follow=True).exists()
+        relative for relative, marker in _DM_FILES.items() if not _present(root, marker)
     }
     change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
     for relative, content in wanted.items():
@@ -210,6 +207,13 @@ def apply_mode(
     if change.needs_initramfs:
         change.notes.append(_("the initramfs must be rebuilt (mkinitcpio -P)"))
     return change
+
+
+def _present(root: Path, marker: str) -> bool:
+    try:
+        return in_root(root, marker, follow=True).exists()
+    except OSError:  # a loop of links: no display manager starts from there
+        return False
 
 
 def _lightdm_conf_sets_setup_script(root: Path) -> bool:

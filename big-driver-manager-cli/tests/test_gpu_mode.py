@@ -80,6 +80,15 @@ class TestModes(unittest.TestCase):
             (root / gpu_mode.MODE_FILE).symlink_to("/srv/mode")
             self.assertEqual(gpu_mode.read_mode(root), "hybrid")
 
+    def test_marker_in_a_link_loop_is_absent(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "usr/bin").mkdir(parents=True)
+            (root / "usr/bin/sddm").symlink_to("/usr/bin/sddm")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertNotIn(gpu_mode.SDDM_DROPIN, change.written)
+            self.assertEqual(gpu_mode.read_mode(root), "nvidia")
+
     def test_linked_mode_file_is_removed(self):
         """Guards: regression: a managed link whose target exists only inside
         the root was left, keeping the NVIDIA blacklist of integrated mode."""
