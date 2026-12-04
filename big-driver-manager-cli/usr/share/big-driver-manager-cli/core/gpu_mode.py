@@ -18,6 +18,7 @@ mode file is still read so existing choices survive the move.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -173,7 +174,8 @@ def apply_mode(
     change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
     for relative, content in wanted.items():
         marker = _DM_FILES.get(relative)
-        if marker and not (root / marker).exists():
+        # A link as the marker is the display manager installed all the same.
+        if marker and not os.path.lexists(in_root(root, marker)):
             continue
         target = in_root(root, relative)
         if target.is_file() and target.read_text(encoding="utf-8") == content:

@@ -45,6 +45,17 @@ class TestModes(unittest.TestCase):
             self.assertTrue(change.needs_initramfs)
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
 
+    def test_display_manager_found_through_a_link_in_the_target(self):
+        """Guards: regression: an absolute link on the way to the marker was
+        followed into the running system."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "target-usr/bin").mkdir(parents=True)
+            (root / "target-usr/bin/sddm").write_text("")
+            (root / "usr").symlink_to("/target-usr")
+            change = gpu_mode.apply_mode("nvidia", HYBRID, root)
+            self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
+
     def test_lightdm_conf_overriding_the_mode_is_reported(self):
         # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
         for conf, reported in (
