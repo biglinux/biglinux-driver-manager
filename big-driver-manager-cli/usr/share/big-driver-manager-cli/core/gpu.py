@@ -493,6 +493,9 @@ class GpuPlan:
     load: list[list[str]] = field(default_factory=list)
     # Everything the machine should have, installed already or not.
     wanted: list[str] = field(default_factory=list)
+    # Installed module metapackages of a kernel metapackage the repositories
+    # are ahead of: wanted, never installed again (kernel_metapackages_in_step).
+    kept: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -531,9 +534,11 @@ def _kernel_module_packages(
     repo: set[str],
     plan: GpuPlan,
     metas: list[str],
+    installed: set[str],
 ) -> list[str]:
     """``<kernel>-<module>`` for each kernel, DKMS for kernels the repo lacks,
-    and ``<meta>-<module>`` for each installed kernel metapackage."""
+    and ``<meta>-<module>`` for each kernel metapackage of ``metas``. One the
+    machine has for another kernel metapackage goes to ``plan.kept``."""
     packages, missing = [], []
     for kernel in kernels:
         name = f"{kernel}-{module}"
@@ -541,10 +546,14 @@ def _kernel_module_packages(
             packages.append(name)
         else:
             missing.append(kernel)
-    for meta in metas:
+    for meta in KERNEL_METAPACKAGES:
         name = f"{meta}-{module}"
-        if name in repo and name not in packages:
+        if name in packages:
+            continue
+        if meta in metas and name in repo:
             packages.append(name)
+        elif name in installed:
+            plan.kept.append(name)
     if missing:
         packages.append(dkms)
         packages.extend(f"{kernel}-headers" for kernel in missing)
@@ -627,7 +636,9 @@ def build_plan(
                 module, dkms = branch.open_module, branch.open_dkms
             else:
                 module, dkms = branch.module, branch.dkms
-            wanted += _kernel_module_packages(kernels, module, dkms, repo, plan, metas)
+            wanted += _kernel_module_packages(
+                kernels, module, dkms, repo, plan, metas, installed
+            )
             plan.files[NVIDIA_MODULES_LOAD] = NVIDIA_MODULES_LOAD_TEXT
             # nvidia_drm pulls nvidia and nvidia_modeset in.
             plan.load.append(["modprobe", "nvidia_drm"])
@@ -654,7 +665,7 @@ def build_plan(
         )
         if any(f"{d.vendor}:{d.device}" in wl_ids for d in devices):
             wanted += _kernel_module_packages(
-                kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas
+                kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
             )
             # As mhwd's broadcom-wl did: free the card from the open drivers.
             plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
@@ -671,6 +682,7 @@ def build_plan(
             plan.install.append(name)
         elif name not in installed:
             plan.unavailable.append(name)
+    plan.wanted += [name for name in plan.kept if name not in plan.wanted]
     return plan
 
 

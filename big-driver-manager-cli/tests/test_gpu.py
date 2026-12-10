@@ -343,6 +343,17 @@ class TestPlan(unittest.TestCase):
         without_meta = plan_for([ADA], kernels=["linux-big73"], repo=offline)
         self.assertNotIn("linux-big-lts-nvidia-open", without_meta.install)
 
+    def test_installed_module_metapackage_stays_with_the_repositories_ahead(self):
+        offline = repo("linux-big73-nvidia-open", "linux-big-lts-nvidia-open")
+        plan = plan_for(
+            [ADA],
+            kernels=["linux-big73"],
+            repo=offline,
+            installed={"linux-big73-nvidia-open", "linux-big-lts-nvidia-open"},
+        )
+        self.assertIn("linux-big-lts-nvidia-open", plan.wanted)
+        self.assertNotIn("linux-big-lts-nvidia-open", plan.install)
+
     def test_kernel_metapackage_only_at_the_installed_release(self):
         versions = {
             ("-Qi", "linux-big"): "1:7.3-2",
