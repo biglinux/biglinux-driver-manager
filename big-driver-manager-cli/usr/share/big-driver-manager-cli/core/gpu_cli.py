@@ -318,6 +318,7 @@ def _build_plan(
         else gpu.installed_packages(pacman_root),
         nvidia_branch=getattr(args, "nvidia_branch", None),
         wayland_only=gpu.no_x11_session(root),
+        kernel_metas=gpu.kernel_metapackages_in_step(args.pmconfig, pacman_root),
     )
 
 

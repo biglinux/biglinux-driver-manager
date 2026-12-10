@@ -330,6 +330,48 @@ class TestPlan(unittest.TestCase):
         plan = plan_for([INTEL, ADA], repo=offline, installed={"switcheroo-control"})
         self.assertNotIn("switcheroo-control", plan.install + plan.unavailable)
 
+    def test_kernel_metapackage_gets_the_module_metapackage(self):
+        # linux-big-lts moves to its next series with linux-big-lts-nvidia-open,
+        # which brings that series' module in the same update.
+        offline = repo("linux-big73-nvidia-open", "linux-big-lts-nvidia-open")
+        plan = plan_for(
+            [ADA], kernels=["linux-big73"], repo=offline, kernel_metas=["linux-big-lts"]
+        )
+        self.assertIn("linux-big73-nvidia-open", plan.install)
+        self.assertIn("linux-big-lts-nvidia-open", plan.install)
+        # Not installed, or the repositories ahead of the installed release.
+        without_meta = plan_for([ADA], kernels=["linux-big73"], repo=offline)
+        self.assertNotIn("linux-big-lts-nvidia-open", without_meta.install)
+
+    def test_kernel_metapackage_only_at_the_installed_release(self):
+        versions = {
+            ("-Qi", "linux-big"): "1:7.3-2",
+            ("-Si", "linux-big"): "1:7.4-1",
+            ("-Qi", "linux-big-lts"): "7.3-1",
+            ("-Si", "linux-big-lts"): "7.3-1",
+        }
+
+        def pacman(cmd, **_kwargs):
+            version = versions.get((cmd[1], cmd[-1]), "")
+            return unittest.mock.Mock(
+                stdout=f"Version         : {version}\n" if version else ""
+            )
+
+        with unittest.mock.patch.object(gpu.subprocess, "run", side_effect=pacman):
+            self.assertEqual(gpu.kernel_metapackages_in_step(), ["linux-big-lts"])
+
+    def test_switch_and_removal_take_the_module_metapackage(self):
+        installed = {
+            "nvidia-utils",
+            "linux-big73-nvidia-open",
+            "linux-big-lts-nvidia-open",
+            "linux-big-lts",
+        }
+        names = gpu.branch_packages(gpu.BRANCHES["current"], installed, ["linux-big73"])
+        self.assertIn("linux-big73-nvidia-open", names)
+        self.assertIn("linux-big-lts-nvidia-open", names)
+        self.assertNotIn("linux-big-lts", names)
+
     def test_broadcom_wl_per_kernel(self):
         plan = plan_for([INTEL, BROADCOM])
         self.assertIn("linux-big-broadcom-wl", plan.install)
