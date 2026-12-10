@@ -1226,8 +1226,8 @@ class TestFallback(unittest.TestCase):
     def test_nvidia_kept_off_on_purpose(self):
         from core import gpu_fallback
 
-        safe_graphics = ["nomodeset", "module_blacklist=nvidia,nvidia_drm"]
-        self.assertTrue(gpu_fallback.nvidia_forbidden(safe_graphics))
+        blacklisted = ["nomodeset", "module_blacklist=nvidia,nvidia_drm"]
+        self.assertTrue(gpu_fallback.nvidia_forbidden(blacklisted))
         self.assertFalse(gpu_fallback.nvidia_forbidden(["modprobe.blacklist=nvidia"]))
         self.assertFalse(gpu_fallback.nvidia_forbidden(["module_blacklist=nvidia_uvm"]))
 
@@ -1286,7 +1286,7 @@ class TestFallback(unittest.TestCase):
             self.assertFalse(gpu_cli._verify_nvidia())
         self.assertIn("0000:01:00.0", fall_back.call_args.args[0])
 
-    def test_safe_graphics_boot_is_no_driver_failure(self):
+    def test_nvidia_blacklisted_boot_is_no_driver_failure(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (
             patch.object(gpu_cli, "_settle"),

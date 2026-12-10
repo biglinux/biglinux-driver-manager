@@ -9,7 +9,6 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent.parent
 UNITS = ROOT / "usr/lib/systemd/system"
 HOOKS = ROOT / "usr/share/libalpm/hooks"
-SAFE_GRAPHICS = ROOT / "etc/grub.d/11_big-driver-manager-safe-graphics"
 COMPAT = ROOT / "usr/share/libalpm/scripts/big-driver-manager-mhwd-compat"
 
 
@@ -205,83 +204,6 @@ class TestHooks(unittest.TestCase):
     def test_mhwd_compat_does_nothing_without_mhwd(self):
         self.assertIn(
             "[[ -f /var/lib/mhwd/scripts/mhwd ]] || exit 0", COMPAT.read_text()
-        )
-
-
-# What 10_linux prints, trimmed: the newest kernel at the top, then the submenu.
-LINUX_ENTRIES = r"""#!/bin/sh
-cat <<END
-menuentry 'BigLinux' --class os \$menuentry_id_option 'gnulinux-simple-abc' {
-	savedefault
-	linux /boot/vmlinuz-6.18 root=UUID=abc rw $GRUB_CMDLINE_LINUX_DEFAULT
-}
-submenu 'Advanced options for BigLinux' \$menuentry_id_option 'gnulinux-advanced-abc' {
-	menuentry 'BigLinux (Kernel: 6.18)' --class os \$menuentry_id_option 'gnulinux-6.18-advanced-abc' {
-	}
-}
-END
-"""
-
-
-class TestSafeGraphicsEntry(unittest.TestCase):
-    def test_newest_kernel_without_gpu_drivers(self):
-        with TemporaryDirectory() as t:
-            grub_d = Path(t)
-            (grub_d / "10_linux").write_text(LINUX_ENTRIES, encoding="utf-8")
-            script = grub_d / SAFE_GRAPHICS.name
-            script.write_bytes(SAFE_GRAPHICS.read_bytes())
-            for executable in (grub_d / "10_linux", script):
-                executable.chmod(0o755)
-            entry = subprocess.run(
-                [script],
-                env={
-                    "PATH": "/usr/bin",
-                    "LANGUAGE": "C",
-                    "GRUB_CMDLINE_LINUX_DEFAULT": "quiet i915.modeset=1 nvidia_drm.modeset=1",
-                },
-                capture_output=True,
-                check=True,
-                encoding="utf-8",
-            ).stdout.splitlines()
-        self.assertEqual(
-            entry[0],
-            "menuentry 'BigLinux (Safe graphics)' --class os "
-            "$menuentry_id_option 'safe-graphics-gnulinux-simple-abc' {",
-        )
-        self.assertEqual(entry[-1], "}")
-        # The newest kernel only, never the advanced submenu.
-        self.assertEqual(sum("menuentry" in line for line in entry), 1)
-        self.assertNotIn("\tsavedefault", entry)
-        cmdline = entry[1].split()
-        # The last value of a module parameter wins.
-        for driver in ("i915", "nvidia_drm"):
-            self.assertGreater(
-                cmdline.index(f"{driver}.modeset=0"),
-                cmdline.index(f"{driver}.modeset=1"),
-            )
-        self.assertIn("nomodeset", cmdline)
-        self.assertIn(
-            "module_blacklist=nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm", cmdline
-        )
-
-    def test_update_grub_follows_the_entry(self):
-        hook = (HOOKS / "big-driver-manager-safe-graphics.hook").read_text()
-        self.assertIn(f"Target = {SAFE_GRAPHICS.relative_to(ROOT)}", hook)
-        # Only where GRUB is set up: elsewhere every install reported a failure.
-        # zz-update-grub.hook, where installed, writes the menu once at the end.
-        self.assertIn(
-            "if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ] "
-            "&& [ ! -e /usr/share/libalpm/hooks/zz-update-grub.hook ]; "
-            "then exec /usr/bin/update-grub; fi",
-            hook,
-        )
-
-    def test_removal_grub_update_guarded(self):
-        script = (ROOT.parent / "pkgbuild/big-driver-manager-cli.install").read_text()
-        post_remove = script.split("post_remove() {", 1)[1].split("\n}", 1)[0]
-        self.assertIn(
-            "if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ]; then",
-            post_remove,
         )
 
 
