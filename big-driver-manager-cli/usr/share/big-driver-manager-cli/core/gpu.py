@@ -440,6 +440,12 @@ def force_branch(choice: NvidiaChoice, branch: str) -> None:
     )
 
 
+# The BigLinux kernel metapackages (big-kernel): each follows one series, and
+# its module metapackages move with it, so the series it brings next gets the
+# module in the same update.
+KERNEL_METAPACKAGES = ("linux-big", "linux-big-lts")
+
+
 def branch_packages(
     branch: DriverBranch, installed: set[str], kernels: list[str]
 ) -> list[str]:
@@ -450,7 +456,10 @@ def branch_packages(
     if branch.open_dkms:
         names.add(branch.open_dkms)
     modules = [branch.module] + ([branch.open_module] if branch.open_module else [])
-    names |= {f"{kernel}-{module}" for kernel in kernels for module in modules}
+    # The kernel metapackages' module metapackages depend on the module: they
+    # go with it.
+    owners = list(kernels) + list(KERNEL_METAPACKAGES)
+    names |= {f"{owner}-{module}" for owner in owners for module in modules}
     return sorted(names & installed)
 
 
@@ -484,6 +493,9 @@ class GpuPlan:
     load: list[list[str]] = field(default_factory=list)
     # Everything the machine should have, installed already or not.
     wanted: list[str] = field(default_factory=list)
+    # Installed module metapackages of a kernel metapackage the repositories
+    # are ahead of: wanted, never installed again (kernel_metapackages_in_step).
+    kept: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -516,9 +528,17 @@ def _load_broadcom_wl_ids(path: Path = BROADCOM_WL_IDS) -> set[str]:
 
 
 def _kernel_module_packages(
-    kernels: list[str], module: str, dkms: str, repo: set[str], plan: GpuPlan
+    kernels: list[str],
+    module: str,
+    dkms: str,
+    repo: set[str],
+    plan: GpuPlan,
+    metas: list[str],
+    installed: set[str],
 ) -> list[str]:
-    """``<kernel>-<module>`` for each kernel, DKMS for kernels the repo lacks."""
+    """``<kernel>-<module>`` for each kernel, DKMS for kernels the repo lacks,
+    and ``<meta>-<module>`` for each kernel metapackage of ``metas``. One the
+    machine has for another kernel metapackage goes to ``plan.kept``."""
     packages, missing = [], []
     for kernel in kernels:
         name = f"{kernel}-{module}"
@@ -526,6 +546,14 @@ def _kernel_module_packages(
             packages.append(name)
         else:
             missing.append(kernel)
+    for meta in KERNEL_METAPACKAGES:
+        name = f"{meta}-{module}"
+        if name in packages:
+            continue
+        if meta in metas and name in repo:
+            packages.append(name)
+        elif name in installed:
+            plan.kept.append(name)
     if missing:
         packages.append(dkms)
         packages.extend(f"{kernel}-headers" for kernel in missing)
@@ -549,6 +577,7 @@ def build_plan(
     installed: set[str] | None = None,
     nvidia_branch: str | None = None,
     wayland_only: bool = False,
+    kernel_metas: list[str] | None = None,
 ) -> GpuPlan:
     """Everything the machine needs, as packages, units and files.
 
@@ -558,7 +587,8 @@ def build_plan(
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
     ``wayland_only``: the desktop has no X11 session, so a recommended branch
     without Wayland support gives way to nouveau; ``nvidia_branch`` still
-    installs it.
+    installs it. ``kernel_metas``: the installed kernel metapackages whose
+    module metapackages come with a module (``kernel_metapackages_in_step``).
     """
     display = display_devices(devices)
     nvidia = nvidia_gpus(devices)
@@ -574,6 +604,7 @@ def build_plan(
     )
     wanted: list[str] = []
     installed = installed or set()
+    metas = list(kernel_metas or [])
     if nvidia_branch and not nvidia:
         raise ValueError(_("no NVIDIA GPU in this machine"))
 
@@ -605,7 +636,9 @@ def build_plan(
                 module, dkms = branch.open_module, branch.open_dkms
             else:
                 module, dkms = branch.module, branch.dkms
-            wanted += _kernel_module_packages(kernels, module, dkms, repo, plan)
+            wanted += _kernel_module_packages(
+                kernels, module, dkms, repo, plan, metas, installed
+            )
             plan.files[NVIDIA_MODULES_LOAD] = NVIDIA_MODULES_LOAD_TEXT
             # nvidia_drm pulls nvidia and nvidia_modeset in.
             plan.load.append(["modprobe", "nvidia_drm"])
@@ -632,7 +665,7 @@ def build_plan(
         )
         if any(f"{d.vendor}:{d.device}" in wl_ids for d in devices):
             wanted += _kernel_module_packages(
-                kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan
+                kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
             )
             # As mhwd's broadcom-wl did: free the card from the open drivers.
             plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
@@ -649,6 +682,7 @@ def build_plan(
             plan.install.append(name)
         elif name not in installed:
             plan.unavailable.append(name)
+    plan.wanted += [name for name in plan.kept if name not in plan.wanted]
     return plan
 
 
@@ -674,6 +708,48 @@ def repo_packages(
         _logger.warning("pacman -Slq failed: %s", error)
         return set()
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def _pacman_field(cmd: list[str], name: str) -> str:
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        _logger.warning("%s failed: %s", " ".join(cmd), error)
+        return ""
+    for line in result.stdout.splitlines():
+        key, _, value = line.partition(":")
+        if key.strip() == name:
+            return value.strip()
+    return ""
+
+
+def kernel_metapackages_in_step(
+    pacman_config: Path | None = None, root: Path | None = None
+) -> list[str]:
+    """Installed kernel metapackages at the release the repositories offer.
+
+    A module metapackage needs its kernel metapackage at its own release: with
+    the repositories ahead, installing one would move the kernel metapackage,
+    and the kernel, ahead of the system's update (keep-series adds it later).
+    """
+    options = (["--config", str(pacman_config)] if pacman_config else []) + (
+        ["--root", str(root)] if root else []
+    )
+    metas = []
+    for meta in KERNEL_METAPACKAGES:
+        installed = _pacman_field(["pacman", "-Qi", *options, "--", meta], "Version")
+        if installed and installed == _pacman_field(
+            ["pacman", "-Si", *options, "--", meta], "Version"
+        ):
+            metas.append(meta)
+    return metas
 
 
 def removal_breaks(packages: list[str], root: Path | None = None) -> set[str] | None:

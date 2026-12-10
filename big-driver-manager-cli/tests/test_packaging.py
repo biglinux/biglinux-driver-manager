@@ -268,8 +268,10 @@ class TestSafeGraphicsEntry(unittest.TestCase):
         hook = (HOOKS / "big-driver-manager-safe-graphics.hook").read_text()
         self.assertIn(f"Target = {SAFE_GRAPHICS.relative_to(ROOT)}", hook)
         # Only where GRUB is set up: elsewhere every install reported a failure.
+        # zz-update-grub.hook, where installed, writes the menu once at the end.
         self.assertIn(
-            "if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ]; "
+            "if [ -x /usr/bin/update-grub ] && [ -e /boot/grub/grub.cfg ] "
+            "&& [ ! -e /usr/share/libalpm/hooks/zz-update-grub.hook ]; "
             "then exec /usr/bin/update-grub; fi",
             hook,
         )
