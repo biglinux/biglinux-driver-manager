@@ -68,7 +68,7 @@ def nouveau_forbidden(cmdline: list[str]) -> bool:
 
 def nvidia_forbidden(cmdline: list[str]) -> bool:
     """module_blacklist=...nvidia...: this boot runs without the NVIDIA driver
-    on purpose (GRUB's Safe graphics entry), no failure to fall back from."""
+    on purpose, no failure to fall back from."""
     return "nvidia" in _values(cmdline, "module_blacklist")
 
 
