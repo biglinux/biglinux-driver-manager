@@ -59,7 +59,8 @@ package_big-driver-manager-cli() {
 
 package_biglinux-driver-manager() {
     depends=(
-        'big-driver-manager-cli'
+        # The window imports its core: one build of both, never a mix.
+        "big-driver-manager-cli=$epoch:$pkgver-$pkgrel"
         # The rewrite's pamac-gtk (pamac-installer with --remove and --build).
         'pamac-manager>=11.99.0'
         'python>=3.10'
