@@ -18,6 +18,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core.constants import shown_version
 from core.kernel_manager import KernelInstallPlan, KernelManager
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
@@ -28,7 +29,6 @@ from ui.base_page import BaseSection, present_message
 from ui.kernel_card_builder import (
     KernelTypeInfo,
     classify_kernel,
-    shown_version,
     version_sort_key,
 )
 from ui.secureboot_card import SecureBootCard

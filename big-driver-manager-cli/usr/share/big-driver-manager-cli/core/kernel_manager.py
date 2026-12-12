@@ -713,10 +713,10 @@ class KernelManager(BaseManager):
         """A BigLinux kernel + its headers + the running kernel's modules.
 
         kernel_name is a series (linux-big73) or the linux-big metapackage,
-        which has a metapackage per module too. Modules the machine depends
-        on (NVIDIA, broadcom-wl, bbswitch) must exist for it, otherwise it would boot without the driver: in
-        that case installation is not offered. NVIDIA modules also require
-        the exact installed nvidia-utils version.
+        which has a metapackage per module too. The running kernel's modules
+        that match REQUIRED_MODULE_SUFFIX_RE must exist for it, otherwise it
+        would boot without them: in that case installation is not offered.
+        NVIDIA modules also require the exact installed nvidia-utils version.
         """
         repo = fetch_repo_package_set()
         headers = f"{kernel_name}-headers"

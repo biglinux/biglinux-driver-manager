@@ -57,10 +57,20 @@ def is_big_kernel(name: str) -> bool:
     return name == BIG_KERNEL or re.fullmatch(BIG_KERNEL_RE, name) is not None
 
 
+def shown_version(kernel: dict) -> str:
+    """The version a kernel is shown with: the one installed, when it is."""
+    return kernel.get("installed_version") or kernel.get("version", "")
+
+
+def is_release_candidate(version: str) -> bool:
+    """A release candidate: 7.4.0rc6-1 (linux-big74, Manjaro's linux74), 6.19-rc1."""
+    return re.search(r"\d-?rc\d", version) is not None
+
+
 # Kernel module packages a machine can't boot/work without when the running
-# kernel uses them (display, Wi-Fi, power). A kernel whose repo lacks the
-# matching module must not be offered — it would boot without the driver.
-REQUIRED_MODULE_SUFFIX_RE = r"-(nvidia(-\d+xx)?(-open)?|broadcom-wl|bbswitch)$"
+# kernel uses them (display, Wi-Fi, power, a ZFS root). A kernel whose repo
+# lacks the matching module must not be offered: it would boot without it.
+REQUIRED_MODULE_SUFFIX_RE = r"-(nvidia(-\d+xx)?(-open)?|broadcom-wl|bbswitch|zfs)$"
 
 # CachyOS kernels — detected when installed but NOT shown as installable
 CACHYOS_PATTERNS = [
