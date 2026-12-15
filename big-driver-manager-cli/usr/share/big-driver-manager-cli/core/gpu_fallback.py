@@ -25,8 +25,11 @@ modprobe.d's ``blacklist`` only the automatic one, so an explicit
 
 from __future__ import annotations
 
+import os
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 from core.gpu import (
     VENDOR_NVIDIA,
@@ -38,18 +41,42 @@ from core.gpu import (
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
+PCI_DEVICES = Path("/sys/bus/pci/devices")
+NVIDIA_DRM_MODESET = Path("/sys/module/nvidia_drm/parameters/modeset")
 
 
-def driverless_nvidia(devices: list[PciDevice]) -> list[PciDevice]:
-    """NVIDIA display controllers with no driver at all.
+def undriven_nvidia(
+    devices: list[PciDevice],
+    pci_devices: Path | None = None,
+    modeset: Path | None = None,
+) -> list[PciDevice]:
+    """NVIDIA display controllers no driver drives: none bound at all, or
+    nvidia bound without the DRM device nvidia_drm creates with modesetting
+    on. The module then started without the GPU, typically because the GPU
+    firmware, shipped with the userspace, is another version.
 
     A card on nouveau is not a failure: the proprietary driver was installed
     on a running system and takes over at the next boot.
     """
+    pci_devices = pci_devices or PCI_DEVICES
+    try:
+        modesetting = (modeset or NVIDIA_DRM_MODESET).read_text(
+            encoding="ascii"
+        ).strip() == "Y"
+    except OSError:
+        modesetting = False
     return [
         d
         for d in display_devices(devices)
-        if d.vendor == VENDOR_NVIDIA and d.driver is None
+        if d.vendor == VENDOR_NVIDIA
+        and (
+            d.driver is None
+            or (
+                d.driver == "nvidia"
+                and modesetting
+                and not any((pci_devices / d.slot / "drm").glob("card*"))
+            )
+        )
     ]
 
 
@@ -133,6 +160,32 @@ def nvidia_in_use(devices: list[PciDevice]) -> bool:
         d.vendor == VENDOR_NVIDIA and d.driver == "nvidia"
         for d in display_devices(devices)
     )
+
+
+# For this boot's sessions, read by the user environment generator and
+# /etc/profile.d like the safe video settings.
+NVIDIA_VULKAN_ENV = Path("/run/big-driver-manager/nvidia-vulkan.env")
+NVIDIA_ICD = Path("/usr/share/vulkan/icd.d/nvidia_icd.json")
+
+
+def hide_unused_nvidia_vulkan(
+    devices: list[PciDevice], env: Path | None = None, icd: Path | None = None
+) -> bool:
+    """Hide NVIDIA's Vulkan driver from this boot's sessions when no NVIDIA
+    card is on the nvidia module (nouveau took it, the module did not load).
+    Without its module that driver opens the X display; on nouveau, whose
+    OpenGL is zink on Vulkan, Xwayland then waits on itself while starting,
+    and every program that draws waits on Xwayland. True when hidden."""
+    env = env or NVIDIA_VULKAN_ENV
+    if not (icd or NVIDIA_ICD).exists() or nvidia_in_use(devices):
+        env.unlink(missing_ok=True)
+        return False
+    write_atomically(
+        env,
+        "# Written by big-driver-manager-cli gpu boot: no GPU on the nvidia module\n"
+        "VK_LOADER_DRIVERS_DISABLE=nvidia_icd.json\n",
+    )
+    return True
 
 
 def nouveau_drives(devices: list[PciDevice]) -> bool:
@@ -302,3 +355,253 @@ def enable_safe_video(
     write_atomically(
         path, "# Written by big-driver-manager-cli: " + reason + "\n" + SAFE_VIDEO_TEXT
     )
+
+
+# What is wrong with the video this boot, told to the person after login.
+
+NVIDIA_GLCORE = "libnvidia-glcore.so."
+LIBRARIES = Path("/usr/lib")
+DRM_CARDS = Path("/sys/class/drm")
+FIRMWARE_FRAMEBUFFERS = frozenset(
+    {"simple-framebuffer", "efi-framebuffer", "vesa-framebuffer", "of-display"}
+)
+
+
+def nvidia_versions(libraries: Path = LIBRARIES) -> tuple[str | None, str | None]:
+    """The version of the NVIDIA kernel module modprobe would load, not the
+    loaded one a package update replaces at the restart, and the NVIDIA
+    userspace's, from libnvidia-glcore's name. None for one that is not
+    there."""
+    module = None
+    try:
+        result = subprocess.run(
+            ["modinfo", "-F", "version", "nvidia"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        if result.returncode == 0:
+            module = result.stdout.strip() or None
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    found = sorted(libraries.glob(NVIDIA_GLCORE + "*"))
+    userspace = found[-1].name.removeprefix(NVIDIA_GLCORE) if found else None
+    return module, userspace
+
+
+def nvidia_firmware_missing(libraries: Path = LIBRARIES) -> bool:
+    """A GPU firmware file the NVIDIA userspace package installed is gone: the
+    open module, and the proprietary one on recent cards, cannot start the
+    GPU without it. False when pacman cannot tell."""
+    found = sorted(libraries.glob(NVIDIA_GLCORE + "*"))
+    if not found:
+        return False
+    try:
+        owner = subprocess.run(
+            ["pacman", "-Qqo", str(found[-1])],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        ).stdout.strip()
+        if not owner:
+            return False
+        files = subprocess.run(
+            ["pacman", "-Qlq", owner],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        ).stdout.splitlines()
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return any(
+        "/lib/firmware/nvidia/" in f and not f.endswith("/") and not Path(f).exists()
+        for f in files
+    )
+
+
+# Where modprobe reads options: the first two are the administrator's, the
+# others belong to packages.
+MODPROBE_DIRS = (Path("/etc/modprobe.d"), Path("/run/modprobe.d"))
+MODPROBE_PACKAGE_DIRS = (Path("/usr/lib/modprobe.d"), Path("/lib/modprobe.d"))
+
+
+def _is_false(value: str) -> bool:
+    """A kernel boolean parameter's false spellings (kstrtobool)."""
+    return value.lower() == "off" or value[:1] in ("0", "n", "N", "f", "F")
+
+
+class ModesetSource(NamedTuple):
+    """A setting that turns NVIDIA modesetting off: a modprobe.d line, or
+    a kernel command line argument (path None, line 0)."""
+
+    path: Path | None
+    line: int
+    text: str
+
+
+def editable(source: ModesetSource) -> bool:
+    """The administrator's own modprobe.d file, which turn_modeset_on may
+    change; a kernel argument or a package's file is only named."""
+    return (
+        source.path is not None
+        and source.path.parent in MODPROBE_DIRS
+        and not source.path.is_symlink()
+    )
+
+
+def _modeset_off(words: list[str]) -> bool:
+    return (
+        len(words) > 2
+        and words[0] == "options"
+        and words[1].replace("-", "_") == "nvidia_drm"
+        and any(
+            w.partition("=")[0] == "modeset" and _is_false(w.partition("=")[2])
+            for w in words[2:]
+        )
+    )
+
+
+def modeset_off_sources(
+    cmdline: list[str], directories: tuple[Path, ...] | None = None
+) -> list[ModesetSource]:
+    """Every setting that turns nvidia_drm's modesetting off. Without it the
+    NVIDIA card that shows the screen draws nothing in a Wayland session: the
+    session falls back to the firmware's framebuffer, in software."""
+    sources = [
+        ModesetSource(None, 0, argument)
+        for argument in cmdline
+        if argument.partition("=")[0] in ("nvidia_drm.modeset", "nvidia-drm.modeset")
+        and _is_false(argument.partition("=")[2])
+    ]
+    for directory in directories or (*MODPROBE_DIRS, *MODPROBE_PACKAGE_DIRS):
+        for path in sorted(directory.glob("*.conf")):
+            try:
+                lines = path.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                continue
+            sources += [
+                ModesetSource(path, number, text)
+                for number, text in enumerate(lines, 1)
+                if _modeset_off(text.split("#", 1)[0].split())
+            ]
+    return sources
+
+
+def turn_modeset_on(sources: list[ModesetSource]) -> list[Path]:
+    """Comment out each editable source's line; the line's other options
+    stay, on a line of their own. Each file is kept as it was beside it, under
+    a name modprobe does not read and that replaces no earlier copy. Returns
+    the copies. ValueError for a source that is not editable or a file that
+    changed since it was read."""
+    by_file: dict[Path, list[ModesetSource]] = {}
+    for source in sources:
+        if not editable(source):
+            raise ValueError(
+                f"{source.path or source.text} is not the administrator's file"
+            )
+        by_file.setdefault(source.path, []).append(source)
+    copies = []
+    for path, found in by_file.items():
+        # As written, line endings included: only the found lines change.
+        with path.open(encoding="utf-8", newline="") as handle:
+            content = handle.read()
+        lines = content.splitlines(keepends=True)
+        for source in found:
+            line = lines[source.line - 1]
+            if line.rstrip("\r\n") != source.text:
+                raise ValueError(f"{path} changed since it was read")
+            words = line.split("#", 1)[0].split()
+            kept = [w for w in words[2:] if w.partition("=")[0] != "modeset"]
+            ending = line[len(line.rstrip("\r\n")) :] or "\n"
+            lines[source.line - 1] = "# " + line.rstrip("\r\n") + ending
+            if kept:
+                lines[source.line - 1] += " ".join(words[:2] + kept) + ending
+        copy = path.with_name(path.name + ".bak")
+        number = 1
+        while copy.exists():
+            copy = path.with_name(f"{path.name}.bak{number}")
+            number += 1
+        write_atomically(copy, content)
+        write_atomically(path, "".join(lines))
+        copies.append(copy)
+    return copies
+
+
+def firmware_only(drm_cards: Path = DRM_CARDS) -> bool:
+    """Every DRM card is a firmware framebuffer: no GPU driver loaded."""
+    drivers = [
+        card.joinpath("device", "driver").resolve().name
+        for card in drm_cards.glob("card[0-9]*")
+        if "-" not in card.name  # connectors, such as card0-HDMI-A-1
+    ]
+    return bool(drivers) and all(d in FIRMWARE_FRAMEBUFFERS for d in drivers)
+
+
+def _screen_without_modeset(
+    devices: list[PciDevice], modeset: Path | None, wayland: bool | None
+) -> bool:
+    """In a Wayland session, the NVIDIA card that shows the screen runs
+    without nvidia_drm's modesetting. A hybrid machine shows the screen on
+    its integrated GPU, which needs nothing from nvidia_drm."""
+    if wayland is None:
+        wayland = bool(os.environ.get("WAYLAND_DISPLAY"))
+    shows_screen = any(
+        d.vendor == VENDOR_NVIDIA and d.driver == "nvidia" and d.boot_vga
+        for d in display_devices(devices)
+    )
+    try:
+        value = (modeset or NVIDIA_DRM_MODESET).read_text(encoding="ascii").strip()
+    except OSError:
+        return False
+    return wayland and shows_screen and bool(value) and _is_false(value)
+
+
+def video_problem(
+    devices: list[PciDevice],
+    versions: tuple[str | None, str | None] | None = None,
+    marker: Path | None = None,
+    safe_video: Path | None = None,
+    drm_cards: Path = DRM_CARDS,
+    firmware_missing: bool | None = None,
+    modeset: Path | None = None,
+    wayland: bool | None = None,
+    root: Path = Path("/"),
+) -> str | None:
+    """What is wrong with the video this boot, most specific first, or None:
+
+    nvidia-module-missing    no NVIDIA module for the running kernel
+    nvidia-version-mismatch  the module and the userspace of other versions
+    nvidia-firmware-missing  given up this boot, its GPU firmware files gone
+    nvidia-failed            the NVIDIA driver given up this boot otherwise
+    nvidia-modeset-off       in a Wayland session, the NVIDIA card that shows
+                             the screen without modesetting (modeset_off_sources
+                             says why); Xorg draws without it, SLI Mosaic needs
+                             it off
+    safe-video               the screen drawn in software this boot
+    no-driver                only the firmware's framebuffer
+
+    The NVIDIA ones need an NVIDIA card and its userspace installed.
+    """
+    nvidia_card = any(d.vendor == VENDOR_NVIDIA for d in display_devices(devices))
+    module, userspace = (versions or nvidia_versions()) if nvidia_card else (None, None)
+    if nvidia_card and userspace:
+        if module is None:
+            return "nvidia-module-missing"
+        if module != userspace:
+            return "nvidia-version-mismatch"
+        # Given up this boot, or on every boot since the fallback was kept.
+        given_up = recorded(marker) is not None or persisted_reason(root) is not None
+        if given_up:
+            if firmware_missing is None:
+                firmware_missing = nvidia_firmware_missing()
+            return "nvidia-firmware-missing" if firmware_missing else "nvidia-failed"
+        if _screen_without_modeset(devices, modeset, wayland):
+            return "nvidia-modeset-off"
+    if (safe_video or SAFE_VIDEO).exists():
+        return "safe-video"
+    if firmware_only(drm_cards):
+        return "no-driver"
+    return None

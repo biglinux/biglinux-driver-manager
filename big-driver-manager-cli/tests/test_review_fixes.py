@@ -720,7 +720,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli, "_cmdline_args", return_value=["driver=free"]),
+            patch.object(gpu_cli, "cmdline_args", return_value=["driver=free"]),
             patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
         ):

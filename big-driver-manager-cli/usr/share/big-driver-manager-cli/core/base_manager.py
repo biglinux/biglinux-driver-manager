@@ -20,12 +20,20 @@ from typing import ClassVar
 from core.constants import STATUS_UPDATE_INTERVAL
 from core.i18n import _
 from core.logging_config import get_logger
-from core.privileged import PrivilegedRequestError, cli_command, validate_packages
+from core.privileged import (
+    PACMAN,
+    PrivilegedRequestError,
+    cli_command,
+    validate_packages,
+)
 from core.subprocess_env import subprocess_env
 
 _logger = get_logger("BaseManager")
 
 PAMAC_INSTALLER = "pamac-installer"
+# A package file, in a repository or in pacman's cache, as pacman -Sp finds
+# it: pamac-installer writes it again even at the version installed.
+_PACKAGE_FILE_RE = re.compile(r"(?:https://|/)\S+\.pkg\.tar\.(?:zst|xz)")
 
 
 class BaseManager:
@@ -123,8 +131,14 @@ class BaseManager:
         status_callback: Callable | None,
         output_callback: Callable | None,
     ) -> bool:
+        names = [
+            *(p for p in install if not _PACKAGE_FILE_RE.fullmatch(p)),
+            *remove,
+            *build,
+        ]
         try:
-            validate_packages([*install, *remove, *build])
+            if names:
+                validate_packages(names)
         except PrivilegedRequestError as error:
             self._output(output_callback, _("Error: {}").format(error))
             return False
@@ -168,6 +182,59 @@ class BaseManager:
             )
             return False
         return True
+
+    def _repository_files(
+        self, packages: list[str], output_callback: Callable | None
+    ) -> list[str] | None:
+        """The files of *packages* at the version installed, from pacman -Sp,
+        which needs no root: a repository URL, or a path in pacman's cache.
+        Given names, pamac-installer skips what is installed; given these, it
+        writes them again in its reviewed transaction. None when a
+        repository has another version: writing that one alone would be a
+        partial upgrade: update the system first."""
+        try:
+            validate_packages(packages)
+            listed = subprocess.run(
+                [PACMAN, "-Sp", "--print-format", "%n %v %l", "--", *packages],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=subprocess_env(),
+                check=False,
+            )
+            installed = subprocess.run(
+                [PACMAN, "-Q", "--", *packages],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=subprocess_env(),
+                check=False,
+            )
+        except (PrivilegedRequestError, OSError, subprocess.TimeoutExpired) as error:
+            self._output(output_callback, _("Error: {}").format(error))
+            return None
+        versions = dict(line.split()[:2] for line in installed.stdout.splitlines())
+        files, newer = [], []
+        for line in listed.stdout.splitlines():
+            name, version, location = (line.split() + ["", "", ""])[:3]
+            location = location.removeprefix("file://")
+            if versions.get(name, version) != version:
+                newer.append(name)
+            elif _PACKAGE_FILE_RE.fullmatch(location):
+                files.append(location)
+        if newer:
+            self.last_error_hint = _(
+                "The repositories have newer versions of {}: update the system "
+                "first, then repair the driver."
+            ).format(" ".join(newer))
+        elif listed.returncode != 0 or len(files) < len(packages):
+            self.last_error_hint = listed.stderr.strip() or _(
+                "The repositories did not list the driver's packages."
+            )
+        else:
+            return files
+        self._output(output_callback, self.last_error_hint)
+        return None
 
     def run_cli_command(
         self,

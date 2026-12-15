@@ -124,6 +124,13 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
         "check", help=_("warn about kernels without their NVIDIA module (pacman hook)")
     )
     actions.add_parser(
+        "problem", help=_("name what is wrong with the video this boot (login notice)")
+    )
+    actions.add_parser(
+        "enable-modeset",
+        help=_("comment out the settings that turn NVIDIA mode setting off (repair)"),
+    )
+    actions.add_parser(
         "display-check",
         help=_(
             "draw the login screen in software, or with nouveau, when none "
@@ -158,7 +165,7 @@ def _done(text: str) -> None:
     _print(term.ok(text))
 
 
-def _cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
+def cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
     try:
         return path.read_text(encoding="utf-8", errors="replace").split()
     except OSError:
@@ -175,7 +182,17 @@ def _nonfree(args: argparse.Namespace) -> bool:
         return False
     if getattr(args, "from_cmdline", False):
         # mhwd-live's default: an absent driver= means nonfree
-        return _cmdline_value("driver", _cmdline_args()) != "free"
+        if _cmdline_value("driver", cmdline_args()) == "free":
+            return False
+        # The installer on live media: the NVIDIA driver this live boot gave
+        # up on would fail the installed system's first boot the same way.
+        if getattr(args, "root", None) and gpu_fallback.recorded() is not None:
+            _note(
+                _(
+                    "The NVIDIA driver failed in this live session: installing the open source drivers"
+                )
+            )
+            return False
     return True
 
 
@@ -528,13 +545,13 @@ def _integrated_mode(root: Path) -> bool:
     """NVIDIA is meant to stay off: recorded, or asked for on a live boot."""
     if gpu_mode.read_mode(root) == "integrated":
         return True
-    return LIVE_MARKER.exists() and requested_mode(_cmdline_args()) == "integrated"
+    return LIVE_MARKER.exists() and requested_mode(cmdline_args()) == "integrated"
 
 
 def _fall_back_if_driverless(reason: str) -> None:
     """After a failed install on the running system: only a card left with no
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
-    if gpu_fallback.driverless_nvidia(gpu.scan_pci()):
+    if gpu_fallback.undriven_nvidia(gpu.scan_pci()):
         _fall_back(reason)
 
 
@@ -647,8 +664,22 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     # root boots it later. A module that does not load now is not fatal: the
     # next boot loads it.
     if load and root == Path("/") and not _integrated_mode(root):
-        _load_modules(plan.load)
-        if plan.nvidia and plan.nvidia.branch:
+        commands = plan.load
+        nvidia = bool(plan.nvidia and plan.nvidia.branch)
+        if nvidia and gpu_fallback.nouveau_drives(gpu.scan_pci()):
+            # The session draws on nouveau, which keeps the card until then.
+            _print(
+                term.info(
+                    _(
+                        "nouveau drives the NVIDIA GPU in this session: the "
+                        "NVIDIA driver takes it at the next boot"
+                    )
+                )
+            )
+            commands = [c for c in commands if c[-1] not in gpu_fallback.NVIDIA_MODULES]
+            nvidia = False
+        _load_modules(commands)
+        if nvidia:
             _verify_nvidia()
         elif plan.nvidia and plan.nvidia.declined:
             rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
@@ -715,7 +746,7 @@ def _settle() -> None:
 
 def _fall_back(reason: str) -> bool:
     """Give the NVIDIA card to nouveau (Mesa) instead of a black screen."""
-    cmdline = _cmdline_args()
+    cmdline = cmdline_args()
     if gpu_fallback.nouveau_forbidden(cmdline):
         _error(
             _(
@@ -740,8 +771,8 @@ def _fall_back(reason: str) -> bool:
 def _verify_nvidia() -> bool:
     """True when every NVIDIA card has a driver; otherwise fall back."""
     _settle()
-    broken = gpu_fallback.driverless_nvidia(gpu.scan_pci())
-    if not broken or gpu_fallback.nvidia_forbidden(_cmdline_args()):
+    broken = gpu_fallback.undriven_nvidia(gpu.scan_pci())
+    if not broken or gpu_fallback.nvidia_forbidden(cmdline_args()):
         return True
     slots = ", ".join(d.slot for d in broken)
     _fall_back(f"the NVIDIA driver did not take the GPU ({slots})")
@@ -1318,14 +1349,18 @@ def _boot() -> int:
     integrated = gpu_mode.read_mode() == "integrated"
     if (
         not integrated
-        and gpu_fallback.driverless_nvidia(devices)
+        and gpu_fallback.undriven_nvidia(devices)
         and gpu.installed_branch(gpu.installed_packages())
     ):
         _verify_nvidia()
         devices = gpu.scan_pci()
+    try:
+        gpu_fallback.hide_unused_nvidia_vulkan(devices)
+    except OSError as error:
+        _error(str(error))
     if not gpu_mode.is_hybrid(devices):
         return EXIT_OK
-    requested = requested_mode(_cmdline_args())
+    requested = requested_mode(cmdline_args())
     if requested and live:
         return _apply_mode(requested, Path("/"), live)
     if gpu_mode.read_mode() is None:
@@ -1347,6 +1382,53 @@ def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]
             or any(name.startswith(kernel + "-") for kernel in plan.kernels)
         )
     ]
+
+
+def _enable_modeset() -> int:
+    """Comment out the administrator's modprobe.d lines that turn NVIDIA
+    modesetting off, and rebuild the initramfs that copies them; a kernel
+    argument or a package's file is only named."""
+    sources = gpu_fallback.modeset_off_sources(cmdline_args())
+    for source in sources:
+        if source.path is None:
+            _error(
+                _(
+                    "The kernel command line turns NVIDIA mode setting off ({}): "
+                    "remove it in the boot loader's settings."
+                ).format(source.text)
+            )
+        elif not gpu_fallback.editable(source):
+            _error(
+                _(
+                    "{path} turns NVIDIA mode setting off on line {line}; it belongs "
+                    "to a package, so it is left as it is."
+                ).format(path=source.path, line=source.line)
+            )
+    editable = [s for s in sources if gpu_fallback.editable(s)]
+    if not editable:
+        _error(_("No administrator setting turns NVIDIA mode setting off."))
+        return EXIT_FAILED
+    try:
+        copies = gpu_fallback.turn_modeset_on(editable)
+    except (OSError, ValueError) as error:
+        _error(str(error))
+        return EXIT_FAILED
+    for source in editable:
+        _print(
+            term.info(
+                _("Commented out line {line} of {path}").format(
+                    line=source.line, path=source.path
+                )
+            )
+        )
+    for copy in copies:
+        _print(term.info(_("Kept the previous file as {}").format(copy)))
+    if not rebuild_initramfs(True):
+        return EXIT_FAILED
+    if len(editable) < len(sources):
+        return EXIT_FAILED
+    _done(_("NVIDIA mode setting turns on at the next boot."))
+    return EXIT_OK
 
 
 def _check() -> int:
@@ -1383,6 +1465,69 @@ def _check() -> int:
 
 def N_(text: str) -> str:
     return text
+
+
+# gpu_fallback.video_problem's answers, as the person reads them.
+PROBLEM_TEXT = {
+    "nvidia-module-missing": (
+        N_("NVIDIA driver did not start"),
+        N_(
+            "The running kernel has no NVIDIA driver module, so the NVIDIA card "
+            "works without its driver. Repair the driver to install it."
+        ),
+    ),
+    "nvidia-version-mismatch": (
+        N_("NVIDIA driver did not start"),
+        N_(
+            "The NVIDIA driver module and its libraries are different versions, "
+            "which an interrupted update leaves behind. Repair the driver to "
+            "install matching ones."
+        ),
+    ),
+    "nvidia-firmware-missing": (
+        N_("NVIDIA driver did not start"),
+        N_(
+            "Files of the NVIDIA driver's GPU firmware are missing, which a broken "
+            "update leaves behind. Repair the driver to install them again."
+        ),
+    ),
+    "nvidia-modeset-off": (
+        N_("NVIDIA driver without display control"),
+        N_(
+            "A setting turns the NVIDIA driver's mode setting off, so the screen "
+            "is drawn without acceleration, at the resolution the computer starts "
+            "with. Repairing undoes that setting."
+        ),
+    ),
+    "nvidia-failed": (
+        N_("NVIDIA driver did not start"),
+        N_(
+            "The NVIDIA driver did not start on this boot. Repairing installs the "
+            "driver this card needs again; a restart shows whether it starts."
+        ),
+    ),
+    "safe-video": (
+        N_("Video in safe mode"),
+        N_(
+            "The video driver did not start, so the screen is drawn without "
+            "acceleration and may be slow. Use the Driver Manager to fix it."
+        ),
+    ),
+    "no-driver": (
+        N_("No video driver"),
+        N_(
+            "No video driver is loaded: the screen uses the computer's basic "
+            "video, with a fixed resolution and no acceleration. Use the Driver "
+            "Manager to install one."
+        ),
+    ),
+}
+
+
+def problem_text(problem: str) -> tuple[str, str]:
+    """Title and explanation of a gpu_fallback.video_problem answer."""
+    title, body = PROBLEM_TEXT[problem]
+    return _(title), _(body)
 
 
 _MODE_TEXT = {
@@ -1473,11 +1618,22 @@ def run(args: argparse.Namespace) -> int:
 
     if action == "check":
         return _check()
+    if action == "problem":
+        # One line each, for the login notice: the answer, title, explanation.
+        problem = gpu_fallback.video_problem(gpu.scan_pci())
+        if problem:
+            _print("\n".join((problem, *problem_text(problem))))
+        return EXIT_OK
     if action in ("display-check", "display-failed") and not is_root():
         _error(_("This needs administrator rights."))
         return EXIT_NOT_ROOT
     if action == "display-check":
         return _display_check()
+    if action == "enable-modeset":
+        if not is_root():
+            _error(_("This needs administrator rights."))
+            return EXIT_NOT_ROOT
+        return _enable_modeset()
     if action == "display-failed":
         return _display_failed()
 

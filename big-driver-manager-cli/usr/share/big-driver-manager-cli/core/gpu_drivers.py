@@ -14,8 +14,9 @@ import json
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
-from core import gpu, gpu_cli
+from core import gpu, gpu_cli, gpu_fallback
 from core.base_manager import BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
@@ -185,7 +186,84 @@ class GpuDriverManager(BaseManager):
         output_callback: Callable | None,
         complete_callback: Callable | None,
     ) -> None:
+        self._apply_plan(
+            self._plan(branch, output_callback),
+            status_callback,
+            output_callback,
+            complete_callback,
+        )
+
+    def repair_driver(
+        self,
+        driver: VideoDriver,
+        status_callback: Callable | None = None,
+        output_callback: Callable | None = None,
+        complete_callback: Callable | None = None,
+    ) -> None:
+        """install_driver for a driver that does not start. Where every
+        package it needs is installed already, they are written again
+        instead, which restores the files a broken update lost."""
+        if gpu_cli.LIVE_MARKER.exists():
+            self.install_driver(
+                driver, status_callback, output_callback, complete_callback
+            )
+            return
+        self._thread_launcher(
+            self._repair, (driver, status_callback, output_callback, complete_callback)
+        )
+
+    def _repair(
+        self,
+        driver: VideoDriver,
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+    ) -> None:
+        branch = ["--nvidia-branch", driver.branch] if driver.branch else []
         plan = self._plan(branch, output_callback)
+        # The restart that ends a repair loads the driver, and the package
+        # hook sets a new branch up inside Pamac's transaction: gpu configure,
+        # a second password, is only needed to clear a nouveau fallback kept
+        # for every boot, which would block the repaired driver.
+        configure = gpu_fallback.persisted_reason(Path("/")) is not None
+        if (
+            plan is None
+            or plan["missing"]
+            or plan["replace"]
+            or not set(plan["install"]) <= gpu.installed_packages()
+        ):
+            self._apply_plan(
+                plan, status_callback, output_callback, complete_callback, configure
+            )
+            return
+        # Written again from the repositories' files, in Pamac's reviewed
+        # transaction: a system an update left half done must show what
+        # changes before anything does.
+        files = self._repository_files(plan["install"], output_callback)
+        if files is None:
+            if complete_callback:
+                complete_callback(False)
+            return
+        self._pamac_transaction(
+            files,
+            [],
+            [],
+            status_callback,
+            output_callback,
+            complete_callback,
+            configure_gpu=configure,
+        )
+
+    def _apply_plan(
+        self,
+        plan: dict | None,
+        status_callback: Callable | None,
+        output_callback: Callable | None,
+        complete_callback: Callable | None,
+        configure_gpu: bool = True,
+    ) -> None:
+        """The plan's packages in one Pamac transaction, then, with
+        *configure_gpu*, gpu configure as root."""
         if plan is None or plan["missing"]:
             if plan is not None:
                 self.last_error_hint = _(
@@ -201,7 +279,7 @@ class GpuDriverManager(BaseManager):
             status_callback,
             output_callback,
             complete_callback,
-            configure_gpu=True,
+            configure_gpu=configure_gpu,
         )
 
     def _plan(self, branch: list[str], output_callback: Callable | None) -> dict | None:
