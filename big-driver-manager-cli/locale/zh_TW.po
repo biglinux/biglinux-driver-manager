@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -231,10 +231,24 @@ msgstr ""
 "有核心尚無 NVIDIA 驅動程式模組；它將在沒有 NVIDIA 驅動程式的情況下開機。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"某項設定關閉了 NVIDIA 驅動程式的模式設定，因此畫面在沒有加速的情況下、以電腦"
+"開機時的解析度繪製。修復會復原該設定。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "動作"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "已將 {path} 的第 {line} 行註解掉"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -244,6 +258,14 @@ msgstr "無法復原：{}。請使用 pacman -S 重新安裝。"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "下載驅動程式失敗。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"NVIDIA 驅動程式的 GPU 韌體檔案遺失，這是更新出錯留下的問題。請修復驅動程式以"
+"重新安裝這些檔案。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -307,6 +329,11 @@ msgid "JSON output"
 msgstr "JSON 輸出"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "已將先前的檔案保留為 {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "核心"
@@ -328,9 +355,21 @@ msgid "NVIDIA driver"
 msgstr "NVIDIA 驅動程式"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA 驅動程式未啟動"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "軟體庫中缺少的 NVIDIA 驅動程式套件：{}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "NVIDIA 驅動程式未控制顯示"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA 模式設定將在下次開機時開啟。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -352,6 +391,23 @@ msgstr "此電腦中沒有 NVIDIA GPU：無需設定。"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr "未安裝 NVIDIA 專有驅動程式：已移除其設定。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "沒有管理員設定關閉 NVIDIA 模式設定。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "沒有視訊驅動程式"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"未載入視訊驅動程式：畫面使用電腦的基本視訊，解析度固定且沒有加速。請使用驅動"
+"程式管理員安裝驅動程式。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -415,6 +471,28 @@ msgstr "正在從套件快取還原先前的 NVIDIA 驅動程式"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA 驅動程式在本次開機中未啟動。修復會重新安裝此顯示卡所需的驅動程式；重新"
+"啟動後即可得知它是否啟動。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr "NVIDIA 驅動程式在此 Live 工作階段中失敗：正在安裝開放原始碼驅動程式"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"NVIDIA 驅動程式模組與其程式庫的版本不同，這是更新中斷留下的問題。請修復驅動程"
+"式以安裝相符的版本。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr "無法卸載 NVIDIA 模組；請重新啟動並選擇不含專有驅動程式的開機項目。"
@@ -456,10 +534,34 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "無法讀取已安裝的套件；未做任何變更。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"核心命令列關閉了 NVIDIA 模式設定（{}）：請在開機載入程式的設定中將其移除。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr "使用軟體算圖後登入畫面仍未出現；不會再次重新啟動。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"執行中的核心沒有 NVIDIA 驅動程式模組，因此 NVIDIA 顯示卡在沒有其驅動程式的情"
+"況下運作。請修復驅動程式以安裝它。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"視訊驅動程式未能啟動，因此畫面在沒有加速的情況下繪製，可能較慢。請使用驅動程"
+"式管理員修復。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -478,6 +580,10 @@ msgstr "需要管理員權限。"
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "正在使用 nouveau 取代 NVIDIA 驅動程式：{}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "視訊處於安全模式"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -503,6 +609,10 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "選擇混合顯示卡機器使用哪個 GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr "註解掉會關閉 NVIDIA 模式設定的設定項目（修復）"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -533,6 +643,10 @@ msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
 msgstr "取代建議的 NVIDIA 驅動程式（必須支援該 GPU）"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr "說明本次開機的視訊有什麼問題（登入通知）"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "否"
 
@@ -559,6 +673,13 @@ msgstr "無"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau 未接管 NVIDIA GPU。"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau 在本工作階段中驅動 NVIDIA GPU：NVIDIA 驅動程式將在下次開機時接管"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -619,6 +740,15 @@ msgstr "警告缺少 NVIDIA 模組的核心（pacman 掛鉤）"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "是"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} 在第 {line} 行關閉了 NVIDIA 模式設定；該檔案屬於某個套件，因此維持不"
+"變。"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1064,33 +1194,23 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "切換後 {} 不是使用中的 Mesa。"
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "視訊處於安全模式"
+msgid "Driver Manager"
+msgstr "驅動程式管理員"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "NVIDIA 驅動程式未在使用"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"視訊驅動程式未能啟動，因此畫面在沒有加速的情況下繪製，可能較慢。請使用驅動程"
-"式管理員修復。"
+"NVIDIA 驅動程式無法接管顯示卡，因此本工作階段使用開放原始碼驅動程式，安裝系統"
+"時也將使用它。"
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "沒有視訊驅動程式"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"未載入視訊驅動程式：畫面使用電腦的基本視訊，解析度固定且沒有加速。請使用驅動"
-"程式管理員安裝驅動程式。"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "開啟驅動程式管理員"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "開啟驅動程式管理員"
 
 #~ msgid "Safe graphics"
 #~ msgstr "安全圖形"

@@ -354,7 +354,7 @@ class InstalledPage(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        self._start_package_operation(
+        self.start_package_operation(
             self._installer,
             _("Removing {}").format(pkg),
             partial(self._installer.remove_package, pkg),

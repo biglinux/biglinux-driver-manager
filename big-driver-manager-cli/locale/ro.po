@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -239,10 +239,25 @@ msgstr ""
 "NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"O setare dezactivează mode setting-ul driverului NVIDIA, așa că ecranul este "
+"desenat fără accelerare, la rezoluția cu care pornește calculatorul. "
+"Repararea anulează această setare."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "ACȚIUNE"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Linia {line} din {path} a fost comentată"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -252,6 +267,15 @@ msgstr "Nu s-au putut pune înapoi: {}. Instalați-le din nou cu pacman -S."
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Descărcarea driverelor a eșuat."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"Lipsesc fișiere ale firmware-ului GPU al driverului NVIDIA, ceea ce rămâne "
+"în urma unei actualizări defecte. Reparați driverul pentru a le instala din "
+"nou."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -316,6 +340,11 @@ msgid "JSON output"
 msgstr "ieșire JSON"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Fișierul anterior a fost păstrat ca {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "Nuclee"
@@ -337,9 +366,21 @@ msgid "NVIDIA driver"
 msgstr "Driver NVIDIA"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "Driverul NVIDIA nu a pornit"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "Pachete ale driverului NVIDIA care lipsesc din depozite: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "Driver NVIDIA fără controlul afișajului"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "Mode setting-ul NVIDIA se activează la următoarea pornire."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -363,6 +404,25 @@ msgstr "Niciun GPU NVIDIA în acest computer: nimic de configurat."
 msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr ""
 "Niciun driver proprietar NVIDIA instalat: setările sale au fost eliminate."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr ""
+"Nicio setare a administratorului nu dezactivează mode setting-ul NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "Niciun driver video"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Nu este încărcat niciun driver video: ecranul folosește videoul de bază al "
+"calculatorului, cu rezoluție fixă și fără accelerare. Folosiți Managerul de "
+"drivere pentru a instala unul."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -428,6 +488,32 @@ msgstr "Se restaurează driverul NVIDIA anterior din cache-ul de pachete"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"Driverul NVIDIA nu s-a inițializat la această pornire. Repararea instalează "
+"din nou driverul de care are nevoie această placă; o repornire arată dacă se "
+"inițializează."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"Driverul NVIDIA a eșuat în această sesiune live: se instalează driverele "
+"open source"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"Modulul driverului NVIDIA și bibliotecile sale au versiuni diferite, ceea ce "
+"rămâne în urma unei actualizări întrerupte. Reparați driverul pentru a "
+"instala versiuni potrivite."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
@@ -475,12 +561,37 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "Pachetele instalate nu au putut fi citite; nu s-a modificat nimic."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Linia de comandă a nucleului dezactivează mode setting-ul NVIDIA ({}): "
+"eliminați-l din setările încărcătorului de pornire."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr ""
 "Ecranul de autentificare nu a apărut nici cu randare software; nu va fi "
 "repornit din nou."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Nucleul în execuție nu are modulul driverului NVIDIA, așa că placa NVIDIA "
+"funcționează fără driverul ei. Reparați driverul pentru a-l instala."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Driverul video nu a pornit, așa că ecranul este desenat fără accelerare și "
+"poate fi lent. Folosiți Managerul de drivere pentru a remedia."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -499,6 +610,10 @@ msgstr "Sunt necesare drepturi de administrator."
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Se folosește nouveau în locul driverului NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "Video în modul sigur"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -524,6 +639,11 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "alege ce GPU folosește un calculator hibrid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr ""
+"comentează setările care dezactivează mode setting-ul NVIDIA (reparare)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -559,6 +679,12 @@ msgstr ""
 "în locul driverului NVIDIA recomandat (trebuie să poată gestiona GPU-ul)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr ""
+"spune ce problemă are sistemul video la această pornire (notificare la "
+"autentificare)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "nu"
 
@@ -585,6 +711,14 @@ msgstr "nimic"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau nu a preluat GPU-ul NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau controlează GPU-ul NVIDIA în această sesiune: driverul NVIDIA îl "
+"preia la următoarea pornire"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -645,6 +779,15 @@ msgstr "avertizează despre nucleele fără modulul NVIDIA (hook pacman)"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "da"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} dezactivează mode setting-ul NVIDIA pe linia {line}; aparține unui "
+"pachet, așa că este lăsat neschimbat."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1101,34 +1244,23 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "{} nu este Mesa în uz după comutare."
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "Video în modul sigur"
+msgid "Driver Manager"
+msgstr "Manager de drivere"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "Driverul NVIDIA nu este folosit"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"Driverul video nu a pornit, așa că ecranul este desenat fără accelerare și "
-"poate fi lent. Folosiți Managerul de drivere pentru a remedia."
+"Driverul NVIDIA nu a putut prelua placa grafică, așa că această sesiune "
+"folosește driverul open source, iar instalarea sistemului îl va folosi și ea."
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "Niciun driver video"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Nu este încărcat niciun driver video: ecranul folosește videoul de bază al "
-"calculatorului, cu rezoluție fixă și fără accelerare. Folosiți Managerul de "
-"drivere pentru a instala unul."
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "Deschide Managerul de drivere"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "Deschide Managerul de drivere"
 
 #~ msgid "Safe graphics"
 #~ msgstr "Grafică sigură"

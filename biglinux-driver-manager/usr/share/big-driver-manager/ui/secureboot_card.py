@@ -266,7 +266,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         else:
             action = self.manager.disable
         self._button.set_sensitive(False)
-        self._start_package_operation(
+        self.start_package_operation(
             self.manager,
             title,
             action,

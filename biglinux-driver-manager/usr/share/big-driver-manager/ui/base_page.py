@@ -94,7 +94,7 @@ class PackageOperationMixin:
     def set_progress_dialog(self, dialog) -> None:
         self.progress_dialog = dialog
 
-    def _start_package_operation(
+    def start_package_operation(
         self,
         manager,
         title: str,

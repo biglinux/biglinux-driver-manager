@@ -782,7 +782,7 @@ class CategorySection(BaseSection):
         if response != "install":
             return
         pkg = getattr(item, "package", item.name)
-        self._start_package_operation(
+        self.start_package_operation(
             self._installer,
             _("Installing {}").format(pkg),
             partial(self._installer.install_package, pkg),
@@ -815,7 +815,7 @@ class CategorySection(BaseSection):
         if response != "remove":
             return
         pkg = getattr(item, "package", item.name)
-        self._start_package_operation(
+        self.start_package_operation(
             self._installer,
             _("Removing {}").format(pkg),
             partial(self._installer.remove_package, pkg),

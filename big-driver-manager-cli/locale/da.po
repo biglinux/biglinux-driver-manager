@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -236,10 +236,25 @@ msgstr ""
 "driveren."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"En indstilling slår NVIDIA-driverens modesetting fra, så skærmen tegnes uden "
+"acceleration i den opløsning, computeren starter med. Reparationen fortryder "
+"den indstilling."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "HANDLING"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Linje {line} i {path} udkommenteret"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -249,6 +264,14 @@ msgstr "Kunne ikke sætte tilbage: {}. Installer dem igen med pacman -S."
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Download af driverne mislykkedes."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"Filer i NVIDIA-driverens GPU-firmware mangler, hvilket en mislykket "
+"opdatering efterlader. Reparer driveren for at installere dem igen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -313,6 +336,11 @@ msgid "JSON output"
 msgstr "JSON-output"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Den tidligere fil blev gemt som {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "Kerner"
@@ -334,9 +362,21 @@ msgid "NVIDIA driver"
 msgstr "NVIDIA-driver"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA-driveren startede ikke"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "NVIDIA-driverpakker mangler i arkiverne: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "NVIDIA-driver uden skærmstyring"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA-modesetting slås til ved næste opstart."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -360,6 +400,24 @@ msgstr "Ingen NVIDIA-GPU i denne computer: intet at konfigurere."
 msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr ""
 "Ingen proprietær NVIDIA-driver installeret: dens indstillinger er fjernet."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Ingen administratorindstilling slår NVIDIA-modesetting fra."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "Ingen grafikdriver"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Ingen grafikdriver er indlæst: skærmen bruger computerens basale video med "
+"fast opløsning og uden acceleration. Brug Driverhåndtering til at installere "
+"en."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -426,6 +484,32 @@ msgstr "Gendanner den forrige NVIDIA-driver fra pakkecachen"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA-driveren startede ikke ved denne opstart. Reparationen installerer "
+"den driver, som dette kort har brug for, igen; en genstart viser, om den "
+"starter."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"NVIDIA-driveren fejlede i denne live-session: installerer open source-"
+"driverne"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"NVIDIA-drivermodulet og dets biblioteker har forskellige versioner, hvilket "
+"en afbrudt opdatering efterlader. Reparer driveren for at installere "
+"matchende versioner."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
@@ -473,12 +557,37 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "De installerede pakker kunne ikke læses; intet blev ændret."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Kernens kommandolinje slår NVIDIA-modesetting fra ({}): fjern det i "
+"bootloaderens indstillinger."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr ""
 "Loginskærmen kom heller ikke frem med softwaregengivelse; den genstartes "
 "ikke igen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Den kørende kerne har intet NVIDIA-drivermodul, så NVIDIA-kortet kører uden "
+"sin driver. Reparer driveren for at installere modulet."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Grafikdriveren startede ikke, så skærmen tegnes uden acceleration og kan "
+"være langsom. Brug Driverhåndtering til at rette det."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -497,6 +606,10 @@ msgstr "Dette kræver administratorrettigheder."
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Bruger nouveau i stedet for NVIDIA-driveren: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "Video i sikker tilstand"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -522,6 +635,11 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "vælg, hvilken GPU der driver en hybridmaskine"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr ""
+"udkommenter de indstillinger, der slår NVIDIA-modesetting fra (reparation)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -555,6 +673,11 @@ msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
 msgstr "i stedet for den anbefalede NVIDIA-driver (skal kunne styre GPU'en)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr ""
+"angiv, hvad der er galt med grafikken ved denne opstart (besked ved login)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "nej"
 
@@ -581,6 +704,14 @@ msgstr "intet"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau overtog ikke NVIDIA-GPU'en."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau styrer NVIDIA-GPU'en i denne session: NVIDIA-driveren overtager den "
+"ved næste opstart"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -642,6 +773,15 @@ msgstr "advar om kerner uden deres NVIDIA-modul (pacman-hook)"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "ja"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} slår NVIDIA-modesetting fra på linje {line}; filen tilhører en pakke, "
+"så den forbliver uændret."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1092,34 +1232,23 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "{} er ikke den Mesa, der bruges efter skiftet."
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "Video i sikker tilstand"
+msgid "Driver Manager"
+msgstr "Driveradministrator"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "NVIDIA-driveren er ikke i brug"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"Grafikdriveren startede ikke, så skærmen tegnes uden acceleration og kan "
-"være langsom. Brug Driverhåndtering til at rette det."
+"NVIDIA-driveren kunne ikke overtage grafikkortet, så denne session bruger "
+"open source-driveren, og installationen af systemet vil også bruge den."
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "Ingen grafikdriver"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Ingen grafikdriver er indlæst: skærmen bruger computerens basale video med "
-"fast opløsning og uden acceleration. Brug Driverhåndtering til at installere "
-"en."
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "Åbn Driverhåndtering"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "Åbn Driverhåndtering"
 
 #~ msgid "Safe graphics"
 #~ msgstr "Sikker grafik"

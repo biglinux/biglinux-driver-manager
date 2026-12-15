@@ -531,7 +531,7 @@ class MesaSection(BaseSection):
     ) -> None:
         if response != "apply":
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self.mesa_manager,
             _("Applying {}").format(name),
             partial(self._switch_mesa, plan, name),
@@ -1081,7 +1081,7 @@ class MesaSection(BaseSection):
     ) -> None:
         if response != "install":
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self.video_drivers,
             _("Installing {}").format(driver.display_name),
             partial(self.video_drivers.install_driver, driver),
@@ -1120,7 +1120,7 @@ class MesaSection(BaseSection):
     ) -> None:
         if response != "switch":
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self.video_drivers,
             _("Switching to {}").format(driver.display_name),
             partial(self.video_drivers.switch_driver, driver),
@@ -1151,7 +1151,7 @@ class MesaSection(BaseSection):
     ) -> None:
         if response != "remove":
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self.video_drivers,
             _("Removing {}").format(driver.display_name),
             partial(self.video_drivers.remove_driver, driver),
@@ -1220,7 +1220,7 @@ class MesaSection(BaseSection):
         if response != "install":
             return
         name = pkg["name"]
-        self._start_package_operation(
+        self.start_package_operation(
             self.video_drivers,
             _("Installing {}").format(name),
             partial(self.video_drivers.run_pamac_installer, [name]),
@@ -1250,7 +1250,7 @@ class MesaSection(BaseSection):
         if response != "remove":
             return
         name = pkg["name"]
-        self._start_package_operation(
+        self.start_package_operation(
             self.video_drivers,
             _("Removing {}").format(name),
             partial(self.video_drivers.run_pamac_installer, remove=[name]),

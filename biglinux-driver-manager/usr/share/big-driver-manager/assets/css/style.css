@@ -361,3 +361,17 @@ row, button { transition: background 200ms ease; }
 /* Reduced motion is handled in GTK code because GTK CSS does not support
  * prefers-reduced-motion media queries.
  */
+
+/* Login dialog for a video problem: the badge says what kind of news it is. */
+.video-problem-badge {
+    min-width: 80px;
+    min-height: 80px;
+    border-radius: 999px;
+    background-color: alpha(@warning_color, 0.16);
+    color: @warning_color;
+}
+
+.video-problem-badge.repaired {
+    background-color: alpha(@success_color, 0.16);
+    color: @success_color;
+}
