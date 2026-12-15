@@ -794,13 +794,13 @@ def installed_packages(root: Path | None = None) -> set[str]:
     return set(result.stdout.split())
 
 
-def write_atomically(target: Path, content: str) -> None:
+def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
     """Replace ``target`` whole: a crash or kill leaves the old file or the new
     one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
     cut may leave the new one empty. The staging name starts
     with a dot and does not end in .conf, which every reader of those
     directories skips. A symbolic link at ``target`` is replaced, not followed.
-    Files and new directories are readable by all, whatever the caller's umask:
+    Files take *mode* and new directories 0755, whatever the caller's umask:
     sessions read the autostart entries, users run ``gpu status``."""
     missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
     for directory in reversed(missing):
@@ -828,9 +828,9 @@ def write_atomically(target: Path, content: str) -> None:
         if owned:
             leftover.unlink(missing_ok=True)
     try:
-        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
         with os.fdopen(fd, "w", encoding="utf-8") as staging:
-            os.fchmod(staging.fileno(), 0o644)  # system files: 0644 whatever the umask
+            os.fchmod(staging.fileno(), mode)  # whatever the umask
             staging.write(content)
         os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
     except OSError:

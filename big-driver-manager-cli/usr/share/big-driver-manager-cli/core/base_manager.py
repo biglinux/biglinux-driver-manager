@@ -33,7 +33,7 @@ _logger = get_logger("BaseManager")
 PAMAC_INSTALLER = "pamac-installer"
 # A package file, in a repository or in pacman's cache, as pacman -Sp finds
 # it: pamac-installer writes it again even at the version installed.
-_PACKAGE_FILE_RE = re.compile(r"(?:https://|/)\S+\.pkg\.tar\.(?:zst|xz)")
+_PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
 
 
 class BaseManager:

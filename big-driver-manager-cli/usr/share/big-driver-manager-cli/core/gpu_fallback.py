@@ -26,6 +26,7 @@ modprobe.d's ``blacklist`` only the automatic one, so an explicit
 from __future__ import annotations
 
 import os
+import stat
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -371,20 +372,17 @@ def nvidia_versions(libraries: Path = LIBRARIES) -> tuple[str | None, str | None
     """The version of the NVIDIA kernel module modprobe would load, not the
     loaded one a package update replaces at the restart, and the NVIDIA
     userspace's, from libnvidia-glcore's name. None for one that is not
-    there."""
+    there. OSError or TimeoutExpired when modinfo cannot tell."""
+    result = subprocess.run(
+        ["modinfo", "-F", "version", "nvidia"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
     module = None
-    try:
-        result = subprocess.run(
-            ["modinfo", "-F", "version", "nvidia"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-        if result.returncode == 0:
-            module = result.stdout.strip() or None
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+    if result.returncode == 0:
+        module = result.stdout.strip() or None
     found = sorted(libraries.glob(NVIDIA_GLCORE + "*"))
     userspace = found[-1].name.removeprefix(NVIDIA_GLCORE) if found else None
     return module, userspace
@@ -434,12 +432,14 @@ def _is_false(value: str) -> bool:
 
 
 class ModesetSource(NamedTuple):
-    """A setting that turns NVIDIA modesetting off: a modprobe.d line, or
-    a kernel command line argument (path None, line 0)."""
+    """A setting that turns NVIDIA modesetting off: a modprobe.d directive,
+    from *line* over *lines* physical lines (*text*, joined by newlines), or a
+    kernel command line argument (path None, line 0)."""
 
     path: Path | None
     line: int
     text: str
+    lines: int = 1
 
 
 def editable(source: ModesetSource) -> bool:
@@ -464,6 +464,21 @@ def _modeset_off(words: list[str]) -> bool:
     )
 
 
+def _directives(lines: list[str]) -> list[tuple[int, int, str]]:
+    """modprobe.d's logical lines as kmod reads them, a line ending in a
+    backslash joined with the next: (first line number, line count, text)."""
+    found = []
+    start, parts = 1, []
+    for number, line in enumerate(lines, 1):
+        parts.append(line.removesuffix("\\"))
+        if not line.endswith("\\"):
+            found.append((start, len(parts), " ".join(parts)))
+            start, parts = number + 1, []
+    if parts:
+        found.append((start, len(parts), " ".join(parts)))
+    return found
+
+
 def modeset_off_sources(
     cmdline: list[str], directories: tuple[Path, ...] | None = None
 ) -> list[ModesetSource]:
@@ -476,26 +491,33 @@ def modeset_off_sources(
         if argument.partition("=")[0] in ("nvidia_drm.modeset", "nvidia-drm.modeset")
         and _is_false(argument.partition("=")[2])
     ]
+    # kmod reads one file per name, from the first directory that has it.
+    seen = set()
     for directory in directories or (*MODPROBE_DIRS, *MODPROBE_PACKAGE_DIRS):
         for path in sorted(directory.glob("*.conf")):
+            if path.name in seen:
+                continue
+            seen.add(path.name)
             try:
                 lines = path.read_text(encoding="utf-8").splitlines()
             except (OSError, UnicodeDecodeError):
                 continue
             sources += [
-                ModesetSource(path, number, text)
-                for number, text in enumerate(lines, 1)
+                ModesetSource(
+                    path, start, "\n".join(lines[start - 1 : start - 1 + count]), count
+                )
+                for start, count, text in _directives(lines)
                 if _modeset_off(text.split("#", 1)[0].split())
             ]
     return sources
 
 
 def turn_modeset_on(sources: list[ModesetSource]) -> list[Path]:
-    """Comment out each editable source's line; the line's other options
+    """Comment out each editable source's lines; the directive's other options
     stay, on a line of their own. Each file is kept as it was beside it, under
-    a name modprobe does not read and that replaces no earlier copy. Returns
-    the copies. ValueError for a source that is not editable or a file that
-    changed since it was read."""
+    a name modprobe does not read and that replaces no earlier copy, with the
+    file's mode. Returns the copies. ValueError for a source that is not
+    editable or a file that changed since it was read."""
     by_file: dict[Path, list[ModesetSource]] = {}
     for source in sources:
         if not editable(source):
@@ -508,24 +530,33 @@ def turn_modeset_on(sources: list[ModesetSource]) -> list[Path]:
         # As written, line endings included: only the found lines change.
         with path.open(encoding="utf-8", newline="") as handle:
             content = handle.read()
+        mode = stat.S_IMODE(path.stat().st_mode)
         lines = content.splitlines(keepends=True)
         for source in found:
-            line = lines[source.line - 1]
-            if line.rstrip("\r\n") != source.text:
+            first = source.line - 1
+            block = lines[first : first + source.lines]
+            texts = [line.rstrip("\r\n") for line in block]
+            if source.line < 1 or "\n".join(texts) != source.text:
                 raise ValueError(f"{path} changed since it was read")
-            words = line.split("#", 1)[0].split()
+            directive = " ".join(text.removesuffix("\\") for text in texts)
+            words = directive.split("#", 1)[0].split()
             kept = [w for w in words[2:] if w.partition("=")[0] != "modeset"]
-            ending = line[len(line.rstrip("\r\n")) :] or "\n"
-            lines[source.line - 1] = "# " + line.rstrip("\r\n") + ending
+            ending = block[-1][len(texts[-1]) :] or "\n"
+            edited = "".join(
+                "# " + text + (line[len(text) :] or "\n")
+                for text, line in zip(texts, block, strict=True)
+            )
             if kept:
-                lines[source.line - 1] += " ".join(words[:2] + kept) + ending
+                edited += " ".join(words[:2] + kept) + ending
+            # One slot per physical line keeps the next sources' numbers.
+            lines[first : first + source.lines] = [edited] + [""] * (source.lines - 1)
         copy = path.with_name(path.name + ".bak")
         number = 1
         while copy.exists():
             copy = path.with_name(f"{path.name}.bak{number}")
             number += 1
-        write_atomically(copy, content)
-        write_atomically(path, "".join(lines))
+        write_atomically(copy, content, mode)
+        write_atomically(path, "".join(lines), mode)
         copies.append(copy)
     return copies
 
@@ -541,7 +572,10 @@ def firmware_only(drm_cards: Path = DRM_CARDS) -> bool:
 
 
 def _screen_without_modeset(
-    devices: list[PciDevice], modeset: Path | None, wayland: bool | None
+    devices: list[PciDevice],
+    modeset: Path | None,
+    wayland: bool | None,
+    cmdline: list[str],
 ) -> bool:
     """In a Wayland session, the NVIDIA card that shows the screen runs
     without nvidia_drm's modesetting. A hybrid machine shows the screen on
@@ -552,11 +586,15 @@ def _screen_without_modeset(
         d.vendor == VENDOR_NVIDIA and d.driver == "nvidia" and d.boot_vga
         for d in display_devices(devices)
     )
+    if not (wayland and shows_screen):
+        return False
     try:
         value = (modeset or NVIDIA_DRM_MODESET).read_text(encoding="ascii").strip()
     except OSError:
-        return False
-    return wayland and shows_screen and bool(value) and _is_false(value)
+        # Only root reads the parameter on some driver branches: the
+        # settings that turn it off tell instead.
+        return bool(modeset_off_sources(cmdline))
+    return bool(value) and _is_false(value)
 
 
 def video_problem(
@@ -569,6 +607,7 @@ def video_problem(
     modeset: Path | None = None,
     wayland: bool | None = None,
     root: Path = Path("/"),
+    cmdline: list[str] | None = None,
 ) -> str | None:
     """What is wrong with the video this boot, most specific first, or None:
 
@@ -586,19 +625,28 @@ def video_problem(
     The NVIDIA ones need an NVIDIA card and its userspace installed.
     """
     nvidia_card = any(d.vendor == VENDOR_NVIDIA for d in display_devices(devices))
-    module, userspace = (versions or nvidia_versions()) if nvidia_card else (None, None)
+    try:
+        module, userspace = (
+            (versions or nvidia_versions()) if nvidia_card else (None, None)
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        module = userspace = None  # modinfo could not tell: nothing to name
+
     if nvidia_card and userspace:
         if module is None:
             return "nvidia-module-missing"
         if module != userspace:
             return "nvidia-version-mismatch"
-        # Given up this boot, or on every boot since the fallback was kept.
-        given_up = recorded(marker) is not None or persisted_reason(root) is not None
+        # Given up this boot, or on every boot since the fallback was kept,
+        # unless the NVIDIA driver took the card back.
+        given_up = (
+            recorded(marker) is not None or persisted_reason(root) is not None
+        ) and not nvidia_in_use(devices)
         if given_up:
             if firmware_missing is None:
                 firmware_missing = nvidia_firmware_missing()
             return "nvidia-firmware-missing" if firmware_missing else "nvidia-failed"
-        if _screen_without_modeset(devices, modeset, wayland):
+        if _screen_without_modeset(devices, modeset, wayland, cmdline or []):
             return "nvidia-modeset-off"
     if (safe_video or SAFE_VIDEO).exists():
         return "safe-video"

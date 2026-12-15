@@ -304,11 +304,13 @@ class TestActions(unittest.TestCase):
     def test_repository_files_at_installed_version(self):
         cached = "/var/cache/pacman/pkg/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
         remote = "https://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
+        plain = "http://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
         installed = "nvidia-utils 620.70.06-2\n"
         # pacman -Sp line -> files given to Pamac (None: refused)
         for listed, expected in (
             (f"nvidia-utils 620.70.06-2 file://{cached}\n", [cached]),
             (f"nvidia-utils 620.70.06-2 {remote}\n", [remote]),
+            (f"nvidia-utils 620.70.06-2 {plain}\n", [plain]),
             ("nvidia-utils 620.80.01-1 https://mirror.test/x.pkg.tar.zst\n", None),
             ("nvidia-utils 620.70.06-2 --root=/tmp/x\n", None),
             ("", None),

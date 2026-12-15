@@ -1232,6 +1232,7 @@ class TestFallback(unittest.TestCase):
 
         nvidia = [PciDevice("0000:01:00.0", "10de", "2182", VGA, driver="nouveau")]
         intel = [PciDevice("0000:00:02.0", "8086", "a7a0", VGA, driver="i915")]
+        back = [PciDevice("0000:01:00.0", "10de", "2182", VGA, driver="nvidia")]
         same, mismatch = ("620.70.06", "620.70.06"), ("620.70.06", "580.196.07")
         # devices, (module, userspace), fallback, safe video, firmware gone -> problem
         cases = (
@@ -1239,12 +1240,20 @@ class TestFallback(unittest.TestCase):
             (nvidia, mismatch, True, False, False, "nvidia-version-mismatch"),
             (nvidia, same, True, False, True, "nvidia-firmware-missing"),
             (nvidia, same, True, False, False, "nvidia-failed"),
+            (back, same, True, False, False, None),
+            (nvidia, OSError, True, False, False, None),
             (nvidia, same, False, True, True, "safe-video"),
             (nvidia, (None, None), False, False, False, None),
             (intel, (None, "620.70.06"), False, False, False, None),
         )
         for devices, versions, fallback, safe, firmware, expected in cases:
-            with TemporaryDirectory() as t:
+            # A modinfo that cannot tell names no problem with the module.
+            failed = patch.object(
+                gpu_fallback.subprocess,
+                "run",
+                side_effect=subprocess.TimeoutExpired("modinfo", 10),
+            )
+            with TemporaryDirectory() as t, failed:
                 marker, safe_video = Path(t) / "fallback", Path(t) / "safe-video.env"
                 if fallback:
                     marker.write_text("GSP failed\n")
@@ -1252,7 +1261,7 @@ class TestFallback(unittest.TestCase):
                     safe_video.write_text("LIBGL_ALWAYS_SOFTWARE=1\n")
                 problem = gpu_fallback.video_problem(
                     devices,
-                    versions,
+                    None if versions is OSError else versions,
                     marker,
                     safe_video,
                     Path(t) / "drm",
@@ -1271,16 +1280,24 @@ class TestFallback(unittest.TestCase):
             PciDevice("0000:01:00.0", "10de", "2182", VGA, False, "nvidia"),
         ]
         same = ("620.70.06", "620.70.06")
-        # devices, modeset, Wayland session -> problem
-        for devices, value, wayland, expected in (
-            ([screen], "N", True, "nvidia-modeset-off"),
-            ([screen], "Y", True, None),
-            ([screen], "N", False, None),
-            (hybrid, "N", True, None),
+        off = ["nvidia_drm.modeset=0"]
+        # devices, modeset (None: only root reads it), Wayland, cmdline -> problem
+        for devices, value, wayland, cmdline, expected in (
+            ([screen], "N", True, [], "nvidia-modeset-off"),
+            ([screen], "Y", True, [], None),
+            ([screen], "N", False, [], None),
+            (hybrid, "N", True, [], None),
+            ([screen], None, True, off, "nvidia-modeset-off"),
+            ([screen], None, True, [], None),
         ):
-            with TemporaryDirectory() as t:
+            with (
+                TemporaryDirectory() as t,
+                patch.object(gpu_fallback, "MODPROBE_DIRS", ()),
+                patch.object(gpu_fallback, "MODPROBE_PACKAGE_DIRS", ()),
+            ):
                 modeset = Path(t) / "modeset"
-                modeset.write_text(value + "\n")
+                if value is not None:
+                    modeset.write_text(value + "\n")
                 problem = gpu_fallback.video_problem(
                     devices,
                     same,
@@ -1291,8 +1308,11 @@ class TestFallback(unittest.TestCase):
                     modeset,
                     wayland,
                     Path(t),
+                    cmdline,
                 )
-            with self.subTest(hybrid=len(devices) > 1, modeset=value, wayland=wayland):
+            with self.subTest(
+                hybrid=len(devices) > 1, modeset=value, wayland=wayland, cmdline=cmdline
+            ):
                 self.assertEqual(problem, expected)
 
     def test_modeset_off_lines_commented_with_copy(self):
@@ -1309,36 +1329,57 @@ class TestFallback(unittest.TestCase):
                 "options nvidia_drm modeset=off\r\n"
             )
             conf.write_text(original, newline="")
+            conf.chmod(0o600)
+            continued = etc / "continued.conf"
+            continued.write_text("options nvidia_drm \\\n  modeset=0 fbdev=1\n")
             (etc / "zz-old.conf.bak").write_text("the administrator's own copy\n")
             (etc / "nvidia.conf").write_text("options nvidia_drm modeset=1\n")
+            # Shadowed by the administrator's file of the same name.
+            (usr / "nvidia.conf").write_text("options nvidia_drm modeset=0\n")
             (usr / "pkg.conf").write_text("options nvidia_drm modeset=N\n")
             cmdline = ["quiet", "nvidia_drm.modeset=0"]
             found = gpu_fallback.modeset_off_sources(cmdline, (etc, usr))
             self.assertEqual(
-                [(s.path, s.line) for s in found],
-                [(None, 0), (conf, 2), (conf, 3), (usr / "pkg.conf", 1)],
+                [(s.path, s.line, s.lines) for s in found],
+                [
+                    (None, 0, 1),
+                    (continued, 1, 2),
+                    (conf, 2, 1),
+                    (conf, 3, 1),
+                    (usr / "pkg.conf", 1, 1),
+                ],
             )
             with patch.object(gpu_fallback, "MODPROBE_DIRS", (etc,)):
                 self.assertEqual(
                     [gpu_fallback.editable(s) for s in found],
-                    [False, True, True, False],
+                    [False, True, True, True, False],
                 )
-                (copy,) = gpu_fallback.turn_modeset_on(found[1:3])
-                for refused in (found[0], found[3]):
+                _, copy = gpu_fallback.turn_modeset_on(found[1:4])
+                gone = gpu_fallback.ModesetSource(
+                    conf, 9, "options nvidia_drm modeset=0"
+                )
+                for refused in (found[0], found[4], gone):
                     with (
                         self.subTest(refused=refused.text),
                         self.assertRaises(ValueError),
                     ):
                         gpu_fallback.turn_modeset_on([refused])
             self.assertEqual(
-                conf.read_text(newline=""),
+                conf.read_bytes().decode(),
                 "blacklist foo\r\n"
                 "# options nvidia-drm modeset=0 fbdev=1\r\n"
                 "options nvidia-drm fbdev=1\r\n"
                 "# options nvidia_drm modeset=off\r\n",
             )
+            self.assertEqual(
+                continued.read_text(),
+                "# options nvidia_drm \\\n#   modeset=0 fbdev=1\n"
+                "options nvidia_drm fbdev=1\n",
+            )
             self.assertEqual(copy.name, "zz-old.conf.bak1")
-            self.assertEqual(copy.read_text(newline=""), original)
+            self.assertEqual(copy.read_bytes().decode(), original)
+            self.assertEqual(stat.S_IMODE(conf.stat().st_mode), 0o600)
+            self.assertEqual(stat.S_IMODE(copy.stat().st_mode), 0o600)
             self.assertIn("own copy", (etc / "zz-old.conf.bak").read_text())
 
     def test_enable_modeset_needs_editable_setting(self):
@@ -1346,13 +1387,18 @@ class TestFallback(unittest.TestCase):
 
         package = gpu_fallback.ModesetSource(Path("/usr/lib/modprobe.d/x.conf"), 1, "x")
         own = gpu_fallback.ModesetSource(Path("/etc/modprobe.d/x.conf"), 1, "x")
-        # sources -> exit code, initramfs rebuilt
-        for sources, code, rebuilt in (
-            ([], gpu_cli.EXIT_FAILED, False),
-            ([package], gpu_cli.EXIT_FAILED, False),
-            ([own], gpu_cli.EXIT_OK, True),
+        # sources, rebuild owed by an earlier run -> exit code, rebuild(needed)
+        for sources, owed, code, rebuilt in (
+            ([], False, gpu_cli.EXIT_FAILED, None),
+            ([package], False, gpu_cli.EXIT_FAILED, None),
+            ([own], False, gpu_cli.EXIT_OK, True),
+            ([], True, gpu_cli.EXIT_OK, False),
         ):
             with (
+                TemporaryDirectory() as t,
+                patch.object(
+                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"
+                ) as owed_file,
                 patch.object(gpu_cli, "cmdline_args", return_value=[]),
                 patch.object(
                     gpu_cli.gpu_fallback, "modeset_off_sources", return_value=sources
@@ -1364,9 +1410,12 @@ class TestFallback(unittest.TestCase):
                     gpu_cli, "rebuild_initramfs", return_value=True
                 ) as rebuild,
             ):
-                with self.subTest(sources=[str(s.path) for s in sources]):
+                if owed:
+                    owed_file.touch()
+                with self.subTest(sources=[str(s.path) for s in sources], owed=owed):
                     self.assertEqual(gpu_cli._enable_modeset(), code)
-                    self.assertEqual(rebuild.called, rebuilt)
+                    called = rebuild.call_args.args[0] if rebuild.called else None
+                    self.assertEqual(called, rebuilt)
 
     def test_nvidia_vulkan_hidden_without_nvidia_card(self):
         from core import gpu_fallback
