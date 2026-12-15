@@ -466,16 +466,17 @@ def _modeset_off(words: list[str]) -> bool:
 
 def _directives(lines: list[str]) -> list[tuple[int, int, str]]:
     """modprobe.d's logical lines as kmod reads them, a line ending in a
-    backslash joined with the next: (first line number, line count, text)."""
+    backslash joined with the next, the two characters between them dropped:
+    (first line number, line count, text)."""
     found = []
     start, parts = 1, []
     for number, line in enumerate(lines, 1):
         parts.append(line.removesuffix("\\"))
         if not line.endswith("\\"):
-            found.append((start, len(parts), " ".join(parts)))
+            found.append((start, len(parts), "".join(parts)))
             start, parts = number + 1, []
     if parts:
-        found.append((start, len(parts), " ".join(parts)))
+        found.append((start, len(parts), "".join(parts)))
     return found
 
 
@@ -538,7 +539,7 @@ def turn_modeset_on(sources: list[ModesetSource]) -> list[Path]:
             texts = [line.rstrip("\r\n") for line in block]
             if source.line < 1 or "\n".join(texts) != source.text:
                 raise ValueError(f"{path} changed since it was read")
-            directive = " ".join(text.removesuffix("\\") for text in texts)
+            directive = "".join(text.removesuffix("\\") for text in texts)
             words = directive.split("#", 1)[0].split()
             kept = [w for w in words[2:] if w.partition("=")[0] != "modeset"]
             ending = block[-1][len(texts[-1]) :] or "\n"

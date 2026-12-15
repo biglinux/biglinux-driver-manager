@@ -500,19 +500,27 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             return
         # One repair at a time: the driver is looked up before Pamac opens.
         button.set_sensitive(False)
-        video_problem.start_repair(self, self._problem_name, self._on_repair_video_done)
+        video_problem.start_repair(
+            self,
+            self._problem_name,
+            partial(self._on_repair_video_done, self._problem_name),
+        )
 
-    def _on_repair_video_done(self, success: bool, hint: str | None) -> None:
+    def _on_repair_video_done(
+        self, problem: str, success: bool, hint: str | None
+    ) -> None:
+        """*problem* is the one the repair started for: a refresh meanwhile
+        may show another."""
         self._problem_button.set_sensitive(True)
         self._report_operation_result(
             success,
-            video_problem.success_text(self._problem_name),
+            video_problem.success_text(problem),
             _("Repairing the driver failed."),
             hint,
             reboot=True,
         )
         if success:
-            self._repaired_problems.add(self._problem_name)
+            self._repaired_problems.add(problem)
             self.show_video_problem(None)
             self._on_refresh()
 

@@ -246,19 +246,26 @@ class TestCli(unittest.TestCase):
             self.assertTrue(gpu_cli._nonfree(args))
 
     def test_installer_skips_nvidia_failed_live(self):
-        # root, fallback recorded in this live boot -> nonfree
+        nouveau = [PciDevice("0000:01:00.0", "10de", "2182", VGA, driver="nouveau")]
+        working = [
+            *nouveau,
+            PciDevice("0000:02:00.0", "10de", "2182", VGA, driver="nvidia"),
+        ]
+        # root, fallback recorded in this live boot, cards -> nonfree
         cases = (
-            (None, "GSP failed", True),
-            (Path("/mnt"), None, True),
-            (Path("/mnt"), "GSP failed", False),
+            (None, "GSP failed", nouveau, True),
+            (Path("/mnt"), None, nouveau, True),
+            (Path("/mnt"), "GSP failed", nouveau, False),
+            (Path("/mnt"), "GSP failed", working, True),
         )
-        for root, reason, expected in cases:
+        for root, reason, devices, expected in cases:
             args = argparse.Namespace(free=False, from_cmdline=True, root=root)
             with (
                 patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "recorded", return_value=reason),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
             ):
-                with self.subTest(root=root, reason=reason):
+                with self.subTest(root=root, reason=reason, cards=len(devices)):
                     self.assertEqual(gpu_cli._nonfree(args), expected)
 
     def test_check_names_only_what_a_kernel_still_lacks(self):
@@ -1331,7 +1338,8 @@ class TestFallback(unittest.TestCase):
             conf.write_text(original, newline="")
             conf.chmod(0o600)
             continued = etc / "continued.conf"
-            continued.write_text("options nvidia_drm \\\n  modeset=0 fbdev=1\n")
+            # kmod joins the lines with nothing between: fbdev=1.
+            continued.write_text("options nvidia_drm modeset=0 fbdev=\\\n1\n")
             (etc / "zz-old.conf.bak").write_text("the administrator's own copy\n")
             (etc / "nvidia.conf").write_text("options nvidia_drm modeset=1\n")
             # Shadowed by the administrator's file of the same name.
@@ -1364,7 +1372,7 @@ class TestFallback(unittest.TestCase):
             )
             self.assertEqual(
                 continued.read_text(),
-                "# options nvidia_drm \\\n#   modeset=0 fbdev=1\n"
+                "# options nvidia_drm modeset=0 fbdev=\\\n# 1\n"
                 "options nvidia_drm fbdev=1\n",
             )
             self.assertEqual(copy.name, "zz-old.conf.bak1")
@@ -1429,6 +1437,24 @@ class TestFallback(unittest.TestCase):
                     self.assertEqual(gpu_cli._enable_modeset(), code)
                     called = rebuild.call_args.args[0] if rebuild.called else None
                     self.assertEqual(called, rebuilt)
+
+    def test_enable_modeset_owes_rebuild_before_editing(self):
+        from core import gpu_fallback
+
+        own = gpu_fallback.ModesetSource(Path("/etc/modprobe.d/x.conf"), 1, "x")
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(gpu_cli, "cmdline_args", return_value=[]),
+            patch.object(
+                gpu_cli.gpu_fallback, "modeset_off_sources", return_value=[own]
+            ),
+            patch.object(
+                gpu_cli.gpu_fallback, "turn_modeset_on", side_effect=OSError("gone")
+            ),
+        ):
+            self.assertEqual(gpu_cli._enable_modeset(), gpu_cli.EXIT_FAILED)
+            self.assertTrue((Path(t) / "owed").exists())
 
     def test_nvidia_vulkan_hidden_without_nvidia_card(self):
         from core import gpu_fallback

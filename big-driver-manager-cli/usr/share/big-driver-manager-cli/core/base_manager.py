@@ -213,12 +213,19 @@ class BaseManager:
         except (PrivilegedRequestError, OSError, subprocess.TimeoutExpired) as error:
             self._output(output_callback, _("Error: {}").format(error))
             return None
+        if installed.returncode != 0:
+            self.last_error_hint = installed.stderr.strip() or _(
+                "The repositories did not list the driver's packages."
+            )
+            return None
         versions = dict(line.split()[:2] for line in installed.stdout.splitlines())
         files, newer = [], []
         for line in listed.stdout.splitlines():
             name, version, location = (line.split() + ["", "", ""])[:3]
             location = location.removeprefix("file://")
-            if versions.get(name, version) != version:
+            if name not in versions:
+                continue
+            if versions[name] != version:
                 newer.append(name)
             elif _PACKAGE_FILE_RE.fullmatch(location):
                 files.append(location)

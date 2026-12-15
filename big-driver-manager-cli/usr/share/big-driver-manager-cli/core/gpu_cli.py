@@ -1421,6 +1421,11 @@ def _enable_modeset() -> int:
     if not editable and not gpu.INITRAMFS_REBUILD_OWED.exists():
         _error(_("No administrator setting turns NVIDIA mode setting off."))
         return EXIT_FAILED
+    if editable:
+        # Owed before the first edit: a run stopped halfway leaves files the
+        # initramfs does not hold yet, and no line left to find.
+        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+        gpu.INITRAMFS_REBUILD_OWED.touch()
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:

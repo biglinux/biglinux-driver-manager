@@ -325,6 +325,17 @@ class TestActions(unittest.TestCase):
                     self.assertEqual(
                         manager._repository_files(["nvidia-utils"], None), expected
                     )
+        # Without the installed version, no repository file counts as it.
+        results = [
+            SimpleNamespace(
+                returncode=0, stdout=f"nvidia-utils 620.70.06-2 {remote}\n", stderr=""
+            ),
+            SimpleNamespace(returncode=1, stdout="", stderr="error: database locked"),
+        ]
+        with patch.object(gpu_drivers.subprocess, "run", side_effect=results):
+            self.assertIsNone(
+                GpuDriverManager()._repository_files(["nvidia-utils"], None)
+            )
 
     def test_cli_runs_through_pkexec(self):
         manager = GpuDriverManager()
