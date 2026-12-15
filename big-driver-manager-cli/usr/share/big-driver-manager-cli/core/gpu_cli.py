@@ -1348,12 +1348,13 @@ def requested_mode(cmdline: list[str]) -> str | None:
 
 
 def _boot() -> int:
-    """Before the display manager: keep hybrid machines in their mode."""
+    """Before the display manager and user managers: keep hybrid machines
+    in their mode."""
     live = LIVE_MARKER.exists()
     devices = gpu.scan_pci()
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
-    # on a card nobody drives. The display manager waits for this unit and
+    # on a card nobody drives. Every login waits for this unit and
     # `pacman -Qq` reads every installed package's entry, so the package list
     # is read only for an NVIDIA card left without a driver.
     integrated = gpu_mode.read_mode() == "integrated"

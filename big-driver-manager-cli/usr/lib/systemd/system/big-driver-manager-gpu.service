@@ -2,7 +2,9 @@
 [Unit]
 Description=Big Driver Manager: keep a hybrid GPU in its mode
 After=big-driver-manager-live.service systemd-modules-load.service
-Before=display-manager.service
+# Every user manager, a lingering one included, starts after
+# systemd-user-sessions and reads the Vulkan filter this unit writes.
+Before=display-manager.service systemd-user-sessions.service
 
 [Service]
 Type=oneshot
