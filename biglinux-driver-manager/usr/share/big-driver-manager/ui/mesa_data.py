@@ -8,7 +8,7 @@ import os
 import re
 
 from core.package_manager import PackageManager
-from utils.i18n import _
+from utils.i18n import _, pgettext
 
 # Human-readable names and descriptions for Mesa driver variants
 _MESA_HUMAN_NAMES: dict[str, dict[str, str]] = {}
@@ -207,14 +207,6 @@ def _init_purpose_sections() -> None:
                 ),
                 "packages": [
                     {
-                        "name": "cuda",
-                        "short": _(
-                            "NVIDIA CUDA — Ollama, Whisper, Stable Diffusion, Blender"
-                        ),
-                        "vendors": {"nvidia"},
-                        "cat": "Compute",
-                    },
-                    {
                         "name": "opencl-nvidia",
                         "short": _("OpenCL for NVIDIA — Blender, GIMP, Darktable"),
                         "vendors": {"nvidia"},
@@ -231,6 +223,28 @@ def _init_purpose_sections() -> None:
                         "short": _("OpenCL for Intel — Blender, GIMP, Darktable"),
                         "vendors": {"intel"},
                         "cat": "Compute",
+                    },
+                ],
+            },
+            {
+                "id": "development",
+                "title": pgettext("software development", "Development"),
+                "icon": "bkm-mesa-development",
+                "desc": _(
+                    "Tools for people who write programs. Running programs "
+                    "that use the GPU does not need them: the NVIDIA driver "
+                    "already includes CUDA support."
+                ),
+                "packages": [
+                    {
+                        "name": "cuda",
+                        "short": _(
+                            "NVIDIA CUDA Toolkit: compiler and libraries "
+                            "to develop CUDA programs (large download)"
+                        ),
+                        "vendors": {"nvidia"},
+                        "cat": "Compute",
+                        "recommend": False,
                     },
                 ],
             },

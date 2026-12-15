@@ -718,10 +718,10 @@ class MesaSection(BaseSection):
             show_all=False,
         )
         bundled = _MESA_BUNDLED.get(self._active_mesa or "stable", frozenset())
+        recommended = [pkg for pkg in applicable if pkg.get("recommend", True)]
         all_ok = all(
             pkg["name"] in bundled or self.pkg_manager.is_package_installed(pkg["name"])
-            for pkg in applicable
-            if pkg.get("recommend", True)
+            for pkg in recommended
         )
 
         # Outer card container with subtle tinted background
@@ -752,8 +752,10 @@ class MesaSection(BaseSection):
         lbl.set_hexpand(True)
         hdr_row.append(lbl)
 
-        # Status indicator
-        if all_ok:
+        # Status indicator: a section with nothing recommended has no status
+        if not recommended:
+            status = None
+        elif all_ok:
             status = Gtk.Image.new_from_icon_name("emblem-ok-symbolic")
             status.add_css_class("success")
             status.set_pixel_size(16)
@@ -771,7 +773,8 @@ class MesaSection(BaseSection):
                 [Gtk.AccessibleProperty.LABEL],
                 [_("Some packages not installed")],
             )
-        hdr_row.append(status)
+        if status is not None:
+            hdr_row.append(status)
 
         inner.append(hdr_row)
 

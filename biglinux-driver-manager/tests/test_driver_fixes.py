@@ -422,6 +422,23 @@ class TestVideoPackageRules(unittest.TestCase):
         self.assertLessEqual({"intel-media-driver", "libva-intel-driver"}, home)
         self.assertEqual(home, page)
 
+    def test_cuda_toolkit_is_listed_not_recommended(self):
+        # libcuda ships with nvidia-utils; the cuda package is the developer
+        # toolkit (pacman -Si cuda), so the Video page offers it under
+        # Development and the home card never asks to install it.
+        home, page = self._both({"nvidia"}, True, frozenset())
+        self.assertNotIn("cuda", home)
+        self.assertNotIn("cuda", page)
+        self.assertIn("opencl-nvidia", home)
+
+        from ui.mesa_data import _PURPOSE_SECTIONS, _section_packages
+
+        development = next(s for s in _PURPOSE_SECTIONS if s["id"] == "development")
+        listed = _section_packages(
+            development, {"nvidia"}, True, frozenset(), show_all=False
+        )
+        self.assertEqual([pkg["name"] for pkg in listed], ["cuda"])
+
     def test_nouveau_gets_no_proprietary_packages(self):
         home, page = self._both({"nvidia"}, False, frozenset())
         for name in ("cuda", "opencl-nvidia", "libva-nvidia-driver"):
