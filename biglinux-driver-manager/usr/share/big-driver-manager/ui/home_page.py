@@ -147,6 +147,9 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         row.append(self._problem_button)
         inner.append(row)
         self._problem_name = ""
+        # Repaired on disk this run: the running driver keeps showing the
+        # problem until the restart.
+        self._repaired_problems: set[str] = set()
         self._problem_repairable = False
 
         self._problem_card.append(inner)
@@ -477,6 +480,8 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     def show_video_problem(self, problem: tuple[str, str, str] | None) -> None:
         """This boot's video problem, from ui.video_problem.detect, with its
         fix; None hides it."""
+        if problem is not None and problem[0] in self._repaired_problems:
+            problem = None
         self._problem_card.set_visible(problem is not None)
         if problem is None:
             return
@@ -507,8 +512,9 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             reboot=True,
         )
         if success:
-            # Repaired on disk: hide the card until the restart.
+            self._repaired_problems.add(self._problem_name)
             self.show_video_problem(None)
+            self._on_refresh()
 
     def clear_alerts(self) -> None:
         """Drop all alerts before the dashboard is repopulated (refresh)."""

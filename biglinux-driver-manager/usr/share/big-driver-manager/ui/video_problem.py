@@ -11,6 +11,7 @@ branch are replaced in one Pamac transaction.
 from __future__ import annotations
 
 import re
+import subprocess
 import threading
 from collections.abc import Callable
 from functools import partial
@@ -36,7 +37,7 @@ MODESET_OFF = "nvidia-modeset-off"
 def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
-    problem = gpu_fallback.video_problem(gpu.scan_pci())
+    problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=gpu_cli.cmdline_args())
     return (problem, *gpu_cli.problem_text(problem)) if problem else None
 
 
@@ -70,7 +71,10 @@ def modeset_sources() -> list[gpu_fallback.ModesetSource]:
 def _repaired() -> bool:
     """The module the next boot loads and the installed userspace are one
     version, with its GPU firmware in place."""
-    module, userspace = gpu_fallback.nvidia_versions()
+    try:
+        module, userspace = gpu_fallback.nvidia_versions()
+    except (OSError, subprocess.TimeoutExpired):
+        return False
     return (
         module is not None
         and module == userspace
