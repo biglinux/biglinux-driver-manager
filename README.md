@@ -237,8 +237,9 @@ replaces is only what the new packages conflict with.
   answer Pamac. As root on an installed system they refuse, as every request
   for Pamac does. What the person does in the live session (kernels, Mesa, the
   interface's package changes) goes through Pamac, which asks.
-- systemd services run `gpu boot` before the display manager, install drivers
-  on live media and guard against a display manager that never comes up.
+- systemd services run `gpu boot` before the display manager and user
+  managers, install drivers on live media and guard against a display
+  manager that never comes up.
 - A user timer (`big-driver-manager-check.timer`), enabled for every account
   by the package, looks for drivers the machine is missing 90 seconds after
   login. The package enables it, so `disable` does not turn it off: one account

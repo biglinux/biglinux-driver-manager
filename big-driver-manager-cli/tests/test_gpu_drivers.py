@@ -1,6 +1,8 @@
 """core.gpu_drivers: the interface's view of video drivers, without mhwd."""
 
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from core import gpu_drivers
@@ -260,6 +262,89 @@ class TestActions(unittest.TestCase):
         )
         root_request.assert_not_called()
         self.assertEqual(completed, [True])
+
+    def test_repair_installs_absent_reinstalls_present(self):
+        driver = VideoDriver("video-nvidia", branch="current")
+        packages = ["nvidia-utils", "linux-big73-nvidia-open"]
+
+        def url(name):
+            return f"https://mirror.test/{name}-1-x86_64.pkg.tar.zst"
+
+        # installed, kept nouveau fallback -> Pamac's arguments, gpu configure
+        for installed, kept, arguments, configure in (
+            (set(packages), None, [url(name) for name in packages], False),
+            (set(packages), "display failed", [url(name) for name in packages], True),
+            (
+                {"nvidia-utils"},
+                None,
+                ["linux-big73-nvidia-open", url("nvidia-utils")],
+                False,
+            ),
+            (set(), None, packages, False),
+        ):
+            manager = GpuDriverManager()
+            manager._thread_launcher = lambda target, args: target(*args)
+            plan = {"install": packages, "replace": [], "missing": []}
+            with (
+                patch.object(gpu_drivers.gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(manager, "_plan", return_value=plan),
+                patch.object(
+                    gpu_drivers.gpu, "installed_packages", return_value=installed
+                ),
+                patch.object(
+                    gpu_drivers.gpu_fallback, "persisted_reason", return_value=kept
+                ),
+                patch.object(
+                    manager,
+                    "_repository_files",
+                    side_effect=lambda names, _output: [url(name) for name in names],
+                ) as repository_files,
+                patch.object(manager, "_pamac_transaction") as transaction,
+            ):
+                manager.repair_driver(driver)
+            with self.subTest(installed=sorted(installed), kept=kept):
+                self.assertEqual(transaction.call_args.args[0], arguments)
+                # pacman -Sp lists nothing without a target.
+                self.assertEqual(repository_files.called, bool(installed))
+                self.assertEqual(
+                    transaction.call_args.kwargs["configure_gpu"], configure
+                )
+
+    def test_repository_files_at_installed_version(self):
+        cached = "/var/cache/pacman/pkg/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
+        remote = "https://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
+        plain = "http://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
+        installed = "nvidia-utils 620.70.06-2\n"
+        # pacman -Sp line -> files given to Pamac (None: refused)
+        for listed, expected in (
+            (f"nvidia-utils 620.70.06-2 file://{cached}\n", [cached]),
+            (f"nvidia-utils 620.70.06-2 {remote}\n", [remote]),
+            (f"nvidia-utils 620.70.06-2 {plain}\n", [plain]),
+            ("nvidia-utils 620.80.01-1 https://mirror.test/x.pkg.tar.zst\n", None),
+            ("nvidia-utils 620.70.06-2 --root=/tmp/x\n", None),
+            ("", None),
+        ):
+            results = [
+                SimpleNamespace(returncode=0, stdout=listed, stderr=""),
+                SimpleNamespace(returncode=0, stdout=installed, stderr=""),
+            ]
+            manager = GpuDriverManager()
+            with patch.object(gpu_drivers.subprocess, "run", side_effect=results):
+                with self.subTest(listed=listed):
+                    self.assertEqual(
+                        manager._repository_files(["nvidia-utils"], None), expected
+                    )
+        # Without the installed version, no repository file counts as it.
+        results = [
+            SimpleNamespace(
+                returncode=0, stdout=f"nvidia-utils 620.70.06-2 {remote}\n", stderr=""
+            ),
+            SimpleNamespace(returncode=1, stdout="", stderr="error: database locked"),
+        ]
+        with patch.object(gpu_drivers.subprocess, "run", side_effect=results):
+            self.assertIsNone(
+                GpuDriverManager()._repository_files(["nvidia-utils"], None)
+            )
 
     def test_cli_runs_through_pkexec(self):
         manager = GpuDriverManager()

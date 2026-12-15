@@ -747,7 +747,7 @@ class KernelSection(BaseSection):
         if response != "install":
             return
         button.set_sensitive(False)
-        self._start_package_operation(
+        self.start_package_operation(
             self.kernel_manager,
             _("Installing {}").format(kernel["name"]),
             partial(self.kernel_manager.install_kernel, kernel, packages=packages),
@@ -855,7 +855,7 @@ class KernelSection(BaseSection):
         if response != "remove":
             return
         button.set_sensitive(False)
-        self._start_package_operation(
+        self.start_package_operation(
             self.kernel_manager,
             _("Removing {}").format(kernel["name"]),
             partial(self.kernel_manager.remove_kernels, [kernel], packages=packages),
@@ -902,7 +902,7 @@ class KernelSection(BaseSection):
         kernels = list(self._obsolete_kernels)
         if response != "remove" or not kernels:
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self.kernel_manager,
             _("Remove Obsolete Kernels"),
             partial(self.kernel_manager.remove_kernels, kernels),

@@ -506,7 +506,7 @@ class TestDisplayCheck(unittest.TestCase):
         with TemporaryDirectory() as t:
             cmdline = Path(t) / "cmdline"
             cmdline.write_bytes(b"quiet module_blacklist=nvidia title=\xe9t\xe9\n")
-            self.assertIn("module_blacklist=nvidia", gpu_cli._cmdline_args(cmdline))
+            self.assertIn("module_blacklist=nvidia", gpu_cli.cmdline_args(cmdline))
 
     def test_greeter_without_its_compositor_fails_after_the_grace(self):
         greeter = {

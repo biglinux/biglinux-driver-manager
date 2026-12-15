@@ -1,7 +1,9 @@
 #!/bin/sh
-# Every user manager started on a boot where the display only came up drawn
-# in software (big-driver-manager-cli gpu display-check or display-failed)
-# passes Mesa's software settings to its services: the login screen's and the
-# Plasma session's.
-grep -v '^#' /run/big-driver-manager/safe-video.env 2>/dev/null
+# Every user manager passes this boot's video settings to its services, the
+# login screen's and the session's: Mesa's software settings when the display
+# only came up drawn in software (big-driver-manager-cli gpu display-check or
+# display-failed), and NVIDIA's Vulkan driver hidden when no GPU is on the
+# nvidia module (gpu boot).
+grep -hv '^#' /run/big-driver-manager/safe-video.env \
+    /run/big-driver-manager/nvidia-vulkan.env 2>/dev/null
 exit 0

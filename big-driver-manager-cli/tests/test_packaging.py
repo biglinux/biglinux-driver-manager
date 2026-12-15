@@ -22,9 +22,11 @@ class TestUnits(unittest.TestCase):
             "BindReadOnlyPaths=-/usr/lib/biglinux-livecd/shims/mkinitcpio", unit
         )
 
-    def test_gpu_service_runs_before_the_display_manager(self):
+    def test_gpu_service_runs_before_logins(self):
         unit = (UNITS / "big-driver-manager-gpu.service").read_text()
-        self.assertIn("Before=display-manager.service", unit)
+        self.assertIn(
+            "\nBefore=display-manager.service systemd-user-sessions.service\n", unit
+        )
         self.assertIn("ExecStart=/usr/bin/big-driver-manager-cli gpu boot", unit)
         # Only machines with an NVIDIA card make the display manager wait for it.
         self.assertIn("grep -qsx 0x10de /sys/bus/pci/devices/*/vendor", unit)
@@ -65,6 +67,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
             / "usr/lib/systemd/user-environment-generators/90-big-driver-manager-safe-video"
         ).read_text()
         self.assertIn(str(gpu_fallback.SAFE_VIDEO), generator)
+        self.assertIn(str(gpu_fallback.NVIDIA_VULKAN_ENV), generator)
         notice = ROOT / (
             "usr/lib/systemd/user/graphical-session.target.wants/"
             "big-driver-manager-video-notice.service"
@@ -75,8 +78,9 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn(
             "ConditionEnvironment=!XDG_SESSION_CLASS=greeter", notice.read_text()
         )
+        # The notice asks the core, which reads SAFE_VIDEO itself.
         script = (ROOT / "usr/share/big-driver-manager-cli/video-notice").read_text()
-        self.assertIn(str(gpu_fallback.SAFE_VIDEO), script)
+        self.assertIn("big-driver-manager-cli gpu problem", script)
 
     def test_sddm_reads_the_safe_video_settings(self):
         from core import gpu_fallback
