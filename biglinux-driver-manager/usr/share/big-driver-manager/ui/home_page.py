@@ -20,6 +20,7 @@ from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
+from ui import video_problem
 from ui.base_page import PackageOperationMixin
 
 if TYPE_CHECKING:
@@ -95,7 +96,61 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._alert_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self._content_box.append(self._alert_box)
 
+        self._build_problem_card()
         self._build_rec_card()
+
+    def _build_problem_card(self) -> None:
+        """This boot's video problem and its fix, ahead of the
+        recommendations: until it is fixed, nothing else matters as much."""
+        self._problem_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self._problem_card.add_css_class("card")
+        self._problem_card.set_visible(False)
+        self._problem_card.set_margin_bottom(8)
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        inner.set_margin_start(16)
+        inner.set_margin_end(16)
+        inner.set_margin_top(12)
+        inner.set_margin_bottom(12)
+
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        icon = Gtk.Image(
+            icon_name="dialog-warning-symbolic",
+            accessible_role=Gtk.AccessibleRole.PRESENTATION,
+        )
+        icon.set_pixel_size(ICON_SIZE_HEADER)
+        icon.add_css_class("warning")
+        header.append(icon)
+        heading = Gtk.Label(
+            accessible_role=Gtk.AccessibleRole.HEADING,
+            label=_("Suggested fix for a detected problem"),
+        )
+        heading.add_css_class("title-4")
+        heading.set_halign(Gtk.Align.START)
+        header.append(heading)
+        inner.append(header)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        text.set_hexpand(True)
+        self._problem_title = Gtk.Label(wrap=True, xalign=0)
+        self._problem_title.add_css_class("heading")
+        text.append(self._problem_title)
+        self._problem_body = Gtk.Label(wrap=True, xalign=0, selectable=True)
+        self._problem_body.add_css_class("dim-label")
+        text.append(self._problem_body)
+        row.append(text)
+        self._problem_button = Gtk.Button()
+        self._problem_button.add_css_class("suggested-action")
+        self._problem_button.add_css_class("pill")
+        self._problem_button.set_valign(Gtk.Align.CENTER)
+        self._problem_button.connect("clicked", self._on_problem_action)
+        row.append(self._problem_button)
+        inner.append(row)
+        self._problem_name = ""
+        self._problem_repairable = False
+
+        self._problem_card.append(inner)
+        self._content_box.append(self._problem_card)
 
     def _build_loading_box(self) -> None:
         """Build the centered loading spinner shown during detection."""
@@ -419,6 +474,42 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         )
         self._rebuild_alerts()
 
+    def show_video_problem(self, problem: tuple[str, str, str] | None) -> None:
+        """This boot's video problem, from ui.video_problem.detect, with its
+        fix; None hides it."""
+        self._problem_card.set_visible(problem is not None)
+        if problem is None:
+            return
+        name, title, body = problem
+        self._problem_name = name
+        self._problem_repairable = name in video_problem.REPAIRABLE
+        self._problem_title.set_label(title)
+        self._problem_body.set_label(body)
+        self._problem_button.set_label(
+            _("Repair driver") if self._problem_repairable else _("Manage")
+        )
+
+    def _on_problem_action(self, button: Gtk.Button) -> None:
+        if not self._problem_repairable:
+            self._on_navigate("video")
+            return
+        # One repair at a time: the driver is looked up before Pamac opens.
+        button.set_sensitive(False)
+        video_problem.start_repair(self, self._problem_name, self._on_repair_video_done)
+
+    def _on_repair_video_done(self, success: bool, hint: str | None) -> None:
+        self._problem_button.set_sensitive(True)
+        self._report_operation_result(
+            success,
+            video_problem.success_text(self._problem_name),
+            _("Repairing the driver failed."),
+            hint,
+            reboot=True,
+        )
+        if success:
+            # Repaired on disk: hide the card until the restart.
+            self.show_video_problem(None)
+
     def clear_alerts(self) -> None:
         """Drop all alerts before the dashboard is repopulated (refresh)."""
         self._alerts.clear()
@@ -530,7 +621,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             return
         # Recommendations are pre-filtered to repo packages: no AUR build
         # wanted for lib32-*.
-        self._start_package_operation(
+        self.start_package_operation(
             self._installer,
             ngettext(
                 "Installing {} package", "Installing {} packages", len(names)
@@ -571,7 +662,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     ) -> None:
         if response != "install":
             return
-        self._start_package_operation(
+        self.start_package_operation(
             self._installer,
             _("Installing {}").format(pkg_name),
             partial(self._installer.run_pamac_installer, [pkg_name]),

@@ -16,7 +16,6 @@ DESCRIPTION is a brief explanation of the driver
 
 import json
 import os
-import subprocess
 import sys
 
 import gi
@@ -25,6 +24,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
 from utils.i18n import _
+from utils.session_launch import open_driver_manager
 from utils.state_file import replace_file
 
 # Use the same app ID as the main desktop file so Wayland taskbar/dock
@@ -243,24 +243,9 @@ class DriverDialog(Adw.Application):
 
     def _on_open_manager(self, _btn: Gtk.Button) -> None:
         self._maybe_blacklist()
-        # Launch big-driver-manager in the user session scope so it survives
-        # after this transient dialog process exits. --install opens the
-        # driver's page with the install confirmation already shown.
-        try:
-            subprocess.Popen(
-                [
-                    "systemd-run",
-                    "--user",
-                    "--scope",
-                    "--",
-                    "big-driver-manager",
-                    "--install",
-                    self._package,
-                ],
-                start_new_session=True,
-            )
-        except OSError as error:
-            print(f"Driver Manager not started: {error}", file=sys.stderr)
+        # --install opens the driver's page with the install confirmation
+        # already shown.
+        open_driver_manager("--install", self._package)
         # Give a moment for the process to spawn, then quit
         GLib.timeout_add(500, self.quit)
 

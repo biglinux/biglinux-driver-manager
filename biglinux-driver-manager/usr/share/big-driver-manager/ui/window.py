@@ -44,6 +44,7 @@ from utils.ui_constants import (
     WINDOW_MIN_WIDTH,
 )
 
+from ui import video_problem
 from ui.base_page import present_message
 from ui.category_page import CategorySection
 from ui.home_page import HomePage
@@ -593,6 +594,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 fut_video = pool.submit(GpuDriverManager().get_video_drivers)
                 fut_gpu = pool.submit(MesaSection._detect_gpu_info)
                 fut_vm = pool.submit(MesaSection._detect_virtual_machine)
+                fut_problem = pool.submit(video_problem.detect)
 
                 km = KernelManager()
                 fut_kernels = pool.submit(km.get_available_kernels)
@@ -623,6 +625,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 )
                 wired_links = _future_result_or_fallback(
                     fut_links, [], self._logger, "Wired link detection"
+                )
+                problem = _future_result_or_fallback(
+                    fut_problem, None, self._logger, "Video problem check"
                 )
             sync_age = last_sync_age_days()
 
@@ -685,6 +690,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                     installed_pkgs=installed_pkgs,
                     repo_pkgs=repo_pkgs,
                     sync_age=sync_age,
+                    problem=problem,
                 )
                 self.kernel_section.set_preloaded_data(
                     available_kernels,
@@ -861,6 +867,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         installed_pkgs: set[str] | None = None,
         repo_pkgs: set[str] | None = None,
         sync_age: float | None = None,
+        problem: tuple[str, str, str] | None = None,
     ) -> None:
         """Populate the home dashboard with video recs, driver suggestions, and alerts."""
         from ui.mesa_data import _get_recommendations, _intel_generations
@@ -893,6 +900,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         detected_mods = [m for m in db.modules if m.detected and not m.installed]
         home.set_driver_suggestions(detected_mods)
 
+        home.show_video_problem(problem)
         for obs in obsolete_kernels or []:
             home.add_alert(
                 _("Obsolete kernel: {} — no longer receives security updates").format(
