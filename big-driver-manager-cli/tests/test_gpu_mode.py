@@ -1355,15 +1355,6 @@ class TestFallback(unittest.TestCase):
                     [False, True, True, True, False],
                 )
                 _, copy = gpu_fallback.turn_modeset_on(found[1:4])
-                gone = gpu_fallback.ModesetSource(
-                    conf, 9, "options nvidia_drm modeset=0"
-                )
-                for refused in (found[0], found[4], gone):
-                    with (
-                        self.subTest(refused=refused.text),
-                        self.assertRaises(ValueError),
-                    ):
-                        gpu_fallback.turn_modeset_on([refused])
             self.assertEqual(
                 conf.read_bytes().decode(),
                 "blacklist foo\r\n"
@@ -1381,6 +1372,28 @@ class TestFallback(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(conf.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(copy.stat().st_mode), 0o600)
             self.assertIn("own copy", (etc / "zz-old.conf.bak").read_text())
+
+    def test_modeset_edit_refuses_other_sources(self):
+        from core import gpu_fallback
+
+        with TemporaryDirectory() as t:
+            etc = Path(t)
+            conf = etc / "nvidia.conf"
+            conf.write_text("options nvidia_drm modeset=0\n")
+            text = "options nvidia_drm modeset=0"
+            # kernel argument, package file, a line gone since it was read
+            for refused in (
+                gpu_fallback.ModesetSource(None, 0, "nvidia_drm.modeset=0"),
+                gpu_fallback.ModesetSource(Path("/usr/lib/modprobe.d/x.conf"), 1, text),
+                gpu_fallback.ModesetSource(conf, 9, text),
+            ):
+                with (
+                    patch.object(gpu_fallback, "MODPROBE_DIRS", (etc,)),
+                    self.subTest(refused=refused),
+                    self.assertRaises(ValueError),
+                ):
+                    gpu_fallback.turn_modeset_on([refused])
+            self.assertEqual(conf.read_text(), text + "\n")
 
     def test_enable_modeset_needs_editable_setting(self):
         from core import gpu_fallback
