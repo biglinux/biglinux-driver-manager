@@ -27,3 +27,4 @@ if "APPIMAGE" in os.environ or "APPDIR" in os.environ:
 _translation = gettext.translation("biglinux-driver-manager", locale_dir, fallback=True)
 _ = _translation.gettext
 ngettext = _translation.ngettext
+pgettext = _translation.pgettext

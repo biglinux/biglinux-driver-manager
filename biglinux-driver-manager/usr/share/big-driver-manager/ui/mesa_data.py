@@ -8,7 +8,7 @@ import os
 import re
 
 from core.package_manager import PackageManager
-from utils.i18n import _
+from utils.i18n import _, pgettext
 
 # Human-readable names and descriptions for Mesa driver variants
 _MESA_HUMAN_NAMES: dict[str, dict[str, str]] = {}
@@ -228,7 +228,7 @@ def _init_purpose_sections() -> None:
             },
             {
                 "id": "development",
-                "title": _("Development"),
+                "title": pgettext("software development", "Development"),
                 "icon": "bkm-mesa-development",
                 "desc": _(
                     "Tools for people who write programs. Running programs "
