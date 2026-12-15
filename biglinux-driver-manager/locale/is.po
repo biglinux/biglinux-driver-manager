@@ -2559,3 +2559,144 @@ msgstr ""
 "Þegar Secure Boot er virkt hleður kerfið aðeins undirrituðum kjarnaeiningum: "
 "einingar BigLinux eru undirritaðar, einingar sem eru byggðar staðbundið með "
 "DKMS eru það ekki. Dvali er heldur ekki í boði."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Ekki núna"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Gera við rekil"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr "Gert var við NVIDIA-rekilinn. Endurræstu tölvuna til að nota hann."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Viðgerð á reklinum mistókst."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "Gert var við NVIDIA-rekilinn"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Endurræstu tölvuna til að nota hann."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Endurræsa núna"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Síðar"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Ekki tókst að endurræsa"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Reklapakkarnir voru settir upp, en NVIDIA-einingin og aðgerðasöfn hennar eru"
+" enn af ólíkum útgáfum, eða GPU-fastbúnaðinn vantar enn."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "Enginn NVIDIA-rekill styður þetta skjákort."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "Geri við: {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Hvað viðgerðin gerir"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Athuga ráðlagðan rekil…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Biður um lykilorð kerfisstjóra"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac sýnir pakkana áður en kerfinu er breytt."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Endar með endurræsingu"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Rekillinn fer að virka þegar tölvan endurræsist."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "Setur upp: {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "Mælt með fyrir {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Tillaga að lagfæringu á greindu vandamáli"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Kveiki á NVIDIA mode setting"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Stilling slekkur enn á NVIDIA mode setting."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "Gerir línu {line} í {path} að athugasemd"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "Fjarlægðu {} úr ræsivalkostunum"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr "Það er í stillingum ræsistjórans, sem viðgerðin getur ekki breytt."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "Pakki á þessa skrá, svo viðgerðin lætur hana vera."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} slekkur á því í línu {line}"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"NVIDIA-rekillinn var settur upp aftur. Endurræstu tölvuna til að prófa hann."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Hugbúnaðarsöfnin sýndu ekki pakka reklsins."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"Hugbúnaðarsöfnin eru með nýrri útgáfur af {}: uppfærðu kerfið fyrst og gerðu"
+" svo við rekilinn."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Ekki sýna þetta aftur við innskráningu"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Ekki tókst að athuga ráðlagðan rekil"

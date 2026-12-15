@@ -2541,3 +2541,143 @@ msgstr ""
 "כאשר Secure Boot פעיל, המערכת טוענת רק מודולי ליבה חתומים: המודולים של "
 "BigLinux חתומים, ומודולים שנבנו מקומית עם DKMS אינם חתומים. גם מצב תרדמה "
 "אינו זמין."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "לא עכשיו"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "תיקון מנהל ההתקן"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr "מנהל ההתקן של NVIDIA תוקן. הפעילו מחדש את המחשב כדי להשתמש בו."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "תיקון מנהל ההתקן נכשל."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "מנהל ההתקן של NVIDIA תוקן"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "הפעילו מחדש את המחשב כדי להשתמש בו."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "הפעלה מחדש כעת"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "מאוחר יותר"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "לא ניתן להפעיל מחדש"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"חבילות מנהל ההתקן הותקנו, אבל מודול NVIDIA והספריות שלו עדיין בגרסאות שונות,"
+" או שקושחת ה-GPU שלו עדיין חסרה."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "אין מנהל התקן של NVIDIA שתומך בכרטיס המסך הזה."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "מתקן את {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "מה התיקון עושה"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "בודק את מנהל ההתקן המומלץ…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "מבקש את סיסמת מנהל המערכת"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac מציג את החבילות לפני שהוא משנה את המערכת."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "מסתיים בהפעלה מחדש"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "מנהל ההתקן יתחיל לעבוד אחרי שהמחשב יופעל מחדש."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "מתקין את {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "מומלץ עבור {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "תיקון מוצע לבעיה שזוהתה"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "מפעיל את ה-mode setting של NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "הגדרה מסוימת עדיין מכבה את ה-mode setting של NVIDIA."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "הופך את שורה {line} ב-{path} להערה"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "הסירו את {} מאפשרויות האתחול"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr "זה נמצא בהגדרות מנהל האתחול, שהתיקון לא יכול לשנות."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "הקובץ הזה שייך לחבילה, ולכן התיקון לא נוגע בו."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} מכבה אותו בשורה {line}"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr "מנהל ההתקן של NVIDIA הותקן מחדש. הפעילו מחדש את המחשב כדי לנסות אותו."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "המאגרים לא הציגו את החבילות של מנהל ההתקן."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"במאגרים יש גרסאות חדשות יותר של {}: עדכנו קודם את המערכת ואז תקנו את מנהל "
+"ההתקן."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "לא להציג זאת שוב בכניסה"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "לא ניתן לבדוק את מנהל ההתקן המומלץ"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -237,10 +237,25 @@ msgstr ""
 "NVIDIA-drivrutinen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"En inställning stänger av NVIDIA-drivrutinens mode setting, så skärmen ritas "
+"utan acceleration, i den upplösning som datorn startar med. Reparationen "
+"ångrar den inställningen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "ÅTGÄRD"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Kommenterade bort rad {line} i {path}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -250,6 +265,15 @@ msgstr "Kunde inte återställa: {}. Installera dem igen med pacman -S."
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Det gick inte att hämta drivrutinerna."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"Filer för NVIDIA-drivrutinens GPU-firmware saknas, vilket en trasig "
+"uppdatering lämnar efter sig. Reparera drivrutinen för att installera dem "
+"igen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -314,6 +338,11 @@ msgid "JSON output"
 msgstr "JSON-utdata"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Den tidigare filen sparades som {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "Kärnor"
@@ -335,9 +364,21 @@ msgid "NVIDIA driver"
 msgstr "NVIDIA-drivrutin"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA-drivrutinen startade inte"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "NVIDIA-drivrutinspaket saknas i förråden: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "NVIDIA-drivrutin utan skärmkontroll"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA:s mode setting slås på vid nästa start."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -362,6 +403,24 @@ msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr ""
 "Ingen proprietär NVIDIA-drivrutin installerad: dess inställningar har tagits "
 "bort."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Ingen administratörsinställning stänger av NVIDIA:s mode setting."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "Ingen grafikdrivrutin"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Ingen grafikdrivrutin är inläst: skärmen använder datorns grundläggande "
+"video, med fast upplösning och utan acceleration. Använd "
+"Drivrutinshanteraren för att installera en."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -427,6 +486,32 @@ msgstr "Återställer den tidigare NVIDIA-drivrutinen från paketcachen"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA-drivrutinen startade inte vid den här starten. Reparationen "
+"installerar om drivrutinen som det här kortet behöver; en omstart visar om "
+"den startar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"NVIDIA-drivrutinen misslyckades i den här livesessionen: installerar "
+"drivrutinerna med öppen källkod"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"NVIDIA-drivrutinens modul och dess bibliotek har olika versioner, vilket en "
+"avbruten uppdatering lämnar efter sig. Reparera drivrutinen för att "
+"installera matchande versioner."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
@@ -475,12 +560,37 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "De installerade paketen kunde inte läsas; inget ändrades."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Kärnans kommandorad stänger av NVIDIA:s mode setting ({}): ta bort det i "
+"starthanterarens inställningar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr ""
 "Inloggningsskärmen visades inte heller med programvarurendering; den startas "
 "inte om igen."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Den körande kärnan har ingen NVIDIA-drivrutinsmodul, så NVIDIA-kortet "
+"fungerar utan sin drivrutin. Reparera drivrutinen för att installera den."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Grafikdrivrutinen startade inte, så skärmen ritas utan acceleration och kan "
+"vara långsam. Använd Drivrutinshanteraren för att åtgärda det."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -499,6 +609,10 @@ msgstr "Detta kräver administratörsbehörighet."
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Använder nouveau i stället för NVIDIA-drivrutinen: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "Video i felsäkert läge"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -524,6 +638,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "välj vilken GPU som driver en hybriddator"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr ""
+"kommentera bort inställningarna som stänger av NVIDIA:s mode setting "
+"(reparation)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -559,6 +679,12 @@ msgstr ""
 "i stället för den rekommenderade NVIDIA-drivrutinen (måste kunna styra GPU:n)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr ""
+"ange vad som är fel med grafiken under den här starten (avisering vid "
+"inloggning)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "nej"
 
@@ -585,6 +711,14 @@ msgstr "inget"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau tog inte över NVIDIA-grafikprocessorn."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau styr NVIDIA-GPU:n i den här sessionen: NVIDIA-drivrutinen tar över "
+"den vid nästa start"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -647,6 +781,15 @@ msgstr "varna för kärnor utan sin NVIDIA-modul (pacman-hook)"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "ja"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} stänger av NVIDIA:s mode setting på rad {line}; filen tillhör ett "
+"paket, så den lämnas som den är."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1099,34 +1242,24 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "{} är inte den Mesa som används efter bytet."
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "Video i felsäkert läge"
+msgid "Driver Manager"
+msgstr "Drivrutinsadministratör"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "NVIDIA-drivrutinen används inte"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"Grafikdrivrutinen startade inte, så skärmen ritas utan acceleration och kan "
-"vara långsam. Använd Drivrutinshanteraren för att åtgärda det."
+"NVIDIA-drivrutinen kunde inte ta över grafikkortet, så den här sessionen "
+"använder drivrutinen med öppen källkod, och installationen av systemet "
+"kommer också att använda den."
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "Ingen grafikdrivrutin"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Ingen grafikdrivrutin är inläst: skärmen använder datorns grundläggande "
-"video, med fast upplösning och utan acceleration. Använd "
-"Drivrutinshanteraren för att installera en."
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "Öppna Drivrutinshanteraren"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "Öppna Drivrutinshanteraren"
 
 #~ msgid "Safe graphics"
 #~ msgstr "Säker grafik"

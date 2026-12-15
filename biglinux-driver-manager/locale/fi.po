@@ -2574,3 +2574,146 @@ msgstr ""
 "Kun Secure Boot on käytössä, järjestelmä lataa vain allekirjoitettuja ytimen "
 "moduuleja: BigLinuxn moduulit on allekirjoitettu, paikallisesti DKMS:llä "
 "käännetyt moduulit eivät ole. Myöskään horrostila ei ole käytettävissä."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Ei nyt"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Korjaa ajuri"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr ""
+"NVIDIA-ajuri korjattu. Käynnistä tietokone uudelleen käyttääksesi sitä."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Ajurin korjaaminen epäonnistui."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "NVIDIA-ajuri korjattu"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Käynnistä tietokone uudelleen käyttääksesi sitä."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Käynnistä uudelleen nyt"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Myöhemmin"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Uudelleenkäynnistys epäonnistui"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Ajurin paketit asennettiin, mutta NVIDIA-moduuli ja sen kirjastot ovat yhä "
+"eri versioita, tai sen GPU-laiteohjelmisto puuttuu yhä."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "Mikään NVIDIA-ajuri ei tue tätä näytönohjainta."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "Korjataan {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Mitä korjaus tekee"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Tarkistetaan suositeltua ajuria…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Kysyy pääkäyttäjän salasanaa"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac näyttää paketit ennen kuin se muuttaa järjestelmää."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Päättyy uudelleenkäynnistykseen"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Ajuri alkaa toimia, kun tietokone käynnistyy uudelleen."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "Asennetaan {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "Suositeltu laitteelle {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Ehdotettu korjaus havaittuun ongelmaan"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Otetaan NVIDIAn modesetting käyttöön"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Asetus poistaa yhä NVIDIAn modesettingin käytöstä."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "Kommentoi pois tiedoston {path} rivin {line}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "Poista {} käynnistysvalinnoista"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr "Se on käynnistyslataimen asetuksissa, joita korjaus ei voi muuttaa."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "Tiedosto kuuluu pakettiin, joten korjaus jättää sen ennalleen."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} poistaa sen käytöstä rivillä {line}"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"NVIDIA-ajuri asennettu uudelleen. Käynnistä tietokone uudelleen "
+"kokeillaksesi sitä."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Repositoriot eivät listanneet ajurin paketteja."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"Repositorioissa on uudempia versioita kohteesta {}: päivitä ensin "
+"järjestelmä ja korjaa sitten ajuri."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Älä näytä tätä enää kirjautuessa"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Suositeltua ajuria ei voitu tarkistaa"

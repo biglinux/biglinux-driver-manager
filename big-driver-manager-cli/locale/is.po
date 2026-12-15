@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -234,10 +234,25 @@ msgstr ""
 "reklsins."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"Stilling slekkur á mode setting NVIDIA-reklsins, svo skjárinn er teiknaður "
+"án hröðunar, í upplausninni sem tölvan ræsist með. Viðgerðin afturkallar "
+"þessa stillingu."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "AÐGERÐ"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Gerði línu {line} í {path} að athugasemd"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -247,6 +262,14 @@ msgstr "Gat ekki sett aftur: {}. Settu þá upp aftur með pacman -S."
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "Niðurhal reklanna mistókst."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"Skrár úr GPU-fastbúnaði NVIDIA-reklsins vantar, sem gerist eftir gallaða "
+"uppfærslu. Gerðu við rekilinn til að setja þær upp aftur."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -310,6 +333,11 @@ msgid "JSON output"
 msgstr "JSON-úttak"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Fyrri skráin var geymd sem {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "Kjarnar"
@@ -331,9 +359,21 @@ msgid "NVIDIA driver"
 msgstr "NVIDIA-rekill"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA-rekillinn ræstist ekki"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "NVIDIA-reklapakka vantar í hugbúnaðarsöfnin: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "NVIDIA-rekill án stjórnar á skjánum"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA mode setting kveikist við næstu ræsingu."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -358,6 +398,24 @@ msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr ""
 "Enginn séreignarrekill NVIDIA uppsettur: stillingar hans hafa verið "
 "fjarlægðar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Engin stilling kerfisstjóra slekkur á NVIDIA mode setting."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "Enginn skjákortsrekill"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"Enginn skjákortsrekill er hlaðinn: skjárinn notar grunnmyndbirtingu "
+"tölvunnar, með fastri upplausn og án hröðunar. Notaðu Reklastjórnun til að "
+"setja einn upp."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -422,6 +480,30 @@ msgstr "Endurheimti fyrri NVIDIA-rekil úr pakkaskyndiminninu"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA-rekillinn ræstist ekki í þessari ræsingu. Viðgerðin setur aftur upp "
+"rekilinn sem þetta skjákort þarf; endurræsing sýnir hvort hann ræsist."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"NVIDIA-rekillinn brást í þessari live-setu: set upp rekla með opnum hugbúnaði"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"Eining NVIDIA-reklsins og aðgerðasöfn hennar eru af ólíkum útgáfum, sem "
+"gerist eftir uppfærslu sem var rofin. Gerðu við rekilinn til að setja upp "
+"samsvarandi útgáfur."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
@@ -468,12 +550,37 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "Ekki tókst að lesa uppsettu pakkana; engu var breytt."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Skipanalína kjarnans slekkur á NVIDIA mode setting ({}): fjarlægðu það í "
+"stillingum ræsistjórans."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr ""
 "Innskráningarskjárinn birtist ekki heldur með hugbúnaðarteiknun; hann verður "
 "ekki endurræstur aftur."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Kjarninn í keyrslu hefur enga NVIDIA-rekileiningu, svo NVIDIA-kortið virkar "
+"án rekils síns. Gerðu við rekilinn til að setja hann upp."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Skjákortsrekillinn ræstist ekki, svo skjárinn er teiknaður án hröðunar og "
+"getur verið hægur. Notaðu Reklastjórnun til að laga það."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -492,6 +599,10 @@ msgstr "Þetta krefst kerfisstjóraréttinda."
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "Nota nouveau í stað NVIDIA-reklsins: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "Myndbirting í öruggum ham"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -517,6 +628,12 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "velja hvaða GPU stýrir blendingsvél"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr ""
+"gera stillingarnar sem slökkva á NVIDIA mode setting að athugasemdum "
+"(viðgerð)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -551,6 +668,12 @@ msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
 msgstr "í stað ráðlagða NVIDIA-reklsins (verður að geta stýrt GPU)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr ""
+"tilgreina hvað er að myndbirtingunni í þessari ræsingu (tilkynning við "
+"innskráningu)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "nei"
 
@@ -577,6 +700,14 @@ msgstr "ekkert"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau tók ekki við NVIDIA-skjákortinu."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau stýrir NVIDIA-GPU í þessari setu: NVIDIA-rekillinn tekur yfir við "
+"næstu ræsingu"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -637,6 +768,15 @@ msgstr "vara við kjörnum án NVIDIA-einingar sinnar (pacman-krókur)"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "já"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} slekkur á NVIDIA mode setting í línu {line}; skráin tilheyrir pakka, "
+"svo hún er látin óbreytt."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1090,34 +1230,23 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "{} er ekki Mesa-útgáfan í notkun eftir skiptin."
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "Myndbirting í öruggum ham"
+msgid "Driver Manager"
+msgstr "Reklastjóri"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "NVIDIA-rekillinn er ekki í notkun"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"Skjákortsrekillinn ræstist ekki, svo skjárinn er teiknaður án hröðunar og "
-"getur verið hægur. Notaðu Reklastjórnun til að laga það."
+"NVIDIA-rekillinn gat ekki tekið við skjákortinu, svo þessi seta notar rekil "
+"með opnum hugbúnaði og uppsetning kerfisins mun líka nota hann."
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "Enginn skjákortsrekill"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Enginn skjákortsrekill er hlaðinn: skjárinn notar grunnmyndbirtingu "
-"tölvunnar, með fastri upplausn og án hröðunar. Notaðu Reklastjórnun til að "
-"setja einn upp."
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "Opna Reklastjórnun"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "Opna Reklastjórnun"
 
 #~ msgid "Safe graphics"
 #~ msgstr "Örugg grafík"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-10 05:24-0300\n"
+"POT-Creation-Date: 2026-12-14 22:38-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -232,10 +232,24 @@ msgstr ""
 "NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"הגדרה מסוימת מכבה את ה-mode setting של מנהל ההתקן של NVIDIA, ולכן המסך מצויר "
+"ללא האצה, ברזולוציה שבה המחשב עולה. התיקון מבטל את ההגדרה הזו."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "ACTION"
 msgstr "פעולה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "שורה {line} ב-{path} הפכה להערה"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -245,6 +259,14 @@ msgstr "לא ניתן להחזיר: {}. התקינו אותן שוב עם pacman
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Downloading the drivers failed."
 msgstr "הורדת מנהלי ההתקנים נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
+"leaves behind. Repair the driver to install them again."
+msgstr ""
+"חסרים קבצים מקושחת ה-GPU של מנהל ההתקן של NVIDIA, מה שקורה אחרי עדכון פגום. "
+"תקנו את מנהל ההתקן כדי להתקין אותם מחדש."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -308,6 +330,11 @@ msgid "JSON output"
 msgstr "פלט JSON"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "הקובץ הקודם נשמר בשם {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels"
 msgstr "גרעינים"
@@ -329,9 +356,21 @@ msgid "NVIDIA driver"
 msgstr "מנהל התקן NVIDIA"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver did not start"
+msgstr "מנהל ההתקן של NVIDIA לא הופעל"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
 msgid "NVIDIA driver packages missing from the repositories: {}"
 msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA driver without display control"
+msgstr "מנהל ההתקן של NVIDIA ללא שליטה בתצוגה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "ה-mode setting של NVIDIA יופעל באתחול הבא."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -354,6 +393,23 @@ msgstr "אין GPU של NVIDIA במחשב זה: אין מה להגדיר."
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "No NVIDIA proprietary driver installed: its settings are removed."
 msgstr "לא מותקן מנהל התקן קנייני של NVIDIA: ההגדרות שלו הוסרו."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "אין הגדרת מנהל מערכת שמכבה את ה-mode setting של NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "No video driver"
+msgstr "אין מנהל התקן לווידאו"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"No video driver is loaded: the screen uses the computer's basic video, with "
+"a fixed resolution and no acceleration. Use the Driver Manager to install "
+"one."
+msgstr ""
+"לא נטען מנהל התקן לווידאו: המסך משתמש בווידאו הבסיסי של המחשב, ברזולוציה "
+"קבועה וללא האצה. יש להשתמש במנהל מנהלי ההתקנים כדי להתקין אחד."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Not in the repositories"
@@ -417,6 +473,29 @@ msgstr "משחזר את מנהל ההתקן הקודם של NVIDIA ממטמון 
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"מנהל ההתקן של NVIDIA לא הופעל באתחול הזה. התיקון מתקין מחדש את מנהל ההתקן "
+"שהכרטיס הזה צריך; הפעלה מחדש תראה אם הוא מופעל."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"מנהל ההתקן של NVIDIA נכשל בהפעלה החיה הזו: מתקין את מנהלי ההתקנים בקוד פתוח"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, which an "
+"interrupted update leaves behind. Repair the driver to install matching ones."
+msgstr ""
+"מודול מנהל ההתקן של NVIDIA והספריות שלו בגרסאות שונות, מה שקורה אחרי עדכון "
+"שנקטע. תקנו את מנהל ההתקן כדי להתקין גרסאות תואמות."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
 "The NVIDIA modules could not be unloaded; restart and choose the boot entry "
 "without proprietary drivers."
 msgstr ""
@@ -463,10 +542,35 @@ msgid "The installed packages could not be read; nothing was changed."
 msgstr "לא ניתן היה לקרוא את החבילות המותקנות; דבר לא שונה."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"שורת הפקודה של הליבה מכבה את ה-mode setting של NVIDIA ({}): הסירו אותו "
+"בהגדרות מנהל האתחול."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "The login screen did not come up in software rendering either; not "
 "restarting it again."
 msgstr "מסך הכניסה לא הופיע גם בעיבוד תוכנה; הוא לא יופעל מחדש שוב."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"בליבה הפועלת אין מודול מנהל התקן של NVIDIA, ולכן כרטיס ה-NVIDIA עובד בלי "
+"מנהל ההתקן שלו. תקנו את מנהל ההתקן כדי להתקין אותו."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"The video driver did not start, so the screen is drawn without acceleration "
+"and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"מנהל ההתקן של הווידאו לא עלה, ולכן המסך מצויר ללא האצה ועלול להיות איטי. יש "
+"להשתמש במנהל מנהלי ההתקנים כדי לתקן זאת."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -485,6 +589,10 @@ msgstr "נדרשות הרשאות מנהל."
 #, python-brace-format
 msgid "Using nouveau instead of the NVIDIA driver: {}"
 msgstr "משתמש ב-nouveau במקום מנהל ההתקן של NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Video in safe mode"
+msgstr "וידאו במצב בטוח"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Virtual machine"
@@ -510,6 +618,10 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "choose which GPU drives a hybrid machine"
 msgstr "בחירת ה-GPU שמפעיל מחשב היברידי"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
+msgstr "הפיכת ההגדרות שמכבות את ה-mode setting של NVIDIA להערות (תיקון)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -541,6 +653,10 @@ msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
 msgstr "במקום מנהל ההתקן המומלץ של NVIDIA (חייב לתמוך ב-GPU)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "name what is wrong with the video this boot (login notice)"
+msgstr "ציון מה לא תקין בווידאו באתחול הזה (הודעה בכניסה)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "no"
 msgstr "לא"
 
@@ -567,6 +683,14 @@ msgstr "כלום"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "nouveau did not take the NVIDIA GPU."
 msgstr "nouveau לא השתלט על ה-GPU של NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau מפעיל את ה-GPU של NVIDIA בהפעלה הזו: מנהל ההתקן של NVIDIA ישתלט עליו "
+"באתחול הבא"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open kernel module"
@@ -627,6 +751,15 @@ msgstr "אזהרה על ליבות ללא מודול NVIDIA שלהן (וו של 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "yes"
 msgstr "כן"
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} מכבה את ה-mode setting של NVIDIA בשורה {line}; הקובץ שייך לחבילה, "
+"ולכן הוא נשאר כפי שהוא."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #, python-brace-format
@@ -1074,33 +1207,23 @@ msgid "{} is not the Mesa in use after the switch."
 msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
 
 #: usr/share/big-driver-manager-cli/video-notice
-msgid "Video in safe mode"
-msgstr "וידאו במצב בטוח"
+msgid "Driver Manager"
+msgstr "מנהל ההתקנים"
+
+#: usr/share/big-driver-manager-cli/video-notice
+msgid "NVIDIA driver not in use"
+msgstr "מנהל ההתקן של NVIDIA אינו בשימוש"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
+"The NVIDIA driver could not take over the video card, so this session uses "
+"the open source driver, and installing the system will use it too."
 msgstr ""
-"מנהל ההתקן של הווידאו לא עלה, ולכן המסך מצויר ללא האצה ועלול להיות איטי. יש "
-"להשתמש במנהל מנהלי ההתקנים כדי לתקן זאת."
+"מנהל ההתקן של NVIDIA לא הצליח להשתלט על כרטיס המסך, ולכן ההפעלה הזו משתמשת "
+"במנהל ההתקן בקוד פתוח, וגם התקנת המערכת תשתמש בו."
 
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "No video driver"
-msgstr "אין מנהל התקן לווידאו"
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"לא נטען מנהל התקן לווידאו: המסך משתמש בווידאו הבסיסי של המחשב, ברזולוציה "
-"קבועה וללא האצה. יש להשתמש במנהל מנהלי ההתקנים כדי להתקין אחד."
-
-#: usr/share/big-driver-manager-cli/video-notice
-msgid "Open the Driver Manager"
-msgstr "פתיחת מנהל מנהלי ההתקנים"
+#~ msgid "Open the Driver Manager"
+#~ msgstr "פתיחת מנהל מנהלי ההתקנים"
 
 #~ msgid "Safe graphics"
 #~ msgstr "גרפיקה בטוחה"
