@@ -124,6 +124,26 @@ class TestKernelList(unittest.TestCase):
         self.assertIn("big-drivers kernel remove linux66", out)
         self.assertNotIn("\033[", out)  # not a terminal: no colour
 
+    def test_release_candidate_is_tagged(self):
+        cases = (
+            ({"name": "linux-big74", "version": "7.4.0rc6-1"}, True),
+            ({"name": "linux74", "version": "7.4.0rc2-3"}, True),
+            ({"name": "linux-big73", "version": "7.3.8-2"}, False),
+            ({"name": "linux612", "version": "6.19-rc1"}, True),
+            ({"name": "linux-mine", "version": "6.12.10-local-src1"}, False),
+            (
+                {
+                    "name": "linux-big74",
+                    "installed_version": "7.4.0-1",
+                    "version": "7.4.0rc6-1",
+                },
+                False,
+            ),
+        )
+        for kernel, tagged in cases:
+            with self.subTest(kernel=kernel):
+                self.assertEqual("RC" in kernel_cli.kernel_tags(kernel, ""), tagged)
+
     def test_installed_version_and_the_newer_one(self):
         manager = FakeKernels()
         kernels, obsolete, running = kernel_cli.collect_kernels(manager, False)
@@ -183,37 +203,43 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         pamac.assert_not_called()
 
-    def test_big_kernel_missing_wifi_refused(self):
+    def test_big_kernel_missing_required_module_refused(self):
+        """Guards: regression: a kernel offered without the running kernel's
+        Wi-Fi or ZFS module would boot without it."""
         from core import kernel_manager
         from core.kernel_manager import KernelManager
 
-        manager = KernelManager(package_manager=object())
-        running_modules = ["linux618-headers", "linux618-broadcom-wl"]
-        with (
-            patch.object(
-                kernel_manager,
-                "fetch_repo_package_set",
-                return_value={"linux-big73", "linux-big73-headers"},
-            ),
-            patch.object(
-                manager, "get_running_kernel_package", return_value="linux618"
-            ),
-            patch.object(
-                manager, "_kernel_module_packages", return_value=running_modules
-            ),
-            patch.object(manager, "_pacman_resolve_error", return_value=None),
-            patch.object(
-                manager,
-                "get_available_kernels",
-                return_value=[{"name": "linux-big73", "repository": "community"}],
-            ),
-        ):
-            code, out, _err, pamac, _e = _run(
-                kernel_cli._install, _args(name="linux-big73", yes=True), manager
-            )
-        self.assertEqual(code, 1)
-        self.assertIn("linux-big73-broadcom-wl", out)
-        pamac.assert_not_called()
+        cases = (
+            ("linux618", "broadcom-wl", "linux-big73"),
+            ("linux-big73", "zfs", "linux-big74"),
+        )
+        for running, module, target in cases:
+            manager = KernelManager(package_manager=object())
+            modules = [f"{running}-headers", f"{running}-{module}"]
+            with (
+                self.subTest(module=module),
+                patch.object(
+                    kernel_manager,
+                    "fetch_repo_package_set",
+                    return_value={target, f"{target}-headers"},
+                ),
+                patch.object(
+                    manager, "get_running_kernel_package", return_value=running
+                ),
+                patch.object(manager, "_kernel_module_packages", return_value=modules),
+                patch.object(manager, "_pacman_resolve_error", return_value=None),
+                patch.object(
+                    manager,
+                    "get_available_kernels",
+                    return_value=[{"name": target, "repository": "community"}],
+                ),
+            ):
+                code, out, _err, pamac, _e = _run(
+                    kernel_cli._install, _args(name=target, yes=True), manager
+                )
+                self.assertEqual(code, 1)
+                self.assertIn(f"{target}-{module}", out)
+                pamac.assert_not_called()
 
     def test_unknown_kernel(self):
         code, _out, err, pamac, _e = _run(

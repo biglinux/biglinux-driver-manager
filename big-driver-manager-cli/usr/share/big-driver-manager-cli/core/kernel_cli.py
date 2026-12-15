@@ -23,6 +23,7 @@ import subprocess
 import sys
 
 from core import gpu, term
+from core.constants import is_release_candidate, shown_version
 from core.i18n import _
 from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
@@ -204,6 +205,8 @@ def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
         tags.append(term.style("Big", "bold", "magenta"))
     if kernel.get("lts"):
         tags.append(term.style("LTS", "cyan"))
+    if is_release_candidate(shown_version(kernel)):
+        tags.append(term.style("RC", "yellow"))
     if kernel.get("rt"):
         tags.append(term.style(_("real-time"), "yellow"))
     if kernel.get("xanmod"):
