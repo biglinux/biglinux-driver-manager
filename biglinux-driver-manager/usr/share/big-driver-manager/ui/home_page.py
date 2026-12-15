@@ -147,6 +147,9 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         row.append(self._problem_button)
         inner.append(row)
         self._problem_name = ""
+        # Repaired on disk this run: the running driver keeps showing the
+        # problem until the restart.
+        self._repaired_problems: set[str] = set()
         self._problem_repairable = False
 
         self._problem_card.append(inner)
@@ -477,6 +480,8 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     def show_video_problem(self, problem: tuple[str, str, str] | None) -> None:
         """This boot's video problem, from ui.video_problem.detect, with its
         fix; None hides it."""
+        if problem is not None and problem[0] in self._repaired_problems:
+            problem = None
         self._problem_card.set_visible(problem is not None)
         if problem is None:
             return
@@ -495,20 +500,29 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             return
         # One repair at a time: the driver is looked up before Pamac opens.
         button.set_sensitive(False)
-        video_problem.start_repair(self, self._problem_name, self._on_repair_video_done)
+        video_problem.start_repair(
+            self,
+            self._problem_name,
+            partial(self._on_repair_video_done, self._problem_name),
+        )
 
-    def _on_repair_video_done(self, success: bool, hint: str | None) -> None:
+    def _on_repair_video_done(
+        self, problem: str, success: bool, hint: str | None
+    ) -> None:
+        """*problem* is the one the repair started for: a refresh meanwhile
+        may show another."""
         self._problem_button.set_sensitive(True)
         self._report_operation_result(
             success,
-            video_problem.success_text(self._problem_name),
+            video_problem.success_text(problem),
             _("Repairing the driver failed."),
             hint,
             reboot=True,
         )
         if success:
-            # Repaired on disk: hide the card until the restart.
+            self._repaired_problems.add(problem)
             self.show_video_problem(None)
+            self._on_refresh()
 
     def clear_alerts(self) -> None:
         """Drop all alerts before the dashboard is repopulated (refresh)."""

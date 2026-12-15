@@ -200,9 +200,9 @@ class GpuDriverManager(BaseManager):
         output_callback: Callable | None = None,
         complete_callback: Callable | None = None,
     ) -> None:
-        """install_driver for a driver that does not start. Where every
-        package it needs is installed already, they are written again
-        instead, which restores the files a broken update lost."""
+        """install_driver for a driver that does not start. The packages it
+        needs that are installed already are written again, which restores
+        the files a broken update lost."""
         if gpu_cli.LIVE_MARKER.exists():
             self.install_driver(
                 driver, status_callback, output_callback, complete_callback
@@ -226,26 +226,25 @@ class GpuDriverManager(BaseManager):
         # a second password, is only needed to clear a nouveau fallback kept
         # for every boot, which would block the repaired driver.
         configure = gpu_fallback.persisted_reason(Path("/")) is not None
-        if (
-            plan is None
-            or plan["missing"]
-            or plan["replace"]
-            or not set(plan["install"]) <= gpu.installed_packages()
-        ):
+        if plan is None or plan["missing"] or plan["replace"]:
             self._apply_plan(
                 plan, status_callback, output_callback, complete_callback, configure
             )
             return
-        # Written again from the repositories' files, in Pamac's reviewed
-        # transaction: a system an update left half done must show what
+        # The installed packages are written again from the repositories'
+        # files, in the same reviewed transaction that installs the absent
+        # ones by name: a system an update left half done must show what
         # changes before anything does.
-        files = self._repository_files(plan["install"], output_callback)
+        installed = gpu.installed_packages()
+        present = [name for name in plan["install"] if name in installed]
+        absent = [name for name in plan["install"] if name not in installed]
+        files = self._repository_files(present, output_callback) if present else []
         if files is None:
             if complete_callback:
                 complete_callback(False)
             return
         self._pamac_transaction(
-            files,
+            absent + files,
             [],
             [],
             status_callback,

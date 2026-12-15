@@ -22,9 +22,11 @@ class TestUnits(unittest.TestCase):
             "BindReadOnlyPaths=-/usr/lib/biglinux-livecd/shims/mkinitcpio", unit
         )
 
-    def test_gpu_service_runs_before_the_display_manager(self):
+    def test_gpu_service_runs_before_logins(self):
         unit = (UNITS / "big-driver-manager-gpu.service").read_text()
-        self.assertIn("Before=display-manager.service", unit)
+        self.assertIn(
+            "\nBefore=display-manager.service systemd-user-sessions.service\n", unit
+        )
         self.assertIn("ExecStart=/usr/bin/big-driver-manager-cli gpu boot", unit)
         # Only machines with an NVIDIA card make the display manager wait for it.
         self.assertIn("grep -qsx 0x10de /sys/bus/pci/devices/*/vendor", unit)

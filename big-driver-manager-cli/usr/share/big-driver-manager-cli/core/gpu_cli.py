@@ -186,11 +186,21 @@ def _nonfree(args: argparse.Namespace) -> bool:
             return False
         # The installer on live media: the NVIDIA driver this live boot gave
         # up on would fail the installed system's first boot the same way.
-        if getattr(args, "root", None) and gpu_fallback.recorded() is not None:
-            _note(
-                _(
-                    "The NVIDIA driver failed in this live session: installing the open source drivers"
-                )
+        # The fallback must have held: a second NVIDIA card the driver still
+        # drives keeps it. On stderr, out of plan --json's document.
+        if (
+            getattr(args, "root", None)
+            and gpu_fallback.recorded() is not None
+            and not gpu_fallback.nvidia_in_use(gpu.scan_pci())
+        ):
+            print(
+                term.warn(
+                    _(
+                        "The NVIDIA driver failed in this live session: installing the open source drivers"
+                    )
+                ),
+                file=sys.stderr,
+                flush=True,
             )
             return False
     return True
@@ -1338,12 +1348,13 @@ def requested_mode(cmdline: list[str]) -> str | None:
 
 
 def _boot() -> int:
-    """Before the display manager: keep hybrid machines in their mode."""
+    """Before the display manager and user managers: keep hybrid machines
+    in their mode."""
     live = LIVE_MARKER.exists()
     devices = gpu.scan_pci()
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
-    # on a card nobody drives. The display manager waits for this unit and
+    # on a card nobody drives. Every login waits for this unit and
     # `pacman -Qq` reads every installed package's entry, so the package list
     # is read only for an NVIDIA card left without a driver.
     integrated = gpu_mode.read_mode() == "integrated"
@@ -1354,18 +1365,20 @@ def _boot() -> int:
     ):
         _verify_nvidia()
         devices = gpu.scan_pci()
+    status = EXIT_OK
+    if gpu_mode.is_hybrid(devices):
+        requested = requested_mode(cmdline_args())
+        if requested and live:
+            status = _apply_mode(requested, Path("/"), live)
+        elif gpu_mode.read_mode() is None:
+            status = _apply_mode("hybrid", Path("/"), live)
+        # The mode may have unloaded the NVIDIA driver.
+        devices = gpu.scan_pci()
     try:
         gpu_fallback.hide_unused_nvidia_vulkan(devices)
     except OSError as error:
         _error(str(error))
-    if not gpu_mode.is_hybrid(devices):
-        return EXIT_OK
-    requested = requested_mode(cmdline_args())
-    if requested and live:
-        return _apply_mode(requested, Path("/"), live)
-    if gpu_mode.read_mode() is None:
-        return _apply_mode("hybrid", Path("/"), live)
-    return EXIT_OK
+    return status
 
 
 _NVIDIA_UTILS = ("nvidia-utils", "nvidia-580xx-utils", "nvidia-470xx-utils")
@@ -1386,8 +1399,9 @@ def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]
 
 def _enable_modeset() -> int:
     """Comment out the administrator's modprobe.d lines that turn NVIDIA
-    modesetting off, and rebuild the initramfs that copies them; a kernel
-    argument or a package's file is only named."""
+    modesetting off, and rebuild the initramfs that copies them, or finish a
+    rebuild an earlier run left owed; a kernel argument or a package's file
+    is only named."""
     sources = gpu_fallback.modeset_off_sources(cmdline_args())
     for source in sources:
         if source.path is None:
@@ -1405,9 +1419,14 @@ def _enable_modeset() -> int:
                 ).format(path=source.path, line=source.line)
             )
     editable = [s for s in sources if gpu_fallback.editable(s)]
-    if not editable:
+    if not editable and not gpu.INITRAMFS_REBUILD_OWED.exists():
         _error(_("No administrator setting turns NVIDIA mode setting off."))
         return EXIT_FAILED
+    if editable:
+        # Owed before the first edit: a run stopped halfway leaves files the
+        # initramfs does not hold yet, and no line left to find.
+        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+        gpu.INITRAMFS_REBUILD_OWED.touch()
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:
@@ -1423,7 +1442,7 @@ def _enable_modeset() -> int:
         )
     for copy in copies:
         _print(term.info(_("Kept the previous file as {}").format(copy)))
-    if not rebuild_initramfs(True):
+    if not rebuild_initramfs(bool(editable)):
         return EXIT_FAILED
     if len(editable) < len(sources):
         return EXIT_FAILED
@@ -1620,7 +1639,7 @@ def run(args: argparse.Namespace) -> int:
         return _check()
     if action == "problem":
         # One line each, for the login notice: the answer, title, explanation.
-        problem = gpu_fallback.video_problem(gpu.scan_pci())
+        problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=cmdline_args())
         if problem:
             _print("\n".join((problem, *problem_text(problem))))
         return EXIT_OK

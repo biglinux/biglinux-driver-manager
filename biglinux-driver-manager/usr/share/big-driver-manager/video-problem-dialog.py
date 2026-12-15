@@ -20,7 +20,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 import core_path  # noqa: F401  # before anything from core
-from core import gpu_cli, gpu_fallback
+from core import gpu, gpu_cli, gpu_fallback
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import Adw, Gio, GLib, Gtk
 from ui import video_problem
@@ -59,7 +59,8 @@ def _ignored() -> list[str]:
 
 
 def _step_row(icon: str, title: str, subtitle: str) -> Adw.ActionRow:
-    row = Adw.ActionRow(title=title, subtitle=subtitle)
+    # Paths, modprobe.d lines and card names are text, never markup.
+    row = Adw.ActionRow(title=title, subtitle=subtitle, use_markup=False)
     image = Gtk.Image(icon_name=icon, accessible_role=Gtk.AccessibleRole.PRESENTATION)
     row.add_prefix(image)
     return row
@@ -147,7 +148,9 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
     def _build_steps(self) -> Adw.PreferencesGroup:
         """What the repair does, before the person agrees to it."""
         self._steps = Adw.PreferencesGroup(title=_("What the repair does"))
-        self._driver_row = Adw.ActionRow(title=_("Checking the recommended driver…"))
+        self._driver_row = Adw.ActionRow(
+            title=_("Checking the recommended driver…"), use_markup=False
+        )
         self._driver_spinner = Adw.Spinner()
         self._driver_row.add_prefix(self._driver_spinner)
         self._steps.add(self._driver_row)
@@ -155,7 +158,9 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
             _step_row(
                 "dialog-password-symbolic",
                 _("Asks for the administrator password"),
-                _("Pamac lists the packages before it changes the system."),
+                _("The initramfs is rebuilt so the next boot reads the change.")
+                if self._problem == video_problem.MODESET_OFF
+                else _("Pamac lists the packages before it changes the system."),
             )
         )
         self._steps.add(
@@ -185,7 +190,11 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
 
     def _find_driver(self) -> None:
         if self._problem == video_problem.MODESET_OFF:
-            GLib.idle_add(self._show_sources, video_problem.modeset_sources())
+            GLib.idle_add(
+                self._show_sources,
+                video_problem.modeset_sources(),
+                gpu.INITRAMFS_REBUILD_OWED.exists(),
+            )
             return
         try:
             driver = video_problem.repair_driver(GpuDriverManager())
@@ -195,9 +204,11 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
             return
         GLib.idle_add(self._show_driver, driver, card, "")
 
-    def _show_sources(self, sources: list) -> bool:
+    def _show_sources(self, sources: list, rebuild_owed: bool) -> bool:
         """The modeset settings: the administrator's lines the repair comments
-        out, then those it leaves (a package's file, the boot options)."""
+        out, then those it leaves (a package's file, the boot options). With
+        none left to edit, an initramfs rebuild an earlier repair could not
+        finish is still the repair's to do."""
         self._driver_row.remove(self._driver_spinner)
         self._steps.remove(self._driver_row)
         editable = [s for s in sources if gpu_fallback.editable(s)]
@@ -233,8 +244,8 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
                         _("A package owns that file, so the repair leaves it."),
                     )
                 )
-        self._can_repair = bool(editable)
-        if not editable:
+        self._can_repair = bool(editable) or rebuild_owed
+        if not self._can_repair:
             self._primary.set_label(_("Open Driver Manager"))
             self._open.set_visible(False)
         self._primary.set_sensitive(True)

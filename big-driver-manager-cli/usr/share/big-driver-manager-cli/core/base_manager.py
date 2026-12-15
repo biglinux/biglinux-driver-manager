@@ -33,7 +33,7 @@ _logger = get_logger("BaseManager")
 PAMAC_INSTALLER = "pamac-installer"
 # A package file, in a repository or in pacman's cache, as pacman -Sp finds
 # it: pamac-installer writes it again even at the version installed.
-_PACKAGE_FILE_RE = re.compile(r"(?:https://|/)\S+\.pkg\.tar\.(?:zst|xz)")
+_PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
 
 
 class BaseManager:
@@ -192,33 +192,37 @@ class BaseManager:
         writes them again in its reviewed transaction. None when a
         repository has another version: writing that one alone would be a
         partial upgrade: update the system first."""
+
+        def pacman(*options: str) -> subprocess.CompletedProcess:
+            return subprocess.run(
+                [PACMAN, *options, "--", *packages],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=subprocess_env(),
+                check=False,
+            )
+
         try:
             validate_packages(packages)
-            listed = subprocess.run(
-                [PACMAN, "-Sp", "--print-format", "%n %v %l", "--", *packages],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=subprocess_env(),
-                check=False,
-            )
-            installed = subprocess.run(
-                [PACMAN, "-Q", "--", *packages],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=subprocess_env(),
-                check=False,
-            )
+            listed = pacman("-Sp", "--print-format", "%n %v %l")
+            installed = pacman("-Q")
         except (PrivilegedRequestError, OSError, subprocess.TimeoutExpired) as error:
             self._output(output_callback, _("Error: {}").format(error))
+            return None
+        if installed.returncode != 0:
+            self.last_error_hint = installed.stderr.strip() or _(
+                "The repositories did not list the driver's packages."
+            )
             return None
         versions = dict(line.split()[:2] for line in installed.stdout.splitlines())
         files, newer = [], []
         for line in listed.stdout.splitlines():
             name, version, location = (line.split() + ["", "", ""])[:3]
             location = location.removeprefix("file://")
-            if versions.get(name, version) != version:
+            if name not in versions:
+                continue
+            if versions[name] != version:
                 newer.append(name)
             elif _PACKAGE_FILE_RE.fullmatch(location):
                 files.append(location)
