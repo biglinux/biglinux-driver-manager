@@ -207,14 +207,6 @@ def _init_purpose_sections() -> None:
                 ),
                 "packages": [
                     {
-                        "name": "cuda",
-                        "short": _(
-                            "NVIDIA CUDA — Ollama, Whisper, Stable Diffusion, Blender"
-                        ),
-                        "vendors": {"nvidia"},
-                        "cat": "Compute",
-                    },
-                    {
                         "name": "opencl-nvidia",
                         "short": _("OpenCL for NVIDIA — Blender, GIMP, Darktable"),
                         "vendors": {"nvidia"},
@@ -231,6 +223,28 @@ def _init_purpose_sections() -> None:
                         "short": _("OpenCL for Intel — Blender, GIMP, Darktable"),
                         "vendors": {"intel"},
                         "cat": "Compute",
+                    },
+                ],
+            },
+            {
+                "id": "development",
+                "title": _("Development"),
+                "icon": "bkm-mesa-development",
+                "desc": _(
+                    "Tools for people who write programs. Running programs "
+                    "that use the GPU does not need them: the NVIDIA driver "
+                    "already includes CUDA support."
+                ),
+                "packages": [
+                    {
+                        "name": "cuda",
+                        "short": _(
+                            "NVIDIA CUDA Toolkit: compiler and libraries "
+                            "to develop CUDA programs (large download)"
+                        ),
+                        "vendors": {"nvidia"},
+                        "cat": "Compute",
+                        "recommend": False,
                     },
                 ],
             },
