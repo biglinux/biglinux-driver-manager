@@ -2606,3 +2606,151 @@ msgstr ""
 "Avec Secure Boot activé, le système ne charge que des modules du noyau "
 "signés : ceux de BigLinux sont signés, les modules compilés localement avec "
 "DKMS ne le sont pas. L'hibernation n'est pas non plus disponible."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Réparer le pilote"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr "Pilote NVIDIA réparé. Redémarrez l'ordinateur pour l'utiliser."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "La réparation du pilote a échoué."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "Pilote NVIDIA réparé"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Redémarrez l'ordinateur pour l'utiliser."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Plus tard"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Impossible de redémarrer"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Les paquets du pilote ont été installés, mais le module NVIDIA et ses "
+"bibliothèques sont toujours de versions différentes, ou son micrologiciel "
+"GPU est toujours manquant."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "Aucun pilote NVIDIA ne prend en charge cette carte graphique."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "Réparation du {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Ce que fait la réparation"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Vérification du pilote recommandé…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Demande le mot de passe administrateur"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac liste les paquets avant de modifier le système."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Se termine par un redémarrage"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Le pilote fonctionne dès que l'ordinateur redémarre."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "Installe le {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "Recommandé pour {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Correction suggérée pour un problème détecté"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Activation du modesetting NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Un réglage désactive toujours le modesetting NVIDIA."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "Commente la ligne {line} de {path}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "Supprimez {} des options de démarrage"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr ""
+"Il se trouve dans les réglages du chargeur d'amorçage, que la réparation ne "
+"peut pas modifier."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr ""
+"Ce fichier appartient à un paquet, la réparation le laisse donc tel quel."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} le désactive à la ligne {line}"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr "Pilote NVIDIA réinstallé. Redémarrez l'ordinateur pour l'essayer."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Les dépôts n'ont pas listé les paquets du pilote."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"Les dépôts ont des versions plus récentes de {} : mettez d'abord le système "
+"à jour, puis réparez le pilote."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Ne plus afficher ceci à la connexion"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Impossible de vérifier le pilote recommandé"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The initramfs is rebuilt so the next boot reads the change."
+msgstr "L'initramfs est reconstruit pour que le prochain démarrage prenne en compte la modification."

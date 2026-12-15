@@ -2446,3 +2446,143 @@ msgid ""
 msgstr ""
 "开启 Secure Boot 后，系统仅加载已签名的内核模块：BigLinux 的模块已签名，而使"
 "用 DKMS 在本地构建的模块未签名。休眠功能也不可用。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "暂不"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "修复驱动"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr "NVIDIA 驱动已修复。重启计算机后生效。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "修复驱动失败。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "NVIDIA 驱动已修复"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "重启计算机后生效。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "立即重启"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "稍后"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "无法重启"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr "驱动软件包已安装，但 NVIDIA 模块与其库的版本仍然不同，或者 GPU 固件仍然缺失。"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "没有 NVIDIA 驱动支持此显卡。"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "正在修复 {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "修复会做什么"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "正在检查推荐的驱动…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "要求输入管理员密码"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac 会在更改系统前列出软件包。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "以重启结束"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "计算机重启后驱动即开始工作。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "安装 {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "推荐用于 {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "针对检测到的问题的建议修复"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "正在开启 NVIDIA 模式设置"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "仍有设置关闭了 NVIDIA 模式设置。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "注释掉 {path} 的第 {line} 行"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "从启动选项中移除 {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr "该项位于引导加载程序的设置中，修复无法更改。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "该文件属于某个软件包，因此修复不会改动它。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} 在第 {line} 行将其关闭"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr "NVIDIA 驱动已重新安装。请重启计算机进行测试。"
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "仓库未列出该驱动的软件包。"
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr "仓库中有 {} 的更新版本：请先更新系统，然后再修复驱动。"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "登录时不再显示"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "无法检查推荐的驱动"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The initramfs is rebuilt so the next boot reads the change."
+msgstr "将重新生成 initramfs，以便下次启动时读取此更改。"

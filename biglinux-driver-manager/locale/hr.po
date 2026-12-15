@@ -2610,3 +2610,154 @@ msgstr ""
 "Kad je Secure Boot uključen, sustav učitava samo potpisane module jezgre: "
 "BigLinux moduli su potpisani, a moduli lokalno izgrađeni pomoću DKMS-a nisu. "
 "Hibernacija također nije dostupna."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Ne sada"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Popravi upravljački program"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr ""
+"NVIDIA upravljački program je popravljen. Ponovno pokrenite računalo da "
+"biste ga koristili."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Popravak upravljačkog programa nije uspio."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "NVIDIA upravljački program je popravljen"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Ponovno pokrenite računalo da biste ga koristili."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Ponovno pokreni sada"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Kasnije"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Ponovno pokretanje nije uspjelo"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Paketi upravljačkog programa su instalirani, ali NVIDIA modul i njegove "
+"biblioteke i dalje su različitih verzija ili i dalje nedostaje GPU firmver."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "Nijedan NVIDIA upravljački program ne podržava ovu grafičku karticu."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "Popravljanje: {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Što popravak radi"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Provjera preporučenog upravljačkog programa…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Traži administratorsku lozinku"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac prikazuje pakete prije nego što promijeni sustav."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Završava ponovnim pokretanjem"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr ""
+"Upravljački program počinje raditi nakon ponovnog pokretanja računala."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "Instalira {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "Preporučeno za {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Predloženi popravak za otkriveni problem"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Uključivanje NVIDIA mode settinga"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Jedna postavka i dalje isključuje NVIDIA mode setting."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "Zakomentira redak {line} u {path}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "Uklonite {} iz opcija pokretanja"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr ""
+"Nalazi se u postavkama programa za pokretanje, koje popravak ne može "
+"promijeniti."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "Tu datoteku posjeduje paket, pa je popravak ne mijenja."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path} ga isključuje u retku {line}"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"NVIDIA upravljački program ponovno je instaliran. Ponovno pokrenite računalo"
+" da biste ga isprobali."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Repozitoriji nisu naveli pakete upravljačkog programa."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"Repozitoriji imaju novije verzije {}: najprije ažurirajte sustav, a zatim "
+"popravite upravljački program."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Ne prikazuj ovo ponovno pri prijavi"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Nije moguće provjeriti preporučeni upravljački program"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The initramfs is rebuilt so the next boot reads the change."
+msgstr "Initramfs se ponovno izrađuje kako bi sljedeće pokretanje učitalo promjenu."

@@ -2604,3 +2604,154 @@ msgstr ""
 "Bekapcsolt Secure Boot mellett a rendszer csak aláírt kernelmodulokat tölt "
 "be: a BigLinux moduljai alá vannak írva, a DKMS-sel helyben fordított "
 "modulok nem. A hibernálás sem érhető el."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Most nem"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Illesztőprogram javítása"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
+msgstr ""
+"Az NVIDIA illesztőprogram megjavítva. Indítsa újra a számítógépet a "
+"használatához."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Az illesztőprogram javítása nem sikerült."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "NVIDIA illesztőprogram megjavítva"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Indítsa újra a számítógépet a használatához."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Újraindítás most"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Később"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Nem sikerült újraindítani"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Az illesztőprogram csomagjai telepítve lettek, de az NVIDIA modul és a "
+"könyvtárai továbbra is eltérő verziójúak, vagy továbbra is hiányzik a GPU "
+"firmware-e."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "No NVIDIA driver supports this video card."
+msgstr "Egyik NVIDIA illesztőprogram sem támogatja ezt a videokártyát."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the {}"
+msgstr "A(z) {} javítása"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Mit csinál a javítás"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Az ajánlott illesztőprogram ellenőrzése…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Bekéri a rendszergazdai jelszót"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "A Pamac a rendszer módosítása előtt felsorolja a csomagokat."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Újraindítással zárul"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Az illesztőprogram a számítógép újraindítása után kezd működni."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Installs the {}"
+msgstr "Telepíti a következőt: {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Recommended for {}"
+msgstr "Ajánlott ehhez: {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Javasolt javítás egy észlelt problémára"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Az NVIDIA mode setting bekapcsolása"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Egy beállítás továbbra is kikapcsolja az NVIDIA mode settinget."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Comments out line {line} of {path}"
+msgstr "Megjegyzésbe teszi: {path}, {line}. sor"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Remove {} from the boot options"
+msgstr "Távolítsa el ezt a rendszerindítási beállításokból: {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The boot loader's settings hold it, which the repair cannot change."
+msgstr ""
+"A rendszerbetöltő beállításai tartalmazzák, ezeket a javítás nem tudja "
+"módosítani."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "A package owns that file, so the repair leaves it."
+msgstr "Ez a fájl egy csomaghoz tartozik, ezért a javítás nem módosítja."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "{path} turns it off on line {line}"
+msgstr "{path}: a(z) {line}. sor kikapcsolja"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"Az NVIDIA illesztőprogram újratelepítve. Indítsa újra a számítógépet a "
+"kipróbálásához."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid "The repositories did not list the driver's packages."
+msgstr "A tárolók nem listázták az illesztőprogram csomagjait."
+
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
+msgstr ""
+"A(z) {} újabb verziói elérhetők a tárolókban: először frissítse a rendszert,"
+" majd javítsa az illesztőprogramot."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Ne jelenjen meg újra bejelentkezéskor"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Nem sikerült ellenőrizni az ajánlott illesztőprogramot"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The initramfs is rebuilt so the next boot reads the change."
+msgstr "Az initramfs újraépül, hogy a következő rendszerindítás már a módosítást használja."
