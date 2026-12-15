@@ -192,24 +192,21 @@ class BaseManager:
         writes them again in its reviewed transaction. None when a
         repository has another version: writing that one alone would be a
         partial upgrade: update the system first."""
+
+        def pacman(*options: str) -> subprocess.CompletedProcess:
+            return subprocess.run(
+                [PACMAN, *options, "--", *packages],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=subprocess_env(),
+                check=False,
+            )
+
         try:
             validate_packages(packages)
-            listed = subprocess.run(
-                [PACMAN, "-Sp", "--print-format", "%n %v %l", "--", *packages],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=subprocess_env(),
-                check=False,
-            )
-            installed = subprocess.run(
-                [PACMAN, "-Q", "--", *packages],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=subprocess_env(),
-                check=False,
-            )
+            listed = pacman("-Sp", "--print-format", "%n %v %l")
+            installed = pacman("-Q")
         except (PrivilegedRequestError, OSError, subprocess.TimeoutExpired) as error:
             self._output(output_callback, _("Error: {}").format(error))
             return None
