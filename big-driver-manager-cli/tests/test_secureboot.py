@@ -157,6 +157,22 @@ class TestState(unittest.TestCase):
             FAILED,
         )
 
+    def test_fallback_starts_without_a_boot_entry(self):
+        """Guards: regression: firmware that refuses the boot entry kept the
+        card offering a set up that could not change it."""
+        fallback = {**SET_UP, "boot_entry": "no", "fallback": "yes"}
+        enrolled = {**fallback, "key": "enrolled"}
+        self.assertEqual(
+            _state(installed=True, record=enrolled, secure_boot=True), ACTIVE
+        )
+        # With Secure Boot off, an unsigned GRUB may be the first entry.
+        self.assertEqual(_state(installed=True, record=enrolled), FAILED)
+        for record in (fallback, {**enrolled, "fallback": "no"}):
+            with self.subTest(record=record):
+                self.assertEqual(
+                    _state(installed=True, record=record, secure_boot=True), FAILED
+                )
+
     def test_no_signed_kernel_blocks(self):
         # With no kernel the CA signed, turning Secure Boot on stops the boot.
         unsigned = {**SET_UP, "key": "enrolled", "signed_kernel": "no"}
