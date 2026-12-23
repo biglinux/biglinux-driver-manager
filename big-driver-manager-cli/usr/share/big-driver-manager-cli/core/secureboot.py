@@ -168,9 +168,15 @@ def state(
         return CA_LOST
     if record.get("signed_kernel") != "yes":
         return NO_KERNEL
-    if record.get("loaders") != "yes" or record.get("boot_entry") != "yes":
-        return FAILED
     key = record.get("key")
+    # Firmware with a full variable store refuses the boot entry, and the
+    # fallback path starts the same chain. Only a system running with Secure
+    # Boot on proves that no other entry comes before it.
+    starts = record.get("boot_entry") == "yes" or (
+        secure_boot and record.get("fallback") == "yes" and key == "enrolled"
+    )
+    if record.get("loaders") != "yes" or not starts:
+        return FAILED
     if key == "pending":
         return PENDING
     if key != "enrolled":
