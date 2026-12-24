@@ -264,9 +264,9 @@ class TestCli(unittest.TestCase):
                 patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "recorded", return_value=reason),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                self.subTest(root=root, reason=reason, cards=len(devices)),
             ):
-                with self.subTest(root=root, reason=reason, cards=len(devices)):
-                    self.assertEqual(gpu_cli._nonfree(args), expected)
+                self.assertEqual(gpu_cli._nonfree(args), expected)
 
     def test_check_names_only_what_a_kernel_still_lacks(self):
         from core import gpu
