@@ -92,11 +92,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         )
         self._intro_row.append(drivers_card)
 
+        self._build_problem_card()
+
         # Alert container (populated dynamically)
         self._alert_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self._content_box.append(self._alert_box)
 
-        self._build_problem_card()
         self._build_rec_card()
 
     def _build_problem_card(self) -> None:
