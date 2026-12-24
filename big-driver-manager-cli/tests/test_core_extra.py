@@ -289,6 +289,7 @@ class TestBaseManagerExtra(unittest.TestCase):
         statuses, completed = [], []
         with (
             patch.object(base_manager.shutil, "which", return_value=found),
+            patch.object(base_manager, "_PACMAN_LOCAL_DB", os.path.dirname(__file__)),
             patch.object(base_manager.subprocess, "run") as run,
         ):
             run.return_value.returncode = returncode
