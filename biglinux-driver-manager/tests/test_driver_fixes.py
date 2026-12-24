@@ -64,13 +64,14 @@ class TestUsbDriverBindings(unittest.TestCase):
 
         self.assertEqual(drivers, {("0BDA", "8153"): "r8152"})
 
-    def test_usbfs_claim_is_not_a_driver(self):
+    def test_a_generic_claim_is_not_a_driver(self):
         from core.hardware_detect import _usb_drivers_by_id
 
-        with TemporaryDirectory() as tmp:
-            base = Path(tmp) / "devices"
-            _make_usb_device(base, "1-4", "1234", "5678", "usbfs")
-            self.assertEqual(_usb_drivers_by_id(base), {})
+        for driver in ("usbfs", "usbhid"):
+            with self.subTest(driver=driver), TemporaryDirectory() as tmp:
+                base = Path(tmp) / "devices"
+                _make_usb_device(base, "1-4", "1234", "5678", driver)
+                self.assertEqual(_usb_drivers_by_id(base), {})
 
     def test_missing_sysfs_returns_empty(self):
         from core.hardware_detect import _usb_drivers_by_id

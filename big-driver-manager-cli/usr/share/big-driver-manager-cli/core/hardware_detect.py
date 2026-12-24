@@ -112,8 +112,9 @@ def detect_pci_devices() -> list[DetectedDevice]:
 
 _NET_SYSFS = Path("/sys/class/net")
 
-# Drivers that only mean "claimed by userspace", not a working kernel driver
-_USB_PSEUDO_DRIVERS = frozenset({"usbfs"})
+# Not a driver made for the device: usbfs means "claimed by userspace", and
+# usbhid takes any input device, a wheel without its force feedback included.
+_USB_GENERIC_DRIVERS = frozenset({"usbfs", "usbhid"})
 
 
 def _read_sysfs(path: Path) -> str:
@@ -145,7 +146,7 @@ def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
             if not link.exists():
                 continue
             name = link.resolve().name
-            if name not in _USB_PSEUDO_DRIVERS:
+            if name not in _USB_GENERIC_DRIVERS:
                 drivers.setdefault((vid, pid), name)
                 break
     return drivers

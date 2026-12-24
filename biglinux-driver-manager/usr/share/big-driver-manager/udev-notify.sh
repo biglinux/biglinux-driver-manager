@@ -66,7 +66,7 @@ if [[ "$CATEGORY" == "device-ids" && -n "$DEVPATH" ]]; then
         [[ -d "${SYSFS_ROOT}${DEVPATH}" ]] || exit 0 # unplugged meanwhile
         for drv in "${SYSFS_ROOT}${DEVPATH}"/*:*/driver; do
             [[ -e "$drv" ]] || continue
-            [[ "$(basename "$(readlink -f "$drv")")" == "usbfs" ]] && continue
+            [[ "$(basename "$(readlink -f "$drv")")" =~ ^(usbfs|usbhid)$ ]] && continue
             exit 0
         done
     done
