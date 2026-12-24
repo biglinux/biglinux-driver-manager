@@ -84,11 +84,23 @@ PLAN = {
 }
 
 
+PRESENT = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime"}
+
+
 class TestActions(unittest.TestCase):
     """The interface's video actions: one Pamac transaction from the command
     line's plan, then ``gpu configure`` as root."""
 
-    def _run(self, method, driver, plan=PLAN, plan_code=0, pamac_code=0, live=False):
+    def _run(
+        self,
+        method,
+        driver,
+        plan=PLAN,
+        plan_code=0,
+        pamac_code=0,
+        live=False,
+        installed=PRESENT,
+    ):
         import json
         import subprocess
         from tempfile import TemporaryDirectory
@@ -126,7 +138,7 @@ class TestActions(unittest.TestCase):
             patch.object(
                 gpu_drivers.gpu,
                 "installed_packages",
-                return_value={"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime"},
+                return_value=installed,
             ),
             patch.object(
                 gpu_drivers.gpu, "installed_kernels", return_value=["linux-big"]
@@ -251,6 +263,14 @@ class TestActions(unittest.TestCase):
         )
         # The package hook clears the files: no second password.
         root_request.assert_not_called()
+
+    def test_unread_packages_fail_the_removal(self):
+        driver = VideoDriver(name="video-nvidia", branch="current")
+        manager, commands, _root, _live, completed = self._run(
+            "remove_driver", driver, installed=set()
+        )
+        self.assertEqual((commands, completed), ([], [False]))
+        self.assertTrue(manager.last_error_hint)
 
     def test_vm_tools_leave_through_pamac(self):
         vm = VideoDriver(name="video-virtualmachine", packages=("open-vm-tools",))

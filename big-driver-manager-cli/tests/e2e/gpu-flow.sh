@@ -38,6 +38,9 @@ mkdev 0000:01:00.0 10de 28a0 030000
 # fake installed kernel
 mkdir -p /usr/lib/modules/7.2.11-2-big && touch /usr/lib/modules/7.2.11-2-big/vmlinuz && echo linux-big >/usr/lib/modules/7.2.11-2-big/pkgbase
 printf '#!/bin/sh\necho "[stub] mkinitcpio $*"\n' >/usr/bin/mkinitcpio; chmod +x /usr/bin/mkinitcpio
+# gpu install loads only a module modinfo finds for the running kernel, the
+# host's here. A link to kmod, like modprobe: replaced, not written through.
+rm -f /usr/bin/modinfo; printf '#!/bin/sh\nexit 0\n' >/usr/bin/modinfo; chmod +x /usr/bin/modinfo
 
 # offline repository with fake packages (real names, real conflict shapes)
 # ast-grep-ignore: shell-predictable-tmp-path - a throwaway container, no other user can plant files there

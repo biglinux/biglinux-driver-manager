@@ -257,8 +257,8 @@ sudo pacman -S biglinux-driver-manager    # interface + command line
 `big-driver-manager-cli` can also be installed on its own where there is no
 desktop (servers, scripts, the installer).
 
-Open **Big Driver Manager** from the application menu, or run
-`big-driver-manager`.
+Open **Hardware Management** (the name follows your language) from the
+application menu, or run `big-driver-manager`.
 
 ### Building from source
 

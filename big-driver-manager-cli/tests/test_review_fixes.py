@@ -116,6 +116,7 @@ class TestInstallSafety(unittest.TestCase):
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli, "_module_exists", return_value=True),
+            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in results]

@@ -183,7 +183,7 @@ def hide_unused_nvidia_vulkan(
         return False
     write_atomically(
         env,
-        "# Written by big-driver-manager-cli gpu boot: no GPU on the nvidia module\n"
+        "# Written by big-driver-manager-cli: no GPU on the nvidia module\n"
         "VK_LOADER_DRIVERS_DISABLE=nvidia_icd.json\n",
     )
     return True
@@ -194,6 +194,15 @@ def nouveau_drives(devices: list[PciDevice]) -> bool:
     with modesetting on."""
     cards = [d for d in display_devices(devices) if d.vendor == VENDOR_NVIDIA]
     return bool(cards) and all(d.driver == "nouveau" for d in cards)
+
+
+def has_screen(devices: list[PciDevice]) -> bool:
+    """A monitor is connected to a display controller with a driver."""
+    return any(
+        status.read_text(encoding="ascii").strip() == "connected"
+        for d in display_devices(devices)
+        for status in (PCI_DEVICES / d.slot / "drm").glob("card*/card*-*/status")
+    )
 
 
 def visible_session(
