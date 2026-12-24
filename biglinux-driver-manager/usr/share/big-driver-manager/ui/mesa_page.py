@@ -17,17 +17,18 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.gpu import detect_virtualization
-from core.gpu_drivers import GpuDriverManager, VideoDriver
+from core.gpu import detect_virtualization, installed_kernels
+from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
 from core.hardware_detect import list_pci
 from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
+from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, present_message
+from ui.base_page import SECURE_BOOT_NOTICE, BaseSection, present_message
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
     _DRIVER_NOTES,
@@ -1036,6 +1037,17 @@ class MesaSection(BaseSection):
     # Video driver actions
     # ------------------------------------------------------------------
 
+    def _secure_boot_note(self, driver: VideoDriver) -> str:
+        """Markup for the end of a confirmation, "" when nothing blocks the driver."""
+        if (
+            driver.branch
+            and self._repo_set
+            and secure_boot_enabled()
+            and compiles_module(driver.branch, installed_kernels(), self._repo_set)
+        ):
+            return "\n\n" + GLib.markup_escape_text(SECURE_BOOT_NOTICE)
+        return ""
+
     def _on_video_driver_install_clicked(
         self, _button: Gtk.Button, driver: VideoDriver
     ) -> None:
@@ -1051,6 +1063,7 @@ class MesaSection(BaseSection):
                 GLib.markup_escape_text(driver.display_name),
                 GLib.markup_escape_text(free_label),
             )
+            + self._secure_boot_note(driver)
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("install", _("Install"))
@@ -1090,6 +1103,7 @@ class MesaSection(BaseSection):
                 GLib.markup_escape_text(current_name),
                 GLib.markup_escape_text(driver.display_name),
             )
+            + self._secure_boot_note(driver)
         )
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("switch", _("Switch"))

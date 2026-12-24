@@ -63,6 +63,12 @@ def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
     dialog.present(parent)
 
 
+SECURE_BOOT_NOTICE = _(
+    "Secure Boot is on and blocks drivers compiled on this computer: "
+    "this driver will only work with Secure Boot turned off."
+)
+
+
 def install_confirm_body(
     package: str, in_repo: bool | None, kernel_driver: str = ""
 ) -> str:
@@ -79,10 +85,7 @@ def install_confirm_body(
             "built-in one."
         ).format(kernel_driver)
     if "dkms" in package and secure_boot_enabled():
-        body += "\n\n" + _(
-            "Secure Boot is on and blocks drivers compiled on this computer: "
-            "this driver will only work with Secure Boot turned off."
-        )
+        body += "\n\n" + SECURE_BOOT_NOTICE
     if in_repo is False:
         body += "\n\n" + AUR_NOTICE
     return body

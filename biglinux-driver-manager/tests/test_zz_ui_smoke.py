@@ -1051,8 +1051,13 @@ def detect_without_system(win, window_mod, **failures):
             ("KernelManager", kernels),
             ("PackageManager", MagicMock()),
             ("detect_network_printers", lambda **_: []),
+            ("match_firmware", MagicMock()),
+            ("update_peripheral_install_status", MagicMock()),
         ):
             stack.enter_context(patch.object(window_mod, name, value))
+        stack.enter_context(
+            patch.object(window_mod.video_problem, "detect", return_value=None)
+        )
         stack.enter_context(
             patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
         )
@@ -1853,6 +1858,36 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertIn(installed.display_name, body)
         self.assertIn(wanted.display_name, body)
         self.assertNotIn("video nvidia", body)
+
+    def test_nvidia_compiled_here_warns_under_secure_boot(self):
+        from core.gpu_drivers import VideoDriver
+
+        mesa = build_mesa(self.mesa_mod)
+        mesa._repo_set = {"linux-big-nvidia"}
+        mesa._nvidia_installed = None
+        driver = VideoDriver(name="video-nvidia", branch="current")
+        for secure_boot, kernel, warned in (
+            (True, "linux-xanmod", True),
+            (True, "linux-big", False),
+            (False, "linux-xanmod", False),
+        ):
+            for confirm in (
+                mesa._on_video_driver_install_clicked,
+                mesa._on_video_driver_switch_clicked,
+            ):
+                with (
+                    self.subTest(kernel=kernel, confirm=confirm.__name__),
+                    patch.object(
+                        self.mesa_mod, "secure_boot_enabled", return_value=secure_boot
+                    ),
+                    patch.object(
+                        self.mesa_mod, "installed_kernels", return_value=[kernel]
+                    ),
+                    patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog,
+                ):
+                    confirm(None, driver)
+                    body = dialog.return_value.set_body.call_args.args[0]
+                    self.assertEqual("Secure Boot" in body, warned)
 
     def test_switch_counts_only_with_the_variant_in_use(self):
         from core.mesa_manager import MesaSwitchPlan

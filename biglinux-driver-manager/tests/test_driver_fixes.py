@@ -617,6 +617,17 @@ class TestKernelCoveredDrivers(unittest.TestCase):
                 body = base_page.install_confirm_body(package, True)
                 self.assertEqual("Secure Boot" in body, warned)
 
+    def test_nvidia_module_built_here_only_without_a_package(self):
+        from core.gpu_drivers import compiles_module
+
+        repo = {"linux-big-nvidia-open", "linux612-nvidia"}
+        for kernels, compiled in (
+            (["linux-big", "linux612"], False),
+            (["linux-big", "linux-xanmod"], True),
+        ):
+            with self.subTest(kernels=kernels):
+                self.assertEqual(compiles_module("current", kernels, repo), compiled)
+
 
 class TestNotificationIgnoreList(unittest.TestCase):
     """ "Don't alert again" must also silence hotplug notifications."""

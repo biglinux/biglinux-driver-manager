@@ -140,6 +140,13 @@ def list_video_drivers(
     return drivers
 
 
+def compiles_module(branch: str, kernels: list[str], repo: set[str]) -> bool:
+    """Installing the NVIDIA branch builds its module on this computer: the
+    repositories lack it for one of the kernels."""
+    modules = (gpu.BRANCHES[branch].module, gpu.BRANCHES[branch].open_module)
+    return any(repo.isdisjoint(f"{k}-{m}" for m in modules if m) for k in kernels)
+
+
 class GpuDriverManager(BaseManager):
     """Lists and changes video drivers through big-driver-manager-cli."""
 
