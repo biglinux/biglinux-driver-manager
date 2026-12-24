@@ -503,6 +503,7 @@ class TestCli(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in (0, 0, 1)]
@@ -852,6 +853,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
             patch.object(gpu_cli, "_verify_nvidia", return_value=True),
             patch.object(gpu_cli, "_fall_back", return_value=True),
+            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [
@@ -1941,8 +1943,8 @@ class TestFallback(unittest.TestCase):
         working = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")
         plan = gpu.GpuPlan(nvidia=gpu.NvidiaChoice(branch="current"))
 
-        def set_up(load):
-            gpu_cli._set_up(plan, Path("/"), load=load)
+        def set_up(load, root="/"):
+            gpu_cli._set_up(plan, Path(root), load=load)
 
         def failed_install():
             gpu_cli._fall_back_if_driverless("the install failed")
@@ -1950,7 +1952,9 @@ class TestFallback(unittest.TestCase):
         for name, change, card, before, after in (
             ("nouveau after set-up", lambda: set_up(True), nouveau, False, True),
             ("NVIDIA after set-up", lambda: set_up(True), working, True, False),
-            ("another system's chroot", lambda: set_up(False), working, True, True),
+            ("the package hook", lambda: set_up(False), nouveau, False, True),
+            ("a chroot", lambda: set_up(False), nouveau, False, False),
+            ("another root", lambda: set_up(False, "/mnt"), nouveau, False, False),
             ("nouveau after a failure", failed_install, nouveau, False, True),
             ("NVIDIA after a failure", failed_install, working, True, False),
         ):
@@ -1967,6 +1971,9 @@ class TestFallback(unittest.TestCase):
                     patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
                     patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
                     patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                    patch.object(
+                        gpu_cli.gpu, "in_chroot", return_value=name == "a chroot"
+                    ),
                     patch.object(
                         gpu_cli, "_clear_persisted_fallback", return_value=True
                     ),

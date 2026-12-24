@@ -701,7 +701,9 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
         elif plan.nvidia and plan.nvidia.declined:
             rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
     _enable_services(plan, root)
-    if load and root == Path("/"):
+    # The package hook too, which loads nothing: the next login reads it. A
+    # chroot's sessions are not this system's.
+    if root == Path("/") and not gpu.in_chroot():
         _hide_unused_nvidia_vulkan(gpu.scan_pci())
     return rebuilt
 
