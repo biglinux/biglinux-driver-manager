@@ -99,8 +99,6 @@ class TestUdevNotifyScript(ScriptTestCase):
                         Type) printf 'wayland\\n' ;;
                         State) printf '%s\\n' "${{FAKE_STATE:-active}}" ;;
                         Class) printf '%s\\n' "${{FAKE_CLASS:-user}}" ;;
-                        Display) printf ':0\\n' ;;
-                        WaylandDisplay) printf 'wayland-0\\n' ;;
                     esac
                     exit 0
                 fi
@@ -148,6 +146,8 @@ class TestUdevNotifyScript(ScriptTestCase):
         log_lines = self.systemd_run_log.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(log_lines), 1)
         self.assertIn(str(self.dialog_script), log_lines[0])
+        # Only the user's manager has the session's display.
+        self.assertIn(f"--user --machine={self.user}@.host", log_lines[0])
 
     def _udev_env(self, **extra):
         values = {

@@ -106,28 +106,11 @@ while IFS= read -r session_id; do
     [[ "$SESSION_CLASS" == "user" ]] || continue
     [[ -n "$SESSION_USER" ]] || continue
 
-    USER_ID=$(id -u "$SESSION_USER" 2>/dev/null || true)
-    [[ -n "$USER_ID" ]] || continue
-
-    # Get display info for Wayland/X11
-    DISPLAY_VAR=$("$LOGINCTL_BIN" show-session "$session_id" -p Display --value 2>/dev/null || true)
-    WAYLAND_DISPLAY_VAR=$("$LOGINCTL_BIN" show-session "$session_id" -p WaylandDisplay --value 2>/dev/null || true)
-
-    USER_HOME=$(getent passwd "$SESSION_USER" 2>/dev/null | cut -d: -f6)
-    [[ -n "$USER_HOME" ]] || continue
-
-    # Launch the GTK dialog as the session user via systemd-run
-    # (sudo -u does not reliably grant access to the Wayland socket)
+    # The user's own manager knows the session's display, authority and
+    # language; logind does not say which Wayland socket the session uses.
     # The cooldown starts with a dialog shown, not with a device seen at the
     # login screen.
-    if "$SYSTEMD_RUN_BIN" --no-block --collect \
-        --uid="$USER_ID" --gid="$(id -g "$SESSION_USER")" \
-        --setenv=HOME="$USER_HOME" \
-        --setenv=DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_ID}/bus" \
-        --setenv=XDG_RUNTIME_DIR="/run/user/${USER_ID}" \
-        --setenv=XDG_CONFIG_HOME="${USER_HOME}/.config" \
-        --setenv=DISPLAY="${DISPLAY_VAR:-:0}" \
-        --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY_VAR:-wayland-0}" \
+    if "$SYSTEMD_RUN_BIN" --user --machine="${SESSION_USER}@.host" --no-block --collect \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
         "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
         touch "$STATE_FILE"
