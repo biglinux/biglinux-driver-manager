@@ -42,7 +42,7 @@ button.sidebar-nav-btn:checked {
 
 button.sidebar-nav-btn:checked label,
 button.sidebar-nav-btn:checked image {
-    color: @accent_color;
+    color: color-mix(in srgb, var(--accent-color) 60%, var(--window-fg-color));
 }
 
 /* --- Intro cards (home page) -------------------------------------- */
