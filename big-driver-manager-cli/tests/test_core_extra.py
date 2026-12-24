@@ -46,6 +46,36 @@ class TestNetworkPrinters(unittest.TestCase):
         self.assertEqual(match_network_printers(db, found), 0)
         self.assertFalse(db.printers[0].detected)
 
+    def test_unknown_manufacturer_matches_whole_words(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        for manufacturer, matched in (
+            ("e", []),
+            ("er", []),
+            ("Savin", ["ppds-savin"]),
+            # Brands of the table also reach packages named after their tools.
+            ("Hp", ["hplip-plugin"]),
+            ("Dell", ["dell2150-cups"]),
+            ("Canon", ["cnijfilter2-mg3600"]),
+        ):
+            packages = (
+                "hplip-plugin",
+                "dell2150-cups",
+                "ppds-savin",
+                "cnijfilter2-mg3600",
+            )
+            database = SimpleNamespace(
+                printers=[PeripheralEntry(name, "", name) for name in packages]
+            )
+            found = [NetworkPrinter("P", manufacturer, "M", "10.0.0.5", "_ipp._tcp")]
+            count = match_network_printers(database, found)
+            with self.subTest(manufacturer=manufacturer):
+                self.assertEqual(
+                    [p.package for p in database.printers if p.detected], matched
+                )
+                self.assertEqual(count, len(matched))
+
     def test_announced_manufacturers_reach_their_packages(self):
         from core.hardware_detect import _parse_avahi_output
 

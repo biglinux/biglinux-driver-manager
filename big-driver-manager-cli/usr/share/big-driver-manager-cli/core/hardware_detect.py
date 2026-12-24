@@ -650,6 +650,15 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
     return printers
 
 
+def _names_manufacturer(package: str, manufacturer: str) -> bool:
+    """Whether a package name is for a manufacturer, both in lowercase. One the
+    table lacks is whatever the network announced, so only a whole word counts."""
+    keywords = _MDNS_MFG_KEYWORDS.get(manufacturer)
+    if keywords:
+        return any(keyword in package for keyword in keywords)
+    return manufacturer in re.split(r"[-_]", package)
+
+
 def match_network_printers(
     database: DriverDatabase,
     net_printers: list[NetworkPrinter],
@@ -664,36 +673,20 @@ def match_network_printers(
     if not net_printers:
         return 0
 
-    # Build set of manufacturer keywords from discovered printers
-    net_mfg_keywords: set[str] = set()
-    for np in net_printers:
-        mfg = np.manufacturer.lower()
-        if mfg in _MDNS_MFG_KEYWORDS:
-            net_mfg_keywords.update(_MDNS_MFG_KEYWORDS[mfg])
-        elif mfg:
-            net_mfg_keywords.add(mfg)
-
+    # No manufacturer is no match.
+    announced = [
+        (np.manufacturer.lower(), np) for np in net_printers if np.manufacturer
+    ]
     newly_detected = 0
     for p in database.printers:
         if p.detected:
             continue
-        pkg = p.package.lower()
-        for kw in net_mfg_keywords:
-            if kw in pkg:
+        package = p.package.lower()
+        for manufacturer, np in announced:
+            if _names_manufacturer(package, manufacturer):
+                display = np.model or np.name
                 p.detected = True
-                # Use the network printer name as the device name
-                for np in net_printers:
-                    mfg = np.manufacturer.lower()
-                    # No manufacturer is no match: "" is in every name.
-                    if mfg and (
-                        mfg in pkg
-                        or any(k in pkg for k in _MDNS_MFG_KEYWORDS.get(mfg, []))
-                    ):
-                        display = np.model or np.name
-                        if np.ip:
-                            display = f"{display} ({np.ip})"
-                        p.detected_device_name = display
-                        break
+                p.detected_device_name = f"{display} ({np.ip})" if np.ip else display
                 newly_detected += 1
                 break
 
