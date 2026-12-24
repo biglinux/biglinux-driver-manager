@@ -19,7 +19,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.kernel_manager import KernelInstallPlan, KernelManager
+from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
@@ -835,9 +835,11 @@ class KernelSection(BaseSection):
             partial(self._removal_plan_failed, kernels),
         )
 
-    def _removal_plan(self, kernels: list[dict]) -> tuple[list[str], str]:
+    def _removal_plan(
+        self, kernels: list[dict]
+    ) -> tuple[list[str], RunningKernel | None]:
         """The packages removing *kernels* takes, and the running kernel's
-        package among them ("" for none). Both ask pacman."""
+        package among them. Both ask pacman."""
         packages = [
             package
             for kernel in kernels
@@ -864,12 +866,17 @@ class KernelSection(BaseSection):
         return installed - {self._running_kernel_package}
 
     def _confirm_removal(
-        self, kernels: list[dict], plan: tuple[list[str], str]
+        self, kernels: list[dict], plan: tuple[list[str], RunningKernel | None]
     ) -> None:
         packages, running = plan
-        # By name and by the package that owns the running image: the
-        # running kernel is never removed (remove_kernels() refuses it too).
-        if running or self._running_kernel_package in packages:
+        if running is not None and not running.certain:
+            present_message(
+                self.get_root(),
+                _("{} can't be removed").format(running.package),
+                running.refusal,
+            )
+            return
+        if running is not None:
             present_message(
                 self.get_root(),
                 _("Cannot Remove Running Kernel"),

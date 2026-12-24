@@ -77,6 +77,30 @@ class KernelInstallPlan:
         return not self.blocked_reason
 
 
+@dataclass(frozen=True)
+class RunningKernel:
+    """The kernel package a removal must keep, and whether it is known to be
+    the running one or only may be, after an update."""
+
+    package: str
+    certain: bool
+
+    @property
+    def refusal(self) -> str:
+        """Why it is not removed, and what lets the person remove it."""
+        text = (
+            _(
+                "{} is the running kernel. Start the computer with another kernel to remove it."
+            )
+            if self.certain
+            else _(
+                "{} may be the running kernel, which was updated. Restart the "
+                "computer before removing it."
+            )
+        )
+        return text.format(self.package)
+
+
 def lts_cache_path() -> Path:
     """Where the last kernel.org LTS list is kept (respects XDG_CACHE_HOME)."""
     base = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
@@ -211,8 +235,8 @@ class KernelManager(BaseManager):
             return ""
         return result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
 
-    def running_kernel_in(self, packages: list[str]) -> str:
-        """The running kernel's package if *packages* would remove it, else "".
+    def running_kernel_in(self, packages: list[str]) -> RunningKernel | None:
+        """The running kernel's package if *packages* would remove it.
 
         Asked two ways, so that one going wrong is not enough to remove it:
         the package that owns the running image, and the name the kernel
@@ -221,11 +245,16 @@ class KernelManager(BaseManager):
         After its update neither the image nor its directory is left and the
         name is a guess: any kernel that could be the running one is refused.
         """
-        owner = self.running_kernel_owner()
-        running = {owner, self.get_running_kernel_package()} - {""}
-        if not owner and self._running_kernel_by_directory() is None:
-            running |= self._could_be_running()
-        return min(running.intersection(packages), default="")
+        known = {self.running_kernel_owner(), self._running_kernel_by_directory()}
+        known -= {"", None}
+        for package in sorted(known.intersection(packages)):
+            return RunningKernel(package, certain=True)
+        likely = {self.get_running_kernel_package()}
+        if not known:
+            likely |= self._could_be_running()
+        for package in sorted(likely.intersection(packages)):
+            return RunningKernel(package, certain=False)
+        return None
 
     def _running_kernel_by_directory(self) -> str | None:
         """The pkgbase in the running release's own directory, the release
@@ -970,13 +999,8 @@ class KernelManager(BaseManager):
         # here (the command line checks it in kernel_cli before Pamac).
         running = self.running_kernel_in(packages)
         if running:
-            self._logger.warning("Refusing to remove the running kernel: %s", running)
-            self._output(
-                output_callback,
-                _(
-                    "{} is the running kernel. Start the computer with another kernel to remove it."
-                ).format(running),
-            )
+            self._logger.warning("Refusing to remove %s", running)
+            self._output(output_callback, running.refusal)
             if complete_callback:
                 complete_callback(False)
             return

@@ -256,14 +256,7 @@ def _run(args: argparse.Namespace, argv: list[str]) -> int:
     if args.verb == "remove":
         in_use = KernelManager().running_kernel_in(_removal_targets(args))
         if in_use:
-            print(
-                term.fail(
-                    _(
-                        "{} is the running kernel. Start the computer with another kernel to remove it."
-                    ).format(in_use)
-                ),
-                file=sys.stderr,
-            )
+            print(term.fail(in_use.refusal), file=sys.stderr)
             return 1
     if to_pamac:
         # Pamac as the caller: it shows the transaction, asks and authenticates.

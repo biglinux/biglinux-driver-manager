@@ -512,11 +512,7 @@ def _remove(args: argparse.Namespace) -> int:
     # running kernel is never removed, as mhwd-kernel does.
     in_use = manager.running_kernel_in(packages)
     if in_use:
-        print_error(
-            _(
-                "{} is the running kernel. Start the computer with another kernel to remove it."
-            ).format(in_use)
-        )
+        print_error(in_use.refusal)
         return EXIT_FAILED
     others = [
         k

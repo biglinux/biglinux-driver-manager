@@ -560,7 +560,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         with (
             patch.object(mgr, "run_pamac_installer") as pamac,
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
         ):
             mgr.install_kernel(
                 {"name": "linux612"}, packages=["linux612", "linux612-headers"]
@@ -580,7 +580,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         modules = {"linux66": ["linux66-headers"], "linux61": ["linux61-nvidia"]}
         with (
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
             patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
         ):
             mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])

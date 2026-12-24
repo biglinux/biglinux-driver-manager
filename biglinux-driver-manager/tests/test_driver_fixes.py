@@ -802,34 +802,43 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             self.assertEqual(km.running_kernel_owner(), "")
 
     def test_either_answer_is_enough(self):
+        from core.kernel_manager import RunningKernel
+
         packages = ["linux-big72", "linux-big72-headers", "linux-big72-nvidia"]
         # The name went wrong (a series the list does not know): the owner
         # still finds it.
         self.assertEqual(
-            self._km("linux-big72", "").running_kernel_in(packages), "linux-big72"
+            self._km("linux-big72", "").running_kernel_in(packages),
+            RunningKernel("linux-big72", certain=True),
         )
         # pacman could not answer: the name still finds it.
         self.assertEqual(
-            self._km("", "linux-big72").running_kernel_in(packages), "linux-big72"
+            self._km("", "linux-big72").running_kernel_in(packages),
+            RunningKernel("linux-big72", certain=False),
         )
         # Another kernel: nothing in the way.
-        self.assertEqual(
-            self._km("linux-big73", "linux-big73").running_kernel_in(packages), ""
+        self.assertIsNone(
+            self._km("linux-big73", "linux-big73").running_kernel_in(packages)
         )
 
     def test_remove_kernel_refuses_before_running_pamac(self):
-        km = self._km("linux-big72", "")
-        km._pamac_transaction = MagicMock()
-        output, done = [], []
-        km.remove_kernels(
-            [{"name": "linux-big72"}],
-            packages=["linux-big72", "linux-big72-headers"],
-            output_callback=output.append,
-            complete_callback=done.append,
-        )
-        km._pamac_transaction.assert_not_called()
-        self.assertEqual(done, [False])
-        self.assertTrue(any("running kernel" in line for line in output), output)
+        for owner, guess, words in (
+            ("linux-big72", "", "linux-big72 is the running kernel"),
+            ("", "linux-big72", "linux-big72 may be the running kernel"),
+        ):
+            km = self._km(owner, guess)
+            km._pamac_transaction = MagicMock()
+            output, done = [], []
+            km.remove_kernels(
+                [{"name": "linux-big72"}],
+                packages=["linux-big72", "linux-big72-headers"],
+                output_callback=output.append,
+                complete_callback=done.append,
+            )
+            with self.subTest(words=words):
+                km._pamac_transaction.assert_not_called()
+                self.assertEqual(done, [False])
+                self.assertIn(words, "".join(output))
 
     def test_remove_kernel_goes_on_for_another_kernel(self):
         km = self._km("linux-big73", "linux-big73")
@@ -1000,6 +1009,8 @@ class TestBigKernel(unittest.TestCase):
     def test_running_series_told_after_its_update(self):
         """Updated and not restarted: the running release has no directory and
         no installed version, only its series."""
+        from core.kernel_manager import RunningKernel
+
         installed = {
             "linux-big72": "7.2.15-7",
             "linux-big73": "7.3.11-1",
@@ -1017,7 +1028,8 @@ class TestBigKernel(unittest.TestCase):
                 self.assertEqual(km.get_running_kernel_package(), package)
                 with patch.object(km, "running_kernel_owner", return_value=""):
                     self.assertEqual(
-                        km.running_kernel_in(["linux-big72", "linux-big73"]), package
+                        km.running_kernel_in(["linux-big72", "linux-big73"]),
+                        RunningKernel(package, certain=False) if package else None,
                     )
 
     # release running, installed kernels, the running one; each updated and not
@@ -1078,6 +1090,8 @@ class TestBigKernel(unittest.TestCase):
     def test_guessed_running_kernel_guards_its_likes(self):
         """No directory and no owner is left: the name is a guess, and every
         kernel that could be the running one stays."""
+        from core.kernel_manager import RunningKernel
+
         likes = {
             "linux-mine": "7.3.11-1",
             "linux73-foo": "7.3.11-1",
@@ -1126,10 +1140,14 @@ class TestBigKernel(unittest.TestCase):
                     with patch.object(km, "running_kernel_owner", return_value=""):
                         self.assertEqual(
                             km.running_kernel_in([package, f"{package}-headers"]),
-                            package if package in refused else "",
+                            RunningKernel(package, certain=False)
+                            if package in refused
+                            else None,
                         )
 
     def test_known_running_kernel_guards_only_itself(self):
+        from core.kernel_manager import RunningKernel
+
         installed = {"linux73": "7.3.9-1", "linux-mine": "7.3.9-1"}
         modules = {"7.3.9-1-MANJARO": "linux73", "7.3.9-1-custom": "linux-mine"}
         for owner in ("", "linux73"):
@@ -1137,8 +1155,11 @@ class TestBigKernel(unittest.TestCase):
                 km = self._km(Path(t), installed, modules)
                 km.get_running_kernel = lambda: "7.3.9-1-MANJARO"
                 with patch.object(km, "running_kernel_owner", return_value=owner):
-                    self.assertEqual(km.running_kernel_in(["linux-mine"]), "")
-                    self.assertEqual(km.running_kernel_in(["linux73"]), "linux73")
+                    self.assertIsNone(km.running_kernel_in(["linux-mine"]))
+                    self.assertEqual(
+                        km.running_kernel_in(["linux73"]),
+                        RunningKernel("linux73", certain=True),
+                    )
 
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""

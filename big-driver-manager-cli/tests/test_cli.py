@@ -93,7 +93,7 @@ class TestExecution(unittest.TestCase):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
             patch.object(cli, "is_root", return_value=False),
-            patch.object(cli.KernelManager, "running_kernel_in", return_value=""),
+            patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
             patch.object(cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(cli, "_still_installed", return_value=["mesa"]),
         ):
@@ -149,7 +149,7 @@ class TestExecution(unittest.TestCase):
             with (
                 self.subTest(argv=argv),
                 patch.object(cli, "is_root", return_value=False),
-                patch.object(cli.KernelManager, "running_kernel_in", return_value=""),
+                patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
                 patch.object(cli.kernel_cli, "run_pamac", return_value=1),
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
@@ -186,7 +186,7 @@ class TestExecution(unittest.TestCase):
                     other,
                 ]
                 manager.return_value.get_modules_for_remove.return_value = []
-                manager.return_value.running_kernel_in.return_value = ""
+                manager.return_value.running_kernel_in.return_value = None
                 self.assertEqual(cli.main(argv), cli.EXIT_USAGE)
             confirm.assert_not_called()
 
@@ -247,7 +247,7 @@ class TestExecution(unittest.TestCase):
                     self.subTest(argv=argv),
                     patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
                     patch.object(
-                        cli.KernelManager, "running_kernel_in", return_value=""
+                        cli.KernelManager, "running_kernel_in", return_value=None
                     ),
                     patch.object(cli, "_removal_targets", return_value=[]),
                     patch.object(cli.kernel_cli, "run_pamac") as pamac,
@@ -272,17 +272,24 @@ class TestExecution(unittest.TestCase):
         execve.assert_not_called()
 
     def test_remove_refuses_the_running_kernel(self):
-        with (
-            patch.object(cli, "is_root", return_value=False),
-            patch.object(
-                cli.KernelManager, "running_kernel_in", return_value="linux72"
-            ),
-            patch.object(cli.kernel_cli, "run_pamac") as pamac,
-            patch.object(cli.os, "execve") as execve,
-        ):
-            self.assertEqual(cli.main(["remove", "linux72"]), 1)
-        pamac.assert_not_called()
-        execve.assert_not_called()
+        from core.kernel_manager import RunningKernel
+
+        for certain in (True, False):
+            running, errors = RunningKernel("linux72", certain), io.StringIO()
+            with (
+                self.subTest(certain=certain),
+                patch.object(cli, "is_root", return_value=False),
+                patch.object(
+                    cli.KernelManager, "running_kernel_in", return_value=running
+                ),
+                patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                patch.object(cli.os, "execve") as execve,
+                redirect_stderr(errors),
+            ):
+                self.assertEqual(cli.main(["remove", "linux72"]), 1)
+                self.assertIn(running.refusal, errors.getvalue())
+            pamac.assert_not_called()
+            execve.assert_not_called()
 
     def test_mhwd(self):
         _, execve = self._run_as_root(

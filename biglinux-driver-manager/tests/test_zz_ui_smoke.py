@@ -1486,7 +1486,7 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
         section.kernel_manager.get_modules_for_remove.return_value = ["linux66-headers"]
-        section.kernel_manager.running_kernel_in.return_value = ""
+        section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         button = gtk.Button(label="Remove")
         with (
@@ -1513,7 +1513,7 @@ class TestMainLoopWork(unittest.TestCase):
             f"{name}-headers",
             "shared-module",
         ]
-        manager.running_kernel_in.return_value = ""
+        manager.running_kernel_in.return_value = None
         section.set_preloaded_data(kernels, "linux612", obsolete)
         with (
             patch("threading.Thread") as thread,
@@ -1557,6 +1557,25 @@ class TestMainLoopWork(unittest.TestCase):
                 packages = manager.remove_kernels.call_args.kwargs["packages"]
                 self.assertCountEqual(packages, [*expected, "shared-module"])
 
+    def test_refused_removal_tells_certain_from_possible(self):
+        # Running the updated linux612 until the restart: its name is a guess.
+        from core.kernel_manager import RunningKernel
+
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data([], "linux612", [])
+        said = {}
+        for certain in (True, False):
+            running = RunningKernel("linux612", certain)
+            with patch.object(kernel_mod, "present_message") as message:
+                section._confirm_removal(
+                    [{"name": "linux612"}], (["linux612"], running)
+                )
+            said[certain] = message.call_args.args[1:]
+        self.assertNotEqual(said[True][0], said[False][0])
+        self.assertIn("linux612", said[False][0])
+        self.assertEqual(said[False][1], RunningKernel("linux612", False).refusal)
+
     def test_install_dialog_shows_the_warning(self):
         from core.kernel_manager import KernelInstallPlan
 
@@ -1593,7 +1612,7 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
         section.kernel_manager.get_modules_for_remove.return_value = []
-        section.kernel_manager.running_kernel_in.return_value = ""
+        section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         window = adw.ApplicationWindow()
         section._parent = window
