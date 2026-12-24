@@ -169,3 +169,6 @@ if ((dialog_count > 0)); then
     mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
     touch "$SHOWN_FILE"
 fi
+
+# The service ends with this script and takes the dialogs still open with it.
+wait

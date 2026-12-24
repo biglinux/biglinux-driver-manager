@@ -342,6 +342,26 @@ class TestLoginCheckScript(ScriptTestCase):
         )
         self.assertEqual(len(self._check(BDM_MAX_DIALOGS="1")), 1)
 
+    def test_waits_for_its_dialogs(self):
+        """The unit's cgroup dies with the script: a dialog still open then
+        would be killed."""
+        self.dialog_script.write_text(
+            textwrap.dedent(
+                """
+                import os
+                import pathlib
+                import time
+
+                time.sleep(4)
+                shown = pathlib.Path(os.environ["BDM_SHOWN_FILE"]).exists()
+                log = pathlib.Path(os.environ["BDM_DIALOG_LOG"])
+                log.write_text(f"answered, shown file: {shown}\\n")
+                """
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self._check(), ["answered, shown file: True"])
+
     def test_one_dialog_for_each_device(self):
         """Several packages serve one device: the first is offered, none when
         any of them is installed."""
