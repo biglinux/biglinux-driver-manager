@@ -569,6 +569,7 @@ def _fall_back_if_driverless(reason: str) -> None:
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
     if _failed_nvidia(gpu.installed_branch(gpu.installed_packages())):
         _fall_back(reason)
+    _hide_unused_nvidia_vulkan(gpu.scan_pci())
 
 
 def _install(args: argparse.Namespace) -> int:
@@ -700,6 +701,8 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
         elif plan.nvidia and plan.nvidia.declined:
             rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
     _enable_services(plan, root)
+    if load and root == Path("/"):
+        _hide_unused_nvidia_vulkan(gpu.scan_pci())
     return rebuilt
 
 

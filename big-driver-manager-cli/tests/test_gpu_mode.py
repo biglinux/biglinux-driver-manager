@@ -714,7 +714,9 @@ class TestBranchSwitching(unittest.TestCase):
                 patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
                 patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-                patch.object(gpu_cli.gpu, "scan_pci", side_effect=[unbound, after]),
+                patch.object(
+                    gpu_cli.gpu, "scan_pci", side_effect=[unbound, after, after]
+                ),
                 patch.object(
                     gpu_cli, "cmdline_args", return_value=["nouveau.modeset=0"]
                 ),
@@ -1844,6 +1846,51 @@ class TestFallback(unittest.TestCase):
             ):
                 gpu_cli._fall_back_if_driverless("the install failed")
                 self.assertEqual(fall_back.called, falls_back)
+
+    def test_vulkan_setting_follows_a_driver_change(self):
+        """The driver of the card changes while the system runs: the next
+        login must read the setting of the driver that has it now."""
+        from core import gpu
+
+        nouveau = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")
+        working = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")
+        plan = gpu.GpuPlan(nvidia=gpu.NvidiaChoice(branch="current"))
+
+        def set_up(load):
+            gpu_cli._set_up(plan, Path("/"), load=load)
+
+        def failed_install():
+            gpu_cli._fall_back_if_driverless("the install failed")
+
+        for name, change, card, before, after in (
+            ("nouveau after set-up", lambda: set_up(True), nouveau, False, True),
+            ("NVIDIA after set-up", lambda: set_up(True), working, True, False),
+            ("another system's chroot", lambda: set_up(False), working, True, True),
+            ("nouveau after a failure", failed_install, nouveau, False, True),
+            ("NVIDIA after a failure", failed_install, working, True, False),
+        ):
+            with TemporaryDirectory() as t, self.subTest(name):
+                env = Path(t) / "nvidia-vulkan.env"
+                if before:
+                    env.touch()
+                with (
+                    patch.object(gpu_cli.gpu_fallback, "NVIDIA_VULKAN_ENV", env),
+                    patch.object(gpu_cli.gpu_fallback, "NVIDIA_ICD", Path(t)),
+                    patch.object(
+                        gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
+                    ),
+                    patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
+                    patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                    patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                    patch.object(
+                        gpu_cli, "_clear_persisted_fallback", return_value=True
+                    ),
+                    patch.object(gpu_cli, "_integrated_mode", return_value=False),
+                    patch.object(gpu_cli, "_settle"),
+                    patch.object(gpu_cli, "_print"),
+                ):
+                    change()
+                self.assertEqual(env.exists(), after)
 
     def test_driver_that_does_not_take_the_card_falls_back(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
