@@ -1239,6 +1239,17 @@ class TestBigKernel(unittest.TestCase):
             km = self._km(Path(t), installed, {"7.3.9-1-arch": "linux"})
             self.assertEqual(km.get_modules_for_remove("linux"), modules)
 
+    def test_removal_keeps_the_meta_packages(self):
+        installed = dict.fromkeys(
+            ["linux-lts", "linux-lts-headers", "linux-lts-meta", "linux-lts-zfs-meta"],
+            "6.18.8-1",
+        )
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"6.18.8-1-lts": "linux-lts"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-lts"), ["linux-lts-headers"]
+            )
+
     def test_removal_keeps_the_lts_metapackages(self):
         installed = {
             "linux-big": "7.2.7-2",  # the kernel itself, before the series

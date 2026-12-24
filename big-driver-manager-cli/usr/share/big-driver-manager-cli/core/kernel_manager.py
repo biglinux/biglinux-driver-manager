@@ -687,7 +687,8 @@ class KernelManager(BaseManager):
         share it: linux72 would take linux72-comm and linux72-comm-headers
         (possibly the running kernel) on removal. Those are excluded, and so is
         the LTS kernel of the same name, which can be a metapackage
-        (linux-big-lts). A kernel named plain linux shares its prefix with
+        (linux-big-lts). So are Manjaro's -meta packages (linux-lts-zfs-meta),
+        which follow a linuxNN of its own. A kernel named plain linux shares its prefix with
         linux-firmware and the like: only known modules count as its own.
         """
         prefix = f"{kernel_name}-"
@@ -702,6 +703,7 @@ class KernelManager(BaseManager):
                 p["name"] for p in self.package_manager.get_installed_packages()
             )
             if name.startswith(prefix)
+            and not name.endswith("-meta")
             and not any(name == o or name.startswith(f"{o}-") for o in others)
         ]
         if kernel_name != "linux":
@@ -713,8 +715,6 @@ class KernelManager(BaseManager):
                 re.match(module, name.removeprefix("linux"))
                 for module in self.excluded_patterns
             )
-            # linux-nvidia-meta follows Manjaro's newest linuxNN.
-            and not name.endswith("-meta")
         ]
 
     def plan_kernel_install(self, kernel_name: str) -> KernelInstallPlan:
