@@ -360,10 +360,14 @@ class TestLoginCheckScript(ScriptTestCase):
         state = self.base / "notify-state"
         state.mkdir()
         told = state / "1234_5678_device-ids"
-        told.touch()
+        told.write_text(f"{self.user}\n", encoding="utf-8")
         self.assertEqual(self._check(BDM_NOTIFY_STATE=str(state)), [])
         os.utime(told, (0, 0))
         self.assertEqual(len(self._check(BDM_NOTIFY_STATE=str(state))), 1)
+        # Another person's notice, however recent, was not this one's.
+        self.shown_file.unlink()
+        told.write_text(f"not-{self.user}\n", encoding="utf-8")
+        self.assertEqual(len(self._check(BDM_NOTIFY_STATE=str(state))), 2)
 
     def test_nothing_shown_holds_nothing_back(self):
         self.cache_file.write_text("", encoding="utf-8")

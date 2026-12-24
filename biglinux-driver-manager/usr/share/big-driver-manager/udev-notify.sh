@@ -124,7 +124,7 @@ while IFS= read -r session_id; do
     if "$SYSTEMD_RUN_BIN" --user --machine="${SESSION_USER}@.host" --no-block --collect \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
         "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
-        touch "$STATE_FILE"
+        printf '%s\n' "$SESSION_USER" >"$STATE_FILE"
     fi
     break # Only show on the first active graphical session
 

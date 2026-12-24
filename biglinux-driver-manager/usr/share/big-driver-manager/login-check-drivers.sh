@@ -16,7 +16,8 @@ readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly PYTHON_BIN="${BDM_PYTHON_BIN:-python3}"
 readonly LSPCI_BIN="${BDM_LSPCI_BIN:-lspci}"
 readonly DMESG_BIN="${BDM_DMESG_BIN:-dmesg}"
-# One file per device udev-notify.sh told the person about, as VENDOR_DEVICE_CATEGORY.
+# One file per device udev-notify.sh told a person about, as
+# VENDOR_DEVICE_CATEGORY, holding that person's account.
 readonly NOTIFY_STATE="${BDM_NOTIFY_STATE:-/run/big-driver-manager/notify-state}"
 readonly USB_SYSFS="${BDM_USB_SYSFS:-/sys/bus/usb/devices}"
 
@@ -108,12 +109,13 @@ fi
 # since the login, or with any of the packages that serve them installed. An
 # all-in-one needs a package for its printer and another for its scanner, so
 # each category settles by itself.
+ACCOUNT=$(id -un)
 declare -A SETTLED=()
 for match in "${MATCHES[@]}"; do
     IFS=$'\t' read -r cache_id category _ package _ <<<"$match"
     [[ -n "${SETTLED[$cache_id $category]:-}" ]] && continue
     if [[ -n "${BLACKLIST_SET[$cache_id]:-}" ]] ||
-        [[ -n "$(find "$NOTIFY_STATE/${cache_id/:/_}_$category" -mmin -5 2>/dev/null)" ]] ||
+        [[ -n "$(find "$NOTIFY_STATE/${cache_id/:/_}_$category" -mmin -5 -exec grep -Fx -- "$ACCOUNT" {} + 2>/dev/null)" ]] ||
         "$PACMAN_BIN" -Qq "$package" &>/dev/null; then
         SETTLED["$cache_id $category"]=1
     fi
