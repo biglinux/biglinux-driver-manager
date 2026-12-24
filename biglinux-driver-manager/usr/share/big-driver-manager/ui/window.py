@@ -1039,6 +1039,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self._pending_installs.append(package)
         if self._categories_ready:
             self._handle_pending_install()
+            # The device may have been plugged in after the last detection.
+            self.refresh_data_async()
 
     def _on_visible_dialog_changed(self, *_args) -> None:
         # A confirmation closes before its response handler opens the

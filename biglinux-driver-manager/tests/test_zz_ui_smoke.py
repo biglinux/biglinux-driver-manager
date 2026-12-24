@@ -1287,7 +1287,10 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         win._category_sections = {"wifi": section}
         win._categories_ready = True
         win.mesa_section._planning_button = object()
-        with patch.object(win, "_navigate_to"):
+        with (
+            patch.object(win, "_navigate_to"),
+            patch.object(win, "refresh_data_async"),
+        ):
             win.request_install("broadcom-wl")
             section.prompt_install.assert_not_called()
             # The plan ends in its dialog; closing it lets the request through.
@@ -1299,6 +1302,19 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
             ):
                 confirmation.close()
         section.prompt_install.assert_called_once()
+
+    def test_request_looks_for_the_device_just_plugged_in(self):
+        win = build_window(importlib.import_module("ui.window"))
+        win._category_sections = {"wifi": MagicMock()}
+        with (
+            patch.object(win, "_navigate_to"),
+            patch.object(win, "refresh_data_async") as refresh,
+        ):
+            win.request_install("broadcom-wl")
+            refresh.assert_not_called()
+            win._categories_ready = True
+            win.request_install("broadcom-wl")
+        refresh.assert_called_once()
 
     def test_requests_queue_without_repeats(self):
         # A second notification while the first waits must not replace it.
@@ -1332,6 +1348,9 @@ class TestInstallRequestFeedback(unittest.TestCase):
         self.win._category_sections["wifi"].set_items(
             [make_item("broadcom-wl", category="wifi", installed=True)]
         )
+        refresh = patch.object(self.win, "refresh_data_async")
+        refresh.start()
+        self.addCleanup(refresh.stop)
 
     def test_installed_package_is_named(self):
         with (
