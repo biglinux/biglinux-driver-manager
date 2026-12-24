@@ -95,8 +95,7 @@ def build_tooltip_body(
 
     lines: list[str] = []
 
-    # Package name
-    lines.append(f"{_('Package')}: {item.name}")
+    lines.append(f"{_('Package')}: {item.package}")
 
     # Status
     detected = getattr(item, "detected", False)

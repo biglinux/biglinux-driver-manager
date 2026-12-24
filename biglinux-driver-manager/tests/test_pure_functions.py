@@ -327,9 +327,9 @@ class TestBuildTooltipBody(unittest.TestCase):
         return PeripheralEntry(**defaults)
 
     def test_contains_package_name(self):
-        item = self._make_driver()
+        item = self._make_driver(name="rtl8821cu", package="rtl8821cu-dkms-git")
         body = self.build(item, "wifi")
-        self.assertIn("rtl8821cu-dkms", body)
+        self.assertIn("rtl8821cu-dkms-git", body)
 
     def test_detected_installed_status(self):
         item = self._make_driver(detected=True, installed=True)
