@@ -7,7 +7,6 @@ All detection runs in threads so the UI never blocks.
 
 import re
 import subprocess
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -575,18 +574,21 @@ def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
 
 
 _AVAHI_ESCAPE_RE = re.compile(rb"\\(?:([01]\d\d|2[0-4]\d|25[0-5])|(.))", re.DOTALL)
+# Control characters, line separators and bidirectional controls. Joiners stay:
+# Persian and Indic text needs them.
+_LABEL_BREAKING_RE = re.compile(
+    r"[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]"
+)
 
 
 def _decode_avahi_escapes(text: str) -> str:
     """Decode avahi-browse escapes: ``\\NNN`` is one byte of UTF-8, in decimal,
-    and ``\\c`` the character itself. Control characters are dropped: the text
-    comes from the network and ends in labels."""
+    and ``\\c`` the character itself. The text comes from the network and ends in
+    labels: what breaks a line or reorders it is dropped."""
     raw = _AVAHI_ESCAPE_RE.sub(
         lambda m: bytes([int(m[1])]) if m[1] else m[2], text.encode()
     )
-    return "".join(
-        c for c in raw.decode(errors="replace") if unicodedata.category(c) != "Cc"
-    )
+    return _LABEL_BREAKING_RE.sub("", raw.decode(errors="replace"))
 
 
 def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:

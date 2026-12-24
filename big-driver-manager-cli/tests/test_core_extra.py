@@ -117,6 +117,11 @@ class TestNetworkPrinters(unittest.TestCase):
             ("raw é", "raw é"),
             ("a\\000\\001\\010\\127\\194\\133b", "ab"),
             ("a\\233b", "a\ufffdb"),
+            # Line separators and direction overrides go, joiners stay.
+            ("a\u2028\u2029\u202e\u2066\u200f\u061cb", "ab"),
+            ("\\226\\128\\174x", "x"),
+            ("\u0646\u200c\u0645 \u200d", "\u0646\u200c\u0645 \u200d"),
+            ("a\\999b\\", "a999b\\"),
         ):
             with self.subTest(escaped=escaped):
                 self.assertEqual(_decode_avahi_escapes(escaped), text)
