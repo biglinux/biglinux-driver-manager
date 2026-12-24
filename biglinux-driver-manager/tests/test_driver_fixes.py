@@ -11,6 +11,7 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
@@ -48,6 +49,39 @@ def _make_usb_device(
         drv_dir = base.parent / "drivers" / driver
         drv_dir.mkdir(parents=True, exist_ok=True)
         (intf / "driver").symlink_to(drv_dir)
+
+
+class TestPeripheralBrand(unittest.TestCase):
+    """A brand is suggested for its printers, not for anything it makes."""
+
+    def _detected(self, interface_class: str) -> tuple[bool, bool]:
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("p", "p", "", usb_vendor_ids=["413C"])
+        scanner = PeripheralEntry("s", "s", "", usb_vendor_ids=["413C"])
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp) / "devices"
+            _make_usb_device(base, "1-2", "413c", "2107", None)
+            _write(base / "1-2:1.0" / "bInterfaceClass", f"{interface_class}\n")
+            with (
+                patch.object(hardware_detect, "_USB_SYSFS", base),
+                patch.object(hardware_detect, "detect_usb_devices", return_value=[]),
+            ):
+                hardware_detect.update_peripheral_install_status(
+                    SimpleNamespace(printers=[printer], scanners=[scanner]),
+                    installed_cache=set(),
+                )
+        return printer.detected, scanner.detected
+
+    def test_only_a_printer_or_scanner_counts(self):
+        for interface_class, expected in (
+            ("03", (False, False)),  # keyboard
+            ("07", (True, True)),  # printer, all-in-one
+            ("ff", (False, True)),  # flatbed scanner
+        ):
+            with self.subTest(interface_class=interface_class):
+                self.assertEqual(self._detected(interface_class), expected)
 
 
 class TestUsbDriverBindings(unittest.TestCase):

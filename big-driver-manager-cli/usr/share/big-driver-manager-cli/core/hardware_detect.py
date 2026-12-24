@@ -432,8 +432,8 @@ def update_peripheral_install_status(
     """Update installed and detected status for printers and scanners.
 
     Marks packages as ``installed`` via pacman and uses USB vendor-ID
-    matching to set ``detected`` when a device from the same brand is
-    connected (hybrid detection).
+    matching to set ``detected`` when a printer or scanner of the same
+    brand is connected (hybrid detection).
 
     Args:
         installed_cache: pre-fetched set from ``fetch_installed_set()``.
@@ -448,11 +448,14 @@ def update_peripheral_install_status(
         entry.detected_device_name = None
 
     # Raises when lsusb fails: what is installed is known all the same.
-    connected_vendors, connected_ids = _detect_usb_peripheral_ids()
-    for entry in entries:
-        entry.detected = _match_peripheral_vendor(
-            entry, connected_vendors, connected_ids
-        )
+    connected_ids = {(d.vendor_id, d.device_id) for d in detect_usb_devices()}
+    for group, classes in (
+        (database.printers, _PRINTER_CLASSES),
+        (database.scanners, _SCANNER_CLASSES),
+    ):
+        vendors = _usb_vendors_with_class(classes)
+        for entry in group:
+            entry.detected = _match_peripheral(entry, vendors, connected_ids)
 
     det_p = sum(1 for p in database.printers if p.detected)
     det_s = sum(1 for s in database.scanners if s.detected)
@@ -463,61 +466,34 @@ def update_peripheral_install_status(
     )
 
 
-# USB Vendor IDs for common printer/scanner manufacturers.
-_USB_VENDOR_BRANDS: dict[str, list[str]] = {
-    "04F9": ["brother"],
-    "04B8": ["epson", "iscan"],
-    "04A9": ["canon", "cnijfilter", "scangearmp"],
-    "03F0": ["hp", "hplip"],
-    "04E8": ["samsung"],
-    "22D9": ["pantum"],
-    "0482": ["kyocera"],
-    "05CA": ["ricoh"],
-    "0924": ["xerox"],
-    "043D": ["lexmark"],
-    "132B": ["konica"],
-    "413C": ["dell"],
-}
+# Interface classes a peripheral can show: printer, or (for scanners, which have
+# no class of their own) vendor specific.
+_PRINTER_CLASSES = frozenset({"07"})
+_SCANNER_CLASSES = frozenset({"07", "ff"})
 
 
-def _detect_usb_peripheral_ids() -> tuple[set[str], set[tuple[str, str]]]:
-    """Return connected USB vendor IDs and vendor:device pairs for peripherals."""
-    devices = detect_usb_devices()
+def _usb_vendors_with_class(classes: frozenset[str]) -> set[str]:
+    """Vendors of the connected devices with an interface of one of *classes*.
+
+    A brand alone says nothing: Dell makes keyboards and Samsung makes phones.
+    """
     vendors: set[str] = set()
-    ids: set[tuple[str, str]] = set()
-    for d in devices:
-        vendors.add(d.vendor_id)
-        ids.add((d.vendor_id, d.device_id))
-    return vendors, ids
+    for interface in _USB_SYSFS.glob("*:*"):
+        if _read_sysfs(interface / "bInterfaceClass") in classes:
+            device = _USB_SYSFS / interface.name.partition(":")[0]
+            vendors.add(_read_sysfs(device / "idVendor").upper())
+    return vendors
 
 
-def _match_peripheral_vendor(
+def _match_peripheral(
     entry: PeripheralEntry,
     connected_vendors: set[str],
-    connected_ids: set[tuple[str, str]] | None = None,
+    connected_ids: set[tuple[str, str]],
 ) -> bool:
-    """Check if a peripheral entry matches a connected USB device.
-
-    Checks in order:
-    1. Specific USB vendor:device IDs from the entry's usb.ids file
-    2. Vendor-only IDs from the entry's usb_vendors.ids file
-    3. Fallback: brand keyword matching from _USB_VENDOR_BRANDS
-    """
-    if connected_ids and entry.usb_ids:
-        for vid, did in entry.usb_ids:
-            if (vid, did) in connected_ids:
-                return True
-
-    if entry.usb_vendor_ids:
-        for vid in entry.usb_vendor_ids:
-            if vid in connected_vendors:
-                return True
-
-    pkg = entry.package.lower()
-    for vendor_id, keywords in _USB_VENDOR_BRANDS.items():
-        if vendor_id in connected_vendors and any(kw in pkg for kw in keywords):
-            return True
-    return False
+    """Whether a connected device is the entry's model or, failing that, brand."""
+    return not connected_ids.isdisjoint(
+        entry.usb_ids
+    ) or not connected_vendors.isdisjoint(entry.usb_vendor_ids)
 
 
 # ---- Network printer discovery via mDNS/Avahi ----------------------------
