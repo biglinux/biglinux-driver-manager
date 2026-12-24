@@ -2144,6 +2144,27 @@ class TestFallback(unittest.TestCase):
                 for call in (plan, fall_back, shown):
                     call.assert_not_called()
 
+    def test_unread_packages_still_leave_a_card_with_a_driver(self):
+        undriven = PciDevice("0000:01:00.0", "10de", "28a0", VGA)
+        working = PciDevice("0000:02:00.0", "10de", "28a0", VGA, driver="nvidia")
+        args = argparse.Namespace(root=None, pmconfig=None)
+        for devices, falls_back in (([undriven], True), ([undriven, working], False)):
+            with (
+                self.subTest(devices=devices),
+                patch.object(
+                    gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
+                ),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=[]),
+                patch.object(gpu_cli, "_hide_unused_nvidia_vulkan"),
+                patch.object(gpu_cli, "_build_plan") as plan,
+                patch.object(gpu_cli, "_fall_back") as fall_back,
+            ):
+                self.assertEqual(gpu_cli._install(args), gpu_cli.EXIT_FAILED)
+                plan.assert_not_called()
+                self.assertEqual(fall_back.called, falls_back)
+
     def test_boot_skips_pacman_without_undriven_nvidia(self):
         for driver in (None, "nvidia", "nouveau"):
             devices = [INTEL]

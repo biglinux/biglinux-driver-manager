@@ -102,6 +102,30 @@ class TestPlanBookkeeping(unittest.TestCase):
         )
 
 
+class TestOldGpuManagerCommand(unittest.TestCase):
+    def test_mode_is_applied_only_when_the_status_was_read(self):
+        script = Path(__file__).parents[1] / "usr/bin/biglinux-gpu-manager"
+        for status, code, applied in (
+            ('echo \'{"mode": "nvidia"}\'', 0, "gpu mode nvidia\n"),
+            ("echo '{\"mode\": null}'", 0, "gpu mode hybrid\n"),
+            ("exit 1", 1, ""),
+        ):
+            with self.subTest(status=status), TemporaryDirectory() as tmp:
+                cli, log = Path(tmp) / "cli", Path(tmp) / "log"
+                log.touch()
+                cli.write_text(
+                    f'[ "$2" = status ] && {{ {status}; exit; }}\necho "$*" >{log}\n'
+                )
+                text = script.read_text(encoding="utf-8").replace(
+                    "/usr/bin/big-driver-manager-cli", f"/bin/sh {cli}"
+                )
+                copy = Path(tmp) / "manager"
+                copy.write_text(text)
+                result = subprocess.run(["bash", str(copy)], check=False)
+                self.assertEqual(result.returncode, code)
+                self.assertEqual(log.read_text(), applied)
+
+
 class TestInstallSafety(unittest.TestCase):
     def _install(self, plan, results, running=True):
         args = argparse.Namespace(root=None if running else Path("/mnt"), pmconfig=None)

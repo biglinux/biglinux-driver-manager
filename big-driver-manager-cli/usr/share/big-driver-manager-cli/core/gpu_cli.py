@@ -568,7 +568,10 @@ def _fall_back_if_driverless(reason: str) -> None:
     """After a failed install on the running system: only a card left with no
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
     installed = gpu.installed_packages()
-    if installed and _failed_nvidia(gpu.installed_branch(installed)):
+    # The branch, unknown when pacman cannot be read, only decides while the
+    # driver has another card.
+    known = installed or not gpu_fallback.nvidia_in_use(gpu.scan_pci())
+    if known and _failed_nvidia(gpu.installed_branch(installed)):
         _fall_back(reason)
     _hide_unused_nvidia_vulkan(gpu.scan_pci())
 
@@ -586,6 +589,8 @@ def _install(args: argparse.Namespace) -> int:
     installed = gpu.installed_packages(pacman_root)
     if not installed:
         _error(packages_unread())
+        if running:
+            _fall_back_if_driverless("the installed packages could not be read")
         return EXIT_FAILED
     kernels = gpu.installed_kernels(root)
     try:
