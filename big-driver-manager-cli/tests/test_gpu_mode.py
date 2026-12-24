@@ -1788,6 +1788,36 @@ class TestFallback(unittest.TestCase):
             self.assertEqual(gpu_cli._install(args), gpu_cli.EXIT_FAILED)
         fall_back.assert_called_once()
 
+    def test_failed_install_keeps_nvidia_beside_an_unsupported_card(self):
+        from core import gpu
+
+        chips = {
+            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
+        }
+        kepler = PciDevice("0000:02:00.0", "10de", "1004", VGA)
+        working = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")
+        for devices, falls_back in (
+            ([working, kepler], False),
+            ([working, NVIDIA], True),
+            ([NVIDIA, kepler], True),
+            ([working], False),
+        ):
+            with (
+                self.subTest(devices=devices),
+                patch.object(
+                    gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
+                ),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(
+                    gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                ),
+                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=chips),
+                patch.object(gpu_cli, "_fall_back") as fall_back,
+            ):
+                gpu_cli._fall_back_if_driverless("the install failed")
+                self.assertEqual(fall_back.called, falls_back)
+
     def test_driver_that_does_not_take_the_card_falls_back(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (

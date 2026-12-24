@@ -567,7 +567,7 @@ def _integrated_mode(root: Path) -> bool:
 def _fall_back_if_driverless(reason: str) -> None:
     """After a failed install on the running system: only a card left with no
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
-    if gpu_fallback.undriven_nvidia(gpu.scan_pci()):
+    if _failed_nvidia(gpu.installed_branch(gpu.installed_packages())):
         _fall_back(reason)
 
 
@@ -784,7 +784,7 @@ def _fall_back(reason: str) -> bool:
     return True
 
 
-def _failed_nvidia(branch: str) -> list[gpu.PciDevice]:
+def _failed_nvidia(branch: str | None) -> list[gpu.PciDevice]:
     """The NVIDIA cards the installed branch failed to drive. While the driver
     has another card, one the branch does not support is no failure: nouveau
     would take the working card too."""
