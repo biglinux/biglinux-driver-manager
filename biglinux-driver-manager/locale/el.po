@@ -332,6 +332,15 @@ msgstr ""
 "τον ενσωματωμένο."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Το Secure Boot είναι ενεργό και αποκλείει οδηγούς που μεταγλωττίστηκαν σε "
+"αυτόν τον υπολογιστή: αυτός ο οδηγός θα λειτουργεί μόνο με το Secure Boot "
+"απενεργοποιημένο."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Φόρτωση..."
 
@@ -1092,21 +1101,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Αφαιρέστε τους απαρχαιωμένους πυρήνες"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Να αφαιρεθούν όλοι οι παρωχημένοι πυρήνες;\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Αυτοί οι πυρήνες δεν λαμβάνουν πλέον ενημερώσεις ασφαλείας."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Αφαίρεση όλων"
 
@@ -1492,7 +1486,6 @@ msgstr ""
 "Ελέγξτε την έξοδο του τερματικού για λεπτομέρειες."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "Το {} δεν είναι το Mesa σε χρήση μετά την αλλαγή."
 
@@ -1735,8 +1728,8 @@ msgid "Audio device firmware."
 msgstr "Λογισμικό συσκευής ήχου."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Λογισμικό συσκευής κάμερας web."
+msgid "Webcam drivers and firmware."
+msgstr "Οδηγοί και υλικολογισμικό για κάμερες web."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1755,8 +1748,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Προγράμματα οδήγησης σαρωτή και συστήματα υποστήριξης SANE."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Επιπλέον πακέτα firmware."
+msgid "Additional drivers and firmware."
+msgstr "Επιπλέον οδηγοί και υλικολογισμικό."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2005,6 +1998,10 @@ msgstr "οδηγός DKMS για"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "οδηγός ενσύρματου δικτύου για"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "απενεργοποιεί το xpad και τον οδηγό Wi-Fi MT7612U"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2288,8 +2285,8 @@ msgstr ""
 "επικοινωνούν με το μοντέλο του σαρωτή σας."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Επιπλέον πακέτα υλικολογισμικού για εξειδικευμένο υλικό."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Επιπλέον οδηγοί και υλικολογισμικό για εξειδικευμένο υλικό."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2431,6 +2428,18 @@ msgstr ""
 "Το Pamac δεν εφάρμοσε τις αλλαγές: ακυρώθηκαν στο παράθυρό του ή απέτυχαν "
 "εκεί."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Το Pamac εγκατέστησε ή αφαίρεσε πακέτα, αλλά ένα επόμενο βήμα απέτυχε: το "
+"παράθυρό του έδειξε ποιο. Ό,τι εγκαταστάθηκε ίσως να μη λειτουργεί."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Το Pamac εγκατέστησε ή αφαίρεσε πακέτα, αλλά ένα επόμενο βήμα απέτυχε."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2462,7 +2471,7 @@ msgstr "Μη συμβατό με την κάρτα γραφικών σας"
 msgid "NVIDIA {} driver"
 msgstr "Οδηγός NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2470,7 +2479,7 @@ msgstr ""
 "Πυρήνας BigLinux (big-kernel), βελτιστοποιημένος για παιχνίδια και γενική "
 "χρήση (BORE, Clang ThinLTO, διορθώσεις Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2480,11 +2489,11 @@ msgstr ""
 "χρήση (BORE, Clang ThinLTO, διορθώσεις Intel). Εγκαθίσταται παράλληλα με τον "
 "τρέχοντα πυρήνα σας."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2493,7 +2502,7 @@ msgstr ""
 "δικό της LLVM. Νέοι οδηγοί νωρίτερα από την κανονική έκδοση, χωρίς επιπλέον "
 "διορθώσεις."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2502,15 +2511,15 @@ msgstr ""
 "MOK”, “Continue” και “Yes”, πληκτρολογήστε τον κωδικό πρόσβασης {} και "
 "επιλέξτε “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Ενεργοποίηση Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Απενεργοποίηση Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2518,43 +2527,27 @@ msgstr ""
 "Δεν ήταν δυνατή η αλλαγή της ρύθμισης του Secure Boot. Ελέγξτε την έξοδο του "
 "τερματικού για λεπτομέρειες."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Απομένουν δύο βήματα, το καθένα γίνεται μόνο μία φορά:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Ενεργοποίηση"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Απενεργοποίηση"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Ενεργοποίηση του Secure Boot;"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Απενεργοποίηση του Secure Boot;"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr ""
-"Το Secure Boot ρυθμίστηκε. Κάντε επανεκκίνηση για να επιβεβαιώσετε το κλειδί."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Η ρύθμιση του Secure Boot αφαιρέθηκε."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Ενεργοποιήστε το Secure Boot στις ρυθμίσεις υλικολογισμικού του υπολογιστή "
-"(UEFI), αν είναι απενεργοποιημένο."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2567,7 +2560,7 @@ msgstr ""
 "υλικολογισμικού πριν από την επανεκκίνηση, αλλιώς ο υπολογιστής δεν θα "
 "ξεκινήσει."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2575,7 +2568,7 @@ msgstr ""
 "Αυτό εγκαθιστά τους φορτωτές εκκίνησης που είναι υπογεγραμμένοι με το κλειδί "
 "BigLinux. Το μενού εκκίνησης παραμένει ως έχει."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2583,7 +2576,7 @@ msgstr ""
 "Εκκίνηση με Secure Boot χρησιμοποιώντας το κλειδί BigLinux: ο υπολογιστής θα "
 "εκκινεί τότε μόνο φορτωτές εκκίνησης και πυρήνες με αξιόπιστη υπογραφή."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2596,7 +2589,7 @@ msgstr ""
 "Party UEFI CA” στις ρυθμίσεις υλικολογισμικού και, στη συνέχεια, ανοίξτε "
 "ξανά αυτή τη σελίδα."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2604,18 +2597,26 @@ msgstr ""
 "Το υλικολογισμικό δεν έχει αρκετό ελεύθερο χώρο για να προστεθεί το κλειδί "
 "BigLinux. Συνήθως τον γεμίζουν παλιές αναφορές σφαλμάτων που διατηρεί."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Το Secure Boot είναι ενεργό με το κλειδί BigLinux. Φορτώνονται μόνο "
 "υπογεγραμμένες μονάδες πυρήνα."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Το Secure Boot με το κλειδί BigLinux είναι εγκατεστημένο. Αν το κλειδί δεν "
+"έχει επιβεβαιωθεί ακόμα:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2625,6 +2626,57 @@ msgstr ""
 "πυρήνα: οι μονάδες του BigLinux είναι υπογεγραμμένες, ενώ όσες έχουν "
 "μεταγλωττιστεί τοπικά με DKMS όχι. Επίσης, η αδρανοποίηση δεν είναι "
 "διαθέσιμη."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Κανένας εγκατεστημένος πυρήνας δεν είναι υπογεγραμμένος με το κλειδί "
+"BigLinux: με ενεργό το Secure Boot, αυτός ο υπολογιστής δεν θα ξεκινούσε. "
+"Εγκαταστήστε το linux-big και μετά ανοίξτε ξανά αυτή τη σελίδα."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Το Secure Boot δεν ρυθμίστηκε πλήρως: αν ήταν ενεργό, αυτός ο υπολογιστής "
+"δεν θα ξεκινούσε. Ρυθμίστε το ξανά."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"Το κλειδί BigLinux δεν έχει καταχωριστεί: η μπλε οθόνη παραλείφθηκε ή το "
+"αίτημα χάθηκε. Ζητήστε το ξανά, μετά κάντε επανεκκίνηση και επιβεβαιώστε το."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Απομένει ένα βήμα, που γίνεται μόνο μία φορά:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Μόνο τότε ενεργοποιήστε το Secure Boot στις ρυθμίσεις υλικολογισμικού."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"Το κλειδί BigLinux έχει καταχωριστεί. Για να ολοκληρώσετε, ενεργοποιήστε το "
+"Secure Boot στις ρυθμίσεις υλικολογισμικού (UEFI) του υπολογιστή."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Ρύθμιση ξανά"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Το Secure Boot ρυθμίστηκε. Κάντε επανεκκίνηση και επιβεβαιώστε το κλειδί "
+"στην μπλε οθόνη."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2669,10 +2721,11 @@ msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
 msgstr ""
-"Τα πακέτα του οδηγού εγκαταστάθηκαν, αλλά η μονάδα NVIDIA και οι βιβλιοθήκες"
-" της εξακολουθούν να έχουν διαφορετικές εκδόσεις ή το υλικολογισμικό GPU "
+"Τα πακέτα του οδηγού εγκαταστάθηκαν, αλλά η μονάδα NVIDIA και οι βιβλιοθήκες "
+"της εξακολουθούν να έχουν διαφορετικές εκδόσεις ή το υλικολογισμικό GPU "
 "εξακολουθεί να λείπει."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Κανένας οδηγός NVIDIA δεν υποστηρίζει αυτή την κάρτα γραφικών."
@@ -2737,8 +2790,8 @@ msgstr "Αφαιρέστε το {} από τις επιλογές εκκίνησ
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The boot loader's settings hold it, which the repair cannot change."
 msgstr ""
-"Βρίσκεται στις ρυθμίσεις του φορτωτή εκκίνησης, τις οποίες η επιδιόρθωση δεν"
-" μπορεί να αλλάξει."
+"Βρίσκεται στις ρυθμίσεις του φορτωτή εκκίνησης, τις οποίες η επιδιόρθωση δεν "
+"μπορεί να αλλάξει."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
@@ -2777,4 +2830,25 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος του προτεινό
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "Το initramfs δημιουργείται ξανά, ώστε η επόμενη εκκίνηση να διαβάσει την αλλαγή."
+msgstr ""
+"Το initramfs δημιουργείται ξανά, ώστε η επόμενη εκκίνηση να διαβάσει την "
+"αλλαγή."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+"Η λίστα πυρήνων είναι ελλιπής: δεν ήταν δυνατή η ανάγνωση των αποθετηρίων "
+"πακέτων."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Αυτοί είναι οι τελευταίοι εφεδρικοί πυρήνες σας. Αν ο τρέχων πυρήνας "
+"αποτύχει, δεν θα έχετε εναλλακτική.\n"
+"\n"
+"Τα παρακάτω πακέτα θα αφαιρεθούν:"

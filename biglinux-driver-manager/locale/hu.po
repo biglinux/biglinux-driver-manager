@@ -333,6 +333,15 @@ msgstr ""
 "beépített illesztőprogrammal."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"A Secure Boot be van kapcsolva, és letiltja az ezen a számítógépen fordított "
+"illesztőprogramokat: ez az illesztőprogram csak kikapcsolt Secure Boot "
+"mellett fog működni."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Betöltés..."
 
@@ -1063,8 +1072,8 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
-"⚠ Ez az utolsó biztonsági mentési kernelje. Ha a futó kernel meghibásodik, "
-"nem lesz visszaesési lehetősége.\n"
+"⚠ Ez az utolsó tartalék kernelje. Ha a futó kernel meghibásodik, nem lesz "
+"tartalék megoldása.\n"
 "\n"
 "A következő csomagok kerülnek eltávolításra:"
 
@@ -1087,21 +1096,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "Távolítsa el az elavult kerneleket"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Eltávolítja az összes elavult kernelt?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Ezek a kernelfájlok már nem kapnak biztonsági frissítéseket."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
@@ -1494,7 +1488,6 @@ msgstr ""
 "Részletekért ellenőrizze a terminál kimenetét."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} a váltás után nem a használt Mesa."
 
@@ -1738,8 +1731,8 @@ msgid "Audio device firmware."
 msgstr "Hangkészülék firmware."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Webkamera firmware."
+msgid "Webcam drivers and firmware."
+msgstr "Webkamera-illesztőprogramok és firmware."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1758,8 +1751,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Szkenner illesztőprogramok és SANE háttérrendszerek."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "További firmware csomagok."
+msgid "Additional drivers and firmware."
+msgstr "További illesztőprogramok és firmware."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2008,6 +2001,10 @@ msgstr "DKMS illesztőprogram a(z) számára"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "Vezetékes hálózati illesztőprogram a(z) számára"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "letiltja az xpad és az MT7612U Wi-Fi illesztőprogramot"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2288,8 +2285,8 @@ msgstr ""
 "alkalmazások számára, hogy kommunikáljanak a szkenner modelleddel."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "További firmware csomagok speciális hardverekhez."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "További illesztőprogramok és firmware speciális hardverekhez."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2432,6 +2429,21 @@ msgstr ""
 "A Pamac nem alkalmazta a módosításokat: a Pamac ablakában megszakították "
 "őket, vagy ott meghiúsultak."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"A Pamac csomagokat telepített vagy távolított el, de egy későbbi lépés "
+"meghiúsult: hogy melyik, azt a Pamac ablaka jelezte. Lehet, hogy a "
+"telepített összetevők nem működnek."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr ""
+"A Pamac csomagokat telepített vagy távolított el, de egy későbbi lépés "
+"meghiúsult."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2462,7 +2474,7 @@ msgstr "Nem kompatibilis a grafikus kártyájával"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} illesztőprogram"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2470,7 +2482,7 @@ msgstr ""
 "BigLinux kernel (big-kernel), játékokra és általános használatra "
 "optimalizálva (BORE, Clang ThinLTO, Intel javítások)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2480,11 +2492,11 @@ msgstr ""
 "optimalizálva (BORE, Clang ThinLTO, Intel javítások). A jelenlegi kernel "
 "mellett kerül telepítésre."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2493,7 +2505,7 @@ msgstr ""
 "fordított. Új illesztőprogramok hamarabb, mint a szokásos kiadásban, extra "
 "javítások nélkül."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2502,15 +2514,15 @@ msgstr ""
 "az “Enroll MOK”, “Continue” és “Yes” lehetőséget, írja be a(z) {} jelszót, "
 "majd válassza a “Reboot” lehetőséget."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "A Secure Boot bekapcsolása"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "A Secure Boot kikapcsolása"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2518,43 +2530,27 @@ msgstr ""
 "Nem sikerült módosítani a Secure Boot beállítását. Részletekért ellenőrizze "
 "a terminál kimenetét."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Két lépés van hátra, mindkettőt csak egyszer kell elvégezni:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Bekapcsolás"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Kikapcsolás"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Bekapcsolja a Secure Bootot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Kikapcsolja a Secure Bootot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr ""
-"A Secure Boot be van állítva. Indítsa újra a gépet a kulcs megerősítéséhez."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "A Secure Boot beállítása eltávolítva."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Kapcsolja be a Secure Bootot a számítógép firmware-beállításaiban (UEFI), ha "
-"ki van kapcsolva."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2566,7 +2562,7 @@ msgstr ""
 "Ha a Secure Boot be van kapcsolva, kapcsolja ki a firmware beállításaiban az "
 "újraindítás előtt, különben a számítógép nem fog elindulni."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2574,7 +2570,7 @@ msgstr ""
 "Ez telepíti a BigLinux kulccsal aláírt rendszerbetöltőket. A rendszerindító "
 "menü változatlan marad."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2582,7 +2578,7 @@ msgstr ""
 "Indítás Secure Boottal a BigLinux kulccsal: a számítógép ezután csak "
 "megbízható aláírású rendszerbetöltőket és kerneleket indít el."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2594,7 +2590,7 @@ msgstr ""
 "Bootnak szüksége van. Kapcsolja be az “Allow Microsoft 3rd Party UEFI CA” "
 "beállítást a firmware-beállításokban, majd nyissa meg újra ezt az oldalt."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2602,18 +2598,26 @@ msgstr ""
 "A firmware-ben nincs elég szabad hely a BigLinux kulcs hozzáadásához. "
 "Általában az általa megőrzött régi összeomlási jelentések töltik meg."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "A Secure Boot be van kapcsolva a BigLinux kulccsal. Csak aláírt "
 "kernelmodulok töltődnek be."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"A Secure Boot a BigLinux kulccsal telepítve van. Ha a kulcs még nincs "
+"megerősítve:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2622,6 +2626,57 @@ msgstr ""
 "Bekapcsolt Secure Boot mellett a rendszer csak aláírt kernelmodulokat tölt "
 "be: a BigLinux moduljai alá vannak írva, a DKMS-sel helyben fordított "
 "modulok nem. A hibernálás sem érhető el."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Egyik telepített kernel sincs aláírva a BigLinux kulccsal: bekapcsolt Secure "
+"Boot mellett ez a számítógép nem indulna el. Telepítse a linux-big csomagot, "
+"majd nyissa meg újra ezt az oldalt."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"A Secure Boot beállítása nem fejeződött be: ha be lenne kapcsolva, ez a "
+"számítógép nem indulna el. Állítsa be újra."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"A BigLinux kulcs nincs regisztrálva: a kék képernyő kimaradt, vagy a kérés "
+"elveszett. Kérje újra, majd indítsa újra a gépet, és erősítse meg."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Egy lépés van hátra, amelyet csak egyszer kell elvégezni:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Csak ezután kapcsolja be a Secure Bootot a firmware beállításaiban."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"A BigLinux kulcs regisztrálva van. A befejezéshez kapcsolja be a Secure "
+"Bootot a számítógép firmware-beállításaiban (UEFI)."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Újbóli beállítás"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"A Secure Boot be van állítva. Indítsa újra a gépet, és erősítse meg a "
+"kulcsot a kék képernyőn."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2670,6 +2725,7 @@ msgstr ""
 "könyvtárai továbbra is eltérő verziójúak, vagy továbbra is hiányzik a GPU "
 "firmware-e."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Egyik NVIDIA illesztőprogram sem támogatja ezt a videokártyát."
@@ -2759,8 +2815,8 @@ msgid ""
 "The repositories have newer versions of {}: update the system first, then "
 "repair the driver."
 msgstr ""
-"A(z) {} újabb verziói elérhetők a tárolókban: először frissítse a rendszert,"
-" majd javítsa az illesztőprogramot."
+"A(z) {} újabb verziói elérhetők a tárolókban: először frissítse a rendszert, "
+"majd javítsa az illesztőprogramot."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
@@ -2772,4 +2828,23 @@ msgstr "Nem sikerült ellenőrizni az ajánlott illesztőprogramot"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "Az initramfs újraépül, hogy a következő rendszerindítás már a módosítást használja."
+msgstr ""
+"Az initramfs újraépül, hogy a következő rendszerindítás már a módosítást "
+"használja."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "A kernelek listája hiányos: a csomagtárolókat nem sikerült beolvasni."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Ezek az utolsó tartalék kerneljei. Ha a futó kernel meghibásodik, nem lesz "
+"tartalék megoldása.\n"
+"\n"
+"A következő csomagok kerülnek eltávolításra:"

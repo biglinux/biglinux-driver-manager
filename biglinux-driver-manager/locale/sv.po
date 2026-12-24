@@ -327,6 +327,14 @@ msgstr ""
 "för att lösa ett specifikt problem — den kan krocka med den inbyggda."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot är på och blockerar drivrutiner som har byggts på den här "
+"datorn: den här drivrutinen fungerar bara när Secure Boot är avstängt."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Laddar..."
 
@@ -1080,21 +1088,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Ta bort föråldrade kärnor"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Ta bort alla föråldrade kärnor?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Dessa kärnor får inte längre säkerhetsuppdateringar."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Ta bort alla"
 
@@ -1463,7 +1456,6 @@ msgstr ""
 "Kontrollera terminalutdata för detaljer."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} är inte den Mesa som används efter bytet."
 
@@ -1707,8 +1699,8 @@ msgid "Audio device firmware."
 msgstr "Firmware för ljudenheter."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Firmware för webbkameror."
+msgid "Webcam drivers and firmware."
+msgstr "Drivrutiner och firmware för webbkameror."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1727,8 +1719,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Skannerdrivrutiner och SANE-backends."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Ytterligare firmwarepaket."
+msgid "Additional drivers and firmware."
+msgstr "Ytterligare drivrutiner och firmware."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -1973,6 +1965,10 @@ msgstr "DKMS-drivrutin för"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "Trådbunden nätverksdrivrutin för"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "inaktiverar xpad och Wi-Fi-drivrutinen MT7612U"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2255,8 +2251,8 @@ msgstr ""
 "din skannermodell."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Ytterligare firmwarepaket för specialiserad hårdvara."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Ytterligare drivrutiner och firmware för specialiserad hårdvara."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2398,6 +2394,19 @@ msgstr ""
 "Pamac tillämpade inte ändringarna: de avbröts i Pamac-fönstret eller "
 "misslyckades där."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac installerade eller tog bort paket, men ett senare steg misslyckades: "
+"Pamac-fönstret visade vilket. Det som installerades kanske inte fungerar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr ""
+"Pamac installerade eller tog bort paket, men ett senare steg misslyckades."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2427,7 +2436,7 @@ msgstr "Inte kompatibel med ditt grafikkort"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA-drivrutin {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2435,7 +2444,7 @@ msgstr ""
 "BigLinux-kärna (big-kernel), optimerad för spel och allmän användning (BORE, "
 "Clang ThinLTO, Intel-fixar)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2445,11 +2454,11 @@ msgstr ""
 "(BORE, Clang ThinLTO, Intel-fixar). Den installeras vid sidan av din "
 "nuvarande kärna."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2457,7 +2466,7 @@ msgstr ""
 "Den senaste officiella Mesa-versionen, byggd av BigLinux med egen LLVM. Nya "
 "drivrutiner tidigare än i den vanliga versionen, utan extra patchar."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2465,15 +2474,15 @@ msgstr ""
 "Starta om. På den blå skärmen trycker du på en tangent, väljer “Enroll MOK”, "
 "“Continue” och “Yes”, skriver lösenordet {} och väljer “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Aktiverar Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Inaktiverar Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2481,41 +2490,27 @@ msgstr ""
 "Det gick inte att ändra Secure Boot-konfigurationen. Kontrollera "
 "terminalutdata för detaljer."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Två steg återstår, vart och ett görs bara en gång:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Aktivera"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Inaktivera"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Aktivera Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Inaktivera Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot är konfigurerat. Starta om för att bekräfta nyckeln."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Secure Boot-konfigurationen har tagits bort."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Slå på Secure Boot i datorns firmwareinställningar (UEFI) om det är av."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2527,7 +2522,7 @@ msgstr ""
 "Om Secure Boot är på, stäng av det i firmwareinställningarna innan du "
 "startar om, annars startar inte datorn."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2535,7 +2530,7 @@ msgstr ""
 "Detta installerar starthanterare signerade med BigLinux-nyckeln. Din "
 "startmeny förblir som den är."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2543,7 +2538,7 @@ msgstr ""
 "Starta med Secure Boot med BigLinux-nyckeln: datorn startar då bara "
 "starthanterare och kärnor med en betrodd signatur."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2555,7 +2550,7 @@ msgstr ""
 "Slå på “Allow Microsoft 3rd Party UEFI CA” i firmwareinställningarna och "
 "öppna sedan den här sidan igen."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2563,18 +2558,26 @@ msgstr ""
 "Firmware har inte tillräckligt med ledigt utrymme för att lägga till "
 "BigLinux-nyckeln. Gamla kraschrapporter som den sparar brukar fylla det."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot är på med BigLinux-nyckeln. Endast signerade kärnmoduler läses "
 "in."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot med BigLinux-nyckeln är installerat. Om nyckeln inte är "
+"bekräftad än:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2583,6 +2586,57 @@ msgstr ""
 "Med Secure Boot på läser systemet endast in signerade kärnmoduler: BigLinuxs "
 "moduler är signerade, moduler byggda lokalt med DKMS är det inte. Viloläge "
 "är inte heller tillgängligt."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Ingen installerad kärna är signerad med BigLinux-nyckeln: med Secure Boot på "
+"skulle den här datorn inte starta. Installera linux-big och öppna sedan den "
+"här sidan igen."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot konfigurerades inte helt: om det vore på skulle den här datorn "
+"inte starta. Konfigurera det igen."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"BigLinux-nyckeln är inte registrerad: den blå skärmen hoppades över eller så "
+"gick begäran förlorad. Begär den igen, starta sedan om och bekräfta den."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Ett steg återstår, som bara görs en gång:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Slå på Secure Boot i firmwareinställningarna först därefter."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"BigLinux-nyckeln är registrerad. Slå på Secure Boot i datorns "
+"firmwareinställningar (UEFI) för att slutföra."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Konfigurera igen"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot är konfigurerat. Starta om och bekräfta nyckeln på den blå "
+"skärmen."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2629,6 +2683,7 @@ msgstr ""
 "Drivrutinspaketen installerades, men NVIDIA-modulen och dess bibliotek har "
 "fortfarande olika versioner, eller så saknas GPU-firmware fortfarande."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Ingen NVIDIA-drivrutin stöder det här grafikkortet."
@@ -2731,3 +2786,20 @@ msgstr "Det gick inte att kontrollera den rekommenderade drivrutinen"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs byggs om så att nästa uppstart läser in ändringen."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Kärnlistan är ofullständig: paketförråden kunde inte läsas."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Detta är dina sista reservkärnor. Om den körande kärnan misslyckas kommer "
+"du inte ha någon reserv.\n"
+"\n"
+"Följande paket kommer att tas bort:"

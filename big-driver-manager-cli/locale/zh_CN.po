@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -169,15 +169,6 @@ msgstr "本机所需的驱动"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "由哪个 GPU 绘制画面"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr "{} 是当前运行的内核。请使用其他内核启动计算机后再移除它。"
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -869,6 +860,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "正在软件仓库中查找 {}..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "未找到内核。"
 
@@ -1076,9 +1068,23 @@ msgstr "{} 并非通过软件包安装；请手动删除其文件。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "内核列表不完整：无法读取软件包仓库。"
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr "此版本的 linux-big 模块仍在发布中。请几分钟后再试。"
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
+"软件仓库中没有 {}。缺少当前内核使用的这些驱动程序，屏幕或 Wi-Fi 可能无法工"
+"作。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1104,6 +1110,20 @@ msgstr "pacman 报告："
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} 在已配置的仓库中不可用。"
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr "{} 是当前运行的内核。请使用其他内核启动计算机后再移除它。"
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr "{} 可能是正在运行的内核，且已被更新。请先重启计算机，再将其移除。"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

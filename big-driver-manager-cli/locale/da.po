@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -169,17 +169,6 @@ msgstr "de drivere, denne maskine har brug for"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "hvilken GPU der tegner skærmen"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{} er den kørende kerne. Start computeren med en anden kerne for at fjerne "
-"den."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -907,6 +896,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "Søger efter {} i arkiverne..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "Ingen kerner fundet."
 
@@ -1114,11 +1104,25 @@ msgstr "{} blev installeret uden en pakke; fjern dens filer manuelt."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Listen over kerner er ufuldstændig: pakkearkiverne kunne ikke læses."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
 "linux-big-modulerne til denne version bliver stadig udgivet. Prøv igen om et "
 "par minutter."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
+"Arkiverne har ikke {}. Uden disse drivere, som din nuværende kerne bruger, "
+"virker skærmen eller Wi-Fi måske ikke."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1145,6 +1149,24 @@ msgstr "pacman rapporterede:"
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} er ikke tilgængelig i de konfigurerede repositories."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{} er den kørende kerne. Start computeren med en anden kerne for at fjerne "
+"den."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr ""
+"{} kan være den kørende kerne, som er blevet opdateret. Genstart computeren, "
+"før du fjerner den."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -170,16 +170,6 @@ msgstr "a gép számára szükséges illesztőprogramok"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "melyik GPU rajzolja a képernyőt"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"A futó kernel: {}. Az eltávolításához indítsa a gépet egy másik kernellel."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -924,6 +914,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "Keresés a tárolókban: {}..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "Nem található kernel."
 
@@ -1137,11 +1128,26 @@ msgstr "Csomag nélkül lett telepítve: {}; fájljait kézzel távolítsa el."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "A kernelek listája hiányos: a csomagtárolókat nem sikerült beolvasni."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
 "Ehhez a verzióhoz tartozó linux-big modulok még közzététel alatt vannak. "
 "Próbálja újra néhány perc múlva."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
+"A tárolókban nem található: {}. Ezek nélkül az illesztőprogramok nélkül, "
+"amelyeket a jelenlegi kernel használ, előfordulhat, hogy a képernyő vagy a "
+"Wi-Fi nem működik."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1168,6 +1174,23 @@ msgstr "A pacman a következőt jelentette:"
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "A(z) {} nem érhető el a beállított tárolókban."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"A futó kernel: {}. Az eltávolításához indítsa a gépet egy másik kernellel."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr ""
+"Lehet, hogy a(z) {} a futó kernel, amely frissült. Az eltávolítása előtt "
+"indítsa újra a számítógépet."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

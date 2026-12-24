@@ -323,6 +323,15 @@ msgstr ""
 "lahendamiseks — see võib konflikti minna sisseehitatud draiveriga."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot on sisse lülitatud ja blokeerib selles arvutis kompileeritud "
+"draivereid: see draiver töötab ainult siis, kui Secure Boot on välja "
+"lülitatud."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Laadimine..."
 
@@ -921,7 +930,7 @@ msgstr "Viimane varutuum"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "At least one backup kernel must remain installed"
-msgstr "Vähemalt üks varutuum peab olema installitud"
+msgstr "Vähemalt üks varukernel peab olema paigaldatud"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Not removable here"
@@ -1045,8 +1054,8 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
-"⚠ See on teie viimane varunduskernel. Kui jooksvalt kernelil tekib tõrge, ei "
-"ole teil varuvarianti.\n"
+"⚠ See on teie viimane varukernel. Kui jooksval kernelil tekib tõrge, ei ole "
+"teil varuvarianti.\n"
 "\n"
 "Järgmised paketid eemaldatakse:"
 
@@ -1069,21 +1078,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "Eemaldage vananenud tuumad"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Eemaldada kõik aegunud kernelid?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Need kernelid ei saa enam turvauuendusi."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
@@ -1465,7 +1459,6 @@ msgstr ""
 "Vaata üksikasju terminali väljundist."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} ei ole pärast vahetust kasutusel olev Mesa."
 
@@ -1698,7 +1691,7 @@ msgstr "Juhtmega võrgukaartide draiverid."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Bluetooth adapter drivers."
-msgstr "Bluetoothi ​​adapteri draiverid."
+msgstr "Bluetoothi adapteri draiverid."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Digital TV tuner firmware."
@@ -1709,8 +1702,8 @@ msgid "Audio device firmware."
 msgstr "Heliseadme püsivara."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Veebikaamera püsivara."
+msgid "Webcam drivers and firmware."
+msgstr "Veebikaamerate draiverid ja püsivara."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1729,8 +1722,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Skanneri draiverid ja SANE taustaprogrammid."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Täiendavad püsivara paketid."
+msgid "Additional drivers and firmware."
+msgstr "Täiendavad draiverid ja püsivara."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -1974,6 +1967,10 @@ msgstr "DKMS draiver jaoks"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "Juhtmega võrgu draiver jaoks"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "lülitab välja xpadi ja MT7612U Wi-Fi draiveri"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2253,8 +2250,8 @@ msgstr ""
 "suhelda teie skanneri mudeliga."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Täiendavad firmware paketid spetsialiseeritud riistvarale."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Täiendavad draiverid ja püsivara spetsialiseeritud riistvarale."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2396,6 +2393,18 @@ msgstr ""
 "Pamac ei rakendanud muudatusi: need tühistati Pamaci aknas või need nurjusid "
 "seal."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac paigaldas või eemaldas pakette, kuid hilisem samm nurjus: milline, "
+"seda näitas Pamaci aken. Paigaldatu ei pruugi töötada."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac paigaldas või eemaldas pakette, kuid hilisem samm nurjus."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2427,7 +2436,7 @@ msgstr "Ei ühildu teie graafikakaardiga"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} draiver"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2435,7 +2444,7 @@ msgstr ""
 "BigLinux tuum (big-kernel), optimeeritud mängimiseks ja üldkasutuseks (BORE, "
 "Clang ThinLTO, Inteli parandused)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2445,11 +2454,11 @@ msgstr ""
 "Clang ThinLTO, Inteli parandused). See paigaldatakse sinu praeguse tuuma "
 "kõrvale."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2457,7 +2466,7 @@ msgstr ""
 "Uusim ametlik Mesa väljalase, mille BigLinux on ehitanud oma LLVM-iga. Uued "
 "draiverid varem kui tavalises väljalaskes, ilma lisaparandusteta."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2465,15 +2474,15 @@ msgstr ""
 "Taaskäivita. Vajuta sinisel ekraanil suvalist klahvi, vali “Enroll MOK”, "
 "“Continue” ja “Yes”, sisesta parool {} ja vali “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Secure Booti sisselülitamine"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Secure Booti väljalülitamine"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2481,42 +2490,27 @@ msgstr ""
 "Secure Booti seadistust ei õnnestunud muuta. Vaata üksikasju terminali "
 "väljundist."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Jäänud on kaks sammu, kumbagi tuleb teha vaid üks kord:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Lülita sisse"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Lülita välja"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Kas lülitada Secure Boot sisse?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Kas lülitada Secure Boot välja?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot on seadistatud. Taaskäivita, et võtit kinnitada."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Secure Booti seadistus eemaldatud."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Lülita Secure Boot arvuti püsivara sätetes (UEFI) sisse, kui see on välja "
-"lülitatud."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2528,7 +2522,7 @@ msgstr ""
 "Kui Secure Boot on sisse lülitatud, lülita see enne taaskäivitamist püsivara "
 "sätetes välja, muidu arvuti ei käivitu."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2536,7 +2530,7 @@ msgstr ""
 "See paigaldab BigLinux võtmega allkirjastatud alglaadurid. Sinu "
 "alglaadimismenüü jääb muutmata."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2544,7 +2538,7 @@ msgstr ""
 "Käivita süsteem Secure Booti ja BigLinux võtmega: arvuti käivitab siis "
 "ainult usaldusväärse allkirjaga alglaadureid ja kerneleid."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2556,7 +2550,7 @@ msgstr ""
 "Lülita püsivara sätetes sisse “Allow Microsoft 3rd Party UEFI CA” ja ava see "
 "leht uuesti."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2564,18 +2558,25 @@ msgstr ""
 "Püsivaral pole BigLinux võtme lisamiseks piisavalt vaba ruumi. Tavaliselt "
 "täidavad selle vanad krahhiaruanded, mida püsivara säilitab."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot on BigLinux võtmega sisse lülitatud. Laaditakse ainult "
 "allkirjastatud kerneli mooduleid."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot BigLinux võtmega on paigaldatud. Kui võti pole veel kinnitatud:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2584,6 +2585,56 @@ msgstr ""
 "Kui Secure Boot on sisse lülitatud, laadib süsteem ainult allkirjastatud "
 "kerneli mooduleid: BigLinux moodulid on allkirjastatud, DKMS-iga kohapeal "
 "kompileeritud moodulid aga mitte. Ka talveuneseisund pole saadaval."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Ükski paigaldatud kernel pole allkirjastatud BigLinux võtmega: "
+"sisselülitatud Secure Booti korral see arvuti ei käivituks. Paigalda linux-"
+"big ja ava see leht uuesti."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot jäi lõpuni seadistamata: kui see oleks sisse lülitatud, siis see "
+"arvuti ei käivituks. Seadista see uuesti."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"BigLinux võti pole registreeritud: sinine ekraan jäeti vahele või taotlus "
+"läks kaduma. Taotle seda uuesti, seejärel taaskäivita ja kinnita see."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Jäänud on üks samm, mida tehakse ainult üks kord:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Alles seejärel lülita Secure Boot püsivara sätetes sisse."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"BigLinux võti on registreeritud. Lõpetamiseks lülita Secure Boot arvuti "
+"püsivara (UEFI) sätetes sisse."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Seadista uuesti"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot on seadistatud. Taaskäivita ja kinnita võti sinisel ekraanil."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2629,6 +2680,7 @@ msgstr ""
 "Draiveri paketid paigaldati, kuid NVIDIA moodul ja selle teegid on endiselt "
 "erinevate versioonidega või selle GPU püsivara on endiselt puudu."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Ükski NVIDIA draiver ei toeta seda graafikakaarti."
@@ -2729,3 +2781,20 @@ msgstr "Soovitatud draiverit ei õnnestunud kontrollida"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs ehitatakse uuesti, et järgmine käivitus muudatuse loeks."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Kernelite loend on puudulik: paketihoidlaid ei õnnestunud lugeda."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Need on teie viimased varukernelid. Kui jooksval kernelil tekib tõrge, ei "
+"ole teil varuvarianti.\n"
+"\n"
+"Järgmised paketid eemaldatakse:"
