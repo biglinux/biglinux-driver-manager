@@ -88,8 +88,9 @@ install -d -m 0755 "$RUNTIME_BASE" "$STATE_DIR"
 exec 9>"$GLOBAL_LOCK_FILE"
 flock 9
 
-# Rate-limit: avoid duplicate dialogs for the same device
-STATE_FILE="${STATE_DIR}/${SEARCH_ID//:/_}"
+# Rate-limit: avoid duplicate dialogs for the same device; an all-in-one's
+# printer and scanner are told about apart.
+STATE_FILE="${STATE_DIR}/${SEARCH_ID//:/_}_${CATEGORY}"
 if [[ -f "$STATE_FILE" ]]; then
     LOCK_AGE=$(($(date +%s) - $(stat -c %Y "$STATE_FILE" 2>/dev/null || echo 0)))
     [[ $LOCK_AGE -lt $COOLDOWN ]] && exit 0

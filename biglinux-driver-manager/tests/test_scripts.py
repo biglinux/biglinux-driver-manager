@@ -219,7 +219,11 @@ class TestUdevNotifyScript(ScriptTestCase):
             encoding="utf-8",
         )
         self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        # The printer's notice, just shown, does not hold the scanner's back.
+        self._write_fake_bin("pacman", "#!/bin/sh\nexit 1\n")
         self.assertEqual(self._notify(), 1)
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        self.assertEqual(self._notify(), 2)
         self.assertTrue(self.systemd_run_log.read_text().endswith("scanner c pc C\n"))
 
     def test_only_the_device_id_column_matches(self):
@@ -355,7 +359,7 @@ class TestLoginCheckScript(ScriptTestCase):
     def test_device_told_about_on_plugging_in_not_repeated(self):
         state = self.base / "notify-state"
         state.mkdir()
-        told = state / "1234_5678"
+        told = state / "1234_5678_device-ids"
         told.touch()
         self.assertEqual(self._check(BDM_NOTIFY_STATE=str(state)), [])
         os.utime(told, (0, 0))
