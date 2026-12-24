@@ -58,8 +58,8 @@ def is_big_kernel(name: str) -> bool:
 
 
 # Kernel module packages a machine can't boot/work without when the running
-# kernel uses them (display, Wi-Fi, power). A kernel whose repo lacks the
-# matching module must not be offered — it would boot without the driver.
+# kernel uses them (display, Wi-Fi, power). A BigLinux kernel whose repo lacks
+# the matching module is not offered; another kernel, only with a warning.
 REQUIRED_MODULE_SUFFIX_RE = r"-(nvidia(-\d+xx)?(-open)?|broadcom-wl|bbswitch)$"
 
 # CachyOS kernels — detected when installed but NOT shown as installable

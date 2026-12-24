@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _PACMAN_SYNC_DIR = Path("/var/lib/pacman/sync")
 _PACMAN_LOG = Path("/var/log/pacman.log")
@@ -35,7 +35,8 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
 
     Runs ``pacman -Slq`` once and caches the result for the process lifetime,
     so availability checks don't spawn one ``pacman -Si`` per package.
-    Returns an empty set, not cached, if pacman cannot be queried.
+    Returns an empty set if pacman cannot be queried; neither that nor the
+    names of only part of the repositories is cached.
     """
     global _repo_cache
     with _repo_cache_lock:
@@ -53,7 +54,10 @@ def fetch_repo_package_set(refresh: bool = False) -> set[str]:
                 return set()
             if result.returncode != 0:
                 return set()
-            _repo_cache = set(result.stdout.split())
+            names = set(result.stdout.split())
+            if repository_read_errors(result.stderr):
+                return names
+            _repo_cache = names
         return _repo_cache
 
 
@@ -97,6 +101,40 @@ def _last_sync_from_log() -> float | None:
         return time.mktime(time.strptime(f"{day} {hour}", "%Y-%m-%d %H:%M"))
     except ValueError:
         return None
+
+
+def repository_read_errors(stderr: str) -> list[str]:
+    """Why a sync query saw only part of the enabled repositories, or [].
+
+    pacman exits 0 with a database missing or damaged and answers from the
+    others. *stderr* is its own, in the C locale; a warning about anything else
+    is no reason. A database of zero bytes, as a crash leaves it, reads as a
+    repository without packages, with no word.
+    """
+    errors = [
+        line
+        for line in stderr.splitlines()
+        if line.startswith(("error: ", "warning: database file for "))
+    ]
+    try:
+        empty = [p for p in _PACMAN_SYNC_DIR.glob("*.db") if not p.stat().st_size]
+    except OSError as error:  # replaced by a refresh meanwhile
+        return [*errors, str(error)]
+    if empty:
+        listed = subprocess.run(
+            ["pacman-conf", "--repo-list"],
+            capture_output=True,
+            text=True,
+            env=subprocess_env(),
+            check=False,
+        )
+        enabled = listed.stdout.split()
+        errors += [
+            f"{path}: 0 B"
+            for path in sorted(empty)
+            if listed.returncode != 0 or path.stem in enabled
+        ]
+    return errors
 
 
 class PackageManager:
@@ -143,6 +181,9 @@ class PackageManager:
 
         Returns:
             list: List of installed packages.
+
+        Raises:
+            CommandError: pacman could not list them.
         """
         with self._cache_lock:
             if self._installed_cache is None:
@@ -152,7 +193,9 @@ class PackageManager:
                 )
 
                 if result.returncode != 0:
-                    return []
+                    raise CommandError(
+                        result.stderr.strip() or f"pacman -Q: {result.returncode}"
+                    )
 
                 packages = []
                 for line in result.stdout.strip().split("\n"):

@@ -4,6 +4,7 @@ import contextlib
 import getpass
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -99,8 +100,6 @@ class TestUdevNotifyScript(ScriptTestCase):
                         Type) printf 'wayland\\n' ;;
                         State) printf '%s\\n' "${{FAKE_STATE:-active}}" ;;
                         Class) printf '%s\\n' "${{FAKE_CLASS:-user}}" ;;
-                        Display) printf ':0\\n' ;;
-                        WaylandDisplay) printf 'wayland-0\\n' ;;
                     esac
                     exit 0
                 fi
@@ -148,6 +147,8 @@ class TestUdevNotifyScript(ScriptTestCase):
         log_lines = self.systemd_run_log.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(log_lines), 1)
         self.assertIn(str(self.dialog_script), log_lines[0])
+        # Only the user's manager has the session's display.
+        self.assertIn(f"--user --machine={self.user}@.host", log_lines[0])
 
     def _udev_env(self, **extra):
         values = {
@@ -210,6 +211,21 @@ class TestUdevNotifyScript(ScriptTestCase):
         self._write_fake_bin("pacman", "#!/bin/sh\nexit 0\n")
         self.assertEqual(self._notify(), 0)
 
+    def test_all_in_one_with_its_printer_installed_offers_the_scanner(self):
+        self.cache_file.write_text(
+            "1234:5678\tprinter\ta\tpa\tA\n"
+            "1234:5678\tprinter\tb\tpb\tB\n"
+            "1234:5678\tscanner\tc\tpc\tC\n",
+            encoding="utf-8",
+        )
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        # The printer's notice, just shown, does not hold the scanner's back.
+        self._write_fake_bin("pacman", "#!/bin/sh\nexit 1\n")
+        self.assertEqual(self._notify(), 1)
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        self.assertEqual(self._notify(), 2)
+        self.assertTrue(self.systemd_run_log.read_text().endswith("scanner c pc C\n"))
+
     def test_only_the_device_id_column_matches(self):
         self.cache_file.write_text(
             "ABCD:0001\tdevice-ids\tother\tother-package\tAlso for 1234:5678\n",
@@ -229,7 +245,8 @@ class TestUdevNotifyScript(ScriptTestCase):
         self.assertEqual(count, 2)
 
     def test_device_without_driver_still_notifies(self):
-        root, devpath = self._fake_usb_device(None)
+        # usbhid takes a wheel as any input device, without its force feedback.
+        root, devpath = self._fake_usb_device("usbhid")
         env = self._udev_env(BDM_SYSFS_ROOT=str(root))
         subprocess.run(
             ["bash", str(UDEV_SCRIPT), "usb", "1234", "5678", devpath],
@@ -314,6 +331,18 @@ class TestLoginCheckScript(ScriptTestCase):
             return []
         return self.dialog_log.read_text(encoding="utf-8").splitlines()
 
+    def test_all_in_one_with_its_printer_installed_offers_the_scanner(self):
+        self.cache_file.write_text(
+            "1234:5678\tprinter\ta\tpa\tA\n"
+            "1234:5678\tprinter\tb\tpb\tB\n"
+            "1234:5678\tscanner\tc\tpc\tC\n",
+            encoding="utf-8",
+        )
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        shown = self._check()
+        self.assertEqual(len(shown), 1)
+        self.assertIn("scanner", shown[0])
+
     def test_ignored_firmware_skipped(self):
         self._write_fake_bin(
             "dmesg",
@@ -326,6 +355,19 @@ class TestLoginCheckScript(ScriptTestCase):
         self.blacklist_file.write_text("[]", encoding="utf-8")
         self.shown_file.unlink(missing_ok=True)
         self.assertEqual(len(self._check()), 1)
+
+    def test_device_told_about_on_plugging_in_not_repeated(self):
+        state = self.base / "notify-state"
+        state.mkdir()
+        told = state / "1234_5678_device-ids"
+        told.write_text(f"{self.user}\n", encoding="utf-8")
+        self.assertEqual(self._check(BDM_NOTIFY_STATE=str(state)), [])
+        os.utime(told, (0, 0))
+        self.assertEqual(len(self._check(BDM_NOTIFY_STATE=str(state))), 1)
+        # Another person's notice, however recent, was not this one's.
+        self.shown_file.unlink()
+        told.write_text(f"not-{self.user}\n", encoding="utf-8")
+        self.assertEqual(len(self._check(BDM_NOTIFY_STATE=str(state))), 2)
 
     def test_nothing_shown_holds_nothing_back(self):
         self.cache_file.write_text("", encoding="utf-8")
@@ -341,6 +383,78 @@ class TestLoginCheckScript(ScriptTestCase):
             "1234:5678\tdevice-ids\ta\tpa\tA\n1234:9999\tdevice-ids\tb\tpb\tB\n"
         )
         self.assertEqual(len(self._check(BDM_MAX_DIALOGS="1")), 1)
+
+    def test_built_in_driver_skips_only_the_driver_rows(self):
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\n"
+            "printf '00:02.0 0300: 1234:5678\\n\\tKernel driver in use: usblp\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n1234:5678\tprinter\tb\tpb\tB\n"
+        )
+        self.assertEqual(self._check(), ["pci 1234 5678 printer b pb B"])
+
+    def test_generic_usb_driver_does_not_count(self):
+        self._write_fake_bin("lspci", "#!/bin/sh\nexit 0\n")
+        sysfs = self.base / "usb"
+        for driver, offered in (("usbhid", 1), ("r8152", 0)):
+            with self.subTest(driver=driver):
+                shutil.rmtree(sysfs, ignore_errors=True)
+                interface = sysfs / "1-1" / "1-1:1.0"
+                interface.mkdir(parents=True)
+                (sysfs / "1-1" / "idVendor").write_text("1234\n")
+                (sysfs / "1-1" / "idProduct").write_text("5678\n")
+                (self.base / driver).mkdir()
+                (interface / "driver").symlink_to(self.base / driver)
+                self.shown_file.unlink(missing_ok=True)
+                self.dialog_log.unlink(missing_ok=True)
+                self.assertEqual(len(self._check(BDM_USB_SYSFS=str(sysfs))), offered)
+
+    def test_waits_for_its_dialogs(self):
+        """The unit's cgroup dies with the script: a dialog still open then
+        would be killed."""
+        self.dialog_script.write_text(
+            textwrap.dedent(
+                """
+                import os
+                import pathlib
+                import time
+
+                time.sleep(4)
+                shown = pathlib.Path(os.environ["BDM_SHOWN_FILE"]).exists()
+                log = pathlib.Path(os.environ["BDM_DIALOG_LOG"])
+                log.write_text(f"answered, shown file: {shown}\\n")
+                """
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self._check(), ["answered, shown file: True"])
+
+    def test_one_dialog_for_each_device(self):
+        """Several packages serve one device: the first is offered, none when
+        any of them is installed."""
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\nprintf '00:02.0 0300: 1234:5678\\n00:03.0 0200: 1234:9999\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n"
+            "1234:9999\tdevice-ids\tc\tpc\tC\n"
+            "1234:5678\tdevice-ids\tb\tpb\tB\n"
+        )
+        offered_a = "pci 1234 5678 device-ids a pa A"
+        offered_c = "pci 1234 9999 device-ids c pc C"
+        for installed, offered in (
+            ("none", [offered_a, offered_c]),
+            ("pa", [offered_c]),
+            ("pb", [offered_c]),
+        ):
+            with self.subTest(installed=installed):
+                self._write_fake_bin("pacman", f'#!/bin/sh\n[ "$2" = {installed} ]\n')
+                self.shown_file.unlink(missing_ok=True)
+                self.dialog_log.unlink(missing_ok=True)
+                self.assertEqual(sorted(self._check()), offered)
 
     def test_shown_file_blocks_repeat_dialogs(self):
         env = self._script_env(

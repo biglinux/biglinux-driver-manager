@@ -19,8 +19,9 @@ from functools import partial
 from core import gpu, gpu_cli, gpu_fallback
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import GLib
-from ui.base_page import PackageOperationMixin, present_message
 from utils.i18n import _
+
+from ui.base_page import PackageOperationMixin, present_message
 
 REPAIRABLE = frozenset(
     {
@@ -104,8 +105,11 @@ def _verified(
             return
 
         def run() -> None:
-            passed = check()
-            GLib.idle_add(on_done, passed, None if passed else failure)
+            try:
+                hint = None if check() else failure
+            except Exception as error:  # noqa: BLE001 - shown as the repair's result
+                hint = str(error)
+            GLib.idle_add(on_done, hint is None, hint)
 
         threading.Thread(target=run, daemon=True).start()
 

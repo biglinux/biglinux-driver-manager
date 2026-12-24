@@ -59,7 +59,7 @@ _THIRD_PARTY_CAS = (b"Microsoft Corporation UEFI CA 2011", b"Microsoft UEFI CA 2
 NVRAM_NEEDED = 8192
 
 # States, in the order a user goes through them.
-UNAVAILABLE = "unavailable"  # not BigCommunity, or not UEFI: nothing to show
+UNAVAILABLE = "unavailable"  # no package, or no Secure Boot in the firmware
 NO_CA = "no_ca"  # the firmware does not accept shim: an option to turn on first
 CA_LOST = "ca_lost"  # installed, but the firmware no longer accepts shim
 NO_SPACE = "no_space"  # no room in the firmware for the key
@@ -137,6 +137,7 @@ def state(
     available: bool,
     installed: bool,
     secure_boot: bool,
+    supported: bool = True,
     trusts_shim: bool = True,
     free: int | None = None,
     record: dict | None = None,
@@ -146,6 +147,8 @@ def state(
     if not uefi or not (available or installed):
         return UNAVAILABLE
     if not installed:
+        if not supported:
+            return UNAVAILABLE
         if not trusts_shim:
             return NO_CA
         if free is not None and free < NVRAM_NEEDED:
@@ -197,6 +200,8 @@ class SecureBootManager(BaseManager):
     def current_state(self) -> str:
         return state(
             uefi=_EFI_DIR.is_dir(),
+            # Firmware with Secure Boot has the variable, on or off.
+            supported=_SECURE_BOOT_VAR.exists(),
             available=PACKAGE in self._repo_packages(),
             installed=self._packages.is_package_installed(PACKAGE),
             secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),

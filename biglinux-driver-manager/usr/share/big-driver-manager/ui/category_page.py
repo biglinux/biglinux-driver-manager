@@ -501,6 +501,7 @@ class CategorySection(BaseSection):
             items.sort(
                 key=lambda i: (
                     not getattr(i, "detected", False),
+                    not getattr(i, "detected_device_name", None),
                     getattr(i, "installed", False),
                     i.name.lower(),
                 )
@@ -828,8 +829,8 @@ class CategorySection(BaseSection):
         success: bool,
         hint: str | None,
     ) -> None:
-        if success:
-            self._request_refresh()
+        # A failed transaction may have installed or removed packages.
+        self._request_refresh()
         self._report_operation_result(
             success,
             _("Operation completed successfully."),

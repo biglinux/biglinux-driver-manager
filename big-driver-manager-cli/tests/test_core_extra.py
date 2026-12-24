@@ -6,6 +6,8 @@ import logging
 import os
 import sys
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -23,7 +25,9 @@ class TestNetworkPrinters(unittest.TestCase):
         from core.hardware_detect import NetworkPrinter, match_network_printers
 
         db = SimpleNamespace(
-            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+            printers=[
+                PeripheralEntry(name="b", description="", package="brother-hl1210w")
+            ]
         )
         found = [
             NetworkPrinter("Office", "", "LaserJet 9000", "192.168.1.99", "_ipp._tcp"),
@@ -31,6 +35,30 @@ class TestNetworkPrinters(unittest.TestCase):
         ]
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
+
+    def test_only_the_driver_of_its_model_names_a_network_printer(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[
+                PeripheralEntry(name, "", name)
+                for name in (
+                    "brother-mfc-l2700dw",
+                    "brother-hl1210w",
+                    "brother-hll1210",
+                )
+            ]
+        )
+        found = [
+            NetworkPrinter("A", "Brother", "HL-1210W series", "10.0.0.5", "_ipp._tcp"),
+            NetworkPrinter("B", "Brother", "MFC-L2700DW", "10.0.0.6", "_ipp._tcp"),
+        ]
+        self.assertEqual(match_network_printers(db, found), 3)
+        self.assertEqual(
+            [p.detected_device_name for p in db.printers],
+            ["MFC-L2700DW (10.0.0.6)", "HL-1210W series (10.0.0.5)", None],
+        )
 
     def test_printer_without_manufacturer_detects_nothing(self):
         # No manufacturer is no match: "" is in every package name.
@@ -43,6 +71,36 @@ class TestNetworkPrinters(unittest.TestCase):
         found = [NetworkPrinter("", "", "", "192.168.1.99", "_ipp._tcp")]
         self.assertEqual(match_network_printers(db, found), 0)
         self.assertFalse(db.printers[0].detected)
+
+    def test_unknown_manufacturer_matches_whole_words(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        for manufacturer, matched in (
+            ("e", []),
+            ("er", []),
+            ("Savin", ["ppds-savin"]),
+            # Brands of the table also reach packages named after their tools.
+            ("Hp", ["hplip-plugin"]),
+            ("Dell", ["dell2150-cups"]),
+            ("Canon", ["cnijfilter2-mg3600"]),
+        ):
+            packages = (
+                "hplip-plugin",
+                "dell2150-cups",
+                "ppds-savin",
+                "cnijfilter2-mg3600",
+            )
+            database = SimpleNamespace(
+                printers=[PeripheralEntry(name, "", name) for name in packages]
+            )
+            found = [NetworkPrinter("P", manufacturer, "M", "10.0.0.5", "_ipp._tcp")]
+            count = match_network_printers(database, found)
+            with self.subTest(manufacturer=manufacturer):
+                self.assertEqual(
+                    [p.package for p in database.printers if p.detected], matched
+                )
+                self.assertEqual(count, len(matched))
 
     def test_announced_manufacturers_reach_their_packages(self):
         from core.hardware_detect import _parse_avahi_output
@@ -70,6 +128,56 @@ class TestNetworkPrinters(unittest.TestCase):
         printers = _parse_avahi_output(output, "_ipp._tcp")
         self.assertEqual([p.manufacturer for p in printers], ["Canon", "Hp", ""])
 
+    def test_escaped_bytes_are_utf8_text(self):
+        # Escapes as libavahi-common 0.9 writes them.
+        from core.hardware_detect import _decode_avahi_escapes
+
+        for escaped, text in (
+            (
+                "Impress\\195\\163o\\032S\\195\\163o\\.Paulo\\\\x\\059q",
+                "Impressão São.Paulo\\x;q",
+            ),
+            ("\\230\\151\\165\\230\\156\\172\\0321_2-3", "日本 1_2-3"),
+            ("\\195\\16965", "é65"),
+            ("\\\\065", "\\065"),
+            ("raw é", "raw é"),
+            ("a\\000\\001\\010\\127\\194\\133b", "ab"),
+            ("a\\233b", "a\ufffdb"),
+            # Line separators and direction overrides go, joiners stay.
+            ("a\u2028\u2029\u202e\u2066\u200f\u061cb", "ab"),
+            ("\\226\\128\\174x", "x"),
+            ("\u0646\u200c\u0645 \u200d", "\u0646\u200c\u0645 \u200d"),
+            ("a\\999b\\", "a999b\\"),
+        ):
+            with self.subTest(escaped=escaped):
+                self.assertEqual(_decode_avahi_escapes(escaped), text)
+
+    def test_txt_record_keeps_separators_and_quotes(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = (
+            "=;eth0;IPv4;P;_ipp._tcp;local;h.local;10.0.0.7;631;"
+            '"note=2nd floor; left" "usb_MFG=Canon" '
+            '"usb_MDL=MF \\"640\\"\\000 \\195\\169"\n'
+        )
+        (printer,) = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual(printer.manufacturer, "Canon")
+        self.assertEqual(printer.model, 'MF "640" é')
+
+    def test_undecodable_answer_keeps_other_printers(self):
+        from core import hardware_detect
+
+        answer = (
+            b'=;eth0;IPv4;A;_ipp._tcp;local;a.local;10.0.0.7;631;"ty=\xe9"\n'
+            b'=;eth0;IPv4;B;_ipp._tcp;local;b.local;10.0.0.8;631;"ty=X"\n'
+        )
+        with TemporaryDirectory() as directory:
+            recorded = Path(directory) / "answer"
+            recorded.write_bytes(answer)
+            output = hardware_detect._run(["cat", str(recorded)])
+        printers = hardware_detect._parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
+
     def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
 
@@ -79,6 +187,78 @@ class TestNetworkPrinters(unittest.TestCase):
         )
         printers = _parse_avahi_output(output, "_ipp._tcp")
         self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
+
+
+class TestUnpluggedDevices(unittest.TestCase):
+    def test_unplugged_device_is_forgotten(self):
+        from core.driver_database import DriverModule
+        from core.hardware_detect import DetectedDevice, match_modules
+
+        module = DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+        database = SimpleNamespace(modules=[module])
+        device = DetectedDevice(
+            "usb", "0BDA", "8178", "RTL8192CU", driver_in_use="rtl8192cu"
+        )
+        match_modules(database, [device], installed_cache=set())
+        self.assertTrue(module.detected)
+        self.assertEqual(match_modules(database, [], installed_cache=set()), [])
+        self.assertEqual(
+            module, DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+        )
+
+    def test_working_device_does_not_hide_one_without_driver(self):
+        from core.driver_database import DriverModule
+        from core.hardware_detect import DetectedDevice, match_modules
+
+        ids = [("0BDA", "8178"), ("0BDA", "8179")]
+        module = DriverModule("m", "wifi", "", "pkg", usb_ids=ids)
+        works = DetectedDevice("usb", *ids[0], "works", driver_in_use="rtl8192cu")
+        idle = DetectedDevice("usb", *ids[1], "idle")
+        match_modules(
+            SimpleNamespace(modules=[module]), [works, idle], installed_cache=set()
+        )
+        self.assertEqual(module.detected_device_name, "idle")
+        self.assertFalse(module.device_has_driver)
+
+    def test_absent_network_printer_is_forgotten(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("brother-x", "", "brother-x")
+        database = SimpleNamespace(printers=[printer], scanners=[])
+        found = [
+            hardware_detect.NetworkPrinter(
+                "HL", "Brother", "HL-1210W", "192.168.1.5", "_ipp._tcp"
+            )
+        ]
+        hardware_detect.match_network_printers(database, found)
+        self.assertTrue(printer.detected)
+        with patch.object(hardware_detect, "detect_usb_devices", return_value=[]):
+            hardware_detect.update_peripheral_install_status(database, set())
+        self.assertFalse(printer.detected)
+        self.assertIsNone(printer.detected_device_name)
+
+    def test_failed_usb_query_keeps_the_installed_drivers(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("brother-x", "", "brother-x")
+        scanner = PeripheralEntry("iscan", "", "iscan")
+        printer.detected = scanner.detected = True
+        printer.detected_device_name = "Brother HL-1210W"
+        database = SimpleNamespace(printers=[printer], scanners=[scanner])
+        failure = hardware_detect.CommandError("lsusb")
+        with (
+            patch.object(hardware_detect, "detect_usb_devices", side_effect=failure),
+            self.assertRaises(hardware_detect.CommandError),
+        ):
+            hardware_detect.update_peripheral_install_status(
+                database, {"brother-x", "iscan"}
+            )
+        for entry in (printer, scanner):
+            self.assertTrue(entry.installed)
+            self.assertFalse(entry.detected)
+            self.assertIsNone(entry.detected_device_name)
 
 
 class TestBaseManagerExtra(unittest.TestCase):
@@ -109,6 +289,7 @@ class TestBaseManagerExtra(unittest.TestCase):
         statuses, completed = [], []
         with (
             patch.object(base_manager.shutil, "which", return_value=found),
+            patch.object(base_manager, "_PACMAN_LOCAL_DB", os.path.dirname(__file__)),
             patch.object(base_manager.subprocess, "run") as run,
         ):
             run.return_value.returncode = returncode
@@ -118,6 +299,32 @@ class TestBaseManagerExtra(unittest.TestCase):
                 **request,
             )
         return mgr, run, statuses, completed
+
+    def test_a_failed_transaction_says_whether_packages_changed(self):
+        from core import base_manager
+
+        for touched, wanted in ((False, "did not apply"), (True, "a later step")):
+            with (
+                self.subTest(touched=touched),
+                TemporaryDirectory() as local,
+                patch.object(base_manager, "_PACMAN_LOCAL_DB", local),
+            ):
+                os.utime(local, ns=(1, 1))
+                mgr = base_manager.BaseManager(
+                    thread_launcher=lambda target, args: target(*args)
+                )
+
+                def pamac(*_args, local=local, touched=touched, **_kwargs):
+                    if touched:
+                        os.mkdir(os.path.join(local, "r8101-dkms-1.035.03-2"))
+                    return SimpleNamespace(returncode=1)
+
+                with (
+                    patch.object(base_manager.shutil, "which", return_value="/p"),
+                    patch.object(base_manager.subprocess, "run", pamac),
+                ):
+                    mgr.run_pamac_installer(build=["r8101-dkms"])
+                self.assertIn(wanted, mgr.last_error_hint)
 
     def test_pamac_installer_gets_the_whole_transaction(self):
         _mgr, run, statuses, completed = self._pamac(
@@ -218,6 +425,20 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(len(outputs), 1)
         self.assertIn("pac", outputs[0].lower())
 
+    def test_specific_cause_beats_failed_commit(self):
+        from core.base_manager import BaseManager
+
+        for reason, advice in (
+            ("(conflicting files)", "pacman -Qo"),
+            ("(invalid or corrupted package)", "corrupted"),
+            ("(unexpected error)", "pacman -Syyu"),
+        ):
+            mgr = BaseManager()
+            mgr._last_output_lines = [f"error: failed to commit transaction {reason}"]
+            mgr._suggest_error_recovery(None)
+            with self.subTest(reason=reason):
+                self.assertIn(advice, mgr.last_error_hint)
+
 
 class TestSilentCommand(unittest.TestCase):
     def test_silence_is_reported_and_every_line_arrives(self):
@@ -311,29 +532,116 @@ class TestKernelManagerExtra(unittest.TestCase):
 
         self.assertEqual(modules, ["linux619-headers", "linux619-nvidia-550xx"])
 
-    def test_get_obsolete_kernels_skips_running_kernel(self):
-        mgr = self._make_manager()
-        with (
-            patch.object(
-                mgr,
-                "get_installed_kernels",
-                return_value=[
-                    {"name": "linux66", "version": "6.6.70-1"},
-                    {"name": "linux612", "version": "6.12.10-1"},
-                ],
-            ),
-            patch.object(
-                mgr,
-                "get_available_kernels",
-                return_value=[{"name": "linux612", "version": "6.12.10-1"}],
-            ),
-            patch.object(mgr, "get_running_kernel_package", return_value="linux612"),
-        ):
-            obsolete = mgr.get_obsolete_kernels()
-
+    def test_obsolete_kernels_skip_running_kernel(self):
+        obsolete = self._make_manager().compute_obsolete_kernels(
+            [
+                {"name": "linux66", "version": "6.6.70-1"},
+                {"name": "linux612", "version": "6.12.10-1"},
+            ],
+            [{"name": "linux612", "version": "6.12.10-1"}],
+            "linux612",
+        )
         self.assertEqual(len(obsolete), 1)
         self.assertEqual(obsolete[0]["name"], "linux66")
         self.assertTrue(obsolete[0]["obsolete"])
+
+    def _read_repositories(self, returncode, stdout="", stderr="", empty=()):
+        """The kernels of a machine whose pacman answered this, the obsolete
+        ones among them, and the manager."""
+        from core import kernel_manager, package_manager
+
+        mgr = self._make_manager()
+        mgr.package_manager = MagicMock()
+        mgr.package_manager.get_installed_packages.return_value = [
+            {"name": "linux66", "version": "6.6.70-1"},
+            {"name": "linux-big73", "version": "7.3.9-2"},
+        ]
+
+        def run(cmd, **_options):
+            if cmd[0] == "pacman-conf":
+                return SimpleNamespace(returncode=0, stdout="core\nbig\n", stderr="")
+            return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+
+        with TemporaryDirectory() as directory:
+            for name in empty:
+                (Path(directory) / f"{name}.db").touch()
+            with (
+                patch.object(mgr, "_modules_dir", Path(directory) / "modules"),
+                patch.object(package_manager, "_PACMAN_SYNC_DIR", Path(directory)),
+                patch.object(kernel_manager.subprocess, "run", side_effect=run),
+            ):
+                available = mgr.get_available_kernels()
+                obsolete = mgr.compute_obsolete_kernels(
+                    mgr.get_installed_kernels(), available, "linux-big73"
+                )
+        return available, [k["name"] for k in obsolete], mgr
+
+    # pacman 7 in the C locale, recorded with copies of the databases.
+    INCOMPLETE_READS = (
+        (
+            1,
+            "",
+            "warning: database file for 'core' does not exist (use '-Sy' to download)\n",
+        ),
+        (1, "", ""),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "warning: database file for 'core' does not exist (use '-Sy' to download)\n",
+        ),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "error: could not open file /sync/core.db: Unrecognized archive format\n",
+        ),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "error: could not parse package description file 'x/desc' from db 'core'\n",
+        ),
+    )
+
+    def test_incomplete_read_makes_no_kernel_obsolete(self):
+        for returncode, stdout, stderr in self.INCOMPLETE_READS:
+            available, obsolete, mgr = self._read_repositories(
+                returncode, stdout, stderr
+            )
+            with self.subTest(returncode=returncode, stderr=stderr):
+                self.assertEqual(obsolete, [])
+                self.assertTrue(mgr.repository_errors)
+                kernels = {k["name"]: k for k in available}
+                self.assertEqual(sorted(kernels), ["linux-big73", "linux66"])
+                self.assertEqual(kernels["linux66"]["source"], "unknown")
+
+    def test_empty_database_makes_no_kernel_obsolete(self):
+        # pacman reads a file of zero bytes as a repository without packages.
+        answer = "big/linux-big73 7.3.11-1\n"
+        _available, obsolete, mgr = self._read_repositories(0, answer, empty=["core"])
+        self.assertEqual(obsolete, [])
+        self.assertTrue(mgr.repository_errors)
+        # A disabled repository is not read at all.
+        _available, obsolete, _mgr = self._read_repositories(0, answer, empty=["old"])
+        self.assertEqual(obsolete, ["linux66"])
+
+    def test_unrelated_warnings_keep_obsolete_kernels(self):
+        for stderr in (
+            "",
+            "warning: linux66: local (6.6.70-1) is newer than core (6.6.60-1)\n",
+            "warning: config file /etc/pacman.conf, line 9: directive 'X' not known\n",
+        ):
+            available, obsolete, mgr = self._read_repositories(
+                0, "big/linux-big73 7.3.11-1\n", stderr
+            )
+            with self.subTest(stderr=stderr):
+                self.assertEqual(obsolete, ["linux66"])
+                self.assertEqual([k["name"] for k in available], ["linux-big73"])
+                self.assertEqual(mgr.repository_errors, [])
+
+    def test_missing_kernel_list_makes_no_kernel_obsolete(self):
+        # What the interface passes when listing the kernels failed.
+        mgr = self._make_manager()
+        installed = [{"name": "linux66", "version": "6.6.70-1"}]
+        self.assertEqual(mgr.compute_obsolete_kernels(installed, [], ""), [])
 
     def test_install_and_remove_kernel_use_precomputed_packages(self):
         mgr = self._make_manager()
@@ -341,7 +649,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         with (
             patch.object(mgr, "run_pamac_installer") as pamac,
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
         ):
             mgr.install_kernel(
                 {"name": "linux612"}, packages=["linux612", "linux612-headers"]
@@ -361,7 +669,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         modules = {"linux66": ["linux66-headers"], "linux61": ["linux61-nvidia"]}
         with (
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
             patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
         ):
             mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])
@@ -468,14 +776,59 @@ class TestRepoPackageSet(unittest.TestCase):
         from core import package_manager
 
         failed = subprocess.CompletedProcess([], 1, stdout="")
-        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n")
+        partial = subprocess.CompletedProcess(
+            [],
+            0,
+            stdout="mesa\n",
+            stderr="warning: database file for 'extra' does not exist "
+            "(use '-Sy' to download)\n",
+        )
+        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n", stderr="")
         with (
             patch.object(package_manager, "_repo_cache", None),
+            patch.object(package_manager, "_PACMAN_SYNC_DIR", Path("/nonexistent")),
             patch.object(
-                package_manager.subprocess, "run", side_effect=[failed, listed]
+                package_manager.subprocess, "run", side_effect=[failed, partial, listed]
             ),
         ):
             self.assertEqual(package_manager.fetch_repo_package_set(), set())
+            self.assertEqual(package_manager.fetch_repo_package_set(), {"mesa"})
             self.assertEqual(
                 package_manager.fetch_repo_package_set(), {"mesa", "linux"}
             )
+
+
+class TestShippedDatabase(unittest.TestCase):
+    """An entry nothing can match is never suggested to anyone."""
+
+    def setUp(self):
+        from core.driver_database import DriverDatabase
+
+        self.db = DriverDatabase()
+
+    def test_every_driver_names_exact_devices(self):
+        hex4 = "[0-9A-F]{4}"
+        for module in self.db.modules:
+            with self.subTest(module=module.name):
+                ids = [*module.pci_ids, *module.usb_ids, *module.sdio_ids]
+                self.assertTrue(ids)
+                for vendor, device in ids:
+                    self.assertRegex(f"{vendor}:{device}", f"^{hex4}:{hex4}$")
+
+    def test_every_firmware_lists_files(self):
+        for entry in self.db.firmware:
+            # Installs the other firmware packages, holds no file.
+            if entry.name == "mkinitcpio-firmware":
+                continue
+            with self.subTest(firmware=entry.name):
+                self.assertTrue(entry.firmware_files)
+
+    def test_descriptions_fit_a_line_of_the_notice_cache(self):
+        for entry in self.db.all_entries():
+            with self.subTest(entry=entry.name):
+                self.assertRegex(entry.description, r"^[^\t\n]+$")
+
+    def test_every_printer_and_scanner_names_a_brand(self):
+        for entry in [*self.db.printers, *self.db.scanners]:
+            with self.subTest(entry=entry.name):
+                self.assertTrue(entry.usb_ids or entry.usb_vendor_ids)

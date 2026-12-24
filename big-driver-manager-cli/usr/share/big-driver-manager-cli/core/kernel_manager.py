@@ -31,7 +31,11 @@ from core.constants import (
 )
 from core.i18n import _
 from core.logging_config import get_logger
-from core.package_manager import PackageManager, fetch_repo_package_set
+from core.package_manager import (
+    PackageManager,
+    fetch_repo_package_set,
+    repository_read_errors,
+)
 from core.subprocess_env import subprocess_env
 
 
@@ -49,7 +53,8 @@ class KernelInfo(TypedDict, total=False):
     x64v: int
     obsolete: bool
     # "local": package not in the enabled repos (third-party/self-built);
-    # "manual": kernel installed outside pacman (no package at all)
+    # "manual": kernel installed outside pacman (no package at all);
+    # "unknown": missing from repositories that were read only in part
     source: str
     kver: str
     big: bool
@@ -64,10 +69,36 @@ class KernelInstallPlan:
     kernel: str
     packages: list[str] = field(default_factory=list)
     blocked_reason: str = ""
+    # What the person must know before agreeing.
+    warning: str = ""
 
     @property
     def allowed(self) -> bool:
         return not self.blocked_reason
+
+
+@dataclass(frozen=True)
+class RunningKernel:
+    """The kernel package a removal must keep, and whether it is known to be
+    the running one or only may be, after an update."""
+
+    package: str
+    certain: bool
+
+    @property
+    def refusal(self) -> str:
+        """Why it is not removed, and what lets the person remove it."""
+        text = (
+            _(
+                "{} is the running kernel. Start the computer with another kernel to remove it."
+            )
+            if self.certain
+            else _(
+                "{} may be the running kernel, which was updated. Restart the "
+                "computer before removing it."
+            )
+        )
+        return text.format(self.package)
 
 
 def lts_cache_path() -> Path:
@@ -105,6 +136,40 @@ def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]
     return kernels
 
 
+def kernel_identity(package: str) -> tuple[str, set[str]]:
+    """The series and flavor a kernel package is named for: linux618-rt is
+    ("618", {"rt"}), linux-zen ("", {"zen"}), linux-big73 ("73", set())."""
+    match = re.fullmatch(r"linux(?:-big)?(\d*)(?:-(.+))?", package)
+    if not match:
+        return "", {package}
+    return match[1], set(match[2].split("-")) if match[2] else set()
+
+
+def release_identity(release: str) -> tuple[str, set[str]]:
+    """The series of a kernel release or version, and the words after it, also
+    without their numbers: 6.18.8-1-rt2-MANJARO is ("618", {"rt", "rt2", ...})."""
+    series = re.match(r"(\d+)\.(\d+)", release)
+    words = release.lower().split("-")[1:]
+    return (
+        f"{series[1]}{series[2]}" if series else "",
+        {*words, *(word.rstrip("0123456789") for word in words)},
+    )
+
+
+def _is_older(version: str, running_version: str) -> bool:
+    """Whether a package version comes before the running release, of another
+    series; one vercmp cannot compare is not called older."""
+    if release_identity(version)[0] == release_identity(running_version)[0]:
+        return False
+    result = subprocess.run(
+        ["vercmp", version, running_version],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip() == "-1"
+
+
 class KernelManager(BaseManager):
     """Manager for handling Linux kernels."""
 
@@ -125,6 +190,8 @@ class KernelManager(BaseManager):
         self.excluded_patterns = EXCLUDED_PATTERNS
         self._modules_dir = MODULES_DIR
         self._lts_cache_file = lts_cache_path()
+        # Why the last kernel or module search saw only part of the repositories.
+        self.repository_errors: list[str] = []
 
         # LTS versions - lazy loaded to avoid blocking startup
         self._lts_versions = None
@@ -168,67 +235,97 @@ class KernelManager(BaseManager):
             return ""
         return result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
 
-    def running_kernel_in(self, packages: list[str]) -> str:
-        """The running kernel's package if *packages* would remove it, else "".
+    def running_kernel_in(self, packages: list[str]) -> RunningKernel | None:
+        """The running kernel's package if *packages* would remove it.
 
         Asked two ways, so that one going wrong is not enough to remove it:
         the package that owns the running image, and the name the kernel
         list gives the running kernel. Like mhwd-kernel, which refuses to
         remove the current kernel: pacman itself would do it without a word.
+        After its update neither the image nor its directory is left and the
+        name is a guess: any kernel that could be the running one is refused.
         """
-        wanted = set(packages)
-        for name in (self.running_kernel_owner(), self.get_running_kernel_package()):
-            if name and name in wanted:
-                return name
-        return ""
+        known = {self.running_kernel_owner(), self._running_kernel_by_directory()}
+        known -= {"", None}
+        for package in sorted(known.intersection(packages)):
+            return RunningKernel(package, certain=True)
+        likely = {self.get_running_kernel_package()}
+        if not known:
+            likely |= self._could_be_running()
+        for package in sorted(likely.intersection(packages)):
+            return RunningKernel(package, certain=False)
+        return None
+
+    def _running_kernel_by_directory(self) -> str | None:
+        """The pkgbase in the running release's own directory, the release
+        itself for a kernel installed outside pacman, None without one."""
+        running_version = self.get_running_kernel()
+        for entry in scan_module_kernels(self._modules_dir):
+            if entry["kver"] == running_version:
+                return entry["pkgbase"] or running_version
+        return None
 
     def get_running_kernel_package(self) -> str:
         """
         Get the package name of the currently running kernel.
 
+        A guess between its update and the restart: running_kernel_in guards
+        a removal.
+
         Returns:
             The package name of the running kernel, or empty string if not found.
         """
+        exact = self._running_kernel_by_directory()
+        if exact is not None:
+            return exact
+
         running_version = self.get_running_kernel()
+        # Updated and not restarted yet: neither its directory nor its version
+        # is left, only the series and the flavor the release names.
+        series, words = release_identity(running_version)
+        family = self._running_family()
+        matching = []
+        for kernel in family:
+            kernel_series, flavor = kernel_identity(kernel["name"])
+            if kernel_series in ("", series) and flavor <= words:
+                matching.append((len(flavor), kernel))
+        # linux618 fits a linux618-rt release too: the most specific name wins.
+        most = max((count for count, _kernel in matching), default=0)
+        fitting = [kernel for count, kernel in matching if count == most]
+        same_version = [
+            kernel
+            for kernel in fitting or family
+            if re.split(r"[-+]", running_version)[0] == kernel["version"].split("-")[0]
+        ]
+        fitting = same_version or fitting
+        if len(fitting) > 1:
+            fitting = [k for k in fitting if kernel_identity(k["name"])[0]]
+        if not fitting and running_version.endswith(BIG_KERNEL_RELEASE_SUFFIX):
+            fitting = family
+        return fitting[0]["name"] if len(fitting) == 1 else ""
 
-        # Exact answer: the running kernel's own pkgbase (or its release
-        # string for a kernel installed outside pacman)
-        for entry in scan_module_kernels(self._modules_dir):
-            if entry["kver"] == running_version:
-                return entry["pkgbase"] or running_version
+    def _running_family(self) -> list[KernelInfo]:
+        """The installed kernel packages the running release can belong to: a
+        "-big" release is a BigLinux kernel, and no other is (7.3.1-1-big and
+        linux73 have the same version)."""
+        big = self.get_running_kernel().endswith(BIG_KERNEL_RELEASE_SUFFIX)
+        return [
+            kernel
+            for kernel in self.get_installed_kernels()
+            if is_big_kernel(kernel["name"]) == big and kernel.get("source") != "manual"
+        ]
 
-        installed = self.get_installed_kernels()
-
-        # A BigLinux kernel: identify it by package + "-big" release
-        # suffix, never by version alone (7.3.1-1-big would otherwise match
-        # linux73): the linux-bigNN whose version the release starts with.
-        if running_version.endswith(BIG_KERNEL_RELEASE_SUFFIX):
-            big = [k for k in installed if is_big_kernel(k["name"])]
-            for kernel in big:
-                version = kernel.get("version", "")
-                if version and running_version.startswith(f"{version}-"):
-                    return kernel["name"]
-            return big[0]["name"] if len(big) == 1 else ""
-
-        # Match by version
-        for kernel in installed:
-            pkg_version = kernel.get("version", "")
-            # The running kernel version often starts with the package version
-            if pkg_version and running_version.startswith(pkg_version.split("-")[0]):
-                return kernel["name"]
-
-        # Fallback: try to determine from the release string
-        # e.g. "6.12.10-1-MANJARO" -> look for linux612
-        version_match = re.match(r"(\d+)\.(\d+)", running_version)
-        if version_match:
-            major = version_match.group(1)
-            minor = version_match.group(2)
-            possible_name = f"linux{major}{minor}"
-            for kernel in installed:
-                if kernel["name"] == possible_name:
-                    return possible_name
-
-        return ""
+    def _could_be_running(self) -> set[str]:
+        """The installed kernels the running one can have been updated to: of
+        its series, or newer when the name holds no series (linux-zen)."""
+        running_version = self.get_running_kernel()
+        series, _words = release_identity(running_version)
+        return {
+            kernel["name"]
+            for kernel in self._running_family()
+            if (named := kernel_identity(kernel["name"])[0]) == series
+            or (not named and not _is_older(kernel["version"], running_version))
+        }
 
     def _get_lts_kernel_versions(self) -> list[str]:
         """
@@ -385,19 +482,23 @@ class KernelManager(BaseManager):
         # Installed kernels the repos don't offer still belong on the page.
         # Official-looking names that left the repos are EOL ("obsolete",
         # handled by compute_obsolete_kernels); anything else is a
-        # third-party/self-built package or a manual install.
+        # third-party/self-built package or a manual install. Repositories read
+        # only in part cannot tell the first two apart.
         repo_names = {k["name"] for k in filtered_kernels}
         for kernel in installed_kernels:
             if kernel["name"] in repo_names:
                 continue
-            if kernel.get("source") != "manual":
+            if kernel.get("source") != "manual" and self.repository_errors:
+                filtered_kernels.append({**kernel, "source": "unknown"})
+            elif kernel.get("source") != "manual":
                 if self._is_kernel_package(kernel["name"]) and not is_big_kernel(
                     kernel["name"]
                 ):
                     continue  # EOL official kernel -> obsolete alert
                 # Third-party/self-built, or linux-big with its repo disabled
-                kernel = {**kernel, "source": "local"}
-            filtered_kernels.append(kernel)
+                filtered_kernels.append({**kernel, "source": "local"})
+            else:
+                filtered_kernels.append(kernel)
 
         return sorted(filtered_kernels, key=lambda k: (k["name"], k["version"]))
 
@@ -412,9 +513,13 @@ class KernelManager(BaseManager):
             List of matching packages.
         """
         cmd = ["pacman", "-Ss", f"^{pattern}"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
+        )
+        self.repository_errors = repository_read_errors(result.stderr)
         if result.returncode != 0:
+            if not self.repository_errors:
+                self.repository_errors = [_("No kernels found.")]
             return []
 
         packages = []
@@ -495,14 +600,6 @@ class KernelManager(BaseManager):
             kernel["optimized"] = True
             kernel["opt_level"] = match.group(1)
 
-    def get_modules_for_install(self, kernel_name: str) -> list[str]:
-        """Public entry point: list module packages to install with *kernel_name*.
-
-        Equivalent to :meth:`_get_kernel_modules`; exposed so UI code does
-        not need to touch private helpers when building the install plan.
-        """
-        return self._get_kernel_modules(kernel_name)
-
     def get_modules_for_remove(self, kernel_name: str) -> list[str]:
         """Public entry point: list installed module packages of *kernel_name*.
 
@@ -575,7 +672,10 @@ class KernelManager(BaseManager):
         if not packages:
             return []
         cmd = ["pacman", "-Ssq", f"^{kernel_name}-"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
+        )
+        self.repository_errors = repository_read_errors(result.stderr)
         if result.returncode != 0:
             # Kernel has no modules at all — only the base package may exist
             return []
@@ -603,7 +703,12 @@ class KernelManager(BaseManager):
         them (e.g. the main window) don't trigger duplicate pacman queries.
         The running kernel is never flagged as obsolete even if its package
         is missing from the repos (removing it would soft-brick the system).
+        When the repositories could not all be read, *available* still lists
+        the installed kernels (get_available_kernels); an empty one is a failed
+        query. Neither tells that a kernel left them.
         """
+        if not available:
+            return []
         available_names = {k["name"] for k in available}
         obsolete: list[KernelInfo] = []
         for kernel in installed:
@@ -619,19 +724,6 @@ class KernelManager(BaseManager):
             if name not in available_names:
                 kernel = {**kernel, "obsolete": True}
                 obsolete.append(kernel)
-        return obsolete
-
-    def get_obsolete_kernels(self) -> list[KernelInfo]:
-        """Return kernels that are installed but no longer available in repos.
-
-        These are kernels that should be removed because their packages have
-        been dropped from the repositories (e.g. EOL kernels).
-        """
-        installed = self.get_installed_kernels()
-        available = self.get_available_kernels()
-        running_pkg = self.get_running_kernel_package()
-        obsolete = self.compute_obsolete_kernels(installed, available, running_pkg)
-        self._logger.info("Obsolete kernels: %s", [k["name"] for k in obsolete])
         return obsolete
 
     def install_kernel(
@@ -680,43 +772,100 @@ class KernelManager(BaseManager):
 
         A plain ``<kernel>-`` prefix match also catches *other kernels* that
         share it: linux72 would take linux72-comm and linux72-comm-headers
-        (possibly the running kernel) on removal. Those are excluded.
+        (possibly the running kernel) on removal. Those are excluded, and so is
+        the LTS kernel of the same name, which can be a metapackage
+        (linux-big-lts). So are Manjaro's -meta packages (linux-lts-zfs-meta),
+        which follow a linuxNN of its own. A kernel named plain linux shares
+        its prefix with linux-firmware and the like: only known modules count
+        as its own.
         """
         prefix = f"{kernel_name}-"
-        others = [
+        others = [f"{kernel_name}-lts"] + [
             k["name"]
             for k in self.get_installed_kernels()
             if k["name"] != kernel_name and k["name"].startswith(prefix)
         ]
-        return [
+        modules = [
             name
             for name in (
                 p["name"] for p in self.package_manager.get_installed_packages()
             )
             if name.startswith(prefix)
+            and not name.endswith("-meta")
             and not any(name == o or name.startswith(f"{o}-") for o in others)
+        ]
+        if kernel_name != "linux":
+            return modules
+        return [
+            name
+            for name in modules
+            if any(
+                re.match(module, name.removeprefix("linux"))
+                for module in self.excluded_patterns
+            )
         ]
 
     def plan_kernel_install(self, kernel_name: str) -> KernelInstallPlan:
         """Return the packages to install with *kernel_name*.
 
-        BigLinux kernels get stricter rules (see _plan_big_kernel); other
-        kernels keep the historical best-effort module mapping.
+        BigLinux kernels and their metapackages (linux-big, linux-big-lts) get
+        stricter rules (see _plan_big_kernel); another kernel is offered
+        without the modules the repositories lack for it, with a warning.
         """
-        if is_big_kernel(kernel_name):
+        if kernel_name.startswith(BIG_KERNEL):
             return self._plan_big_kernel(kernel_name)
-        return KernelInstallPlan(
-            kernel_name, [kernel_name] + self._get_kernel_modules(kernel_name)
-        )
+        packages = [kernel_name] + self._get_kernel_modules(kernel_name)
+        missing = self._missing_drivers(kernel_name, packages)
+        if not missing:
+            warning = ""
+        elif self.repository_errors:
+            warning = "\n".join(
+                [
+                    _(
+                        "The kernel list is incomplete: the package repositories "
+                        "could not be read."
+                    ),
+                    *self.repository_errors,
+                ]
+            )
+        else:
+            warning = _(
+                "The repositories do not have {}. Without these drivers, which "
+                "your current kernel uses, the screen or Wi-Fi may not work."
+            ).format(", ".join(missing))
+        return KernelInstallPlan(kernel_name, packages, warning=warning)
 
-    def _plan_big_kernel(self, kernel_name: str = BIG_KERNEL) -> KernelInstallPlan:
+    def _missing_drivers(self, kernel_name: str, packages: list[str]) -> list[str]:
+        """The driver modules the running kernel has that *kernel_name* would
+        start without: neither in *packages* nor installed, and not built by
+        DKMS, which needs the kernel's headers."""
+        running = self.get_running_kernel_package()
+        if not running:
+            return []
+        installed = {p["name"] for p in self.package_manager.get_installed_packages()}
+        present = installed.union(packages)
+        builds = f"{kernel_name}-headers" in present
+        missing = []
+        for module in self._kernel_module_packages(running):
+            suffix = module[len(running) :]
+            if not re.fullmatch(REQUIRED_MODULE_SUFFIX_RE, suffix):
+                continue
+            driver = suffix[1:].removesuffix("-open")
+            dkms = {f"{driver}-dkms", f"{driver}-open-dkms"}
+            target = f"{kernel_name}{suffix}"
+            if target not in present and not (builds and dkms & installed):
+                missing.append(target)
+        return missing
+
+    def _plan_big_kernel(self, kernel_name: str) -> KernelInstallPlan:
         """A BigLinux kernel + its headers + the running kernel's modules.
 
-        kernel_name is a series (linux-big73) or the linux-big metapackage,
-        which has a metapackage per module too. Modules the machine depends
-        on (NVIDIA, broadcom-wl, bbswitch) must exist for it, otherwise it would boot without the driver: in
-        that case installation is not offered. NVIDIA modules also require
-        the exact installed nvidia-utils version.
+        kernel_name is a series (linux-big73) or a kernel metapackage
+        (linux-big, linux-big-lts), which has a metapackage per module too.
+        Modules the machine depends on (NVIDIA, broadcom-wl, bbswitch) must
+        exist for it, otherwise it would boot without the driver: in that case
+        installation is not offered. NVIDIA modules also require the exact
+        installed nvidia-utils version.
         """
         repo = fetch_repo_package_set()
         headers = f"{kernel_name}-headers"
@@ -851,13 +1000,8 @@ class KernelManager(BaseManager):
         # here (the command line checks it in kernel_cli before Pamac).
         running = self.running_kernel_in(packages)
         if running:
-            self._logger.warning("Refusing to remove the running kernel: %s", running)
-            self._output(
-                output_callback,
-                _(
-                    "{} is the running kernel. Start the computer with another kernel to remove it."
-                ).format(running),
-            )
+            self._logger.warning("Refusing to remove %s", running)
+            self._output(output_callback, running.refusal)
             if complete_callback:
                 complete_callback(False)
             return

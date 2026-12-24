@@ -16,6 +16,7 @@ SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
 # NVIDIA unloaded and nouveau never bound (a failed probe).
 UNBOUND = [PciDevice("0000:01:00.0", "10de", "28a0", VGA)]
+INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, driver="i915")
 
 
 def _leave_fallback_state(root: Path) -> None:
@@ -165,6 +166,7 @@ class TestDisplayFailed(unittest.TestCase):
         fell_back=None,
         after=None,
         recorded=None,
+        initramfs=True,
     ):
         """``fell_back``: what the nouveau fallback returns, None when it must
         not run; ``after``: the cards it leaves."""
@@ -174,6 +176,15 @@ class TestDisplayFailed(unittest.TestCase):
             if live:
                 (Path(t) / "livefs-pkgs.txt").touch()
             (Path(t) / "display-manager.service").symlink_to(display_manager)
+            vulkan = Path(t) / "nvidia-vulkan.env"
+            self.vulkan_hidden = None
+
+            def run(cmd):
+                calls.append(cmd)
+                if cmd[:2] == ["systemctl", "restart"]:
+                    self.vulkan_hidden = vulkan.exists()
+                return initramfs or cmd[0] != "mkinitcpio"
+
             safe = Path(t) / "safe-video.env"
             if safe_video:
                 safe.write_text("earlier\n")
@@ -207,6 +218,7 @@ class TestDisplayFailed(unittest.TestCase):
                 if recorded
                 else contextlib.nullcontext(),
                 patch.object(gpu_fallback, "persist", return_value=[]) as persist,
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_settle"),
                 patch.object(gpu_cli, "_error"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
@@ -215,11 +227,12 @@ class TestDisplayFailed(unittest.TestCase):
                     "scan_pci",
                     side_effect=lambda: after if fb.called else scans,
                 ),
-                patch.object(
-                    gpu_cli, "_run", side_effect=lambda c: calls.append(c) or True
-                ),
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
+                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
+                patch.object(gpu_cli, "_run", side_effect=run),
             ):
                 code = gpu_cli._display_failed()
+                self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
             self.persisted = persist.called
             self.safe_video = safe.read_text() if safe.exists() else None
             sddm = safe.with_name("sddm.conf")
@@ -324,6 +337,17 @@ class TestDisplayFailed(unittest.TestCase):
                 bound = kwargs.get("after") is ON_NOUVEAU
                 self.assertEqual(self.safe_video is None, bound)
                 self.assertEqual(self.persisted, bound)
+                # The restarted login screen reads it as it starts.
+                self.assertEqual(self.vulkan_hidden, bound)
+
+    def test_failed_initramfs_after_nouveau_first_is_owed(self):
+        code, _calls = self._run(
+            installed=frozenset({"nvidia-470xx-utils"}),
+            fell_back=True,
+            after=ON_NOUVEAU,
+            initramfs=False,
+        )
+        self.assertEqual((code, self.owed), (0, True))
 
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)
@@ -349,8 +373,21 @@ class TestNouveauFallback(unittest.TestCase):
     """LightDM and the display managers that do not read the software settings."""
 
     def _run(
-        self, *, switched, live=False, persisted=None, initramfs=True, fell_back=True
+        self,
+        *,
+        switched,
+        live=False,
+        persisted=None,
+        initramfs=True,
+        fell_back=True,
+        after=None,
+        connector="connected",
+        blocked=False,
+        owed=False,
     ):
+        """``after``: the cards the fallback leaves, by ``switched`` when None;
+        ``connector``: the integrated GPU's; ``blocked``: a block an earlier
+        boot kept is lifted when asked."""
         calls = []
 
         def run(cmd):
@@ -358,35 +395,110 @@ class TestNouveauFallback(unittest.TestCase):
             return initramfs or cmd[0] != "mkinitcpio"
 
         with TemporaryDirectory() as t:
+            vulkan = Path(t) / "nvidia-vulkan.env"
+            self.vulkan_hidden = None
+
+            def restart_display_manager():
+                self.vulkan_hidden = vulkan.exists()
+
             marker = Path(t) / "livefs-pkgs.txt"
             if live:
                 marker.touch()
+            port = Path(t) / INTEL.slot / "drm/card1/card1-HDMI-A-1"
+            port.mkdir(parents=True)
+            (port / "status").write_text(connector + "\n")
+            if owed:
+                (Path(t) / "owed").touch()
+
+            def clear_persisted(_root):
+                calls.append(["lift"])
+                self.marked_first = (Path(t) / "owed").exists()
+                return []
+
             with (
                 patch.object(gpu_cli, "LIVE_MARKER", marker),
+                patch.object(gpu_fallback, "PCI_DEVICES", Path(t)),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
+                patch.object(
+                    gpu_fallback,
+                    "PERSIST_MODPROBE",
+                    str(Path(t) / ("." if blocked else "no-block")),
+                ),
                 patch.object(
                     gpu_fallback, "persist", return_value=["persisted"]
                 ) as persist,
+                patch.object(
+                    gpu_fallback,
+                    "clear_persisted",
+                    side_effect=clear_persisted if blocked else lambda _root: [],
+                ),
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back),
                 patch.object(
                     gpu_cli.gpu,
                     "scan_pci",
-                    return_value=ON_NOUVEAU if switched else ON_NVIDIA,
+                    return_value=after or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
-                patch.object(gpu_cli, "_restart_display_manager") as restart,
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
+                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
+                patch.object(
+                    gpu_cli,
+                    "_restart_display_manager",
+                    side_effect=restart_display_manager,
+                ) as restart,
                 patch.object(gpu_cli, "_run", side_effect=run),
             ):
                 code = gpu_cli._nouveau_fallback("no login screen")
+                self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
         return code, calls, persist.called, restart.called
 
     def test_switch_restarts_and_persists(self):
         code, calls, persisted, restarted = self._run(switched=True)
         self.assertEqual((code, persisted, restarted), (0, True, True))
+        self.assertTrue(self.vulkan_hidden)
         self.assertEqual(calls, [["mkinitcpio", "-P"]])
+
+    def test_unbound_nouveau_gives_nvidia_back(self):
+        """Guards: recovery: a kept block would leave NVIDIA out of every later
+        boot of a card nouveau does not drive, and refuses the modprobe."""
+        reload_nvidia = [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
+        for cards, live, blocked in (
+            (UNBOUND, False, False),
+            (UNBOUND, True, False),
+            (UNBOUND, False, True),
+            ([INTEL, *UNBOUND], False, False),  # no monitor on it
+        ):
+            with self.subTest(cards=len(cards), live=live, blocked=blocked):
+                code, calls, persisted, restarted = self._run(
+                    switched=True,
+                    after=cards,
+                    live=live,
+                    connector="disconnected",
+                    blocked=blocked,
+                )
+                self.assertEqual(
+                    (code, persisted, restarted), (gpu_cli.EXIT_FAILED, False, False)
+                )
+                self.assertEqual(calls, [["lift"]] * blocked + reload_nvidia)
+                self.assertEqual(self.owed, blocked)
+                if blocked:
+                    self.assertTrue(self.marked_first)
+
+    def test_unbound_nouveau_leaves_the_screen_to_another_card(self):
+        for live, rebuilds in ((False, [["mkinitcpio", "-P"]]), (True, [])):
+            with self.subTest(live=live):
+                code, calls, persisted, restarted = self._run(
+                    switched=True, after=[INTEL, *UNBOUND], live=live
+                )
+                self.assertEqual((code, calls), (0, rebuilds))
+                self.assertEqual((persisted, restarted), (not live, True))
+                self.assertTrue(self.vulkan_hidden)
 
     def test_live_switch_persists_nothing(self):
         code, calls, persisted, restarted = self._run(switched=True, live=True)
         self.assertEqual((code, calls, persisted, restarted), (0, [], False, True))
+        self.assertTrue(self.vulkan_hidden)
 
     def test_stuck_once_reboots_once(self):
         code, calls, _, restarted = self._run(switched=False)
@@ -394,14 +506,31 @@ class TestNouveauFallback(unittest.TestCase):
         self.assertEqual(calls, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])
         self.assertFalse(restarted)
 
-    def test_stuck_again_never_reboots(self):
-        code, calls, _, _ = self._run(switched=False, persisted="earlier")
-        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+    def test_stuck_again_reboots_only_after_an_owed_rebuild(self):
+        """Guards: recovery: an owed rebuild is why NVIDIA still came up; once
+        it is done, a restart that changes nothing would loop."""
+        rebuild, reboot = ["mkinitcpio", "-P"], ["systemctl", "reboot"]
+        for owed, initramfs, code, commands, owed_after in (
+            (False, True, gpu_cli.EXIT_FAILED, [], False),
+            (True, True, gpu_cli.EXIT_OK, [rebuild, reboot], False),
+            (True, False, gpu_cli.EXIT_FAILED, [rebuild], True),
+        ):
+            with self.subTest(owed=owed, initramfs=initramfs):
+                result, calls, _, _ = self._run(
+                    switched=False, persisted="earlier", owed=owed, initramfs=initramfs
+                )
+                self.assertEqual((result, calls), (code, commands))
+                self.assertEqual(self.owed, owed_after)
 
     def test_failed_initramfs_blocks_reboot(self):
         code, calls, _, _ = self._run(switched=False, initramfs=False)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertNotIn(["systemctl", "reboot"], calls)
+        self.assertTrue(self.owed)
+
+    def test_failed_initramfs_after_the_switch_is_owed(self):
+        code, _calls, _, restarted = self._run(switched=True, initramfs=False)
+        self.assertEqual((code, restarted, self.owed), (0, True, True))
 
     def test_live_session_never_reboots(self):
         code, calls, persisted, _ = self._run(switched=False, live=True)
@@ -582,7 +711,7 @@ class TestInstallClearsTheFallback(unittest.TestCase):
             args = argparse.Namespace(root=root, pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):

@@ -3,7 +3,7 @@
 # login screen's and the session's: Mesa's software settings when the display
 # only came up drawn in software (big-driver-manager-cli gpu display-check or
 # display-failed), and NVIDIA's Vulkan driver hidden when no GPU is on the
-# nvidia module (gpu boot).
+# nvidia module (gpu boot, or nouveau taking over later).
 grep -hv '^#' /run/big-driver-manager/safe-video.env \
     /run/big-driver-manager/nvidia-vulkan.env 2>/dev/null
 exit 0

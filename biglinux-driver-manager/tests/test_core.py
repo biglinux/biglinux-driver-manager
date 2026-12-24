@@ -12,6 +12,7 @@ Unit tests for core functionality covering:
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -413,6 +414,17 @@ class TestPackageManager(unittest.TestCase):
         self.assertEqual(packages[0]["version"], "6.12.10-1")
         self.assertEqual(packages[1]["name"], "mesa")
 
+    @patch("subprocess.run")
+    def test_failed_list_is_reported(self, mock_run):
+        from core.package_manager import PackageManager
+        from core.subprocess_env import CommandError
+
+        mock_run.return_value = MagicMock(
+            returncode=1, stdout="", stderr="error: could not open database\n"
+        )
+        with self.assertRaisesRegex(CommandError, "could not open database"):
+            PackageManager().get_installed_packages()
+
 
 class TestParseStatus(unittest.TestCase):
     """Tests for BaseManager._parse_status."""
@@ -607,9 +619,13 @@ class TestProgressDialogRunningState(unittest.TestCase):
     class _FakeLabel:
         def __init__(self):
             self.text = None
+            self.visible = True
 
         def set_text(self, text):
             self.text = text
+
+        def set_visible(self, visible):
+            self.visible = visible
 
     class _FakeBuffer:
         def __init__(self):
@@ -684,10 +700,14 @@ class TestProgressDialogRunningState(unittest.TestCase):
                 dialog._show_result_idle(success, "Result")
                 self.assertEqual(dialog._icon_stack.name, icon)
                 self.assertEqual(dialog._status_label.text, "Result")
+                # "Installing linux612" is over.
+                self.assertFalse(dialog._title_label.visible)
                 self.assertTrue(dialog._close_btn.visible)
                 self.assertTrue(dialog._can_close)
                 # A failure opens the details to show why.
                 self.assertEqual(bool(dialog._terminal_expander.expanded), not success)
+                dialog.show_progress("Next")
+                self.assertTrue(dialog._title_label.visible)
 
 
 class TestRetryableError(unittest.TestCase):
@@ -748,63 +768,50 @@ class TestRetryDelays(unittest.TestCase):
 
 
 class TestObsoleteKernels(unittest.TestCase):
-    """Tests for KernelManager.get_obsolete_kernels."""
+    """Tests for KernelManager.compute_obsolete_kernels."""
 
-    def _make_manager(self):
-        with patch("core.kernel_manager.get_logger"):
-            from core.kernel_manager import KernelManager
+    def _obsolete(self, installed, available, running):
+        from core.kernel_manager import KernelManager
 
-            mgr = KernelManager()
-            return mgr
+        return KernelManager.compute_obsolete_kernels(installed, available, running)
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_obsolete_detected(self, mock_inst, mock_avail, mock_running):
-        mock_running.return_value = "linux612"
-        mock_inst.return_value = [
-            {"name": "linux612", "version": "6.12.10", "installed": True},
-            {"name": "linux510", "version": "5.10.0", "installed": True},
-        ]
-        mock_avail.return_value = [
-            {"name": "linux612", "version": "6.12.10"},
-            {"name": "linux614", "version": "6.14.1"},
-        ]
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+    def test_obsolete_detected(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux510", "version": "5.10.0", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
         self.assertEqual(len(obsolete), 1)
         self.assertEqual(obsolete[0]["name"], "linux510")
         self.assertTrue(obsolete[0].get("obsolete"))
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_running_kernel_not_flagged(self, mock_inst, mock_avail, mock_running):
+    def test_running_kernel_not_flagged(self):
         """Running kernel should never be flagged obsolete even if not in repos."""
-        mock_running.return_value = "linux510"
-        mock_inst.return_value = [
-            {"name": "linux510", "version": "5.10.0", "installed": True},
-        ]
-        mock_avail.return_value = []
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+        obsolete = self._obsolete(
+            [{"name": "linux510", "version": "5.10.0", "installed": True}],
+            [{"name": "linux612", "version": "6.12.10"}],
+            "linux510",
+        )
         self.assertEqual(len(obsolete), 0)
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_no_obsolete_when_all_available(self, mock_inst, mock_avail, mock_running):
-        mock_running.return_value = "linux612"
-        mock_inst.return_value = [
-            {"name": "linux612", "version": "6.12.10", "installed": True},
-            {"name": "linux614", "version": "6.14.1", "installed": True},
-        ]
-        mock_avail.return_value = [
-            {"name": "linux612", "version": "6.12.10"},
-            {"name": "linux614", "version": "6.14.1"},
-        ]
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+    def test_no_obsolete_when_all_available(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux614", "version": "6.14.1", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
         self.assertEqual(len(obsolete), 0)
 
 
@@ -849,8 +856,64 @@ class TestThreadLauncherInjection(unittest.TestCase):
     def test_default_launcher(self):
         from core.base_manager import BaseManager
 
-        mgr = BaseManager()
-        self.assertEqual(mgr._thread_launcher, BaseManager._default_launcher)
+        done = threading.Event()
+        ran_on = []
+
+        def work(value):
+            ran_on.append((value, threading.current_thread()))
+            done.set()
+
+        BaseManager()._thread_launcher(work, ("value",))
+        self.assertTrue(done.wait(5))
+        self.assertEqual(ran_on[0][0], "value")
+        self.assertIsNot(ran_on[0][1], threading.current_thread())
+
+    def test_operation_error_ends_it(self):
+        from core.base_manager import BaseManager
+        from core.kernel_manager import KernelManager
+
+        kernels = KernelManager()
+        kernels._lts_versions = []  # else asked of kernel.org
+        # Each operation fails at the first question it asks the system.
+        operations = (
+            (
+                BaseManager(),
+                "_wait_for_pamac",
+                lambda mgr, **on: mgr.run_pamac_installer(["mesa"], **on),
+            ),
+            (
+                BaseManager(),
+                "_run_single_attempt",
+                lambda mgr, **on: mgr.run_cli_command(
+                    ["gpu", "configure"], None, operation_name="setup", **on
+                ),
+            ),
+            (
+                kernels,
+                "running_kernel_in",
+                lambda mgr, **on: mgr.remove_kernels([{"name": "linux612"}], **on),
+            ),
+        )
+        for manager, question, operation in operations:
+            with (
+                self.subTest(question=question),
+                patch.object(manager, question, side_effect=OSError("disk error")),
+                self.assertLogs(level="ERROR"),
+            ):
+                done = threading.Event()
+                results, output = [], []
+
+                def complete(ok, results=results, done=done):
+                    results.append(ok)
+                    done.set()
+
+                operation(
+                    manager, output_callback=output.append, complete_callback=complete
+                )
+                self.assertTrue(done.wait(5), "never ended")
+                self.assertEqual(results, [False])
+                self.assertIn("disk error", manager.last_error_hint)
+                self.assertIn("disk error", "".join(output))
 
     def test_custom_launcher(self):
         from core.base_manager import BaseManager

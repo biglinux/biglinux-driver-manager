@@ -112,14 +112,20 @@ class TestState(unittest.TestCase):
 
     def test_record_not_a_small_file_is_refused(self):
         """Guards: security refusal: a FIFO would hang the card's refresh and
-        a link or a huge file would be read in its place."""
+        a link or a huge file would be read in its place. Each holds a record
+        that would be accepted in a small regular file."""
         root = _temporary_dir(self)
         target = root / "target.json"
         target.write_text('{"key": "enrolled"}', encoding="utf-8")
         (root / "link.json").symlink_to(target)
-        os.mkfifo(root / "fifo.json")
+        fifo = root / "fifo.json"
+        os.mkfifo(fifo)
+        writer = os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
+        self.addCleanup(os.close, writer)
+        os.write(writer, target.read_bytes())
         (root / "huge.json").write_text(
-            '{"key": "' + "x" * secureboot._RECORD_MAX_SIZE + '"}', encoding="utf-8"
+            target.read_text(encoding="utf-8") + " " * secureboot._RECORD_MAX_SIZE,
+            encoding="utf-8",
         )
         with (
             patch.object(secureboot, "_RECORD_OWNER", os.getuid()),
@@ -276,6 +282,15 @@ class TestManager(unittest.TestCase):
         manager.enable()
         manager.disable()
         self.assertEqual(calls, [([PACKAGE], []), ([], [PACKAGE])])
+
+    def test_not_offered_where_the_firmware_has_no_secure_boot(self):
+        manager, _calls = self.manager()
+        root = _temporary_dir(self)
+        with (
+            patch.object(secureboot, "_EFI_DIR", root),
+            patch.object(secureboot, "_SECURE_BOOT_VAR", root / "SecureBoot"),
+        ):
+            self.assertEqual(manager.current_state(), UNAVAILABLE)
 
     def test_current_state_reads_the_machine(self):
         manager, _calls = self.manager(installed={PACKAGE})

@@ -13,6 +13,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 
@@ -62,6 +63,12 @@ def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
     dialog.present(parent)
 
 
+SECURE_BOOT_NOTICE = _(
+    "Secure Boot is on and blocks drivers compiled on this computer: "
+    "this driver will only work with Secure Boot turned off."
+)
+
+
 def install_confirm_body(
     package: str, in_repo: bool | None, kernel_driver: str = ""
 ) -> str:
@@ -77,6 +84,8 @@ def install_confirm_body(
             "work around a specific problem — it may conflict with the "
             "built-in one."
         ).format(kernel_driver)
+    if "dkms" in package and secure_boot_enabled():
+        body += "\n\n" + SECURE_BOOT_NOTICE
     if in_repo is False:
         body += "\n\n" + AUR_NOTICE
     return body
@@ -109,13 +118,16 @@ class PackageOperationMixin:
         """
         if self.progress_dialog:
             self.progress_dialog.show_progress(title)
-        run(
-            status_callback=self._op_status,
-            output_callback=self._op_output,
-            complete_callback=lambda ok: GLib.idle_add(
-                self._op_complete, manager, ok, on_done
-            ),
-        )
+        try:
+            run(
+                status_callback=self._op_status,
+                output_callback=self._op_output,
+                complete_callback=lambda ok: GLib.idle_add(
+                    self._op_complete, manager, ok, on_done
+                ),
+            )
+        except Exception as error:  # noqa: BLE001 - shown in the open dialog
+            on_done(False, f"{type(error).__name__}: {error}")
 
     # ProgressDialog marshals these to the main loop itself, so they are
     # safe to call from the worker thread.
@@ -230,6 +242,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         if self._planning_button is not None:
             return
         label = button.get_label() or ""
+        focused = button.has_focus()
         self._planning_button = button
         button.set_sensitive(False)
         button.set_child(Adw.Spinner())
@@ -249,6 +262,10 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             self._planning_button = None
             button.set_label(label)
             button.set_sensitive(True)
+            # Lost while insensitive, unless the person moved it; the dialog
+            # gives it back on closing.
+            if focused and button.get_mapped() and window.focus_lost():
+                button.grab_focus()
             callback(value)
             return GLib.SOURCE_REMOVE
 

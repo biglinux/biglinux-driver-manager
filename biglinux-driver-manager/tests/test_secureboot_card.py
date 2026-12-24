@@ -121,6 +121,14 @@ class TestSecureBootCard(unittest.TestCase):
                 self.assertEqual(bool(progress.errors), not ready)
                 self.assertEqual(self.card._state, after)
 
+    def test_setup_left_off_is_a_failure(self):
+        self.card.refresh = MagicMock(
+            side_effect=lambda then=None: then and then(self.sb.OFF)
+        )
+        progress = self._run(self.sb.OFF, success=True)
+        self.assertEqual(progress.success, [])
+        self.assertIn("Could not change", str(progress.errors))
+
     def test_enrolled_key_promises_no_blue_screen(self):
         # Set up again with the key already enrolled: what is left is the
         # firmware switch, or nothing, never the blue screen.

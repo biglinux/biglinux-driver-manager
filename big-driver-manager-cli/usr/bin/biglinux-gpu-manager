@@ -13,8 +13,9 @@ hybrid | nvidia | integrated)
     exec /usr/bin/big-driver-manager-cli gpu mode "$1"
     ;;
 "")
-    mode=$(/usr/bin/big-driver-manager-cli gpu status --json 2>/dev/null |
-        sed -n 's/.*"mode": *"\([a-z]*\)".*/\1/p')
+    # An unread status is not an unrecorded mode: hybrid would replace it.
+    mode=$(/usr/bin/big-driver-manager-cli gpu status --json |
+        sed -n 's/.*"mode": *"\([a-z]*\)".*/\1/p') || exit 1
     exec /usr/bin/big-driver-manager-cli gpu mode "${mode:-hybrid}"
     ;;
 *)

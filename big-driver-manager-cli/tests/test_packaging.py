@@ -32,6 +32,34 @@ class TestUnits(unittest.TestCase):
         self.assertIn("grep -qsx 0x10de /sys/bus/pci/devices/*/vendor", unit)
 
 
+class TestMhwdGpuStandIn(unittest.TestCase):
+    """nvidia-utils calls mhwd-gpu from its scripts, mhwd installed or not."""
+
+    def _run(self, *args, mhwd=False):
+        with TemporaryDirectory() as t:
+            real = Path(t, "real")
+            script = Path(t, "mhwd-gpu")
+            text = (ROOT / "usr/local/bin/mhwd-gpu").read_text()
+            script.write_text(text.replace("/usr/bin/mhwd-gpu", str(real)))
+            script.chmod(0o755)
+            if mhwd:
+                real.write_text('#!/bin/sh\necho "real $*"\nexit 7\n')
+                real.chmod(0o755)
+            return subprocess.run(
+                [script, *args], capture_output=True, text=True, check=False
+            )
+
+    def test_only_the_check_passes_without_mhwd(self):
+        self.assertEqual(self._run("--check").returncode, 0)
+        for args in ((), ("--setmod", "nvidia"), ("--check", "--status")):
+            with self.subTest(args):
+                self.assertEqual(self._run(*args).returncode, 1)
+
+    def test_installed_mhwd_answers(self):
+        done = self._run("--setmod", "nvidia", mhwd=True)
+        self.assertEqual((done.returncode, done.stdout), (7, "real --setmod nvidia\n"))
+
+
 class TestDisplayGuardUnits(unittest.TestCase):
     def test_guard_does_not_hold_graphical_target_back(self):
         unit = (UNITS / "big-driver-manager-display-check.service").read_text()
@@ -96,6 +124,25 @@ class TestDisplayGuardUnits(unittest.TestCase):
             self.assertIn(
                 f"EnvironmentFile=-{gpu_fallback.SAFE_VIDEO}", drop_in.read_text()
             )
+
+    def test_restarted_login_screens_hide_the_nvidia_vulkan_driver(self):
+        """nouveau can take the card after the greeter's user manager started,
+        which then never runs the environment generator again."""
+        from core import gpu_fallback
+
+        user = ROOT / "usr/lib/systemd/user"
+        for drop_in in (
+            UNITS / "sddm.service.d",
+            user / "org.gnome.Shell@.service.d",
+            user / "plasma-login.service.d",
+            user / "plasma-login-kwin_wayland.service.d",
+            user / "plasma-wallpaper.service.d",
+        ):
+            with self.subTest(drop_in.name):
+                self.assertIn(
+                    f"EnvironmentFile=-{gpu_fallback.NVIDIA_VULKAN_ENV}",
+                    (drop_in / "big-driver-manager.conf").read_text(),
+                )
 
     def test_seat_login_shells_read_the_safe_video_settings(self):
         from core import gpu_fallback

@@ -103,7 +103,7 @@ _CATEGORY_DEFS = [
         "webcam",
         "camera-web-symbolic",
         _("Webcam"),
-        _("Webcam device firmware."),
+        _("Webcam drivers and firmware."),
     ),
     (
         "touchscreen",
@@ -133,11 +133,11 @@ _CATEGORY_DEFS = [
         "other",
         "application-x-firmware-symbolic",
         _("Other"),
-        _("Additional firmware packages."),
+        _("Additional drivers and firmware."),
     ),
 ]
 
-_MODULE_ERROR_CATEGORIES = {"wifi", "ethernet", "bluetooth"}
+_MODULE_ERROR_CATEGORIES = {"wifi", "ethernet", "bluetooth", "webcam", "other"}
 _FIRMWARE_ERROR_CATEGORIES = {
     "wifi",
     "bluetooth",
@@ -195,8 +195,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         # handled in order once the category pages are populated.
         self._pending_installs: list[str] = []
         self._categories_ready = False
+        # Pages whose detection failed, and category pages that show it.
+        self._failed_pages: set[str] = set()
+        self._failed_categories: set[str] = set()
         self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
         self._sidebar_syncing = False
+        # A refresh rebuilds the page, focused control included.
+        self._refocus_page = False
         self._build_ui()
         GLib.idle_add(self._start_detection)
 
@@ -226,6 +231,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         # Progress dialog
         self.progress_dialog = ProgressDialog(self)
         self.connect("notify::visible-dialog", self._on_visible_dialog_changed)
+        self.connect("notify::focus-widget", self._queue_page_focus)
         self._installed_page.set_progress_dialog(self.progress_dialog)
         self.mesa_section.set_progress_dialog(self.progress_dialog)
         self.kernel_section.set_progress_dialog(self.progress_dialog)
@@ -380,7 +386,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             )
             self._category_sections[cat_id] = section
 
-        # Replaces every page while detection has failed as a whole.
+        # Replaces each page whose detection failed.
         failed_page = Adw.StatusPage()
         failed_page.set_icon_name("dialog-error-symbolic")
         failed_page.set_title(_("Detection Error"))
@@ -511,19 +517,25 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._select_sidebar_page(page_id)
 
     def _select_sidebar_page(self, page_id: str) -> None:
+        # The person's choice also says where the focus goes.
+        self._refocus_page = False
         self._sidebar_syncing = True
         try:
             for current_page, button in self._sidebar_buttons.items():
                 button.set_active(current_page == page_id)
             self._stack.set_visible_child_name(page_id)
-            self._show_all_box.set_visible(
-                page_id in self._DRIVER_PAGES
-                and self._content_state.get_visible_child_name() == "pages"
-            )
+            self._show_page_state()
             # On collapsed split view, show content pane
             self._split_view.set_show_content(True)
         finally:
             self._sidebar_syncing = False
+
+    def _show_page_state(self) -> None:
+        """The current page, or the error that replaces it."""
+        page = self._stack.get_visible_child_name()
+        failed = page in self._failed_pages
+        self._content_state.set_visible_child_name("failed" if failed else "pages")
+        self._show_all_box.set_visible(page in self._DRIVER_PAGES and not failed)
 
     def _navigate_to(self, page_name: str) -> None:
         """Navigate to a page (used by home page action rows)."""
@@ -553,16 +565,60 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         return False
 
     def refresh_data_async(self) -> None:
-        """Queue a full data refresh after a successful operation."""
+        """Queue a full data refresh, asked for by the page shown."""
+        self._refocus_page = True
         GLib.idle_add(self._start_detection)
 
     def _show_detection_failed(self) -> bool:
-        self._content_state.set_visible_child_name("failed")
-        self._show_all_box.set_visible(False)
+        self._note_page_focus()
+        self._failed_pages = set(self._sidebar_buttons)
+        self._show_page_state()
+        self._queue_page_focus()
         return False
 
-    def _on_retry_detection(self, _button: Gtk.Button) -> None:
-        self._content_state.set_visible_child_name("pages")
+    def _focus_in_page(self) -> bool:
+        focus = self.get_focus()
+        return focus is not None and focus.is_ancestor(self._content_state)
+
+    def focus_lost(self) -> bool:
+        """The focused control went away or insensitive: GTK then moves the
+        focus to the sidebar's first button or the page's scrolled area.
+        Anywhere else the person put it."""
+        focus = self.get_focus()
+        return (
+            focus is None
+            or focus is self._sidebar_buttons["welcome"]
+            or isinstance(focus, Gtk.ScrolledWindow)
+        )
+
+    def _note_page_focus(self) -> None:
+        self._refocus_page = self._refocus_page or self._focus_in_page()
+
+    def _queue_page_focus(self, *_args) -> None:
+        if self._refocus_page:
+            # After the layout: the page's new controls have no place before it.
+            GLib.idle_add(self._restore_page_focus, priority=GLib.PRIORITY_LOW)
+
+    def _restore_page_focus(self) -> bool:
+        """Put the focus a refresh took from the page back in it, once no
+        dialog holds it: a closed one does until its animation ends."""
+        focus = self.get_focus()
+        in_dialog = self.get_visible_dialog() is not None or (
+            focus is not None and focus.get_ancestor(Adw.Dialog) is not None
+        )
+        if not self._refocus_page or self._detection_in_progress or in_dialog:
+            return GLib.SOURCE_REMOVE
+        self._refocus_page = False
+        if self.focus_lost() and not self._content_state.child_focus(
+            Gtk.DirectionType.TAB_FORWARD
+        ):
+            page = self._stack.get_visible_child_name()
+            self._sidebar_buttons[page].grab_focus()
+        return GLib.SOURCE_REMOVE
+
+    def _on_retry_detection(self, *_args) -> None:
+        self._failed_pages = set()
+        self._home.show_checking()
         self._select_sidebar_page(self._stack.get_visible_child_name() or "welcome")
         self.refresh_data_async()
 
@@ -570,6 +626,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         from concurrent.futures import ThreadPoolExecutor
 
         category_errors: set[str] = set()
+        failed_pages: set[str] = set()
         # The video page reads the shared installed-package cache: filled
         # here, off the main loop, so its rows spawn no pacman.
         packages = PackageManager.get_default()
@@ -583,6 +640,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 category_errors.update(
                     {cat_id for cat_id, *_rest in _CATEGORY_DEFS if cat_id != "video"}
                 )
+                failed_pages.add("installed")
 
             # Phase 1: run independent I/O tasks in parallel
             with ThreadPoolExecutor(max_workers=8) as pool:
@@ -599,27 +657,36 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 km = KernelManager()
                 fut_kernels = pool.submit(km.get_available_kernels)
 
+                # Every page says what is installed: without that list none
+                # has an answer.
+                installed_pkgs = fut_installed.result()
                 devices = _future_result_or_fallback(
-                    fut_devices, [], self._logger, "Device detection"
+                    fut_devices, None, self._logger, "Device detection"
                 )
-                installed_pkgs = _future_result_or_fallback(
-                    fut_installed, set(), self._logger, "Installed package scan"
-                )
+                if devices is None:
+                    devices = []
+                    category_errors.update(_MODULE_ERROR_CATEGORIES)
                 video_drivers = _future_result_or_fallback(
-                    fut_video, [], self._logger, "Video driver detection"
+                    fut_video, None, self._logger, "Video driver detection"
                 )
+                if video_drivers is None:
+                    video_drivers = []
+                    failed_pages.update({"video", "installed"})
                 gpu_info = _future_result_or_fallback(
-                    fut_gpu,
-                    {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []},
-                    self._logger,
-                    "GPU detection",
+                    fut_gpu, None, self._logger, "GPU detection"
                 )
+                if gpu_info is None:
+                    gpu_info = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
+                    failed_pages.add("video")
                 is_vm = _future_result_or_fallback(
                     fut_vm, False, self._logger, "VM detection"
                 )
                 available_kernels = _future_result_or_fallback(
-                    fut_kernels, [], self._logger, "Kernel availability scan"
+                    fut_kernels, None, self._logger, "Kernel availability scan"
                 )
+                if available_kernels is None:
+                    available_kernels = []
+                    failed_pages.add("kernel")
                 repo_pkgs = _future_result_or_fallback(
                     fut_repo, set(), self._logger, "Repository package scan"
                 )
@@ -638,11 +705,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Module matching failed: %s", exc)
                 category_errors.update(_MODULE_ERROR_CATEGORIES)
+                failed_pages.add("installed")
             try:
                 match_firmware(db, installed_cache=installed_pkgs)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Firmware matching failed: %s", exc)
                 category_errors.update(_FIRMWARE_ERROR_CATEGORIES)
+                failed_pages.add("installed")
             try:
                 update_peripheral_install_status(db, installed_cache=installed_pkgs)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
@@ -655,11 +724,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Running kernel detection failed: %s", exc)
                 running_pkg = ""
+                failed_pages.update({"kernel", "installed"})
             try:
                 installed_kernels = km.get_installed_kernels()
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Installed kernel scan failed: %s", exc)
                 installed_kernels = []
+                failed_pages.update({"kernel", "installed"})
             obsolete_kernels = KernelManager.compute_obsolete_kernels(
                 installed_kernels, available_kernels, running_pkg
             )
@@ -670,9 +741,11 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Mesa driver scan failed: %s", exc)
                 mesa_drivers = []
+                failed_pages.update({"video", "installed"})
 
             def _populate_phase1() -> bool:
                 """Home, kernel, mesa — lightweight, show content fast."""
+                self._note_page_focus()
                 try:
                     _fill_phase1()
                 except Exception:
@@ -691,51 +764,55 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                     repo_pkgs=repo_pkgs,
                     sync_age=sync_age,
                     problem=problem,
+                    incomplete=bool(category_errors or failed_pages),
                 )
-                self.kernel_section.set_preloaded_data(
-                    available_kernels,
-                    running_pkg,
-                    obsolete_kernels,
-                )
-                self.mesa_section.set_is_vm(is_vm)
-                self.mesa_section.set_preloaded_data(
-                    mesa_drivers,
-                    gpu_info,
-                    video_drivers,
-                    repo_set=repo_pkgs,
-                )
+                if "kernel" not in failed_pages:
+                    self.kernel_section.set_preloaded_data(
+                        available_kernels,
+                        running_pkg,
+                        obsolete_kernels,
+                        km.repository_errors,
+                    )
+                if "video" not in failed_pages:
+                    self.mesa_section.set_is_vm(is_vm)
+                    self.mesa_section.set_preloaded_data(
+                        mesa_drivers,
+                        gpu_info,
+                        video_drivers,
+                        repo_set=repo_pkgs,
+                    )
 
             def _populate_phase2() -> bool:
                 """Category sections — heavier (printers/scanners)."""
+                self._note_page_focus()
                 try:
                     _fill_phase2()
                 except Exception:
                     self._logger.exception("Showing the detection results failed")
                     return self._show_detection_failed()
-                if self._content_state.get_visible_child_name() == "failed":
-                    # A refresh queued behind a failed detection succeeded;
-                    # nothing the person did, so the visible pane stays.
-                    self._content_state.set_visible_child_name("pages")
-                    page = self._stack.get_visible_child_name()
-                    self._show_all_box.set_visible(page in self._DRIVER_PAGES)
+                self._failed_pages = failed_pages
+                self._show_page_state()
+                self._queue_page_focus()
                 return False
 
             def _fill_phase2() -> None:
+                self._failed_categories = category_errors
                 self._populate_category_sections(db, category_errors)
                 if "ethernet" in self._category_sections:
                     self._category_sections["ethernet"].set_link_status(wired_links)
                 self._categories_ready = True
                 self._handle_pending_install()
-                self._installed_page.set_installed_data(
-                    modules=list(db.modules),
-                    firmware=list(db.firmware),
-                    printers=list(db.printers),
-                    scanners=list(db.scanners),
-                    kernels=installed_kernels,
-                    running_kernel=running_pkg,
-                    video_drivers=video_drivers,
-                    mesa_drivers=mesa_drivers,
-                )
+                if "installed" not in failed_pages:
+                    self._installed_page.set_installed_data(
+                        modules=list(db.modules),
+                        firmware=list(db.firmware),
+                        printers=list(db.printers),
+                        scanners=list(db.scanners),
+                        kernels=installed_kernels,
+                        running_kernel=running_pkg,
+                        video_drivers=video_drivers,
+                        mesa_drivers=mesa_drivers,
+                    )
                 # Start async network printer discovery
                 cat = self._category_sections
                 if "printer" in cat and "printer" not in category_errors:
@@ -831,7 +908,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         if "sound" in cat:
             _set_or_error("sound", db.get_firmware_by_category("sound"))
         if "webcam" in cat:
-            _set_or_error("webcam", db.get_firmware_by_category("webcam"))
+            _set_or_error(
+                "webcam",
+                [
+                    *db.get_modules_by_category("webcam"),
+                    *db.get_firmware_by_category("webcam"),
+                ],
+            )
         if "touchscreen" in cat:
             _set_or_error("touchscreen", db.get_firmware_by_category("touchscreen"))
         if "printer" in cat:
@@ -868,13 +951,21 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         repo_pkgs: set[str] | None = None,
         sync_age: float | None = None,
         problem: tuple[str, str, str] | None = None,
+        incomplete: bool = False,
     ) -> None:
-        """Populate the home dashboard with video recs, driver suggestions, and alerts."""
+        """Populate the home dashboard with video recs, driver suggestions, and
+        alerts; *incomplete* when part of the detection failed."""
         from ui.mesa_data import _get_recommendations, _intel_generations
         from ui.mesa_page import MesaSection as _Mesa
 
         home = self._home
         home.clear_alerts()  # refresh_data_async repopulates everything
+        if incomplete:
+            home.add_alert(
+                _("Hardware detection failed. Check system logs for details."),
+                action_label=_("Try Again"),
+                on_action=self._on_retry_detection,
+            )
 
         gpu_vendors = _Mesa._extract_gpu_vendors(gpu_info)
         active_mesa_id = ""
@@ -948,6 +1039,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self._pending_installs.append(package)
         if self._categories_ready:
             self._handle_pending_install()
+            # The device may have been plugged in after the last detection.
+            self.refresh_data_async()
 
     def _on_visible_dialog_changed(self, *_args) -> None:
         # A confirmation closes before its response handler opens the
@@ -974,7 +1067,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         present_message(
             self,
             _("Install Driver"),
-            _("{} is not among the drivers this program offers.").format(package),
+            _("Hardware detection failed. Check system logs for details.")
+            if self._failed_categories
+            else _("{} is not among the drivers this program offers.").format(package),
         )
 
     # ------------------------------------------------------------------
