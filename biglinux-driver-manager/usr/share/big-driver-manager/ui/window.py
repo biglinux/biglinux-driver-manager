@@ -200,6 +200,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._failed_categories: set[str] = set()
         self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
         self._sidebar_syncing = False
+        # A refresh rebuilds the page, focused control included.
+        self._refocus_page = False
         self._build_ui()
         GLib.idle_add(self._start_detection)
 
@@ -229,6 +231,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         # Progress dialog
         self.progress_dialog = ProgressDialog(self)
         self.connect("notify::visible-dialog", self._on_visible_dialog_changed)
+        self.connect("notify::focus-widget", self._queue_page_focus)
         self._installed_page.set_progress_dialog(self.progress_dialog)
         self.mesa_section.set_progress_dialog(self.progress_dialog)
         self.kernel_section.set_progress_dialog(self.progress_dialog)
@@ -560,13 +563,46 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         return False
 
     def refresh_data_async(self) -> None:
-        """Queue a full data refresh after a successful operation."""
+        """Queue a full data refresh, asked for by the page shown."""
+        self._refocus_page = True
         GLib.idle_add(self._start_detection)
 
     def _show_detection_failed(self) -> bool:
+        self._note_page_focus()
         self._failed_pages = set(self._sidebar_buttons)
         self._show_page_state()
+        self._queue_page_focus()
         return False
+
+    def _focus_in_page(self) -> bool:
+        focus = self.get_focus()
+        return focus is not None and focus.is_ancestor(self._content_state)
+
+    def _note_page_focus(self) -> None:
+        self._refocus_page = self._refocus_page or self._focus_in_page()
+
+    def _queue_page_focus(self, *_args) -> None:
+        if self._refocus_page:
+            # After the layout: the page's new controls have no place before it.
+            GLib.idle_add(self._restore_page_focus, priority=GLib.PRIORITY_LOW)
+
+    def _restore_page_focus(self) -> bool:
+        """Put the focus a refresh took from the page back in it, once no
+        dialog holds it: a closed one does until its animation ends."""
+        focus = self.get_focus()
+        in_dialog = self.get_visible_dialog() is not None or (
+            focus is not None and focus.get_ancestor(Adw.Dialog) is not None
+        )
+        if not self._refocus_page or self._detection_in_progress or in_dialog:
+            return GLib.SOURCE_REMOVE
+        self._refocus_page = False
+        # GTK moves a lost focus to the sidebar's first button. Anywhere else
+        # the person put it.
+        lost = focus is None or focus is self._sidebar_buttons["welcome"]
+        if lost and not self._content_state.child_focus(Gtk.DirectionType.TAB_FORWARD):
+            page = self._stack.get_visible_child_name()
+            self._sidebar_buttons[page].grab_focus()
+        return GLib.SOURCE_REMOVE
 
     def _on_retry_detection(self, *_args) -> None:
         self._failed_pages = set()
@@ -697,6 +733,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
             def _populate_phase1() -> bool:
                 """Home, kernel, mesa — lightweight, show content fast."""
+                self._note_page_focus()
                 try:
                     _fill_phase1()
                 except Exception:
@@ -735,6 +772,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
             def _populate_phase2() -> bool:
                 """Category sections — heavier (printers/scanners)."""
+                self._note_page_focus()
                 try:
                     _fill_phase2()
                 except Exception:
@@ -742,6 +780,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                     return self._show_detection_failed()
                 self._failed_pages = failed_pages
                 self._show_page_state()
+                self._queue_page_focus()
                 return False
 
             def _fill_phase2() -> None:

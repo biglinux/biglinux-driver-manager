@@ -233,6 +233,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         if self._planning_button is not None:
             return
         label = button.get_label() or ""
+        focused = button.has_focus()
         self._planning_button = button
         button.set_sensitive(False)
         button.set_child(Adw.Spinner())
@@ -252,6 +253,9 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             self._planning_button = None
             button.set_label(label)
             button.set_sensitive(True)
+            if focused:
+                # Lost while insensitive; the dialog gives it back on closing.
+                button.grab_focus()
             callback(value)
             return GLib.SOURCE_REMOVE
 

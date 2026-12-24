@@ -748,7 +748,7 @@ class KernelSection(BaseSection):
         self._plan_in_background(
             button,
             partial(self.kernel_manager.plan_kernel_install, kernel["name"]),
-            partial(self._confirm_kernel_install, kernel, button),
+            partial(self._confirm_kernel_install, kernel),
             partial(self._kernel_plan_failed, kernel["name"]),
         )
 
@@ -759,9 +759,7 @@ class KernelSection(BaseSection):
             str(error),
         )
 
-    def _confirm_kernel_install(
-        self, kernel: dict, button: Gtk.Button, plan: KernelInstallPlan
-    ) -> None:
+    def _confirm_kernel_install(self, kernel: dict, plan: KernelInstallPlan) -> None:
         kernel_name = kernel["name"]
         if not plan.allowed:
             present_message(
@@ -793,7 +791,7 @@ class KernelSection(BaseSection):
         dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_install_response, kernel, button, packages)
+        dialog.connect("response", self._on_install_response, kernel, packages)
         dialog.present(self.get_root())
 
     def _on_install_response(
@@ -801,23 +799,18 @@ class KernelSection(BaseSection):
         _dialog: Adw.AlertDialog,
         response: str,
         kernel: dict,
-        button: Gtk.Button,
         packages: list[str],
     ) -> None:
         if response != "install":
             return
-        button.set_sensitive(False)
         self.start_package_operation(
             self.kernel_manager,
             _("Installing {}").format(kernel["name"]),
             partial(self.kernel_manager.install_kernel, kernel, packages=packages),
-            partial(self._install_complete, button),
+            self._install_complete,
         )
 
-    def _install_complete(
-        self, button: Gtk.Button, success: bool, hint: str | None
-    ) -> None:
-        button.set_sensitive(True)
+    def _install_complete(self, success: bool, hint: str | None) -> None:
         self._finish(
             success,
             _("Kernel installed successfully.\nYou may need to reboot to use it."),

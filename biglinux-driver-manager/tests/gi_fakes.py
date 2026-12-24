@@ -179,6 +179,18 @@ class FakeWidget:
     def add_controller(self, controller) -> None:
         self._controllers.append(controller)
 
+    def has_focus(self) -> bool:
+        return False
+
+    def grab_focus(self) -> bool:
+        return True
+
+    def child_focus(self, _direction) -> bool:
+        return True
+
+    def is_ancestor(self, _ancestor) -> bool:
+        return False
+
     def remove(self, child) -> None:
         if child in self._children:
             self._children.remove(child)
@@ -515,6 +527,7 @@ class FakeModule(types.ModuleType):
             "Orientation",
             "Align",
             "PolicyType",
+            "DirectionType",
             "AccessibleProperty",
             "AccessibleRole",
             "SelectionMode",
@@ -675,7 +688,7 @@ def install_fake_gi() -> None:
         "GLib",
         {
             "timeout_add": lambda _ms, func, *args: func(*args),
-            "idle_add": lambda func, *args: func(*args),
+            "idle_add": lambda func, *args, **_priority: func(*args),
             "source_remove": lambda *_args: None,
             "markup_escape_text": lambda text: text,
             "OptionFlags": SimpleNamespace(NONE=0),

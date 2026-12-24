@@ -483,17 +483,15 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         section.kernel_manager = MagicMock()
         root = RebootRoot()
         section.get_root = lambda: root
-        button = MagicMock()
 
         section._on_install_response(
             None,
             "install",
             {"name": "linux619"},
-            button,
             ["linux619", "linux619-headers"],
         )
         section.kernel_manager.install_kernel.assert_called_once()
-        section._install_complete(button, True, None)
+        section._install_complete(True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
@@ -849,8 +847,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         section.get_root = lambda: RebootRoot()
         refresh = MagicMock()
         section.set_refresh_handler(refresh)
-        button = MagicMock()
-        section._install_complete(button, True, None)
+        section._install_complete(True, None)
         section._remove_complete("done", False, None)
         section._remove_complete("done", True, None)
         self.assertEqual(refresh.call_count, 3)
@@ -1194,7 +1191,9 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         confirmation = adw.AlertDialog()
         with (
             patch.object(win, "_navigate_to"),
-            patch.object(window_mod.GLib, "idle_add", side_effect=idle.append),
+            patch.object(
+                window_mod.GLib, "idle_add", side_effect=lambda f, **_: idle.append(f)
+            ),
         ):
             confirmation.present(win)
             win.request_install("broadcom-wl")
@@ -1226,7 +1225,9 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
             win.mesa_section._planning_button = None
             confirmation = adw.AlertDialog()
             confirmation.present(win)
-            with patch.object(window_mod.GLib, "idle_add", side_effect=lambda f: f()):
+            with patch.object(
+                window_mod.GLib, "idle_add", side_effect=lambda f, **_: f()
+            ):
                 confirmation.close()
         section.prompt_install.assert_called_once()
 
