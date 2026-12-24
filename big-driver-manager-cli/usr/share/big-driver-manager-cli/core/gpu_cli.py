@@ -876,6 +876,9 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     """The plan's packages, and the other NVIDIA branch's out, in one Pamac
     transaction as the calling user; then the system files as root."""
     installed = gpu.installed_packages()
+    if not installed:
+        _error(packages_unread())
+        return EXIT_FAILED
     kernels = gpu.installed_kernels()
     if not _nonfree(args) and gpu.installed_branch(installed):
         # Open source drivers only cannot hold while the proprietary one stays:
@@ -1435,8 +1438,11 @@ def _boot() -> int:
     # `pacman -Qq` reads every installed package's entry, so the package list
     # is read only for an NVIDIA card left without a driver.
     integrated = gpu_mode.read_mode() == "integrated"
+    unread = False
     if not integrated and gpu_fallback.undriven_nvidia(devices):
-        branch = gpu.installed_branch(gpu.installed_packages())
+        installed = gpu.installed_packages()
+        unread = not installed
+        branch = gpu.installed_branch(installed)
         if branch:
             _verify_nvidia(branch)
             devices = gpu.scan_pci()
@@ -1451,6 +1457,11 @@ def _boot() -> int:
         # The mode may have unloaded the NVIDIA driver.
         devices = gpu.scan_pci()
     _hide_unused_nvidia_vulkan(devices)
+    if unread:
+        # Whether the NVIDIA driver should have the card stays unknown: the
+        # failed unit says so instead of passing for a computer without it.
+        _error(packages_unread())
+        return EXIT_FAILED
     return status
 
 
@@ -1665,7 +1676,7 @@ def _show_detect(info: dict) -> None:
         _print(term.label(_("Virtual machine"), info["virtualization"]))
 
 
-def _status_info() -> dict:
+def _status_info(installed: set[str]) -> dict:
     devices = gpu.scan_pci()
     return {
         "mode": gpu_mode.read_mode(),
@@ -1674,7 +1685,7 @@ def _status_info() -> dict:
         "nvidia_in_use": gpu_fallback.nvidia_in_use(devices),
         "hybrid": gpu_mode.is_hybrid(devices),
         "nvidia": bool(gpu.nvidia_gpus(devices)),
-        "nvidia_driver": gpu.installed_branch(gpu.installed_packages()),
+        "nvidia_driver": gpu.installed_branch(installed),
     }
 
 
@@ -1714,7 +1725,11 @@ def run(args: argparse.Namespace) -> int:
             _show_detect(info)
         return EXIT_OK
     if action == "status":
-        info = _status_info()
+        installed = gpu.installed_packages()
+        if not installed:
+            _error(packages_unread())
+            return EXIT_FAILED
+        info = _status_info(installed)
         if args.json:
             _print(json.dumps(info))
         else:
@@ -1748,6 +1763,9 @@ def run(args: argparse.Namespace) -> int:
         return EXIT_USAGE
     if action == "plan":
         installed = gpu.installed_packages(_pacman_root(args))
+        if not installed:
+            _error(packages_unread())
+            return EXIT_FAILED
         kernels = gpu.installed_kernels(_target_root(args))
         try:
             plan = _build_plan(args, installed, kernels)

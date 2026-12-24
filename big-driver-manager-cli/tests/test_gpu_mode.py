@@ -2104,6 +2104,34 @@ class TestFallback(unittest.TestCase):
                     [c.args[0] for c in apply_mode.call_args_list], expected
                 )
 
+    def test_unread_packages_are_no_answer(self):
+        """pacman failing never reads as a computer without the NVIDIA driver."""
+        card = PciDevice("0000:01:00.0", "10de", "28a0", VGA)
+        for argv in (["install", "--free"], ["status", "--json"], ["plan"], ["boot"]):
+            parser = argparse.ArgumentParser()
+            gpu_cli.add_parser(parser.add_subparsers())
+            args = parser.parse_args(["gpu", *argv])
+            with (
+                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(gpu_cli, "is_root", return_value=argv == ["boot"]),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu_fallback, "undriven_nvidia") as undriven,
+                patch.object(gpu_cli.gpu_mode, "read_mode", return_value="hybrid"),
+                patch.object(gpu_cli, "_hide_unused_nvidia_vulkan"),
+                patch.object(gpu_cli, "_build_plan") as plan,
+                patch.object(gpu_cli, "_fall_back") as fall_back,
+                patch.object(gpu_cli, "_print") as shown,
+                patch.object(gpu_cli, "_error") as error,
+            ):
+                undriven.return_value = [card]
+                code = gpu_cli.run(args)
+            with self.subTest(argv=argv):
+                self.assertEqual(code, gpu_cli.EXIT_FAILED)
+                error.assert_called_once_with(gpu_cli.packages_unread())
+                for call in (plan, fall_back, shown):
+                    call.assert_not_called()
+
     def test_boot_skips_pacman_without_undriven_nvidia(self):
         for driver in (None, "nvidia", "nouveau"):
             devices = [INTEL]

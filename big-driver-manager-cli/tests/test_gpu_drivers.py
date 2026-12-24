@@ -8,6 +8,7 @@ from unittest.mock import patch
 from core import gpu_drivers
 from core.gpu import NvidiaChip, PciDevice
 from core.gpu_drivers import GpuDriverManager, VideoDriver, list_video_drivers
+from core.subprocess_env import CommandError
 
 VGA = 0x030000
 INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, boot_vga=True)
@@ -300,7 +301,7 @@ class TestActions(unittest.TestCase):
                 ["linux-big73-nvidia-open", url("nvidia-utils")],
                 False,
             ),
-            (set(), None, packages, False),
+            ({"mesa"}, None, packages, False),
         ):
             manager = GpuDriverManager()
             manager._thread_launcher = lambda target, args: target(*args)
@@ -325,10 +326,33 @@ class TestActions(unittest.TestCase):
             with self.subTest(installed=sorted(installed), kept=kept):
                 self.assertEqual(transaction.call_args.args[0], arguments)
                 # pacman -Sp lists nothing without a target.
-                self.assertEqual(repository_files.called, bool(installed))
+                self.assertEqual(
+                    repository_files.called, not installed.isdisjoint(packages)
+                )
                 self.assertEqual(
                     transaction.call_args.kwargs["configure_gpu"], configure
                 )
+
+    def test_unread_packages_repair_nothing(self):
+        manager = GpuDriverManager()
+        plan = {"install": ["nvidia-utils"], "replace": [], "missing": []}
+        done = []
+        with (
+            patch.object(manager, "_plan", return_value=plan),
+            patch.object(gpu_drivers.gpu, "installed_packages", return_value=set()),
+            patch.object(manager, "_pamac_transaction") as transaction,
+        ):
+            manager._repair(VideoDriver("video-nvidia"), None, None, done.append)
+        transaction.assert_not_called()
+        self.assertEqual(done, [False])
+        self.assertIn("could not be read", manager.last_error_hint)
+
+    def test_unread_packages_list_no_driver(self):
+        with (
+            patch.object(gpu_drivers.gpu, "installed_packages", return_value=set()),
+            self.assertRaises(CommandError),
+        ):
+            GpuDriverManager().get_video_drivers()
 
     def test_repository_files_at_installed_version(self):
         cached = "/var/cache/pacman/pkg/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
