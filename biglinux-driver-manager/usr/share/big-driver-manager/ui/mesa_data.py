@@ -316,7 +316,6 @@ def _init_mesa_names() -> None:
                     "reliable choice for everyday use, gaming, and video playback."
                 ),
                 "badge": _("Recommended"),
-                "badge_color": "success",
             },
             "big": {
                 "title": _("BigLinux"),
@@ -326,7 +325,6 @@ def _init_mesa_names() -> None:
                     "release, without extra patches."
                 ),
                 "badge": _("New"),
-                "badge_color": "accent",
             },
             "tkg-stable": {
                 "title": _("Performance"),
@@ -336,7 +334,6 @@ def _init_mesa_names() -> None:
                     "cause instabilities."
                 ),
                 "badge": _("Performance"),
-                "badge_color": "accent",
             },
             "tkg-git": {
                 "title": _("Development"),
@@ -346,7 +343,6 @@ def _init_mesa_names() -> None:
                     "least tested — only for advanced users."
                 ),
                 "badge": "DEV",
-                "badge_color": "danger",
             },
             "amber": {
                 "title": _("Legacy"),
@@ -356,7 +352,6 @@ def _init_mesa_names() -> None:
                     "don't work with your hardware."
                 ),
                 "badge": _("Legacy"),
-                "badge_color": "warning",
             },
         }
     )
