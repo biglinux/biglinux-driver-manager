@@ -254,6 +254,20 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertEqual(len(outputs), 1)
         self.assertIn("pac", outputs[0].lower())
 
+    def test_specific_cause_beats_failed_commit(self):
+        from core.base_manager import BaseManager
+
+        for reason, advice in (
+            ("(conflicting files)", "pacman -Qo"),
+            ("(invalid or corrupted package)", "corrupted"),
+            ("(unexpected error)", "pacman -Syyu"),
+        ):
+            mgr = BaseManager()
+            mgr._last_output_lines = [f"error: failed to commit transaction {reason}"]
+            mgr._suggest_error_recovery(None)
+            with self.subTest(reason=reason):
+                self.assertIn(advice, mgr.last_error_hint)
+
 
 class TestSilentCommand(unittest.TestCase):
     def test_silence_is_reported_and_every_line_arrives(self):
