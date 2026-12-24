@@ -226,6 +226,41 @@ class TestCli(unittest.TestCase):
         ):
             self.assertIsNone(gpu_cli._refuse_redirection(args))
 
+    def test_linked_or_foreign_parents_are_refused(self):
+        """Guards: security refusal: each path passes every other check."""
+        config = gpu_cli.OFFLINE_PACMAN_CONFIG
+        # options, path, its mode and owner
+        for options, path, mode, owner in (
+            ({"root": Path("/mnt")}, "/mnt/etc", stat.S_IFLNK | 0o755, 0),
+            ({"pmconfig": config}, "/opt", stat.S_IFDIR | 0o755, 1000),
+            ({"pmconfig": config}, "/opt", stat.S_IFDIR | 0o775, 0),
+        ):
+
+            def lstat(name, changed=path, mode=mode, owner=owner):
+                if str(name) != changed:
+                    mode, owner = stat.S_IFDIR | 0o755, 0
+                return os.stat_result((mode, 0, 0, 0, owner, 0, 0, 0, 0, 0))
+
+            args = argparse.Namespace(**{"root": None, "pmconfig": None, **options})
+            with (
+                self.subTest(path=path, mode=oct(mode), owner=owner),
+                patch.object(gpu_cli.os, "lstat", side_effect=lstat),
+                patch.object(gpu_cli, "_unresolved", return_value=None),
+                patch.object(gpu_cli, "_untrusted_mount", return_value=None),
+            ):
+                self.assertIn(path, gpu_cli._refuse_redirection(args) or "")
+
+    def test_enable_modeset_needs_root(self):
+        """Guards: security refusal."""
+        args = argparse.Namespace(gpu_action="enable-modeset")
+        with (
+            patch.object(gpu_cli, "is_root", return_value=False),
+            patch.object(gpu_cli, "_error"),
+            patch.object(gpu_cli, "_enable_modeset") as enable,
+        ):
+            self.assertEqual(gpu_cli.run(args), gpu_cli.EXIT_NOT_ROOT)
+        enable.assert_not_called()
+
     def test_group_writable_or_symlinked_paths_are_refused(self):
         modes = {"/mnt/usr": stat.S_IFDIR | 0o775, "/mnt/etc": stat.S_IFLNK | 0o777}
 
@@ -1484,8 +1519,11 @@ class TestFallback(unittest.TestCase):
             conf = etc / "nvidia.conf"
             conf.write_text("options nvidia_drm modeset=0\n")
             text = "options nvidia_drm modeset=0"
-            # kernel argument, package file, a line gone since it was read
+            link = etc / "link.conf"
+            link.symlink_to(conf)
+            # link, kernel argument, package file, a line gone since it was read
             for refused in (
+                gpu_fallback.ModesetSource(link, 1, text),
                 gpu_fallback.ModesetSource(None, 0, "nvidia_drm.modeset=0"),
                 gpu_fallback.ModesetSource(Path("/usr/lib/modprobe.d/x.conf"), 1, text),
                 gpu_fallback.ModesetSource(conf, 9, text),
