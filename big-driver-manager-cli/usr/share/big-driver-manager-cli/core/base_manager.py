@@ -429,6 +429,8 @@ class BaseManager:
 
     # pacman's errors mapped to suggestions. Only pacman's own output matches,
     # which only live media produce: elsewhere Pamac runs in its own window.
+    # The first match wins, and pacman puts the cause after "failed to commit
+    # transaction": that entry stays last.
     _ERROR_SUGGESTIONS: ClassVar[list[tuple[str, str]]] = [
         (
             "target not found",
@@ -438,14 +440,6 @@ class BaseManager:
                 "(such as multilib), or the package database may be outdated.\n"
                 "Suggestion: Update the whole system with 'sudo pacman -Syu' "
                 "and try again."
-            ),
-        ),
-        (
-            "failed to commit transaction",
-            _(
-                "A conflict prevented the operation from completing.\n"
-                "Suggestion: Clean the cache and update with "
-                "'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
             ),
         ),
         (
@@ -501,6 +495,14 @@ class BaseManager:
                 "A downloaded package is corrupted.\n"
                 "Suggestion: Clear the cache with 'sudo pacman -Scc' "
                 "and try again."
+            ),
+        ),
+        (
+            "failed to commit transaction",
+            _(
+                "A conflict prevented the operation from completing.\n"
+                "Suggestion: Clean the cache and update with "
+                "'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
             ),
         ),
     ]

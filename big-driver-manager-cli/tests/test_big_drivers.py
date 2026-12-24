@@ -81,11 +81,6 @@ class FakeKernels:
 
         return KernelManager.compute_obsolete_kernels(installed, available, running)
 
-    def get_obsolete_kernels(self):
-        return self.compute_obsolete_kernels(
-            self.installed, self.available, "linux-big"
-        )
-
     def plan_kernel_install(self, name):
         return self.plan or KernelInstallPlan(
             name, [name, f"{name}-headers", f"{name}-nvidia"]
@@ -154,6 +149,26 @@ class TestKernelList(unittest.TestCase):
         self.assertTrue(all(k["installed"] for k in data["kernels"]))
 
 
+class TestKernelObsolete(unittest.TestCase):
+    def test_kernels_that_left_the_repositories(self):
+        code, out, _err, _p, _e = _run(kernel_cli._obsolete, _args(), FakeKernels())
+        self.assertEqual(code, 0)
+        self.assertIn("big-drivers kernel remove linux66", out)
+        self.assertNotIn("kernel remove linux618", out)
+
+    def test_unread_repositories_are_an_error(self):
+        manager = FakeKernels()
+        manager.available[1:] = [{**manager.installed[2], "source": "unknown"}]
+        manager.repository_errors = ["error: core.db is damaged"]
+        for json_output in (False, True):
+            code, out, err, _p, _e = _run(
+                kernel_cli._obsolete, _args(json=json_output), manager
+            )
+            with self.subTest(json=json_output):
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("core.db is damaged", err)
+
+
 class TestKernelInstall(unittest.TestCase):
     def test_installs_kernel_headers_and_modules(self):
         code, out, _err, pamac, _e = _run(
@@ -214,6 +229,61 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("linux-big73-broadcom-wl", out)
         pamac.assert_not_called()
+
+    def _install_metapackage(self, name, repository, resolve_error=None):
+        """kernel install NAME on a machine running linux618, with only the
+        numbered kernels in the kernel list."""
+        from core import kernel_manager
+        from core.kernel_manager import KernelManager
+
+        manager = KernelManager(package_manager=object())
+        available = [{"name": "linux-big73", "repository": "community"}]
+        modules = ["linux618-headers", "linux618-nvidia-open", "linux618-zfs"]
+        with (
+            patch.object(
+                kernel_manager, "fetch_repo_package_set", return_value=repository
+            ),
+            patch.object(
+                manager, "get_running_kernel_package", return_value="linux618"
+            ),
+            patch.object(manager, "_kernel_module_packages", return_value=modules),
+            patch.object(manager, "_pacman_resolve_error", return_value=resolve_error),
+            patch.object(manager, "get_available_kernels", return_value=available),
+        ):
+            return _run(kernel_cli._install, _args(name=name, yes=True), manager)
+
+    def test_kernel_metapackages_bring_their_modules(self):
+        for name in ("linux-big", "linux-big-lts"):
+            packages = [name, f"{name}-headers", f"{name}-nvidia-open"]
+            code, _out, _err, pamac, _e = self._install_metapackage(name, {*packages})
+            with self.subTest(name=name):
+                self.assertEqual(code, 0)
+                pamac.assert_called_once_with(["install", *packages])
+
+    def test_kernel_metapackages_keep_the_big_kernel_rules(self):
+        for name in ("linux-big", "linux-big-lts"):
+            complete = {name, f"{name}-headers", f"{name}-nvidia-open"}
+            for reason, repository, resolve_error in (
+                (f"{name} is not available", set(), None),
+                (
+                    f"{name}-headers is not available",
+                    complete - {f"{name}-headers"},
+                    None,
+                ),
+                (
+                    f"linux618-nvidia-open → {name}-nvidia-open",
+                    complete - {f"{name}-nvidia-open"},
+                    None,
+                ),
+                ("error: unresolved", complete, "error: unresolved"),
+            ):
+                code, out, _err, pamac, _e = self._install_metapackage(
+                    name, repository, resolve_error
+                )
+                with self.subTest(name=name, reason=reason):
+                    self.assertEqual(code, 1)
+                    self.assertIn(reason, out)
+                    pamac.assert_not_called()
 
     def test_unknown_kernel(self):
         code, _out, err, pamac, _e = _run(
@@ -313,7 +383,13 @@ class TestKernelRemove(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         pamac.assert_called_once_with(
-            ["remove", "linux618", "linux618-headers", "linux618-nvidia"]
+            [
+                "remove",
+                "--no-orphans",
+                "linux618",
+                "linux618-headers",
+                "linux618-nvidia",
+            ]
         )
 
     def test_invalid_name_is_a_usage_error(self):
@@ -329,6 +405,18 @@ class TestKernelRemove(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         pamac.assert_not_called()
+
+    def test_kernel_metapackage_is_no_kernel(self):
+        manager = FakeKernels()
+        manager.installed = [k for k in manager.installed if k["name"] != "linux-big"]
+        for name in ("linux-big", "linux-big-lts"):
+            code, _out, err, pamac, _e = _run(
+                kernel_cli._remove, _args(name=name, yes=True), manager
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 1)
+                self.assertIn(name, err)
+                pamac.assert_not_called()
 
     def test_never_the_only_kernel(self):
         manager = FakeKernels()

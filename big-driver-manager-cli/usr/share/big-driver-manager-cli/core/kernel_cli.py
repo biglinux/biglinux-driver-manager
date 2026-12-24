@@ -39,8 +39,6 @@ EXIT_FAILED = 1
 EXIT_USAGE = 2
 EXIT_NOT_ROOT = 77
 
-_NOT_FROM_REPOSITORIES = ("local", "manual")
-
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
     parser = verbs.add_parser(
@@ -353,8 +351,12 @@ def _list(args: argparse.Namespace) -> int:
 
 def _obsolete(args: argparse.Namespace) -> int:
     manager = KernelManager()
-    running = manager.get_running_kernel_package()
-    obsolete = manager.get_obsolete_kernels()
+    kernels, obsolete, running = collect_kernels(manager, True)
+    if any(k.get("source") == "unknown" for k in kernels):
+        # "None is obsolete" would be a guess.
+        for error in manager.repository_errors:
+            print_error(f"{_('Repository')}: {error}")
+        return EXIT_FAILED
     if args.json:
         print(json.dumps(_json_kernels(obsolete, running), indent=2))
         return EXIT_OK
@@ -421,11 +423,12 @@ def _install(args: argparse.Namespace) -> int:
         flush=True,
     )
     available = {
-        k["name"]: k
-        for k in manager.get_available_kernels()
-        if k.get("source") not in _NOT_FROM_REPOSITORIES
+        k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
     }
     kernel = available.get(name)
+    if kernel is None and name in gpu.KERNEL_METAPACKAGES:
+        # Not in the kernel list; the plan checks that the repositories have it.
+        kernel = {"name": name}
     if kernel is None:
         print_error(
             _("{} is not a kernel in the configured repositories.").format(name)
@@ -524,7 +527,8 @@ def _remove(args: argparse.Namespace) -> int:
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = run_pamac(["remove", *packages])
+    # A kernel installed as a dependency of a module would go as an orphan.
+    code = run_pamac(["remove", "--no-orphans", *packages])
     print()
     if code != 0:
         print_error(

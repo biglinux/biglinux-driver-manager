@@ -748,63 +748,50 @@ class TestRetryDelays(unittest.TestCase):
 
 
 class TestObsoleteKernels(unittest.TestCase):
-    """Tests for KernelManager.get_obsolete_kernels."""
+    """Tests for KernelManager.compute_obsolete_kernels."""
 
-    def _make_manager(self):
-        with patch("core.kernel_manager.get_logger"):
-            from core.kernel_manager import KernelManager
+    def _obsolete(self, installed, available, running):
+        from core.kernel_manager import KernelManager
 
-            mgr = KernelManager()
-            return mgr
+        return KernelManager.compute_obsolete_kernels(installed, available, running)
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_obsolete_detected(self, mock_inst, mock_avail, mock_running):
-        mock_running.return_value = "linux612"
-        mock_inst.return_value = [
-            {"name": "linux612", "version": "6.12.10", "installed": True},
-            {"name": "linux510", "version": "5.10.0", "installed": True},
-        ]
-        mock_avail.return_value = [
-            {"name": "linux612", "version": "6.12.10"},
-            {"name": "linux614", "version": "6.14.1"},
-        ]
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+    def test_obsolete_detected(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux510", "version": "5.10.0", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
         self.assertEqual(len(obsolete), 1)
         self.assertEqual(obsolete[0]["name"], "linux510")
         self.assertTrue(obsolete[0].get("obsolete"))
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_running_kernel_not_flagged(self, mock_inst, mock_avail, mock_running):
+    def test_running_kernel_not_flagged(self):
         """Running kernel should never be flagged obsolete even if not in repos."""
-        mock_running.return_value = "linux510"
-        mock_inst.return_value = [
-            {"name": "linux510", "version": "5.10.0", "installed": True},
-        ]
-        mock_avail.return_value = []
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+        obsolete = self._obsolete(
+            [{"name": "linux510", "version": "5.10.0", "installed": True}],
+            [{"name": "linux612", "version": "6.12.10"}],
+            "linux510",
+        )
         self.assertEqual(len(obsolete), 0)
 
-    @patch("core.kernel_manager.KernelManager.get_running_kernel_package")
-    @patch("core.kernel_manager.KernelManager.get_available_kernels")
-    @patch("core.kernel_manager.KernelManager.get_installed_kernels")
-    def test_no_obsolete_when_all_available(self, mock_inst, mock_avail, mock_running):
-        mock_running.return_value = "linux612"
-        mock_inst.return_value = [
-            {"name": "linux612", "version": "6.12.10", "installed": True},
-            {"name": "linux614", "version": "6.14.1", "installed": True},
-        ]
-        mock_avail.return_value = [
-            {"name": "linux612", "version": "6.12.10"},
-            {"name": "linux614", "version": "6.14.1"},
-        ]
-        mgr = self._make_manager()
-        obsolete = mgr.get_obsolete_kernels()
+    def test_no_obsolete_when_all_available(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux614", "version": "6.14.1", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
         self.assertEqual(len(obsolete), 0)
 
 

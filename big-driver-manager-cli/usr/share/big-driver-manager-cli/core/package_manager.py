@@ -99,6 +99,40 @@ def _last_sync_from_log() -> float | None:
         return None
 
 
+def repository_read_errors(stderr: str) -> list[str]:
+    """Why a sync query saw only part of the enabled repositories, or [].
+
+    pacman exits 0 with a database missing or damaged and answers from the
+    others. *stderr* is its own, in the C locale; a warning about anything else
+    is no reason. A database of zero bytes, as a crash leaves it, reads as a
+    repository without packages, with no word.
+    """
+    errors = [
+        line
+        for line in stderr.splitlines()
+        if line.startswith(("error: ", "warning: database file for "))
+    ]
+    try:
+        empty = [p for p in _PACMAN_SYNC_DIR.glob("*.db") if not p.stat().st_size]
+    except OSError as error:  # replaced by a refresh meanwhile
+        return [*errors, str(error)]
+    if empty:
+        listed = subprocess.run(
+            ["pacman-conf", "--repo-list"],
+            capture_output=True,
+            text=True,
+            env=subprocess_env(),
+            check=False,
+        )
+        enabled = listed.stdout.split()
+        errors += [
+            f"{path}: 0 B"
+            for path in sorted(empty)
+            if listed.returncode != 0 or path.stem in enabled
+        ]
+    return errors
+
+
 class PackageManager:
     """Interface for querying the pacman package manager."""
 
