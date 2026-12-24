@@ -1078,21 +1078,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Remover kernels obsoletos"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Remover todos os kernels obsoletos?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Estes kernels não recebem mais atualizações de segurança."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Remover todos"
 
@@ -2789,3 +2774,13 @@ msgstr "O initramfs é recriado para que o próximo boot use a mudança."
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The kernel list is incomplete: the package repositories could not be read."
 msgstr "A lista de kernels está incompleta: não foi possível ler os repositórios de pacotes."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Estes são seus últimos kernels de reserva. Se o kernel em execução falhar, você não terá uma alternativa.\n"
+"\n"
+"Os seguintes pacotes serão removidos:"

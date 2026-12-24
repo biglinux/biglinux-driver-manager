@@ -1054,21 +1054,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "오래된 커널 제거"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"모든 오래된 커널을 제거하시겠습니까?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"이 커널들은 더 이상 보안 업데이트를 받지 않습니다."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "모두 제거"
 
@@ -2673,4 +2658,11 @@ msgstr "다음 부팅에서 변경 사항을 읽도록 initramfs를 다시 만�
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"\n"
+"The following packages will be removed:"
 msgstr ""

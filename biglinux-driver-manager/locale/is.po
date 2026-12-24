@@ -1073,21 +1073,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Fjarlægðu úrelta kjarna"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Fjarlægja alla úrelta kjarna?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Þessir kjarnar fá ekki lengur öryggisuppfærslur."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Fjarlægja alla"
 
@@ -2724,4 +2709,11 @@ msgstr "Initramfs er endurbyggt svo næsta ræsing lesi breytinguna."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"\n"
+"The following packages will be removed:"
 msgstr ""

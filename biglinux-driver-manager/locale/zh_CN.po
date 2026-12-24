@@ -1027,21 +1027,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "移除过时的内核"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"是否移除所有过时的内核？\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"这些内核已不再接收安全更新。"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "全部移除"
 
@@ -2604,4 +2589,11 @@ msgstr "将重新生成 initramfs，以便下次启动时读取此更改。"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"\n"
+"The following packages will be removed:"
 msgstr ""

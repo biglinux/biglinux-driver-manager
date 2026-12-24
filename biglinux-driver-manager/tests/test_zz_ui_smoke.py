@@ -498,20 +498,18 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         section._on_remove_response(
             None,
             "remove",
-            {"name": "linux66"},
-            button,
+            obsolete,
             ["linux66"],
         )
         section.kernel_manager.remove_kernels.assert_called_once()
-        section._remove_complete(button, True, None)
-        self.assertTrue(root.reboot_shown)
-
-        # Every obsolete kernel leaves in one Pamac transaction.
-        section._on_bulk_remove_response(None, "remove")
-        self.assertEqual(section.kernel_manager.remove_kernels.call_count, 2)
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
         )
+        section.kernel_manager.remove_kernels.call_args.kwargs["complete_callback"](
+            True
+        )
+        self.assertEqual(len(progress.success), 2)
+        self.assertTrue(root.reboot_shown)
         section._op_status("half")
         section._op_output("line")
         self.assertTrue(progress.statuses)
@@ -851,8 +849,8 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         section.set_refresh_handler(refresh)
         button = MagicMock()
         section._install_complete(button, True, None)
-        section._remove_complete(button, False, None)
-        section._bulk_remove_complete(True, None)
+        section._remove_complete("done", False, None)
+        section._remove_complete("done", True, None)
         self.assertEqual(refresh.call_count, 3)
 
     def test_video_operations_request_refresh(self):
@@ -1450,6 +1448,74 @@ class TestMainLoopWork(unittest.TestCase):
         response = dialog.return_value.connect.call_args.args
         self.assertEqual(response[-1], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
+
+    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, list, MagicMock]:
+        """Click *remove* on a page of *kernels*: the dialog's body, its
+        response's arguments and the kernel manager."""
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = manager = MagicMock()
+        manager.get_modules_for_remove.side_effect = lambda name: [
+            f"{name}-headers",
+            "shared-module",
+        ]
+        manager.running_kernel_in.return_value = ""
+        section.set_preloaded_data(kernels, "linux612", obsolete)
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as alert,
+        ):
+            remove(section)
+            thread.call_args.kwargs["target"]()
+        dialog = alert.return_value
+        dialog.present.assert_called_once()
+        section._on_remove_response(dialog, "remove", *dialog.connect.call_args[0][2:])
+        return dialog.set_body.call_args.args[0], manager
+
+    def test_removal_names_packages_and_last_backup(self):
+        running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
+        other = {"name": "linux618", "version": "6.18.1-1", "installed": True}
+        old = [
+            {"name": name, "version": "1", "installed": True, "obsolete": True}
+            for name in ("linux61", "linux66")
+        ]
+
+        def remove_all(section):
+            section._bulk_remove_btn._emit("clicked")
+
+        def remove_other(section):
+            action_buttons(section._installed_list, "Remove")[0]._emit("clicked")
+
+        cases = (
+            ("backup stays", [running, other], old, remove_all, False),
+            ("no backup left", [running], old, remove_all, True),
+            ("obsolete stays", [running, other], old, remove_other, False),
+            ("last one", [running, other], [], remove_other, True),
+        )
+        for name, kernels, obsolete, remove, warned in cases:
+            with self.subTest(name):
+                body, manager = self.ask_removal(kernels, obsolete, remove)
+                self.assertEqual(body.startswith("⚠"), warned)
+                [removed] = manager.remove_kernels.call_args.args
+                expected = [
+                    f"{k['name']}{s}" for k in removed for s in ("", "-headers")
+                ]
+                packages = manager.remove_kernels.call_args.kwargs["packages"]
+                self.assertCountEqual(packages, [*expected, "shared-module"])
+
+    def test_last_backup_label_counts_obsolete_kernels(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        kernels = [
+            {"name": name, "version": "1", "installed": True}
+            for name in ("linux612", "linux618")
+        ]
+        for obsolete, labeled in ([], 1), ([{"name": "linux61", "version": "1"}], 0):
+            section.set_preloaded_data(kernels, "linux612", obsolete)
+            rows = section._installed_list._children
+            [row] = rows
+            labels = [getattr(child, "_text", None) for child in row._children]
+            self.assertEqual(labels.count(kernel_mod._("Last backup")), labeled)
 
     def test_plan_dialog_waits_for_open_dialog(self):
         # Another operation's progress dialog is open when the plan ends.

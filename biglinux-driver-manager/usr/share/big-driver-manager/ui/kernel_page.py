@@ -217,9 +217,9 @@ class KernelSection(BaseSection):
         self._installed_card.set_visible(has_installed)
         self._installed_list.set_visible(has_installed)
 
-        num_removable = len(other_installed)
+        last_backup = len(self._backup_kernels()) == 1
         for k in other_installed:
-            row = self._build_installed_row(k, num_removable)
+            row = self._build_installed_row(k, last_backup)
             self._installed_list.append(row)
 
         # Available kernels — grouped
@@ -419,7 +419,7 @@ class KernelSection(BaseSection):
 
             self._obsolete_box.append(card)
 
-    def _build_installed_row(self, kernel: dict, total_removable: int) -> Gtk.Box:
+    def _build_installed_row(self, kernel: dict, last_backup: bool) -> Gtk.Box:
         """Build a card-style row for an installed (non-running) kernel."""
         ktype = classify_kernel(kernel)
 
@@ -460,7 +460,7 @@ class KernelSection(BaseSection):
         if mm:
             row.append(self._build_info_button(kernel, mm))
 
-        if total_removable <= 1:
+        if last_backup:
             safe_lbl = Gtk.Label(label=_("Last backup"))
             safe_lbl.add_css_class("dim-label")
             safe_lbl.add_css_class("caption")
@@ -830,35 +830,54 @@ class KernelSection(BaseSection):
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:
+        self._plan_removal(button, [kernel])
+
+    def _on_bulk_remove_obsolete(self, button: Gtk.Button) -> None:
+        self._plan_removal(button, self._obsolete_kernels)
+
+    def _plan_removal(self, button: Gtk.Button, kernels: list[dict]) -> None:
         self._plan_in_background(
             button,
-            partial(self._removal_plan, kernel["name"]),
-            partial(self._confirm_kernel_remove, kernel, button),
-            partial(self._removal_plan_failed, kernel["name"]),
+            partial(self._removal_plan, kernels),
+            partial(self._confirm_removal, kernels),
+            partial(self._removal_plan_failed, kernels),
         )
 
-    def _removal_plan(self, kernel_name: str) -> tuple[list[str], str]:
-        """The packages removing *kernel_name* takes, and the running kernel's
+    def _removal_plan(self, kernels: list[dict]) -> tuple[list[str], str]:
+        """The packages removing *kernels* takes, and the running kernel's
         package among them ("" for none). Both ask pacman."""
         packages = [
-            kernel_name,
-            *self.kernel_manager.get_modules_for_remove(kernel_name),
+            package
+            for kernel in kernels
+            for package in (
+                kernel["name"],
+                *self.kernel_manager.get_modules_for_remove(kernel["name"]),
+            )
         ]
+        packages = list(dict.fromkeys(packages))
         return packages, self.kernel_manager.running_kernel_in(packages)
 
-    def _removal_plan_failed(self, kernel_name: str, error: Exception) -> None:
+    def _removal_plan_failed(self, kernels: list[dict], error: Exception) -> None:
         present_message(
-            self.get_root(), _("{} can't be removed").format(kernel_name), str(error)
+            self.get_root(),
+            _("{} can't be removed").format(", ".join(k["name"] for k in kernels)),
+            str(error),
         )
 
-    def _confirm_kernel_remove(
-        self, kernel: dict, button: Gtk.Button, plan: tuple[list[str], str]
+    def _backup_kernels(self) -> set[str]:
+        """The installed kernels that can start the computer if the running
+        one fails. An obsolete one is listed apart but still starts it."""
+        installed = {k["name"] for k in self._all_kernels if k.get("installed")}
+        installed.update(k["name"] for k in self._obsolete_kernels)
+        return installed - {self._running_kernel_package}
+
+    def _confirm_removal(
+        self, kernels: list[dict], plan: tuple[list[str], str]
     ) -> None:
-        kernel_name = kernel["name"]
         packages, running = plan
         # By name and by the package that owns the running image: the
         # running kernel is never removed (remove_kernels() refuses it too).
-        if kernel_name == self._running_kernel_package or running:
+        if running or self._running_kernel_package in packages:
             present_message(
                 self.get_root(),
                 _("Cannot Remove Running Kernel"),
@@ -868,19 +887,16 @@ class KernelSection(BaseSection):
             )
             return
 
-        # Check if this is the last backup kernel
-        installed_others = [
-            k
-            for k in self._all_kernels
-            if k.get("installed") and k["name"] != self._running_kernel_package
-        ]
-        is_last_backup = len(installed_others) <= 1
-
-        pkg_list = "\n".join(f"  • {p}" for p in packages)
+        single = len(kernels) == 1
         dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove {}").format(kernel_name))
+        if single:
+            dialog.set_heading(_("Remove {}").format(kernels[0]["name"]))
+        else:
+            dialog.set_heading(_("Remove Obsolete Kernels"))
 
-        if is_last_backup:
+        if self._backup_kernels() - set(packages):
+            dialog.set_body(_("The following packages will be removed:"))
+        elif single:
             dialog.set_body(
                 _(
                     "⚠ This is your last backup kernel. "
@@ -889,90 +905,55 @@ class KernelSection(BaseSection):
                 )
             )
         else:
-            dialog.set_body(_("The following packages will be removed:"))
+            dialog.set_body(
+                _(
+                    "⚠ These are your last backup kernels. "
+                    "If the running kernel fails, you will have no fallback.\n\n"
+                    "The following packages will be removed:"
+                )
+            )
 
-        pkg_label = Gtk.Label(label=pkg_list)
+        pkg_label = Gtk.Label(label="\n".join(f"  • {p}" for p in packages))
         pkg_label.set_halign(Gtk.Align.START)
         pkg_label.set_margin_start(12)
         dialog.set_extra_child(pkg_label)
 
         dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove"))
+        dialog.add_response("remove", _("Remove") if single else _("Remove All"))
         dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_remove_response, kernel, button, packages)
+        dialog.connect("response", self._on_remove_response, kernels, packages)
         dialog.present(self.get_root())
 
     def _on_remove_response(
         self,
         _dialog: Adw.AlertDialog,
         response: str,
-        kernel: dict,
-        button: Gtk.Button,
+        kernels: list[dict],
         packages: list[str],
     ) -> None:
         if response != "remove":
             return
-        button.set_sensitive(False)
+        if len(kernels) == 1:
+            title = _("Removing {}").format(kernels[0]["name"])
+            removed = _("Kernel removed successfully.")
+        else:
+            title = _("Remove Obsolete Kernels")
+            removed = _("All obsolete kernels removed successfully.")
         self.start_package_operation(
             self.kernel_manager,
-            _("Removing {}").format(kernel["name"]),
-            partial(self.kernel_manager.remove_kernels, [kernel], packages=packages),
-            partial(self._remove_complete, button),
+            title,
+            partial(self.kernel_manager.remove_kernels, kernels, packages=packages),
+            partial(self._remove_complete, removed),
         )
 
     def _remove_complete(
-        self, button: Gtk.Button, success: bool, hint: str | None
+        self, success_message: str, success: bool, hint: str | None
     ) -> None:
-        button.set_sensitive(True)
         self._finish(
             success,
-            _("Kernel removed successfully."),
-            _("Kernel removal failed.\nCheck the terminal output for details."),
-            hint,
-        )
-
-    # ------------------------------------------------------------------
-    # Bulk remove obsolete
-    # ------------------------------------------------------------------
-
-    def _on_bulk_remove_obsolete(self, _button: Gtk.Button) -> None:
-        if not self._obsolete_kernels:
-            return
-        names = ", ".join(k["name"] for k in self._obsolete_kernels)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove Obsolete Kernels"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
-            _(
-                "Remove all obsolete kernels?\n\n<b>{}</b>\n\n"
-                "These kernels no longer receive security updates."
-            ).format(GLib.markup_escape_text(names))
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove All"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_bulk_remove_response)
-        dialog.present(self.get_root())
-
-    def _on_bulk_remove_response(self, _dialog: Adw.AlertDialog, response: str) -> None:
-        kernels = list(self._obsolete_kernels)
-        if response != "remove" or not kernels:
-            return
-        self.start_package_operation(
-            self.kernel_manager,
-            _("Remove Obsolete Kernels"),
-            partial(self.kernel_manager.remove_kernels, kernels),
-            self._bulk_remove_complete,
-        )
-
-    def _bulk_remove_complete(self, success: bool, hint: str | None) -> None:
-        self._finish(
-            success,
-            _("All obsolete kernels removed successfully."),
+            success_message,
             _("Kernel removal failed.\nCheck the terminal output for details."),
             hint,
         )
