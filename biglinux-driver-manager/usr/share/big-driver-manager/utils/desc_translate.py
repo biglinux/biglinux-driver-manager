@@ -46,8 +46,7 @@ _PHRASE_MAP: list[tuple[str, str]] = [
     ("color multifunction printer", "color multifunction printer"),
     ("multifunction printer", "multifunction printer"),
     ("ink tank multifunction printer", "ink tank multifunction printer"),
-    ("multifuncional printer", "multifunction printer"),
-    ("wifi multifuncional printer", "Wi-Fi multifunction printer"),
+    ("wi-fi multifunction printer", "Wi-Fi multifunction printer"),
     ("color laser printer", "color laser printer"),
     ("laser printer driver", "laser printer driver"),
     ("laser printer", "laser printer"),
@@ -69,6 +68,10 @@ _PHRASE_MAP: list[tuple[str, str]] = [
     ("dkms driver for", "DKMS driver for"),
     ("wired network driver for", "Wired network driver for"),
     ("bluetooth driver for", "Bluetooth driver for"),
+    (
+        "disables xpad and the mt7612u wi-fi driver",
+        "disables xpad and the MT7612U Wi-Fi driver",
+    ),
     ("kernel driver module for", "Kernel driver module for"),
     ("wireless driver", "wireless driver"),
     ("wireless adapters", "wireless adapters"),
@@ -163,6 +166,9 @@ def translate_description(desc: str) -> str:
     for pattern, translatable in _REPLACEMENTS:
         result = pattern.sub(lambda m, t=translatable: _(t), result, count=1)
 
+    # Catalogs write some phrases in lower case, for the middle of a sentence.
+    if result != desc:
+        result = result[0].upper() + result[1:]
     return result
 
 
@@ -209,6 +215,7 @@ def _xgettext_strings() -> None:  # pragma: no cover
     _("DKMS driver for")
     _("Wired network driver for")
     _("Bluetooth driver for")
+    _("disables xpad and the MT7612U Wi-Fi driver")
     _("Kernel driver module for")
     _("wireless driver")
     _("wireless adapters")

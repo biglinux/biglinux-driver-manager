@@ -16,6 +16,8 @@ readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly PYTHON_BIN="${BDM_PYTHON_BIN:-python3}"
 readonly LSPCI_BIN="${BDM_LSPCI_BIN:-lspci}"
 readonly DMESG_BIN="${BDM_DMESG_BIN:-dmesg}"
+# One file per device udev-notify.sh told the person about, as VENDOR_DEVICE_CATEGORY.
+readonly NOTIFY_STATE="${BDM_NOTIFY_STATE:-/run/big-driver-manager/notify-state}"
 readonly USB_SYSFS="${BDM_USB_SYSFS:-/sys/bus/usb/devices}"
 
 [[ -f "$CACHE_FILE" ]] || exit 0
@@ -65,7 +67,8 @@ for dev in "$USB_SYSFS"/*/idVendor; do
     ALL_IDS["$id"]="usb"
     for drv in "$dir"/*:*/driver; do
         [[ -e "$drv" ]] || continue
-        [[ "$(basename "$(readlink -f "$drv")")" == "usbfs" ]] && continue
+        driver=$(readlink -f "$drv") || continue # unplugged meanwhile
+        [[ "${driver##*/}" =~ ^(usbfs|usbhid)$ ]] && continue
         HAS_DRIVER["$id"]=1
         break
     done
@@ -96,35 +99,46 @@ for id in "${!ALL_IDS[@]}"; do
 done
 
 # Search cache for matches (grep is fast even with many alternations)
-dialog_count=0
+MATCHES=()
 if [[ -n "$ID_PATTERN" ]]; then
-    while IFS=$'\t' read -r cache_id category driver_name package description; do
-        [[ $dialog_count -ge $MAX_DIALOGS ]] && break
-        [[ -z "$cache_id" ]] && continue
-
-        bus="${ALL_IDS[$cache_id]:-usb}"
-
-        # Device already works with a built-in kernel driver?
-        [[ "$category" == "device-ids" && -n "${HAS_DRIVER[$cache_id]:-}" ]] && continue
-
-        # Already installed?
-        "$PACMAN_BIN" -Qq "$package" &>/dev/null && continue
-
-        # Blacklisted? O(1) lookup.
-        [[ -n "${BLACKLIST_SET[$cache_id]+_}" ]] && continue
-
-        vid="${cache_id%%:*}"
-        did="${cache_id#*:}"
-
-        # Launch dialog
-        "$PYTHON_BIN" "$DIALOG_SCRIPT" "$bus" "$vid" "$did" "$category" "$driver_name" "$package" "$description" &
-        dialog_count=$((dialog_count + 1))
-
-        # Small delay between dialogs to avoid overlap
-        sleep 2
-
-    done < <(grep -E "^(${ID_PATTERN})" "$CACHE_FILE" || true)
+    mapfile -t MATCHES < <(grep -E "^(${ID_PATTERN})" "$CACHE_FILE" || true)
 fi
+
+# Devices that need no dialog: ignored by the user, told about on plugging in
+# since the login, or with any of the packages that serve them installed. An
+# all-in-one needs a package for its printer and another for its scanner, so
+# each category settles by itself.
+declare -A SETTLED=()
+for match in "${MATCHES[@]}"; do
+    IFS=$'\t' read -r cache_id category _ package _ <<<"$match"
+    [[ -n "${SETTLED[$cache_id $category]:-}" ]] && continue
+    if [[ -n "${BLACKLIST_SET[$cache_id]:-}" ]] ||
+        [[ -n "$(find "$NOTIFY_STATE/${cache_id/:/_}_$category" -mmin -5 2>/dev/null)" ]] ||
+        "$PACMAN_BIN" -Qq "$package" &>/dev/null; then
+        SETTLED["$cache_id $category"]=1
+    fi
+done
+
+dialog_count=0
+for match in "${MATCHES[@]}"; do
+    [[ $dialog_count -ge $MAX_DIALOGS ]] && break
+    IFS=$'\t' read -r cache_id category driver_name package description <<<"$match"
+    [[ -n "${SETTLED[$cache_id $category]:-}" ]] && continue
+    # Works with a built-in kernel driver: a printer still needs its own.
+    [[ "$category" == "device-ids" && -n "${HAS_DRIVER[$cache_id]:-}" ]] && continue
+    SETTLED["$cache_id $category"]=1
+
+    bus="${ALL_IDS[$cache_id]:-usb}"
+    vid="${cache_id%%:*}"
+    did="${cache_id#*:}"
+
+    # Launch dialog
+    "$PYTHON_BIN" "$DIALOG_SCRIPT" "$bus" "$vid" "$did" "$category" "$driver_name" "$package" "$description" &
+    dialog_count=$((dialog_count + 1))
+
+    # Small delay between dialogs to avoid overlap
+    sleep 2
+done
 
 # ─── Firmware check via dmesg ───
 readonly FW_CACHE="${BDM_FW_CACHE_FILE:-/var/cache/big-driver-manager/firmware_cache.txt}"
@@ -162,3 +176,6 @@ if ((dialog_count > 0)); then
     mkdir -p "$(dirname "$SHOWN_FILE")" 2>/dev/null || true
     touch "$SHOWN_FILE"
 fi
+
+# The service ends with this script and takes the dialogs still open with it.
+wait

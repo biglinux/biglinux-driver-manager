@@ -38,6 +38,9 @@ mkdev 0000:01:00.0 10de 28a0 030000
 # fake installed kernel
 mkdir -p /usr/lib/modules/7.2.11-2-big && touch /usr/lib/modules/7.2.11-2-big/vmlinuz && echo linux-big >/usr/lib/modules/7.2.11-2-big/pkgbase
 printf '#!/bin/sh\necho "[stub] mkinitcpio $*"\n' >/usr/bin/mkinitcpio; chmod +x /usr/bin/mkinitcpio
+# gpu install loads only a module modinfo finds for the running kernel, the
+# host's here. A link to kmod, like modprobe: replaced, not written through.
+rm -f /usr/bin/modinfo; printf '#!/bin/sh\nexit 0\n' >/usr/bin/modinfo; chmod +x /usr/bin/modinfo
 
 # offline repository with fake packages (real names, real conflict shapes)
 # ast-grep-ignore: shell-predictable-tmp-path - a throwaway container, no other user can plant files there
@@ -60,6 +63,7 @@ mkpkg nvidia-580xx-settings "nvidia-settings=580" "nvidia-settings" "nvidia-util
 mkpkg linux-big-nvidia-580xx-open "NVIDIA-MODULE" "" "" usr/lib/modules/7.2.11-2-big/extramodules/nvidia.ko
 mkpkg nvidia-prime "" "" "nvidia-utils" usr/bin/prime-run
 mkpkg switcheroo-control "" "" "" usr/lib/systemd/system/switcheroo-control.service
+mkpkg mesa "" "" "" usr/lib/libgallium-fake.so
 repo-add -q /opt/mhwd/pkg/mhwd.db.tar.gz /opt/mhwd/pkg/*.pkg.tar
 printf '[options]\nArchitecture = auto\nSigLevel = Never\n[mhwd]\nServer = file:///opt/mhwd/pkg\n' >/opt/mhwd/pacman-mhwd.conf
 PM="--pmconfig /opt/mhwd/pacman-mhwd.conf"
@@ -114,6 +118,8 @@ $CLI gpu boot >/dev/null 2>&1; check '[ "$(cat /etc/big-driver-manager/gpu-mode)
 
 echo "== 7. installer: --root into a target"
 T=/mnt/target; mkdir -p $T/etc $T/usr/bin $T/usr/lib/modules/7.2.11-2-big $T/var/lib/pacman; touch $T/usr/lib/modules/7.2.11-2-big/vmlinuz; echo linux-big >$T/usr/lib/modules/7.2.11-2-big/pkgbase
+# The installer copies the system first: a target with no package reads as a failed query.
+pacman -Sy --noconfirm --config /opt/mhwd/pacman-mhwd.conf --root $T mesa >/dev/null 2>&1; check 'pacman -Q --root $T mesa >/dev/null 2>&1' "target holds a system"
 # ast-grep-ignore: shell-predictable-tmp-path - a throwaway container, no other user can plant files there
 $CLI gpu install --root $T $PM >/tmp/7.log 2>&1; check '[ $? -eq 0 ]' "install into target exit 0"
 check 'pacman -Q --root $T nvidia-utils linux-big-nvidia-open >/dev/null' "drivers installed in the target"

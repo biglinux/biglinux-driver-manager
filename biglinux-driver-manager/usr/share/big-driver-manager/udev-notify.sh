@@ -48,14 +48,23 @@ SEARCH_ID="${VENDOR}:${DEVICE}"
 # Fast lookup in the pre-built cache (~1ms for ~1400 lines)
 # Cache format: VID:DID<TAB>category<TAB>driver_name<TAB>package<TAB>description
 # Exact match on the ID column (a plain grep could hit a description).
-MATCH=$(awk -F'\t' -v id="$SEARCH_ID" '$1 == id { print; exit }' "$CACHE_FILE" 2>/dev/null || true)
-[[ -z "$MATCH" ]] && exit 0
+mapfile -t MATCHES < <(awk -F'\t' -v id="$SEARCH_ID" '$1 == id' "$CACHE_FILE" 2>/dev/null)
 
-# Parse the match
-IFS=$'\t' read -r _id CATEGORY DRIVER_NAME PACKAGE DESCRIPTION <<<"$MATCH"
-
-# Check if the package is already installed
-"$PACMAN_BIN" -Qq "$PACKAGE" &>/dev/null && exit 0
+# One installed package serves its whole category; an all-in-one still needs
+# the scanner's once it has the printer's.
+declare -A SERVED=()
+for match in "${MATCHES[@]}"; do
+    IFS=$'\t' read -r _ category _ package _ <<<"$match"
+    "$PACMAN_BIN" -Qq "$package" &>/dev/null && SERVED["$category"]=1
+done
+CATEGORY=""
+for match in "${MATCHES[@]}"; do
+    IFS=$'\t' read -r _ category DRIVER_NAME PACKAGE DESCRIPTION <<<"$match"
+    [[ -n "${SERVED[$category]:-}" ]] && continue
+    CATEGORY="$category"
+    break
+done
+[[ -n "$CATEGORY" ]] || exit 0
 
 # For hardware drivers, stay quiet when the kernel already drives the device
 # (e.g. RTL8153 adapters work with the built-in r8152 module). Interface
@@ -66,7 +75,8 @@ if [[ "$CATEGORY" == "device-ids" && -n "$DEVPATH" ]]; then
         [[ -d "${SYSFS_ROOT}${DEVPATH}" ]] || exit 0 # unplugged meanwhile
         for drv in "${SYSFS_ROOT}${DEVPATH}"/*:*/driver; do
             [[ -e "$drv" ]] || continue
-            [[ "$(basename "$(readlink -f "$drv")")" == "usbfs" ]] && continue
+            driver=$(readlink -f "$drv") || continue # unplugged meanwhile
+            [[ "${driver##*/}" =~ ^(usbfs|usbhid)$ ]] && continue
             exit 0
         done
     done
@@ -78,8 +88,9 @@ install -d -m 0755 "$RUNTIME_BASE" "$STATE_DIR"
 exec 9>"$GLOBAL_LOCK_FILE"
 flock 9
 
-# Rate-limit: avoid duplicate dialogs for the same device
-STATE_FILE="${STATE_DIR}/${SEARCH_ID//:/_}"
+# Rate-limit: avoid duplicate dialogs for the same device; an all-in-one's
+# printer and scanner are told about apart.
+STATE_FILE="${STATE_DIR}/${SEARCH_ID//:/_}_${CATEGORY}"
 if [[ -f "$STATE_FILE" ]]; then
     LOCK_AGE=$(($(date +%s) - $(stat -c %Y "$STATE_FILE" 2>/dev/null || echo 0)))
     [[ $LOCK_AGE -lt $COOLDOWN ]] && exit 0
@@ -106,28 +117,11 @@ while IFS= read -r session_id; do
     [[ "$SESSION_CLASS" == "user" ]] || continue
     [[ -n "$SESSION_USER" ]] || continue
 
-    USER_ID=$(id -u "$SESSION_USER" 2>/dev/null || true)
-    [[ -n "$USER_ID" ]] || continue
-
-    # Get display info for Wayland/X11
-    DISPLAY_VAR=$("$LOGINCTL_BIN" show-session "$session_id" -p Display --value 2>/dev/null || true)
-    WAYLAND_DISPLAY_VAR=$("$LOGINCTL_BIN" show-session "$session_id" -p WaylandDisplay --value 2>/dev/null || true)
-
-    USER_HOME=$(getent passwd "$SESSION_USER" 2>/dev/null | cut -d: -f6)
-    [[ -n "$USER_HOME" ]] || continue
-
-    # Launch the GTK dialog as the session user via systemd-run
-    # (sudo -u does not reliably grant access to the Wayland socket)
+    # The user's own manager knows the session's display, authority and
+    # language; logind does not say which Wayland socket the session uses.
     # The cooldown starts with a dialog shown, not with a device seen at the
     # login screen.
-    if "$SYSTEMD_RUN_BIN" --no-block --collect \
-        --uid="$USER_ID" --gid="$(id -g "$SESSION_USER")" \
-        --setenv=HOME="$USER_HOME" \
-        --setenv=DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_ID}/bus" \
-        --setenv=XDG_RUNTIME_DIR="/run/user/${USER_ID}" \
-        --setenv=XDG_CONFIG_HOME="${USER_HOME}/.config" \
-        --setenv=DISPLAY="${DISPLAY_VAR:-:0}" \
-        --setenv=WAYLAND_DISPLAY="${WAYLAND_DISPLAY_VAR:-wayland-0}" \
+    if "$SYSTEMD_RUN_BIN" --user --machine="${SESSION_USER}@.host" --no-block --collect \
         "$PYTHON_BIN" "$DIALOG_SCRIPT" \
         "$BUS" "$VENDOR" "$DEVICE" "$CATEGORY" "$DRIVER_NAME" "$PACKAGE" "$DESCRIPTION"; then
         touch "$STATE_FILE"

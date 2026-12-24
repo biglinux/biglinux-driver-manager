@@ -7,6 +7,7 @@ line (``gpu configure``, the live session's ``gpu install``) run through
 pkexec. Both run off the main loop and report through callbacks.
 """
 
+import inspect
 import os
 import re
 import selectors
@@ -31,6 +32,8 @@ from core.subprocess_env import subprocess_env
 _logger = get_logger("BaseManager")
 
 PAMAC_INSTALLER = "pamac-installer"
+# pacman renames an entry here for every package it installs, updates or removes.
+_PACMAN_LOCAL_DB = "/var/lib/pacman/local"
 # A package file, in a repository or in pacman's cache, as pacman -Sp finds
 # it: pamac-installer writes it again even at the version installed.
 _PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
@@ -51,10 +54,27 @@ class BaseManager:
         self.last_error_hint: str | None = None
         self._thread_launcher = thread_launcher or self._default_launcher
 
-    @staticmethod
-    def _default_launcher(target: Callable, args: tuple) -> None:
-        thread = threading.Thread(target=target, args=args, daemon=True)
-        thread.start()
+    def _default_launcher(self, target: Callable, args: tuple) -> None:
+        threading.Thread(
+            target=self._report_errors, args=(target, args), daemon=True
+        ).start()
+
+    def _report_errors(self, target: Callable, args: tuple) -> None:
+        """Run *target*; an error ends the operation as failed, or whoever
+        waits for its complete_callback would wait forever."""
+        try:
+            target(*args)
+        except Exception as error:
+            _logger.exception("%s failed", target.__name__)
+            callbacks = inspect.signature(target).bind(*args).arguments
+            self.last_error_hint = f"{type(error).__name__}: {error}"
+            self._output(
+                callbacks.get("output_callback"),
+                _("Error: {}").format(self.last_error_hint),
+            )
+            complete_callback = callbacks.get("complete_callback")
+            if complete_callback:
+                complete_callback(False)
 
     def run_pamac_installer(
         self,
@@ -162,6 +182,7 @@ class BaseManager:
                 "asks before changing anything."
             ),
         )
+        before = os.stat(_PACMAN_LOCAL_DB).st_mtime_ns
         try:
             # A window of the user's own session, in the user's language.
             returncode = subprocess.run(
@@ -172,10 +193,18 @@ class BaseManager:
             self._output(output_callback, _("Error: {}").format(error))
             return False
         if returncode != 0:
-            self.last_error_hint = _(
-                "Pamac did not apply the changes: they were cancelled in its "
-                "window or failed there."
-            )
+            # A driver whose module does not compile stays installed.
+            if os.stat(_PACMAN_LOCAL_DB).st_mtime_ns != before:
+                self.last_error_hint = _(
+                    "Pamac installed or removed packages, but a later step "
+                    "failed: its window told which. What was installed may "
+                    "not work."
+                )
+            else:
+                self.last_error_hint = _(
+                    "Pamac did not apply the changes: they were cancelled in its "
+                    "window or failed there."
+                )
             self._output(
                 output_callback,
                 _("pamac-installer finished with exit code {}.").format(returncode),
@@ -429,6 +458,8 @@ class BaseManager:
 
     # pacman's errors mapped to suggestions. Only pacman's own output matches,
     # which only live media produce: elsewhere Pamac runs in its own window.
+    # The first match wins, and pacman puts the cause after "failed to commit
+    # transaction": that entry stays last.
     _ERROR_SUGGESTIONS: ClassVar[list[tuple[str, str]]] = [
         (
             "target not found",
@@ -438,14 +469,6 @@ class BaseManager:
                 "(such as multilib), or the package database may be outdated.\n"
                 "Suggestion: Update the whole system with 'sudo pacman -Syu' "
                 "and try again."
-            ),
-        ),
-        (
-            "failed to commit transaction",
-            _(
-                "A conflict prevented the operation from completing.\n"
-                "Suggestion: Clean the cache and update with "
-                "'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
             ),
         ),
         (
@@ -501,6 +524,14 @@ class BaseManager:
                 "A downloaded package is corrupted.\n"
                 "Suggestion: Clear the cache with 'sudo pacman -Scc' "
                 "and try again."
+            ),
+        ),
+        (
+            "failed to commit transaction",
+            _(
+                "A conflict prevented the operation from completing.\n"
+                "Suggestion: Clean the cache and update with "
+                "'sudo pacman -Scc' followed by 'sudo pacman -Syyu'."
             ),
         ),
     ]

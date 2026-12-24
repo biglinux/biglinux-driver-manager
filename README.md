@@ -1,8 +1,8 @@
+# Big Driver Manager
+
 <p align="center">
   <img src="biglinux-driver-manager/usr/share/icons/hicolor/scalable/apps/big-driver-manager.svg" alt="Big Driver Manager" width="128" height="128">
 </p>
-
-<h1 align="center">Big Driver Manager</h1>
 
 <p align="center">
   Drivers, kernels and Mesa for <a href="https://www.biglinux.com.br/">BigLinux</a> and BigCommunity —
@@ -11,12 +11,6 @@
 
 <p align="center">
   <a href="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/build-package.yml"><img src="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/build-package.yml/badge.svg" alt="Build package"></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/GTK-4-4A86CF?logo=gtk&logoColor=white" alt="GTK 4">
-  <img src="https://img.shields.io/badge/libadwaita-1.x-4A86CF" alt="libadwaita">
-  <img src="https://img.shields.io/badge/Platform-BigLinux%20%7C%20Arch-1793D1?logo=archlinux&logoColor=white" alt="BigLinux | Arch">
-  <img src="https://img.shields.io/badge/CLI-big--drivers-2E3440?logo=gnubash&logoColor=white" alt="CLI: big-drivers">
-  <img src="https://img.shields.io/badge/Translations-30%20locales-2EA44F" alt="30 locales">
   <a href="biglinux-driver-manager/LICENSE"><img src="https://img.shields.io/badge/Interface-MIT-blue.svg" alt="Interface: MIT"></a>
   <a href="big-driver-manager-cli/LICENSE"><img src="https://img.shields.io/badge/CLI-GPL--3.0--or--later-blue.svg" alt="CLI: GPL-3.0-or-later"></a>
 </p>
@@ -89,8 +83,10 @@ the same version.
 - Lists the kernels in the repositories — LTS, standard, real-time, XanMod,
   CachyOS — with the running and installed ones marked.
 - Installs a kernel **together with its headers and every module the running
-  kernel uses** (NVIDIA, Broadcom Wi-Fi, VirtualBox…), so a new kernel never
-  boots without its drivers.
+  kernel uses** that the repositories have for it (NVIDIA, Broadcom Wi-Fi,
+  VirtualBox…). When the NVIDIA, Broadcom Wi-Fi or bbswitch module is missing,
+  a BigLinux kernel is not offered; any other kernel can be installed after a
+  warning that names the module, unless DKMS builds that driver.
 - Never removes the running kernel; reports installed kernels that left the
   repositories.
 - **Secure Boot** (BigLinux, UEFI) — enables Secure Boot with the
@@ -210,7 +206,7 @@ replaces is only what the new packages conflict with.
 
 ## Architecture
 
-```
+```text
 ┌──────────────────────────────┐
 │  biglinux-driver-manager     │  GTK 4 / libadwaita interface
 │  (ui/, utils/, icons)        │  imports core/ read-only
@@ -257,8 +253,8 @@ sudo pacman -S biglinux-driver-manager    # interface + command line
 `big-driver-manager-cli` can also be installed on its own where there is no
 desktop (servers, scripts, the installer).
 
-Open **Big Driver Manager** from the application menu, or run
-`big-driver-manager`.
+Open **Hardware Management** (the name follows your language) from the
+application menu, or run `big-driver-manager`.
 
 ### Building from source
 
@@ -310,7 +306,7 @@ be complete and to keep each message's placeholders.
 
 ### Repository layout
 
-```
+```text
 .
 ├── big-driver-manager-cli/      core, command line, assets, services, polkit policy
 ├── biglinux-driver-manager/     GTK interface, icons, desktop entry

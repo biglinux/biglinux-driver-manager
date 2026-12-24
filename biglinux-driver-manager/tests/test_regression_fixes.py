@@ -128,6 +128,16 @@ class TestPackagingMetadata(unittest.TestCase):
                     ".set_accessible_role(", path.read_text(encoding="utf-8")
                 )
 
+    def test_check_timer_counts_from_the_end_of_a_run(self):
+        """A run lasts as long as its dialogs: counted from its start, one left
+        open for a day would be followed at once by the next."""
+        timer = configparser.ConfigParser(strict=False)
+        timer.optionxform = str
+        timer.read(REPO_ROOT / "usr/lib/systemd/user/big-driver-manager-check.timer")
+        self.assertEqual(
+            dict(timer["Timer"]), {"OnStartupSec": "90", "OnUnitInactiveSec": "24h"}
+        )
+
     def test_check_timer_for_every_user(self):
         wants = REPO_ROOT / "usr/lib/systemd/user/timers.target.wants"
         link = wants / "big-driver-manager-check.timer"
@@ -345,16 +355,6 @@ class TestKernelModulePlanningPublicAPI(unittest.TestCase):
 
             return KernelManager()
 
-    def test_get_modules_for_install_delegates(self):
-        mgr = self._make_manager()
-        with patch.object(
-            mgr, "_get_kernel_modules", return_value=["linux612-headers"]
-        ) as stub:
-            self.assertEqual(
-                mgr.get_modules_for_install("linux612"), ["linux612-headers"]
-            )
-            stub.assert_called_once_with("linux612")
-
     def test_get_modules_for_remove_delegates(self):
         mgr = self._make_manager()
         with patch.object(
@@ -396,8 +396,9 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
         from core.kernel_manager import KernelManager
 
         installed = [{"name": "linux99", "version": "9.9"}]
+        available = [{"name": "linux612", "version": "6.12"}]
         # linux99 is not in the repos but it IS the running kernel.
-        obs = KernelManager.compute_obsolete_kernels(installed, [], "linux99")
+        obs = KernelManager.compute_obsolete_kernels(installed, available, "linux99")
         self.assertEqual(obs, [])
 
 

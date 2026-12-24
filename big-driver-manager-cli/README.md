@@ -9,7 +9,7 @@ Packages themselves are installed and removed by Pamac.
 
 ## How the two packages fit together
 
-```
+```text
 biglinux-driver-manager      the GTK interface (ui/, utils/, icons, notifications)
         │  imports core/ from /usr/share/big-driver-manager-cli
         │  pamac-installer PKG... --remove PKG...  every package change, as the user
@@ -48,6 +48,8 @@ big-drivers gpu install                 # the drivers this machine needs
   for every module package of the running kernel (NVIDIA, Broadcom Wi-Fi,
   VirtualBox...), the same module for the new kernel. linux-big is not offered
   while a module the machine needs is missing for it, or still being published.
+  For any other kernel it names the missing NVIDIA, Broadcom Wi-Fi or bbswitch
+  module before asking, unless DKMS builds that driver.
 - It shows what it will do and asks first (`-y`/`--yes` skips the question;
   without a terminal it does nothing unless given `--yes`). Every refusal
   (the running kernel, the only kernel, a kernel installed without a package,
@@ -151,23 +153,27 @@ What `install` decides, and from where:
 On an installed system, `install` hands the plan's packages to Pamac in one
 transaction (`pamac install PKG... --remove OLD...`, as the calling user; the
 interface opens `pamac-installer` with the same packages), and only once Pamac
-applied it runs `gpu configure` as root, which also loads the module. `remove`
-hands `pamac remove --no-orphans` every package of the installed NVIDIA
-branch, plus `nvidia-prime`, and needs nothing after it; live media remove
-them with `pacman -Rn`. Neither removes the dependencies left unused: a kernel
-installed as one would go with its module package. `install --free` refuses while the
-proprietary NVIDIA driver is installed: its module would still load at the
-next boot, so `remove` comes first. `gpu plan --json` gives what both need: `install`, `replace`
-(the installed NVIDIA packages the plan does not keep: another branch, the
-other module flavour, or the whole driver, with `nvidia-prime` and the
-branch's packages that depend on it, when nouveau takes its place), `missing`
-(driver packages the repositories lack, which stop the install before Pamac
-runs), `blocked` (other packages that removing `replace` would break, which
-stop the switch to nouveau; null when pacman cannot tell) and `services`.
+applied it runs `gpu configure` as root, which also loads the module.
+
+`remove` hands `pamac remove --no-orphans` every package of the installed NVIDIA
+branch, plus `nvidia-prime`, and needs nothing after it; live media remove them
+with `pacman -Rn`. Neither removes the dependencies left unused: a kernel
+installed as one would go with its module package. `install --free` refuses
+while the proprietary NVIDIA driver is installed: its module would still load at
+the next boot, so `remove` comes first.
+
+`gpu plan --json` gives what both need: `install`, `replace` (the installed
+NVIDIA packages the plan does not keep: another branch, the other module
+flavour, or the whole driver, with `nvidia-prime` and the branch's packages that
+depend on it, when nouveau takes its place), `missing` (driver packages the
+repositories lack, which stop the install before Pamac runs), `blocked` (other
+packages that removing `replace` would break, which stop the switch to nouveau;
+null when pacman cannot tell) and `services`.
+
 The switch to nouveau removes nothing when another package still needs the
-driver (CUDA): `pacman -Rp` decides, and the error names it. On live media nouveau then takes the card right away, with modesetting
-even when the boot entry set `nouveau.modeset=0`; an installed system loads
-it at the next boot.
+driver (CUDA): `pacman -Rp` decides, and the error names it. On live media
+nouveau then takes the card right away, with modesetting even when the boot
+entry set `nouveau.modeset=0`; an installed system loads it at the next boot.
 
 `--root DIR` changes another system from outside it: every file under `DIR`
 resolves as a chroot into it would see it, so a symbolic link never leads out
@@ -182,30 +188,34 @@ in the running kernel.
 `configure` makes the system files match the installed packages. With an
 NVIDIA branch installed it writes that branch's files, clears the persisted
 nouveau fallback, loads the module (unless the mode is `integrated`), checks
-that the card took it and enables the plan's services; with none installed it
-removes the NVIDIA files, what mhwd's NVIDIA profiles wrote (its
-`mhwd-gpu.conf` blacklists nouveau and drm, its Xorg file forces the NVIDIA
-driver; nothing while an NVIDIA driver, mhwd's 390xx included, is still
-installed), the GPU mode and the fallback, rebuilds the
-initramfs (not on live media) and enables the plan's services (the virtual
-machine tools, switcheroo-control). With a branch installed and no NVIDIA card
-(CUDA, an external GPU unplugged) it changes nothing.
-It loads only the drivers whose module the running kernel has (`modinfo`):
-without `wl`, the open Broadcom drivers stay loaded.
+that the card took it and enables the plan's services.
+
+With none installed it removes the NVIDIA files, what mhwd's NVIDIA profiles
+wrote (its `mhwd-gpu.conf` blacklists nouveau and drm, its Xorg file forces the
+NVIDIA driver; nothing while an NVIDIA driver, mhwd's 390xx included, is still
+installed), the GPU mode and the fallback, rebuilds the initramfs (not on live
+media) and enables the plan's services (the virtual machine tools,
+switcheroo-control). With a branch installed and no NVIDIA card (CUDA, an
+external GPU unplugged) it changes nothing. It loads only the drivers whose
+module the running kernel has (`modinfo`): without `wl`, the open Broadcom
+drivers stay loaded.
 
 `big-driver-manager-nvidia.hook` runs `gpu configure` without loading the
 module after any transaction that installs or removes an NVIDIA userspace
 package, whoever made it (Pamac, pacman): the files follow the packages even
 when the user changed the driver in Pamac or dismissed the password prompt
-after it. Upgrades leave the files and a persisted nouveau fallback alone. The
+after it.
+
+Upgrades leave the files and a persisted nouveau fallback alone. The
 pacman transactions of a switch this program runs itself (live media, the
 installer) skip it: the switch removes the old branch before installing the
-new one, and sets the files up after both. Inside a chroot
-(`systemd-detect-virt --chroot`), such as an image build, it changes nothing
-and says so: the cards it would see are the build host's. A chroot opened from
-this program's live media (the installer's mhwd job, a rescue chroot) runs on
-the target machine and is set up as usual. Transactions mhwd makes run it
-like any other.
+new one, and sets the files up after both.
+
+Inside a chroot (`systemd-detect-virt --chroot`), such as an image build, it
+changes nothing and says so: the cards it would see are the build host's. A
+chroot opened from this program's live media (the installer's mhwd job, a rescue
+chroot) runs on the target machine and is set up as usual. Transactions mhwd
+makes run it like any other.
 
 On live media and with `--root` or `--pmconfig` (the installer), `install`
 runs pacman as root: choosing another NVIDIA branch (or the other
@@ -241,6 +251,10 @@ installer job), `big-driver-manager-mhwd-compat.hook` keeps patching mhwd's
 kernel list for linux-big and linux-xanmod, as mhwd-biglinux did, and
 `big-driver-manager-live.service` stays out of the way of mhwd-live.
 
+Without mhwd, `/usr/local/bin/mhwd-gpu` answers the `mhwd-gpu --check` that
+`nvidia-utils` runs when it is installed or removed; with mhwd it hands every
+call to `/usr/bin/mhwd-gpu`.
+
 If the proprietary driver does not come up -- its install failed in the live
 session, or the module loaded but left an NVIDIA card without a driver -- the
 NVIDIA modules are unloaded and nouveau (Mesa's NVIDIA driver) is loaded before
@@ -269,14 +283,20 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   installed system the next boots use nouveau too (modprobe.d blocks the
   NVIDIA modules, modules-load.d loads nouveau, the reason is in
   `/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
-  installed, switched or removed again; when the NVIDIA modules cannot be
-  unloaded right away (the console holds nvidia_drm's framebuffer) the system
-  restarts once. In the live session nothing persists and it never restarts.
+  installed, switched or removed again.
+
+  When the NVIDIA modules cannot be unloaded right away (the console holds
+  nvidia_drm's framebuffer), that block is kept and the system restarts once,
+  whether or not nouveau can drive the card. When they are unloaded and nouveau
+  does not bind, the login screen starts again on another GPU a monitor is
+  connected to, for the next boots too; without one, the NVIDIA driver is loaded
+  back and no block stays. In the live session nothing persists and it never
+  restarts.
 - An NVIDIA driver without Wayland support (470xx) where no X11 session is
-  installed starts no login screen, in software or not: under Plasma Login,
-  GDM, SDDM and greetd nouveau gets the card first, once per boot, as under
-  LightDM. Only when nouveau does not bind is the NVIDIA driver loaded back
-  and the login screen started again in software.
+  installed starts no login screen, in software or not: under Plasma Login, GDM,
+  SDDM and greetd nouveau gets the card first, once per boot, as under LightDM.
+  Only when nouveau does not bind is the NVIDIA driver loaded back and the login
+  screen started again in software.
 
 A pacman hook (`big-driver-manager-kernel.hook`) runs `gpu check` whenever a
 kernel is installed or upgraded: on machines using the NVIDIA proprietary

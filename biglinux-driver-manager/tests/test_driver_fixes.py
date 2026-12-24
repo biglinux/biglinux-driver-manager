@@ -11,6 +11,7 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
@@ -50,6 +51,71 @@ def _make_usb_device(
         (intf / "driver").symlink_to(drv_dir)
 
 
+class TestPeripheralBrand(unittest.TestCase):
+    """A brand is suggested for its printers, not for anything it makes."""
+
+    def _detected(
+        self,
+        interface_class: str,
+        subclass: str,
+        driver: str | None,
+        label: str = "",
+    ) -> tuple[bool, bool]:
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("p", "p", "", usb_vendor_ids=["413C"])
+        scanner = PeripheralEntry("s", "s", "", usb_vendor_ids=["413C"])
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp) / "devices"
+            _make_usb_device(base, "1-2", "413c", "2107", driver)
+            _write(base / "1-2:1.0" / "bInterfaceClass", f"{interface_class}\n")
+            _write(base / "1-2:1.0" / "bInterfaceSubClass", f"{subclass}\n")
+            _write(base / "1-2:1.0" / "interface", f"{label}\n")
+            with (
+                patch.object(hardware_detect, "_USB_SYSFS", base),
+                patch.object(hardware_detect, "detect_usb_devices", return_value=[]),
+            ):
+                hardware_detect.update_peripheral_install_status(
+                    SimpleNamespace(printers=[printer], scanners=[scanner]),
+                    installed_cache=set(),
+                )
+        return printer.detected, scanner.detected
+
+    def test_only_a_printer_or_scanner_counts(self):
+        for device, interface, expected in (
+            ("keyboard", ("03", "01", "usbhid"), (False, False)),
+            ("all-in-one", ("07", "01", "usblp"), (True, True)),
+            ("flatbed scanner", ("ff", "ff", None), (False, True)),
+            ("scanner in use", ("ff", "ff", "usbfs"), (False, True)),
+            ("modem", ("ff", "ff", "option"), (False, False)),
+            ("phone being debugged", ("ff", "42", None), (False, False)),
+            ("phone sharing files", ("ff", "ff", None, "MTP"), (False, False)),
+        ):
+            with self.subTest(device=device):
+                self.assertEqual(self._detected(*interface), expected)
+
+    def test_only_the_driver_for_the_model_names_the_device(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        brand = PeripheralEntry("a", "a", "", usb_vendor_ids=["04F9"])
+        model = PeripheralEntry("b", "b", "", usb_ids=[("04F9", "02D0")])
+        device = hardware_detect.DetectedDevice("usb", "04F9", "02D0", "DCP-1510")
+        with (
+            patch.object(hardware_detect, "_usb_vendors_with", return_value={"04F9"}),
+            patch.object(hardware_detect, "detect_usb_devices", return_value=[device]),
+        ):
+            hardware_detect.update_peripheral_install_status(
+                SimpleNamespace(printers=[brand, model], scanners=[]),
+                installed_cache=set(),
+            )
+        self.assertEqual((brand.detected, brand.detected_device_name), (True, None))
+        self.assertEqual(
+            (model.detected, model.detected_device_name), (True, "DCP-1510")
+        )
+
+
 class TestUsbDriverBindings(unittest.TestCase):
     """USB devices must report the kernel driver bound to their interfaces."""
 
@@ -64,13 +130,14 @@ class TestUsbDriverBindings(unittest.TestCase):
 
         self.assertEqual(drivers, {("0BDA", "8153"): "r8152"})
 
-    def test_usbfs_claim_is_not_a_driver(self):
+    def test_a_generic_claim_is_not_a_driver(self):
         from core.hardware_detect import _usb_drivers_by_id
 
-        with TemporaryDirectory() as tmp:
-            base = Path(tmp) / "devices"
-            _make_usb_device(base, "1-4", "1234", "5678", "usbfs")
-            self.assertEqual(_usb_drivers_by_id(base), {})
+        for driver in ("usbfs", "usbhid"):
+            with self.subTest(driver=driver), TemporaryDirectory() as tmp:
+                base = Path(tmp) / "devices"
+                _make_usb_device(base, "1-4", "1234", "5678", driver)
+                self.assertEqual(_usb_drivers_by_id(base), {})
 
     def test_missing_sysfs_returns_empty(self):
         from core.hardware_detect import _usb_drivers_by_id
@@ -535,6 +602,32 @@ class TestKernelCoveredDrivers(unittest.TestCase):
         # Compare with the translated string: the suite runs in any locale
         self.assertEqual(install_confirm_body("x", True), _("Install {}?").format("x"))
 
+    def test_compiled_driver_under_secure_boot_is_announced(self):
+        from ui import base_page
+
+        for on, package, warned in (
+            (True, "r8125-dkms", True),
+            (False, "r8125-dkms", False),
+            (True, "b43-firmware", False),
+        ):
+            with (
+                self.subTest(on=on, package=package),
+                patch.object(base_page, "secure_boot_enabled", return_value=on),
+            ):
+                body = base_page.install_confirm_body(package, True)
+                self.assertEqual("Secure Boot" in body, warned)
+
+    def test_nvidia_module_built_here_only_without_a_package(self):
+        from core.gpu_drivers import compiles_module
+
+        repo = {"linux-big-nvidia-open", "linux612-nvidia"}
+        for kernels, compiled in (
+            (["linux-big", "linux612"], False),
+            (["linux-big", "linux-xanmod"], True),
+        ):
+            with self.subTest(kernels=kernels):
+                self.assertEqual(compiles_module("current", kernels, repo), compiled)
+
 
 class TestNotificationIgnoreList(unittest.TestCase):
     """ "Don't alert again" must also silence hotplug notifications."""
@@ -802,34 +895,43 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             self.assertEqual(km.running_kernel_owner(), "")
 
     def test_either_answer_is_enough(self):
+        from core.kernel_manager import RunningKernel
+
         packages = ["linux-big72", "linux-big72-headers", "linux-big72-nvidia"]
         # The name went wrong (a series the list does not know): the owner
         # still finds it.
         self.assertEqual(
-            self._km("linux-big72", "").running_kernel_in(packages), "linux-big72"
+            self._km("linux-big72", "").running_kernel_in(packages),
+            RunningKernel("linux-big72", certain=True),
         )
         # pacman could not answer: the name still finds it.
         self.assertEqual(
-            self._km("", "linux-big72").running_kernel_in(packages), "linux-big72"
+            self._km("", "linux-big72").running_kernel_in(packages),
+            RunningKernel("linux-big72", certain=False),
         )
         # Another kernel: nothing in the way.
-        self.assertEqual(
-            self._km("linux-big73", "linux-big73").running_kernel_in(packages), ""
+        self.assertIsNone(
+            self._km("linux-big73", "linux-big73").running_kernel_in(packages)
         )
 
     def test_remove_kernel_refuses_before_running_pamac(self):
-        km = self._km("linux-big72", "")
-        km._pamac_transaction = MagicMock()
-        output, done = [], []
-        km.remove_kernels(
-            [{"name": "linux-big72"}],
-            packages=["linux-big72", "linux-big72-headers"],
-            output_callback=output.append,
-            complete_callback=done.append,
-        )
-        km._pamac_transaction.assert_not_called()
-        self.assertEqual(done, [False])
-        self.assertTrue(any("running kernel" in line for line in output), output)
+        for owner, guess, words in (
+            ("linux-big72", "", "linux-big72 is the running kernel"),
+            ("", "linux-big72", "linux-big72 may be the running kernel"),
+        ):
+            km = self._km(owner, guess)
+            km._pamac_transaction = MagicMock()
+            output, done = [], []
+            km.remove_kernels(
+                [{"name": "linux-big72"}],
+                packages=["linux-big72", "linux-big72-headers"],
+                output_callback=output.append,
+                complete_callback=done.append,
+            )
+            with self.subTest(words=words):
+                km._pamac_transaction.assert_not_called()
+                self.assertEqual(done, [False])
+                self.assertIn(words, "".join(output))
 
     def test_remove_kernel_goes_on_for_another_kernel(self):
         km = self._km("linux-big73", "linux-big73")
@@ -997,6 +1099,161 @@ class TestBigKernel(unittest.TestCase):
             km.get_running_kernel = lambda: "7.2.15-1-big"
             self.assertEqual(km.get_running_kernel_package(), "linux-big72")
 
+    def test_running_series_told_after_its_update(self):
+        """Updated and not restarted: the running release has no directory and
+        no installed version, only its series."""
+        from core.kernel_manager import RunningKernel
+
+        installed = {
+            "linux-big72": "7.2.15-7",
+            "linux-big73": "7.3.11-1",
+            "linux73": "7.3.9-1",
+        }
+        modules = {"7.2.15-7-big": "linux-big72", "7.3.11-1-big": "linux-big73"}
+        for running, package in (
+            ("7.3.9-2-big", "linux-big73"),
+            ("7.2.14-1-big", "linux-big72"),
+            ("7.4.0-1-big", ""),
+        ):
+            with TemporaryDirectory() as t, self.subTest(running=running):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+                with patch.object(km, "running_kernel_owner", return_value=""):
+                    self.assertEqual(
+                        km.running_kernel_in(["linux-big72", "linux-big73"]),
+                        RunningKernel(package, certain=False) if package else None,
+                    )
+
+    # release running, installed kernels, the running one; each updated and not
+    # restarted, unless its version is the release's.
+    RUNNING = (
+        (
+            "7.3.9-1-MANJARO",
+            {"linux-big73": "7.3.9-2", "linux73": "7.3.11-1"},
+            "linux73",
+        ),
+        (
+            "6.18.8-1-rt2-MANJARO",
+            {"linux618": "6.18.8-1", "linux618-rt": "6.18.9_rt3-1"},
+            "linux618-rt",
+        ),
+        (
+            "7.2.8-1-comm",
+            {"linux72": "7.2.8-1", "linux72-comm": "7.2.9-1"},
+            "linux72-comm",
+        ),
+        (
+            "7.3.8-zen1-1-zen",
+            {"linux": "7.3.8-1", "linux-zen": "7.3.9.zen1-1"},
+            "linux-zen",
+        ),
+        ("6.18.5-1-lts", {"linux": "7.3.9-1", "linux-lts": "6.18.6-1"}, "linux-lts"),
+        ("7.3.1-1-MANJARO", {"linux73": "7.3.11-1", "linux74": "7.4.1-1"}, "linux73"),
+        (
+            "7.3.9-1-custom",
+            {"linux-mine": "7.3.9-2", "linux618": "6.18.8-1"},
+            "linux-mine",
+        ),
+        (
+            "7.2.7-2-big",
+            {"linux-big73": "7.3.1-1", "linux72": "7.2.7-1"},
+            "linux-big73",
+        ),
+        ("7.3.9-1-MANJARO", {"linux-big73": "7.3.9-1", "linux618": "6.18.8-1"}, ""),
+        ("7.3.9-1-custom", {"linux-mine": "7.3.11-1", "linux618": "6.18.8-1"}, ""),
+    )
+
+    def _updated_km(self, tmp: Path, installed: dict[str, str]):
+        """Each package has the directory of its installed version, and the
+        running release has none."""
+        modules = {f"{version}-{name}": name for name, version in installed.items()}
+        return self._km(tmp, installed, modules)
+
+    def test_running_flavor_told_after_its_update(self):
+        for running, installed, package in self.RUNNING:
+            with (
+                TemporaryDirectory() as t,
+                self.subTest(running=running, installed=list(installed)),
+            ):
+                km = self._updated_km(Path(t), installed)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+
+    def test_guessed_running_kernel_guards_its_likes(self):
+        """No directory and no owner is left: the name is a guess, and every
+        kernel that could be the running one stays."""
+        from core.kernel_manager import RunningKernel
+
+        likes = {
+            "linux-mine": "7.3.11-1",
+            "linux73-foo": "7.3.11-1",
+            "linux618": "6.18.8-1",
+            "linux-old": "6.6.1-1",
+            "linux-big73": "7.3.9-2",
+        }
+        for running, installed, refused in (
+            ("7.3.9-1-custom", likes, {"linux-mine", "linux73-foo"}),
+            (
+                "7.3.9-1-custom",
+                {
+                    "linux-mine": "7.3.9-2",
+                    "linux73": "7.3.11-1",
+                    "linux618": "6.18.8-1",
+                },
+                {"linux-mine", "linux73"},
+            ),
+            (
+                "7.3.8-arch1-1",
+                {
+                    "linux": "7.3.9.arch1-1",
+                    "linux73": "7.3.11-1",
+                    "linux612": "6.12.1-1",
+                },
+                {"linux", "linux73"},
+            ),
+            (
+                "7.3.9-1-custom",
+                {"linux-mine": "7.4.1-1", "linux-old": "6.6.1-1", "linux74": "7.4.1-1"},
+                {"linux-mine"},
+            ),
+            (
+                "7.3.9-1-MANJARO",
+                {"linux73": "7.3.11-1", "linux-big73": "7.3.9-2"},
+                {"linux73"},
+            ),
+        ):
+            for package in installed:
+                with (
+                    TemporaryDirectory() as t,
+                    self.subTest(running=running, package=package, all=[*installed]),
+                ):
+                    km = self._updated_km(Path(t), installed)
+                    km.get_running_kernel = lambda running=running: running
+                    with patch.object(km, "running_kernel_owner", return_value=""):
+                        self.assertEqual(
+                            km.running_kernel_in([package, f"{package}-headers"]),
+                            RunningKernel(package, certain=False)
+                            if package in refused
+                            else None,
+                        )
+
+    def test_known_running_kernel_guards_only_itself(self):
+        from core.kernel_manager import RunningKernel
+
+        installed = {"linux73": "7.3.9-1", "linux-mine": "7.3.9-1"}
+        modules = {"7.3.9-1-MANJARO": "linux73", "7.3.9-1-custom": "linux-mine"}
+        for owner in ("", "linux73"):
+            with TemporaryDirectory() as t, self.subTest(owner=owner):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda: "7.3.9-1-MANJARO"
+                with patch.object(km, "running_kernel_owner", return_value=owner):
+                    self.assertIsNone(km.running_kernel_in(["linux-mine"]))
+                    self.assertEqual(
+                        km.running_kernel_in(["linux73"]),
+                        RunningKernel("linux73", certain=True),
+                    )
+
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
         from core import kernel_manager
@@ -1148,6 +1405,58 @@ class TestBigKernel(unittest.TestCase):
         self.assertFalse(plan.allowed)
         self.assertIn("linux-big-headers", plan.blocked_reason)
 
+    def test_other_kernel_names_the_drivers_it_lacks(self):
+        nvidia = {"linux71": "7.1.8-1", "linux71-nvidia-open": "1"}
+        wifi = {"linux71": "7.1.8-1", "linux71-broadcom-wl": "1"}
+        headers = "linux618-headers"
+        extra = {"linux71-zfs": "1", "linux71-virtualbox-host-modules": "1"}
+        damaged = "error: database 'extra' is not valid\n"
+        # Installed, offered by the repositories, pacman's errors, named.
+        cases = {
+            "nvidia missing": (nvidia, [headers], "", "linux618-nvidia-open"),
+            "wifi missing": (wifi, [headers], "", "linux618-broadcom-wl"),
+            "no module package at all": (wifi, [], "", "linux618-broadcom-wl"),
+            "in the plan": (nvidia, [headers, "linux618-nvidia-open"], "", ""),
+            "no driver": ({"linux71": "7.1.8-1", **extra}, [headers], "", ""),
+            "installed already": (
+                {**wifi, "linux618-broadcom-wl": "1"},
+                [headers],
+                "",
+                "",
+            ),
+            "dkms builds it": ({**nvidia, "nvidia-dkms": "1"}, [headers], "", ""),
+            "dkms without headers": (
+                {**nvidia, "nvidia-open-dkms": "1"},
+                [],
+                "",
+                "linux618-nvidia-open",
+            ),
+            "dkms of another driver": (
+                {**wifi, "nvidia-open-dkms": "1"},
+                [headers],
+                "",
+                "linux618-broadcom-wl",
+            ),
+            "repositories unread": (nvidia, [headers], damaged, "'extra'"),
+        }
+        for name, (installed, offered, errors, named) in cases.items():
+            result = self._pacman(0 if offered else 1, "\n".join(offered), errors)
+            with (
+                self.subTest(name),
+                TemporaryDirectory() as t,
+                patch("core.kernel_manager.subprocess.run", return_value=result),
+                patch("core.package_manager._PACMAN_SYNC_DIR", Path(t) / "sync"),
+            ):
+                modules = {"7.1.8-1-MANJARO": "linux71"}
+                km = self._km(Path(t) / "modules", installed, modules)
+                km.get_running_kernel = lambda: "7.1.8-1-MANJARO"
+                plan = km.plan_kernel_install("linux618")
+                self.assertTrue(plan.allowed)
+                self.assertIn(named, plan.warning)
+                self.assertEqual(bool(plan.warning), bool(named), plan.warning)
+                if errors:
+                    self.assertNotIn("linux618-nvidia-open", plan.warning)
+
     def test_install_command_keeps_current_kernel(self):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), {}, {})
@@ -1183,6 +1492,63 @@ class TestBigKernel(unittest.TestCase):
             self.assertEqual(
                 sorted(km.get_modules_for_remove("linux-big")),
                 ["linux-big-headers", "linux-big-nvidia-open"],
+            )
+
+    def test_removal_of_plain_linux_takes_only_its_modules(self):
+        modules = [
+            "linux-headers",
+            "linux-nvidia",
+            "linux-nvidia-580xx-open",
+            "linux-broadcom-wl",
+            "linux-bbswitch",
+            "linux-acpi_call",
+            "linux-virtualbox-host-modules",
+            "linux-zfs",
+            "linux-vhba-module",
+        ]
+        others = [
+            "linux-firmware",
+            "linux-firmware-nvidia",
+            "linux-api-headers",
+            "linux-atm",
+            "linux-broadcast-bin",
+            "linux-big",
+            "linux-big-headers",
+            "linux-big73",
+            "linux-big73-nvidia-open",
+            "linux-lts-headers",
+            "linux-meta",
+            "linux-nvidia-open-meta",
+        ]
+        installed = dict.fromkeys(["linux", *modules, *others], "7.3.9-1")
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.3.9-1-arch": "linux"})
+            self.assertEqual(km.get_modules_for_remove("linux"), modules)
+
+    def test_removal_keeps_the_meta_packages(self):
+        installed = dict.fromkeys(
+            ["linux-lts", "linux-lts-headers", "linux-lts-meta", "linux-lts-zfs-meta"],
+            "6.18.8-1",
+        )
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"6.18.8-1-lts": "linux-lts"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-lts"), ["linux-lts-headers"]
+            )
+
+    def test_removal_keeps_the_lts_metapackages(self):
+        installed = {
+            "linux-big": "7.2.7-2",  # the kernel itself, before the series
+            "linux-big-headers": "7.2.7-2",
+            "linux-big-xone": "7.2.7-2",
+            "linux-big-lts": "7.3-3",
+            "linux-big-lts-headers": "7.3-3",
+        }
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.2.7-2-big": "linux-big"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-big"),
+                ["linux-big-headers", "linux-big-xone"],
             )
 
     def test_bigcommunity_badge_and_group(self):

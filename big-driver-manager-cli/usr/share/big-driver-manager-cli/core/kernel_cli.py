@@ -39,8 +39,6 @@ EXIT_FAILED = 1
 EXIT_USAGE = 2
 EXIT_NOT_ROOT = 77
 
-_NOT_FROM_REPOSITORIES = ("local", "manual")
-
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
     parser = verbs.add_parser(
@@ -196,6 +194,16 @@ def run_pamac(arguments: list[str]) -> int:
 # --------------------------------------------------------------------------
 
 
+def pamac_failed(before: set[str], unchanged: str) -> None:
+    """Pamac also fails when a package's own script or a hook does, with the
+    packages already changed: only an untouched system says *unchanged*."""
+    after = gpu.installed_packages()
+    if after and after != before:
+        print_error(_("Pamac installed or removed packages, but a later step failed."))
+    else:
+        print_error(unchanged)
+
+
 def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
     tags = []
     if kernel["name"] == running:
@@ -302,9 +310,15 @@ def collect_kernels(
     return sorted(shown, key=lambda k: k["name"]), obsolete, running
 
 
+def _print_repository_errors(manager: KernelManager) -> None:
+    for error in manager.repository_errors:
+        print_error(f"{_('Repository')}: {error}")
+
+
 def _list(args: argparse.Namespace) -> int:
     manager = KernelManager()
     kernels, obsolete, running = collect_kernels(manager, args.installed)
+    _print_repository_errors(manager)
 
     if args.json:
         print(
@@ -353,8 +367,11 @@ def _list(args: argparse.Namespace) -> int:
 
 def _obsolete(args: argparse.Namespace) -> int:
     manager = KernelManager()
-    running = manager.get_running_kernel_package()
-    obsolete = manager.get_obsolete_kernels()
+    kernels, obsolete, running = collect_kernels(manager, True)
+    if any(k.get("source") == "unknown" for k in kernels):
+        # "None is obsolete" would be a guess.
+        _print_repository_errors(manager)
+        return EXIT_FAILED
     if args.json:
         print(json.dumps(_json_kernels(obsolete, running), indent=2))
         return EXIT_OK
@@ -421,11 +438,15 @@ def _install(args: argparse.Namespace) -> int:
         flush=True,
     )
     available = {
-        k["name"]: k
-        for k in manager.get_available_kernels()
-        if k.get("source") not in _NOT_FROM_REPOSITORIES
+        k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
     }
     kernel = available.get(name)
+    if kernel is None and name in gpu.KERNEL_METAPACKAGES:
+        # Not in the kernel list; the plan checks that the repositories have it.
+        kernel = {"name": name}
+    if kernel is None and manager.repository_errors:
+        _print_repository_errors(manager)
+        return EXIT_FAILED
     if kernel is None:
         print_error(
             _("{} is not a kernel in the configured repositories.").format(name)
@@ -446,6 +467,9 @@ def _install(args: argparse.Namespace) -> int:
 
     installed = gpu.installed_packages()
     packages = [p for p in dict.fromkeys(plan.packages) if p not in installed]
+    if not packages and plan.warning:
+        print(term.warn(plan.warning))
+        return EXIT_OK
     if not packages:
         print(
             term.ok(
@@ -458,6 +482,9 @@ def _install(args: argparse.Namespace) -> int:
 
     running = manager.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
+    if plan.warning:
+        print(term.warn(plan.warning))
+        print()
     refuse_root()
     if not confirm(_("Install these packages?"), True, args):
         print(term.info(_("Nothing was changed.")))
@@ -466,10 +493,11 @@ def _install(args: argparse.Namespace) -> int:
     code = run_pamac(["install", *packages])
     print()
     if code != 0:
-        print_error(
+        pamac_failed(
+            installed,
             _("Installing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
-            )
+            ),
         )
         return EXIT_FAILED
     print(term.ok(_("{} installed.").format(term.style(name, "bold", "green"))))
@@ -503,11 +531,7 @@ def _remove(args: argparse.Namespace) -> int:
     # running kernel is never removed, as mhwd-kernel does.
     in_use = manager.running_kernel_in(packages)
     if in_use:
-        print_error(
-            _(
-                "{} is the running kernel. Start the computer with another kernel to remove it."
-            ).format(in_use)
-        )
+        print_error(in_use.refusal)
         return EXIT_FAILED
     others = [
         k
@@ -524,13 +548,16 @@ def _remove(args: argparse.Namespace) -> int:
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = run_pamac(["remove", *packages])
+    # A kernel installed as a dependency of a module would go as an orphan.
+    before = gpu.installed_packages()
+    code = run_pamac(["remove", "--no-orphans", *packages])
     print()
     if code != 0:
-        print_error(
+        pamac_failed(
+            before,
             _("Removing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
-            )
+            ),
         )
         return EXIT_FAILED
     print(term.ok(_("{} removed.").format(term.bold(name))))

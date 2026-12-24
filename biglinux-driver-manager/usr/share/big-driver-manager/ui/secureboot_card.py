@@ -265,7 +265,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
             action = self.manager.repair
         else:
             action = self.manager.disable
-        self._button.set_sensitive(False)
         self.start_package_operation(
             self.manager,
             title,
@@ -274,7 +273,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         )
 
     def _on_done(self, enabling: bool, success: bool, hint: str | None) -> None:
-        self._button.set_sensitive(True)
         PackageManager.get_default().invalidate_cache()
         if enabling and success:
             # Pamac reports success even when the install script's
@@ -307,7 +305,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._report_operation_result(
             state in (PENDING, UNREPORTED, SB_OFF, ACTIVE),
             done,
-            state_text(state)
+            (state != OFF and state_text(state))
             or _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."

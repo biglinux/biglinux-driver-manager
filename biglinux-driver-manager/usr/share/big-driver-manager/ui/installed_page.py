@@ -384,7 +384,8 @@ class InstalledPage(BaseSection):
         if success:
             self._remove_item_from_groups(item)
             self._rebuild_ui()
-            self._request_refresh()
+        # A failed transaction may have installed or removed packages.
+        self._request_refresh()
         self._report_operation_result(
             success,
             _("Operation completed successfully."),

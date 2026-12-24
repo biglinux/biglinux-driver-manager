@@ -3,20 +3,23 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import ExitStack
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(
-    0,
-    os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
+APP_DIR = os.path.join(
+    os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"
 )
+sys.path.insert(0, APP_DIR)
 
 from gi_fakes import install_fake_gi, reload_ui_modules
 
@@ -335,8 +338,16 @@ class TestCategorySectionSmoke(unittest.TestCase):
                         installed=idx == 1,
                     )
                 )
+        # Detected by model: ahead of brother-driver-0, detected by brand.
+        grouped_items[5].detected = True
+        grouped_items[5].detected_device_name = "Brother DCP-1510"
         grouped.set_items(grouped_items)
         self.assertTrue(grouped._is_grouped)
+        rows = next(r for _, brand, r in grouped._brand_expanders if brand == "Brother")
+        self.assertEqual(
+            [item.name for _, item in rows[:2]],
+            ["brother-driver-5", "brother-driver-0"],
+        )
         grouped.get_root = lambda: root
         grouped._on_show_all_request(None)
         self.assertTrue(getattr(root, "show_all_active", False))
@@ -418,6 +429,19 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         self.assertTrue(root.reboot_shown)
         page._request_refresh.assert_called_once()
 
+    def test_a_failed_transaction_still_refreshes_the_page(self):
+        category = importlib.import_module("ui.category_page").CategorySection(
+            title="Ethernet", description="", icon_name="n", category_id="ethernet"
+        )
+        installed = importlib.import_module("ui.installed_page").InstalledPage()
+        module = make_item("r8101", description="", category="ethernet")
+        for page in (category, installed):
+            with self.subTest(page=type(page).__name__):
+                page.progress_dialog = ProgressSpy()
+                page._request_refresh = MagicMock()
+                page._on_complete(module, False, "hint")
+                page._request_refresh.assert_called_once()
+
 
 class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
     def setUp(self):
@@ -480,37 +504,33 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         section.kernel_manager = MagicMock()
         root = RebootRoot()
         section.get_root = lambda: root
-        button = MagicMock()
 
         section._on_install_response(
             None,
             "install",
             {"name": "linux619"},
-            button,
             ["linux619", "linux619-headers"],
         )
         section.kernel_manager.install_kernel.assert_called_once()
-        section._install_complete(button, True, None)
+        section._install_complete(True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
         section._on_remove_response(
             None,
             "remove",
-            {"name": "linux66"},
-            button,
+            obsolete,
             ["linux66"],
         )
         section.kernel_manager.remove_kernels.assert_called_once()
-        section._remove_complete(button, True, None)
-        self.assertTrue(root.reboot_shown)
-
-        # Every obsolete kernel leaves in one Pamac transaction.
-        section._on_bulk_remove_response(None, "remove")
-        self.assertEqual(section.kernel_manager.remove_kernels.call_count, 2)
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
         )
+        section.kernel_manager.remove_kernels.call_args.kwargs["complete_callback"](
+            True
+        )
+        self.assertEqual(len(progress.success), 2)
+        self.assertTrue(root.reboot_shown)
         section._op_status("half")
         section._op_output("line")
         self.assertTrue(progress.statuses)
@@ -848,10 +868,9 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         section.get_root = lambda: RebootRoot()
         refresh = MagicMock()
         section.set_refresh_handler(refresh)
-        button = MagicMock()
-        section._install_complete(button, True, None)
-        section._remove_complete(button, False, None)
-        section._bulk_remove_complete(True, None)
+        section._install_complete(True, None)
+        section._remove_complete("done", False, None)
+        section._remove_complete("done", True, None)
         self.assertEqual(refresh.call_count, 3)
 
     def test_video_operations_request_refresh(self):
@@ -883,6 +902,91 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         window_mod = importlib.import_module("ui.window")
         win = build_window(window_mod)
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+class TestFailedOperationEnds(unittest.TestCase):
+    """An exception ends the operation: the progress dialog cannot be closed
+    while one runs."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.base_mod = importlib.import_module("ui.base_page")
+        self.video_mod = importlib.import_module("ui.video_problem")
+
+    def test_operation_that_cannot_start(self):
+        host = self.base_mod.PackageOperationMixin()
+        host.set_progress_dialog(ProgressSpy())
+        on_done = MagicMock()
+        run = MagicMock(side_effect=RuntimeError("can't start new thread"))
+        host.start_package_operation(MagicMock(), "Installing", run, on_done)
+        on_done.assert_called_once()
+        ok, hint = on_done.call_args.args
+        self.assertFalse(ok)
+        self.assertIn("can't start new thread", hint)
+
+    def test_repair_that_cannot_be_checked(self):
+        ended = threading.Event()
+        results = []
+
+        def on_done(ok, hint):
+            results.append((ok, hint))
+            ended.set()
+
+        check = MagicMock(side_effect=OSError("disk error"))
+        self.video_mod._verified(check, "still broken", on_done)(True, None)
+        self.assertTrue(ended.wait(5), "never ended")
+        self.assertEqual(results, [(False, "disk error")])
+
+
+class TestVideoProblemDialog(unittest.TestCase):
+    """The login dialog lists the repair's steps, in the order they happen."""
+
+    def setUp(self):
+        reload_ui_modules()
+        path = os.path.join(APP_DIR, "video-problem-dialog.py")
+        spec = importlib.util.spec_from_file_location("video_problem_dialog", path)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+
+    def open(self, problem):
+        with patch.object(self.module.threading, "Thread"):
+            return self.module.VideoProblemWindow(None, problem)
+
+    def steps(self, window) -> list[str]:
+        icons = (
+            row._children[0]._kwargs["icon_name"] for row in window._steps._children
+        )
+        return [icon.removesuffix("-symbolic") for icon in icons]
+
+    def test_no_repair_lists_no_repair_steps(self):
+        window = self.open("nvidia-failed")
+        window._show_driver(None, "", "")
+        self.assertEqual(self.steps(window), ["dialog-error"])
+        self.assertEqual(window._steps.get_title(), "")
+        self.assertTrue(window._primary.get_sensitive())
+
+    def test_mode_setting_steps_in_order(self):
+        source = self.module.gpu_fallback.ModesetSource
+        edited = source(Path("/etc/modprobe.d/a.conf"), 3, "options")
+        boot = source(None, 0, "nvidia_drm.modeset=0")
+        last = ["dialog-password", "system-reboot"]
+        cases = (
+            ("line to edit", [edited], False, ["document-edit", *last]),
+            ("rebuild owed", [], True, last),
+            ("boot option", [boot], False, ["dialog-warning"]),
+            ("nothing left", [], False, []),
+        )
+        for name, sources, owed, expected in cases:
+            with (
+                self.subTest(name),
+                patch.object(
+                    self.module.gpu_fallback, "editable", lambda s: s is edited
+                ),
+            ):
+                window = self.open("nvidia-modeset-off")
+                window._show_sources(sources, owed)
+                self.assertEqual(self.steps(window), expected)
+                self.assertEqual(window._steps.get_visible(), bool(expected))
 
 
 class TestRebootBanner(unittest.TestCase):
@@ -930,8 +1034,9 @@ class TestRebootBanner(unittest.TestCase):
 
 def detect_without_system(win, window_mod, **failures):
     """Run *win*'s detection on the test thread, every system probe stubbed;
-    *failures* name window methods or KernelManager members that raise."""
-    kernels = MagicMock()
+    *failures* name the window's or its module's functions, or KernelManager
+    members, that raise."""
+    kernels, video = MagicMock(), MagicMock()
     kernels.compute_obsolete_kernels.return_value = []
     gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
     with ExitStack() as stack:
@@ -941,13 +1046,18 @@ def detect_without_system(win, window_mod, **failures):
             ("fetch_repo_package_set", set),
             ("detect_wired_links", list),
             ("last_sync_age_days", lambda: None),
-            ("GpuDriverManager", MagicMock()),
+            ("GpuDriverManager", video),
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
             ("PackageManager", MagicMock()),
             ("detect_network_printers", lambda **_: []),
+            ("match_firmware", MagicMock()),
+            ("update_peripheral_install_status", MagicMock()),
         ):
             stack.enter_context(patch.object(window_mod, name, value))
+        stack.enter_context(
+            patch.object(window_mod.video_problem, "detect", return_value=None)
+        )
         stack.enter_context(
             patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
         )
@@ -964,7 +1074,15 @@ def detect_without_system(win, window_mod, **failures):
             )
         )
         for name, error in failures.items():
-            target = kernels if name == "compute_obsolete_kernels" else win
+            target = window_mod if hasattr(window_mod, name) else win
+            if name == "compute_obsolete_kernels":
+                target = kernels
+            elif name == "get_available_kernels":
+                target = kernels.return_value
+            elif name == "get_video_drivers":
+                target = video.return_value
+            elif name == "_detect_gpu_info":
+                target = window_mod.MesaSection
             stack.enter_context(patch.object(target, name, side_effect=error))
         win._detect_hardware()
 
@@ -989,6 +1107,105 @@ class TestDetectionFailure(unittest.TestCase):
                 retry._emit("clicked")
                 self.assertEqual(win._content_state.get_visible_child_name(), "pages")
                 win._start_detection.assert_called_once()
+
+    def shown_state(self, win, page: str) -> str:
+        win._select_sidebar_page(page)
+        return win._content_state.get_visible_child_name()
+
+    def test_failed_package_list_answers_nowhere(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, fetch_installed_set=RuntimeError("boom")
+        )
+        for page in win._sidebar_buttons:
+            self.assertEqual(self.shown_state(win, page), "failed", page)
+
+    def test_failed_step_marks_its_own_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, get_available_kernels=RuntimeError("boom")
+        )
+        self.assertEqual(self.shown_state(win, "kernel"), "failed")
+        for page in ("welcome", "installed", "wifi"):
+            self.assertEqual(self.shown_state(win, page), "pages", page)
+        self.assertEqual(len(action_buttons(win._home, "Try Again")), 1)
+        # The retry succeeds.
+        win._start_detection = MagicMock()
+        action_buttons(win._home, "Try Again")[0]._emit("clicked")
+        win._start_detection.assert_called_once()
+        self.assertFalse(win._home._content_box.get_visible())
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(self.shown_state(win, "kernel"), "pages")
+        self.assertTrue(win._home._content_box.get_visible())
+        self.assertEqual(action_buttons(win._home, "Try Again"), [])
+
+        for probe, failed in (
+            ("get_video_drivers", {"video", "installed"}),
+            ("_detect_gpu_info", {"video"}),
+        ):
+            with self.subTest(probe):
+                win = build_window(self.window_mod)
+                detect_without_system(
+                    win, self.window_mod, **{probe: RuntimeError("boom")}
+                )
+                pages = ("welcome", "installed", "kernel", "video", "wifi")
+                shown = {p for p in pages if self.shown_state(win, p) == "failed"}
+                self.assertEqual(shown, failed)
+
+    def test_failed_device_scan_needs_no_driver_nowhere(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, detect_all_devices=RuntimeError("boom")
+        )
+        for page in ("wifi", "ethernet", "bluetooth"):
+            section = win._category_sections[page]
+            self.assertTrue(section._empty_retry_btn.get_visible(), page)
+        self.assertEqual(self.shown_state(win, "installed"), "pages")
+        self.assertEqual(len(action_buttons(win._home, "Try Again")), 1)
+
+    def test_partial_repositories_named_on_kernel_page(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
+        section.set_preloaded_data([running], "linux612", [], ["error: extra.db"])
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        [retry] = action_buttons(section._incomplete_box, "Try Again")
+        retry._emit("clicked")
+        refresh.assert_called_once()
+        section.set_preloaded_data([running], "linux612", [])
+        self.assertFalse(section._incomplete_box.get_visible())
+
+    def test_refresh_returns_the_focus_unless_the_person_navigated(self):
+        steps = {
+            "stayed": (lambda win: None, True),
+            "chose Home": (
+                lambda win: win._on_sidebar_button_toggled(
+                    win._sidebar_buttons["welcome"], "welcome"
+                ),
+                False,
+            ),
+            "followed a link": (lambda win: win._navigate_to("welcome"), False),
+            "tried again": (lambda win: win._on_retry_detection(), True),
+        }
+        for error in (None, RuntimeError("boom")):
+            for name, (step, returned) in steps.items():
+                win = build_window(self.window_mod)
+                win._select_sidebar_page("kernel")
+                home = win._sidebar_buttons["welcome"]
+                with (
+                    self.subTest(name, error=error),
+                    patch.object(win, "_start_detection"),
+                    patch.object(win._content_state, "child_focus") as child_focus,
+                ):
+                    win.refresh_data_async()
+                    win.set_focus(home)
+                    home.set_active(True)
+                    step(win)
+                    detect_without_system(
+                        win, self.window_mod, compute_obsolete_kernels=error
+                    )
+                    self.assertEqual(child_focus.called, returned)
 
     def test_queued_refresh_success_shows_pages(self):
         win = build_window(self.window_mod)
@@ -1048,7 +1265,10 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         confirmation = adw.AlertDialog()
         with (
             patch.object(win, "_navigate_to"),
-            patch.object(window_mod.GLib, "idle_add", side_effect=idle.append),
+            patch.object(win, "refresh_data_async"),
+            patch.object(
+                window_mod.GLib, "idle_add", side_effect=lambda f, **_: idle.append(f)
+            ),
         ):
             confirmation.present(win)
             win.request_install("broadcom-wl")
@@ -1073,16 +1293,34 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         win._category_sections = {"wifi": section}
         win._categories_ready = True
         win.mesa_section._planning_button = object()
-        with patch.object(win, "_navigate_to"):
+        with (
+            patch.object(win, "_navigate_to"),
+            patch.object(win, "refresh_data_async"),
+        ):
             win.request_install("broadcom-wl")
             section.prompt_install.assert_not_called()
             # The plan ends in its dialog; closing it lets the request through.
             win.mesa_section._planning_button = None
             confirmation = adw.AlertDialog()
             confirmation.present(win)
-            with patch.object(window_mod.GLib, "idle_add", side_effect=lambda f: f()):
+            with patch.object(
+                window_mod.GLib, "idle_add", side_effect=lambda f, **_: f()
+            ):
                 confirmation.close()
         section.prompt_install.assert_called_once()
+
+    def test_request_looks_for_the_device_just_plugged_in(self):
+        win = build_window(importlib.import_module("ui.window"))
+        win._category_sections = {"wifi": MagicMock()}
+        with (
+            patch.object(win, "_navigate_to"),
+            patch.object(win, "refresh_data_async") as refresh,
+        ):
+            win.request_install("broadcom-wl")
+            refresh.assert_not_called()
+            win._categories_ready = True
+            win.request_install("broadcom-wl")
+        refresh.assert_called_once()
 
     def test_requests_queue_without_repeats(self):
         # A second notification while the first waits must not replace it.
@@ -1116,6 +1354,9 @@ class TestInstallRequestFeedback(unittest.TestCase):
         self.win._category_sections["wifi"].set_items(
             [make_item("broadcom-wl", category="wifi", installed=True)]
         )
+        refresh = patch.object(self.win, "refresh_data_async")
+        refresh.start()
+        self.addCleanup(refresh.stop)
 
     def test_installed_package_is_named(self):
         with (
@@ -1132,6 +1373,15 @@ class TestInstallRequestFeedback(unittest.TestCase):
             self.win.request_install("no-such-driver")
         message.assert_called_once()
         self.assertIn("no-such-driver", message.call_args.args[2])
+
+    def test_failed_detection_offers_no_answer(self):
+        # A package a failed scan did not find may well be offered.
+        self.win._failed_categories = {"wifi"}
+        with patch.object(self.window_mod, "present_message") as message:
+            self.win.request_install("no-such-driver")
+        # Compare with the translated string: the suite runs in any locale.
+        failed = "Hardware detection failed. Check system logs for details."
+        self.assertEqual(message.call_args.args[2], self.window_mod._(failed))
 
     def test_unlisted_firmware_under_other(self):
         from core.driver_database import FirmwareEntry
@@ -1317,6 +1567,37 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
+    def test_plan_returns_only_a_lost_focus(self):
+        # The wait makes the button insensitive, which takes its focus away.
+        gtk = importlib.import_module("gi.repository.Gtk")
+        win = build_window(importlib.import_module("ui.window"))
+        home, wifi = (win._sidebar_buttons[page] for page in ("welcome", "wifi"))
+        for case, focus, mapped, returned in (
+            ("stayed", home, True, True),
+            ("nothing focused", None, True, True),
+            ("page's scrolled area", gtk.ScrolledWindow(), True, True),
+            ("focus moved on the page", wifi, True, False),
+            ("went to another page", wifi, False, False),
+            ("went home", home, False, False),
+        ):
+            button = gtk.Button(label="Remove")
+            on_plan = MagicMock()
+            with (
+                self.subTest(case),
+                patch("threading.Thread") as thread,
+                patch.object(win.kernel_section, "_get_window", return_value=win),
+                patch.object(button, "has_focus", return_value=True),
+                patch.object(button, "get_mapped", return_value=mapped, create=True),
+                patch.object(button, "grab_focus") as grab,
+            ):
+                win.kernel_section._plan_in_background(
+                    button, list, on_plan, MagicMock()
+                )
+                win.set_focus(focus)
+                thread.call_args.kwargs["target"]()
+                on_plan.assert_called_once()
+                self.assertEqual(grab.called, returned)
+
     def test_plan_without_thread_frees_button(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         gtk = importlib.import_module("gi.repository.Gtk")
@@ -1339,7 +1620,7 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
         section.kernel_manager.get_modules_for_remove.return_value = ["linux66-headers"]
-        section.kernel_manager.running_kernel_in.return_value = ""
+        section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         button = gtk.Button(label="Remove")
         with (
@@ -1356,6 +1637,107 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertEqual(response[-1], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
 
+    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, list, MagicMock]:
+        """Click *remove* on a page of *kernels*: the dialog's body, its
+        response's arguments and the kernel manager."""
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.kernel_manager = manager = MagicMock()
+        manager.get_modules_for_remove.side_effect = lambda name: [
+            f"{name}-headers",
+            "shared-module",
+        ]
+        manager.running_kernel_in.return_value = None
+        section.set_preloaded_data(kernels, "linux612", obsolete)
+        with (
+            patch("threading.Thread") as thread,
+            patch.object(kernel_mod.Adw, "AlertDialog") as alert,
+        ):
+            remove(section)
+            thread.call_args.kwargs["target"]()
+        dialog = alert.return_value
+        dialog.present.assert_called_once()
+        section._on_remove_response(dialog, "remove", *dialog.connect.call_args[0][2:])
+        return dialog.set_body.call_args.args[0], manager
+
+    def test_removal_names_packages_and_last_backup(self):
+        running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
+        other = {"name": "linux618", "version": "6.18.1-1", "installed": True}
+        old = [
+            {"name": name, "version": "1", "installed": True, "obsolete": True}
+            for name in ("linux61", "linux66")
+        ]
+
+        def remove_all(section):
+            section._bulk_remove_btn._emit("clicked")
+
+        def remove_other(section):
+            action_buttons(section._installed_list, "Remove")[0]._emit("clicked")
+
+        cases = (
+            ("backup stays", [running, other], old, remove_all, False),
+            ("no backup left", [running], old, remove_all, True),
+            ("obsolete stays", [running, other], old, remove_other, False),
+            ("last one", [running, other], [], remove_other, True),
+        )
+        for name, kernels, obsolete, remove, warned in cases:
+            with self.subTest(name):
+                body, manager = self.ask_removal(kernels, obsolete, remove)
+                self.assertEqual(body.startswith("⚠"), warned)
+                [removed] = manager.remove_kernels.call_args.args
+                expected = [
+                    f"{k['name']}{s}" for k in removed for s in ("", "-headers")
+                ]
+                packages = manager.remove_kernels.call_args.kwargs["packages"]
+                self.assertCountEqual(packages, [*expected, "shared-module"])
+
+    def test_refused_removal_tells_certain_from_possible(self):
+        # Running the updated linux612 until the restart: its name is a guess.
+        from core.kernel_manager import RunningKernel
+
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        section.set_preloaded_data([], "linux612", [])
+        said = {}
+        for certain in (True, False):
+            running = RunningKernel("linux612", certain)
+            with patch.object(kernel_mod, "present_message") as message:
+                section._confirm_removal(
+                    [{"name": "linux612"}], (["linux612"], running)
+                )
+            said[certain] = message.call_args.args[1:]
+        self.assertNotEqual(said[True][0], said[False][0])
+        self.assertIn("linux612", said[False][0])
+        self.assertEqual(said[False][1], RunningKernel("linux612", False).refusal)
+
+    def test_install_dialog_shows_the_warning(self):
+        from core.kernel_manager import KernelInstallPlan
+
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        for warning in ("no linux618-nvidia", ""):
+            plan = KernelInstallPlan("linux618", ["linux618"], warning=warning)
+            with patch.object(kernel_mod.Adw, "AlertDialog") as alert:
+                section._confirm_kernel_install({"name": "linux618"}, plan)
+            body = alert.return_value.set_body.call_args.args[0]
+            self.assertEqual(body.startswith("⚠"), bool(warning))
+            self.assertIn(warning, body)
+            alert.return_value.present.assert_called_once()
+
+    def test_last_backup_label_counts_obsolete_kernels(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        kernels = [
+            {"name": name, "version": "1", "installed": True}
+            for name in ("linux612", "linux618")
+        ]
+        for obsolete, labeled in ([], 1), ([{"name": "linux61", "version": "1"}], 0):
+            section.set_preloaded_data(kernels, "linux612", obsolete)
+            rows = section._installed_list._children
+            [row] = rows
+            labels = [getattr(child, "_text", None) for child in row._children]
+            self.assertEqual(labels.count(kernel_mod._("Last backup")), labeled)
+
     def test_plan_dialog_waits_for_open_dialog(self):
         # Another operation's progress dialog is open when the plan ends.
         kernel_mod = importlib.import_module("ui.kernel_page")
@@ -1364,7 +1746,7 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
         section.kernel_manager.get_modules_for_remove.return_value = []
-        section.kernel_manager.running_kernel_in.return_value = ""
+        section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         window = adw.ApplicationWindow()
         section._parent = window
@@ -1478,6 +1860,36 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertIn(wanted.display_name, body)
         self.assertNotIn("video nvidia", body)
 
+    def test_nvidia_compiled_here_warns_under_secure_boot(self):
+        from core.gpu_drivers import VideoDriver
+
+        mesa = build_mesa(self.mesa_mod)
+        mesa._repo_set = {"linux-big-nvidia"}
+        mesa._nvidia_installed = None
+        driver = VideoDriver(name="video-nvidia", branch="current")
+        for secure_boot, kernel, warned in (
+            (True, "linux-xanmod", True),
+            (True, "linux-big", False),
+            (False, "linux-xanmod", False),
+        ):
+            for confirm in (
+                mesa._on_video_driver_install_clicked,
+                mesa._on_video_driver_switch_clicked,
+            ):
+                with (
+                    self.subTest(kernel=kernel, confirm=confirm.__name__),
+                    patch.object(
+                        self.mesa_mod, "secure_boot_enabled", return_value=secure_boot
+                    ),
+                    patch.object(
+                        self.mesa_mod, "installed_kernels", return_value=[kernel]
+                    ),
+                    patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog,
+                ):
+                    confirm(None, driver)
+                    body = dialog.return_value.set_body.call_args.args[0]
+                    self.assertEqual("Secure Boot" in body, warned)
+
     def test_switch_counts_only_with_the_variant_in_use(self):
         from core.mesa_manager import MesaSwitchPlan
 
@@ -1536,6 +1948,37 @@ class TestNvidiaBranchRows(unittest.TestCase):
                 for button in action_buttons(row, label):
                     buttons[driver.name] = button
         return buttons
+
+    def test_driver_offered_only_to_a_supported_card(self):
+        from core.gpu_drivers import VideoDriver
+
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        unsupported = mesa_mod._("No NVIDIA driver supports this video card.")
+
+        def texts(widget):
+            found = [getattr(widget, "_text", "")]
+            for child in getattr(widget, "_children", []):
+                found.extend(texts(child))
+            return found
+
+        # Neither name's number tells: the A2000 is supported, the 9800 GT not.
+        cards = (
+            ("NVIDIA Corporation GA106 [RTX A2000]", True),
+            ("NVIDIA Corporation G92 [GeForce 9800 GT]", False),
+        )
+        for name, compatible in cards:
+            with self.subTest(name):
+                mesa = build_mesa(mesa_mod)
+                mesa.pkg_manager = MagicMock()
+                gpu = {"nvidia_loaded": False, "nvidia_pkg": False}
+                gpu["gpus"] = [{"name": name, "nvidia": True}]
+                driver = VideoDriver(
+                    name="video-nvidia", branch="current", compatible=compatible
+                )
+                mesa.set_preloaded_data([], gpu, [driver])
+                self.assertEqual(mesa._nvidia_desc_label.get_visible(), compatible)
+                shown = texts(mesa._vendor_container)
+                self.assertEqual(unsupported not in shown, compatible)
 
     def test_incompatible_branch_gives_its_reason(self):
         for installed in ("video-nvidia", None):

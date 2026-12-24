@@ -104,15 +104,6 @@ class TestDriverDatabase(unittest.TestCase):
             other = db.get_modules_by_category("ethernet")
             self.assertEqual(len(other), 0)
 
-    def test_get_all_categories(self):
-        tmpdir, base = self._make_temp_db()
-        with tmpdir:
-            from core.driver_database import DriverDatabase
-
-            db = DriverDatabase(assets_dir=base)
-            cats = db.get_all_categories()
-            self.assertEqual(cats, ["wifi"])
-
     def test_empty_database(self):
         tmpdir = TemporaryDirectory()
         with tmpdir:
@@ -170,6 +161,49 @@ class TestHardwareDetect(unittest.TestCase):
         self.assertEqual(devices[0].vendor_id, "0BDA")
         self.assertEqual(devices[0].device_id, "8178")
         self.assertEqual(devices[0].name, "Realtek Semiconductor Corp. RTL8192CU")
+
+    def test_failed_queries_are_reported(self):
+        from core import hardware_detect
+        from core.subprocess_env import CommandError
+
+        failed = MagicMock(returncode=1, stdout="", stderr="")
+        queries = (
+            hardware_detect.detect_pci_devices,
+            hardware_detect.detect_usb_devices,
+            hardware_detect.fetch_installed_set,
+        )
+        with TemporaryDirectory() as bus:
+            (Path(bus) / "device").mkdir()
+            for query in queries:
+                for run in ({"return_value": failed}, {"side_effect": OSError("gone")}):
+                    with (
+                        self.subTest(query=query.__name__, run=run),
+                        patch("subprocess.run", **run),
+                        patch.object(hardware_detect, "_PCI_SYSFS", Path(bus)),
+                        patch.object(hardware_detect, "_USB_SYSFS", Path(bus)),
+                        self.assertRaises(CommandError),
+                    ):
+                        query()
+
+    def test_absent_hardware_and_optional_tools(self):
+        # Measured: lspci exits 1 without /sys/bus/pci, lsusb without a device.
+        from core import hardware_detect
+
+        failed = MagicMock(returncode=1, stdout="", stderr="")
+        with TemporaryDirectory() as bus:
+            for sysfs in (Path(bus), Path(bus) / "absent"):
+                with (
+                    self.subTest(sysfs=sysfs),
+                    patch("subprocess.run", return_value=failed),
+                    patch.object(hardware_detect, "_PCI_SYSFS", sysfs),
+                    patch.object(hardware_detect, "_USB_SYSFS", sysfs),
+                ):
+                    self.assertEqual(hardware_detect.detect_pci_devices(), [])
+                    self.assertEqual(hardware_detect.detect_usb_devices(), [])
+        for run in ({"return_value": failed}, {"side_effect": FileNotFoundError()}):
+            with self.subTest(run=run), patch("subprocess.run", **run):
+                self.assertEqual(hardware_detect.detect_missing_firmware(), set())
+                self.assertEqual(hardware_detect.detect_network_printers(), [])
 
     @patch("core.hardware_detect._run")
     def test_detect_missing_firmware(self, mock_run):
@@ -254,6 +288,8 @@ class TestHardwareDetect(unittest.TestCase):
             good.mkdir()
             (good / "vendor").write_text("0x024c\n")
             (good / "device").write_text("0x1234\n")
+            (base / "rtw88_8723ds").mkdir()
+            (good / "driver").symlink_to(base / "rtw88_8723ds")
 
             broken = base / "broken"
             broken.mkdir()
@@ -280,6 +316,7 @@ class TestHardwareDetect(unittest.TestCase):
         self.assertEqual(len(devices), 1)
         self.assertEqual(devices[0].vendor_id, "024C")
         self.assertEqual(devices[0].device_id, "1234")
+        self.assertEqual(devices[0].driver_in_use, "rtw88_8723ds")
 
 
 class TestDriverInstaller(unittest.TestCase):

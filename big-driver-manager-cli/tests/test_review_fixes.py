@@ -102,13 +102,37 @@ class TestPlanBookkeeping(unittest.TestCase):
         )
 
 
+class TestOldGpuManagerCommand(unittest.TestCase):
+    def test_mode_is_applied_only_when_the_status_was_read(self):
+        script = Path(__file__).parents[1] / "usr/bin/biglinux-gpu-manager"
+        for status, code, applied in (
+            ('echo \'{"mode": "nvidia"}\'', 0, "gpu mode nvidia\n"),
+            ("echo '{\"mode\": null}'", 0, "gpu mode hybrid\n"),
+            ("exit 1", 1, ""),
+        ):
+            with self.subTest(status=status), TemporaryDirectory() as tmp:
+                cli, log = Path(tmp) / "cli", Path(tmp) / "log"
+                log.touch()
+                cli.write_text(
+                    f'[ "$2" = status ] && {{ {status}; exit; }}\necho "$*" >{log}\n'
+                )
+                text = script.read_text(encoding="utf-8").replace(
+                    "/usr/bin/big-driver-manager-cli", f"/bin/sh {cli}"
+                )
+                copy = Path(tmp) / "manager"
+                copy.write_text(text)
+                result = subprocess.run(["bash", str(copy)], check=False)
+                self.assertEqual(result.returncode, code)
+                self.assertEqual(log.read_text(), applied)
+
+
 class TestInstallSafety(unittest.TestCase):
     def _install(self, plan, results, running=True):
         args = argparse.Namespace(root=None if running else Path("/mnt"), pmconfig=None)
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_refuse_redirection", return_value=None),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback"),
@@ -116,6 +140,7 @@ class TestInstallSafety(unittest.TestCase):
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli, "_module_exists", return_value=True),
+            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in results]
@@ -155,7 +180,7 @@ class TestInstallSafety(unittest.TestCase):
             args = argparse.Namespace(root=None, pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),

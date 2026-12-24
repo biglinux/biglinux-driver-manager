@@ -69,7 +69,7 @@ def _category_tips() -> dict[str, str]:
             "Scanner drivers (SANE backends) allow scanning applications to "
             "communicate with your scanner model."
         ),
-        "other": _("Additional firmware packages for specialized hardware."),
+        "other": _("Additional drivers and firmware for specialized hardware."),
     }
 
 
@@ -95,8 +95,7 @@ def build_tooltip_body(
 
     lines: list[str] = []
 
-    # Package name
-    lines.append(f"{_('Package')}: {item.name}")
+    lines.append(f"{_('Package')}: {item.package}")
 
     # Status
     detected = getattr(item, "detected", False)

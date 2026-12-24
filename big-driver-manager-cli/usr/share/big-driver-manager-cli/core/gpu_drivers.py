@@ -21,7 +21,7 @@ from core.base_manager import BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
 from core.privileged import CLI_BIN
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _logger = get_logger("GpuDriverManager")
 
@@ -140,6 +140,13 @@ def list_video_drivers(
     return drivers
 
 
+def compiles_module(branch: str, kernels: list[str], repo: set[str]) -> bool:
+    """Installing the NVIDIA branch builds its module on this computer: the
+    repositories lack it for one of the kernels."""
+    modules = (gpu.BRANCHES[branch].module, gpu.BRANCHES[branch].open_module)
+    return any(repo.isdisjoint(f"{k}-{m}" for m in modules if m) for k in kernels)
+
+
 class GpuDriverManager(BaseManager):
     """Lists and changes video drivers through big-driver-manager-cli."""
 
@@ -148,7 +155,10 @@ class GpuDriverManager(BaseManager):
         self._logger = _logger
 
     def get_video_drivers(self) -> list[VideoDriver]:
+        """Raises CommandError when pacman cannot list what is installed."""
         installed = gpu.installed_packages()
+        if not installed:
+            raise CommandError(gpu_cli.packages_unread())
         return list_video_drivers(
             gpu.scan_pci(),
             gpu.load_supported_gpus(),
@@ -236,6 +246,9 @@ class GpuDriverManager(BaseManager):
         # ones by name: a system an update left half done must show what
         # changes before anything does.
         installed = gpu.installed_packages()
+        if not installed:
+            self._packages_unread(output_callback, complete_callback)
+            return
         present = [name for name in plan["install"] if name in installed]
         absent = [name for name in plan["install"] if name not in installed]
         files = self._repository_files(present, output_callback) if present else []
@@ -252,6 +265,14 @@ class GpuDriverManager(BaseManager):
             complete_callback,
             configure_gpu=configure,
         )
+
+    def _packages_unread(
+        self, output_callback: Callable | None, complete_callback: Callable | None
+    ) -> None:
+        self.last_error_hint = gpu_cli.packages_unread()
+        self._output(output_callback, self.last_error_hint)
+        if complete_callback:
+            complete_callback(False)
 
     def _apply_plan(
         self,
@@ -348,9 +369,11 @@ class GpuDriverManager(BaseManager):
         output_callback: Callable | None,
         complete_callback: Callable | None,
     ) -> None:
-        packages = gpu_cli.nvidia_removal(
-            gpu.installed_packages(), gpu.installed_kernels()
-        )
+        installed = gpu.installed_packages()
+        if not installed:
+            self._packages_unread(output_callback, complete_callback)
+            return
+        packages = gpu_cli.nvidia_removal(installed, gpu.installed_kernels())
         # The package hook clears the driver's files inside the transaction.
         self._pamac_transaction(
             [], packages, [], status_callback, output_callback, complete_callback

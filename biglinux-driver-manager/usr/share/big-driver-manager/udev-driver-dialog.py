@@ -23,6 +23,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk
+from utils.desc_translate import translate_description
 from utils.i18n import _
 from utils.session_launch import open_driver_manager
 from utils.state_file import replace_file
@@ -161,7 +162,7 @@ class DriverDialog(Adw.Application):
 
         # Description
         if self._description:
-            desc_label = Gtk.Label(label=self._description)
+            desc_label = Gtk.Label(label=translate_description(self._description))
             desc_label.set_wrap(True)
             desc_label.set_xalign(0)
             desc_label.add_css_class("dim-label")

@@ -1,8 +1,8 @@
+# Big Driver Manager
+
 <p align="center">
   <img src="usr/share/icons/hicolor/scalable/apps/big-driver-manager.svg" alt="Big Driver Manager" width="128" height="128">
 </p>
-
-<h1 align="center">Big Driver Manager</h1>
 
 <p align="center">
   A modern graphical tool for managing Linux kernels and Mesa video drivers on Arch-based systems.
@@ -10,11 +10,6 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/GTK-4.0-4A86CF?logo=gtk&logoColor=white" alt="GTK 4.0">
-  <img src="https://img.shields.io/badge/Adwaita-1.0-4A86CF" alt="Adwaita">
-  <img src="https://img.shields.io/badge/Platform-Arch%20Linux-1793D1?logo=archlinux&logoColor=white" alt="Arch Linux">
-  <img src="https://img.shields.io/badge/Translations-30%20languages-green" alt="30 Languages">
 </p>
 
 ---
@@ -67,7 +62,7 @@ in this repository, which this package depends on: `core/` is imported from
 `pamac-installer` as the user, for one transaction that Pamac reviews and
 confirms; what else needs root runs as `pkexec big-driver-manager-cli <verb>`.
 
-```
+```text
 usr/share/big-driver-manager/
 ├── main.py                  # Application entry point
 ├── core_path.py             # Finds the core shipped by big-driver-manager-cli
@@ -136,8 +131,10 @@ BDM_CLI_BIN=$cli/usr/bin/big-driver-manager-cli \
 As root the command line never reads `BDM_CLI_DIR` and loads the installed
 core, so what runs through pkexec (`gpu configure`) is the installed code:
 test those steps on an installed build.
-Translations come from the installed catalogs (`/usr/share/locale`) too:
-messages added in the checkout read in English until a build is installed.
+The interface's own messages come from the checkout's compiled catalogs
+(`usr/share/locale`). The core's come from the installed ones
+(`/usr/share/locale`), so messages added to it in the checkout read in English
+until a build is installed.
 
 ### Building the Package
 
@@ -148,7 +145,8 @@ makepkg -si   # builds big-driver-manager-cli and the interface
 
 ## Usage
 
-Launch from your application menu or via terminal:
+Open **Hardware Management** (the name follows your language) from your
+application menu, or run it from a terminal:
 
 ```bash
 big-driver-manager
@@ -167,6 +165,7 @@ Translation files are located in the `locale/` directory. To contribute a new tr
 2. Translate the `msgstr` entries in the new `.po` file
 3. Compile the translation:
    ```bash
+   mkdir -p usr/share/locale/<lang_code>/LC_MESSAGES
    msgfmt locale/<lang_code>.po -o usr/share/locale/<lang_code>/LC_MESSAGES/biglinux-driver-manager.mo
    ```
 

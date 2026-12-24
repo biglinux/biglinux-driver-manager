@@ -177,6 +177,7 @@ class ProgressDialog(Adw.Dialog):
         self.set_can_close(False)
 
         self._title_label.set_text(title)
+        self._title_label.set_visible(True)
         # The previous result's message named the dialog until now.
         self.update_property([Gtk.AccessibleProperty.LABEL], [title])
         self._status_label.set_text(initial_message or _("Please wait..."))
@@ -300,6 +301,8 @@ class ProgressDialog(Adw.Dialog):
             # Auto-expand terminal on error so user can see what went wrong
             self._terminal_expander.set_expanded(True)
 
+        # The title says what is being done, the message what was.
+        self._title_label.set_visible(False)
         self._status_label.set_text(message)
 
         # Announce for screen readers

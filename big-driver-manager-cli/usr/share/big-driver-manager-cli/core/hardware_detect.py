@@ -7,6 +7,7 @@ All detection runs in threads so the UI never blocks.
 
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,10 +15,9 @@ from core.driver_database import (
     DriverDatabase,
     DriverModule,
     FirmwareEntry,
-    PeripheralEntry,
 )
 from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _logger = get_logger("HardwareDetect")
 
@@ -34,26 +34,55 @@ class DetectedDevice:
     driver_in_use: str = ""
 
 
-def _run(args: list[str], timeout: int = 10) -> str:
-    """Run a command and return stdout, empty string on error."""
+def _run(args: list[str], timeout: int = 10, *, required: bool = False) -> str:
+    """Run a command and return stdout. A failure of an optional tool reads as
+    an empty answer; of a *required* one it raises CommandError."""
     try:
         result = subprocess.run(
             args,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=subprocess_env(),
             check=False,
         )
-        return result.stdout
-    except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as exc:
+    except (subprocess.TimeoutExpired, OSError) as exc:
         _logger.warning("Command %s failed: %s", args, exc)
+        if required:
+            raise CommandError(str(exc)) from exc
         return ""
+    if required and result.returncode != 0:
+        raise CommandError(
+            result.stderr.strip() or f"{' '.join(args)}: {result.returncode}"
+        )
+    return result.stdout
+
+
+_PCI_SYSFS = Path("/sys/bus/pci/devices")
+_USB_SYSFS = Path("/sys/bus/usb/devices")
+
+
+def _list_bus(args: list[str], sysfs: Path) -> str:
+    """The devices *args* lists. lspci exits 1 on a computer without a PCI bus
+    and lsusb on one without USB devices: only a bus where the kernel has
+    devices makes that a failure."""
+    try:
+        return _run(args, required=True)
+    except CommandError:
+        if sysfs.is_dir() and any(sysfs.iterdir()):
+            raise
+        return ""
+
+
+def list_pci(*options: str) -> str:
+    """lspci's output; raises CommandError when it cannot list the devices."""
+    return _list_bus(["lspci", *options], _PCI_SYSFS)
 
 
 def detect_pci_devices() -> list[DetectedDevice]:
     """Detect PCI devices using lspci -knn (includes driver binding info)."""
-    output = _run(["lspci", "-knn"])
+    output = list_pci("-knn")
     devices: list[DetectedDevice] = []
     # Line example: 00:02.0 VGA compatible controller [0300]: Intel Corp... [8086:5917]
     dev_pattern = re.compile(
@@ -81,11 +110,11 @@ def detect_pci_devices() -> list[DetectedDevice]:
     return devices
 
 
-_USB_SYSFS = Path("/sys/bus/usb/devices")
 _NET_SYSFS = Path("/sys/class/net")
 
-# Drivers that only mean "claimed by userspace", not a working kernel driver
-_USB_PSEUDO_DRIVERS = frozenset({"usbfs"})
+# Not a driver made for the device: usbfs means "claimed by userspace", and
+# usbhid takes any input device, a wheel without its force feedback included.
+_USB_GENERIC_DRIVERS = frozenset({"usbfs", "usbhid"})
 
 
 def _read_sysfs(path: Path) -> str:
@@ -93,6 +122,11 @@ def _read_sysfs(path: Path) -> str:
         return path.read_text().strip()
     except OSError:
         return ""
+
+
+def _bound_driver(device: Path) -> str:
+    link = device / "driver"
+    return link.resolve().name if link.exists() else ""
 
 
 def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
@@ -117,7 +151,7 @@ def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
             if not link.exists():
                 continue
             name = link.resolve().name
-            if name not in _USB_PSEUDO_DRIVERS:
+            if name not in _USB_GENERIC_DRIVERS:
                 drivers.setdefault((vid, pid), name)
                 break
     return drivers
@@ -125,7 +159,7 @@ def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
 
 def detect_usb_devices() -> list[DetectedDevice]:
     """Detect USB devices using lsusb, with driver bindings from sysfs."""
-    output = _run(["lsusb"])
+    output = _list_bus(["lsusb"], _USB_SYSFS)
     bound = _usb_drivers_by_id()
     devices: list[DetectedDevice] = []
     # Line example: Bus 001 Device 003: ID 0bda:8178 Realtek Semiconductor Corp. RTL8192CU ...
@@ -168,6 +202,7 @@ def detect_sdio_devices() -> list[DetectedDevice]:
                         vendor_id=vendor,
                         device_id=device,
                         name=entry.name,
+                        driver_in_use=_bound_driver(entry),
                     )
                 )
         except OSError as exc:
@@ -205,8 +240,7 @@ def detect_wired_links(base: Path = _NET_SYSFS) -> list[WiredLink]:
             continue
         if _read_sysfs(iface / "type") != "1":  # ARPHRD_ETHER
             continue
-        driver_link = dev / "driver"
-        driver = driver_link.resolve().name if driver_link.exists() else ""
+        driver = _bound_driver(dev)
         # Reading carrier on a down interface fails with EINVAL
         carrier_raw = _read_sysfs(iface / "carrier")
         carrier = None if carrier_raw == "" else carrier_raw == "1"
@@ -281,8 +315,9 @@ def check_installed_packages(
 
 
 def fetch_installed_set() -> set[str]:
-    """Run ``pacman -Qq`` once and return the set of installed package names."""
-    output = _run(["pacman", "-Qq"], timeout=10)
+    """The installed package names, from one ``pacman -Qq``; raises
+    CommandError when pacman cannot list them."""
+    output = _run(["pacman", "-Qq"], timeout=10, required=True)
     return set(output.splitlines())
 
 
@@ -314,26 +349,24 @@ def match_modules(
 
     for module in database.modules:
         module.installed = installed_map.get(module.package, False)
-        matched_device: DetectedDevice | None = None
-
-        for vid, did in module.pci_ids:
-            if (vid, did) in pci_ids:
-                matched_device = pci_ids[(vid, did)]
-                break
-
-        if not matched_device:
-            for vid, did in module.usb_ids:
-                if (vid, did) in usb_ids:
-                    matched_device = usb_ids[(vid, did)]
-                    break
-
-        if not matched_device:
-            for vid, did in module.sdio_ids:
-                if (vid, did) in sdio_ids:
-                    matched_device = sdio_ids[(vid, did)]
-                    break
-
-        if matched_device:
+        module.detected = False
+        module.detected_device_name = None
+        module.device_has_driver = False
+        module.device_driver = ""
+        matched = [
+            present[device_id_pair]
+            for ids, present in (
+                (module.pci_ids, pci_ids),
+                (module.usb_ids, usb_ids),
+                (module.sdio_ids, sdio_ids),
+            )
+            for device_id_pair in ids
+            if device_id_pair in present
+        ]
+        if matched:
+            # A device without a driver needs the module; one that works beside
+            # it must not hide that.
+            matched_device = min(matched, key=lambda d: bool(d.driver_in_use))
             module.detected = True
             module.detected_device_name = matched_device.name
             module.device_has_driver = bool(matched_device.driver_in_use)
@@ -397,26 +430,42 @@ def update_peripheral_install_status(
 ) -> None:
     """Update installed and detected status for printers and scanners.
 
-    Marks packages as ``installed`` via pacman and uses USB vendor-ID
-    matching to set ``detected`` when a device from the same brand is
-    connected (hybrid detection).
+    Marks packages as ``installed`` via pacman, and as ``detected`` when a
+    printer or scanner of the entry's model or brand is connected.
 
     Args:
         installed_cache: pre-fetched set from ``fetch_installed_set()``.
     """
-    all_packages: list[str] = []
-    all_packages.extend(p.package for p in database.printers)
-    all_packages.extend(s.package for s in database.scanners)
-    installed_map = check_installed_packages(all_packages, installed_cache)
+    entries = [*database.printers, *database.scanners]
+    installed_map = check_installed_packages(
+        [entry.package for entry in entries], installed_cache
+    )
+    for entry in entries:
+        entry.installed = installed_map[entry.package]
+        entry.detected = False
+        entry.detected_device_name = None
 
-    connected_vendors, connected_ids = _detect_usb_peripheral_ids()
-
-    for p in database.printers:
-        p.installed = installed_map.get(p.package, False)
-        p.detected = _match_peripheral_vendor(p, connected_vendors, connected_ids)
-    for s in database.scanners:
-        s.installed = installed_map.get(s.package, False)
-        s.detected = _match_peripheral_vendor(s, connected_vendors, connected_ids)
+    # Raises when lsusb fails: what is installed is known all the same.
+    connected = {
+        (d.vendor_id, d.device_id): d.name or f"{d.vendor_id}:{d.device_id}"
+        for d in detect_usb_devices()
+    }
+    for group, is_wanted in (
+        (database.printers, _is_printer),
+        (database.scanners, _may_be_scanner),
+    ):
+        vendors = _usb_vendors_with(is_wanted)
+        for entry in group:
+            # Only a match by model names the device: the brand alone matches
+            # hundreds of drivers made for other models.
+            entry.detected_device_name = next(
+                (connected[usb_id] for usb_id in entry.usb_ids if usb_id in connected),
+                None,
+            )
+            entry.detected = (
+                entry.detected_device_name is not None
+                or not vendors.isdisjoint(entry.usb_vendor_ids)
+            )
 
     det_p = sum(1 for p in database.printers if p.detected)
     det_s = sum(1 for s in database.scanners if s.detected)
@@ -427,67 +476,35 @@ def update_peripheral_install_status(
     )
 
 
-# USB Vendor IDs for common printer/scanner manufacturers.
-_USB_VENDOR_BRANDS: dict[str, list[str]] = {
-    "04F9": ["brother"],
-    "04B8": ["epson", "iscan"],
-    "04A9": ["canon", "cnijfilter", "scangearmp"],
-    "03F0": ["hp", "hplip"],
-    "04E8": ["samsung"],
-    "22D9": ["pantum"],
-    "0482": ["kyocera"],
-    "05CA": ["ricoh"],
-    "0924": ["xerox"],
-    "043D": ["lexmark"],
-    "132B": ["konica"],
-    "413C": ["dell"],
-}
+def _is_printer(interface: Path) -> bool:
+    return _read_sysfs(interface / "bInterfaceClass") == "07"
 
 
-def _detect_usb_peripheral_vendors() -> set[str]:
-    """Return the set of USB vendor IDs for connected printers/scanners."""
-    devices = detect_usb_devices()
-    return {d.vendor_id for d in devices if d.vendor_id in _USB_VENDOR_BRANDS}
+def _may_be_scanner(interface: Path) -> bool:
+    """Scanners have no class of their own: an all-in-one shows its printer,
+    others a vendor specific interface no kernel driver takes. A phone's
+    debugging (subclass 42) and file transfer interfaces look the same."""
+    if _is_printer(interface):
+        return True
+    driver = interface / "driver"
+    return (
+        _read_sysfs(interface / "bInterfaceClass") == "ff"
+        and _read_sysfs(interface / "bInterfaceSubClass") != "42"
+        and _read_sysfs(interface / "interface") != "MTP"
+        and (not driver.exists() or driver.resolve().name in _USB_GENERIC_DRIVERS)
+    )
 
 
-def _detect_usb_peripheral_ids() -> tuple[set[str], set[tuple[str, str]]]:
-    """Return connected USB vendor IDs and vendor:device pairs for peripherals."""
-    devices = detect_usb_devices()
-    vendors: set[str] = set()
-    ids: set[tuple[str, str]] = set()
-    for d in devices:
-        vendors.add(d.vendor_id)
-        ids.add((d.vendor_id, d.device_id))
-    return vendors, ids
+def _usb_vendors_with(is_wanted: Callable[[Path], bool]) -> set[str]:
+    """Vendors of the connected devices with an interface *is_wanted* accepts.
 
-
-def _match_peripheral_vendor(
-    entry: PeripheralEntry,
-    connected_vendors: set[str],
-    connected_ids: set[tuple[str, str]] | None = None,
-) -> bool:
-    """Check if a peripheral entry matches a connected USB device.
-
-    Checks in order:
-    1. Specific USB vendor:device IDs from the entry's usb.ids file
-    2. Vendor-only IDs from the entry's usb_vendors.ids file
-    3. Fallback: brand keyword matching from _USB_VENDOR_BRANDS
+    A brand alone says nothing: Dell makes keyboards and Samsung makes phones.
     """
-    if connected_ids and entry.usb_ids:
-        for vid, did in entry.usb_ids:
-            if (vid, did) in connected_ids:
-                return True
-
-    if entry.usb_vendor_ids:
-        for vid in entry.usb_vendor_ids:
-            if vid in connected_vendors:
-                return True
-
-    pkg = entry.package.lower()
-    for vendor_id, keywords in _USB_VENDOR_BRANDS.items():
-        if vendor_id in connected_vendors and any(kw in pkg for kw in keywords):
-            return True
-    return False
+    return {
+        _read_sysfs(_USB_SYSFS / interface.name.partition(":")[0] / "idVendor").upper()
+        for interface in _USB_SYSFS.glob("*:*")
+        if is_wanted(interface)
+    }
 
 
 # ---- Network printer discovery via mDNS/Avahi ----------------------------
@@ -573,9 +590,22 @@ def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
     return result
 
 
+_AVAHI_ESCAPE_RE = re.compile(rb"\\(?:([01]\d\d|2[0-4]\d|25[0-5])|(.))", re.DOTALL)
+# Control characters, line separators and bidirectional controls. Joiners stay:
+# Persian and Indic text needs them.
+_LABEL_BREAKING_RE = re.compile(
+    r"[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]"
+)
+
+
 def _decode_avahi_escapes(text: str) -> str:
-    """Decode avahi-browse ``\\NNN`` decimal escape sequences."""
-    return re.sub(r"\\(\d{3})", lambda m: chr(int(m.group(1))), text)
+    """Decode avahi-browse escapes: ``\\NNN`` is one byte of UTF-8, in decimal,
+    and ``\\c`` the character itself. The text comes from the network and ends in
+    labels: what breaks a line or reorders it is dropped."""
+    raw = _AVAHI_ESCAPE_RE.sub(
+        lambda m: bytes([int(m[1])]) if m[1] else m[2], text.encode()
+    )
+    return _LABEL_BREAKING_RE.sub("", raw.decode(errors="replace"))
 
 
 def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
@@ -591,24 +621,25 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
     - product=(<model>)
     """
     printers: list[NetworkPrinter] = []
-    txt_re = re.compile(r'"([^"]*)"')
+    txt_re = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
     for line in output.splitlines():
         if not line.startswith("="):
             continue
 
-        parts = line.split(";")
+        # avahi escapes a semicolon everywhere but in the TXT records, the last field.
+        parts = line.split(";", 9)
         if len(parts) < 10:
             continue
 
         friendly_name = _decode_avahi_escapes(parts[3])
         address = parts[7]
-        txt_field = parts[9] if len(parts) > 9 else ""
+        txt_field = parts[9]
 
         # Parse TXT record key-value pairs
         txt_entries = txt_re.findall(txt_field)
         txt_dict: dict[str, str] = {}
-        for entry in txt_entries:
+        for entry in map(_decode_avahi_escapes, txt_entries):
             if "=" in entry:
                 k, v = entry.split("=", 1)
                 txt_dict[k.strip().lower()] = v.strip()
@@ -638,51 +669,63 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
     return printers
 
 
+def _names_manufacturer(package: str, manufacturer: str) -> bool:
+    """Whether a package name is for a manufacturer, both in lowercase. One the
+    table lacks is whatever the network announced, so only a whole word counts."""
+    keywords = _MDNS_MFG_KEYWORDS.get(manufacturer)
+    if keywords:
+        return any(keyword in package for keyword in keywords)
+    return manufacturer in re.split(r"[-_]", package)
+
+
+def _names_model(package: str, model: str) -> bool:
+    """Whether a package name, in lowercase, holds the number of a model:
+    "brother-hl1210w" for "HL-1210W series"."""
+    name = re.sub(r"[^a-z0-9]", "", package)
+    numbers = [
+        number
+        for word in model.lower().split()
+        if len(number := re.sub(r"[^a-z0-9]", "", word)) > 2
+        and re.search(r"\d", number)
+    ]
+    return any(re.search(rf"(?<!\d){number}(?!\d)", name) for number in numbers)
+
+
 def match_network_printers(
     database: DriverDatabase,
     net_printers: list[NetworkPrinter],
 ) -> int:
     """Match network printers against the printer database.
 
-    Updates ``detected`` and ``detected_device_name`` for printers that
-    match a discovered network printer's manufacturer.
+    Updates ``detected`` for printers that match a discovered network printer's
+    manufacturer, and ``detected_device_name`` for those that match its model.
 
     Returns the number of newly detected printers.
     """
     if not net_printers:
         return 0
 
-    # Build set of manufacturer keywords from discovered printers
-    net_mfg_keywords: set[str] = set()
-    for np in net_printers:
-        mfg = np.manufacturer.lower()
-        if mfg in _MDNS_MFG_KEYWORDS:
-            net_mfg_keywords.update(_MDNS_MFG_KEYWORDS[mfg])
-        elif mfg:
-            net_mfg_keywords.add(mfg)
-
+    # No manufacturer is no match.
+    announced = [
+        (np.manufacturer.lower(), np) for np in net_printers if np.manufacturer
+    ]
     newly_detected = 0
     for p in database.printers:
         if p.detected:
             continue
-        pkg = p.package.lower()
-        for kw in net_mfg_keywords:
-            if kw in pkg:
-                p.detected = True
-                # Use the network printer name as the device name
-                for np in net_printers:
-                    mfg = np.manufacturer.lower()
-                    # No manufacturer is no match: "" is in every name.
-                    if mfg and (
-                        mfg in pkg
-                        or any(k in pkg for k in _MDNS_MFG_KEYWORDS.get(mfg, []))
-                    ):
-                        display = np.model or np.name
-                        if np.ip:
-                            display = f"{display} ({np.ip})"
-                        p.detected_device_name = display
-                        break
-                newly_detected += 1
+        package = p.package.lower()
+        same_brand = [
+            np
+            for manufacturer, np in announced
+            if _names_manufacturer(package, manufacturer)
+        ]
+        if not same_brand:
+            continue
+        p.detected = True
+        newly_detected += 1
+        for np in same_brand:
+            if _names_model(package, np.model):
+                p.detected_device_name = f"{np.model} ({np.ip})" if np.ip else np.model
                 break
 
     _logger.info("Network printer matches: %d new detections", newly_detected)
