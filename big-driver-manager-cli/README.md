@@ -269,12 +269,13 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   installed system the next boots use nouveau too (modprobe.d blocks the
   NVIDIA modules, modules-load.d loads nouveau, the reason is in
   `/var/lib/big-driver-manager/nvidia-fallback`) until the NVIDIA driver is
-  installed, switched or removed again; when the NVIDIA modules cannot be
-  unloaded right away (the console holds nvidia_drm's framebuffer) the system
-  restarts once. When nouveau does not bind either, the login screen starts
-  again on another GPU a monitor is connected to, for the next boots too;
-  without one, the NVIDIA driver is loaded back and no block stays. In the live
-  session nothing persists and it never restarts.
+  installed, switched or removed again. When the NVIDIA modules cannot be
+  unloaded right away (the console holds nvidia_drm's framebuffer), that block
+  is kept and the system restarts once, whether or not nouveau can drive the
+  card. When they are unloaded and nouveau does not bind, the login screen
+  starts again on another GPU a monitor is connected to, for the next boots
+  too; without one, the NVIDIA driver is loaded back and no block stays. In the
+  live session nothing persists and it never restarts.
 - An NVIDIA driver without Wayland support (470xx) where no X11 session is
   installed starts no login screen, in software or not: under Plasma Login,
   GDM, SDDM and greetd nouveau gets the card first, once per boot, as under
