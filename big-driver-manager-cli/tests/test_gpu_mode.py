@@ -330,10 +330,9 @@ class TestCli(unittest.TestCase):
         from core import gpu
 
         plan = gpu.GpuPlan(
-            nvidia=gpu.NvidiaChoice("current", open_module=True),
+            nvidia=gpu.NvidiaChoice("current", open_module=True, open_capable=True),
             kernels=["linux-big", "linux-xanmod"],
-            wanted=["nvidia-open-dkms", "linux-xanmod-headers"],
-            install=[
+            wanted=[
                 "nvidia-utils",
                 "linux-big-nvidia-open",
                 "linux-xanmod-nvidia-open",
@@ -382,6 +381,31 @@ class TestCli(unittest.TestCase):
                         gpu_cli.kernel_packages_missing(plan, installed), missing
                     )
 
+    def test_check_wants_the_module_an_older_card_runs(self):
+        """The open module, prebuilt or built by DKMS, does not drive Pascal."""
+        from core import gpu
+
+        pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
+        chips = {"1c03": gpu.NvidiaChip("1c03", "GTX 1060", "580.xx", frozenset())}
+        wanted = "linux-big-nvidia-580xx"
+        for installed, missing in (
+            ({"linux-big-nvidia-580xx-open"}, [wanted]),
+            ({"nvidia-580xx-open-dkms", "linux-big-headers"}, [wanted]),
+            ({wanted}, []),
+        ):
+            plan = gpu.build_plan(
+                [pascal],
+                ["linux-big"],
+                {wanted},
+                chips=chips,
+                installed=installed,
+                nvidia_branch="580xx",
+            )
+            with self.subTest(installed=installed):
+                self.assertEqual(
+                    gpu_cli.kernel_packages_missing(plan, installed), missing
+                )
+
     def test_check_is_silent_without_the_proprietary_driver(self):
         with (
             patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
@@ -396,11 +420,15 @@ class TestCli(unittest.TestCase):
         from core import gpu
 
         pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
+        kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         broadcom = PciDevice("0000:03:00.0", "14e4", "43b1", 0x028000)
         chips = {
             "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
             "1c03": gpu.NvidiaChip("1c03", "GTX 1060", "580.xx", frozenset()),
+            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
         }
+        # gpu install brings what the repositories have, and plans for every card.
+        installable = {"no module"}
         modules = {"linux-big-nvidia", "linux-big-nvidia-580xx"}
         repo = {"linux-big-broadcom-wl", "nvidia-utils", *modules}
         current, legacy = {"nvidia-utils"}, {"nvidia-580xx-utils"}
@@ -412,6 +440,7 @@ class TestCli(unittest.TestCase):
             ("no card", current, [INTEL, broadcom], None),
             ("another card", current, [pascal], "GPU"),
             ("pair", current, [NVIDIA, pascal], "linux-big-nvidia"),
+            ("no module anywhere", {"nvidia-470xx-utils"}, [kepler], "470xx-dkms"),
             ("pair with modules", current | modules, [NVIDIA, pascal], None),
         ):
             with (
@@ -431,6 +460,7 @@ class TestCli(unittest.TestCase):
                     self.assertEqual(text, "")
                 else:
                     self.assertIn(said, text)
+                self.assertEqual("gpu install" in text, name in installable)
 
     def test_install_runs_pacman_then_files_then_units(self):
         from core import gpu
@@ -2060,6 +2090,20 @@ class TestFallback(unittest.TestCase):
             ):
                 gpu_cli._boot()
                 self.assertEqual(fall_back.called, falls_back)
+
+    def test_connector_that_left_is_no_screen(self):
+        """Unloading a driver takes its connectors while they are read."""
+        from core import gpu_fallback
+
+        card = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")
+        with TemporaryDirectory() as t:
+            drm = Path(t, card.slot, "drm", "card0")
+            (drm / "card0-DP-1" / "status").mkdir(parents=True)
+            with patch.object(gpu_fallback, "PCI_DEVICES", Path(t)):
+                self.assertFalse(gpu_fallback.has_screen([card]))
+                (drm / "card0-HDMI-A-1").mkdir()
+                (drm / "card0-HDMI-A-1" / "status").write_text("connected\n")
+                self.assertTrue(gpu_fallback.has_screen([card]))
 
     def test_nvidia_blacklisted_boot_is_no_driver_failure(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]

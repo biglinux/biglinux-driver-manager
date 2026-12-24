@@ -198,11 +198,14 @@ def nouveau_drives(devices: list[PciDevice]) -> bool:
 
 def has_screen(devices: list[PciDevice]) -> bool:
     """A monitor is connected to a display controller with a driver."""
-    return any(
-        status.read_text(encoding="ascii").strip() == "connected"
-        for d in display_devices(devices)
-        for status in (PCI_DEVICES / d.slot / "drm").glob("card*/card*-*/status")
-    )
+    for d in display_devices(devices):
+        for status in (PCI_DEVICES / d.slot / "drm").glob("card*/card*-*/status"):
+            try:
+                if status.read_text(encoding="ascii").strip() == "connected":
+                    return True
+            except OSError:
+                continue  # the connector left with its driver meanwhile
+    return False
 
 
 def visible_session(

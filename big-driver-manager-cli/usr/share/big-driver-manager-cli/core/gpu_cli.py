@@ -1488,11 +1488,14 @@ def _boot() -> int:
 
 def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]:
     """Driver packages a kernel of the plan still lacks (module, DKMS,
-    headers). Either flavor of the branch's module, open or proprietary,
-    serves a kernel."""
+    headers), those the repositories lack too included. A card that runs the
+    open module takes either flavor of the branch's; an older one only the
+    proprietary."""
     branch = gpu.BRANCHES[plan.nvidia.branch]
-    modules = {branch.module, branch.open_module} - {None}
-    dkms = {branch.dkms, branch.open_dkms} - {None}
+    modules, dkms = {branch.module}, {branch.dkms}
+    if plan.nvidia.open_capable and branch.open_module:
+        modules.add(branch.open_module)
+        dkms.add(branch.open_dkms)
     lacking = [
         kernel
         for kernel in plan.kernels
@@ -1504,7 +1507,7 @@ def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]
     built = any(f"{kernel}-headers" in plan.wanted for kernel in lacking)
     if built and not installed & dkms:
         names |= dkms
-    return [name for name in plan.install if name in names and name not in installed]
+    return [name for name in plan.wanted if name in names and name not in installed]
 
 
 def _enable_modeset() -> int:
@@ -1570,9 +1573,10 @@ def _check() -> int:
     if not branch or not cards:
         return EXIT_OK
     chips = gpu.load_supported_gpus()
+    supported = [d for d in cards if _supports(branch, d, chips)] or cards
     try:
         plan = gpu.build_plan(
-            [d for d in cards if _supports(branch, d, chips)] or cards,
+            supported,
             gpu.installed_kernels(),
             gpu.repo_packages(),
             chips=chips,
@@ -1590,12 +1594,14 @@ def _check() -> int:
                 "without the NVIDIA driver."
             )
         )
-        _print(
-            "  "
-            + _("Install it with: {}").format(
-                term.style("big-drivers gpu install", "cyan")
+        # gpu install plans for every card, and takes what the repositories have.
+        if supported == cards and not set(missing) & set(plan.unavailable):
+            _print(
+                "  "
+                + _("Install it with: {}").format(
+                    term.style("big-drivers gpu install", "cyan")
+                )
             )
-        )
         _print("  " + term.dim("(" + " ".join(missing) + ")"))
     return EXIT_OK
 
