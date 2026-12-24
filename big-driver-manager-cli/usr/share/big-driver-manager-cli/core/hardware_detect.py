@@ -124,6 +124,11 @@ def _read_sysfs(path: Path) -> str:
         return ""
 
 
+def _bound_driver(device: Path) -> str:
+    link = device / "driver"
+    return link.resolve().name if link.exists() else ""
+
+
 def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
     """Map USB (VID, PID) to the kernel driver bound to one of its interfaces.
 
@@ -197,6 +202,7 @@ def detect_sdio_devices() -> list[DetectedDevice]:
                         vendor_id=vendor,
                         device_id=device,
                         name=entry.name,
+                        driver_in_use=_bound_driver(entry),
                     )
                 )
         except OSError as exc:
@@ -234,8 +240,7 @@ def detect_wired_links(base: Path = _NET_SYSFS) -> list[WiredLink]:
             continue
         if _read_sysfs(iface / "type") != "1":  # ARPHRD_ETHER
             continue
-        driver_link = dev / "driver"
-        driver = driver_link.resolve().name if driver_link.exists() else ""
+        driver = _bound_driver(dev)
         # Reading carrier on a down interface fails with EINVAL
         carrier_raw = _read_sysfs(iface / "carrier")
         carrier = None if carrier_raw == "" else carrier_raw == "1"
@@ -348,26 +353,20 @@ def match_modules(
         module.detected_device_name = None
         module.device_has_driver = False
         module.device_driver = ""
-        matched_device: DetectedDevice | None = None
-
-        for vid, did in module.pci_ids:
-            if (vid, did) in pci_ids:
-                matched_device = pci_ids[(vid, did)]
-                break
-
-        if not matched_device:
-            for vid, did in module.usb_ids:
-                if (vid, did) in usb_ids:
-                    matched_device = usb_ids[(vid, did)]
-                    break
-
-        if not matched_device:
-            for vid, did in module.sdio_ids:
-                if (vid, did) in sdio_ids:
-                    matched_device = sdio_ids[(vid, did)]
-                    break
-
-        if matched_device:
+        matched = [
+            present[device_id_pair]
+            for ids, present in (
+                (module.pci_ids, pci_ids),
+                (module.usb_ids, usb_ids),
+                (module.sdio_ids, sdio_ids),
+            )
+            for device_id_pair in ids
+            if device_id_pair in present
+        ]
+        if matched:
+            # A device without a driver needs the module; one that works beside
+            # it must not hide that.
+            matched_device = min(matched, key=lambda d: bool(d.driver_in_use))
             module.detected = True
             module.detected_device_name = matched_device.name
             module.device_has_driver = bool(matched_device.driver_in_use)
@@ -679,14 +678,27 @@ def _names_manufacturer(package: str, manufacturer: str) -> bool:
     return manufacturer in re.split(r"[-_]", package)
 
 
+def _names_model(package: str, model: str) -> bool:
+    """Whether a package name, in lowercase, holds the number of a model:
+    "brother-hl1210w" for "HL-1210W series"."""
+    name = re.sub(r"[^a-z0-9]", "", package)
+    numbers = [
+        number
+        for word in model.lower().split()
+        if len(number := re.sub(r"[^a-z0-9]", "", word)) > 2
+        and re.search(r"\d", number)
+    ]
+    return any(re.search(rf"(?<!\d){number}(?!\d)", name) for number in numbers)
+
+
 def match_network_printers(
     database: DriverDatabase,
     net_printers: list[NetworkPrinter],
 ) -> int:
     """Match network printers against the printer database.
 
-    Updates ``detected`` and ``detected_device_name`` for printers that
-    match a discovered network printer's manufacturer.
+    Updates ``detected`` for printers that match a discovered network printer's
+    manufacturer, and ``detected_device_name`` for those that match its model.
 
     Returns the number of newly detected printers.
     """
@@ -702,12 +714,18 @@ def match_network_printers(
         if p.detected:
             continue
         package = p.package.lower()
-        for manufacturer, np in announced:
-            if _names_manufacturer(package, manufacturer):
-                display = np.model or np.name
-                p.detected = True
-                p.detected_device_name = f"{display} ({np.ip})" if np.ip else display
-                newly_detected += 1
+        same_brand = [
+            np
+            for manufacturer, np in announced
+            if _names_manufacturer(package, manufacturer)
+        ]
+        if not same_brand:
+            continue
+        p.detected = True
+        newly_detected += 1
+        for np in same_brand:
+            if _names_model(package, np.model):
+                p.detected_device_name = f"{np.model} ({np.ip})" if np.ip else np.model
                 break
 
     _logger.info("Network printer matches: %d new detections", newly_detected)

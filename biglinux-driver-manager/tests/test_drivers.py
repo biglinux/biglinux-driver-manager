@@ -288,6 +288,8 @@ class TestHardwareDetect(unittest.TestCase):
             good.mkdir()
             (good / "vendor").write_text("0x024c\n")
             (good / "device").write_text("0x1234\n")
+            (base / "rtw88_8723ds").mkdir()
+            (good / "driver").symlink_to(base / "rtw88_8723ds")
 
             broken = base / "broken"
             broken.mkdir()
@@ -314,6 +316,7 @@ class TestHardwareDetect(unittest.TestCase):
         self.assertEqual(len(devices), 1)
         self.assertEqual(devices[0].vendor_id, "024C")
         self.assertEqual(devices[0].device_id, "1234")
+        self.assertEqual(devices[0].driver_in_use, "rtw88_8723ds")
 
 
 class TestDriverInstaller(unittest.TestCase):
