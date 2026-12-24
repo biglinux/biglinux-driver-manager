@@ -305,7 +305,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._report_operation_result(
             state in (PENDING, UNREPORTED, SB_OFF, ACTIVE),
             done,
-            state_text(state)
+            (state != OFF and state_text(state))
             or _(
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
