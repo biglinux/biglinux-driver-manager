@@ -6,6 +6,7 @@ import importlib
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import ExitStack
 from functools import partial
@@ -883,6 +884,40 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         window_mod = importlib.import_module("ui.window")
         win = build_window(window_mod)
         self.assertEqual(win._home._on_refresh, win.refresh_data_async)
+
+
+class TestFailedOperationEnds(unittest.TestCase):
+    """An exception ends the operation: the progress dialog cannot be closed
+    while one runs."""
+
+    def setUp(self):
+        reload_ui_modules()
+        self.base_mod = importlib.import_module("ui.base_page")
+        self.video_mod = importlib.import_module("ui.video_problem")
+
+    def test_operation_that_cannot_start(self):
+        host = self.base_mod.PackageOperationMixin()
+        host.set_progress_dialog(ProgressSpy())
+        on_done = MagicMock()
+        run = MagicMock(side_effect=RuntimeError("can't start new thread"))
+        host.start_package_operation(MagicMock(), "Installing", run, on_done)
+        on_done.assert_called_once()
+        ok, hint = on_done.call_args.args
+        self.assertFalse(ok)
+        self.assertIn("can't start new thread", hint)
+
+    def test_repair_that_cannot_be_checked(self):
+        ended = threading.Event()
+        results = []
+
+        def on_done(ok, hint):
+            results.append((ok, hint))
+            ended.set()
+
+        check = MagicMock(side_effect=OSError("disk error"))
+        self.video_mod._verified(check, "still broken", on_done)(True, None)
+        self.assertTrue(ended.wait(5), "never ended")
+        self.assertEqual(results, [(False, "disk error")])
 
 
 class TestRebootBanner(unittest.TestCase):

@@ -7,6 +7,7 @@ line (``gpu configure``, the live session's ``gpu install``) run through
 pkexec. Both run off the main loop and report through callbacks.
 """
 
+import inspect
 import os
 import re
 import selectors
@@ -51,10 +52,27 @@ class BaseManager:
         self.last_error_hint: str | None = None
         self._thread_launcher = thread_launcher or self._default_launcher
 
-    @staticmethod
-    def _default_launcher(target: Callable, args: tuple) -> None:
-        thread = threading.Thread(target=target, args=args, daemon=True)
-        thread.start()
+    def _default_launcher(self, target: Callable, args: tuple) -> None:
+        threading.Thread(
+            target=self._report_errors, args=(target, args), daemon=True
+        ).start()
+
+    def _report_errors(self, target: Callable, args: tuple) -> None:
+        """Run *target*; an error ends the operation as failed, or whoever
+        waits for its complete_callback would wait forever."""
+        try:
+            target(*args)
+        except Exception as error:
+            _logger.exception("%s failed", target.__name__)
+            callbacks = inspect.signature(target).bind(*args).arguments
+            self.last_error_hint = f"{type(error).__name__}: {error}"
+            self._output(
+                callbacks.get("output_callback"),
+                _("Error: {}").format(self.last_error_hint),
+            )
+            complete_callback = callbacks.get("complete_callback")
+            if complete_callback:
+                complete_callback(False)
 
     def run_pamac_installer(
         self,

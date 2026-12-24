@@ -109,13 +109,16 @@ class PackageOperationMixin:
         """
         if self.progress_dialog:
             self.progress_dialog.show_progress(title)
-        run(
-            status_callback=self._op_status,
-            output_callback=self._op_output,
-            complete_callback=lambda ok: GLib.idle_add(
-                self._op_complete, manager, ok, on_done
-            ),
-        )
+        try:
+            run(
+                status_callback=self._op_status,
+                output_callback=self._op_output,
+                complete_callback=lambda ok: GLib.idle_add(
+                    self._op_complete, manager, ok, on_done
+                ),
+            )
+        except Exception as error:  # noqa: BLE001 - shown in the open dialog
+            on_done(False, f"{type(error).__name__}: {error}")
 
     # ProgressDialog marshals these to the main loop itself, so they are
     # safe to call from the worker thread.

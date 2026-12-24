@@ -12,6 +12,7 @@ Unit tests for core functionality covering:
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -847,8 +848,62 @@ class TestThreadLauncherInjection(unittest.TestCase):
     def test_default_launcher(self):
         from core.base_manager import BaseManager
 
-        mgr = BaseManager()
-        self.assertEqual(mgr._thread_launcher, BaseManager._default_launcher)
+        done = threading.Event()
+        ran_on = []
+
+        def work(value):
+            ran_on.append((value, threading.current_thread()))
+            done.set()
+
+        BaseManager()._thread_launcher(work, ("value",))
+        self.assertTrue(done.wait(5))
+        self.assertEqual(ran_on[0][0], "value")
+        self.assertIsNot(ran_on[0][1], threading.current_thread())
+
+    def test_operation_error_ends_it(self):
+        from core.base_manager import BaseManager
+        from core.kernel_manager import KernelManager
+
+        # Each operation fails at the first question it asks the system.
+        operations = (
+            (
+                BaseManager(),
+                "_wait_for_pamac",
+                lambda mgr, **on: mgr.run_pamac_installer(["mesa"], **on),
+            ),
+            (
+                BaseManager(),
+                "_run_single_attempt",
+                lambda mgr, **on: mgr.run_cli_command(
+                    ["gpu", "configure"], None, operation_name="setup", **on
+                ),
+            ),
+            (
+                KernelManager(),
+                "running_kernel_in",
+                lambda mgr, **on: mgr.remove_kernels([{"name": "linux612"}], **on),
+            ),
+        )
+        for manager, question, operation in operations:
+            with (
+                self.subTest(question=question),
+                patch.object(manager, question, side_effect=OSError("disk error")),
+                self.assertLogs(level="ERROR"),
+            ):
+                done = threading.Event()
+                results, output = [], []
+
+                def complete(ok, results=results, done=done):
+                    results.append(ok)
+                    done.set()
+
+                operation(
+                    manager, output_callback=output.append, complete_callback=complete
+                )
+                self.assertTrue(done.wait(5), "never ended")
+                self.assertEqual(results, [False])
+                self.assertIn("disk error", manager.last_error_hint)
+                self.assertIn("disk error", "".join(output))
 
     def test_custom_launcher(self):
         from core.base_manager import BaseManager
