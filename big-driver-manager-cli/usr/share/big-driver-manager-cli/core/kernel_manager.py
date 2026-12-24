@@ -715,23 +715,25 @@ class KernelManager(BaseManager):
     def plan_kernel_install(self, kernel_name: str) -> KernelInstallPlan:
         """Return the packages to install with *kernel_name*.
 
-        BigLinux kernels get stricter rules (see _plan_big_kernel); other
-        kernels keep the historical best-effort module mapping.
+        BigLinux kernels and their metapackages (linux-big, linux-big-lts) get
+        stricter rules (see _plan_big_kernel); other kernels keep the
+        historical best-effort module mapping.
         """
-        if is_big_kernel(kernel_name):
+        if kernel_name.startswith(BIG_KERNEL):
             return self._plan_big_kernel(kernel_name)
         return KernelInstallPlan(
             kernel_name, [kernel_name] + self._get_kernel_modules(kernel_name)
         )
 
-    def _plan_big_kernel(self, kernel_name: str = BIG_KERNEL) -> KernelInstallPlan:
+    def _plan_big_kernel(self, kernel_name: str) -> KernelInstallPlan:
         """A BigLinux kernel + its headers + the running kernel's modules.
 
-        kernel_name is a series (linux-big73) or the linux-big metapackage,
-        which has a metapackage per module too. Modules the machine depends
-        on (NVIDIA, broadcom-wl, bbswitch) must exist for it, otherwise it would boot without the driver: in
-        that case installation is not offered. NVIDIA modules also require
-        the exact installed nvidia-utils version.
+        kernel_name is a series (linux-big73) or a kernel metapackage
+        (linux-big, linux-big-lts), which has a metapackage per module too.
+        Modules the machine depends on (NVIDIA, broadcom-wl, bbswitch) must
+        exist for it, otherwise it would boot without the driver: in that case
+        installation is not offered. NVIDIA modules also require the exact
+        installed nvidia-utils version.
         """
         repo = fetch_repo_package_set()
         headers = f"{kernel_name}-headers"

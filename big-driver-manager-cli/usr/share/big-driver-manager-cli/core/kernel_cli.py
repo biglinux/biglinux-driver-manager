@@ -424,6 +424,9 @@ def _install(args: argparse.Namespace) -> int:
         k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
     }
     kernel = available.get(name)
+    if kernel is None and name in gpu.KERNEL_METAPACKAGES:
+        # Not in the kernel list; the plan checks that the repositories have it.
+        kernel = {"name": name}
     if kernel is None:
         print_error(
             _("{} is not a kernel in the configured repositories.").format(name)
