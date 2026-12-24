@@ -168,6 +168,7 @@ Translation files are located in the `locale/` directory. To contribute a new tr
 2. Translate the `msgstr` entries in the new `.po` file
 3. Compile the translation:
    ```bash
+   mkdir -p usr/share/locale/<lang_code>/LC_MESSAGES
    msgfmt locale/<lang_code>.po -o usr/share/locale/<lang_code>/LC_MESSAGES/biglinux-driver-manager.mo
    ```
 
