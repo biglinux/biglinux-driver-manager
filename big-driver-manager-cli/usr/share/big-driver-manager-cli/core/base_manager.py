@@ -32,6 +32,8 @@ from core.subprocess_env import subprocess_env
 _logger = get_logger("BaseManager")
 
 PAMAC_INSTALLER = "pamac-installer"
+# pacman renames an entry here for every package it installs, updates or removes.
+_PACMAN_LOCAL_DB = "/var/lib/pacman/local"
 # A package file, in a repository or in pacman's cache, as pacman -Sp finds
 # it: pamac-installer writes it again even at the version installed.
 _PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
@@ -180,6 +182,7 @@ class BaseManager:
                 "asks before changing anything."
             ),
         )
+        before = os.stat(_PACMAN_LOCAL_DB).st_mtime_ns
         try:
             # A window of the user's own session, in the user's language.
             returncode = subprocess.run(
@@ -190,10 +193,18 @@ class BaseManager:
             self._output(output_callback, _("Error: {}").format(error))
             return False
         if returncode != 0:
-            self.last_error_hint = _(
-                "Pamac did not apply the changes: they were cancelled in its "
-                "window or failed there."
-            )
+            # A driver whose module does not compile stays installed.
+            if os.stat(_PACMAN_LOCAL_DB).st_mtime_ns != before:
+                self.last_error_hint = _(
+                    "Pamac installed or removed packages, but a later step "
+                    "failed: its window told which. What was installed may "
+                    "not work."
+                )
+            else:
+                self.last_error_hint = _(
+                    "Pamac did not apply the changes: they were cancelled in its "
+                    "window or failed there."
+                )
             self._output(
                 output_callback,
                 _("pamac-installer finished with exit code {}.").format(returncode),

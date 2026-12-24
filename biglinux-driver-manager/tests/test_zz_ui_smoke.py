@@ -421,6 +421,19 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         self.assertTrue(root.reboot_shown)
         page._request_refresh.assert_called_once()
 
+    def test_a_failed_transaction_still_refreshes_the_page(self):
+        category = importlib.import_module("ui.category_page").CategorySection(
+            title="Ethernet", description="", icon_name="n", category_id="ethernet"
+        )
+        installed = importlib.import_module("ui.installed_page").InstalledPage()
+        module = make_item("r8101", description="", category="ethernet")
+        for page in (category, installed):
+            with self.subTest(page=type(page).__name__):
+                page.progress_dialog = ProgressSpy()
+                page._request_refresh = MagicMock()
+                page._on_complete(module, False, "hint")
+                page._request_refresh.assert_called_once()
+
 
 class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
     def setUp(self):

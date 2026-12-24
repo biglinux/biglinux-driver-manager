@@ -259,6 +259,32 @@ class TestBaseManagerExtra(unittest.TestCase):
             )
         return mgr, run, statuses, completed
 
+    def test_a_failed_transaction_says_whether_packages_changed(self):
+        from core import base_manager
+
+        for touched, wanted in ((False, "did not apply"), (True, "a later step")):
+            with (
+                self.subTest(touched=touched),
+                TemporaryDirectory() as local,
+                patch.object(base_manager, "_PACMAN_LOCAL_DB", local),
+            ):
+                os.utime(local, ns=(1, 1))
+                mgr = base_manager.BaseManager(
+                    thread_launcher=lambda target, args: target(*args)
+                )
+
+                def pamac(*_args, local=local, touched=touched, **_kwargs):
+                    if touched:
+                        os.mkdir(os.path.join(local, "r8101-dkms-1.035.03-2"))
+                    return SimpleNamespace(returncode=1)
+
+                with (
+                    patch.object(base_manager.shutil, "which", return_value="/p"),
+                    patch.object(base_manager.subprocess, "run", pamac),
+                ):
+                    mgr.run_pamac_installer(build=["r8101-dkms"])
+                self.assertIn(wanted, mgr.last_error_hint)
+
     def test_pamac_installer_gets_the_whole_transaction(self):
         _mgr, run, statuses, completed = self._pamac(
             install=["linux612", "linux612-headers"], remove=["linux66"], build=["x"]
