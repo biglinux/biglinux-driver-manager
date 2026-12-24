@@ -1376,24 +1376,19 @@ def _nouveau_fallback(cause: str) -> int:
         return EXIT_FAILED
     for relative in gpu_fallback.persist(Path("/"), reason):
         _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    failure = _("Rebuilding the initramfs failed; not restarting into the same state.")
     if persisted_before:
-        # This boot already ran under the fallback and NVIDIA still came up
-        # (its modules in the initramfs, a stale image): restarting again
-        # would loop.
-        _error(
-            _(
-                "NVIDIA still loads although the fallback blocks it; not restarting "
-                "again. Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA "
-                "driver from a text console."
-            )
+        failure = _(
+            "NVIDIA still loads although the fallback blocks it; not restarting "
+            "again. Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA "
+            "driver from a text console."
         )
-        return EXIT_FAILED
-    if not rebuild_initramfs(
-        True,
-        failure=_(
-            "Rebuilding the initramfs failed; not restarting into the same state."
-        ),
-    ):
+        # This boot already ran under the fallback and NVIDIA still came up.
+        # Unless an owed rebuild explains it, restarting again would loop.
+        if not gpu.INITRAMFS_REBUILD_OWED.exists():
+            _error(failure)
+            return EXIT_FAILED
+    if not rebuild_initramfs(True, failure=failure):
         return EXIT_FAILED
     _print(term.step(_("Restarting once to start with nouveau")))
     _run(["systemctl", "reboot"])

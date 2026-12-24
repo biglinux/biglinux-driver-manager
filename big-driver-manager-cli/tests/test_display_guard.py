@@ -498,9 +498,21 @@ class TestNouveauFallback(unittest.TestCase):
         self.assertEqual(calls, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])
         self.assertFalse(restarted)
 
-    def test_stuck_again_never_reboots(self):
-        code, calls, _, _ = self._run(switched=False, persisted="earlier")
-        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+    def test_stuck_again_reboots_only_after_an_owed_rebuild(self):
+        """Guards: recovery: an owed rebuild is why NVIDIA still came up; once
+        it is done, a restart that changes nothing would loop."""
+        rebuild, reboot = ["mkinitcpio", "-P"], ["systemctl", "reboot"]
+        for owed, initramfs, code, commands, owed_after in (
+            (False, True, gpu_cli.EXIT_FAILED, [], False),
+            (True, True, gpu_cli.EXIT_OK, [rebuild, reboot], False),
+            (True, False, gpu_cli.EXIT_FAILED, [rebuild], True),
+        ):
+            with self.subTest(owed=owed, initramfs=initramfs):
+                result, calls, _, _ = self._run(
+                    switched=False, persisted="earlier", owed=owed, initramfs=initramfs
+                )
+                self.assertEqual((result, calls), (code, commands))
+                self.assertEqual(self.owed, owed_after)
 
     def test_failed_initramfs_blocks_reboot(self):
         code, calls, _, _ = self._run(switched=False, initramfs=False)
