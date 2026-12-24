@@ -253,8 +253,9 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             self._planning_button = None
             button.set_label(label)
             button.set_sensitive(True)
-            if focused:
-                # Lost while insensitive; the dialog gives it back on closing.
+            # Lost while insensitive, unless the person moved it; the dialog
+            # gives it back on closing.
+            if focused and button.get_mapped() and window.focus_lost():
                 button.grab_focus()
             callback(value)
             return GLib.SOURCE_REMOVE

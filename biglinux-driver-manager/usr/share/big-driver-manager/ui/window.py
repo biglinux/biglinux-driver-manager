@@ -578,6 +578,12 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         focus = self.get_focus()
         return focus is not None and focus.is_ancestor(self._content_state)
 
+    def focus_lost(self) -> bool:
+        """The focused control went away or insensitive: GTK then moves the
+        focus to the sidebar's first button. Anywhere else the person put it."""
+        focus = self.get_focus()
+        return focus is None or focus is self._sidebar_buttons["welcome"]
+
     def _note_page_focus(self) -> None:
         self._refocus_page = self._refocus_page or self._focus_in_page()
 
@@ -596,10 +602,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         if not self._refocus_page or self._detection_in_progress or in_dialog:
             return GLib.SOURCE_REMOVE
         self._refocus_page = False
-        # GTK moves a lost focus to the sidebar's first button. Anywhere else
-        # the person put it.
-        lost = focus is None or focus is self._sidebar_buttons["welcome"]
-        if lost and not self._content_state.child_focus(Gtk.DirectionType.TAB_FORWARD):
+        if self.focus_lost() and not self._content_state.child_focus(
+            Gtk.DirectionType.TAB_FORWARD
+        ):
             page = self._stack.get_visible_child_name()
             self._sidebar_buttons[page].grab_focus()
         return GLib.SOURCE_REMOVE

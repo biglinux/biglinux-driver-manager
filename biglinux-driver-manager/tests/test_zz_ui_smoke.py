@@ -1464,6 +1464,36 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertTrue(button._sensitive)
         self.assertEqual(button.get_label(), "Install")
 
+    def test_plan_returns_only_a_lost_focus(self):
+        # The wait makes the button insensitive, which takes its focus away.
+        gtk = importlib.import_module("gi.repository.Gtk")
+        win = build_window(importlib.import_module("ui.window"))
+        home, wifi = (win._sidebar_buttons[page] for page in ("welcome", "wifi"))
+        for case, focus, mapped, returned in (
+            ("stayed", home, True, True),
+            ("nothing focused", None, True, True),
+            ("focus moved on the page", wifi, True, False),
+            ("went to another page", wifi, False, False),
+            ("went home", home, False, False),
+        ):
+            button = gtk.Button(label="Remove")
+            on_plan = MagicMock()
+            with (
+                self.subTest(case),
+                patch("threading.Thread") as thread,
+                patch.object(win.kernel_section, "_get_window", return_value=win),
+                patch.object(button, "has_focus", return_value=True),
+                patch.object(button, "get_mapped", return_value=mapped, create=True),
+                patch.object(button, "grab_focus") as grab,
+            ):
+                win.kernel_section._plan_in_background(
+                    button, list, on_plan, MagicMock()
+                )
+                win.set_focus(focus)
+                thread.call_args.kwargs["target"]()
+                on_plan.assert_called_once()
+                self.assertEqual(grab.called, returned)
+
     def test_plan_without_thread_frees_button(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         gtk = importlib.import_module("gi.repository.Gtk")
