@@ -307,7 +307,9 @@ class TestCli(unittest.TestCase):
         from core import gpu
 
         plan = gpu.GpuPlan(
+            nvidia=gpu.NvidiaChoice("current", open_module=True),
             kernels=["linux-big", "linux-xanmod"],
+            wanted=["nvidia-open-dkms", "linux-xanmod-headers"],
             install=[
                 "nvidia-utils",
                 "linux-big-nvidia-open",
@@ -322,6 +324,40 @@ class TestCli(unittest.TestCase):
             gpu_cli.kernel_packages_missing(plan, installed),
             ["linux-xanmod-nvidia-open", "nvidia-open-dkms", "linux-xanmod-headers"],
         )
+
+    def test_check_accepts_either_module_flavor(self):
+        """The card takes the open module; the proprietary one of the branch
+        serves the kernel as well, prebuilt or built by DKMS."""
+        from core import gpu
+
+        chips = {"28a0": gpu.NvidiaChip("28a0", "n", None, frozenset({"kernelopen"}))}
+        for name in ("current", "580xx"):
+            branch = gpu.BRANCHES[name]
+            prebuilt = f"linux-big-{branch.open_module}"
+            headers = "linux-big-headers"
+            # repositories, installed -> packages named
+            for repo, installed, missing in (
+                ({prebuilt}, set(), [prebuilt]),
+                ({prebuilt}, {f"linux-big-{branch.module}"}, []),
+                ({prebuilt}, {f"linux-big-lts-{branch.module}"}, [prebuilt]),
+                ({prebuilt}, {branch.dkms, headers}, []),
+                (set(), {f"linux-big-{branch.module}"}, []),
+                (set(), {branch.dkms, headers}, []),
+                (set(), {branch.dkms}, [headers]),
+                (set(), set(), [branch.open_dkms, headers]),
+            ):
+                plan = gpu.build_plan(
+                    [NVIDIA],
+                    ["linux-big"],
+                    repo | {branch.open_dkms, headers},
+                    chips=chips,
+                    installed=installed,
+                    nvidia_branch=name,
+                )
+                with self.subTest(branch=name, repo=repo, installed=installed):
+                    self.assertEqual(
+                        gpu_cli.kernel_packages_missing(plan, installed), missing
+                    )
 
     def test_check_is_silent_without_the_proprietary_driver(self):
         with (

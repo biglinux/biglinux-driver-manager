@@ -1458,16 +1458,24 @@ def _boot() -> int:
 
 
 def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]:
-    """Driver packages a kernel of the plan still lacks (module, DKMS, headers)."""
-    return [
-        name
-        for name in plan.install
-        if name not in installed
-        and (
-            name.endswith("-dkms")
-            or any(name.startswith(kernel + "-") for kernel in plan.kernels)
-        )
+    """Driver packages a kernel of the plan still lacks (module, DKMS,
+    headers). Either flavor of the branch's module, open or proprietary,
+    serves a kernel."""
+    branch = gpu.BRANCHES[plan.nvidia.branch]
+    modules = {branch.module, branch.open_module} - {None}
+    dkms = {branch.dkms, branch.open_dkms} - {None}
+    lacking = [
+        kernel
+        for kernel in plan.kernels
+        if not installed & {f"{kernel}-{module}" for module in modules}
+        and not (installed & dkms and f"{kernel}-headers" in installed)
     ]
+    names = {f"{kernel}-{part}" for kernel in lacking for part in (*modules, "headers")}
+    # The plan wants the headers of the kernels DKMS builds the module for.
+    built = any(f"{kernel}-headers" in plan.wanted for kernel in lacking)
+    if built and not installed & dkms:
+        names |= dkms
+    return [name for name in plan.install if name in names and name not in installed]
 
 
 def _enable_modeset() -> int:
