@@ -329,6 +329,14 @@ msgstr ""
 "încorporat."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot este activat și blochează driverele compilate pe acest computer: "
+"acest driver va funcționa doar cu Secure Boot dezactivat."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Încărcare..."
 
@@ -1100,21 +1108,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Eliminați nucleele învechite"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Eliminați toate nucleele învechite?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Aceste nuclee nu mai primesc actualizări de securitate."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Elimină tot"
 
@@ -1499,7 +1492,6 @@ msgstr ""
 "Verificați ieșirea terminalului pentru detalii."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} nu este Mesa în uz după comutare."
 
@@ -1743,8 +1735,8 @@ msgid "Audio device firmware."
 msgstr "Firmware pentru dispozitiv audio."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Firmware pentru dispozitiv webcam."
+msgid "Webcam drivers and firmware."
+msgstr "Drivere și firmware pentru camere web."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1763,8 +1755,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Drivere de scanare și backend-uri SANE."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Pachete suplimentare de firmware."
+msgid "Additional drivers and firmware."
+msgstr "Drivere și firmware suplimentare."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2013,6 +2005,10 @@ msgstr "driver DKMS pentru"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "driver rețea prin cablu pentru"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "dezactivează xpad și driverul Wi-Fi MT7612U"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2295,8 +2291,8 @@ msgstr ""
 "comunice cu modelul tău de scaner."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Pachete suplimentare de firmware pentru hardware specializat."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Drivere și firmware suplimentare pentru hardware specializat."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2443,6 +2439,19 @@ msgstr ""
 "Pamac nu a aplicat modificările: au fost anulate în fereastra sa sau au "
 "eșuat acolo."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac a instalat sau a eliminat pachete, dar un pas ulterior a eșuat: "
+"fereastra sa a arătat care. Este posibil ca ceea ce a fost instalat să nu "
+"funcționeze."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac a instalat sau a eliminat pachete, dar un pas ulterior a eșuat."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2474,7 +2483,7 @@ msgstr "Nu este compatibil cu placa grafică"
 msgid "NVIDIA {} driver"
 msgstr "Driver NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2482,7 +2491,7 @@ msgstr ""
 "Kernel BigLinux (big-kernel), optimizat pentru jocuri și uz general (BORE, "
 "Clang ThinLTO, corecții Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2492,11 +2501,11 @@ msgstr ""
 "Clang ThinLTO, corecții Intel). Este instalat alături de kernelul dvs. "
 "actual."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2505,7 +2514,7 @@ msgstr ""
 "LLVM. Drivere noi mai devreme decât în versiunea obișnuită, fără patch-uri "
 "suplimentare."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2513,15 +2522,15 @@ msgstr ""
 "Reporniți. Pe ecranul albastru, apăsați o tastă, alegeți “Enroll MOK”, "
 "“Continue” și “Yes”, introduceți parola {} și alegeți “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Se activează Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Se dezactivează Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2529,42 +2538,27 @@ msgstr ""
 "Nu s-a putut modifica configurarea Secure Boot. Verificați ieșirea "
 "terminalului pentru detalii."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Mai rămân doi pași, fiecare efectuat o singură dată:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Activează"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Dezactivează"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Activați Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Dezactivați Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot este configurat. Reporniți pentru a confirma cheia."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Configurarea Secure Boot a fost eliminată."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Activați Secure Boot din setările firmware-ului computerului (UEFI), dacă "
-"este dezactivat."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2576,7 +2570,7 @@ msgstr ""
 "Dacă Secure Boot este activat, dezactivați-l din setările firmware-ului "
 "înainte de repornire, altfel computerul nu va porni."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2584,7 +2578,7 @@ msgstr ""
 "Aceasta instalează încărcătoarele de pornire semnate cu cheia BigLinux. "
 "Meniul de pornire rămâne neschimbat."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2592,7 +2586,7 @@ msgstr ""
 "Pornire cu Secure Boot folosind cheia BigLinux: computerul va porni apoi "
 "doar încărcătoare de pornire și kerneluri cu o semnătură de încredere."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2604,7 +2598,7 @@ msgstr ""
 "nevoie. Activați “Allow Microsoft 3rd Party UEFI CA” din setările firmware-"
 "ului, apoi deschideți din nou această pagină."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2612,18 +2606,26 @@ msgstr ""
 "Firmware-ul nu are suficient spațiu liber pentru a adăuga cheia BigLinux. De "
 "obicei, acesta este ocupat de rapoarte de erori vechi pe care le păstrează."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot este activat cu cheia BigLinux. Se încarcă doar modulele de "
 "kernel semnate."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot cu cheia BigLinux este instalat. Dacă cheia nu este încă "
+"confirmată:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2632,6 +2634,57 @@ msgstr ""
 "Cu Secure Boot activat, sistemul încarcă doar module de kernel semnate: cele "
 "de la BigLinux sunt semnate, modulele compilate local cu DKMS nu sunt. Nici "
 "hibernarea nu este disponibilă."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Niciun kernel instalat nu este semnat cu cheia BigLinux: cu Secure Boot "
+"activat, acest computer nu ar porni. Instalați linux-big, apoi deschideți "
+"din nou această pagină."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot nu a fost configurat complet: dacă ar fi activat, acest computer "
+"nu ar porni. Configurați-l din nou."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"Cheia BigLinux nu este înregistrată: ecranul albastru a fost omis sau "
+"cererea s-a pierdut. Cereți-o din nou, apoi reporniți și confirmați-o."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "A mai rămas un pas, care se face o singură dată:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Abia apoi activați Secure Boot din setările firmware-ului."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"Cheia BigLinux este înregistrată. Pentru a finaliza, activați Secure Boot "
+"din setările firmware-ului (UEFI) ale computerului."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Configurează din nou"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot este configurat. Reporniți și confirmați cheia pe ecranul "
+"albastru."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2678,6 +2731,7 @@ msgstr ""
 "Pachetele driverului au fost instalate, dar modulul NVIDIA și bibliotecile "
 "sale au în continuare versiuni diferite sau firmware-ul GPU încă lipsește."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Niciun driver NVIDIA nu acceptă această placă grafică."
@@ -2741,8 +2795,8 @@ msgstr "Eliminați {} din opțiunile de pornire"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The boot loader's settings hold it, which the repair cannot change."
 msgstr ""
-"Se află în setările încărcătorului de pornire, pe care repararea nu le poate"
-" modifica."
+"Se află în setările încărcătorului de pornire, pe care repararea nu le poate "
+"modifica."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
@@ -2755,8 +2809,7 @@ msgstr "{path} îl dezactivează pe linia {line}"
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver installed again. Restart the computer to try it."
 msgstr ""
-"Driverul NVIDIA a fost reinstalat. Reporniți calculatorul pentru a-l "
-"încerca."
+"Driverul NVIDIA a fost reinstalat. Reporniți calculatorul pentru a-l încerca."
 
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid "The repositories did not list the driver's packages."
@@ -2780,4 +2833,24 @@ msgstr "Driverul recomandat nu a putut fi verificat"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "Initramfs este reconstruit, astfel încât următoarea pornire să citească modificarea."
+msgstr ""
+"Initramfs este reconstruit, astfel încât următoarea pornire să citească "
+"modificarea."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+"Lista de nuclee este incompletă: depozitele de pachete nu au putut fi citite."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Acestea sunt ultimele tale kerneluri de rezervă. Dacă kernelul curent "
+"eșuează, nu vei avea o opțiune de rezervă.\n"
+"\n"
+"Următoarele pachete vor fi eliminate:"

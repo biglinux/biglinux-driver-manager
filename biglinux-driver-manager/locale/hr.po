@@ -330,6 +330,14 @@ msgstr ""
 "kako biste zaobišli određeni problem — može doći do sukoba s ugrađenim."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this driver "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot je uključen i blokira upravljačke programe izgrađene na ovom "
+"računalu: ovaj će raditi samo s isključenim Secure Bootom."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Učitavanje..."
 
@@ -1097,21 +1105,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Uklonite zastarjele kernele"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Ukloniti sve zastarjele kernele?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Ovi kernelevi više ne primaju sigurnosna ažuriranja."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Ukloni sve"
 
@@ -1495,7 +1488,6 @@ msgstr ""
 "Provjerite izlaz terminala za detalje."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} nakon prebacivanja nije Mesa u upotrebi."
 
@@ -1739,8 +1731,8 @@ msgid "Audio device firmware."
 msgstr "Firmware audio uređaja."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Firmware web kamere."
+msgid "Webcam drivers and firmware."
+msgstr "Upravljački programi i firmver za web kamere."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1759,8 +1751,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Upravljački programi skenera i SANE pozadina."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Dodatni paketi firmvera."
+msgid "Additional drivers and firmware."
+msgstr "Dodatni upravljački programi i firmver."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2010,6 +2002,10 @@ msgstr "DKMS upravljački program za"
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Wired network driver for"
 msgstr "Upravljački program za žičnu mrežu za"
+
+#: usr/share/big-driver-manager/utils/desc_translate.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "onemogućuje xpad i upravljački program za Wi-Fi MT7612U"
 
 #: usr/share/big-driver-manager/utils/desc_translate.py
 msgid "Bluetooth driver for"
@@ -2291,8 +2287,8 @@ msgstr ""
 "komunikaciju s vašim modelom skenera."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Dodatni firmware paketi za specijalizirani hardver."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Dodatni upravljački programi i firmver za specijalizirani hardver."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
@@ -2437,6 +2433,18 @@ msgstr ""
 "Pamac nije primijenio promjene: otkazane su u njegovom prozoru ili tamo nisu "
 "uspjele."
 
+#: usr/share/big-driver-manager-cli/core/base_manager.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac je instalirao ili uklonio pakete, ali kasniji korak nije uspio: njegov "
+"prozor pokazao je koji. Ono što je instalirano možda neće raditi."
+
+#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac je instalirao ili uklonio pakete, ali kasniji korak nije uspio."
+
 #: big-driver-manager-cli:
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 #, python-brace-format
@@ -2467,7 +2475,7 @@ msgstr "Nije kompatibilan s vašom grafičkom karticom"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} upravljački program"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2475,7 +2483,7 @@ msgstr ""
 "BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
 "Clang ThinLTO, Intel ispravci)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2484,11 +2492,11 @@ msgstr ""
 "BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
 "Clang ThinLTO, Intel ispravci). Instalira se uz vaš trenutni kernel."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2497,7 +2505,7 @@ msgstr ""
 "om. Novi upravljački programi ranije nego u redovnom izdanju, bez dodatnih "
 "zakrpa."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2506,15 +2514,15 @@ msgstr ""
 "odaberite “Enroll MOK”, “Continue” i “Yes”, upišite lozinku {} i odaberite "
 "“Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Uključivanje Secure Boota"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Isključivanje Secure Boota"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2522,44 +2530,27 @@ msgstr ""
 "Nije moguće promijeniti postavke Secure Boota. Provjerite izlaz terminala za "
 "detalje."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Preostala su dva koraka, svaki se obavlja samo jednom:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Uključi"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Isključi"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Uključiti Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Isključiti Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr ""
-"Secure Boot je postavljen. Ponovno pokrenite računalo da biste potvrdili "
-"ključ."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Postavke Secure Boota uklonjene."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Uključite Secure Boot u postavkama firmwarea računala (UEFI), ako je "
-"isključen."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2571,7 +2562,7 @@ msgstr ""
 "Ako je Secure Boot uključen, isključite ga u postavkama firmwarea prije "
 "ponovnog pokretanja, inače se računalo neće pokrenuti."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2579,7 +2570,7 @@ msgstr ""
 "Ovo instalira programe za pokretanje potpisane BigLinux ključem. Vaš "
 "izbornik pokretanja ostaje nepromijenjen."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2587,7 +2578,7 @@ msgstr ""
 "Pokretanje sa Secure Bootom pomoću BigLinux ključa: računalo tada pokreće "
 "samo programe za pokretanje i jezgre s pouzdanim potpisom."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2599,7 +2590,7 @@ msgstr ""
 "ključem. Uključite “Allow Microsoft 3rd Party UEFI CA” u postavkama "
 "firmwarea, a zatim ponovno otvorite ovu stranicu."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2607,18 +2598,25 @@ msgstr ""
 "Firmware nema dovoljno slobodnog prostora za dodavanje BigLinux ključa. "
 "Obično ga popunjavaju stara izvješća o rušenju koja čuva."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot je uključen s BigLinux ključem. Učitavaju se samo potpisani "
 "moduli jezgre."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot s BigLinux ključem je instaliran. Ako ključ još nije potvrđen:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2627,6 +2625,58 @@ msgstr ""
 "Kad je Secure Boot uključen, sustav učitava samo potpisane module jezgre: "
 "BigLinux moduli su potpisani, a moduli lokalno izgrađeni pomoću DKMS-a nisu. "
 "Hibernacija također nije dostupna."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Nijedna instalirana jezgra nije potpisana BigLinux ključem: s uključenim "
+"Secure Bootom ovo se računalo ne bi pokrenulo. Instalirajte linux-big, a "
+"zatim ponovno otvorite ovu stranicu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot nije u potpunosti postavljen: kad bi bio uključen, ovo se "
+"računalo ne bi pokrenulo. Postavite ga ponovno."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"BigLinux ključ nije registriran: plavi zaslon je preskočen ili je zahtjev "
+"izgubljen. Zatražite ga ponovno, zatim ponovno pokrenite računalo i "
+"potvrdite ga."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Preostao je jedan korak, koji se obavlja samo jednom:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Tek tada uključite Secure Boot u postavkama firmwarea."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"BigLinux ključ je registriran. Za kraj uključite Secure Boot u postavkama "
+"firmwarea računala (UEFI)."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Postavi ponovno"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot je postavljen. Ponovno pokrenite računalo i potvrdite ključ na "
+"plavom zaslonu."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2674,6 +2724,7 @@ msgstr ""
 "Paketi upravljačkog programa su instalirani, ali NVIDIA modul i njegove "
 "biblioteke i dalje su različitih verzija ili i dalje nedostaje GPU firmver."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Nijedan NVIDIA upravljački program ne podržava ovu grafičku karticu."
@@ -2704,8 +2755,7 @@ msgstr "Završava ponovnim pokretanjem"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The driver starts working once the computer restarts."
-msgstr ""
-"Upravljački program počinje raditi nakon ponovnog pokretanja računala."
+msgstr "Upravljački program počinje raditi nakon ponovnog pokretanja računala."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Installs the {}"
@@ -2752,8 +2802,8 @@ msgstr "{path} ga isključuje u retku {line}"
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver installed again. Restart the computer to try it."
 msgstr ""
-"NVIDIA upravljački program ponovno je instaliran. Ponovno pokrenite računalo"
-" da biste ga isprobali."
+"NVIDIA upravljački program ponovno je instaliran. Ponovno pokrenite računalo "
+"da biste ga isprobali."
 
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid "The repositories did not list the driver's packages."
@@ -2777,4 +2827,22 @@ msgstr "Nije moguće provjeriti preporučeni upravljački program"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "Initramfs se ponovno izrađuje kako bi sljedeće pokretanje učitalo promjenu."
+msgstr ""
+"Initramfs se ponovno izrađuje kako bi sljedeće pokretanje učitalo promjenu."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Popis jezgri nije potpun: repozitoriji paketa nisu se mogli pročitati."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Ovo su vaši zadnji rezervni kerneli. Ako trenutni kernel zakaže, nećete "
+"imati rezervnu opciju.\n"
+"\n"
+"Sljedeći paketi će biti uklonjeni:"
