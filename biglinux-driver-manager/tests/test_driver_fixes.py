@@ -1208,6 +1208,52 @@ class TestBigKernel(unittest.TestCase):
                 ["linux-big-headers", "linux-big-nvidia-open"],
             )
 
+    def test_removal_of_plain_linux_takes_only_its_modules(self):
+        modules = [
+            "linux-headers",
+            "linux-nvidia",
+            "linux-nvidia-580xx-open",
+            "linux-broadcom-wl",
+            "linux-bbswitch",
+            "linux-acpi_call",
+            "linux-virtualbox-host-modules",
+            "linux-zfs",
+            "linux-vhba-module",
+        ]
+        others = [
+            "linux-firmware",
+            "linux-firmware-nvidia",
+            "linux-api-headers",
+            "linux-atm",
+            "linux-broadcast-bin",
+            "linux-big",
+            "linux-big-headers",
+            "linux-big73",
+            "linux-big73-nvidia-open",
+            "linux-lts-headers",
+            "linux-meta",
+            "linux-nvidia-open-meta",
+        ]
+        installed = dict.fromkeys(["linux", *modules, *others], "7.3.9-1")
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.3.9-1-arch": "linux"})
+            self.assertEqual(km.get_modules_for_remove("linux"), modules)
+
+    def test_removal_keeps_the_lts_metapackages(self):
+        installed = {
+            "linux-big": "7.2.7-2",  # the kernel itself, before the series
+            "linux-big-headers": "7.2.7-2",
+            "linux-big-xone": "7.2.7-2",
+            "linux-big-lts": "7.3-3",
+            "linux-big-lts-headers": "7.3-3",
+        }
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.2.7-2-big": "linux-big"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-big"),
+                ["linux-big-headers", "linux-big-xone"],
+            )
+
     def test_bigcommunity_badge_and_group(self):
         from ui.kernel_card_builder import classify_kernel
 
