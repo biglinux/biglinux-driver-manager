@@ -1900,62 +1900,6 @@ class TestFallback(unittest.TestCase):
                 gpu_cli._boot()
                 self.assertEqual(fall_back.called, falls_back)
 
-    def test_boot_lifts_a_fallback_that_leaves_no_driver(self):
-        """Guards: recovery: the card that showed the screen is gone (another
-        firmware setting, an external GPU unplugged) and nouveau does not
-        drive the NVIDIA one."""
-        from core import gpu_fallback
-
-        # integrated GPU still there, nouveau took the card -> fallback lifted
-        for integrated, bound, lifted in (
-            (False, False, True),
-            (True, False, False),
-            (False, True, False),
-        ):
-            with TemporaryDirectory() as t:
-                root = Path(t)
-                owed = root / "owed"
-                before = [INTEL, NVIDIA] if integrated else [NVIDIA]
-                if integrated:
-                    (root / INTEL.slot / "drm/card0").mkdir(parents=True)
-
-                def fall_back(reason, root=root, bound=bound):
-                    if bound:
-                        (root / NVIDIA.slot / "drm/card0").mkdir(parents=True)
-                    return True
-
-                with (
-                    self.subTest(integrated=integrated, bound=bound),
-                    patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
-                    patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
-                    patch.object(gpu_fallback, "PCI_DEVICES", root),
-                    patch.object(
-                        gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
-                    ),
-                    patch.object(gpu_fallback, "persisted_reason", return_value="x"),
-                    patch.object(
-                        gpu_fallback, "clear_persisted", return_value=["etc/x"]
-                    ) as clear,
-                    patch.object(gpu_fallback, "hide_unused_nvidia_vulkan"),
-                    patch.object(gpu_cli.gpu, "scan_pci", return_value=before),
-                    patch.object(
-                        gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
-                    ),
-                    patch.object(gpu_cli.gpu_mode, "read_mode", return_value="hybrid"),
-                    patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
-                    patch.object(gpu_cli, "_settle"),
-                    patch.object(gpu_cli, "_print"),
-                    patch.object(gpu_cli, "_fall_back", side_effect=fall_back),
-                    patch.object(gpu_cli, "_run", return_value=True) as run,
-                ):
-                    self.assertEqual(gpu_cli._boot(), 0)
-                    commands = [c.args[0] for c in run.call_args_list]
-                    self.assertEqual(
-                        commands, [["modprobe", "nvidia_drm"]] if lifted else []
-                    )
-                    self.assertEqual(clear.called, lifted)
-                    self.assertEqual(owed.exists(), lifted)
-
     def test_nvidia_blacklisted_boot_is_no_driver_failure(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (

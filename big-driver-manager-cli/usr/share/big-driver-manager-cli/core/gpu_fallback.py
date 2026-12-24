@@ -196,12 +196,12 @@ def nouveau_drives(devices: list[PciDevice]) -> bool:
     return bool(cards) and all(d.driver == "nouveau" for d in cards)
 
 
-def screen_driven(devices: list[PciDevice]) -> bool:
-    """Some display controller has a DRM device: one bound to vfio-pci for a
-    virtual machine shows no login screen."""
+def has_screen(devices: list[PciDevice]) -> bool:
+    """A monitor is connected to a display controller with a driver."""
     return any(
-        any((PCI_DEVICES / d.slot / "drm").glob("card*"))
+        status.read_text(encoding="ascii").strip() == "connected"
         for d in display_devices(devices)
+        for status in (PCI_DEVICES / d.slot / "drm").glob("card*/card*-*/status")
     )
 
 
