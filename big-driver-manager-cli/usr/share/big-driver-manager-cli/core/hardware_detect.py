@@ -7,6 +7,7 @@ All detection runs in threads so the UI never blocks.
 
 import re
 import subprocess
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,7 +41,8 @@ def _run(args: list[str], timeout: int = 10) -> str:
         result = subprocess.run(
             args,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=subprocess_env(),
             check=False,
@@ -572,9 +574,19 @@ def detect_network_printers(timeout: int = 10) -> list[NetworkPrinter]:
     return result
 
 
+_AVAHI_ESCAPE_RE = re.compile(rb"\\(?:([01]\d\d|2[0-4]\d|25[0-5])|(.))", re.DOTALL)
+
+
 def _decode_avahi_escapes(text: str) -> str:
-    """Decode avahi-browse ``\\NNN`` decimal escape sequences."""
-    return re.sub(r"\\(\d{3})", lambda m: chr(int(m.group(1))), text)
+    """Decode avahi-browse escapes: ``\\NNN`` is one byte of UTF-8, in decimal,
+    and ``\\c`` the character itself. Control characters are dropped: the text
+    comes from the network and ends in labels."""
+    raw = _AVAHI_ESCAPE_RE.sub(
+        lambda m: bytes([int(m[1])]) if m[1] else m[2], text.encode()
+    )
+    return "".join(
+        c for c in raw.decode(errors="replace") if unicodedata.category(c) != "Cc"
+    )
 
 
 def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
@@ -590,24 +602,25 @@ def _parse_avahi_output(output: str, service_type: str) -> list[NetworkPrinter]:
     - product=(<model>)
     """
     printers: list[NetworkPrinter] = []
-    txt_re = re.compile(r'"([^"]*)"')
+    txt_re = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
     for line in output.splitlines():
         if not line.startswith("="):
             continue
 
-        parts = line.split(";")
+        # avahi escapes a semicolon everywhere but in the TXT records, the last field.
+        parts = line.split(";", 9)
         if len(parts) < 10:
             continue
 
         friendly_name = _decode_avahi_escapes(parts[3])
         address = parts[7]
-        txt_field = parts[9] if len(parts) > 9 else ""
+        txt_field = parts[9]
 
         # Parse TXT record key-value pairs
         txt_entries = txt_re.findall(txt_field)
         txt_dict: dict[str, str] = {}
-        for entry in txt_entries:
+        for entry in map(_decode_avahi_escapes, txt_entries):
             if "=" in entry:
                 k, v = entry.split("=", 1)
                 txt_dict[k.strip().lower()] = v.strip()

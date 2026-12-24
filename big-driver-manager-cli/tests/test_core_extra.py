@@ -6,6 +6,8 @@ import logging
 import os
 import sys
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -69,6 +71,52 @@ class TestNetworkPrinters(unittest.TestCase):
         )
         printers = _parse_avahi_output(output, "_ipp._tcp")
         self.assertEqual([p.manufacturer for p in printers], ["Canon", "Hp", ""])
+
+    def test_escaped_bytes_are_utf8_text(self):
+        # Escapes as libavahi-common 0.9 writes them.
+        from core.hardware_detect import _decode_avahi_escapes
+
+        for escaped, text in (
+            (
+                "Impress\\195\\163o\\032S\\195\\163o\\.Paulo\\\\x\\059q",
+                "Impressão São.Paulo\\x;q",
+            ),
+            ("\\230\\151\\165\\230\\156\\172\\0321_2-3", "日本 1_2-3"),
+            ("\\195\\16965", "é65"),
+            ("\\\\065", "\\065"),
+            ("raw é", "raw é"),
+            ("a\\000\\001\\010\\127\\194\\133b", "ab"),
+            ("a\\233b", "a\ufffdb"),
+            ("a\\999b\\", "a999b\\"),
+        ):
+            with self.subTest(escaped=escaped):
+                self.assertEqual(_decode_avahi_escapes(escaped), text)
+
+    def test_txt_record_keeps_separators_and_quotes(self):
+        from core.hardware_detect import _parse_avahi_output
+
+        output = (
+            "=;eth0;IPv4;P;_ipp._tcp;local;h.local;10.0.0.7;631;"
+            '"note=2nd floor; left" "usb_MFG=Canon" '
+            '"usb_MDL=MF \\"640\\"\\000 \\195\\169"\n'
+        )
+        (printer,) = _parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual(printer.manufacturer, "Canon")
+        self.assertEqual(printer.model, 'MF "640" é')
+
+    def test_undecodable_answer_keeps_other_printers(self):
+        from core import hardware_detect
+
+        answer = (
+            b'=;eth0;IPv4;A;_ipp._tcp;local;a.local;10.0.0.7;631;"ty=\xe9"\n'
+            b'=;eth0;IPv4;B;_ipp._tcp;local;b.local;10.0.0.8;631;"ty=X"\n'
+        )
+        with TemporaryDirectory() as directory:
+            recorded = Path(directory) / "answer"
+            recorded.write_bytes(answer)
+            output = hardware_detect._run(["cat", str(recorded)])
+        printers = hardware_detect._parse_avahi_output(output, "_ipp._tcp")
+        self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
 
     def test_blank_name_keeps_scanning(self):
         from core.hardware_detect import _parse_avahi_output
