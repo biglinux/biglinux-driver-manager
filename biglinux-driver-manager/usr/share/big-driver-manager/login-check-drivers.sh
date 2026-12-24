@@ -67,7 +67,8 @@ for dev in "$USB_SYSFS"/*/idVendor; do
     ALL_IDS["$id"]="usb"
     for drv in "$dir"/*:*/driver; do
         [[ -e "$drv" ]] || continue
-        [[ "$(basename "$(readlink -f "$drv")")" =~ ^(usbfs|usbhid)$ ]] && continue
+        driver=$(readlink -f "$drv") || continue # unplugged meanwhile
+        [[ "${driver##*/}" =~ ^(usbfs|usbhid)$ ]] && continue
         HAS_DRIVER["$id"]=1
         break
     done
