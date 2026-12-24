@@ -1529,6 +1529,7 @@ class TestMainLoopWork(unittest.TestCase):
         for case, focus, mapped, returned in (
             ("stayed", home, True, True),
             ("nothing focused", None, True, True),
+            ("page's scrolled area", gtk.ScrolledWindow(), True, True),
             ("focus moved on the page", wifi, True, False),
             ("went to another page", wifi, False, False),
             ("went home", home, False, False),

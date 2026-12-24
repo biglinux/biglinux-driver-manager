@@ -582,9 +582,14 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
     def focus_lost(self) -> bool:
         """The focused control went away or insensitive: GTK then moves the
-        focus to the sidebar's first button. Anywhere else the person put it."""
+        focus to the sidebar's first button or the page's scrolled area.
+        Anywhere else the person put it."""
         focus = self.get_focus()
-        return focus is None or focus is self._sidebar_buttons["welcome"]
+        return (
+            focus is None
+            or focus is self._sidebar_buttons["welcome"]
+            or isinstance(focus, Gtk.ScrolledWindow)
+        )
 
     def _note_page_focus(self) -> None:
         self._refocus_page = self._refocus_page or self._focus_in_page()
