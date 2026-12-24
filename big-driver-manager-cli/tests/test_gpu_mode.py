@@ -837,6 +837,12 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         configure.assert_not_called()
 
+    def test_unread_packages_are_no_removal(self):
+        """pacman failing reads as an empty set, never as "not installed"."""
+        code, pamac, _configure = self._remove(set())
+        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        pamac.assert_not_called()
+
     def test_nothing_to_remove_runs_nothing(self):
         code, pamac, configure = self._remove({"mesa", "nvidia-prime"})
         self.assertEqual(code, 0)

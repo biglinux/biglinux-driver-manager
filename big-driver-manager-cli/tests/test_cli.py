@@ -181,8 +181,9 @@ class TestExecution(unittest.TestCase):
             patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
             patch.object(cli.gpu_cli, "is_root", return_value=True),
             patch.object(cli.kernel_cli, "is_root", return_value=True),
-            patch.object(cli.gpu_cli, "nvidia_removal", return_value=["nvidia-utils"]),
-            patch.object(cli.gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(
+                cli.gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+            ),
             patch.object(cli.gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(cli.kernel_cli.subprocess, "Popen") as popen,
         ):

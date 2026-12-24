@@ -357,6 +357,12 @@ def installed_nvidia_packages(installed: set[str], kernels: list[str]) -> list[s
     return sorted(names)
 
 
+def packages_unread() -> str:
+    """What to say when gpu.installed_packages is empty, as it is when pacman
+    fails: never taken as nothing installed."""
+    return _("The installed packages could not be read; nothing was changed.")
+
+
 def nvidia_removal(installed: set[str], kernels: list[str]) -> list[str]:
     """What removing the NVIDIA proprietary driver takes: every package of
     any branch, and nvidia-prime, which depends on nvidia-utils."""
@@ -917,7 +923,11 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
 def _remove() -> int:
     """The NVIDIA proprietary driver out through Pamac, as the calling user;
     the package hook clears its files inside the transaction."""
-    packages = nvidia_removal(gpu.installed_packages(), gpu.installed_kernels())
+    installed = gpu.installed_packages()
+    if not installed:
+        _error(packages_unread())
+        return EXIT_FAILED
+    packages = nvidia_removal(installed, gpu.installed_kernels())
     if not packages:
         _print(term.info(_("The NVIDIA proprietary driver is not installed")))
         return EXIT_OK
@@ -948,7 +958,7 @@ def _configure(load: bool = True) -> int:
     # Read as no package at all when pacman fails: never taken as "no NVIDIA
     # driver", which would remove its files from under it.
     if not installed:
-        _error(_("The installed packages could not be read; nothing was changed."))
+        _error(packages_unread())
         return EXIT_FAILED
     branch = gpu.installed_branch(installed)
     if branch and not gpu.nvidia_gpus(gpu.scan_pci()):
