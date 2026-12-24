@@ -175,6 +175,15 @@ class TestDisplayFailed(unittest.TestCase):
             if live:
                 (Path(t) / "livefs-pkgs.txt").touch()
             (Path(t) / "display-manager.service").symlink_to(display_manager)
+            vulkan = Path(t) / "nvidia-vulkan.env"
+            self.vulkan_hidden = None
+
+            def run(cmd):
+                calls.append(cmd)
+                if cmd[:2] == ["systemctl", "restart"]:
+                    self.vulkan_hidden = vulkan.exists()
+                return initramfs or cmd[0] != "mkinitcpio"
+
             safe = Path(t) / "safe-video.env"
             if safe_video:
                 safe.write_text("earlier\n")
@@ -217,13 +226,9 @@ class TestDisplayFailed(unittest.TestCase):
                     "scan_pci",
                     side_effect=lambda: after if fb.called else scans,
                 ),
-                patch.object(
-                    gpu_cli,
-                    "_run",
-                    side_effect=lambda c: (
-                        calls.append(c) or initramfs or c[0] != "mkinitcpio"
-                    ),
-                ),
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
+                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
+                patch.object(gpu_cli, "_run", side_effect=run),
             ):
                 code = gpu_cli._display_failed()
                 self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
@@ -331,6 +336,8 @@ class TestDisplayFailed(unittest.TestCase):
                 bound = kwargs.get("after") is ON_NOUVEAU
                 self.assertEqual(self.safe_video is None, bound)
                 self.assertEqual(self.persisted, bound)
+                # The restarted login screen reads it as it starts.
+                self.assertEqual(self.vulkan_hidden, bound)
 
     def test_failed_initramfs_after_nouveau_first_is_owed(self):
         code, _calls = self._run(
@@ -382,6 +389,12 @@ class TestNouveauFallback(unittest.TestCase):
             return initramfs or cmd[0] != "mkinitcpio"
 
         with TemporaryDirectory() as t:
+            vulkan = Path(t) / "nvidia-vulkan.env"
+            self.vulkan_hidden = None
+
+            def restart_display_manager():
+                self.vulkan_hidden = vulkan.exists()
+
             marker = Path(t) / "livefs-pkgs.txt"
             if live:
                 marker.touch()
@@ -399,7 +412,13 @@ class TestNouveauFallback(unittest.TestCase):
                     return_value=after or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
                 patch.object(gpu_cli, "_settle"),
-                patch.object(gpu_cli, "_restart_display_manager") as restart,
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
+                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
+                patch.object(
+                    gpu_cli,
+                    "_restart_display_manager",
+                    side_effect=restart_display_manager,
+                ) as restart,
                 patch.object(gpu_cli, "_run", side_effect=run),
             ):
                 code = gpu_cli._nouveau_fallback("no login screen")
@@ -409,6 +428,7 @@ class TestNouveauFallback(unittest.TestCase):
     def test_switch_restarts_and_persists(self):
         code, calls, persisted, restarted = self._run(switched=True)
         self.assertEqual((code, persisted, restarted), (0, True, True))
+        self.assertTrue(self.vulkan_hidden)
         self.assertEqual(calls, [["mkinitcpio", "-P"]])
 
     def test_unbound_nouveau_gives_nvidia_back(self):
@@ -427,6 +447,7 @@ class TestNouveauFallback(unittest.TestCase):
     def test_live_switch_persists_nothing(self):
         code, calls, persisted, restarted = self._run(switched=True, live=True)
         self.assertEqual((code, calls, persisted, restarted), (0, [], False, True))
+        self.assertTrue(self.vulkan_hidden)
 
     def test_stuck_once_reboots_once(self):
         code, calls, _, restarted = self._run(switched=False)

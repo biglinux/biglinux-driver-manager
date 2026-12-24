@@ -1239,12 +1239,21 @@ def _nouveau_first(cause: str) -> bool:
     return _start_on_nouveau(reason)
 
 
+def _hide_unused_nvidia_vulkan(devices: list[gpu.PciDevice]) -> None:
+    """Never fatal: the display manager starts without the setting too."""
+    try:
+        gpu_fallback.hide_unused_nvidia_vulkan(devices)
+    except OSError as error:
+        _error(str(error))
+
+
 def _start_on_nouveau(reason: str) -> bool:
     """After _fall_back: True once nouveau drives the card, kept for the next
     boots outside live media, and the login screen starts again. Otherwise the
     NVIDIA driver is loaded back and nothing is kept: a block on it would leave
     every later boot without a driver."""
-    if not gpu_fallback.nouveau_drives(gpu.scan_pci()):
+    devices = gpu.scan_pci()
+    if not gpu_fallback.nouveau_drives(devices):
         _error(_("nouveau did not take the NVIDIA GPU."))
         _run(["modprobe", "-r", "nouveau"])
         _run(["modprobe", "nvidia_drm"])
@@ -1254,6 +1263,7 @@ def _start_on_nouveau(reason: str) -> bool:
     if not live:
         for relative in gpu_fallback.persist(Path("/"), reason):
             _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    _hide_unused_nvidia_vulkan(devices)
     _restart_display_manager()
     if not live:
         rebuild_initramfs(
@@ -1384,10 +1394,7 @@ def _boot() -> int:
             status = _apply_mode("hybrid", Path("/"), live, finish_owed=False)
         # The mode may have unloaded the NVIDIA driver.
         devices = gpu.scan_pci()
-    try:
-        gpu_fallback.hide_unused_nvidia_vulkan(devices)
-    except OSError as error:
-        _error(str(error))
+    _hide_unused_nvidia_vulkan(devices)
     return status
 
 

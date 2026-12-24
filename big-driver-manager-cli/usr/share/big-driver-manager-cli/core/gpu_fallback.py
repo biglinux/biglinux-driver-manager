@@ -183,7 +183,7 @@ def hide_unused_nvidia_vulkan(
         return False
     write_atomically(
         env,
-        "# Written by big-driver-manager-cli gpu boot: no GPU on the nvidia module\n"
+        "# Written by big-driver-manager-cli: no GPU on the nvidia module\n"
         "VK_LOADER_DRIVERS_DISABLE=nvidia_icd.json\n",
     )
     return True

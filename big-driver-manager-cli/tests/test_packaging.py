@@ -97,6 +97,26 @@ class TestDisplayGuardUnits(unittest.TestCase):
                 f"EnvironmentFile=-{gpu_fallback.SAFE_VIDEO}", drop_in.read_text()
             )
 
+    def test_restarted_login_screens_hide_the_nvidia_vulkan_driver(self):
+        """nouveau can take the card after the greeter's user manager started,
+        which then never runs the environment generator again."""
+        from core import gpu_fallback
+
+        user = ROOT / "usr/lib/systemd/user"
+        for drop_in in (
+            UNITS / "sddm.service.d",
+            UNITS / "lightdm.service.d",
+            user / "org.gnome.Shell@.service.d",
+            user / "plasma-login.service.d",
+            user / "plasma-login-kwin_wayland.service.d",
+            user / "plasma-wallpaper.service.d",
+        ):
+            with self.subTest(drop_in.name):
+                self.assertIn(
+                    f"EnvironmentFile=-{gpu_fallback.NVIDIA_VULKAN_ENV}",
+                    (drop_in / "big-driver-manager.conf").read_text(),
+                )
+
     def test_seat_login_shells_read_the_safe_video_settings(self):
         from core import gpu_fallback
 
