@@ -103,7 +103,7 @@ _CATEGORY_DEFS = [
         "webcam",
         "camera-web-symbolic",
         _("Webcam"),
-        _("Webcam device firmware."),
+        _("Webcam drivers and firmware."),
     ),
     (
         "touchscreen",
@@ -133,11 +133,11 @@ _CATEGORY_DEFS = [
         "other",
         "application-x-firmware-symbolic",
         _("Other"),
-        _("Additional firmware packages."),
+        _("Additional drivers and firmware."),
     ),
 ]
 
-_MODULE_ERROR_CATEGORIES = {"wifi", "ethernet", "bluetooth"}
+_MODULE_ERROR_CATEGORIES = {"wifi", "ethernet", "bluetooth", "webcam", "other"}
 _FIRMWARE_ERROR_CATEGORIES = {
     "wifi",
     "bluetooth",
@@ -908,7 +908,13 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         if "sound" in cat:
             _set_or_error("sound", db.get_firmware_by_category("sound"))
         if "webcam" in cat:
-            _set_or_error("webcam", db.get_firmware_by_category("webcam"))
+            _set_or_error(
+                "webcam",
+                [
+                    *db.get_modules_by_category("webcam"),
+                    *db.get_firmware_by_category("webcam"),
+                ],
+            )
         if "touchscreen" in cat:
             _set_or_error("touchscreen", db.get_firmware_by_category("touchscreen"))
         if "printer" in cat:

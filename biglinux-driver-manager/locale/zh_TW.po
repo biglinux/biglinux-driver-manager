@@ -313,6 +313,14 @@ msgstr ""
 "第三方驅動程式——它可能與內建驅動程式發生衝突。"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this one "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot 已開啟，會封鎖在此電腦上編譯的驅動程式：此驅動程式僅在關閉 "
+"Secure Boot 後才能運作。"
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "載入中..."
 
@@ -1611,8 +1619,8 @@ msgid "Audio device firmware."
 msgstr "音訊裝置韌體。"
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "網路攝影機裝置韌體。"
+msgid "Webcam drivers and firmware."
+msgstr "網路攝影機驅動程式和韌體。"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1631,8 +1639,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "掃描器驅動程式和 SANE 後端。"
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "額外韌體套件。"
+msgid "Additional drivers and firmware."
+msgstr "額外的驅動程式和韌體。"
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2138,8 +2146,8 @@ msgid ""
 msgstr "掃描器驅動程式（SANE 後端）讓掃描應用程式能與您的掃描器型號通訊。"
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "用於專用硬體的額外韌體套件。"
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "用於專用硬體的額外驅動程式和韌體。"
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"

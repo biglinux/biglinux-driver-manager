@@ -163,6 +163,9 @@ def translate_description(desc: str) -> str:
     for pattern, translatable in _REPLACEMENTS:
         result = pattern.sub(lambda m, t=translatable: _(t), result, count=1)
 
+    # Catalogs write some phrases in lower case, for the middle of a sentence.
+    if result != desc:
+        result = result[0].upper() + result[1:]
     return result
 
 

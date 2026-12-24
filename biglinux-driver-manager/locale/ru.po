@@ -329,6 +329,14 @@ msgstr ""
 "с встроенным."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this one "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot включён и блокирует драйверы, собранные на этом компьютере: этот "
+"драйвер будет работать только при выключенном Secure Boot."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Загрузка..."
 
@@ -1719,8 +1727,8 @@ msgid "Audio device firmware."
 msgstr "Прошивка аудиоустройства."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Прошивка веб-камеры."
+msgid "Webcam drivers and firmware."
+msgstr "Драйверы и прошивки веб-камер."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1739,8 +1747,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Драйверы сканеров и серверные части SANE."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Дополнительные пакеты прошивки."
+msgid "Additional drivers and firmware."
+msgstr "Дополнительные драйверы и прошивки."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2272,8 +2280,9 @@ msgstr ""
 "взаимодействовать с вашей моделью сканера."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Дополнительные пакеты прошивки для специализированного оборудования."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr ""
+"Дополнительные драйверы и прошивки для специализированного оборудования."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"

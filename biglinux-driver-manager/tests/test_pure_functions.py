@@ -3,6 +3,7 @@
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(
     0,
@@ -276,6 +277,13 @@ class TestTranslateDescription(unittest.TestCase):
     def test_scanner_phrase(self):
         result = self.translate("Scanner driver for Canon LiDE 300")
         self.assertIn("Canon LiDE 300", result)
+
+    def test_a_description_starts_with_a_capital(self):
+        with patch("utils.desc_translate._", lambda text: text.lower()):
+            self.assertEqual(
+                self.translate("Wi-Fi driver for Realtek RTL8821CU"),
+                "Wi-fi driver for Realtek RTL8821CU",
+            )
 
     def test_unknown_text_unchanged(self):
         original = "Some completely unknown custom text 12345"

@@ -98,7 +98,7 @@ def _parse_vendor_ids_file(path: Path) -> list[str]:
 
 # Categories shown by the UI; anything else is logged and falls into "other".
 # Old/alternative spellings found in the asset files are mapped here.
-MODULE_CATEGORIES = frozenset({"wifi", "ethernet", "bluetooth", "other"})
+MODULE_CATEGORIES = frozenset({"wifi", "ethernet", "bluetooth", "webcam", "other"})
 _CATEGORY_ALIASES = {"wireless": "wifi", "wired": "ethernet"}
 
 

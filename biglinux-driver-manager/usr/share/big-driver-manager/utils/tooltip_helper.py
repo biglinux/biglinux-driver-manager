@@ -69,7 +69,7 @@ def _category_tips() -> dict[str, str]:
             "Scanner drivers (SANE backends) allow scanning applications to "
             "communicate with your scanner model."
         ),
-        "other": _("Additional firmware packages for specialized hardware."),
+        "other": _("Additional drivers and firmware for specialized hardware."),
     }
 
 

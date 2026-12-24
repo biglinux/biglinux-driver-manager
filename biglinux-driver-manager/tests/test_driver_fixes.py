@@ -536,6 +536,21 @@ class TestKernelCoveredDrivers(unittest.TestCase):
         # Compare with the translated string: the suite runs in any locale
         self.assertEqual(install_confirm_body("x", True), _("Install {}?").format("x"))
 
+    def test_compiled_driver_under_secure_boot_is_announced(self):
+        from ui import base_page
+
+        for on, package, warned in (
+            (True, "r8125-dkms", True),
+            (False, "r8125-dkms", False),
+            (True, "b43-firmware", False),
+        ):
+            with (
+                self.subTest(on=on, package=package),
+                patch.object(base_page, "secure_boot_enabled", return_value=on),
+            ):
+                body = base_page.install_confirm_body(package, True)
+                self.assertEqual("Secure Boot" in body, warned)
+
 
 class TestNotificationIgnoreList(unittest.TestCase):
     """ "Don't alert again" must also silence hotplug notifications."""

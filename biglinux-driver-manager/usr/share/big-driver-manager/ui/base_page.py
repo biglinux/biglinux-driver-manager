@@ -13,6 +13,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 
@@ -77,6 +78,11 @@ def install_confirm_body(
             "work around a specific problem — it may conflict with the "
             "built-in one."
         ).format(kernel_driver)
+    if "dkms" in package and secure_boot_enabled():
+        body += "\n\n" + _(
+            "Secure Boot is on and blocks drivers compiled on this computer: "
+            "this one will only work with Secure Boot turned off."
+        )
     if in_repo is False:
         body += "\n\n" + AUR_NOTICE
     return body

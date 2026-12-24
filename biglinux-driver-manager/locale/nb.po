@@ -323,6 +323,14 @@ msgstr ""
 "et spesifikt problem — den kan komme i konflikt med den innebygde."
 
 #: usr/share/big-driver-manager/ui/base_page.py
+msgid ""
+"Secure Boot is on and blocks drivers compiled on this computer: this one "
+"will only work with Secure Boot turned off."
+msgstr ""
+"Secure Boot er på og blokkerer drivere som er bygget på denne datamaskinen: "
+"denne virker bare når Secure Boot er slått av."
+
+#: usr/share/big-driver-manager/ui/base_page.py
 msgid "Loading..."
 msgstr "Laster..."
 
@@ -1686,8 +1694,8 @@ msgid "Audio device firmware."
 msgstr "Fastvare for lyd-enhet."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam device firmware."
-msgstr "Fastvare for webkamera."
+msgid "Webcam drivers and firmware."
+msgstr "Drivere og fastvare for webkameraer."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Touchscreen device firmware."
@@ -1706,8 +1714,8 @@ msgid "Scanner drivers and SANE backends."
 msgstr "Skannerdrivere og SANE-backends."
 
 #: usr/share/big-driver-manager/ui/window.py
-msgid "Additional firmware packages."
-msgstr "Ekstra firmwarepakker."
+msgid "Additional drivers and firmware."
+msgstr "Ekstra drivere og fastvare."
 
 #: usr/share/big-driver-manager/ui/window.py
 msgid "Categories"
@@ -2231,8 +2239,8 @@ msgstr ""
 "skannermodell."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional firmware packages for specialized hardware."
-msgstr "Ekstra firmwarepakker for spesialisert maskinvare."
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Ekstra drivere og fastvare for spesialisert maskinvare."
 
 #: usr/share/big-driver-manager/utils/tooltip_helper.py
 msgid "Package"
