@@ -1265,6 +1265,7 @@ class TestInstallRequestDuringOperation(unittest.TestCase):
         confirmation = adw.AlertDialog()
         with (
             patch.object(win, "_navigate_to"),
+            patch.object(win, "refresh_data_async"),
             patch.object(
                 window_mod.GLib, "idle_add", side_effect=lambda f, **_: idle.append(f)
             ),

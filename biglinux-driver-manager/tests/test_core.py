@@ -872,6 +872,8 @@ class TestThreadLauncherInjection(unittest.TestCase):
         from core.base_manager import BaseManager
         from core.kernel_manager import KernelManager
 
+        kernels = KernelManager()
+        kernels._lts_versions = []  # else asked of kernel.org
         # Each operation fails at the first question it asks the system.
         operations = (
             (
@@ -887,7 +889,7 @@ class TestThreadLauncherInjection(unittest.TestCase):
                 ),
             ),
             (
-                KernelManager(),
+                kernels,
                 "running_kernel_in",
                 lambda mgr, **on: mgr.remove_kernels([{"name": "linux612"}], **on),
             ),
