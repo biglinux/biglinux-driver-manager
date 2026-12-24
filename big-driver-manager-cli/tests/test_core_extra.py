@@ -773,6 +773,11 @@ class TestShippedDatabase(unittest.TestCase):
             with self.subTest(firmware=entry.name):
                 self.assertTrue(entry.firmware_files)
 
+    def test_descriptions_fit_a_line_of_the_notice_cache(self):
+        for entry in self.db.all_entries():
+            with self.subTest(entry=entry.name):
+                self.assertRegex(entry.description, r"^[^\t\n]+$")
+
     def test_every_printer_and_scanner_names_a_brand(self):
         for entry in [*self.db.printers, *self.db.scanners]:
             with self.subTest(entry=entry.name):

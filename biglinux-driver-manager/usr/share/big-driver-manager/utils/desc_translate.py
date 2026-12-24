@@ -69,6 +69,10 @@ _PHRASE_MAP: list[tuple[str, str]] = [
     ("dkms driver for", "DKMS driver for"),
     ("wired network driver for", "Wired network driver for"),
     ("bluetooth driver for", "Bluetooth driver for"),
+    (
+        "disables xpad and the mt7612u wi-fi driver",
+        "disables xpad and the MT7612U Wi-Fi driver",
+    ),
     ("kernel driver module for", "Kernel driver module for"),
     ("wireless driver", "wireless driver"),
     ("wireless adapters", "wireless adapters"),
@@ -212,6 +216,7 @@ def _xgettext_strings() -> None:  # pragma: no cover
     _("DKMS driver for")
     _("Wired network driver for")
     _("Bluetooth driver for")
+    _("disables xpad and the MT7612U Wi-Fi driver")
     _("Kernel driver module for")
     _("wireless driver")
     _("wireless adapters")
