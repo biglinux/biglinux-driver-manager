@@ -1969,7 +1969,9 @@ class TestFallback(unittest.TestCase):
                         gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                     ),
                     patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
-                    patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                    patch.object(
+                        gpu_cli.gpu, "installed_packages", return_value={"mesa"}
+                    ),
                     patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                     patch.object(
                         gpu_cli.gpu, "in_chroot", return_value=name == "a chroot"
