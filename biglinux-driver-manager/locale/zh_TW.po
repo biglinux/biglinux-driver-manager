@@ -1375,7 +1375,6 @@ msgstr ""
 "請檢查終端機輸出以取得詳細資訊。"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "切換後 {} 不是使用中的 Mesa。"
 
@@ -2305,7 +2304,7 @@ msgstr "與您的顯示卡不相容"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} 驅動程式"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2313,7 +2312,7 @@ msgstr ""
 "BigLinux 核心（big-kernel），針對遊戲和日常使用進行了最佳化（BORE、Clang "
 "ThinLTO、Intel 修復）"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2322,11 +2321,11 @@ msgstr ""
 "BigLinux 核心（big-kernel），針對遊戲和日常使用進行了最佳化（BORE、Clang "
 "ThinLTO、Intel 修復）。它將與您目前的核心一起安裝。"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2334,7 +2333,7 @@ msgstr ""
 "最新的 Mesa 官方版本，由 BigLinux 使用自帶的 LLVM 建置。比一般版本更早取得新"
 "驅動程式，且不含額外修補。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2342,54 +2341,41 @@ msgstr ""
 "重新啟動。在藍色畫面上按任意鍵，選擇“Enroll MOK”、“Continue”和“Yes”，輸入密"
 "碼 {}，然後選擇“Reboot”。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "正在啟用 Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "正在停用 Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
 msgstr "無法變更 Secure Boot 設定。請檢查終端機輸出以取得詳細資訊。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "還剩兩個步驟，每個只需執行一次："
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "啟用"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "停用"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "啟用 Secure Boot？"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "停用 Secure Boot？"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot 已設定完成。請重新啟動以確認金鑰。"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "已移除 Secure Boot 設定。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr "如果 Secure Boot 為關閉狀態，請在電腦的韌體設定（UEFI）中將其開啟。"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2401,13 +2387,13 @@ msgstr ""
 "如果 Secure Boot 已開啟，請在重新啟動前於韌體設定中將其關閉，否則電腦將無法開"
 "機。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
 msgstr "這會安裝以 BigLinux 金鑰簽署的開機載入程式。您的開機選單會維持不變。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2415,7 +2401,7 @@ msgstr ""
 "使用 BigLinux 金鑰以 Secure Boot 開機：電腦將只會啟動具有受信任簽章的開機載入"
 "程式與核心。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2426,7 +2412,7 @@ msgstr ""
 "金鑰的 Secure Boot 需要它。請在韌體設定中開啟 “Allow Microsoft 3rd Party "
 "UEFI CA”，然後重新開啟此頁面。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2434,16 +2420,22 @@ msgstr ""
 "韌體沒有足夠的可用空間來新增 BigLinux 金鑰。通常是韌體保存的舊當機報告佔滿了"
 "空間。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr "Secure Boot 已使用 BigLinux 金鑰開啟。僅會載入已簽署的核心模組。"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2451,6 +2443,46 @@ msgid ""
 msgstr ""
 "開啟 Secure Boot 後，系統僅會載入已簽署的核心模組：BigLinux 的模組已簽署，而"
 "使用 DKMS 在本機建置的模組則未簽署。休眠功能也無法使用。"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2492,7 +2524,9 @@ msgstr "無法重新啟動"
 msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
-msgstr "驅動程式套件已安裝，但 NVIDIA 模組與其程式庫的版本仍然不同，或 GPU 韌體仍然遺失。"
+msgstr ""
+"驅動程式套件已安裝，但 NVIDIA 模組與其程式庫的版本仍然不同，或 GPU 韌體仍然遺"
+"失。"
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
@@ -2594,12 +2628,14 @@ msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "將重新產生 initramfs，讓下次開機時讀取此變更。"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The kernel list is incomplete: the package repositories could not be read."
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""

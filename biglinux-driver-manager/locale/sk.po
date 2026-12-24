@@ -1462,7 +1462,6 @@ msgstr ""
 "Skontrolujte výstup terminálu pre podrobnosti."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} po prepnutí nie je používaná Mesa."
 
@@ -2429,7 +2428,7 @@ msgstr "Nie je kompatibilný s vašou grafickou kartou"
 msgid "NVIDIA {} driver"
 msgstr "Ovládač NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2437,7 +2436,7 @@ msgstr ""
 "Jadro BigLinux (big-kernel), optimalizované pre hranie hier a bežné použitie "
 "(BORE, Clang ThinLTO, opravy pre Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2447,11 +2446,11 @@ msgstr ""
 "(BORE, Clang ThinLTO, opravy pre Intel). Nainštaluje sa popri vašom "
 "aktuálnom jadre."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2459,7 +2458,7 @@ msgstr ""
 "Najnovšie oficiálne vydanie Mesa, zostavené BigLinux s vlastným LLVM. Nové "
 "ovládače skôr ako v bežnom vydaní, bez ďalších záplat."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2467,15 +2466,15 @@ msgstr ""
 "Reštartujte. Na modrej obrazovke stlačte ľubovoľný kláves, zvoľte “Enroll "
 "MOK”, “Continue” a “Yes”, zadajte heslo {} a zvoľte “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Zapína sa Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Vypína sa Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2483,41 +2482,27 @@ msgstr ""
 "Nastavenie Secure Boot sa nepodarilo zmeniť. Skontrolujte výstup terminálu "
 "pre podrobnosti."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Zostávajú dva kroky, každý sa vykoná iba raz:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Zapnúť"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Vypnúť"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Zapnúť Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Vypnúť Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot je nastavený. Reštartujte na potvrdenie kľúča."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Nastavenie Secure Boot bolo odstránené."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Zapnite Secure Boot v nastaveniach firmvéru počítača (UEFI), ak je vypnutý."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2529,7 +2514,7 @@ msgstr ""
 "Ak je Secure Boot zapnutý, pred reštartom ho vypnite v nastaveniach "
 "firmvéru, inak sa počítač nespustí."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2537,7 +2522,7 @@ msgstr ""
 "Týmto sa nainštalujú zavádzače podpísané kľúčom BigLinux. Vaša ponuka "
 "zavádzania zostane nezmenená."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2545,7 +2530,7 @@ msgstr ""
 "Spúšťajte so Secure Boot pomocou kľúča BigLinux: počítač potom spustí iba "
 "zavádzače a jadrá s dôveryhodným podpisom."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2557,7 +2542,7 @@ msgstr ""
 "“Allow Microsoft 3rd Party UEFI CA” v nastaveniach firmvéru a potom znova "
 "otvorte túto stránku."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2565,18 +2550,24 @@ msgstr ""
 "Firmvér nemá dostatok voľného miesta na pridanie kľúča BigLinux. Zvyčajne ho "
 "zapĺňajú staré hlásenia o zlyhaniach, ktoré uchováva."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot je zapnutý s kľúčom BigLinux. Načítavajú sa iba podpísané moduly "
 "jadra."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2585,6 +2576,46 @@ msgstr ""
 "So zapnutým Secure Boot systém načítava iba podpísané moduly jadra: moduly "
 "BigLinux sú podpísané, moduly zostavené lokálne pomocou DKMS nie. Hibernácia "
 "tiež nie je dostupná."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2734,12 +2765,14 @@ msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs sa znova zostaví, aby ďalšie spustenie zmenu načítalo."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The kernel list is incomplete: the package repositories could not be read."
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""

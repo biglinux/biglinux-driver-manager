@@ -1457,7 +1457,6 @@ msgstr ""
 "Проверете изхода в терминала за подробности."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} не е използваният Mesa след превключването."
 
@@ -2421,7 +2420,7 @@ msgstr "Несъвместим с вашата графична карта"
 msgid "NVIDIA {} driver"
 msgstr "Драйвер на NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2429,7 +2428,7 @@ msgstr ""
 "Ядро на BigLinux (big-kernel), оптимизирано за игри и обща употреба (BORE, "
 "Clang ThinLTO, поправки за Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2438,11 +2437,11 @@ msgstr ""
 "Ядрото на BigLinux (big-kernel), оптимизирано за игри и обща употреба (BORE, "
 "Clang ThinLTO, поправки за Intel). То се инсталира заедно с текущото ви ядро."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2450,7 +2449,7 @@ msgstr ""
 "Най-новата официална версия на Mesa, компилирана от BigLinux със собствен "
 "LLVM. Нови драйвери по-рано от обичайната версия, без допълнителни корекции."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2458,15 +2457,15 @@ msgstr ""
 "Рестартирайте. На синия екран натиснете клавиш, изберете “Enroll MOK”, "
 "“Continue” и “Yes”, въведете паролата {} и изберете “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Включване на Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Изключване на Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2474,42 +2473,27 @@ msgstr ""
 "Настройката на Secure Boot не можа да бъде променена. Проверете изхода на "
 "терминала за подробности."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Остават две стъпки, всяка се прави само веднъж:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Включване"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Изключване"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Включване на Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Изключване на Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot е настроен. Рестартирайте, за да потвърдите ключа."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Настройката на Secure Boot е премахната."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Включете Secure Boot в настройките на фърмуера на компютъра (UEFI), ако е "
-"изключен."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2521,7 +2505,7 @@ msgstr ""
 "Ако Secure Boot е включен, изключете го в настройките на фърмуера преди "
 "рестартиране, иначе компютърът няма да стартира."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2529,7 +2513,7 @@ msgstr ""
 "Това инсталира програмите за зареждане, подписани с ключа на BigLinux. "
 "Менюто ви за зареждане остава непроменено."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2537,7 +2521,7 @@ msgstr ""
 "Стартиране със Secure Boot с ключа на BigLinux: тогава компютърът стартира "
 "само програми за зареждане и ядра с доверен подпис."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2549,7 +2533,7 @@ msgstr ""
 "BigLinux. Включете “Allow Microsoft 3rd Party UEFI CA” в настройките на "
 "фърмуера, след което отворете отново тази страница."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2557,18 +2541,24 @@ msgstr ""
 "Фърмуерът няма достатъчно свободно място, за да добави ключа на BigLinux. "
 "Обикновено то е запълнено от стари доклади за сривове, които той пази."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot е включен с ключа на BigLinux. Зареждат се само подписани модули "
 "на ядрото."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2577,6 +2567,46 @@ msgstr ""
 "Когато Secure Boot е включен, системата зарежда само подписани модули на "
 "ядрото: тези на BigLinux са подписани, а модулите, компилирани локално с "
 "DKMS, не са. Хибернацията също не е налична."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2589,8 +2619,7 @@ msgstr "Поправяне на драйвера"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "NVIDIA driver repaired. Restart the computer to use it."
 msgstr ""
-"Драйверът на NVIDIA е поправен. Рестартирайте компютъра, за да го "
-"използвате."
+"Драйверът на NVIDIA е поправен. Рестартирайте компютъра, за да го използвате."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Repairing the driver failed."
@@ -2688,13 +2717,12 @@ msgstr "Премахнете {} от опциите за зареждане"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The boot loader's settings hold it, which the repair cannot change."
 msgstr ""
-"Това е в настройките на програмата за зареждане, които поправката не може да"
-" промени."
+"Това е в настройките на програмата за зареждане, които поправката не може да "
+"промени."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
-msgstr ""
-"Този файл принадлежи на пакет, затова поправката го оставя непроменен."
+msgstr "Този файл принадлежи на пакет, затова поправката го оставя непроменен."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "{path} turns it off on line {line}"
@@ -2728,15 +2756,19 @@ msgstr "Препоръчаният драйвер не можа да бъде п
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "Initramfs се създава наново, за да бъде отчетена промяната при следващото зареждане."
+msgstr ""
+"Initramfs се създава наново, за да бъде отчетена промяната при следващото "
+"зареждане."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The kernel list is incomplete: the package repositories could not be read."
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""

@@ -1414,7 +1414,6 @@ msgstr ""
 "자세한 내용은 터미널 출력을 확인하세요."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "전환 후 {}이(가) 사용 중인 Mesa가 아닙니다."
 
@@ -2363,7 +2362,7 @@ msgstr "그래픽 카드와 호환되지 않음"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} 드라이버"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2371,7 +2370,7 @@ msgstr ""
 "게임 및 일반 사용에 최적화된 BigLinux 커널(big-kernel) (BORE, Clang ThinLTO, "
 "Intel 수정 사항)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2380,11 +2379,11 @@ msgstr ""
 "게임 및 일반 사용에 최적화된 BigLinux 커널(big-kernel) (BORE, Clang ThinLTO, "
 "Intel 수정 사항). 현재 커널과 함께 설치됩니다."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2392,7 +2391,7 @@ msgstr ""
 "BigLinux가 자체 LLVM으로 빌드한 최신 공식 Mesa 릴리스입니다. 일반 릴리스보다 "
 "새 드라이버를 더 빨리 제공하며, 추가 패치는 없습니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2400,15 +2399,15 @@ msgstr ""
 "재부팅하세요. 파란 화면에서 아무 키나 누르고 “Enroll MOK”, “Continue”, "
 "“Yes”를 차례로 선택한 다음, 비밀번호 {}를 입력하고 “Reboot”를 선택하세요."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Secure Boot 활성화 중"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Secure Boot 비활성화 중"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2416,40 +2415,27 @@ msgstr ""
 "Secure Boot 설정을 변경할 수 없습니다. 자세한 내용은 터미널 출력을 확인하세"
 "요."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "한 번씩만 하면 되는 두 단계가 남았습니다:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "활성화"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "비활성화"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Secure Boot를 활성화할까요?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Secure Boot를 비활성화할까요?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot가 설정되었습니다. 키를 확인하려면 재부팅하세요."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Secure Boot 설정이 제거되었습니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr "Secure Boot가 꺼져 있다면 컴퓨터의 펌웨어 설정(UEFI)에서 켜세요."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2461,14 +2447,14 @@ msgstr ""
 "Secure Boot가 켜져 있다면 재부팅하기 전에 펌웨어 설정에서 끄세요. 그렇지 않으"
 "면 컴퓨터가 시작되지 않습니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
 msgstr ""
 "BigLinux 키로 서명된 부트 로더를 설치합니다. 부팅 메뉴는 그대로 유지됩니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2476,7 +2462,7 @@ msgstr ""
 "BigLinux 키로 Secure Boot를 사용해 시작합니다. 그러면 컴퓨터는 신뢰할 수 있"
 "는 서명이 있는 부트 로더와 커널만 시작합니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2488,7 +2474,7 @@ msgstr ""
 "어 설정에서 “Allow Microsoft 3rd Party UEFI CA”을(를) 켠 다음 이 페이지를 다"
 "시 여세요."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2496,17 +2482,23 @@ msgstr ""
 "펌웨어에 BigLinux 키를 추가할 여유 공간이 부족합니다. 보통 펌웨어에 보관된 오"
 "래된 충돌 보고서가 공간을 채우고 있습니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "BigLinux 키로 Secure Boot가 켜져 있습니다. 서명된 커널 모듈만 로드됩니다."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2515,6 +2507,46 @@ msgstr ""
 "Secure Boot가 켜져 있으면 시스템은 서명된 커널 모듈만 로드합니다. BigLinux 모"
 "듈은 서명되어 있지만, DKMS로 로컬에서 빌드한 모듈은 서명되어 있지 않습니다. "
 "최대 절전 모드도 사용할 수 없습니다."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2556,7 +2588,9 @@ msgstr "다시 시작할 수 없음"
 msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
-msgstr "드라이버 패키지를 설치했지만 NVIDIA 모듈과 라이브러리의 버전이 여전히 다르거나 GPU 펌웨어가 여전히 없습니다."
+msgstr ""
+"드라이버 패키지를 설치했지만 NVIDIA 모듈과 라이브러리의 버전이 여전히 다르거"
+"나 GPU 펌웨어가 여전히 없습니다."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
@@ -2633,7 +2667,8 @@ msgstr "{path}의 {line}번째 줄에서 끕니다"
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver installed again. Restart the computer to try it."
-msgstr "NVIDIA 드라이버를 다시 설치했습니다. 사용해 보려면 컴퓨터를 다시 시작하세요."
+msgstr ""
+"NVIDIA 드라이버를 다시 설치했습니다. 사용해 보려면 컴퓨터를 다시 시작하세요."
 
 #: usr/share/big-driver-manager-cli/core/base_manager.py
 msgid "The repositories did not list the driver's packages."
@@ -2643,7 +2678,9 @@ msgstr "저장소에 드라이버 패키지 목록이 없습니다."
 msgid ""
 "The repositories have newer versions of {}: update the system first, then "
 "repair the driver."
-msgstr "저장소에 {}의 새 버전이 있습니다: 먼저 시스템을 업데이트한 다음 드라이버를 복구하세요."
+msgstr ""
+"저장소에 {}의 새 버전이 있습니다: 먼저 시스템을 업데이트한 다음 드라이버를 복"
+"구하세요."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
@@ -2658,12 +2695,14 @@ msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "다음 부팅에서 변경 사항을 읽도록 initramfs를 다시 만듭니다."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The kernel list is incomplete: the package repositories could not be read."
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""

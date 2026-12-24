@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -169,15 +169,6 @@ msgstr "ovladače, které tento počítač potřebuje"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "který GPU vykresluje obrazovku"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr "{} je běžící jádro. Pro jeho odebrání spusťte počítač s jiným jádrem."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -903,6 +894,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "Hledá se {} v repozitářích..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "Nebyla nalezena žádná jádra."
 
@@ -1110,11 +1102,23 @@ msgstr "{} bylo nainstalováno bez balíčku; odstraňte jeho soubory ručně."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
 "Moduly linux-big pro tuto verzi se stále zveřejňují. Zkuste to znovu za pár "
 "minut."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1141,6 +1145,20 @@ msgstr "pacman nahlásil:"
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} není k dispozici v nakonfigurovaných repozitářích."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr "{} je běžící jádro. Pro jeho odebrání spusťte počítač s jiným jádrem."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

@@ -1442,7 +1442,6 @@ msgstr ""
 "Skoðaðu úttak úr skjáhermi fyrir nánari upplýsingar."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} er ekki Mesa-útgáfan í notkun eftir skiptin."
 
@@ -2403,7 +2402,7 @@ msgstr "Ekki samhæft við skjákortið þitt"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA-rekill {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2411,7 +2410,7 @@ msgstr ""
 "BigLinux kjarni (big-kernel), fínstilltur fyrir leiki og almenna notkun "
 "(BORE, Clang ThinLTO, Intel lagfæringar)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2421,11 +2420,11 @@ msgstr ""
 "(BORE, Clang ThinLTO, Intel lagfæringar). Hann er settur upp samhliða "
 "núverandi kjarna."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2433,7 +2432,7 @@ msgstr ""
 "Nýjasta opinbera útgáfa Mesa, smíðuð af BigLinux með eigin LLVM. Nýir reklar "
 "fyrr en í venjulegu útgáfunni, án aukaplástra."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2441,15 +2440,15 @@ msgstr ""
 "Endurræstu. Á bláa skjánum skaltu ýta á einhvern lykil, velja “Enroll MOK”, "
 "“Continue” og “Yes”, slá inn lykilorðið {} og velja “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Virkja Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Óvirkja Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2457,43 +2456,27 @@ msgstr ""
 "Ekki tókst að breyta uppsetningu Secure Boot. Skoðaðu úttak úr skjáhermi "
 "fyrir nánari upplýsingar."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Tvö skref eru eftir, hvort þeirra er aðeins gert einu sinni:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Virkja"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Óvirkja"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Virkja Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Óvirkja Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr ""
-"Secure Boot hefur verið sett upp. Endurræstu til að staðfesta lykilinn."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Uppsetning Secure Boot fjarlægð."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Kveiktu á Secure Boot í stillingum fastbúnaðar tölvunnar (UEFI), ef slökkt "
-"er á því."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2505,7 +2488,7 @@ msgstr ""
 "Ef Secure Boot er virkt skaltu slökkva á því í stillingum fastbúnaðarins "
 "áður en þú endurræsir, annars ræsist tölvan ekki."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2513,7 +2496,7 @@ msgstr ""
 "Þetta setur upp ræsistjóra undirritaða með BigLinux-lyklinum. Ræsivalmyndin "
 "þín helst óbreytt."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2521,7 +2504,7 @@ msgstr ""
 "Ræsa með Secure Boot með BigLinux-lyklinum: tölvan ræsir þá aðeins "
 "ræsistjóra og kjarna með traustri undirritun."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2533,7 +2516,7 @@ msgstr ""
 "þarfnast. Kveiktu á “Allow Microsoft 3rd Party UEFI CA” í stillingum "
 "fastbúnaðarins og opnaðu svo þessa síðu aftur."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2541,18 +2524,24 @@ msgstr ""
 "Fastbúnaðurinn hefur ekki nóg laust pláss til að bæta við BigLinux-lyklinum. "
 "Yfirleitt fylla gamlar hrunskýrslur sem hann geymir plássið."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot er virkt með BigLinux-lyklinum. Aðeins undirritaðar "
 "kjarnaeiningar eru hlaðnar."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2561,6 +2550,46 @@ msgstr ""
 "Þegar Secure Boot er virkt hleður kerfið aðeins undirrituðum kjarnaeiningum: "
 "einingar BigLinux eru undirritaðar, einingar sem eru byggðar staðbundið með "
 "DKMS eru það ekki. Dvali er heldur ekki í boði."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2603,8 +2632,8 @@ msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
 msgstr ""
-"Reklapakkarnir voru settir upp, en NVIDIA-einingin og aðgerðasöfn hennar eru"
-" enn af ólíkum útgáfum, eða GPU-fastbúnaðinn vantar enn."
+"Reklapakkarnir voru settir upp, en NVIDIA-einingin og aðgerðasöfn hennar eru "
+"enn af ólíkum útgáfum, eða GPU-fastbúnaðinn vantar enn."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
@@ -2693,8 +2722,8 @@ msgid ""
 "The repositories have newer versions of {}: update the system first, then "
 "repair the driver."
 msgstr ""
-"Hugbúnaðarsöfnin eru með nýrri útgáfur af {}: uppfærðu kerfið fyrst og gerðu"
-" svo við rekilinn."
+"Hugbúnaðarsöfnin eru með nýrri útgáfur af {}: uppfærðu kerfið fyrst og gerðu "
+"svo við rekilinn."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
@@ -2709,12 +2738,14 @@ msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs er endurbyggt svo næsta ræsing lesi breytinguna."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The kernel list is incomplete: the package repositories could not be read."
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will have no fallback.\n"
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
 "\n"
 "The following packages will be removed:"
 msgstr ""

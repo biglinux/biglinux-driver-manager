@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -170,17 +170,6 @@ msgstr "tämän koneen tarvitsemat ajurit"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "mikä GPU piirtää näytön"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"Käynnissä oleva ydin on {}. Poistaaksesi sen käynnistä tietokone toisella "
-"ytimellä."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -914,6 +903,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "Etsitään repositorioista: {}..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "Ytimiä ei löytynyt."
 
@@ -1124,11 +1114,23 @@ msgstr "Asennettu ilman pakettia: {}; poista sen tiedostot käsin."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
 "Tämän version linux-big-moduuleita julkaistaan vielä. Yritä uudelleen "
 "muutaman minuutin kuluttua."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1155,6 +1157,22 @@ msgstr "pacman ilmoitti:"
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} ei ole saatavilla määritetyissä repositorioissa."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"Käynnissä oleva ydin on {}. Poistaaksesi sen käynnistä tietokone toisella "
+"ytimellä."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
