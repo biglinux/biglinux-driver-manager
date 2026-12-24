@@ -25,7 +25,9 @@ class TestNetworkPrinters(unittest.TestCase):
         from core.hardware_detect import NetworkPrinter, match_network_printers
 
         db = SimpleNamespace(
-            printers=[PeripheralEntry(name="b", description="", package="brother-x")]
+            printers=[
+                PeripheralEntry(name="b", description="", package="brother-hl1210w")
+            ]
         )
         found = [
             NetworkPrinter("Office", "", "LaserJet 9000", "192.168.1.99", "_ipp._tcp"),
@@ -33,6 +35,30 @@ class TestNetworkPrinters(unittest.TestCase):
         ]
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
+
+    def test_only_the_driver_of_its_model_names_a_network_printer(self):
+        from core.driver_database import PeripheralEntry
+        from core.hardware_detect import NetworkPrinter, match_network_printers
+
+        db = SimpleNamespace(
+            printers=[
+                PeripheralEntry(name, "", name)
+                for name in (
+                    "brother-mfc-l2700dw",
+                    "brother-hl1210w",
+                    "brother-hll1210",
+                )
+            ]
+        )
+        found = [
+            NetworkPrinter("A", "Brother", "HL-1210W series", "10.0.0.5", "_ipp._tcp"),
+            NetworkPrinter("B", "Brother", "MFC-L2700DW", "10.0.0.6", "_ipp._tcp"),
+        ]
+        self.assertEqual(match_network_printers(db, found), 3)
+        self.assertEqual(
+            [p.detected_device_name for p in db.printers],
+            ["MFC-L2700DW (10.0.0.6)", "HL-1210W series (10.0.0.5)", None],
+        )
 
     def test_printer_without_manufacturer_detects_nothing(self):
         # No manufacturer is no match: "" is in every package name.
@@ -179,6 +205,20 @@ class TestUnpluggedDevices(unittest.TestCase):
         self.assertEqual(
             module, DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
         )
+
+    def test_working_device_does_not_hide_one_without_driver(self):
+        from core.driver_database import DriverModule
+        from core.hardware_detect import DetectedDevice, match_modules
+
+        ids = [("0BDA", "8178"), ("0BDA", "8179")]
+        module = DriverModule("m", "wifi", "", "pkg", usb_ids=ids)
+        works = DetectedDevice("usb", *ids[0], "works", driver_in_use="rtl8192cu")
+        idle = DetectedDevice("usb", *ids[1], "idle")
+        match_modules(
+            SimpleNamespace(modules=[module]), [works, idle], installed_cache=set()
+        )
+        self.assertEqual(module.detected_device_name, "idle")
+        self.assertFalse(module.device_has_driver)
 
     def test_absent_network_printer_is_forgotten(self):
         from core import hardware_detect
@@ -735,14 +775,23 @@ class TestRepoPackageSet(unittest.TestCase):
         from core import package_manager
 
         failed = subprocess.CompletedProcess([], 1, stdout="")
-        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n")
+        partial = subprocess.CompletedProcess(
+            [],
+            0,
+            stdout="mesa\n",
+            stderr="warning: database file for 'extra' does not exist "
+            "(use '-Sy' to download)\n",
+        )
+        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n", stderr="")
         with (
             patch.object(package_manager, "_repo_cache", None),
+            patch.object(package_manager, "_PACMAN_SYNC_DIR", Path("/nonexistent")),
             patch.object(
-                package_manager.subprocess, "run", side_effect=[failed, listed]
+                package_manager.subprocess, "run", side_effect=[failed, partial, listed]
             ),
         ):
             self.assertEqual(package_manager.fetch_repo_package_set(), set())
+            self.assertEqual(package_manager.fetch_repo_package_set(), {"mesa"})
             self.assertEqual(
                 package_manager.fetch_repo_package_set(), {"mesa", "linux"}
             )
