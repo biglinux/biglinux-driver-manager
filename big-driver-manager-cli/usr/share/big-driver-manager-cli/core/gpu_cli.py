@@ -1041,9 +1041,12 @@ def _clear_persisted_fallback(root: Path) -> bool:
 
 def _owe_initramfs_rebuild() -> None:
     """Marked before the work: a run stopped halfway leaves nothing else that
-    tells the next one the initramfs is stale."""
-    gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
-    gpu.INITRAMFS_REBUILD_OWED.touch()
+    tells the next one the initramfs is stale. Never in the way of that work."""
+    try:
+        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+        gpu.INITRAMFS_REBUILD_OWED.touch()
+    except OSError as error:
+        _error(str(error))
 
 
 def rebuild_initramfs(
@@ -1300,8 +1303,12 @@ def _load_nvidia_back() -> None:
     """After _fall_back left the card without a driver: no block stays, which
     would refuse this modprobe and leave the later boots without one too."""
     _error(_("nouveau did not take the NVIDIA GPU."))
-    if _lift_persisted_fallback(Path("/")):
+    if (Path("/") / gpu_fallback.PERSIST_MODPROBE).exists():
         _owe_initramfs_rebuild()
+    try:
+        _lift_persisted_fallback(Path("/"))
+    except OSError as error:
+        _error(str(error))
     _run(["modprobe", "-r", "nouveau"])
     _run(["modprobe", "nvidia_drm"])
     _settle()
@@ -1492,7 +1499,10 @@ def _enable_modeset() -> int:
         _error(_("No administrator setting turns NVIDIA mode setting off."))
         return EXIT_FAILED
     if editable:
-        _owe_initramfs_rebuild()
+        # Not edited without the mark: no line would be left to find after a
+        # run stopped halfway.
+        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+        gpu.INITRAMFS_REBUILD_OWED.touch()
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:

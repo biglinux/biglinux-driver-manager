@@ -1265,6 +1265,66 @@ class TestBranchSwitching(unittest.TestCase):
                 self.assertTrue(gpu_cli.rebuild_initramfs(True))
             self.assertEqual((seen, owed.exists()), ([True], False))
 
+    def test_unwritable_mark_stops_no_recovery(self):
+        """Guards: recovery: the state directory cannot be written; the work the
+        mark protects runs all the same."""
+        from core import gpu_fallback
+
+        nouveau = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")
+        stale = gpu_mode.ModeChange("hybrid", removed=[gpu_mode.MODE_MODPROBE])
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            env = root / "nvidia-vulkan.env"
+            (root / "state").symlink_to(root / "missing")
+            with (
+                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
+                patch.object(
+                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", root / "state/owed"
+                ),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, nouveau]),
+                patch.object(gpu_mode, "read_mode", return_value=None),
+                patch.object(gpu_mode, "apply_mode", return_value=stale),
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", env),
+                patch.object(gpu_fallback, "NVIDIA_ICD", root),
+                patch.object(gpu_fallback, "PERSIST_MODPROBE", str(root)),
+                patch.object(
+                    gpu_fallback, "clear_persisted", side_effect=OSError("read-only")
+                ),
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_cli, "_print"),
+                patch.object(gpu_cli, "_error") as error,
+                patch.object(gpu_cli, "_run", return_value=True) as run,
+            ):
+                with self.subTest("rebuild"):
+                    self.assertTrue(gpu_cli.rebuild_initramfs(True))
+                    run.assert_called_with(["mkinitcpio", "-P"])
+                    error.assert_called_once()
+                with self.subTest("NVIDIA loaded back"):
+                    gpu_cli._load_nvidia_back()
+                    run.assert_called_with(["modprobe", "nvidia_drm"])
+                with self.subTest("boot"):
+                    self.assertEqual(gpu_cli._boot(), 0)
+                    self.assertTrue(env.exists())
+
+    def test_modeset_edit_needs_its_mark(self):
+        """Without the mark a run stopped halfway leaves no trace: no edit."""
+        from core import gpu_fallback
+
+        own = gpu_fallback.ModesetSource(Path("/etc/modprobe.d/x.conf"), 1, "x")
+        with TemporaryDirectory() as t:
+            (Path(t) / "state").symlink_to(Path(t) / "missing")
+            with (
+                patch.object(
+                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "state/owed"
+                ),
+                patch.object(gpu_cli, "cmdline_args", return_value=[]),
+                patch.object(gpu_fallback, "modeset_off_sources", return_value=[own]),
+                patch.object(gpu_fallback, "turn_modeset_on") as edit,
+                self.assertRaises(OSError),
+            ):
+                gpu_cli._enable_modeset()
+            edit.assert_not_called()
+
     def test_boot_only_marks_a_rebuild(self):
         """Guards: recovery: the boot unit's time limit would stop mkinitcpio
         halfway through the image."""

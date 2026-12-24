@@ -412,12 +412,18 @@ class TestNouveauFallback(unittest.TestCase):
 
             def clear_persisted(_root):
                 calls.append(["lift"])
-                return [gpu_fallback.PERSIST_MODPROBE]
+                self.marked_first = (Path(t) / "owed").exists()
+                return []
 
             with (
                 patch.object(gpu_cli, "LIVE_MARKER", marker),
                 patch.object(gpu_fallback, "PCI_DEVICES", Path(t)),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
+                patch.object(
+                    gpu_fallback,
+                    "PERSIST_MODPROBE",
+                    str(Path(t) / ("." if blocked else "no-block")),
+                ),
                 patch.object(
                     gpu_fallback, "persist", return_value=["persisted"]
                 ) as persist,
@@ -476,6 +482,8 @@ class TestNouveauFallback(unittest.TestCase):
                 )
                 self.assertEqual(calls, [["lift"]] * blocked + reload_nvidia)
                 self.assertEqual(self.owed, blocked)
+                if blocked:
+                    self.assertTrue(self.marked_first)
 
     def test_unbound_nouveau_leaves_the_screen_to_another_card(self):
         for live, rebuilds in ((False, [["mkinitcpio", "-P"]]), (True, [])):
