@@ -1046,7 +1046,7 @@ class TestBranchSwitching(unittest.TestCase):
                     gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]
                 ),
                 patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=4),
-                patch.object(gpu_cli, "_error") as error,
+                patch.object(gpu_cli.kernel_cli, "print_error") as error,
             ):
                 self.assertEqual(gpu_cli._remove(), gpu_cli.EXIT_FAILED)
             message = gpu_cli._(
@@ -1357,6 +1357,15 @@ class TestBranchSwitching(unittest.TestCase):
                 with self.subTest("boot"):
                     self.assertEqual(gpu_cli._boot(), 0)
                     self.assertTrue(env.exists())
+                with (
+                    self.subTest("login screen on nouveau"),
+                    patch.object(
+                        gpu_fallback, "persist", side_effect=OSError("disk full")
+                    ),
+                    patch.object(gpu_cli, "_restart_display_manager") as restart,
+                ):
+                    gpu_cli._restart_without_nvidia("GSP failed", [nouveau])
+                    restart.assert_called_once()
 
     def test_modeset_edit_needs_its_mark(self):
         """Without the mark a run stopped halfway leaves no trace: no edit."""

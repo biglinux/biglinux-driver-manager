@@ -881,16 +881,6 @@ def _configure_as_root(load: bool = True) -> int:
     return kernel_cli.elevate(command)
 
 
-def _pamac_failed(before: set[str], unchanged: str) -> None:
-    """Pamac also fails when a package's own script or a hook does, with the
-    packages already changed: only an untouched system says *unchanged*."""
-    after = gpu.installed_packages()
-    if after and after != before:
-        _error(_("Pamac installed or removed packages, but a later step failed."))
-    else:
-        _error(unchanged)
-
-
 def _install_with_pamac(args: argparse.Namespace) -> int:
     """The plan's packages, and the other NVIDIA branch's out, in one Pamac
     transaction as the calling user; then the system files as root."""
@@ -943,7 +933,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     if request:
         code = kernel_cli.run_pamac(request)
         if code != 0:
-            _pamac_failed(
+            kernel_cli.pamac_failed(
                 installed,
                 _("Installing the drivers failed (Pamac exit code {}).").format(code),
             )
@@ -976,7 +966,7 @@ def _remove() -> int:
         return _configure()
     code = kernel_cli.run_pamac(["remove", "--no-orphans", *packages])
     if code != 0:
-        _pamac_failed(
+        kernel_cli.pamac_failed(
             installed,
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code),
         )
@@ -1340,16 +1330,25 @@ def _load_nvidia_back() -> None:
     _settle()
 
 
+def _persist_nouveau(reason: str) -> bool:
+    """The next boots keep NVIDIA out; False when that could not be written."""
+    try:
+        written = gpu_fallback.persist(Path("/"), reason)
+    except OSError as error:
+        _error(str(error))
+        return False
+    for relative in written:
+        _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    return True
+
+
 def _restart_without_nvidia(reason: str, devices: list[gpu.PciDevice]) -> None:
     """After _fall_back, with *devices* as it left them: the login screen
     starts again, and outside live media the next boots keep NVIDIA out."""
-    live = LIVE_MARKER.exists()
-    if not live:
-        for relative in gpu_fallback.persist(Path("/"), reason):
-            _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    persisted = not LIVE_MARKER.exists() and _persist_nouveau(reason)
     _hide_unused_nvidia_vulkan(devices)
     _restart_display_manager()
-    if not live:
+    if persisted:
         rebuild_initramfs(
             True,
             failure=_(
@@ -1413,8 +1412,8 @@ def _nouveau_fallback(cause: str) -> int:
             )
         )
         return EXIT_FAILED
-    for relative in gpu_fallback.persist(Path("/"), reason):
-        _print(term.info(_("Wrote {}").format(f"/{relative}")))
+    if not _persist_nouveau(reason):
+        return EXIT_FAILED
     failure = _("Rebuilding the initramfs failed; not restarting into the same state.")
     if persisted_before:
         failure = _(

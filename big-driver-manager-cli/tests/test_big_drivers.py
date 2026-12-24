@@ -57,6 +57,7 @@ class FakeKernels:
                 "source": "manual",
             },
         ]
+        self.repository_errors = []
         self.available = [
             {"name": "linux-big", "version": "7.2.11-2", "repository": "community"},
             {"name": "linux612", "version": "6.12.112-1", "repository": "core"},
@@ -322,6 +323,42 @@ class TestKernelInstall(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("linux99", err)
         pamac.assert_not_called()
+
+    def test_unread_repositories_are_named(self):
+        manager = FakeKernels()
+        manager.repository_errors = ["database file for 'core' does not exist"]
+        for function, args, expected in (
+            (kernel_cli._install, _args(name="linux99", yes=True), 1),
+            (kernel_cli._list, _args(), 0),
+        ):
+            with self.subTest(function=function.__name__):
+                code, _out, err, _pamac, _e = _run(function, args, manager)
+                self.assertEqual(code, expected)
+                self.assertIn("'core' does not exist", err)
+                self.assertNotIn("linux99", err)
+
+    def test_kernel_changed_before_a_late_failure_is_said(self):
+        old = {"linux-big", "linux612", "linux618"}
+        for function, name, after in (
+            (kernel_cli._install, "linux612", old | {"linux612-headers"}),
+            (kernel_cli._remove, "linux618", old - {"linux618"}),
+        ):
+            for now, said in ((after, "later step failed"), (old, "exit code 1")):
+                manager = FakeKernels()
+                err = io.StringIO()
+                with (
+                    self.subTest(function=function.__name__, said=said),
+                    patch.object(kernel_cli, "KernelManager", return_value=manager),
+                    patch.object(
+                        kernel_cli.gpu, "installed_packages", side_effect=[old, now]
+                    ),
+                    patch.object(kernel_cli, "run_pamac", return_value=1),
+                    patch.object(kernel_cli, "refuse_root"),
+                    redirect_stdout(io.StringIO()),
+                    redirect_stderr(err),
+                ):
+                    self.assertEqual(function(_args(name=name, yes=True)), 1)
+                    self.assertIn(said, err.getvalue())
 
     def test_kernels_outside_repositories_refused(self):
         manager = FakeKernels()
