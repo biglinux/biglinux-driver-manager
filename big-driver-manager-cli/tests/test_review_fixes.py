@@ -108,7 +108,7 @@ class TestInstallSafety(unittest.TestCase):
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_refuse_redirection", return_value=None),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback"),
@@ -156,7 +156,7 @@ class TestInstallSafety(unittest.TestCase):
             args = argparse.Namespace(root=None, pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),

@@ -567,7 +567,8 @@ def _integrated_mode(root: Path) -> bool:
 def _fall_back_if_driverless(reason: str) -> None:
     """After a failed install on the running system: only a card left with no
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
-    if _failed_nvidia(gpu.installed_branch(gpu.installed_packages())):
+    installed = gpu.installed_packages()
+    if installed and _failed_nvidia(gpu.installed_branch(installed)):
         _fall_back(reason)
     _hide_unused_nvidia_vulkan(gpu.scan_pci())
 
@@ -583,6 +584,9 @@ def _install(args: argparse.Namespace) -> int:
             _fall_back_if_driverless("the offline driver repository could not be read")
         return EXIT_FAILED
     installed = gpu.installed_packages(pacman_root)
+    if not installed:
+        _error(packages_unread())
+        return EXIT_FAILED
     kernels = gpu.installed_kernels(root)
     try:
         plan = _build_plan(args, installed, kernels)

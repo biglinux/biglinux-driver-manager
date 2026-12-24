@@ -446,7 +446,7 @@ class TestCli(unittest.TestCase):
             )
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
@@ -482,7 +482,7 @@ class TestCli(unittest.TestCase):
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
                 patch.object(gpu_cli, "_refuse_redirection", return_value=None),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
@@ -500,7 +500,7 @@ class TestCli(unittest.TestCase):
         args = argparse.Namespace(root=None, pmconfig=None)
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
             patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
@@ -517,7 +517,7 @@ class TestCli(unittest.TestCase):
             args = argparse.Namespace(root=Path(t), pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
@@ -1895,7 +1895,7 @@ class TestFallback(unittest.TestCase):
         args = argparse.Namespace(root=None, pmconfig=None)
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli.subprocess, "run") as run,
@@ -1969,7 +1969,7 @@ class TestFallback(unittest.TestCase):
                         gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                     ),
                     patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
-                    patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
+                    patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                     patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                     patch.object(
                         gpu_cli.gpu, "in_chroot", return_value=name == "a chroot"
@@ -2107,13 +2107,23 @@ class TestFallback(unittest.TestCase):
     def test_unread_packages_are_no_answer(self):
         """pacman failing never reads as a computer without the NVIDIA driver."""
         card = PciDevice("0000:01:00.0", "10de", "28a0", VGA)
-        for argv in (["install", "--free"], ["status", "--json"], ["plan"], ["boot"]):
+        for argv in (
+            ["install", "--free"],
+            ["install", "--no-load"],
+            ["status", "--json"],
+            ["plan"],
+            ["boot"],
+        ):
             parser = argparse.ArgumentParser()
             gpu_cli.add_parser(parser.add_subparsers())
             args = parser.parse_args(["gpu", *argv])
             with (
                 patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
-                patch.object(gpu_cli, "is_root", return_value=argv == ["boot"]),
+                patch.object(
+                    gpu_cli,
+                    "is_root",
+                    return_value=argv in (["boot"], ["install", "--no-load"]),
+                ),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
                 patch.object(gpu_cli.gpu, "installed_packages", return_value=set()),
                 patch.object(gpu_cli.gpu_fallback, "undriven_nvidia") as undriven,
