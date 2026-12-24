@@ -690,7 +690,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
             nvidia = False
         _load_modules(commands)
         if nvidia:
-            _verify_nvidia()
+            _verify_nvidia(plan.nvidia.branch)
         elif plan.nvidia and plan.nvidia.declined:
             rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
     _enable_services(plan, root)
@@ -778,10 +778,27 @@ def _fall_back(reason: str) -> bool:
     return True
 
 
-def _verify_nvidia() -> bool:
-    """True when every NVIDIA card has a driver; otherwise fall back."""
+def _failed_nvidia(branch: str) -> list[gpu.PciDevice]:
+    """The NVIDIA cards the installed branch failed to drive. While the driver
+    has another card, one the branch does not support is no failure: nouveau
+    would take the working card too."""
+    devices = gpu.scan_pci()
+    undriven = gpu_fallback.undriven_nvidia(devices)
+    if not undriven or not gpu_fallback.nvidia_in_use(devices):
+        return undriven
+    chips = gpu.load_supported_gpus()
+    return [
+        d
+        for d in undriven
+        if d.driver or not chips or branch in gpu.choose_nvidia([d], chips).compatible
+    ]
+
+
+def _verify_nvidia(branch: str) -> bool:
+    """True when the installed NVIDIA branch drives its cards; otherwise fall
+    back."""
     _settle()
-    broken = gpu_fallback.undriven_nvidia(gpu.scan_pci())
+    broken = _failed_nvidia(branch)
     if not broken or gpu_fallback.nvidia_forbidden(cmdline_args()):
         return True
     slots = ", ".join(d.slot for d in broken)
@@ -1376,13 +1393,11 @@ def _boot() -> int:
     # `pacman -Qq` reads every installed package's entry, so the package list
     # is read only for an NVIDIA card left without a driver.
     integrated = gpu_mode.read_mode() == "integrated"
-    if (
-        not integrated
-        and gpu_fallback.undriven_nvidia(devices)
-        and gpu.installed_branch(gpu.installed_packages())
-    ):
-        _verify_nvidia()
-        devices = gpu.scan_pci()
+    if not integrated and gpu_fallback.undriven_nvidia(devices):
+        branch = gpu.installed_branch(gpu.installed_packages())
+        if branch:
+            _verify_nvidia(branch)
+            devices = gpu.scan_pci()
     status = EXIT_OK
     if gpu_mode.is_hybrid(devices):
         requested = requested_mode(cmdline_args())

@@ -1676,8 +1676,52 @@ class TestFallback(unittest.TestCase):
             patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
             patch.object(gpu_cli, "_fall_back") as fall_back,
         ):
-            self.assertFalse(gpu_cli._verify_nvidia())
+            self.assertFalse(gpu_cli._verify_nvidia("current"))
         self.assertIn("0000:01:00.0", fall_back.call_args.args[0])
+
+    def test_boot_keeps_nvidia_beside_an_unsupported_card(self):
+        """An old card the installed branch does not drive stays without a
+        driver on every boot; only the branch's own cards count as failed."""
+        from core import gpu
+
+        chips = {
+            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
+        }
+
+        def cards(ada, kepler):
+            return [
+                PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=ada),
+                PciDevice("0000:02:00.0", "10de", "1004", VGA, driver=kepler),
+            ]
+
+        second_ada = PciDevice("0000:03:00.0", "10de", "28a0", VGA)
+        for name, devices, table, falls_back in (
+            ("unsupported card", cards("nvidia", None), chips, False),
+            ("supported card failed", cards(None, None), chips, True),
+            ("two supported", [*cards("nvidia", None), second_ada], chips, True),
+            ("unsupported alone", cards(None, None)[1:], chips, True),
+            ("NVIDIA's table missing", cards("nvidia", None), {}, True),
+        ):
+            with (
+                self.subTest(name),
+                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(
+                    gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
+                ),
+                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(
+                    gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                ),
+                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=table),
+                patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
+                patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
+                patch.object(gpu_cli.gpu_fallback, "hide_unused_nvidia_vulkan"),
+                patch.object(gpu_cli, "_fall_back") as fall_back,
+            ):
+                gpu_cli._boot()
+                self.assertEqual(fall_back.called, falls_back)
 
     def test_nvidia_blacklisted_boot_is_no_driver_failure(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
@@ -1689,7 +1733,7 @@ class TestFallback(unittest.TestCase):
             ),
             patch.object(gpu_cli, "_fall_back") as fall_back,
         ):
-            self.assertTrue(gpu_cli._verify_nvidia())
+            self.assertTrue(gpu_cli._verify_nvidia("current"))
         fall_back.assert_not_called()
 
     def test_boot_checks_the_installed_driver_unless_integrated(self):
