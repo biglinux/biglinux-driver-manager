@@ -1173,6 +1173,7 @@ class TestBranchSwitching(unittest.TestCase):
                 patch.object(
                     gpu_cli, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
                 ),
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
                 patch.object(gpu_mode, "apply_mode", return_value=mode_file),
                 patch.object(gpu_mode, "clear_mode", return_value=mode_file),
@@ -1219,21 +1220,47 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(codes, [gpu_cli.EXIT_FAILED, 0, 0])
         self.assertEqual(len(rebuilds), 2)
 
-    def test_boot_leaves_an_owed_rebuild(self):
+    def test_rebuild_is_owed_while_it_runs(self):
+        """Guards: recovery: a power cut stops mkinitcpio with no one left to
+        record it."""
+        with TemporaryDirectory() as t:
+            owed = Path(t) / "state" / "owed"
+            seen = []
+
+            def run(_cmd):
+                seen.append(owed.exists())
+                return True
+
+            with (
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(gpu_cli, "_run", side_effect=run),
+            ):
+                self.assertTrue(gpu_cli.rebuild_initramfs(True))
+            self.assertEqual((seen, owed.exists()), ([True], False))
+
+    def test_boot_only_marks_a_rebuild(self):
         """Guards: recovery: the boot unit's time limit would stop mkinitcpio
         halfway through the image."""
+        stale = gpu_mode.ModeChange("hybrid", removed=[gpu_mode.MODE_MODPROBE])
+        for owed_before, change in (
+            (True, gpu_mode.ModeChange("hybrid")),
+            (False, stale),
+        ):
+            with self.subTest(owed_before=owed_before):
+                self._boot_marks(owed_before, change)
+
+    def _boot_marks(self, owed_before, change):
         with TemporaryDirectory() as t:
             owed = Path(t) / "owed"
-            owed.touch()
+            if owed_before:
+                owed.touch()
             with (
                 patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "none"),
                 patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
                 patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
                 patch.object(gpu_mode, "read_mode", return_value=None),
-                patch.object(
-                    gpu_mode, "apply_mode", return_value=gpu_mode.ModeChange("hybrid")
-                ),
+                patch.object(gpu_mode, "apply_mode", return_value=change),
                 patch.object(gpu_cli.gpu_fallback, "hide_unused_nvidia_vulkan"),
                 patch.object(gpu_cli, "_print"),
                 patch.object(gpu_cli, "_run", return_value=True) as run,

@@ -812,8 +812,8 @@ def _verify_nvidia(branch: str) -> bool:
     return False
 
 
-def _apply_mode(mode: str, root: Path, live: bool, finish_owed: bool = True) -> int:
-    """``finish_owed``: also rebuild an initramfs an earlier failure left owed."""
+def _apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
+    """``rebuild=False`` only marks the initramfs rebuild as owed."""
     try:
         change = gpu_mode.apply_mode(mode, gpu.scan_pci(), root)
     except gpu_mode.GpuModeError as error:
@@ -834,10 +834,11 @@ def _apply_mode(mode: str, root: Path, live: bool, finish_owed: bool = True) -> 
     if live or root != Path("/"):
         if change.needs_initramfs:
             _note(_("The initramfs is not rebuilt here"))
-    elif (change.needs_initramfs or finish_owed) and not rebuild_initramfs(
-        change.needs_initramfs
-    ):
-        return EXIT_FAILED
+    elif rebuild:
+        if not rebuild_initramfs(change.needs_initramfs):
+            return EXIT_FAILED
+    elif change.needs_initramfs:
+        _owe_initramfs_rebuild()
     for note in change.notes:
         _note(note)
     _done(_("GPU mode: {}").format(term.bold(change.mode)))
@@ -1027,6 +1028,13 @@ def _clear_persisted_fallback(root: Path) -> bool:
     return rebuild_initramfs(bool(in_initramfs), root)
 
 
+def _owe_initramfs_rebuild() -> None:
+    """Marked before the work: a run stopped halfway leaves nothing else that
+    tells the next one the initramfs is stale."""
+    gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+    gpu.INITRAMFS_REBUILD_OWED.touch()
+
+
 def rebuild_initramfs(
     needed: bool, root: Path = Path("/"), failure: str | None = None
 ) -> bool:
@@ -1043,15 +1051,13 @@ def rebuild_initramfs(
                 ).format(root)
             )
         return True
-    owed = gpu.INITRAMFS_REBUILD_OWED
-    if not (needed or owed.exists()):
+    if not (needed or gpu.INITRAMFS_REBUILD_OWED.exists()):
         return True
+    _owe_initramfs_rebuild()
     if _run(["mkinitcpio", "-P"]):
-        owed.unlink(missing_ok=True)
+        gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
         return True
     _error(failure or _("Rebuilding the initramfs failed."))
-    owed.parent.mkdir(parents=True, exist_ok=True)
-    owed.touch()
     return False
 
 
@@ -1448,9 +1454,8 @@ def _boot() -> int:
         if requested and live:
             status = _apply_mode(requested, Path("/"), live)
         elif gpu_mode.read_mode() is None:
-            # Nothing owed is finished here: the unit's time limit would stop
-            # mkinitcpio halfway.
-            status = _apply_mode("hybrid", Path("/"), live, finish_owed=False)
+            # The unit's time limit would stop mkinitcpio halfway.
+            status = _apply_mode("hybrid", Path("/"), live, rebuild=False)
         # The mode may have unloaded the NVIDIA driver.
         devices = gpu.scan_pci()
     _hide_unused_nvidia_vulkan(devices)
@@ -1504,10 +1509,7 @@ def _enable_modeset() -> int:
         _error(_("No administrator setting turns NVIDIA mode setting off."))
         return EXIT_FAILED
     if editable:
-        # Owed before the first edit: a run stopped halfway leaves files the
-        # initramfs does not hold yet, and no line left to find.
-        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
-        gpu.INITRAMFS_REBUILD_OWED.touch()
+        _owe_initramfs_rebuild()
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:
