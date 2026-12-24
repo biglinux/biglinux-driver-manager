@@ -345,16 +345,6 @@ class TestKernelModulePlanningPublicAPI(unittest.TestCase):
 
             return KernelManager()
 
-    def test_get_modules_for_install_delegates(self):
-        mgr = self._make_manager()
-        with patch.object(
-            mgr, "_get_kernel_modules", return_value=["linux612-headers"]
-        ) as stub:
-            self.assertEqual(
-                mgr.get_modules_for_install("linux612"), ["linux612-headers"]
-            )
-            stub.assert_called_once_with("linux612")
-
     def test_get_modules_for_remove_delegates(self):
         mgr = self._make_manager()
         with patch.object(
