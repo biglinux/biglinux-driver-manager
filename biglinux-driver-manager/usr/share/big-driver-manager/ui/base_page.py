@@ -81,7 +81,7 @@ def install_confirm_body(
     if "dkms" in package and secure_boot_enabled():
         body += "\n\n" + _(
             "Secure Boot is on and blocks drivers compiled on this computer: "
-            "this one will only work with Secure Boot turned off."
+            "this driver will only work with Secure Boot turned off."
         )
     if in_repo is False:
         body += "\n\n" + AUR_NOTICE
