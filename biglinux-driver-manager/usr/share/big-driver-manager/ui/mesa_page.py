@@ -19,6 +19,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.gpu import detect_virtualization
 from core.gpu_drivers import GpuDriverManager, VideoDriver
+from core.hardware_detect import list_pci
 from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
 from core.subprocess_env import subprocess_env
@@ -247,7 +248,8 @@ class MesaSection(BaseSection):
 
     @staticmethod
     def _detect_gpu_info() -> dict:
-        """Detect GPU hardware and NVIDIA proprietary driver status."""
+        """Detect GPU hardware and NVIDIA proprietary driver status. Raises
+        CommandError when lspci cannot list the hardware."""
         env = subprocess_env()
         info: dict = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
 
@@ -281,32 +283,17 @@ class MesaSection(BaseSection):
         except OSError:
             pass
 
-        try:
-            result = subprocess.run(
-                ["lspci"],
-                capture_output=True,
-                text=True,
-                env=env,
-                timeout=10,
-                check=False,
-            )
-            for line in result.stdout.splitlines():
-                low = line.lower()
-                if (
-                    "vga" in low
-                    or "3d controller" in low
-                    or "display controller" in low
-                ):
-                    parts = line.split(": ", 1)
-                    name = parts[1] if len(parts) > 1 else line
-                    is_nvidia = "nvidia" in name.lower()
-                    is_intel = "intel" in name.lower()
-                    gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
-                    if is_intel:
-                        gpu_entry["intel_gen"] = _intel_gen_from_name(name)
-                    info["gpus"].append(gpu_entry)
-        except OSError:
-            pass
+        for line in list_pci().splitlines():
+            low = line.lower()
+            if "vga" in low or "3d controller" in low or "display controller" in low:
+                parts = line.split(": ", 1)
+                name = parts[1] if len(parts) > 1 else line
+                is_nvidia = "nvidia" in name.lower()
+                is_intel = "intel" in name.lower()
+                gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
+                if is_intel:
+                    gpu_entry["intel_gen"] = _intel_gen_from_name(name)
+                info["gpus"].append(gpu_entry)
 
         return info
 

@@ -11,6 +11,7 @@ List-based layout with:
 
 import os
 import re
+from collections.abc import Sequence
 from functools import partial
 from typing import ClassVar
 
@@ -57,6 +58,7 @@ class KernelSection(BaseSection):
         self._running_kernel_package = ""
         self._all_kernels: list = []
         self._obsolete_kernels: list[dict] = []
+        self._repository_errors: list[str] = []
         self._build_page()
         self._show_loading()
 
@@ -69,8 +71,11 @@ class KernelSection(BaseSection):
         kernels: list,
         running_pkg: str,
         obsolete: list[dict],
+        repository_errors: Sequence[str] = (),
     ) -> None:
-        """Receive pre-computed data from window (skip redundant queries)."""
+        """Receive pre-computed data from window (skip redundant queries).
+        *repository_errors* say why the kernels offered are incomplete."""
+        self._repository_errors = list(repository_errors)
         self._update_kernel_list(kernels, running_pkg, obsolete)
 
     # ------------------------------------------------------------------
@@ -140,6 +145,12 @@ class KernelSection(BaseSection):
         self._bulk_remove_btn.set_visible(False)
         self._bulk_remove_btn.connect("clicked", self._on_bulk_remove_obsolete)
         self.append(self._bulk_remove_btn)
+
+        # Repositories read only in part (filled with the kernel list)
+        self._incomplete_box = Gtk.Box()
+        self._incomplete_box.set_margin_bottom(20)
+        self._incomplete_box.set_visible(False)
+        self.append(self._incomplete_box)
 
         # Available kernels — grouped
         self._available_container = Gtk.Box(
@@ -212,7 +223,56 @@ class KernelSection(BaseSection):
             self._installed_list.append(row)
 
         # Available kernels — grouped
+        self._build_incomplete_notice()
         self._build_available_groups(available)
+
+    def _build_incomplete_notice(self) -> None:
+        """Say that the kernels offered are not all there are, and why."""
+        self._clear_box(self._incomplete_box)
+        self._incomplete_box.set_visible(bool(self._repository_errors))
+        if not self._repository_errors:
+            return
+        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        card.add_css_class("alert-card")
+        card.set_hexpand(True)
+        icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
+        icon.set_pixel_size(24)
+        icon.set_valign(Gtk.Align.CENTER)
+        icon.update_property([Gtk.AccessibleProperty.LABEL], [_("Warning")])
+        card.append(icon)
+
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        info.set_hexpand(True)
+        message = Gtk.Label(
+            label=_(
+                "The kernel list is incomplete: the package repositories could "
+                "not be read."
+            ),
+            wrap=True,
+            xalign=0,
+        )
+        info.append(message)
+        details = Gtk.Label(
+            label="\n".join(self._repository_errors),
+            wrap=True,
+            xalign=0,
+            selectable=True,
+        )
+        details.add_css_class("dim-label")
+        details.add_css_class("caption")
+        info.append(details)
+        card.append(info)
+
+        retry = Gtk.Button(label=_("Try Again"))
+        retry.set_valign(Gtk.Align.CENTER)
+        retry.connect("clicked", self._on_retry_repositories)
+        card.append(retry)
+        self._incomplete_box.append(card)
+
+    def _on_retry_repositories(self, button: Gtk.Button) -> None:
+        # The refresh replaces the notice, button included.
+        button.set_child(Adw.Spinner())
+        self._request_refresh()
 
     def _build_running_card(self, running: dict | None) -> None:
         """Build the prominent running kernel card with gradient style."""

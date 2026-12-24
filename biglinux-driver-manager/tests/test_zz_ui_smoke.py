@@ -930,7 +930,8 @@ class TestRebootBanner(unittest.TestCase):
 
 def detect_without_system(win, window_mod, **failures):
     """Run *win*'s detection on the test thread, every system probe stubbed;
-    *failures* name window methods or KernelManager members that raise."""
+    *failures* name the window's or its module's functions, or KernelManager
+    members, that raise."""
     kernels = MagicMock()
     kernels.compute_obsolete_kernels.return_value = []
     gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
@@ -964,7 +965,11 @@ def detect_without_system(win, window_mod, **failures):
             )
         )
         for name, error in failures.items():
-            target = kernels if name == "compute_obsolete_kernels" else win
+            target = window_mod if hasattr(window_mod, name) else win
+            if name == "compute_obsolete_kernels":
+                target = kernels
+            elif name == "get_available_kernels":
+                target = kernels.return_value
             stack.enter_context(patch.object(target, name, side_effect=error))
         win._detect_hardware()
 
@@ -989,6 +994,61 @@ class TestDetectionFailure(unittest.TestCase):
                 retry._emit("clicked")
                 self.assertEqual(win._content_state.get_visible_child_name(), "pages")
                 win._start_detection.assert_called_once()
+
+    def shown_state(self, win, page: str) -> str:
+        win._select_sidebar_page(page)
+        return win._content_state.get_visible_child_name()
+
+    def test_failed_package_list_answers_nowhere(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, fetch_installed_set=RuntimeError("boom")
+        )
+        for page in win._sidebar_buttons:
+            self.assertEqual(self.shown_state(win, page), "failed", page)
+
+    def test_failed_step_marks_its_own_pages(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, get_available_kernels=RuntimeError("boom")
+        )
+        self.assertEqual(self.shown_state(win, "kernel"), "failed")
+        for page in ("welcome", "installed", "wifi"):
+            self.assertEqual(self.shown_state(win, page), "pages", page)
+        self.assertEqual(len(action_buttons(win._home, "Try Again")), 1)
+        # The retry succeeds.
+        win._start_detection = MagicMock()
+        action_buttons(win._home, "Try Again")[0]._emit("clicked")
+        win._start_detection.assert_called_once()
+        self.assertFalse(win._home._content_box.get_visible())
+        detect_without_system(win, self.window_mod)
+        self.assertEqual(self.shown_state(win, "kernel"), "pages")
+        self.assertTrue(win._home._content_box.get_visible())
+        self.assertEqual(action_buttons(win._home, "Try Again"), [])
+
+    def test_failed_device_scan_needs_no_driver_nowhere(self):
+        win = build_window(self.window_mod)
+        detect_without_system(
+            win, self.window_mod, detect_all_devices=RuntimeError("boom")
+        )
+        for page in ("wifi", "ethernet", "bluetooth"):
+            section = win._category_sections[page]
+            self.assertTrue(section._empty_retry_btn.get_visible(), page)
+        self.assertEqual(self.shown_state(win, "installed"), "pages")
+        self.assertEqual(len(action_buttons(win._home, "Try Again")), 1)
+
+    def test_partial_repositories_named_on_kernel_page(self):
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
+        section.set_preloaded_data([running], "linux612", [], ["error: extra.db"])
+        refresh = MagicMock()
+        section.set_refresh_handler(refresh)
+        [retry] = action_buttons(section._incomplete_box, "Try Again")
+        retry._emit("clicked")
+        refresh.assert_called_once()
+        section.set_preloaded_data([running], "linux612", [])
+        self.assertFalse(section._incomplete_box.get_visible())
 
     def test_queued_refresh_success_shows_pages(self):
         win = build_window(self.window_mod)
