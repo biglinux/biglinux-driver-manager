@@ -250,6 +250,29 @@ class TestCli(unittest.TestCase):
             ):
                 self.assertIn(path, gpu_cli._refuse_redirection(args) or "")
 
+    def test_linked_or_nosuid_configuration_is_refused(self):
+        """Guards: security refusal: each path passes every other check."""
+        config = gpu_cli.OFFLINE_PACMAN_CONFIG
+        directory = os.stat_result((stat.S_IFDIR | 0o755, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+        args = argparse.Namespace(root=None, pmconfig=config)
+        for real, flags, reason in (
+            (str(config), 0, None),
+            ("/home/user/pacman.conf", 0, "resolves to"),
+            (str(config), os.ST_NOSUID, "nosuid"),
+        ):
+            mount = os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, flags, 255))
+            with (
+                self.subTest(real=real, flags=flags),
+                patch.object(gpu_cli.os, "lstat", return_value=directory),
+                patch.object(gpu_cli.os, "statvfs", return_value=mount),
+                patch.object(gpu_cli.os.path, "realpath", return_value=real),
+            ):
+                refusal = gpu_cli._refuse_redirection(args)
+                if reason is None:
+                    self.assertIsNone(refusal)
+                else:
+                    self.assertIn(reason, refusal or "")
+
     def test_enable_modeset_needs_root(self):
         """Guards: security refusal."""
         args = argparse.Namespace(gpu_action="enable-modeset")
@@ -1980,6 +2003,20 @@ class TestFallback(unittest.TestCase):
                 gpu_cli._boot()
             with self.subTest(mode=mode):
                 self.assertEqual(verify.call_count, expected)
+
+    def test_boot_writes_the_vulkan_setting(self):
+        nouveau = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")
+        with TemporaryDirectory() as t:
+            env = Path(t) / "nvidia-vulkan.env"
+            with (
+                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=[nouveau]),
+                patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
+                patch.object(gpu_cli.gpu_fallback, "NVIDIA_VULKAN_ENV", env),
+                patch.object(gpu_cli.gpu_fallback, "NVIDIA_ICD", Path(t)),
+            ):
+                self.assertEqual(gpu_cli._boot(), 0)
+            self.assertTrue(env.exists())
 
     def test_boot_mode_request_honoured_only_live(self):
         for live, expected in ((False, []), (True, ["nvidia"])):
