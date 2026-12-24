@@ -314,6 +314,10 @@ def match_modules(
 
     for module in database.modules:
         module.installed = installed_map.get(module.package, False)
+        module.detected = False
+        module.detected_device_name = None
+        module.device_has_driver = False
+        module.device_driver = ""
         matched_device: DetectedDevice | None = None
 
         for vid, did in module.pci_ids:
@@ -414,6 +418,7 @@ def update_peripheral_install_status(
     for p in database.printers:
         p.installed = installed_map.get(p.package, False)
         p.detected = _match_peripheral_vendor(p, connected_vendors, connected_ids)
+        p.detected_device_name = None
     for s in database.scanners:
         s.installed = installed_map.get(s.package, False)
         s.detected = _match_peripheral_vendor(s, connected_vendors, connected_ids)

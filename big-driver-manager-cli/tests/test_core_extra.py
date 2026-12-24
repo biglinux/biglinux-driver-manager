@@ -81,6 +81,42 @@ class TestNetworkPrinters(unittest.TestCase):
         self.assertEqual([p.ip for p in printers], ["10.0.0.7", "10.0.0.8"])
 
 
+class TestUnpluggedDevices(unittest.TestCase):
+    def test_unplugged_device_is_forgotten(self):
+        from core.driver_database import DriverModule
+        from core.hardware_detect import DetectedDevice, match_modules
+
+        module = DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+        database = SimpleNamespace(modules=[module])
+        device = DetectedDevice(
+            "usb", "0BDA", "8178", "RTL8192CU", driver_in_use="rtl8192cu"
+        )
+        match_modules(database, [device], installed_cache=set())
+        self.assertTrue(module.detected)
+        self.assertEqual(match_modules(database, [], installed_cache=set()), [])
+        self.assertEqual(
+            module, DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+        )
+
+    def test_absent_network_printer_is_forgotten(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("brother-x", "", "brother-x")
+        database = SimpleNamespace(printers=[printer], scanners=[])
+        found = [
+            hardware_detect.NetworkPrinter(
+                "HL", "Brother", "HL-1210W", "192.168.1.5", "_ipp._tcp"
+            )
+        ]
+        hardware_detect.match_network_printers(database, found)
+        self.assertTrue(printer.detected)
+        with patch.object(hardware_detect, "detect_usb_devices", return_value=[]):
+            hardware_detect.update_peripheral_install_status(database, set())
+        self.assertFalse(printer.detected)
+        self.assertIsNone(printer.detected_device_name)
+
+
 class TestBaseManagerExtra(unittest.TestCase):
     def test_cli_request_uses_the_launcher(self):
         captured = []
