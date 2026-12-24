@@ -110,6 +110,26 @@ def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]
     return kernels
 
 
+def kernel_identity(package: str) -> tuple[str, set[str]]:
+    """The series and flavor a kernel package is named for: linux618-rt is
+    ("618", {"rt"}), linux-zen ("", {"zen"}), linux-big73 ("73", set())."""
+    match = re.fullmatch(r"linux(?:-big)?(\d*)(?:-(.+))?", package)
+    if not match:
+        return "", {package}
+    return match[1], set(match[2].split("-")) if match[2] else set()
+
+
+def release_identity(release: str) -> tuple[str, set[str]]:
+    """The series of a kernel release or version, and the words after it, also
+    without their numbers: 6.18.8-1-rt2-MANJARO is ("618", {"rt", "rt2", ...})."""
+    series = re.match(r"(\d+)\.(\d+)", release)
+    words = release.lower().split("-")[1:]
+    return (
+        f"{series[1]}{series[2]}" if series else "",
+        {*words, *(word.rstrip("0123456789") for word in words)},
+    )
+
+
 class KernelManager(BaseManager):
     """Manager for handling Linux kernels."""
 
@@ -182,12 +202,13 @@ class KernelManager(BaseManager):
         the package that owns the running image, and the name the kernel
         list gives the running kernel. Like mhwd-kernel, which refuses to
         remove the current kernel: pacman itself would do it without a word.
+        While neither knows it, any kernel that could be it is refused.
         """
         wanted = set(packages)
-        for name in (self.running_kernel_owner(), self.get_running_kernel_package()):
-            if name and name in wanted:
-                return name
-        return ""
+        running = {self.running_kernel_owner(), self.get_running_kernel_package()}
+        running.discard("")
+        in_use = wanted & (running or self._could_be_running())
+        return min(in_use, default="")
 
     def get_running_kernel_package(self) -> str:
         """
@@ -204,45 +225,54 @@ class KernelManager(BaseManager):
             if entry["kver"] == running_version:
                 return entry["pkgbase"] or running_version
 
-        installed = self.get_installed_kernels()
+        # Updated and not restarted yet: neither its directory nor its version
+        # is left, only the series and the flavor the release names.
+        series, words = release_identity(running_version)
+        family = self._running_family()
+        matching = []
+        for kernel in family:
+            kernel_series, flavor = kernel_identity(kernel["name"])
+            if kernel_series in ("", series) and flavor <= words:
+                matching.append((len(flavor), kernel))
+        # linux618 fits a linux618-rt release too: the most specific name wins.
+        most = max((count for count, _kernel in matching), default=0)
+        fitting = [kernel for count, kernel in matching if count == most]
+        same_version = [
+            kernel
+            for kernel in fitting or family
+            if re.split(r"[-+]", running_version)[0] == kernel["version"].split("-")[0]
+        ]
+        fitting = same_version or fitting
+        if len(fitting) > 1:
+            fitting = [k for k in fitting if kernel_identity(k["name"])[0]]
+        if not fitting and running_version.endswith(BIG_KERNEL_RELEASE_SUFFIX):
+            fitting = family
+        return fitting[0]["name"] if len(fitting) == 1 else ""
 
-        # A BigLinux kernel: identify it by package + "-big" release
-        # suffix, never by version alone (7.3.1-1-big would otherwise match
-        # linux73): the linux-bigNN whose version the release starts with, or
-        # the release's series, which an update not yet restarted into leaves
-        # as the only match.
-        if running_version.endswith(BIG_KERNEL_RELEASE_SUFFIX):
-            big = [k for k in installed if is_big_kernel(k["name"])]
-            for kernel in big:
-                version = kernel.get("version", "")
-                if version and running_version.startswith(f"{version}-"):
-                    return kernel["name"]
-            series = re.match(r"(\d+)\.(\d+)", running_version)
-            if series:
-                name = f"{BIG_KERNEL}{series[1]}{series[2]}"
-                if any(k["name"] == name for k in big):
-                    return name
-            return big[0]["name"] if len(big) == 1 else ""
+    def _running_family(self) -> list[KernelInfo]:
+        """The installed kernel packages the running release can belong to: a
+        "-big" release is a BigLinux kernel, and no other is (7.3.1-1-big and
+        linux73 have the same version)."""
+        big = self.get_running_kernel().endswith(BIG_KERNEL_RELEASE_SUFFIX)
+        return [
+            kernel
+            for kernel in self.get_installed_kernels()
+            if is_big_kernel(kernel["name"]) == big and kernel.get("source") != "manual"
+        ]
 
-        # Match by version
-        for kernel in installed:
-            pkg_version = kernel.get("version", "")
-            # The running kernel version often starts with the package version
-            if pkg_version and running_version.startswith(pkg_version.split("-")[0]):
-                return kernel["name"]
-
-        # Fallback: try to determine from the release string
-        # e.g. "6.12.10-1-MANJARO" -> look for linux612
-        version_match = re.match(r"(\d+)\.(\d+)", running_version)
-        if version_match:
-            major = version_match.group(1)
-            minor = version_match.group(2)
-            possible_name = f"linux{major}{minor}"
-            for kernel in installed:
-                if kernel["name"] == possible_name:
-                    return possible_name
-
-        return ""
+    def _could_be_running(self) -> set[str]:
+        """The installed kernels that share the running release's series, for a
+        running kernel that could not be named."""
+        series, _words = release_identity(self.get_running_kernel())
+        return {
+            kernel["name"]
+            for kernel in self._running_family()
+            if (
+                kernel_identity(kernel["name"])[0]
+                or release_identity(kernel["version"])[0]
+            )
+            == series
+        }
 
     def _get_lts_kernel_versions(self) -> list[str]:
         """

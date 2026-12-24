@@ -1020,6 +1020,85 @@ class TestBigKernel(unittest.TestCase):
                         km.running_kernel_in(["linux-big72", "linux-big73"]), package
                     )
 
+    # release running, installed kernels, the running one; each updated and not
+    # restarted, unless its version is the release's.
+    RUNNING = (
+        (
+            "7.3.9-1-MANJARO",
+            {"linux-big73": "7.3.9-2", "linux73": "7.3.11-1"},
+            "linux73",
+        ),
+        (
+            "6.18.8-1-rt2-MANJARO",
+            {"linux618": "6.18.8-1", "linux618-rt": "6.18.9_rt3-1"},
+            "linux618-rt",
+        ),
+        (
+            "7.2.8-1-comm",
+            {"linux72": "7.2.8-1", "linux72-comm": "7.2.9-1"},
+            "linux72-comm",
+        ),
+        (
+            "7.3.8-zen1-1-zen",
+            {"linux": "7.3.8-1", "linux-zen": "7.3.9.zen1-1"},
+            "linux-zen",
+        ),
+        ("6.18.5-1-lts", {"linux": "7.3.9-1", "linux-lts": "6.18.6-1"}, "linux-lts"),
+        ("7.3.1-1-MANJARO", {"linux73": "7.3.11-1", "linux74": "7.4.1-1"}, "linux73"),
+        (
+            "7.3.9-1-custom",
+            {"linux-mine": "7.3.9-2", "linux618": "6.18.8-1"},
+            "linux-mine",
+        ),
+        (
+            "7.2.7-2-big",
+            {"linux-big73": "7.3.1-1", "linux72": "7.2.7-1"},
+            "linux-big73",
+        ),
+        ("7.3.9-1-MANJARO", {"linux-big73": "7.3.9-1", "linux618": "6.18.8-1"}, ""),
+        ("7.3.9-1-custom", {"linux-mine": "7.3.11-1", "linux618": "6.18.8-1"}, ""),
+    )
+
+    def _updated_km(self, tmp: Path, installed: dict[str, str]):
+        """Each package has the directory of its installed version, and the
+        running release has none."""
+        modules = {f"{version}-{name}": name for name, version in installed.items()}
+        return self._km(tmp, installed, modules)
+
+    def test_running_flavor_told_after_its_update(self):
+        for running, installed, package in self.RUNNING:
+            with (
+                TemporaryDirectory() as t,
+                self.subTest(running=running, installed=list(installed)),
+            ):
+                km = self._updated_km(Path(t), installed)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+
+    def test_unknown_running_kernel_guards_its_likes(self):
+        installed = {
+            "linux-mine": "7.3.11-1",
+            "linux73-foo": "7.3.11-1",
+            "linux618": "6.18.8-1",
+            "linux-old": "6.6.1-1",
+            "linux-big73": "7.3.9-2",
+        }
+        for running, package, refused in (
+            ("7.3.9-1-custom", "linux-mine", True),
+            ("7.3.9-1-custom", "linux73-foo", True),
+            ("7.3.9-1-custom", "linux618", False),
+            ("7.3.9-1-custom", "linux-old", False),
+            ("7.3.9-1-custom", "linux-big73", False),
+        ):
+            with TemporaryDirectory() as t, self.subTest(package=package):
+                km = self._updated_km(Path(t), installed)
+                km.get_running_kernel = lambda running=running: running
+                with patch.object(km, "running_kernel_owner", return_value=""):
+                    self.assertEqual(
+                        km.running_kernel_in([package, f"{package}-headers"]),
+                        package if refused else "",
+                    )
+
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
         from core import kernel_manager
