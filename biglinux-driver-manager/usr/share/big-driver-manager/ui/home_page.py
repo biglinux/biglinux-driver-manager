@@ -569,7 +569,11 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         img.set_pixel_size(40)
 
         lbl_title = Gtk.Label(
-            accessible_role=Gtk.AccessibleRole.HEADING, label=title, xalign=0.5
+            accessible_role=Gtk.AccessibleRole.HEADING,
+            label=title,
+            xalign=0.5,
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
         )
         lbl_title.add_css_class("title-3")
 
