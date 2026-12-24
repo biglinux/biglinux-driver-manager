@@ -283,6 +283,15 @@ class TestManager(unittest.TestCase):
         manager.disable()
         self.assertEqual(calls, [([PACKAGE], []), ([], [PACKAGE])])
 
+    def test_not_offered_where_the_firmware_has_no_secure_boot(self):
+        manager, _calls = self.manager()
+        root = _temporary_dir(self)
+        with (
+            patch.object(secureboot, "_EFI_DIR", root),
+            patch.object(secureboot, "_SECURE_BOOT_VAR", root / "SecureBoot"),
+        ):
+            self.assertEqual(manager.current_state(), UNAVAILABLE)
+
     def test_current_state_reads_the_machine(self):
         manager, _calls = self.manager(installed={PACKAGE})
         root = _temporary_dir(self)
