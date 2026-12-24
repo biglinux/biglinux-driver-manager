@@ -789,7 +789,8 @@ def _verify_nvidia() -> bool:
     return False
 
 
-def _apply_mode(mode: str, root: Path, live: bool) -> int:
+def _apply_mode(mode: str, root: Path, live: bool, finish_owed: bool = True) -> int:
+    """``finish_owed``: also rebuild an initramfs an earlier failure left owed."""
     try:
         change = gpu_mode.apply_mode(mode, gpu.scan_pci(), root)
     except gpu_mode.GpuModeError as error:
@@ -805,14 +806,15 @@ def _apply_mode(mode: str, root: Path, live: bool) -> int:
         # Already loaded this boot (the live session installs and loads the
         # driver first): unload now, the blacklist takes over from here.
         _run(["modprobe", "-r", *gpu_fallback.NVIDIA_MODULES])
-    if change.needs_initramfs:
-        # The live system boots an initramfs from the medium; another root is
-        # the installer's job.
-        if live or root != Path("/"):
+    # The live system boots an initramfs from the medium; another root is the
+    # installer's job.
+    if live or root != Path("/"):
+        if change.needs_initramfs:
             _note(_("The initramfs is not rebuilt here"))
-        elif not _run(["mkinitcpio", "-P"]):
-            _error(_("Rebuilding the initramfs failed."))
-            return EXIT_FAILED
+    elif (change.needs_initramfs or finish_owed) and not rebuild_initramfs(
+        change.needs_initramfs
+    ):
+        return EXIT_FAILED
     for note in change.notes:
         _note(note)
     _done(_("GPU mode: {}").format(term.bold(change.mode)))
@@ -998,10 +1000,13 @@ def _clear_persisted_fallback(root: Path) -> bool:
     return rebuild_initramfs(bool(in_initramfs), root)
 
 
-def rebuild_initramfs(needed: bool, root: Path = Path("/")) -> bool:
-    """mkinitcpio -P when *needed*, or still owed by an earlier failure. The
-    initramfs of another root is that system's to rebuild: mkinitcpio here
-    would rebuild the running system's, so it is named instead."""
+def rebuild_initramfs(
+    needed: bool, root: Path = Path("/"), failure: str | None = None
+) -> bool:
+    """mkinitcpio -P when *needed*, or still owed by an earlier failure;
+    *failure* is the error shown instead of the usual one. The initramfs of
+    another root is that system's to rebuild: mkinitcpio here would rebuild the
+    running system's, so it is named instead."""
     if root != Path("/"):
         if needed:
             _note(
@@ -1017,7 +1022,7 @@ def rebuild_initramfs(needed: bool, root: Path = Path("/")) -> bool:
     if _run(["mkinitcpio", "-P"]):
         owed.unlink(missing_ok=True)
         return True
-    _error(_("Rebuilding the initramfs failed."))
+    _error(failure or _("Rebuilding the initramfs failed."))
     owed.parent.mkdir(parents=True, exist_ok=True)
     owed.touch()
     return False
@@ -1242,9 +1247,12 @@ def _nouveau_first(cause: str) -> bool:
         for relative in gpu_fallback.persist(Path("/"), reason):
             _print(term.info(_("Wrote {}").format(f"/{relative}")))
     _restart_display_manager()
-    if not live and not _run(["mkinitcpio", "-P"]):
-        _error(
-            _("Rebuilding the initramfs failed; the next boot may load NVIDIA again.")
+    if not live:
+        rebuild_initramfs(
+            True,
+            failure=_(
+                "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+            ),
         )
     return True
 
@@ -1296,11 +1304,12 @@ def _nouveau_fallback(cause: str) -> int:
             _print(term.info(_("Wrote {}").format(f"/{relative}")))
     if switched:
         _restart_display_manager()
-        if not live and not _run(["mkinitcpio", "-P"]):
-            _error(
-                _(
+        if not live:
+            rebuild_initramfs(
+                True,
+                failure=_(
                     "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-                )
+                ),
             )
         return EXIT_OK
     if live:
@@ -1323,10 +1332,12 @@ def _nouveau_fallback(cause: str) -> int:
             )
         )
         return EXIT_FAILED
-    if not _run(["mkinitcpio", "-P"]):
-        _error(
-            _("Rebuilding the initramfs failed; not restarting into the same state.")
-        )
+    if not rebuild_initramfs(
+        True,
+        failure=_(
+            "Rebuilding the initramfs failed; not restarting into the same state."
+        ),
+    ):
         return EXIT_FAILED
     _print(term.step(_("Restarting once to start with nouveau")))
     _run(["systemctl", "reboot"])
@@ -1371,7 +1382,9 @@ def _boot() -> int:
         if requested and live:
             status = _apply_mode(requested, Path("/"), live)
         elif gpu_mode.read_mode() is None:
-            status = _apply_mode("hybrid", Path("/"), live)
+            # Nothing owed is finished here: the unit's time limit would stop
+            # mkinitcpio halfway.
+            status = _apply_mode("hybrid", Path("/"), live, finish_owed=False)
         # The mode may have unloaded the NVIDIA driver.
         devices = gpu.scan_pci()
     try:

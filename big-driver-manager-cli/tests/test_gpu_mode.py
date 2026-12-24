@@ -1076,6 +1076,55 @@ class TestBranchSwitching(unittest.TestCase):
             with self.subTest(live=live):
                 self.assertEqual(len(rebuilds), 0 if live else 3)
 
+    def test_failed_mode_rebuild_is_redone(self):
+        """The second run finds its files written: only the owed rebuild tells
+        it that the initramfs does not hold them."""
+        changes = [
+            gpu_mode.ModeChange("integrated", written=[gpu_mode.MODE_MODPROBE]),
+            gpu_mode.ModeChange("integrated"),
+            gpu_mode.ModeChange("integrated"),
+        ]
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+            patch.object(gpu_mode, "apply_mode", side_effect=changes),
+            patch.object(gpu_cli, "_print"),
+            patch.object(gpu_cli, "_error"),
+            patch.object(gpu_cli, "_run", return_value=False) as run,
+        ):
+            codes = [gpu_cli._apply_mode("integrated", Path("/"), False)]
+            run.return_value = True
+            codes += [
+                gpu_cli._apply_mode("integrated", Path("/"), False) for _ in range(2)
+            ]
+        rebuilds = [c for c in run.call_args_list if c.args[0][0] == "mkinitcpio"]
+        self.assertEqual(codes, [gpu_cli.EXIT_FAILED, 0, 0])
+        self.assertEqual(len(rebuilds), 2)
+
+    def test_boot_leaves_an_owed_rebuild(self):
+        """Guards: recovery: the boot unit's time limit would stop mkinitcpio
+        halfway through the image."""
+        with TemporaryDirectory() as t:
+            owed = Path(t) / "owed"
+            owed.touch()
+            with (
+                patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "none"),
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                patch.object(gpu_mode, "read_mode", return_value=None),
+                patch.object(
+                    gpu_mode, "apply_mode", return_value=gpu_mode.ModeChange("hybrid")
+                ),
+                patch.object(gpu_cli.gpu_fallback, "hide_unused_nvidia_vulkan"),
+                patch.object(gpu_cli, "_print"),
+                patch.object(gpu_cli, "_run", return_value=True) as run,
+            ):
+                self.assertEqual(gpu_cli._boot(), 0)
+            self.assertTrue(owed.exists())
+        self.assertNotIn(["mkinitcpio", "-P"], [c.args[0] for c in run.call_args_list])
+
     def test_clean_up_stays_inside_the_target(self):
         """Guards: security refusal: a link in another system's tree resolves
         inside it, as in a chroot, never into the running system."""

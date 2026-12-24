@@ -165,6 +165,7 @@ class TestDisplayFailed(unittest.TestCase):
         fell_back=None,
         after=None,
         recorded=None,
+        initramfs=True,
     ):
         """``fell_back``: what the nouveau fallback returns, None when it must
         not run; ``after``: the cards it leaves."""
@@ -207,6 +208,7 @@ class TestDisplayFailed(unittest.TestCase):
                 if recorded
                 else contextlib.nullcontext(),
                 patch.object(gpu_fallback, "persist", return_value=[]) as persist,
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_settle"),
                 patch.object(gpu_cli, "_error"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
@@ -216,10 +218,15 @@ class TestDisplayFailed(unittest.TestCase):
                     side_effect=lambda: after if fb.called else scans,
                 ),
                 patch.object(
-                    gpu_cli, "_run", side_effect=lambda c: calls.append(c) or True
+                    gpu_cli,
+                    "_run",
+                    side_effect=lambda c: (
+                        calls.append(c) or initramfs or c[0] != "mkinitcpio"
+                    ),
                 ),
             ):
                 code = gpu_cli._display_failed()
+                self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
             self.persisted = persist.called
             self.safe_video = safe.read_text() if safe.exists() else None
             sddm = safe.with_name("sddm.conf")
@@ -325,6 +332,15 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertEqual(self.safe_video is None, bound)
                 self.assertEqual(self.persisted, bound)
 
+    def test_failed_initramfs_after_nouveau_first_is_owed(self):
+        code, _calls = self._run(
+            installed=frozenset({"nvidia-470xx-utils"}),
+            fell_back=True,
+            after=ON_NOUVEAU,
+            initramfs=False,
+        )
+        self.assertEqual((code, self.owed), (0, True))
+
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)
         self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
@@ -367,6 +383,7 @@ class TestNouveauFallback(unittest.TestCase):
                 patch.object(
                     gpu_fallback, "persist", return_value=["persisted"]
                 ) as persist,
+                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back),
                 patch.object(
                     gpu_cli.gpu,
@@ -377,6 +394,7 @@ class TestNouveauFallback(unittest.TestCase):
                 patch.object(gpu_cli, "_run", side_effect=run),
             ):
                 code = gpu_cli._nouveau_fallback("no login screen")
+                self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
         return code, calls, persist.called, restart.called
 
     def test_switch_restarts_and_persists(self):
@@ -402,6 +420,11 @@ class TestNouveauFallback(unittest.TestCase):
         code, calls, _, _ = self._run(switched=False, initramfs=False)
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         self.assertNotIn(["systemctl", "reboot"], calls)
+        self.assertTrue(self.owed)
+
+    def test_failed_initramfs_after_the_switch_is_owed(self):
+        code, _calls, _, restarted = self._run(switched=True, initramfs=False)
+        self.assertEqual((code, restarted, self.owed), (0, True, True))
 
     def test_live_session_never_reboots(self):
         code, calls, persisted, _ = self._run(switched=False, live=True)
