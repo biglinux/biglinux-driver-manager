@@ -48,14 +48,23 @@ SEARCH_ID="${VENDOR}:${DEVICE}"
 # Fast lookup in the pre-built cache (~1ms for ~1400 lines)
 # Cache format: VID:DID<TAB>category<TAB>driver_name<TAB>package<TAB>description
 # Exact match on the ID column (a plain grep could hit a description).
-MATCH=$(awk -F'\t' -v id="$SEARCH_ID" '$1 == id { print; exit }' "$CACHE_FILE" 2>/dev/null || true)
-[[ -z "$MATCH" ]] && exit 0
+mapfile -t MATCHES < <(awk -F'\t' -v id="$SEARCH_ID" '$1 == id' "$CACHE_FILE" 2>/dev/null)
 
-# Parse the match
-IFS=$'\t' read -r _id CATEGORY DRIVER_NAME PACKAGE DESCRIPTION <<<"$MATCH"
-
-# Check if the package is already installed
-"$PACMAN_BIN" -Qq "$PACKAGE" &>/dev/null && exit 0
+# One installed package serves its whole category; an all-in-one still needs
+# the scanner's once it has the printer's.
+declare -A SERVED=()
+for match in "${MATCHES[@]}"; do
+    IFS=$'\t' read -r _ category _ package _ <<<"$match"
+    "$PACMAN_BIN" -Qq "$package" &>/dev/null && SERVED["$category"]=1
+done
+CATEGORY=""
+for match in "${MATCHES[@]}"; do
+    IFS=$'\t' read -r _ category DRIVER_NAME PACKAGE DESCRIPTION <<<"$match"
+    [[ -n "${SERVED[$category]:-}" ]] && continue
+    CATEGORY="$category"
+    break
+done
+[[ -n "$CATEGORY" ]] || exit 0
 
 # For hardware drivers, stay quiet when the kernel already drives the device
 # (e.g. RTL8153 adapters work with the built-in r8152 module). Interface

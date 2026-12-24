@@ -4,6 +4,7 @@ import contextlib
 import getpass
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -210,6 +211,17 @@ class TestUdevNotifyScript(ScriptTestCase):
         self._write_fake_bin("pacman", "#!/bin/sh\nexit 0\n")
         self.assertEqual(self._notify(), 0)
 
+    def test_all_in_one_with_its_printer_installed_offers_the_scanner(self):
+        self.cache_file.write_text(
+            "1234:5678\tprinter\ta\tpa\tA\n"
+            "1234:5678\tprinter\tb\tpb\tB\n"
+            "1234:5678\tscanner\tc\tpc\tC\n",
+            encoding="utf-8",
+        )
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        self.assertEqual(self._notify(), 1)
+        self.assertTrue(self.systemd_run_log.read_text().endswith("scanner c pc C\n"))
+
     def test_only_the_device_id_column_matches(self):
         self.cache_file.write_text(
             "ABCD:0001\tdevice-ids\tother\tother-package\tAlso for 1234:5678\n",
@@ -229,7 +241,8 @@ class TestUdevNotifyScript(ScriptTestCase):
         self.assertEqual(count, 2)
 
     def test_device_without_driver_still_notifies(self):
-        root, devpath = self._fake_usb_device(None)
+        # usbhid takes a wheel as any input device, without its force feedback.
+        root, devpath = self._fake_usb_device("usbhid")
         env = self._udev_env(BDM_SYSFS_ROOT=str(root))
         subprocess.run(
             ["bash", str(UDEV_SCRIPT), "usb", "1234", "5678", devpath],
@@ -352,6 +365,22 @@ class TestLoginCheckScript(ScriptTestCase):
             "1234:5678\tdevice-ids\ta\tpa\tA\n1234:5678\tprinter\tb\tpb\tB\n"
         )
         self.assertEqual(self._check(), ["pci 1234 5678 printer b pb B"])
+
+    def test_generic_usb_driver_does_not_count(self):
+        self._write_fake_bin("lspci", "#!/bin/sh\nexit 0\n")
+        sysfs = self.base / "usb"
+        for driver, offered in (("usbhid", 1), ("r8152", 0)):
+            with self.subTest(driver=driver):
+                shutil.rmtree(sysfs, ignore_errors=True)
+                interface = sysfs / "1-1" / "1-1:1.0"
+                interface.mkdir(parents=True)
+                (sysfs / "1-1" / "idVendor").write_text("1234\n")
+                (sysfs / "1-1" / "idProduct").write_text("5678\n")
+                (self.base / driver).mkdir()
+                (interface / "driver").symlink_to(self.base / driver)
+                self.shown_file.unlink(missing_ok=True)
+                self.dialog_log.unlink(missing_ok=True)
+                self.assertEqual(len(self._check(BDM_USB_SYSFS=str(sysfs))), offered)
 
     def test_waits_for_its_dialogs(self):
         """The unit's cgroup dies with the script: a dialog still open then

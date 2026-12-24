@@ -54,7 +54,9 @@ def _make_usb_device(
 class TestPeripheralBrand(unittest.TestCase):
     """A brand is suggested for its printers, not for anything it makes."""
 
-    def _detected(self, interface_class: str) -> tuple[bool, bool]:
+    def _detected(
+        self, interface_class: str, subclass: str, driver: str | None
+    ) -> tuple[bool, bool]:
         from core import hardware_detect
         from core.driver_database import PeripheralEntry
 
@@ -62,8 +64,9 @@ class TestPeripheralBrand(unittest.TestCase):
         scanner = PeripheralEntry("s", "s", "", usb_vendor_ids=["413C"])
         with TemporaryDirectory() as tmp:
             base = Path(tmp) / "devices"
-            _make_usb_device(base, "1-2", "413c", "2107", None)
+            _make_usb_device(base, "1-2", "413c", "2107", driver)
             _write(base / "1-2:1.0" / "bInterfaceClass", f"{interface_class}\n")
+            _write(base / "1-2:1.0" / "bInterfaceSubClass", f"{subclass}\n")
             with (
                 patch.object(hardware_detect, "_USB_SYSFS", base),
                 patch.object(hardware_detect, "detect_usb_devices", return_value=[]),
@@ -75,13 +78,16 @@ class TestPeripheralBrand(unittest.TestCase):
         return printer.detected, scanner.detected
 
     def test_only_a_printer_or_scanner_counts(self):
-        for interface_class, expected in (
-            ("03", (False, False)),  # keyboard
-            ("07", (True, True)),  # printer, all-in-one
-            ("ff", (False, True)),  # flatbed scanner
+        for device, interface, expected in (
+            ("keyboard", ("03", "01", "usbhid"), (False, False)),
+            ("all-in-one", ("07", "01", "usblp"), (True, True)),
+            ("flatbed scanner", ("ff", "ff", None), (False, True)),
+            ("scanner in use", ("ff", "ff", "usbfs"), (False, True)),
+            ("modem", ("ff", "ff", "option"), (False, False)),
+            ("phone being debugged", ("ff", "42", None), (False, False)),
         ):
-            with self.subTest(interface_class=interface_class):
-                self.assertEqual(self._detected(interface_class), expected)
+            with self.subTest(device=device):
+                self.assertEqual(self._detected(*interface), expected)
 
 
 class TestUsbDriverBindings(unittest.TestCase):

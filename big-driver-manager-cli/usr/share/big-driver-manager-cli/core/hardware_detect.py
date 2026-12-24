@@ -7,6 +7,7 @@ All detection runs in threads so the UI never blocks.
 
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -449,11 +450,11 @@ def update_peripheral_install_status(
 
     # Raises when lsusb fails: what is installed is known all the same.
     connected_ids = {(d.vendor_id, d.device_id) for d in detect_usb_devices()}
-    for group, classes in (
-        (database.printers, _PRINTER_CLASSES),
-        (database.scanners, _SCANNER_CLASSES),
+    for group, is_wanted in (
+        (database.printers, _is_printer),
+        (database.scanners, _may_be_scanner),
     ):
-        vendors = _usb_vendors_with_class(classes)
+        vendors = _usb_vendors_with(is_wanted)
         for entry in group:
             entry.detected = _match_peripheral(entry, vendors, connected_ids)
 
@@ -466,23 +467,34 @@ def update_peripheral_install_status(
     )
 
 
-# Interface classes a peripheral can show: printer, or (for scanners, which have
-# no class of their own) vendor specific.
-_PRINTER_CLASSES = frozenset({"07"})
-_SCANNER_CLASSES = frozenset({"07", "ff"})
+def _is_printer(interface: Path) -> bool:
+    return _read_sysfs(interface / "bInterfaceClass") == "07"
 
 
-def _usb_vendors_with_class(classes: frozenset[str]) -> set[str]:
-    """Vendors of the connected devices with an interface of one of *classes*.
+def _may_be_scanner(interface: Path) -> bool:
+    """Scanners have no class of their own: an all-in-one shows its printer,
+    others a vendor specific interface no kernel driver takes. Android's
+    debugging interface (subclass 42) looks the same."""
+    if _is_printer(interface):
+        return True
+    driver = interface / "driver"
+    return (
+        _read_sysfs(interface / "bInterfaceClass") == "ff"
+        and _read_sysfs(interface / "bInterfaceSubClass") != "42"
+        and (not driver.exists() or driver.resolve().name in _USB_GENERIC_DRIVERS)
+    )
+
+
+def _usb_vendors_with(is_wanted: Callable[[Path], bool]) -> set[str]:
+    """Vendors of the connected devices with an interface *is_wanted* accepts.
 
     A brand alone says nothing: Dell makes keyboards and Samsung makes phones.
     """
-    vendors: set[str] = set()
-    for interface in _USB_SYSFS.glob("*:*"):
-        if _read_sysfs(interface / "bInterfaceClass") in classes:
-            device = _USB_SYSFS / interface.name.partition(":")[0]
-            vendors.add(_read_sysfs(device / "idVendor").upper())
-    return vendors
+    return {
+        _read_sysfs(_USB_SYSFS / interface.name.partition(":")[0] / "idVendor").upper()
+        for interface in _USB_SYSFS.glob("*:*")
+        if is_wanted(interface)
+    }
 
 
 def _match_peripheral(

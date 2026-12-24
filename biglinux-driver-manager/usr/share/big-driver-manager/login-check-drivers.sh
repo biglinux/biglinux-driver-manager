@@ -102,14 +102,15 @@ if [[ -n "$ID_PATTERN" ]]; then
 fi
 
 # Devices that need no dialog: ignored by the user, or with any of the
-# packages that serve them installed.
+# packages that serve them installed. An all-in-one needs a package for its
+# printer and another for its scanner, so each category settles by itself.
 declare -A SETTLED=()
 for match in "${MATCHES[@]}"; do
-    IFS=$'\t' read -r cache_id _ _ package _ <<<"$match"
-    [[ -n "${SETTLED[$cache_id]:-}" ]] && continue
+    IFS=$'\t' read -r cache_id category _ package _ <<<"$match"
+    [[ -n "${SETTLED[$cache_id $category]:-}" ]] && continue
     if [[ -n "${BLACKLIST_SET[$cache_id]:-}" ]] ||
         "$PACMAN_BIN" -Qq "$package" &>/dev/null; then
-        SETTLED["$cache_id"]=1
+        SETTLED["$cache_id $category"]=1
     fi
 done
 
@@ -117,10 +118,10 @@ dialog_count=0
 for match in "${MATCHES[@]}"; do
     [[ $dialog_count -ge $MAX_DIALOGS ]] && break
     IFS=$'\t' read -r cache_id category driver_name package description <<<"$match"
-    [[ -n "${SETTLED[$cache_id]:-}" ]] && continue
+    [[ -n "${SETTLED[$cache_id $category]:-}" ]] && continue
     # Works with a built-in kernel driver: a printer still needs its own.
     [[ "$category" == "device-ids" && -n "${HAS_DRIVER[$cache_id]:-}" ]] && continue
-    SETTLED["$cache_id"]=1
+    SETTLED["$cache_id $category"]=1
 
     bus="${ALL_IDS[$cache_id]:-usb}"
     vid="${cache_id%%:*}"
