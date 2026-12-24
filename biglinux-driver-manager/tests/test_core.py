@@ -742,6 +742,59 @@ class TestRetryDelays(unittest.TestCase):
         self.assertEqual(BaseManager._RETRY_DELAYS, (5, 10))
 
 
+# ======================================================================
+# Obsolete Kernel Detection tests
+# ======================================================================
+
+
+class TestObsoleteKernels(unittest.TestCase):
+    """Tests for KernelManager.compute_obsolete_kernels."""
+
+    def _obsolete(self, installed, available, running):
+        from core.kernel_manager import KernelManager
+
+        return KernelManager.compute_obsolete_kernels(installed, available, running)
+
+    def test_obsolete_detected(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux510", "version": "5.10.0", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
+        self.assertEqual(len(obsolete), 1)
+        self.assertEqual(obsolete[0]["name"], "linux510")
+        self.assertTrue(obsolete[0].get("obsolete"))
+
+    def test_running_kernel_not_flagged(self):
+        """Running kernel should never be flagged obsolete even if not in repos."""
+        obsolete = self._obsolete(
+            [{"name": "linux510", "version": "5.10.0", "installed": True}],
+            [{"name": "linux612", "version": "6.12.10"}],
+            "linux510",
+        )
+        self.assertEqual(len(obsolete), 0)
+
+    def test_no_obsolete_when_all_available(self):
+        obsolete = self._obsolete(
+            [
+                {"name": "linux612", "version": "6.12.10", "installed": True},
+                {"name": "linux614", "version": "6.14.1", "installed": True},
+            ],
+            [
+                {"name": "linux612", "version": "6.12.10"},
+                {"name": "linux614", "version": "6.14.1"},
+            ],
+            "linux612",
+        )
+        self.assertEqual(len(obsolete), 0)
+
+
 class TestFilterExistingInRepos(unittest.TestCase):
     """Tests for KernelManager._filter_existing_in_repos."""
 

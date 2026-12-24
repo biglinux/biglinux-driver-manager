@@ -439,6 +439,19 @@ class TestKernelManagerExtra(unittest.TestCase):
 
         self.assertEqual(modules, ["linux619-headers", "linux619-nvidia-550xx"])
 
+    def test_obsolete_kernels_skip_running_kernel(self):
+        obsolete = self._make_manager().compute_obsolete_kernels(
+            [
+                {"name": "linux66", "version": "6.6.70-1"},
+                {"name": "linux612", "version": "6.12.10-1"},
+            ],
+            [{"name": "linux612", "version": "6.12.10-1"}],
+            "linux612",
+        )
+        self.assertEqual(len(obsolete), 1)
+        self.assertEqual(obsolete[0]["name"], "linux66")
+        self.assertTrue(obsolete[0]["obsolete"])
+
     def test_unread_repositories_make_no_kernel_obsolete(self):
         from core.kernel_manager import KernelManager
 
