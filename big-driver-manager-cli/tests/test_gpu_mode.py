@@ -1004,6 +1004,26 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(code, gpu_cli.EXIT_FAILED)
         configure.assert_not_called()
 
+    def test_failure_tells_whether_packages_changed(self):
+        before = {"nvidia-utils", "linux-big-nvidia-open", "mesa"}
+        for after, changed in (({"mesa"}, True), (before, False), (set(), False)):
+            with (
+                self.subTest(after=after),
+                patch.object(
+                    gpu_cli.gpu, "installed_packages", side_effect=[before, after]
+                ),
+                patch.object(
+                    gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]
+                ),
+                patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=4),
+                patch.object(gpu_cli, "_error") as error,
+            ):
+                self.assertEqual(gpu_cli._remove(), gpu_cli.EXIT_FAILED)
+            message = gpu_cli._(
+                "Pamac installed or removed packages, but a later step failed."
+            )
+            self.assertEqual(error.call_args.args[0] == message, changed)
+
     def test_incomplete_driver_never_reaches_pamac(self):
         plan = self._plan()
         plan.unavailable = ["linux-xanmod-nvidia-580xx"]

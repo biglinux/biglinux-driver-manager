@@ -881,6 +881,16 @@ def _configure_as_root(load: bool = True) -> int:
     return kernel_cli.elevate(command)
 
 
+def _pamac_failed(before: set[str], unchanged: str) -> None:
+    """Pamac also fails when a package's own script or a hook does, with the
+    packages already changed: only an untouched system says *unchanged*."""
+    after = gpu.installed_packages()
+    if after and after != before:
+        _error(_("Pamac installed or removed packages, but a later step failed."))
+    else:
+        _error(unchanged)
+
+
 def _install_with_pamac(args: argparse.Namespace) -> int:
     """The plan's packages, and the other NVIDIA branch's out, in one Pamac
     transaction as the calling user; then the system files as root."""
@@ -933,8 +943,9 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     if request:
         code = kernel_cli.run_pamac(request)
         if code != 0:
-            _error(
-                _("Installing the drivers failed (Pamac exit code {}).").format(code)
+            _pamac_failed(
+                installed,
+                _("Installing the drivers failed (Pamac exit code {}).").format(code),
             )
             return EXIT_FAILED
     # An open source plan loads no NVIDIA module, even one installed before.
@@ -965,8 +976,9 @@ def _remove() -> int:
         return _configure()
     code = kernel_cli.run_pamac(["remove", "--no-orphans", *packages])
     if code != 0:
-        _error(
-            _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code)
+        _pamac_failed(
+            installed,
+            _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code),
         )
         return EXIT_FAILED
     return EXIT_OK
