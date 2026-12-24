@@ -296,6 +296,46 @@ class TestCli(unittest.TestCase):
             self.assertEqual(gpu_cli._check(), 0)
         build.assert_not_called()
 
+    def test_check_follows_the_installed_branch(self):
+        """The hook warns about the installed driver's modules, not about a
+        newer branch the card also takes, and never fails."""
+        from core import gpu
+
+        pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
+        broadcom = PciDevice("0000:03:00.0", "14e4", "43b1", 0x028000)
+        chips = {
+            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1c03": gpu.NvidiaChip("1c03", "GTX 1060", "580.xx", frozenset()),
+        }
+        modules = {"linux-big-nvidia", "linux-big-nvidia-580xx"}
+        repo = {"linux-big-broadcom-wl", "nvidia-utils", *modules}
+        current, legacy = {"nvidia-utils"}, {"nvidia-580xx-utils"}
+        # Installed, cards -> the package named, or None when nothing is said
+        for name, installed, devices, said in (
+            ("kept 580xx", legacy | {"linux-big-nvidia-580xx"}, [NVIDIA], None),
+            ("no module", legacy, [NVIDIA], "linux-big-nvidia-580xx"),
+            ("no wl", current | modules, [NVIDIA, broadcom], None),
+            ("no card", current, [INTEL, broadcom], None),
+            ("another card", current, [pascal], "GPU"),
+        ):
+            with (
+                self.subTest(name),
+                patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(
+                    gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]
+                ),
+                patch.object(gpu_cli.gpu, "repo_packages", return_value=repo),
+                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=chips),
+                patch.object(gpu_cli, "_print") as printed,
+            ):
+                self.assertEqual(gpu_cli._check(), 0)
+                text = "\n".join(c.args[0] for c in printed.call_args_list)
+                if said is None:
+                    self.assertEqual(text, "")
+                else:
+                    self.assertIn(said, text)
+
     def test_install_runs_pacman_then_files_then_units(self):
         from core import gpu
 

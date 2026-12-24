@@ -1413,9 +1413,6 @@ def _boot() -> int:
     return status
 
 
-_NVIDIA_UTILS = ("nvidia-utils", "nvidia-580xx-utils", "nvidia-470xx-utils")
-
-
 def kernel_packages_missing(plan: gpu.GpuPlan, installed: set[str]) -> list[str]:
     """Driver packages a kernel of the plan still lacks (module, DKMS, headers)."""
     return [
@@ -1487,15 +1484,24 @@ def _check() -> int:
     transaction, so say which package the new kernel still needs. Silent on
     machines without the NVIDIA proprietary driver. Never fails."""
     installed = gpu.installed_packages()
-    if not any(name in installed for name in _NVIDIA_UTILS):
+    branch = gpu.installed_branch(installed)
+    devices = gpu.scan_pci()
+    if not branch or not gpu.nvidia_gpus(devices):
         return EXIT_OK
-    plan = gpu.build_plan(
-        gpu.scan_pci(),
-        gpu.installed_kernels(),
-        gpu.repo_packages(),
-        chips=gpu.load_supported_gpus(),
-        installed=installed,
-    )
+    try:
+        plan = gpu.build_plan(
+            devices,
+            gpu.installed_kernels(),
+            gpu.repo_packages(),
+            chips=gpu.load_supported_gpus(),
+            # NVIDIA's packages alone: Broadcom's are no NVIDIA module.
+            broadcom_wl_ids=set(),
+            installed=installed,
+            nvidia_branch=branch,
+        )
+    except ValueError as error:
+        _note(_("The installed NVIDIA driver cannot be set up: {}").format(error))
+        return EXIT_OK
     missing = kernel_packages_missing(plan, installed)
     if missing:
         _note(
