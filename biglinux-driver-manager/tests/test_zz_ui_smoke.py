@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import os
 import sys
 import tempfile
@@ -10,14 +11,15 @@ import threading
 import unittest
 from contextlib import ExitStack
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(
-    0,
-    os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
+APP_DIR = os.path.join(
+    os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"
 )
+sys.path.insert(0, APP_DIR)
 
 from gi_fakes import install_fake_gi, reload_ui_modules
 
@@ -916,6 +918,57 @@ class TestFailedOperationEnds(unittest.TestCase):
         self.video_mod._verified(check, "still broken", on_done)(True, None)
         self.assertTrue(ended.wait(5), "never ended")
         self.assertEqual(results, [(False, "disk error")])
+
+
+class TestVideoProblemDialog(unittest.TestCase):
+    """The login dialog lists the repair's steps, in the order they happen."""
+
+    def setUp(self):
+        reload_ui_modules()
+        path = os.path.join(APP_DIR, "video-problem-dialog.py")
+        spec = importlib.util.spec_from_file_location("video_problem_dialog", path)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+
+    def open(self, problem):
+        with patch.object(self.module.threading, "Thread"):
+            return self.module.VideoProblemWindow(None, problem)
+
+    def steps(self, window) -> list[str]:
+        icons = (
+            row._children[0]._kwargs["icon_name"] for row in window._steps._children
+        )
+        return [icon.removesuffix("-symbolic") for icon in icons]
+
+    def test_no_repair_lists_no_repair_steps(self):
+        window = self.open("nvidia-failed")
+        window._show_driver(None, "", "")
+        self.assertEqual(self.steps(window), ["dialog-error"])
+        self.assertEqual(window._steps.get_title(), "")
+        self.assertTrue(window._primary.get_sensitive())
+
+    def test_mode_setting_steps_in_order(self):
+        source = self.module.gpu_fallback.ModesetSource
+        edited = source(Path("/etc/modprobe.d/a.conf"), 3, "options")
+        boot = source(None, 0, "nvidia_drm.modeset=0")
+        last = ["dialog-password", "system-reboot"]
+        cases = (
+            ("line to edit", [edited], False, ["document-edit", *last]),
+            ("rebuild owed", [], True, last),
+            ("boot option", [boot], False, ["dialog-warning"]),
+            ("nothing left", [], False, []),
+        )
+        for name, sources, owed, expected in cases:
+            with (
+                self.subTest(name),
+                patch.object(
+                    self.module.gpu_fallback, "editable", lambda s: s is edited
+                ),
+            ):
+                window = self.open("nvidia-modeset-off")
+                window._show_sources(sources, owed)
+                self.assertEqual(self.steps(window), expected)
+                self.assertEqual(window._steps.get_visible(), bool(expected))
 
 
 class TestRebootBanner(unittest.TestCase):

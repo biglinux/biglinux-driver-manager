@@ -113,8 +113,9 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         toolbar.set_content(scrolled)
         self.set_content(toolbar)
         self.set_default_widget(self._primary)
-        # Not the selectable explanation, which would show a text cursor.
-        self.set_focus(self._primary)
+        # Not the selectable explanation, which would show a text cursor. An
+        # insensitive button cannot take the focus.
+        self.set_focus(self._later if repairable else self._primary)
 
     def _build_hero(self, title: str, body: str) -> Gtk.Box:
         """The badge, the problem's title and its explanation."""
@@ -154,22 +155,22 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         self._driver_spinner = Adw.Spinner()
         self._driver_row.add_prefix(self._driver_spinner)
         self._steps.add(self._driver_row)
-        self._steps.add(
+        self._last_steps = (
             _step_row(
                 "dialog-password-symbolic",
                 _("Asks for the administrator password"),
                 _("The initramfs is rebuilt so the next boot reads the change.")
                 if self._problem == video_problem.MODESET_OFF
                 else _("Pamac lists the packages before it changes the system."),
-            )
-        )
-        self._steps.add(
+            ),
             _step_row(
                 "system-reboot-symbolic",
                 _("Ends with a restart"),
                 _("The driver starts working once the computer restarts."),
-            )
+            ),
         )
+        for row in self._last_steps:
+            self._steps.add(row)
         return self._steps
 
     def _build_actions(self) -> Gtk.Box:
@@ -209,8 +210,9 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         out, then those it leaves (a package's file, the boot options). With
         none left to edit, an initramfs rebuild an earlier repair could not
         finish is still the repair's to do."""
-        self._driver_row.remove(self._driver_spinner)
         self._steps.remove(self._driver_row)
+        for row in self._last_steps:
+            self._steps.remove(row)
         editable = [s for s in sources if gpu_fallback.editable(s)]
         for source in editable:
             self._steps.add(
@@ -244,12 +246,31 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
                         _("A package owns that file, so the repair leaves it."),
                     )
                 )
-        self._can_repair = bool(editable) or rebuild_owed
-        if not self._can_repair:
-            self._primary.set_label(_("Open Driver Manager"))
-            self._open.set_visible(False)
-        self._primary.set_sensitive(True)
+        if editable or rebuild_owed:
+            for row in self._last_steps:
+                self._steps.add(row)
+            self._offer_repair()
+        else:
+            self._steps.set_visible(bool(sources))
+            self._offer_manager()
         return False
+
+    def _offer_repair(self) -> None:
+        self._can_repair = True
+        self._enable_primary()
+
+    def _offer_manager(self) -> None:
+        """No repair to do: what is left in the list is no step of one."""
+        self._steps.set_title("")
+        self._primary.set_label(_("Open Driver Manager"))
+        self._open.set_visible(False)
+        self._enable_primary()
+
+    def _enable_primary(self) -> None:
+        self._primary.set_sensitive(True)
+        # Unless the person moved it meanwhile.
+        if self.get_focus() is self._later:
+            self.set_focus(self._primary)
 
     def _show_driver(self, driver: VideoDriver | None, card: str, error: str) -> bool:
         self._driver = driver
@@ -264,17 +285,16 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
                 else _("No NVIDIA driver supports this video card.")
             )
             self._driver_row.set_subtitle(error)
-            self._primary.set_label(_("Open Driver Manager"))
-            self._primary.set_sensitive(True)
-            self._open.set_visible(False)
+            for row in self._last_steps:
+                self._steps.remove(row)
+            self._offer_manager()
             return False
         name = f"{driver.display_name} {driver.version}".strip()
         self._driver_row.add_prefix(Gtk.Image.new_from_icon_name("computer-symbolic"))
         self._driver_row.set_title(_("Installs the {}").format(name))
         if card:
             self._driver_row.set_subtitle(_("Recommended for {}").format(card))
-        self._can_repair = True
-        self._primary.set_sensitive(True)
+        self._offer_repair()
         return False
 
     def _on_primary(self, button: Gtk.Button) -> None:
@@ -285,7 +305,6 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         if not self._can_repair:
             self._on_open_manager(button)
             return
-        button.set_sensitive(False)
         video_problem.start_repair(
             self, self._problem, self._on_repair_done, self._driver
         )
@@ -307,11 +326,11 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
 
     def _restart_failed(self, error: str) -> bool:
         self._primary.set_sensitive(True)
+        self.set_focus(self._primary)
         present_message(self, _("Could not restart"), error)
         return False
 
     def _on_repair_done(self, success: bool, hint: str | None) -> None:
-        self._primary.set_sensitive(True)
         self._report_operation_result(
             success,
             video_problem.success_text(self._problem),
