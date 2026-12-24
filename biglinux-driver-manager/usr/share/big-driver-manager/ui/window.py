@@ -517,6 +517,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._select_sidebar_page(page_id)
 
     def _select_sidebar_page(self, page_id: str) -> None:
+        # The person's choice also says where the focus goes.
+        self._refocus_page = False
         self._sidebar_syncing = True
         try:
             for current_page, button in self._sidebar_buttons.items():

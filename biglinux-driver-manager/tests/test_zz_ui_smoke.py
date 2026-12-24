@@ -1133,6 +1133,37 @@ class TestDetectionFailure(unittest.TestCase):
         section.set_preloaded_data([running], "linux612", [])
         self.assertFalse(section._incomplete_box.get_visible())
 
+    def test_refresh_returns_the_focus_unless_the_person_navigated(self):
+        steps = {
+            "stayed": (lambda win: None, True),
+            "chose Home": (
+                lambda win: win._on_sidebar_button_toggled(
+                    win._sidebar_buttons["welcome"], "welcome"
+                ),
+                False,
+            ),
+            "followed a link": (lambda win: win._navigate_to("welcome"), False),
+            "tried again": (lambda win: win._on_retry_detection(), True),
+        }
+        for error in (None, RuntimeError("boom")):
+            for name, (step, returned) in steps.items():
+                win = build_window(self.window_mod)
+                win._select_sidebar_page("kernel")
+                home = win._sidebar_buttons["welcome"]
+                with (
+                    self.subTest(name, error=error),
+                    patch.object(win, "_start_detection"),
+                    patch.object(win._content_state, "child_focus") as child_focus,
+                ):
+                    win.refresh_data_async()
+                    win.set_focus(home)
+                    home.set_active(True)
+                    step(win)
+                    detect_without_system(
+                        win, self.window_mod, compute_obsolete_kernels=error
+                    )
+                    self.assertEqual(child_focus.called, returned)
+
     def test_queued_refresh_success_shows_pages(self):
         win = build_window(self.window_mod)
         detect_without_system(
