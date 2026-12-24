@@ -25,6 +25,10 @@ from pathlib import Path
 
 import pytest
 
+# Tests compare the program's English messages; gettext reads the language
+# from the environment when the core is imported.
+os.environ["LANGUAGE"] = "C"
+
 _CORE = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli"
 sys.path.insert(0, str(_CORE))
 # usr/bin/big-driver-manager-cli prefers $BDM_CLI_DIR to the installed core.
