@@ -89,8 +89,10 @@ the same version.
 - Lists the kernels in the repositories — LTS, standard, real-time, XanMod,
   CachyOS — with the running and installed ones marked.
 - Installs a kernel **together with its headers and every module the running
-  kernel uses** (NVIDIA, Broadcom Wi-Fi, VirtualBox…), so a new kernel never
-  boots without its drivers.
+  kernel uses** that the repositories have for it (NVIDIA, Broadcom Wi-Fi,
+  VirtualBox…). When the NVIDIA, Broadcom Wi-Fi or bbswitch module is missing,
+  a BigLinux kernel is not offered; any other kernel can be installed after a
+  warning that names the module, unless DKMS builds that driver.
 - Never removes the running kernel; reports installed kernels that left the
   repositories.
 - **Secure Boot** (BigLinux, UEFI) — enables Secure Boot with the

@@ -1291,6 +1291,58 @@ class TestBigKernel(unittest.TestCase):
         self.assertFalse(plan.allowed)
         self.assertIn("linux-big-headers", plan.blocked_reason)
 
+    def test_other_kernel_names_the_drivers_it_lacks(self):
+        nvidia = {"linux71": "7.1.8-1", "linux71-nvidia-open": "1"}
+        wifi = {"linux71": "7.1.8-1", "linux71-broadcom-wl": "1"}
+        headers = "linux618-headers"
+        extra = {"linux71-zfs": "1", "linux71-virtualbox-host-modules": "1"}
+        damaged = "error: database 'extra' is not valid\n"
+        # Installed, offered by the repositories, pacman's errors, named.
+        cases = {
+            "nvidia missing": (nvidia, [headers], "", "linux618-nvidia-open"),
+            "wifi missing": (wifi, [headers], "", "linux618-broadcom-wl"),
+            "no module package at all": (wifi, [], "", "linux618-broadcom-wl"),
+            "in the plan": (nvidia, [headers, "linux618-nvidia-open"], "", ""),
+            "no driver": ({"linux71": "7.1.8-1", **extra}, [headers], "", ""),
+            "installed already": (
+                {**wifi, "linux618-broadcom-wl": "1"},
+                [headers],
+                "",
+                "",
+            ),
+            "dkms builds it": ({**nvidia, "nvidia-dkms": "1"}, [headers], "", ""),
+            "dkms without headers": (
+                {**nvidia, "nvidia-open-dkms": "1"},
+                [],
+                "",
+                "linux618-nvidia-open",
+            ),
+            "dkms of another driver": (
+                {**wifi, "nvidia-open-dkms": "1"},
+                [headers],
+                "",
+                "linux618-broadcom-wl",
+            ),
+            "repositories unread": (nvidia, [headers], damaged, "'extra'"),
+        }
+        for name, (installed, offered, errors, named) in cases.items():
+            result = self._pacman(0 if offered else 1, "\n".join(offered), errors)
+            with (
+                self.subTest(name),
+                TemporaryDirectory() as t,
+                patch("core.kernel_manager.subprocess.run", return_value=result),
+                patch("core.package_manager._PACMAN_SYNC_DIR", Path(t) / "sync"),
+            ):
+                modules = {"7.1.8-1-MANJARO": "linux71"}
+                km = self._km(Path(t) / "modules", installed, modules)
+                km.get_running_kernel = lambda: "7.1.8-1-MANJARO"
+                plan = km.plan_kernel_install("linux618")
+                self.assertTrue(plan.allowed)
+                self.assertIn(named, plan.warning)
+                self.assertEqual(bool(plan.warning), bool(named), plan.warning)
+                if errors:
+                    self.assertNotIn("linux618-nvidia-open", plan.warning)
+
     def test_install_command_keeps_current_kernel(self):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), {}, {})

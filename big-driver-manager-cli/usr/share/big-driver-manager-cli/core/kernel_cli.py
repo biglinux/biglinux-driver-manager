@@ -449,6 +449,9 @@ def _install(args: argparse.Namespace) -> int:
 
     installed = gpu.installed_packages()
     packages = [p for p in dict.fromkeys(plan.packages) if p not in installed]
+    if not packages and plan.warning:
+        print(term.warn(plan.warning))
+        return EXIT_OK
     if not packages:
         print(
             term.ok(
@@ -461,6 +464,9 @@ def _install(args: argparse.Namespace) -> int:
 
     running = manager.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
+    if plan.warning:
+        print(term.warn(plan.warning))
+        print()
     refuse_root()
     if not confirm(_("Install these packages?"), True, args):
         print(term.info(_("Nothing was changed.")))

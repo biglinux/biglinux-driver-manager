@@ -69,6 +69,8 @@ class KernelInstallPlan:
     kernel: str
     packages: list[str] = field(default_factory=list)
     blocked_reason: str = ""
+    # What the person must know before agreeing.
+    warning: str = ""
 
     @property
     def allowed(self) -> bool:
@@ -164,7 +166,7 @@ class KernelManager(BaseManager):
         self.excluded_patterns = EXCLUDED_PATTERNS
         self._modules_dir = MODULES_DIR
         self._lts_cache_file = lts_cache_path()
-        # Why the last kernel search saw only part of the repositories.
+        # Why the last kernel or module search saw only part of the repositories.
         self.repository_errors: list[str] = []
 
         # LTS versions - lazy loaded to avoid blocking startup
@@ -640,7 +642,10 @@ class KernelManager(BaseManager):
         if not packages:
             return []
         cmd = ["pacman", "-Ssq", f"^{kernel_name}-"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
+        )
+        self.repository_errors = repository_read_errors(result.stderr)
         if result.returncode != 0:
             # Kernel has no modules at all — only the base package may exist
             return []
@@ -774,14 +779,53 @@ class KernelManager(BaseManager):
         """Return the packages to install with *kernel_name*.
 
         BigLinux kernels and their metapackages (linux-big, linux-big-lts) get
-        stricter rules (see _plan_big_kernel); other kernels keep the
-        historical best-effort module mapping.
+        stricter rules (see _plan_big_kernel); another kernel is offered
+        without the modules the repositories lack for it, with a warning.
         """
         if kernel_name.startswith(BIG_KERNEL):
             return self._plan_big_kernel(kernel_name)
-        return KernelInstallPlan(
-            kernel_name, [kernel_name] + self._get_kernel_modules(kernel_name)
-        )
+        packages = [kernel_name] + self._get_kernel_modules(kernel_name)
+        missing = self._missing_drivers(kernel_name, packages)
+        if not missing:
+            warning = ""
+        elif self.repository_errors:
+            warning = "\n".join(
+                [
+                    _(
+                        "The kernel list is incomplete: the package repositories "
+                        "could not be read."
+                    ),
+                    *self.repository_errors,
+                ]
+            )
+        else:
+            warning = _(
+                "The repositories do not have {}. Without these drivers, which "
+                "your current kernel uses, the screen or Wi-Fi may not work."
+            ).format(", ".join(missing))
+        return KernelInstallPlan(kernel_name, packages, warning=warning)
+
+    def _missing_drivers(self, kernel_name: str, packages: list[str]) -> list[str]:
+        """The driver modules the running kernel has that *kernel_name* would
+        start without: neither in *packages* nor installed, and not built by
+        DKMS, which needs the kernel's headers."""
+        running = self.get_running_kernel_package()
+        if not running:
+            return []
+        installed = {p["name"] for p in self.package_manager.get_installed_packages()}
+        present = installed.union(packages)
+        builds = f"{kernel_name}-headers" in present
+        missing = []
+        for module in self._kernel_module_packages(running):
+            suffix = module[len(running) :]
+            if not re.fullmatch(REQUIRED_MODULE_SUFFIX_RE, suffix):
+                continue
+            driver = suffix[1:].removesuffix("-open")
+            dkms = {f"{driver}-dkms", f"{driver}-open-dkms"}
+            target = f"{kernel_name}{suffix}"
+            if target not in present and not (builds and dkms & installed):
+                missing.append(target)
+        return missing
 
     def _plan_big_kernel(self, kernel_name: str) -> KernelInstallPlan:
         """A BigLinux kernel + its headers + the running kernel's modules.

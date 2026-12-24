@@ -773,13 +773,12 @@ class KernelSection(BaseSection):
         pkg_list = "\n".join(f"  • {p}" for p in packages)
         dialog = Adw.AlertDialog()
         dialog.set_heading(_("Install {}").format(kernel_name))
-        dialog.set_body(
-            _(
-                "Your current kernel stays installed; you can choose between "
-                "them in the boot menu (GRUB).\n\n"
-                "The following packages will be installed:"
-            )
+        body = _(
+            "Your current kernel stays installed; you can choose between "
+            "them in the boot menu (GRUB).\n\n"
+            "The following packages will be installed:"
         )
+        dialog.set_body(f"⚠ {plan.warning}\n\n{body}" if plan.warning else body)
 
         pkg_label = Gtk.Label(label=pkg_list)
         pkg_label.set_halign(Gtk.Align.START)

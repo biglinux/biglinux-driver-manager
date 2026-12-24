@@ -1557,6 +1557,20 @@ class TestMainLoopWork(unittest.TestCase):
                 packages = manager.remove_kernels.call_args.kwargs["packages"]
                 self.assertCountEqual(packages, [*expected, "shared-module"])
 
+    def test_install_dialog_shows_the_warning(self):
+        from core.kernel_manager import KernelInstallPlan
+
+        kernel_mod = importlib.import_module("ui.kernel_page")
+        section = kernel_mod.KernelSection()
+        for warning in ("no linux618-nvidia", ""):
+            plan = KernelInstallPlan("linux618", ["linux618"], warning=warning)
+            with patch.object(kernel_mod.Adw, "AlertDialog") as alert:
+                section._confirm_kernel_install({"name": "linux618"}, plan)
+            body = alert.return_value.set_body.call_args.args[0]
+            self.assertEqual(body.startswith("⚠"), bool(warning))
+            self.assertIn(warning, body)
+            alert.return_value.present.assert_called_once()
+
     def test_last_backup_label_counts_obsolete_kernels(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
