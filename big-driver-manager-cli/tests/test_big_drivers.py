@@ -262,17 +262,26 @@ class TestKernelInstall(unittest.TestCase):
     def test_kernel_metapackages_keep_the_big_kernel_rules(self):
         for name in ("linux-big", "linux-big-lts"):
             complete = {name, f"{name}-headers", f"{name}-nvidia-open"}
-            for case, repository, resolve_error in (
-                ("not in the repositories", set(), None),
-                ("no headers", complete - {f"{name}-headers"}, None),
-                ("no NVIDIA module", complete - {f"{name}-nvidia-open"}, None),
-                ("module still publishing", complete, "error: unresolved"),
+            for reason, repository, resolve_error in (
+                (f"{name} is not available", set(), None),
+                (
+                    f"{name}-headers is not available",
+                    complete - {f"{name}-headers"},
+                    None,
+                ),
+                (
+                    f"linux618-nvidia-open → {name}-nvidia-open",
+                    complete - {f"{name}-nvidia-open"},
+                    None,
+                ),
+                ("error: unresolved", complete, "error: unresolved"),
             ):
-                code, _out, _err, pamac, _e = self._install_metapackage(
+                code, out, _err, pamac, _e = self._install_metapackage(
                     name, repository, resolve_error
                 )
-                with self.subTest(name=name, case=case):
+                with self.subTest(name=name, reason=reason):
                     self.assertEqual(code, 1)
+                    self.assertIn(reason, out)
                     pamac.assert_not_called()
 
     def test_unknown_kernel(self):
