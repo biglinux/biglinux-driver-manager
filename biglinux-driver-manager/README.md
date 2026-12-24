@@ -1,8 +1,8 @@
+# Big Driver Manager
+
 <p align="center">
   <img src="usr/share/icons/hicolor/scalable/apps/big-driver-manager.svg" alt="Big Driver Manager" width="128" height="128">
 </p>
-
-<h1 align="center">Big Driver Manager</h1>
 
 <p align="center">
   A modern graphical tool for managing Linux kernels and Mesa video drivers on Arch-based systems.
@@ -10,11 +10,6 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/GTK-4.0-4A86CF?logo=gtk&logoColor=white" alt="GTK 4.0">
-  <img src="https://img.shields.io/badge/Adwaita-1.0-4A86CF" alt="Adwaita">
-  <img src="https://img.shields.io/badge/Platform-Arch%20Linux-1793D1?logo=archlinux&logoColor=white" alt="Arch Linux">
-  <img src="https://img.shields.io/badge/Translations-30%20languages-green" alt="30 Languages">
 </p>
 
 ---
@@ -67,7 +62,7 @@ in this repository, which this package depends on: `core/` is imported from
 `pamac-installer` as the user, for one transaction that Pamac reviews and
 confirms; what else needs root runs as `pkexec big-driver-manager-cli <verb>`.
 
-```
+```text
 usr/share/big-driver-manager/
 ├── main.py                  # Application entry point
 ├── core_path.py             # Finds the core shipped by big-driver-manager-cli
