@@ -342,6 +342,17 @@ class TestLoginCheckScript(ScriptTestCase):
         )
         self.assertEqual(len(self._check(BDM_MAX_DIALOGS="1")), 1)
 
+    def test_built_in_driver_skips_only_the_driver_rows(self):
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\n"
+            "printf '00:02.0 0300: 1234:5678\\n\\tKernel driver in use: usblp\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n1234:5678\tprinter\tb\tpb\tB\n"
+        )
+        self.assertEqual(self._check(), ["pci 1234 5678 printer b pb B"])
+
     def test_waits_for_its_dialogs(self):
         """The unit's cgroup dies with the script: a dialog still open then
         would be killed."""
