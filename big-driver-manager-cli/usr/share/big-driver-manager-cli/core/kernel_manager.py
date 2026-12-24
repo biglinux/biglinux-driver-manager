@@ -516,14 +516,6 @@ class KernelManager(BaseManager):
             kernel["optimized"] = True
             kernel["opt_level"] = match.group(1)
 
-    def get_modules_for_install(self, kernel_name: str) -> list[str]:
-        """Public entry point: list module packages to install with *kernel_name*.
-
-        Equivalent to :meth:`_get_kernel_modules`; exposed so UI code does
-        not need to touch private helpers when building the install plan.
-        """
-        return self._get_kernel_modules(kernel_name)
-
     def get_modules_for_remove(self, kernel_name: str) -> list[str]:
         """Public entry point: list installed module packages of *kernel_name*.
 
