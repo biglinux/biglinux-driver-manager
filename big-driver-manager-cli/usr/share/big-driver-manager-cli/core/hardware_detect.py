@@ -17,7 +17,7 @@ from core.driver_database import (
     PeripheralEntry,
 )
 from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _logger = get_logger("HardwareDetect")
 
@@ -34,8 +34,9 @@ class DetectedDevice:
     driver_in_use: str = ""
 
 
-def _run(args: list[str], timeout: int = 10) -> str:
-    """Run a command and return stdout, empty string on error."""
+def _run(args: list[str], timeout: int = 10, *, required: bool = False) -> str:
+    """Run a command and return stdout. A failure of an optional tool reads as
+    an empty answer; of a *required* one it raises CommandError."""
     try:
         result = subprocess.run(
             args,
@@ -46,15 +47,42 @@ def _run(args: list[str], timeout: int = 10) -> str:
             env=subprocess_env(),
             check=False,
         )
-        return result.stdout
-    except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as exc:
+    except (subprocess.TimeoutExpired, OSError) as exc:
         _logger.warning("Command %s failed: %s", args, exc)
+        if required:
+            raise CommandError(str(exc)) from exc
         return ""
+    if required and result.returncode != 0:
+        raise CommandError(
+            result.stderr.strip() or f"{' '.join(args)}: {result.returncode}"
+        )
+    return result.stdout
+
+
+_PCI_SYSFS = Path("/sys/bus/pci/devices")
+_USB_SYSFS = Path("/sys/bus/usb/devices")
+
+
+def _list_bus(args: list[str], sysfs: Path) -> str:
+    """The devices *args* lists. lspci exits 1 on a computer without a PCI bus
+    and lsusb on one without USB devices: only a bus where the kernel has
+    devices makes that a failure."""
+    try:
+        return _run(args, required=True)
+    except CommandError:
+        if sysfs.is_dir() and any(sysfs.iterdir()):
+            raise
+        return ""
+
+
+def list_pci(*options: str) -> str:
+    """lspci's output; raises CommandError when it cannot list the devices."""
+    return _list_bus(["lspci", *options], _PCI_SYSFS)
 
 
 def detect_pci_devices() -> list[DetectedDevice]:
     """Detect PCI devices using lspci -knn (includes driver binding info)."""
-    output = _run(["lspci", "-knn"])
+    output = list_pci("-knn")
     devices: list[DetectedDevice] = []
     # Line example: 00:02.0 VGA compatible controller [0300]: Intel Corp... [8086:5917]
     dev_pattern = re.compile(
@@ -82,7 +110,6 @@ def detect_pci_devices() -> list[DetectedDevice]:
     return devices
 
 
-_USB_SYSFS = Path("/sys/bus/usb/devices")
 _NET_SYSFS = Path("/sys/class/net")
 
 # Drivers that only mean "claimed by userspace", not a working kernel driver
@@ -126,7 +153,7 @@ def _usb_drivers_by_id(base: Path = _USB_SYSFS) -> dict[tuple[str, str], str]:
 
 def detect_usb_devices() -> list[DetectedDevice]:
     """Detect USB devices using lsusb, with driver bindings from sysfs."""
-    output = _run(["lsusb"])
+    output = _list_bus(["lsusb"], _USB_SYSFS)
     bound = _usb_drivers_by_id()
     devices: list[DetectedDevice] = []
     # Line example: Bus 001 Device 003: ID 0bda:8178 Realtek Semiconductor Corp. RTL8192CU ...
@@ -282,8 +309,9 @@ def check_installed_packages(
 
 
 def fetch_installed_set() -> set[str]:
-    """Run ``pacman -Qq`` once and return the set of installed package names."""
-    output = _run(["pacman", "-Qq"], timeout=10)
+    """The installed package names, from one ``pacman -Qq``; raises
+    CommandError when pacman cannot list them."""
+    output = _run(["pacman", "-Qq"], timeout=10, required=True)
     return set(output.splitlines())
 
 

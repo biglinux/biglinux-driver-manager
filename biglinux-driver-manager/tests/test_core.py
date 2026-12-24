@@ -413,6 +413,17 @@ class TestPackageManager(unittest.TestCase):
         self.assertEqual(packages[0]["version"], "6.12.10-1")
         self.assertEqual(packages[1]["name"], "mesa")
 
+    @patch("subprocess.run")
+    def test_failed_list_is_reported(self, mock_run):
+        from core.package_manager import PackageManager
+        from core.subprocess_env import CommandError
+
+        mock_run.return_value = MagicMock(
+            returncode=1, stdout="", stderr="error: could not open database\n"
+        )
+        with self.assertRaisesRegex(CommandError, "could not open database"):
+            PackageManager().get_installed_packages()
+
 
 class TestParseStatus(unittest.TestCase):
     """Tests for BaseManager._parse_status."""

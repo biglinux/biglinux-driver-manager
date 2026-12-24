@@ -3,6 +3,10 @@
 import os
 
 
+class CommandError(RuntimeError):
+    """A query failed: its empty output is no answer."""
+
+
 def subprocess_env() -> dict[str, str]:
     """Return a subprocess environment with LC_* fully pinned to C.
 

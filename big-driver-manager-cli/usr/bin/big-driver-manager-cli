@@ -43,6 +43,7 @@ from core.privileged import (
     is_root,
     mhwd_args,
 )
+from core.subprocess_env import CommandError
 
 EXIT_USAGE = 2
 
@@ -235,16 +236,23 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
     try:
-        if args.verb == "kernel":
-            return kernel_cli.run(args)
-        if args.verb == "gpu":
-            return gpu_cli.run(args)
-        if args.verb == "mesa":
-            return mesa_cli.run(args)
-        to_pamac, command = _command(args)
+        return _run(args, argv)
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
+    except CommandError as error:
+        print(term.fail(str(error)), file=sys.stderr)
+        return 1
+
+
+def _run(args: argparse.Namespace, argv: list[str]) -> int:
+    if args.verb == "kernel":
+        return kernel_cli.run(args)
+    if args.verb == "gpu":
+        return gpu_cli.run(args)
+    if args.verb == "mesa":
+        return mesa_cli.run(args)
+    to_pamac, command = _command(args)
     if args.verb == "remove":
         in_use = KernelManager().running_kernel_in(_removal_targets(args))
         if in_use:

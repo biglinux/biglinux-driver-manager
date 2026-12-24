@@ -99,6 +99,23 @@ class TestExecution(unittest.TestCase):
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
+    def test_unreadable_package_list_fails(self):
+        # Neither a list without kernels nor a traceback.
+        refused = subprocess.CompletedProcess(
+            [], 1, stdout="", stderr="error: could not open database\n"
+        )
+        for argv in (["kernel", "list"], ["mesa", "apply", "stable", "--yes"]):
+            errors = io.StringIO()
+            with (
+                self.subTest(argv=argv),
+                patch("subprocess.run", return_value=refused),
+                patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                redirect_stderr(errors),
+            ):
+                self.assertEqual(cli.main(argv), 1)
+            self.assertIn("could not open database", errors.getvalue())
+            pamac.assert_not_called()
+
     def test_recursive_removal_keeps_running_kernel(self):
         # The meta package frees the running kernel it depends on.
         freed = subprocess.CompletedProcess([], 0, stdout="linux-big\nlinux-big72\n")
