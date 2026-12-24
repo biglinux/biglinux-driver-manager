@@ -1042,7 +1042,7 @@ msgstr "לא ניתן להסיר ליבה שנמצאת בשימוש"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "This kernel is currently in use. Boot into a different kernel first."
-msgstr "ליבה זה נמצא בשימוש כרגע. אתחל לליבה אחר קודם."
+msgstr "ליבה זו נמצאת בשימוש כרגע. אתחל לליבה אחרת קודם."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -1051,7 +1051,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
-"⚠ זהו הגרעין הגיבוי האחרון שלך. אם הגרעין הפעיל ייכשל, לא יהיה לך גיבוי.\n"
+"⚠ זוהי ליבת הגיבוי האחרונה שלך. אם הליבה הפעילה תיכשל, לא יהיה לך גיבוי.\n"
 "\n"
 "החבילות הבאות יוסרו:"
 
@@ -1074,21 +1074,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "הסר ליבות מיושנות"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"להסיר את כל הליבות המיושנים?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"ליבות אלה כבר אינם מקבלים עדכוני אבטחה."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
@@ -1449,7 +1434,6 @@ msgstr ""
 "בדוק את פלט הטרמינל לפרטים."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
 
@@ -2407,7 +2391,7 @@ msgstr "אינו תואם לכרטיס הגרפיקה שלך"
 msgid "NVIDIA {} driver"
 msgstr "מנהל התקן NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2415,7 +2399,7 @@ msgstr ""
 "ליבה BigLinux (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang ThinLTO, "
 "תיקוני Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2424,11 +2408,11 @@ msgstr ""
 "ליבה BigLinux (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang ThinLTO, "
 "תיקוני Intel). הוא מותקן לצד הליבה הנוכחי שלך."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2436,7 +2420,7 @@ msgstr ""
 "הגרסה הרשמית העדכנית ביותר של Mesa, שנבנתה על ידי BigLinux עם LLVM משלה. "
 "מנהלי התקנים חדשים מוקדם יותר מהגרסה הרגילה, ללא תיקונים נוספים."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2444,54 +2428,41 @@ msgstr ""
 "הפעל מחדש. במסך הכחול, לחץ על מקש כלשהו, בחר “Enroll MOK”, “Continue” "
 "ו-“Yes”, הקלד את הסיסמה {} ובחר “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "מפעיל את Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "משבית את Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
 msgstr "לא ניתן לשנות את הגדרת Secure Boot. בדוק את פלט הטרמינל לפרטים."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "נותרו שני שלבים, כל אחד מתבצע פעם אחת בלבד:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "הפעלה"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "השבתה"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "להפעיל את Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "להשבית את Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot הוגדר. הפעל מחדש כדי לאשר את המפתח."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "הגדרת Secure Boot הוסרה."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr "הפעל את Secure Boot בהגדרות הקושחה של המחשב (UEFI), אם הוא כבוי."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2503,7 +2474,7 @@ msgstr ""
 "אם Secure Boot פעיל, כבה אותו בהגדרות הקושחה לפני ההפעלה מחדש, אחרת המחשב לא "
 "יאותחל."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2511,7 +2482,7 @@ msgstr ""
 "פעולה זו מתקינה את מנהלי האתחול החתומים במפתח של BigLinux. תפריט האתחול שלך "
 "יישאר כפי שהוא."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2519,7 +2490,7 @@ msgstr ""
 "אתחול עם Secure Boot באמצעות המפתח של BigLinux: המחשב יאתחל אז רק מנהלי "
 "אתחול וליבות עם חתימה מהימנה."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2530,7 +2501,7 @@ msgstr ""
 "אחרות, ש-Secure Boot עם המפתח של BigLinux זקוק להם. הפעל את “Allow Microsoft "
 "3rd Party UEFI CA” בהגדרות הקושחה, ולאחר מכן פתח דף זה שוב."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2538,16 +2509,22 @@ msgstr ""
 "אין בקושחה מספיק מקום פנוי להוספת המפתח של BigLinux. בדרך כלל הוא מתמלא "
 "בדוחות קריסה ישנים שהיא שומרת."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr "Secure Boot פעיל עם המפתח של BigLinux. נטענים רק מודולי ליבה חתומים."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr "Secure Boot עם המפתח של BigLinux מותקן. אם המפתח עדיין לא אושר:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2556,6 +2533,53 @@ msgstr ""
 "כאשר Secure Boot פעיל, המערכת טוענת רק מודולי ליבה חתומים: המודולים של "
 "BigLinux חתומים, ומודולים שנבנו מקומית עם DKMS אינם חתומים. גם מצב תרדמה "
 "אינו זמין."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"אף ליבה מותקנת אינה חתומה במפתח של BigLinux: כאשר Secure Boot פעיל, מחשב זה "
+"לא יאותחל. התקן את linux-big, ולאחר מכן פתח דף זה שוב."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"הגדרת Secure Boot לא הושלמה: אם הוא יופעל, מחשב זה לא יאותחל. הגדר אותו שוב."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"המפתח של BigLinux אינו רשום: המסך הכחול דולג או שהבקשה אבדה. בקש אותו שוב, "
+"ולאחר מכן הפעל מחדש ואשר אותו."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "נותר שלב אחד, שמבוצע פעם אחת בלבד:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "רק לאחר מכן הפעל את Secure Boot בהגדרות הקושחה."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"המפתח של BigLinux רשום. כדי לסיים, הפעל את Secure Boot בהגדרות הקושחה (UEFI) "
+"של המחשב."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "הגדרה מחדש"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr "Secure Boot הוגדר. הפעל מחדש ואשר את המפתח במסך הכחול."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2598,9 +2622,10 @@ msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
 msgstr ""
-"חבילות מנהל ההתקן הותקנו, אבל מודול NVIDIA והספריות שלו עדיין בגרסאות שונות,"
-" או שקושחת ה-GPU שלו עדיין חסרה."
+"חבילות מנהל ההתקן הותקנו, אבל מודול NVIDIA והספריות שלו עדיין בגרסאות שונות, "
+"או שקושחת ה-GPU שלו עדיין חסרה."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "אין מנהל התקן של NVIDIA שתומך בכרטיס המסך הזה."
@@ -2700,3 +2725,19 @@ msgstr "לא ניתן לבדוק את מנהל ההתקן המומלץ"
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "ה-initramfs נבנה מחדש כדי שהאתחול הבא יקרא את השינוי."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "רשימת הליבות אינה מלאה: לא ניתן היה לקרוא את מאגרי החבילות."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפעילה תיכשל, לא יהיה לך גיבוי.\n"
+"\n"
+"החבילות הבאות יוסרו:"

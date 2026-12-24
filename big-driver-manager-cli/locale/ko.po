@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-14 22:38-0300\n"
+"POT-Creation-Date: 2026-12-23 23:50-0300\n"
 "PO-Revision-Date: 2026-10-20 00:31-0300\n"
 "Last-Translator: AI-assisted translation\n"
 "Language-Team: none\n"
@@ -169,16 +169,6 @@ msgstr "이 컴퓨터에 필요한 드라이버"
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
 msgstr "화면을 그리는 GPU"
-
-#: usr/bin/big-driver-manager-cli
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"{} is the running kernel. Start the computer with another kernel to remove "
-"it."
-msgstr ""
-"{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu.py
 #, python-brace-format
@@ -894,6 +884,7 @@ msgid "Looking for {} in the repositories..."
 msgstr "저장소에서 {}을(를) 찾는 중..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid "No kernels found."
 msgstr "커널을 찾을 수 없습니다."
 
@@ -1101,10 +1092,24 @@ msgstr "{}은(는) 패키지 없이 설치되었습니다. 파일을 직접 제�
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "커널 목록이 완전하지 않습니다: 패키지 저장소를 읽을 수 없습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
 msgstr ""
 "이 버전의 linux-big 모듈이 아직 게시 중입니다. 몇 분 후 다시 시도하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"The repositories do not have {}. Without these drivers, which your current "
+"kernel uses, the screen or Wi-Fi may not work."
+msgstr ""
+"저장소에 없음: {}. 현재 커널이 사용하는 이 드라이버가 없으면 화면이나 Wi-Fi"
+"가 작동하지 않을 수 있습니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1131,6 +1136,23 @@ msgstr "pacman 보고:"
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{}은(는) 구성된 저장소에서 사용할 수 없습니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} is the running kernel. Start the computer with another kernel to remove "
+"it."
+msgstr ""
+"{}은(는) 실행 중인 커널입니다. 제거하려면 다른 커널로 컴퓨터를 시작하세요."
+
+#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#, python-brace-format
+msgid ""
+"{} may be the running kernel, which was updated. Restart the computer before "
+"removing it."
+msgstr ""
+"{}은(는) 업데이트된 실행 중인 커널일 수 있습니다. 제거하기 전에 컴퓨터를 다"
+"시 시작하세요."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

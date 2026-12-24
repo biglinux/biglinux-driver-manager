@@ -105,8 +105,11 @@ def _verified(
             return
 
         def run() -> None:
-            passed = check()
-            GLib.idle_add(on_done, passed, None if passed else failure)
+            try:
+                hint = None if check() else failure
+            except Exception as error:  # noqa: BLE001 - shown as the repair's result
+                hint = str(error)
+            GLib.idle_add(on_done, hint is None, hint)
 
         threading.Thread(target=run, daemon=True).start()
 

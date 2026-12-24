@@ -48,6 +48,8 @@ big-drivers gpu install                 # the drivers this machine needs
   for every module package of the running kernel (NVIDIA, Broadcom Wi-Fi,
   VirtualBox...), the same module for the new kernel. linux-big is not offered
   while a module the machine needs is missing for it, or still being published.
+  For any other kernel it names the missing NVIDIA, Broadcom Wi-Fi or bbswitch
+  module before asking, unless DKMS builds that driver.
 - It shows what it will do and asks first (`-y`/`--yes` skips the question;
   without a terminal it does nothing unless given `--yes`). Every refusal
   (the running kernel, the only kernel, a kernel installed without a package,

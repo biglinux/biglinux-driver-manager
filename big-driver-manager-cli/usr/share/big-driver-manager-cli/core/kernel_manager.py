@@ -69,10 +69,36 @@ class KernelInstallPlan:
     kernel: str
     packages: list[str] = field(default_factory=list)
     blocked_reason: str = ""
+    # What the person must know before agreeing.
+    warning: str = ""
 
     @property
     def allowed(self) -> bool:
         return not self.blocked_reason
+
+
+@dataclass(frozen=True)
+class RunningKernel:
+    """The kernel package a removal must keep, and whether it is known to be
+    the running one or only may be, after an update."""
+
+    package: str
+    certain: bool
+
+    @property
+    def refusal(self) -> str:
+        """Why it is not removed, and what lets the person remove it."""
+        text = (
+            _(
+                "{} is the running kernel. Start the computer with another kernel to remove it."
+            )
+            if self.certain
+            else _(
+                "{} may be the running kernel, which was updated. Restart the "
+                "computer before removing it."
+            )
+        )
+        return text.format(self.package)
 
 
 def lts_cache_path() -> Path:
@@ -164,7 +190,7 @@ class KernelManager(BaseManager):
         self.excluded_patterns = EXCLUDED_PATTERNS
         self._modules_dir = MODULES_DIR
         self._lts_cache_file = lts_cache_path()
-        # Why the last kernel search saw only part of the repositories.
+        # Why the last kernel or module search saw only part of the repositories.
         self.repository_errors: list[str] = []
 
         # LTS versions - lazy loaded to avoid blocking startup
@@ -209,8 +235,8 @@ class KernelManager(BaseManager):
             return ""
         return result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
 
-    def running_kernel_in(self, packages: list[str]) -> str:
-        """The running kernel's package if *packages* would remove it, else "".
+    def running_kernel_in(self, packages: list[str]) -> RunningKernel | None:
+        """The running kernel's package if *packages* would remove it.
 
         Asked two ways, so that one going wrong is not enough to remove it:
         the package that owns the running image, and the name the kernel
@@ -219,11 +245,16 @@ class KernelManager(BaseManager):
         After its update neither the image nor its directory is left and the
         name is a guess: any kernel that could be the running one is refused.
         """
-        owner = self.running_kernel_owner()
-        running = {owner, self.get_running_kernel_package()} - {""}
-        if not owner and self._running_kernel_by_directory() is None:
-            running |= self._could_be_running()
-        return min(running.intersection(packages), default="")
+        known = {self.running_kernel_owner(), self._running_kernel_by_directory()}
+        known -= {"", None}
+        for package in sorted(known.intersection(packages)):
+            return RunningKernel(package, certain=True)
+        likely = {self.get_running_kernel_package()}
+        if not known:
+            likely |= self._could_be_running()
+        for package in sorted(likely.intersection(packages)):
+            return RunningKernel(package, certain=False)
+        return None
 
     def _running_kernel_by_directory(self) -> str | None:
         """The pkgbase in the running release's own directory, the release
@@ -640,7 +671,10 @@ class KernelManager(BaseManager):
         if not packages:
             return []
         cmd = ["pacman", "-Ssq", f"^{kernel_name}-"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
+        )
+        self.repository_errors = repository_read_errors(result.stderr)
         if result.returncode != 0:
             # Kernel has no modules at all — only the base package may exist
             return []
@@ -774,14 +808,53 @@ class KernelManager(BaseManager):
         """Return the packages to install with *kernel_name*.
 
         BigLinux kernels and their metapackages (linux-big, linux-big-lts) get
-        stricter rules (see _plan_big_kernel); other kernels keep the
-        historical best-effort module mapping.
+        stricter rules (see _plan_big_kernel); another kernel is offered
+        without the modules the repositories lack for it, with a warning.
         """
         if kernel_name.startswith(BIG_KERNEL):
             return self._plan_big_kernel(kernel_name)
-        return KernelInstallPlan(
-            kernel_name, [kernel_name] + self._get_kernel_modules(kernel_name)
-        )
+        packages = [kernel_name] + self._get_kernel_modules(kernel_name)
+        missing = self._missing_drivers(kernel_name, packages)
+        if not missing:
+            warning = ""
+        elif self.repository_errors:
+            warning = "\n".join(
+                [
+                    _(
+                        "The kernel list is incomplete: the package repositories "
+                        "could not be read."
+                    ),
+                    *self.repository_errors,
+                ]
+            )
+        else:
+            warning = _(
+                "The repositories do not have {}. Without these drivers, which "
+                "your current kernel uses, the screen or Wi-Fi may not work."
+            ).format(", ".join(missing))
+        return KernelInstallPlan(kernel_name, packages, warning=warning)
+
+    def _missing_drivers(self, kernel_name: str, packages: list[str]) -> list[str]:
+        """The driver modules the running kernel has that *kernel_name* would
+        start without: neither in *packages* nor installed, and not built by
+        DKMS, which needs the kernel's headers."""
+        running = self.get_running_kernel_package()
+        if not running:
+            return []
+        installed = {p["name"] for p in self.package_manager.get_installed_packages()}
+        present = installed.union(packages)
+        builds = f"{kernel_name}-headers" in present
+        missing = []
+        for module in self._kernel_module_packages(running):
+            suffix = module[len(running) :]
+            if not re.fullmatch(REQUIRED_MODULE_SUFFIX_RE, suffix):
+                continue
+            driver = suffix[1:].removesuffix("-open")
+            dkms = {f"{driver}-dkms", f"{driver}-open-dkms"}
+            target = f"{kernel_name}{suffix}"
+            if target not in present and not (builds and dkms & installed):
+                missing.append(target)
+        return missing
 
     def _plan_big_kernel(self, kernel_name: str) -> KernelInstallPlan:
         """A BigLinux kernel + its headers + the running kernel's modules.
@@ -926,13 +999,8 @@ class KernelManager(BaseManager):
         # here (the command line checks it in kernel_cli before Pamac).
         running = self.running_kernel_in(packages)
         if running:
-            self._logger.warning("Refusing to remove the running kernel: %s", running)
-            self._output(
-                output_callback,
-                _(
-                    "{} is the running kernel. Start the computer with another kernel to remove it."
-                ).format(running),
-            )
+            self._logger.warning("Refusing to remove %s", running)
+            self._output(output_callback, running.refusal)
             if complete_callback:
                 complete_callback(False)
             return

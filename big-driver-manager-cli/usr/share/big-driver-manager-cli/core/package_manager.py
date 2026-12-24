@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _PACMAN_SYNC_DIR = Path("/var/lib/pacman/sync")
 _PACMAN_LOG = Path("/var/log/pacman.log")
@@ -177,6 +177,9 @@ class PackageManager:
 
         Returns:
             list: List of installed packages.
+
+        Raises:
+            CommandError: pacman could not list them.
         """
         with self._cache_lock:
             if self._installed_cache is None:
@@ -186,7 +189,9 @@ class PackageManager:
                 )
 
                 if result.returncode != 0:
-                    return []
+                    raise CommandError(
+                        result.stderr.strip() or f"pacman -Q: {result.returncode}"
+                    )
 
                 packages = []
                 for line in result.stdout.strip().split("\n"):

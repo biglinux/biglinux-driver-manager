@@ -109,13 +109,16 @@ class PackageOperationMixin:
         """
         if self.progress_dialog:
             self.progress_dialog.show_progress(title)
-        run(
-            status_callback=self._op_status,
-            output_callback=self._op_output,
-            complete_callback=lambda ok: GLib.idle_add(
-                self._op_complete, manager, ok, on_done
-            ),
-        )
+        try:
+            run(
+                status_callback=self._op_status,
+                output_callback=self._op_output,
+                complete_callback=lambda ok: GLib.idle_add(
+                    self._op_complete, manager, ok, on_done
+                ),
+            )
+        except Exception as error:  # noqa: BLE001 - shown in the open dialog
+            on_done(False, f"{type(error).__name__}: {error}")
 
     # ProgressDialog marshals these to the main loop itself, so they are
     # safe to call from the worker thread.
@@ -230,6 +233,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         if self._planning_button is not None:
             return
         label = button.get_label() or ""
+        focused = button.has_focus()
         self._planning_button = button
         button.set_sensitive(False)
         button.set_child(Adw.Spinner())
@@ -249,6 +253,10 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             self._planning_button = None
             button.set_label(label)
             button.set_sensitive(True)
+            # Lost while insensitive, unless the person moved it; the dialog
+            # gives it back on closing.
+            if focused and button.get_mapped() and window.focus_lost():
+                button.grab_focus()
             callback(value)
             return GLib.SOURCE_REMOVE
 

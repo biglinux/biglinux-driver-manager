@@ -42,7 +42,7 @@ button.sidebar-nav-btn:checked {
 
 button.sidebar-nav-btn:checked label,
 button.sidebar-nav-btn:checked image {
-    color: @accent_color;
+    color: color-mix(in srgb, var(--accent-color) 60%, var(--window-fg-color));
 }
 
 /* --- Intro cards (home page) -------------------------------------- */
@@ -116,44 +116,32 @@ button.sidebar-nav-btn:checked image {
     border-radius: 4px;
     padding: 2px 8px;
 }
-.badge-box.success {
-    background: alpha(#2ec27e, 0.10);
+/* The text leans toward the window's: a plain status color on its own tint
+   is hard to read at this size. */
+.badge-box.success,
+.in-use-pill {
+    background: alpha(var(--success-color), 0.12);
+    color: color-mix(in srgb, var(--success-color) 70%, var(--window-fg-color));
 }
 
 .badge-box.warning {
-    background: alpha(#e5a50a, 0.10);
+    background: alpha(var(--warning-color), 0.12);
+    color: color-mix(in srgb, var(--warning-color) 75%, var(--window-fg-color));
 }
 
 .badge-box.accent {
-    background: alpha(#3584e4, 0.10);
+    background: alpha(var(--accent-color), 0.12);
+    color: color-mix(in srgb, var(--accent-color) 50%, var(--window-fg-color));
 }
 
 .badge-box.purple {
-    background: alpha(#9141ac, 0.12);
-}
-
-.badge-box.danger {
-    background: alpha(#c01c28, 0.10);
+    background: alpha(var(--purple-3), 0.12);
+    color: color-mix(in srgb, var(--purple-1) 45%, var(--window-fg-color));
 }
 
 .badge {
     font-size: 0.8em;
     font-weight: 600;
-}
-.badge-box.success .badge {
-    color: #2ec27e;
-}
-
-.badge-box.warning .badge {
-    color: #e5a50a;
-}
-
-.badge-box.accent .badge {
-    color: #3584e4;
-}
-.badge-box.purple  .badge { color: #c061cb; }
-.badge-box.danger .badge {
-    color: #c01c28;
 }
 
 /* --- Active pill -------------------------------------------------- */
@@ -245,9 +233,6 @@ button.sidebar-nav-btn:checked image {
 .in-use-pill {
     padding: 3px 12px;
     border-radius: 99px;
-    background: linear-gradient(135deg, alpha(#2ec27e, 0.12), alpha(#2ec27e, 0.05));
-        border: 1px solid alpha(#2ec27e, 0.14);
-        color: #2ec27e;
     font-weight: 700;
     font-size: 0.85em;
 }

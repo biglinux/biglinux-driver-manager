@@ -198,6 +198,28 @@ class TestUnpluggedDevices(unittest.TestCase):
         self.assertFalse(printer.detected)
         self.assertIsNone(printer.detected_device_name)
 
+    def test_failed_usb_query_keeps_the_installed_drivers(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        printer = PeripheralEntry("brother-x", "", "brother-x")
+        scanner = PeripheralEntry("iscan", "", "iscan")
+        printer.detected = scanner.detected = True
+        printer.detected_device_name = "Brother HL-1210W"
+        database = SimpleNamespace(printers=[printer], scanners=[scanner])
+        failure = hardware_detect.CommandError("lsusb")
+        with (
+            patch.object(hardware_detect, "detect_usb_devices", side_effect=failure),
+            self.assertRaises(hardware_detect.CommandError),
+        ):
+            hardware_detect.update_peripheral_install_status(
+                database, {"brother-x", "iscan"}
+            )
+        for entry in (printer, scanner):
+            self.assertTrue(entry.installed)
+            self.assertFalse(entry.detected)
+            self.assertIsNone(entry.detected_device_name)
+
 
 class TestBaseManagerExtra(unittest.TestCase):
     def test_cli_request_uses_the_launcher(self):
@@ -560,7 +582,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         with (
             patch.object(mgr, "run_pamac_installer") as pamac,
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
         ):
             mgr.install_kernel(
                 {"name": "linux612"}, packages=["linux612", "linux612-headers"]
@@ -580,7 +602,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         modules = {"linux66": ["linux66-headers"], "linux61": ["linux61-nvidia"]}
         with (
             patch.object(mgr, "_pamac_transaction") as transaction,
-            patch.object(mgr, "running_kernel_in", return_value=""),
+            patch.object(mgr, "running_kernel_in", return_value=None),
             patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
         ):
             mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])

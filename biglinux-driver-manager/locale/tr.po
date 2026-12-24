@@ -1061,21 +1061,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Eski Çekirdekleri Kaldır"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Tüm kullanılmayan çekirdekler kaldırılsın mı?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Bu çekirdekler artık güvenlik güncellemeleri almıyor."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Tümünü Kaldır"
 
@@ -1453,7 +1438,6 @@ msgstr ""
 "Ayrıntılar için terminal çıktısını kontrol edin."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} geçişten sonra kullanılan Mesa değil."
 
@@ -2411,7 +2395,7 @@ msgstr "Grafik kartınızla uyumlu değil"
 msgid "NVIDIA {} driver"
 msgstr "NVIDIA {} sürücüsü"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2419,7 +2403,7 @@ msgstr ""
 "BigLinux çekirdeği (big-kernel), oyun ve genel kullanım için optimize "
 "edilmiş (BORE, Clang ThinLTO, Intel düzeltmeleri)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2429,11 +2413,11 @@ msgstr ""
 "edilmiş (BORE, Clang ThinLTO, Intel düzeltmeleri). Mevcut çekirdeğinizle "
 "birlikte kurulur."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2441,7 +2425,7 @@ msgstr ""
 "BigLinux tarafından kendi LLVM'siyle derlenen en son resmi Mesa sürümü. Yeni "
 "sürücüler normal sürümden daha erken, ek yama olmadan."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2449,15 +2433,15 @@ msgstr ""
 "Yeniden başlatın. Mavi ekranda bir tuşa basın, “Enroll MOK”, “Continue” ve "
 "“Yes” seçeneklerini seçin, {} parolasını yazın ve “Reboot” seçeneğini seçin."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Secure Boot etkinleştiriliyor"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Secure Boot devre dışı bırakılıyor"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2465,41 +2449,27 @@ msgstr ""
 "Secure Boot yapılandırması değiştirilemedi. Detaylar için terminal çıktısını "
 "kontrol edin."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Her biri yalnızca bir kez yapılacak iki adım kaldı:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Etkinleştir"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Devre dışı bırak"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Secure Boot etkinleştirilsin mi?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Secure Boot devre dışı bırakılsın mı?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot yapılandırıldı. Anahtarı onaylamak için yeniden başlatın."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Secure Boot yapılandırması kaldırıldı."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Kapalıysa, bilgisayarın firmware ayarlarından (UEFI) Secure Boot'u açın."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2511,7 +2481,7 @@ msgstr ""
 "Secure Boot açıksa, yeniden başlatmadan önce firmware ayarlarından kapatın, "
 "aksi halde bilgisayar başlamaz."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2519,7 +2489,7 @@ msgstr ""
 "Bu işlem, BigLinux anahtarıyla imzalanmış önyükleyicileri yükler. Önyükleme "
 "menünüz olduğu gibi kalır."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2527,7 +2497,7 @@ msgstr ""
 "BigLinux anahtarıyla Secure Boot ile başlatın: bilgisayar bundan sonra "
 "yalnızca güvenilir imzaya sahip önyükleyicileri ve çekirdekleri başlatır."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2539,7 +2509,7 @@ msgstr ""
 "için bu gereklidir. Firmware ayarlarından “Allow Microsoft 3rd Party UEFI "
 "CA” seçeneğini açın, ardından bu sayfayı yeniden açın."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2547,18 +2517,24 @@ msgstr ""
 "Firmware'de BigLinux anahtarını eklemek için yeterli boş alan yok. Bu alanı "
 "genellikle firmware'in sakladığı eski çökme raporları doldurur."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot, BigLinux anahtarıyla açık. Yalnızca imzalı çekirdek modülleri "
 "yüklenir."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr "BigLinux anahtarıyla Secure Boot kurulu. Anahtar henüz onaylanmadıysa:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2567,6 +2543,56 @@ msgstr ""
 "Secure Boot açıkken sistem yalnızca imzalı çekirdek modüllerini yükler: "
 "BigLinux modülleri imzalıdır, DKMS ile yerel olarak derlenen modüller "
 "değildir. Hazırda bekletme de kullanılamaz."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Kurulu çekirdeklerin hiçbiri BigLinux anahtarıyla imzalı değil: Secure Boot "
+"açıkken bu bilgisayar başlamaz. linux-big paketini kurun, ardından bu "
+"sayfayı yeniden açın."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot tam olarak ayarlanmadı: açık olursa bu bilgisayar başlamaz. "
+"Yeniden ayarlayın."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"BigLinux anahtarı kayıtlı değil: mavi ekran atlandı veya istek kayboldu. "
+"Yeniden istekte bulunun, ardından yeniden başlatıp onaylayın."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Yalnızca bir kez yapılan tek bir adım kaldı:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Secure Boot'u firmware ayarlarından ancak bundan sonra açın."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"BigLinux anahtarı kayıtlı. Tamamlamak için bilgisayarın firmware "
+"ayarlarından (UEFI) Secure Boot'u açın."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Yeniden ayarla"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot ayarlandı. Yeniden başlatın ve anahtarı mavi ekranda onaylayın."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2578,8 +2604,7 @@ msgstr "Sürücüyü onar"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "NVIDIA driver repaired. Restart the computer to use it."
-msgstr ""
-"NVIDIA sürücüsü onarıldı. Kullanmak için bilgisayarı yeniden başlatın."
+msgstr "NVIDIA sürücüsü onarıldı. Kullanmak için bilgisayarı yeniden başlatın."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Repairing the driver failed."
@@ -2610,9 +2635,10 @@ msgid ""
 "The driver packages were installed, but the NVIDIA module and its libraries "
 "are still different versions, or its GPU firmware is still missing."
 msgstr ""
-"Sürücü paketleri yüklendi, ancak NVIDIA modülü ile kütüphaneleri hâlâ farklı"
-" sürümlerde veya GPU firmware dosyaları hâlâ eksik."
+"Sürücü paketleri yüklendi, ancak NVIDIA modülü ile kütüphaneleri hâlâ farklı "
+"sürümlerde veya GPU firmware dosyaları hâlâ eksik."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Bu ekran kartını destekleyen bir NVIDIA sürücüsü yok."
@@ -2699,8 +2725,8 @@ msgid ""
 "The repositories have newer versions of {}: update the system first, then "
 "repair the driver."
 msgstr ""
-"Depolarda {} için daha yeni sürümler var: önce sistemi güncelleyin, ardından"
-" sürücüyü onarın."
+"Depolarda {} için daha yeni sürümler var: önce sistemi güncelleyin, ardından "
+"sürücüyü onarın."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
@@ -2712,4 +2738,22 @@ msgstr "Önerilen sürücü denetlenemedi"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "initramfs yeniden oluşturulur, böylece sonraki önyükleme değişikliği okur."
+msgstr ""
+"initramfs yeniden oluşturulur, böylece sonraki önyükleme değişikliği okur."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Çekirdek listesi eksik: paket depoları okunamadı."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Bunlar son yedek çekirdeklerinizdir. Çalışan çekirdek başarısız olursa, "
+"geri dönüşünüz olmaz.\n"
+"\n"
+"Aşağıdaki paketler kaldırılacak:"

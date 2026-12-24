@@ -19,6 +19,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.gpu import detect_virtualization
 from core.gpu_drivers import GpuDriverManager, VideoDriver
+from core.hardware_detect import list_pci
 from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
 from core.subprocess_env import subprocess_env
@@ -247,7 +248,8 @@ class MesaSection(BaseSection):
 
     @staticmethod
     def _detect_gpu_info() -> dict:
-        """Detect GPU hardware and NVIDIA proprietary driver status."""
+        """Detect GPU hardware and NVIDIA proprietary driver status. Raises
+        CommandError when lspci cannot list the hardware."""
         env = subprocess_env()
         info: dict = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
 
@@ -281,36 +283,23 @@ class MesaSection(BaseSection):
         except OSError:
             pass
 
-        try:
-            result = subprocess.run(
-                ["lspci"],
-                capture_output=True,
-                text=True,
-                env=env,
-                timeout=10,
-                check=False,
-            )
-            for line in result.stdout.splitlines():
-                low = line.lower()
-                if (
-                    "vga" in low
-                    or "3d controller" in low
-                    or "display controller" in low
-                ):
-                    parts = line.split(": ", 1)
-                    name = parts[1] if len(parts) > 1 else line
-                    is_nvidia = "nvidia" in name.lower()
-                    is_intel = "intel" in name.lower()
-                    gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
-                    if is_intel:
-                        gpu_entry["intel_gen"] = _intel_gen_from_name(name)
-                    info["gpus"].append(gpu_entry)
-        except OSError:
-            pass
+        for line in list_pci().splitlines():
+            low = line.lower()
+            if "vga" in low or "3d controller" in low or "display controller" in low:
+                parts = line.split(": ", 1)
+                name = parts[1] if len(parts) > 1 else line
+                is_nvidia = "nvidia" in name.lower()
+                is_intel = "intel" in name.lower()
+                gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
+                if is_intel:
+                    gpu_entry["intel_gen"] = _intel_gen_from_name(name)
+                info["gpus"].append(gpu_entry)
 
         return info
 
-    def _update_gpu_card(self, gpu_info: dict) -> None:
+    def _update_gpu_card(
+        self, gpu_info: dict, video_drivers: list[VideoDriver]
+    ) -> None:
         """Update the GPU info label and NVIDIA description in the header."""
         gpus = gpu_info["gpus"]
         if not gpus:
@@ -318,24 +307,12 @@ class MesaSection(BaseSection):
             self._nvidia_desc_label.set_visible(False)
             return
 
-        has_nvidia = any(gpu["nvidia"] for gpu in gpus)
         nvidia_active = gpu_info["nvidia_loaded"] and gpu_info["nvidia_pkg"]
-
-        # Show NVIDIA proprietary install suggestion only when:
-        # - NVIDIA GPU detected AND driver NOT installed
-        # - AND GPU is series 500+ (check lspci name for GeForce x5xx+)
-        show_nvidia_hint = False
-        if has_nvidia and not nvidia_active:
-            for gpu in gpus:
-                if gpu["nvidia"]:
-                    # Match series numbers like 500, 1050, 2060, 3070, 4090, 5090 etc.
-                    m = re.search(r"\b(\d{3,4})\b", gpu["name"])
-                    if m:
-                        series = int(m.group(1))
-                        if series >= 500:
-                            show_nvidia_hint = True
-                            break
-        self._nvidia_desc_label.set_visible(show_nvidia_hint)
+        self._nvidia_desc_label.set_visible(
+            not nvidia_active
+            and any(gpu["nvidia"] for gpu in gpus)
+            and any(d.is_nvidia and d.compatible for d in video_drivers)
+        )
 
         lines: list[str] = [
             "<b>" + GLib.markup_escape_text(_("Detected graphics cards:")) + "</b>"
@@ -370,7 +347,7 @@ class MesaSection(BaseSection):
         video_drivers: list[VideoDriver],
     ) -> bool:
         self._hide_loading()
-        self._update_gpu_card(gpu_info)
+        self._update_gpu_card(gpu_info, video_drivers)
         self._gpu_vendors = self._extract_gpu_vendors(gpu_info)
         self._intel_gens = _intel_generations(gpu_info)
         # Detect active Mesa variant for package compatibility
@@ -657,12 +634,19 @@ class MesaSection(BaseSection):
         inner.append(hdr_row)
 
         help_lbl = Gtk.Label()
-        help_lbl.set_text(
-            _(
-                "Official closed-source driver with the best performance "
-                "for gaming, AI, and professional workloads."
+        if (
+            "nvidia" in self._gpu_vendors
+            and nvidia_drv
+            and not any(d.compatible for d in nvidia_drv)
+        ):
+            help_lbl.set_text(_("No NVIDIA driver supports this video card."))
+        else:
+            help_lbl.set_text(
+                _(
+                    "Official closed-source driver with the best performance "
+                    "for gaming, AI, and professional workloads."
+                )
             )
-        )
         help_lbl.set_wrap(True)
         help_lbl.set_xalign(0)
         help_lbl.add_css_class("dim-label")

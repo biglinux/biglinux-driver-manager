@@ -943,7 +943,7 @@ msgstr "Последнее резервное ядро"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "At least one backup kernel must remain installed"
-msgstr "Хотя бы одно резервное ядро ​​должно оставаться установленным."
+msgstr "Хотя бы одно резервное ядро должно оставаться установленным"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Not removable here"
@@ -1093,21 +1093,6 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove Obsolete Kernels"
 msgstr "Удалить устаревшие ядра"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Удалить все устаревшие ядра?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Эти ядра больше не получают обновления безопасности."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
@@ -1491,7 +1476,6 @@ msgstr ""
 "Проверьте вывод терминала для подробностей."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} не является используемым Mesa после переключения."
 
@@ -2465,7 +2449,7 @@ msgstr "Несовместим с вашей видеокартой"
 msgid "NVIDIA {} driver"
 msgstr "Драйвер NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2473,7 +2457,7 @@ msgstr ""
 "Ядро BigLinux (big-kernel), оптимизированное для игр и общего использования "
 "(BORE, Clang ThinLTO, исправления для Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2483,11 +2467,11 @@ msgstr ""
 "(BORE, Clang ThinLTO, исправления для Intel). Устанавливается вместе с вашим "
 "текущим ядром."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2495,7 +2479,7 @@ msgstr ""
 "Последний официальный выпуск Mesa, собранный BigLinux с собственным LLVM. "
 "Новые драйверы раньше, чем в обычном выпуске, без дополнительных патчей."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2503,15 +2487,15 @@ msgstr ""
 "Перезагрузите компьютер. На синем экране нажмите любую клавишу, выберите "
 "“Enroll MOK”, “Continue” и “Yes”, введите пароль {} и выберите “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "Включение Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "Отключение Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2519,42 +2503,27 @@ msgstr ""
 "Не удалось изменить настройку Secure Boot. Подробности смотрите в выводе "
 "терминала."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Осталось два шага, каждый выполняется только один раз:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Включить"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Отключить"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Включить Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Отключить Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "Secure Boot настроен. Перезагрузите компьютер, чтобы подтвердить ключ."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Настройка Secure Boot удалена."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Включите Secure Boot в настройках прошивки компьютера (UEFI), если он "
-"отключён."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2566,7 +2535,7 @@ msgstr ""
 "Если Secure Boot включён, отключите его в настройках прошивки перед "
 "перезагрузкой, иначе компьютер не запустится."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2574,7 +2543,7 @@ msgstr ""
 "Будут установлены загрузчики, подписанные ключом BigLinux. Меню загрузки "
 "останется без изменений."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2582,7 +2551,7 @@ msgstr ""
 "Запуск с Secure Boot на ключе BigLinux: компьютер будет запускать только "
 "загрузчики и ядра с доверенной подписью."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2594,7 +2563,7 @@ msgstr ""
 "“Allow Microsoft 3rd Party UEFI CA” в настройках прошивки, затем снова "
 "откройте эту страницу."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2602,18 +2571,25 @@ msgstr ""
 "В прошивке недостаточно свободного места, чтобы добавить ключ BigLinux. "
 "Обычно его занимают старые отчёты о сбоях, которые она хранит."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "Secure Boot включён с ключом BigLinux. Загружаются только подписанные модули "
 "ядра."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot с ключом BigLinux установлен. Если ключ ещё не подтверждён:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2622,6 +2598,58 @@ msgstr ""
 "При включённом Secure Boot система загружает только подписанные модули ядра: "
 "модули BigLinux подписаны, а собранные локально с помощью DKMS — нет. "
 "Гибернация также недоступна."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Ни одно установленное ядро не подписано ключом BigLinux: с включённым Secure "
+"Boot этот компьютер не запустился бы. Установите linux-big, затем снова "
+"откройте эту страницу."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot настроен не полностью: если его включить, этот компьютер не "
+"запустится. Настройте его заново."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"Ключ BigLinux не зарегистрирован: синий экран был пропущен или запрос "
+"потерялся. Создайте запрос ещё раз, затем перезагрузите компьютер и "
+"подтвердите ключ."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Остался один шаг, который выполняется только один раз:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Только после этого включите Secure Boot в настройках прошивки."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"Ключ BigLinux зарегистрирован. Чтобы завершить, включите Secure Boot в "
+"настройках прошивки компьютера (UEFI)."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Настроить заново"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot настроен. Перезагрузите компьютер и подтвердите ключ на синем "
+"экране."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2668,6 +2696,7 @@ msgstr ""
 "Пакеты драйвера установлены, но модуль NVIDIA и его библиотеки по-прежнему "
 "разных версий или прошивка GPU всё ещё отсутствует."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Ни один драйвер NVIDIA не поддерживает эту видеокарту."
@@ -2770,3 +2799,20 @@ msgstr "Не удалось проверить рекомендуемый дра
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs пересобирается, чтобы следующая загрузка учла изменение."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Список ядер неполный: не удалось прочитать репозитории пакетов."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Это ваши последние резервные ядра. Если текущее ядро выйдет из строя, у "
+"вас не будет запасного варианта.\n"
+"\n"
+"Следующие пакеты будут удалены:"

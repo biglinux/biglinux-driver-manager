@@ -92,11 +92,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         )
         self._intro_row.append(drivers_card)
 
+        self._build_problem_card()
+
         # Alert container (populated dynamically)
         self._alert_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self._content_box.append(self._alert_box)
 
-        self._build_problem_card()
         self._build_rec_card()
 
     def _build_problem_card(self) -> None:
@@ -465,14 +466,18 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         alert_type: str = "warning",
         action_label: str = "",
         action_page: str = "",
+        on_action: Callable[[], None] | None = None,
     ) -> None:
-        """Add an inline alert card."""
+        """Add an inline alert card. Its button opens *action_page*, or runs
+        *on_action*."""
+        if action_page:
+            on_action = partial(self._on_navigate, action_page)
         self._alerts.append(
             {
                 "message": message,
                 "type": alert_type,
                 "action_label": action_label,
-                "action_page": action_page,
+                "on_action": on_action,
             }
         )
         self._rebuild_alerts()
@@ -528,6 +533,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         """Drop all alerts before the dashboard is repopulated (refresh)."""
         self._alerts.clear()
         self._rebuild_alerts()
+
+    def show_checking(self) -> None:
+        """The wait again, while a failed detection is repeated."""
+        self._spinner.set_spinning(True)
+        self._content_box.set_visible(False)
+        self._loading_box.set_visible(True)
 
     def update_banner(self) -> None:
         """Reveal content after detection finishes."""
@@ -737,7 +748,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             lbl.set_hexpand(True)
             card.append(lbl)
 
-            if alert["action_label"] and alert["action_page"]:
+            if alert["action_label"] and alert["on_action"]:
                 btn = Gtk.Button(label=alert["action_label"])
                 btn.add_css_class("suggested-action")
                 btn.add_css_class("pill")
@@ -746,8 +757,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
                     [Gtk.AccessibleProperty.LABEL],
                     [alert["action_label"]],
                 )
-                page = alert["action_page"]
-                btn.connect("clicked", lambda _, p=page: self._on_navigate(p))
+                btn.connect("clicked", lambda _, run=alert["on_action"]: run())
                 card.append(btn)
 
             self._alert_box.append(card)

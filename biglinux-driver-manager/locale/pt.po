@@ -1087,21 +1087,6 @@ msgid "Remove Obsolete Kernels"
 msgstr "Remover kernels obsoletos"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid ""
-"Remove all obsolete kernels?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"These kernels no longer receive security updates."
-msgstr ""
-"Remover todos os kernels obsoletos?\n"
-"\n"
-"<b>{}</b>\n"
-"\n"
-"Estes kernels não recebem mais atualizações de segurança."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid "Remove All"
 msgstr "Remover todos"
 
@@ -1482,7 +1467,6 @@ msgstr ""
 "Verifique a saída do terminal para detalhes."
 
 #: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} não é o Mesa em uso após a troca."
 
@@ -2452,7 +2436,7 @@ msgstr "Não é compatível com a sua placa gráfica"
 msgid "NVIDIA {} driver"
 msgstr "controlador NVIDIA {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py:84
+#: usr/share/big-driver-manager/ui/kernel_card_builder.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2460,7 +2444,7 @@ msgstr ""
 "Kernel BigLinux (big-kernel), otimizado para jogos e uso geral (BORE, Clang "
 "ThinLTO, correções para Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py:460
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2470,11 +2454,11 @@ msgstr ""
 "Clang ThinLTO, correções para Intel). É instalado juntamente com o seu "
 "kernel atual."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:310
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid "BigLinux"
 msgstr "BigLinux"
 
-#: usr/share/big-driver-manager/ui/mesa_data.py:311
+#: usr/share/big-driver-manager/ui/mesa_data.py
 msgid ""
 "The latest official Mesa release, built by BigLinux with its own LLVM. New "
 "drivers sooner than the regular release, without extra patches."
@@ -2483,7 +2467,7 @@ msgstr ""
 "próprio LLVM. Controladores novos mais cedo do que na versão habitual, sem "
 "correções adicionais."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:40
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2491,15 +2475,15 @@ msgstr ""
 "Reinicie. No ecrã azul, prima uma tecla, escolha “Enroll MOK”, “Continue” e "
 "“Yes”, introduza a palavra-passe {} e escolha “Reboot”."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enabling Secure Boot"
 msgstr "A ativar o Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:197
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disabling Secure Boot"
 msgstr "A desativar o Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:215
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Could not change the Secure Boot setup. Check the terminal output for "
 "details."
@@ -2507,42 +2491,27 @@ msgstr ""
 "Não foi possível alterar a configuração do Secure Boot. Verifique a saída do "
 "terminal para mais detalhes."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:56
-msgid "Two steps are left, each done only once:"
-msgstr "Faltam dois passos, cada um feito apenas uma vez:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable"
 msgstr "Ativar"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:147
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Desativar"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:161
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "Ativar o Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:175
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Desativar o Secure Boot?"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:212
-msgid "Secure Boot is set up. Restart to confirm the key."
-msgstr "O Secure Boot está configurado. Reinicie para confirmar a chave."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:214
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Configuração do Secure Boot removida."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:59
-msgid ""
-"Turn on Secure Boot in the computer's firmware settings (UEFI), if it is off."
-msgstr ""
-"Ative o Secure Boot nas definições de firmware do computador (UEFI), caso "
-"esteja desativado."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py:177
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This removes the BigLinux boot loaders.\n"
 "\n"
@@ -2554,7 +2523,7 @@ msgstr ""
 "Se o Secure Boot estiver ativo, desative-o nas definições do firmware antes "
 "de reiniciar, caso contrário o computador não arrancará."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:157
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This installs the boot loaders signed with the BigLinux key. Your boot menu "
 "stays as it is."
@@ -2562,7 +2531,7 @@ msgstr ""
 "Isto instala os gestores de arranque assinados com a chave do BigLinux. O "
 "seu menu de arranque mantém-se como está."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:49
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Start with Secure Boot using the BigLinux key: the computer then only starts "
 "boot loaders and kernels with a trusted signature."
@@ -2570,7 +2539,7 @@ msgstr ""
 "Arrancar com Secure Boot usando a chave do BigLinux: o computador passa a "
 "arrancar apenas gestores de arranque e kernels com assinatura fidedigna."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:55
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "This computer's firmware does not accept boot loaders signed by Microsoft "
 "for other systems, which Secure Boot with the BigLinux key needs. Turn on "
@@ -2582,7 +2551,7 @@ msgstr ""
 "BigLinux precisa. Ative “Allow Microsoft 3rd Party UEFI CA” nas definições "
 "do firmware e depois volte a abrir esta página."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:62
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The firmware does not have enough free space to add the BigLinux key. Old "
 "crash reports it keeps usually fill it."
@@ -2591,18 +2560,26 @@ msgstr ""
 "BigLinux. Normalmente está ocupado por relatórios de falhas antigos que o "
 "firmware guarda."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:79
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
 "O Secure Boot está ativo com a chave do BigLinux. Só são carregados módulos "
 "do kernel assinados."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:112
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"O Secure Boot com a chave do BigLinux está instalado. Se a chave ainda não "
+"foi confirmada:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
 msgstr "Secure Boot"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py:178
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
@@ -2611,6 +2588,56 @@ msgstr ""
 "Com o Secure Boot ativo, o sistema só carrega módulos do kernel assinados: "
 "os do BigLinux estão assinados, os módulos compilados localmente com DKMS "
 "não. A hibernação também fica indisponível."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Nenhum kernel instalado está assinado com a chave do BigLinux: com o Secure "
+"Boot ativo, este computador não arrancaria. Instale o linux-big e depois "
+"volte a abrir esta página."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"O Secure Boot não ficou totalmente configurado: se estivesse ativo, este "
+"computador não arrancaria. Configure-o novamente."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request it again, then restart and confirm it."
+msgstr ""
+"A chave do BigLinux não está registada: o ecrã azul foi ignorado ou o pedido "
+"perdeu-se. Volte a fazer o pedido, depois reinicie e confirme a chave."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Falta um passo, feito uma única vez:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Só depois ative o Secure Boot nas definições do firmware."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"A chave do BigLinux está registada. Para concluir, ative o Secure Boot nas "
+"definições do firmware (UEFI) do computador."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Configurar novamente"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"O Secure Boot está configurado. Reinicie e confirme a chave no ecrã azul."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2657,6 +2684,7 @@ msgstr ""
 "bibliotecas continuam em versões diferentes, ou o firmware da GPU continua "
 "em falta."
 
+#: usr/share/big-driver-manager/ui/mesa_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "No NVIDIA driver supports this video card."
 msgstr "Nenhum controlador NVIDIA suporta esta placa gráfica."
@@ -2724,8 +2752,7 @@ msgstr ""
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
-msgstr ""
-"Esse ficheiro pertence a um pacote, por isso a reparação não lhe mexe."
+msgstr "Esse ficheiro pertence a um pacote, por isso a reparação não lhe mexe."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "{path} turns it off on line {line}"
@@ -2746,8 +2773,8 @@ msgid ""
 "The repositories have newer versions of {}: update the system first, then "
 "repair the driver."
 msgstr ""
-"Os repositórios têm versões mais recentes de {}: atualize primeiro o sistema"
-" e depois repare o controlador."
+"Os repositórios têm versões mais recentes de {}: atualize primeiro o sistema "
+"e depois repare o controlador."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
@@ -2759,4 +2786,24 @@ msgstr "Não foi possível verificar o controlador recomendado"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
-msgstr "O initramfs é reconstruído para que o próximo arranque leia a alteração."
+msgstr ""
+"O initramfs é reconstruído para que o próximo arranque leia a alteração."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr ""
+"A lista de kernels está incompleta: não foi possível ler os repositórios de "
+"pacotes."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"⚠ These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback.\n"
+"\n"
+"The following packages will be removed:"
+msgstr ""
+"⚠ Estes são os seus últimos kernels de reserva. Se o kernel em execução "
+"falhar, ficará sem alternativa.\n"
+"\n"
+"Serão removidos os seguintes pacotes:"

@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from core import gpu_cli, kernel_cli, term
-from core.kernel_manager import KernelInstallPlan
+from core.kernel_manager import KernelInstallPlan, RunningKernel
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLI = REPO_ROOT / "usr" / "bin" / "big-driver-manager-cli"
@@ -33,8 +33,9 @@ class FakeKernels:
     """KernelManager with a fixed machine: linux-big running, linux618
     installed, linux66 obsolete, linux612 available."""
 
-    def __init__(self, plan=None):
+    def __init__(self, plan=None, certain=True):
         self.plan = plan
+        self.certain = certain
         self.installed = [
             {
                 "name": "linux-big",
@@ -68,7 +69,7 @@ class FakeKernels:
 
     def running_kernel_in(self, packages):
         running = self.get_running_kernel_package()
-        return running if running in packages else ""
+        return RunningKernel(running, self.certain) if running in packages else None
 
     def get_installed_kernels(self):
         return [dict(k) for k in self.installed]
@@ -189,6 +190,35 @@ class TestKernelInstall(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         pamac.assert_not_called()
+
+    def test_warning_comes_before_the_question(self):
+        packages = ["linux618", "linux618-headers"]
+        plan = KernelInstallPlan("linux618", packages, warning="no linux618-nvidia")
+        for yes, answer in ((True, None), (False, "n")):
+            asked = []
+
+            def ask(prompt, asked=asked, answer=answer):
+                asked.append(kernel_cli.sys.stdout.getvalue())
+                return answer
+
+            with self.subTest(yes=yes), patch("builtins.input", ask):
+                _code, out, _err, _p, _e = _run(
+                    kernel_cli._install,
+                    _args(name="linux618", yes=yes),
+                    FakeKernels(plan),
+                    stdin_tty=True,
+                )
+                self.assertIn("no linux618-nvidia", out)
+                self.assertTrue(all("no linux618-nvidia" in text for text in asked))
+                self.assertEqual(len(asked), 0 if yes else 1)
+        _code, out, _err, _p, _e = _run(
+            kernel_cli._install,
+            _args(name="linux618"),
+            FakeKernels(plan),
+            installed=packages,
+        )
+        self.assertIn("no linux618-nvidia", out)
+        self.assertNotIn("all its modules", out)
 
     def test_blocked_plan_is_refused(self):
         plan = KernelInstallPlan("linux-big", ["linux-big"], "modules still publishing")
@@ -400,11 +430,16 @@ class TestKernelRemove(unittest.TestCase):
         pamac.assert_not_called()
 
     def test_never_the_running_kernel(self):
-        code, _out, _err, pamac, _e = _run(
-            kernel_cli._remove, _args(name="linux-big", yes=True), FakeKernels()
-        )
-        self.assertEqual(code, 1)
-        pamac.assert_not_called()
+        for certain in (True, False):
+            code, _out, err, pamac, _e = _run(
+                kernel_cli._remove,
+                _args(name="linux-big", yes=True),
+                FakeKernels(certain=certain),
+            )
+            with self.subTest(certain=certain):
+                self.assertEqual(code, 1)
+                self.assertIn(RunningKernel("linux-big", certain).refusal, err)
+                pamac.assert_not_called()
 
     def test_kernel_metapackage_is_no_kernel(self):
         manager = FakeKernels()
