@@ -997,6 +997,149 @@ class TestBigKernel(unittest.TestCase):
             km.get_running_kernel = lambda: "7.2.15-1-big"
             self.assertEqual(km.get_running_kernel_package(), "linux-big72")
 
+    def test_running_series_told_after_its_update(self):
+        """Updated and not restarted: the running release has no directory and
+        no installed version, only its series."""
+        installed = {
+            "linux-big72": "7.2.15-7",
+            "linux-big73": "7.3.11-1",
+            "linux73": "7.3.9-1",
+        }
+        modules = {"7.2.15-7-big": "linux-big72", "7.3.11-1-big": "linux-big73"}
+        for running, package in (
+            ("7.3.9-2-big", "linux-big73"),
+            ("7.2.14-1-big", "linux-big72"),
+            ("7.4.0-1-big", ""),
+        ):
+            with TemporaryDirectory() as t, self.subTest(running=running):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+                with patch.object(km, "running_kernel_owner", return_value=""):
+                    self.assertEqual(
+                        km.running_kernel_in(["linux-big72", "linux-big73"]), package
+                    )
+
+    # release running, installed kernels, the running one; each updated and not
+    # restarted, unless its version is the release's.
+    RUNNING = (
+        (
+            "7.3.9-1-MANJARO",
+            {"linux-big73": "7.3.9-2", "linux73": "7.3.11-1"},
+            "linux73",
+        ),
+        (
+            "6.18.8-1-rt2-MANJARO",
+            {"linux618": "6.18.8-1", "linux618-rt": "6.18.9_rt3-1"},
+            "linux618-rt",
+        ),
+        (
+            "7.2.8-1-comm",
+            {"linux72": "7.2.8-1", "linux72-comm": "7.2.9-1"},
+            "linux72-comm",
+        ),
+        (
+            "7.3.8-zen1-1-zen",
+            {"linux": "7.3.8-1", "linux-zen": "7.3.9.zen1-1"},
+            "linux-zen",
+        ),
+        ("6.18.5-1-lts", {"linux": "7.3.9-1", "linux-lts": "6.18.6-1"}, "linux-lts"),
+        ("7.3.1-1-MANJARO", {"linux73": "7.3.11-1", "linux74": "7.4.1-1"}, "linux73"),
+        (
+            "7.3.9-1-custom",
+            {"linux-mine": "7.3.9-2", "linux618": "6.18.8-1"},
+            "linux-mine",
+        ),
+        (
+            "7.2.7-2-big",
+            {"linux-big73": "7.3.1-1", "linux72": "7.2.7-1"},
+            "linux-big73",
+        ),
+        ("7.3.9-1-MANJARO", {"linux-big73": "7.3.9-1", "linux618": "6.18.8-1"}, ""),
+        ("7.3.9-1-custom", {"linux-mine": "7.3.11-1", "linux618": "6.18.8-1"}, ""),
+    )
+
+    def _updated_km(self, tmp: Path, installed: dict[str, str]):
+        """Each package has the directory of its installed version, and the
+        running release has none."""
+        modules = {f"{version}-{name}": name for name, version in installed.items()}
+        return self._km(tmp, installed, modules)
+
+    def test_running_flavor_told_after_its_update(self):
+        for running, installed, package in self.RUNNING:
+            with (
+                TemporaryDirectory() as t,
+                self.subTest(running=running, installed=list(installed)),
+            ):
+                km = self._updated_km(Path(t), installed)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+
+    def test_guessed_running_kernel_guards_its_likes(self):
+        """No directory and no owner is left: the name is a guess, and every
+        kernel that could be the running one stays."""
+        likes = {
+            "linux-mine": "7.3.11-1",
+            "linux73-foo": "7.3.11-1",
+            "linux618": "6.18.8-1",
+            "linux-old": "6.6.1-1",
+            "linux-big73": "7.3.9-2",
+        }
+        for running, installed, refused in (
+            ("7.3.9-1-custom", likes, {"linux-mine", "linux73-foo"}),
+            (
+                "7.3.9-1-custom",
+                {
+                    "linux-mine": "7.3.9-2",
+                    "linux73": "7.3.11-1",
+                    "linux618": "6.18.8-1",
+                },
+                {"linux-mine", "linux73"},
+            ),
+            (
+                "7.3.8-arch1-1",
+                {
+                    "linux": "7.3.9.arch1-1",
+                    "linux73": "7.3.11-1",
+                    "linux612": "6.12.1-1",
+                },
+                {"linux", "linux73"},
+            ),
+            (
+                "7.3.9-1-custom",
+                {"linux-mine": "7.4.1-1", "linux-old": "6.6.1-1", "linux74": "7.4.1-1"},
+                {"linux-mine"},
+            ),
+            (
+                "7.3.9-1-MANJARO",
+                {"linux73": "7.3.11-1", "linux-big73": "7.3.9-2"},
+                {"linux73"},
+            ),
+        ):
+            for package in installed:
+                with (
+                    TemporaryDirectory() as t,
+                    self.subTest(running=running, package=package, all=[*installed]),
+                ):
+                    km = self._updated_km(Path(t), installed)
+                    km.get_running_kernel = lambda running=running: running
+                    with patch.object(km, "running_kernel_owner", return_value=""):
+                        self.assertEqual(
+                            km.running_kernel_in([package, f"{package}-headers"]),
+                            package if package in refused else "",
+                        )
+
+    def test_known_running_kernel_guards_only_itself(self):
+        installed = {"linux73": "7.3.9-1", "linux-mine": "7.3.9-1"}
+        modules = {"7.3.9-1-MANJARO": "linux73", "7.3.9-1-custom": "linux-mine"}
+        for owner in ("", "linux73"):
+            with TemporaryDirectory() as t, self.subTest(owner=owner):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda: "7.3.9-1-MANJARO"
+                with patch.object(km, "running_kernel_owner", return_value=owner):
+                    self.assertEqual(km.running_kernel_in(["linux-mine"]), "")
+                    self.assertEqual(km.running_kernel_in(["linux73"]), "linux73")
+
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
         from core import kernel_manager
@@ -1183,6 +1326,63 @@ class TestBigKernel(unittest.TestCase):
             self.assertEqual(
                 sorted(km.get_modules_for_remove("linux-big")),
                 ["linux-big-headers", "linux-big-nvidia-open"],
+            )
+
+    def test_removal_of_plain_linux_takes_only_its_modules(self):
+        modules = [
+            "linux-headers",
+            "linux-nvidia",
+            "linux-nvidia-580xx-open",
+            "linux-broadcom-wl",
+            "linux-bbswitch",
+            "linux-acpi_call",
+            "linux-virtualbox-host-modules",
+            "linux-zfs",
+            "linux-vhba-module",
+        ]
+        others = [
+            "linux-firmware",
+            "linux-firmware-nvidia",
+            "linux-api-headers",
+            "linux-atm",
+            "linux-broadcast-bin",
+            "linux-big",
+            "linux-big-headers",
+            "linux-big73",
+            "linux-big73-nvidia-open",
+            "linux-lts-headers",
+            "linux-meta",
+            "linux-nvidia-open-meta",
+        ]
+        installed = dict.fromkeys(["linux", *modules, *others], "7.3.9-1")
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.3.9-1-arch": "linux"})
+            self.assertEqual(km.get_modules_for_remove("linux"), modules)
+
+    def test_removal_keeps_the_meta_packages(self):
+        installed = dict.fromkeys(
+            ["linux-lts", "linux-lts-headers", "linux-lts-meta", "linux-lts-zfs-meta"],
+            "6.18.8-1",
+        )
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"6.18.8-1-lts": "linux-lts"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-lts"), ["linux-lts-headers"]
+            )
+
+    def test_removal_keeps_the_lts_metapackages(self):
+        installed = {
+            "linux-big": "7.2.7-2",  # the kernel itself, before the series
+            "linux-big-headers": "7.2.7-2",
+            "linux-big-xone": "7.2.7-2",
+            "linux-big-lts": "7.3-3",
+            "linux-big-lts-headers": "7.3-3",
+        }
+        with TemporaryDirectory() as t:
+            km = self._km(Path(t), installed, {"7.2.7-2-big": "linux-big"})
+            self.assertEqual(
+                km.get_modules_for_remove("linux-big"),
+                ["linux-big-headers", "linux-big-xone"],
             )
 
     def test_bigcommunity_badge_and_group(self):

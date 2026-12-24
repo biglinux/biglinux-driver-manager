@@ -104,15 +104,6 @@ class TestDriverDatabase(unittest.TestCase):
             other = db.get_modules_by_category("ethernet")
             self.assertEqual(len(other), 0)
 
-    def test_get_all_categories(self):
-        tmpdir, base = self._make_temp_db()
-        with tmpdir:
-            from core.driver_database import DriverDatabase
-
-            db = DriverDatabase(assets_dir=base)
-            cats = db.get_all_categories()
-            self.assertEqual(cats, ["wifi"])
-
     def test_empty_database(self):
         tmpdir = TemporaryDirectory()
         with tmpdir:

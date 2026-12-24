@@ -19,8 +19,9 @@ from functools import partial
 from core import gpu, gpu_cli, gpu_fallback
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import GLib
-from ui.base_page import PackageOperationMixin, present_message
 from utils.i18n import _
+
+from ui.base_page import PackageOperationMixin, present_message
 
 REPAIRABLE = frozenset(
     {

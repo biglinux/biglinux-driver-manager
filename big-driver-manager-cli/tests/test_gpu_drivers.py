@@ -349,11 +349,13 @@ class TestActions(unittest.TestCase):
                 SimpleNamespace(returncode=0, stdout=installed, stderr=""),
             ]
             manager = GpuDriverManager()
-            with patch.object(gpu_drivers.subprocess, "run", side_effect=results):
-                with self.subTest(listed=listed):
-                    self.assertEqual(
-                        manager._repository_files(["nvidia-utils"], None), expected
-                    )
+            with (
+                patch.object(gpu_drivers.subprocess, "run", side_effect=results),
+                self.subTest(listed=listed),
+            ):
+                self.assertEqual(
+                    manager._repository_files(["nvidia-utils"], None), expected
+                )
         # Without the installed version, no repository file counts as it.
         results = [
             SimpleNamespace(
