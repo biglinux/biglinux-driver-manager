@@ -746,3 +746,34 @@ class TestRepoPackageSet(unittest.TestCase):
             self.assertEqual(
                 package_manager.fetch_repo_package_set(), {"mesa", "linux"}
             )
+
+
+class TestShippedDatabase(unittest.TestCase):
+    """An entry nothing can match is never suggested to anyone."""
+
+    def setUp(self):
+        from core.driver_database import DriverDatabase
+
+        self.db = DriverDatabase()
+
+    def test_every_driver_names_exact_devices(self):
+        hex4 = "[0-9A-F]{4}"
+        for module in self.db.modules:
+            with self.subTest(module=module.name):
+                ids = [*module.pci_ids, *module.usb_ids, *module.sdio_ids]
+                self.assertTrue(ids)
+                for vendor, device in ids:
+                    self.assertRegex(f"{vendor}:{device}", f"^{hex4}:{hex4}$")
+
+    def test_every_firmware_lists_files(self):
+        for entry in self.db.firmware:
+            # Installs the other firmware packages, holds no file.
+            if entry.name == "mkinitcpio-firmware":
+                continue
+            with self.subTest(firmware=entry.name):
+                self.assertTrue(entry.firmware_files)
+
+    def test_every_printer_and_scanner_names_a_brand(self):
+        for entry in [*self.db.printers, *self.db.scanners]:
+            with self.subTest(entry=entry.name):
+                self.assertTrue(entry.usb_ids or entry.usb_vendor_ids)
