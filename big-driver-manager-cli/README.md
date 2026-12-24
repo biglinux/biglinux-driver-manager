@@ -291,7 +291,8 @@ Plasma Login, GDM, SDDM, greetd and LightDM.
   does not bind, the login screen starts again on another GPU a monitor is
   connected to, for the next boots too; without one, the NVIDIA driver is loaded
   back and no block stays. In the live session nothing persists and it never
-  restarts.
+  restarts. Later boots depend on the block being written and the initramfs
+  rebuilt; a failure of either is in the journal.
 - An NVIDIA driver without Wayland support (470xx) where no X11 session is
   installed starts no login screen, in software or not: under Plasma Login, GDM,
   SDDM and greetd nouveau gets the card first, once per boot, as under LightDM.
