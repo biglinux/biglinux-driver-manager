@@ -501,6 +501,7 @@ class CategorySection(BaseSection):
             items.sort(
                 key=lambda i: (
                     not getattr(i, "detected", False),
+                    not getattr(i, "detected_device_name", None),
                     getattr(i, "installed", False),
                     i.name.lower(),
                 )

@@ -338,8 +338,16 @@ class TestCategorySectionSmoke(unittest.TestCase):
                         installed=idx == 1,
                     )
                 )
+        # Detected by model: ahead of brother-driver-0, detected by brand.
+        grouped_items[5].detected = True
+        grouped_items[5].detected_device_name = "Brother DCP-1510"
         grouped.set_items(grouped_items)
         self.assertTrue(grouped._is_grouped)
+        rows = next(r for _, brand, r in grouped._brand_expanders if brand == "Brother")
+        self.assertEqual(
+            [item.name for _, item in rows[:2]],
+            ["brother-driver-5", "brother-driver-0"],
+        )
         grouped.get_root = lambda: root
         grouped._on_show_all_request(None)
         self.assertTrue(getattr(root, "show_all_active", False))

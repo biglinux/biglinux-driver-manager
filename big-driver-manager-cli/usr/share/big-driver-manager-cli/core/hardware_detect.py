@@ -15,7 +15,6 @@ from core.driver_database import (
     DriverDatabase,
     DriverModule,
     FirmwareEntry,
-    PeripheralEntry,
 )
 from core.logging_config import get_logger
 from core.subprocess_env import CommandError, subprocess_env
@@ -432,9 +431,8 @@ def update_peripheral_install_status(
 ) -> None:
     """Update installed and detected status for printers and scanners.
 
-    Marks packages as ``installed`` via pacman and uses USB vendor-ID
-    matching to set ``detected`` when a printer or scanner of the same
-    brand is connected (hybrid detection).
+    Marks packages as ``installed`` via pacman, and as ``detected`` when a
+    printer or scanner of the entry's model or brand is connected.
 
     Args:
         installed_cache: pre-fetched set from ``fetch_installed_set()``.
@@ -449,14 +447,26 @@ def update_peripheral_install_status(
         entry.detected_device_name = None
 
     # Raises when lsusb fails: what is installed is known all the same.
-    connected_ids = {(d.vendor_id, d.device_id) for d in detect_usb_devices()}
+    connected = {
+        (d.vendor_id, d.device_id): d.name or f"{d.vendor_id}:{d.device_id}"
+        for d in detect_usb_devices()
+    }
     for group, is_wanted in (
         (database.printers, _is_printer),
         (database.scanners, _may_be_scanner),
     ):
         vendors = _usb_vendors_with(is_wanted)
         for entry in group:
-            entry.detected = _match_peripheral(entry, vendors, connected_ids)
+            # Only a match by model names the device: the brand alone matches
+            # hundreds of drivers made for other models.
+            entry.detected_device_name = next(
+                (connected[usb_id] for usb_id in entry.usb_ids if usb_id in connected),
+                None,
+            )
+            entry.detected = (
+                entry.detected_device_name is not None
+                or not vendors.isdisjoint(entry.usb_vendor_ids)
+            )
 
     det_p = sum(1 for p in database.printers if p.detected)
     det_s = sum(1 for s in database.scanners if s.detected)
@@ -495,17 +505,6 @@ def _usb_vendors_with(is_wanted: Callable[[Path], bool]) -> set[str]:
         for interface in _USB_SYSFS.glob("*:*")
         if is_wanted(interface)
     }
-
-
-def _match_peripheral(
-    entry: PeripheralEntry,
-    connected_vendors: set[str],
-    connected_ids: set[tuple[str, str]],
-) -> bool:
-    """Whether a connected device is the entry's model or, failing that, brand."""
-    return not connected_ids.isdisjoint(
-        entry.usb_ids
-    ) or not connected_vendors.isdisjoint(entry.usb_vendor_ids)
 
 
 # ---- Network printer discovery via mDNS/Avahi ----------------------------

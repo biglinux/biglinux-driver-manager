@@ -89,6 +89,26 @@ class TestPeripheralBrand(unittest.TestCase):
             with self.subTest(device=device):
                 self.assertEqual(self._detected(*interface), expected)
 
+    def test_only_the_driver_for_the_model_names_the_device(self):
+        from core import hardware_detect
+        from core.driver_database import PeripheralEntry
+
+        brand = PeripheralEntry("a", "a", "", usb_vendor_ids=["04F9"])
+        model = PeripheralEntry("b", "b", "", usb_ids=[("04F9", "02D0")])
+        device = hardware_detect.DetectedDevice("usb", "04F9", "02D0", "DCP-1510")
+        with (
+            patch.object(hardware_detect, "_usb_vendors_with", return_value={"04F9"}),
+            patch.object(hardware_detect, "detect_usb_devices", return_value=[device]),
+        ):
+            hardware_detect.update_peripheral_install_status(
+                SimpleNamespace(printers=[brand, model], scanners=[]),
+                installed_cache=set(),
+            )
+        self.assertEqual((brand.detected, brand.detected_device_name), (True, None))
+        self.assertEqual(
+            (model.detected, model.detected_device_name), (True, "DCP-1510")
+        )
+
 
 class TestUsbDriverBindings(unittest.TestCase):
     """USB devices must report the kernel driver bound to their interfaces."""
