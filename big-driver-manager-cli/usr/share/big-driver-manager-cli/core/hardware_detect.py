@@ -444,12 +444,6 @@ _USB_VENDOR_BRANDS: dict[str, list[str]] = {
 }
 
 
-def _detect_usb_peripheral_vendors() -> set[str]:
-    """Return the set of USB vendor IDs for connected printers/scanners."""
-    devices = detect_usb_devices()
-    return {d.vendor_id for d in devices if d.vendor_id in _USB_VENDOR_BRANDS}
-
-
 def _detect_usb_peripheral_ids() -> tuple[set[str], set[tuple[str, str]]]:
     """Return connected USB vendor IDs and vendor:device pairs for peripherals."""
     devices = detect_usb_devices()

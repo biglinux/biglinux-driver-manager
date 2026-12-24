@@ -257,15 +257,3 @@ class DriverDatabase:
     def all_entries(self) -> list[DriverModule | FirmwareEntry | PeripheralEntry]:
         """Return every module, firmware and peripheral entry."""
         return [*self.modules, *self.firmware, *self.printers, *self.scanners]
-
-    def get_all_categories(self) -> list[str]:
-        cats = sorted({m.category for m in self.modules})
-        return cats
-
-    def get_all_firmware_categories(self) -> set[str]:
-        """Return all unique firmware subcategories."""
-        cats: set[str] = set()
-        for fw in self.firmware:
-            for c in fw.category.split():
-                cats.add(c)
-        return cats
