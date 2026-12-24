@@ -201,13 +201,20 @@ class KernelManager(BaseManager):
 
         # A BigLinux kernel: identify it by package + "-big" release
         # suffix, never by version alone (7.3.1-1-big would otherwise match
-        # linux73): the linux-bigNN whose version the release starts with.
+        # linux73): the linux-bigNN whose version the release starts with, or
+        # the release's series, which an update not yet restarted into leaves
+        # as the only match.
         if running_version.endswith(BIG_KERNEL_RELEASE_SUFFIX):
             big = [k for k in installed if is_big_kernel(k["name"])]
             for kernel in big:
                 version = kernel.get("version", "")
                 if version and running_version.startswith(f"{version}-"):
                     return kernel["name"]
+            series = re.match(r"(\d+)\.(\d+)", running_version)
+            if series:
+                name = f"{BIG_KERNEL}{series[1]}{series[2]}"
+                if any(k["name"] == name for k in big):
+                    return name
             return big[0]["name"] if len(big) == 1 else ""
 
         # Match by version

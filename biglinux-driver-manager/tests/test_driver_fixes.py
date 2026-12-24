@@ -997,6 +997,29 @@ class TestBigKernel(unittest.TestCase):
             km.get_running_kernel = lambda: "7.2.15-1-big"
             self.assertEqual(km.get_running_kernel_package(), "linux-big72")
 
+    def test_running_series_told_after_its_update(self):
+        """Updated and not restarted: the running release has no directory and
+        no installed version, only its series."""
+        installed = {
+            "linux-big72": "7.2.15-7",
+            "linux-big73": "7.3.11-1",
+            "linux73": "7.3.9-1",
+        }
+        modules = {"7.2.15-7-big": "linux-big72", "7.3.11-1-big": "linux-big73"}
+        for running, package in (
+            ("7.3.9-2-big", "linux-big73"),
+            ("7.2.14-1-big", "linux-big72"),
+            ("7.4.0-1-big", ""),
+        ):
+            with TemporaryDirectory() as t, self.subTest(running=running):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda running=running: running
+                self.assertEqual(km.get_running_kernel_package(), package)
+                with patch.object(km, "running_kernel_owner", return_value=""):
+                    self.assertEqual(
+                        km.running_kernel_in(["linux-big72", "linux-big73"]), package
+                    )
+
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
         from core import kernel_manager
