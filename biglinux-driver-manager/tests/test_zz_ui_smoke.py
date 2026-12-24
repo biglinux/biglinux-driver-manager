@@ -1015,7 +1015,7 @@ def detect_without_system(win, window_mod, **failures):
     """Run *win*'s detection on the test thread, every system probe stubbed;
     *failures* name the window's or its module's functions, or KernelManager
     members, that raise."""
-    kernels = MagicMock()
+    kernels, video = MagicMock(), MagicMock()
     kernels.compute_obsolete_kernels.return_value = []
     gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
     with ExitStack() as stack:
@@ -1025,7 +1025,7 @@ def detect_without_system(win, window_mod, **failures):
             ("fetch_repo_package_set", set),
             ("detect_wired_links", list),
             ("last_sync_age_days", lambda: None),
-            ("GpuDriverManager", MagicMock()),
+            ("GpuDriverManager", video),
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
             ("PackageManager", MagicMock()),
@@ -1053,6 +1053,10 @@ def detect_without_system(win, window_mod, **failures):
                 target = kernels
             elif name == "get_available_kernels":
                 target = kernels.return_value
+            elif name == "get_video_drivers":
+                target = video.return_value
+            elif name == "_detect_gpu_info":
+                target = window_mod.MesaSection
             stack.enter_context(patch.object(target, name, side_effect=error))
         win._detect_hardware()
 
@@ -1108,6 +1112,19 @@ class TestDetectionFailure(unittest.TestCase):
         self.assertEqual(self.shown_state(win, "kernel"), "pages")
         self.assertTrue(win._home._content_box.get_visible())
         self.assertEqual(action_buttons(win._home, "Try Again"), [])
+
+        for probe, failed in (
+            ("get_video_drivers", {"video", "installed"}),
+            ("_detect_gpu_info", {"video"}),
+        ):
+            with self.subTest(probe):
+                win = build_window(self.window_mod)
+                detect_without_system(
+                    win, self.window_mod, **{probe: RuntimeError("boom")}
+                )
+                pages = ("welcome", "installed", "kernel", "video", "wifi")
+                shown = {p for p in pages if self.shown_state(win, p) == "failed"}
+                self.assertEqual(shown, failed)
 
     def test_failed_device_scan_needs_no_driver_nowhere(self):
         win = build_window(self.window_mod)
@@ -1310,6 +1327,15 @@ class TestInstallRequestFeedback(unittest.TestCase):
             self.win.request_install("no-such-driver")
         message.assert_called_once()
         self.assertIn("no-such-driver", message.call_args.args[2])
+
+    def test_failed_detection_offers_no_answer(self):
+        # A package a failed scan did not find may well be offered.
+        self.win._failed_categories = {"wifi"}
+        with patch.object(self.window_mod, "present_message") as message:
+            self.win.request_install("no-such-driver")
+        # Compare with the translated string: the suite runs in any locale.
+        failed = "Hardware detection failed. Check system logs for details."
+        self.assertEqual(message.call_args.args[2], self.window_mod._(failed))
 
     def test_unlisted_firmware_under_other(self):
         from core.driver_database import FirmwareEntry
