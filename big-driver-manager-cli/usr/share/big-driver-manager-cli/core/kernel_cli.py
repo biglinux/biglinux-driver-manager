@@ -524,7 +524,8 @@ def _remove(args: argparse.Namespace) -> int:
         print(term.info(_("Nothing was changed.")))
         return EXIT_FAILED
 
-    code = run_pamac(["remove", *packages])
+    # A kernel installed as a dependency of a module would go as an orphan.
+    code = run_pamac(["remove", "--no-orphans", *packages])
     print()
     if code != 0:
         print_error(

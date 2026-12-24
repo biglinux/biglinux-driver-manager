@@ -313,7 +313,13 @@ class TestKernelRemove(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         pamac.assert_called_once_with(
-            ["remove", "linux618", "linux618-headers", "linux618-nvidia"]
+            [
+                "remove",
+                "--no-orphans",
+                "linux618",
+                "linux618-headers",
+                "linux618-nvidia",
+            ]
         )
 
     def test_invalid_name_is_a_usage_error(self):
