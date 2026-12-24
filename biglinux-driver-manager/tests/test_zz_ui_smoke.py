@@ -1698,6 +1698,37 @@ class TestNvidiaBranchRows(unittest.TestCase):
                     buttons[driver.name] = button
         return buttons
 
+    def test_driver_offered_only_to_a_supported_card(self):
+        from core.gpu_drivers import VideoDriver
+
+        mesa_mod = importlib.import_module("ui.mesa_page")
+        unsupported = mesa_mod._("No NVIDIA driver supports this video card.")
+
+        def texts(widget):
+            found = [getattr(widget, "_text", "")]
+            for child in getattr(widget, "_children", []):
+                found.extend(texts(child))
+            return found
+
+        # Neither name's number tells: the A2000 is supported, the 9800 GT not.
+        cards = (
+            ("NVIDIA Corporation GA106 [RTX A2000]", True),
+            ("NVIDIA Corporation G92 [GeForce 9800 GT]", False),
+        )
+        for name, compatible in cards:
+            with self.subTest(name):
+                mesa = build_mesa(mesa_mod)
+                mesa.pkg_manager = MagicMock()
+                gpu = {"nvidia_loaded": False, "nvidia_pkg": False}
+                gpu["gpus"] = [{"name": name, "nvidia": True}]
+                driver = VideoDriver(
+                    name="video-nvidia", branch="current", compatible=compatible
+                )
+                mesa.set_preloaded_data([], gpu, [driver])
+                self.assertEqual(mesa._nvidia_desc_label.get_visible(), compatible)
+                shown = texts(mesa._vendor_container)
+                self.assertEqual(unsupported not in shown, compatible)
+
     def test_incompatible_branch_gives_its_reason(self):
         for installed in ("video-nvidia", None):
             with self.subTest(installed=installed):
