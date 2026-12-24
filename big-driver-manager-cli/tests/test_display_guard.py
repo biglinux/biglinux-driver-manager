@@ -16,6 +16,8 @@ SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
 # NVIDIA unloaded and nouveau never bound (a failed probe).
 UNBOUND = [PciDevice("0000:01:00.0", "10de", "28a0", VGA)]
+INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, driver="i915")
+PASSED_THROUGH = PciDevice("0000:02:00.0", "1002", "73bf", VGA, driver="vfio-pci")
 
 
 def _leave_fallback_state(root: Path) -> None:
@@ -398,8 +400,10 @@ class TestNouveauFallback(unittest.TestCase):
             marker = Path(t) / "livefs-pkgs.txt"
             if live:
                 marker.touch()
+            (Path(t) / INTEL.slot / "drm/card1").mkdir(parents=True)
             with (
                 patch.object(gpu_cli, "LIVE_MARKER", marker),
+                patch.object(gpu_fallback, "PCI_DEVICES", Path(t)),
                 patch.object(gpu_fallback, "persisted_reason", return_value=persisted),
                 patch.object(
                     gpu_fallback, "persist", return_value=["persisted"]
@@ -434,15 +438,31 @@ class TestNouveauFallback(unittest.TestCase):
     def test_unbound_nouveau_gives_nvidia_back(self):
         """Guards: recovery: a kept fallback would block NVIDIA on every later
         boot of a card nouveau does not drive."""
-        for live in (False, True):
-            with self.subTest(live=live):
-                code, calls, persisted, _ = self._run(
-                    switched=True, after=UNBOUND, live=live
+        for live, others in (
+            (False, []),
+            (True, []),
+            (False, [PASSED_THROUGH]),
+        ):
+            with self.subTest(live=live, others=others):
+                code, calls, persisted, restarted = self._run(
+                    switched=True, after=UNBOUND + others, live=live
                 )
-                self.assertEqual((code, persisted), (gpu_cli.EXIT_FAILED, False))
+                self.assertEqual(
+                    (code, persisted, restarted), (gpu_cli.EXIT_FAILED, False, False)
+                )
                 self.assertEqual(
                     calls, [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
                 )
+
+    def test_unbound_nouveau_leaves_the_screen_to_another_card(self):
+        for live, rebuilds in ((False, [["mkinitcpio", "-P"]]), (True, [])):
+            with self.subTest(live=live):
+                code, calls, persisted, restarted = self._run(
+                    switched=True, after=[INTEL, *UNBOUND], live=live
+                )
+                self.assertEqual((code, calls), (0, rebuilds))
+                self.assertEqual((persisted, restarted), (not live, True))
+                self.assertTrue(self.vulkan_hidden)
 
     def test_live_switch_persists_nothing(self):
         code, calls, persisted, restarted = self._run(switched=True, live=True)

@@ -196,6 +196,15 @@ def nouveau_drives(devices: list[PciDevice]) -> bool:
     return bool(cards) and all(d.driver == "nouveau" for d in cards)
 
 
+def screen_driven(devices: list[PciDevice]) -> bool:
+    """Some display controller has a DRM device: one bound to vfio-pci for a
+    virtual machine shows no login screen."""
+    return any(
+        any((PCI_DEVICES / d.slot / "drm").glob("card*"))
+        for d in display_devices(devices)
+    )
+
+
 def visible_session(
     sessions: list[dict[str, str]],
     draws: Callable[[str], bool] = lambda uid: True,

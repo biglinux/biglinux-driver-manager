@@ -1263,7 +1263,12 @@ def _nouveau_first(cause: str) -> bool:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return False
-    return _start_on_nouveau(reason)
+    devices = gpu.scan_pci()
+    if not gpu_fallback.nouveau_drives(devices):
+        _load_nvidia_back()
+        return False
+    _restart_without_nvidia(reason, devices)
+    return True
 
 
 def _hide_unused_nvidia_vulkan(devices: list[gpu.PciDevice]) -> None:
@@ -1274,18 +1279,18 @@ def _hide_unused_nvidia_vulkan(devices: list[gpu.PciDevice]) -> None:
         _error(str(error))
 
 
-def _start_on_nouveau(reason: str) -> bool:
-    """After _fall_back: True once nouveau drives the card, kept for the next
-    boots outside live media, and the login screen starts again. Otherwise the
-    NVIDIA driver is loaded back and nothing is kept: a block on it would leave
-    every later boot without a driver."""
-    devices = gpu.scan_pci()
-    if not gpu_fallback.nouveau_drives(devices):
-        _error(_("nouveau did not take the NVIDIA GPU."))
-        _run(["modprobe", "-r", "nouveau"])
-        _run(["modprobe", "nvidia_drm"])
-        _settle()
-        return False
+def _load_nvidia_back() -> None:
+    """After _fall_back left the card without a driver. Nothing is kept: a
+    block on NVIDIA would leave every later boot without one too."""
+    _error(_("nouveau did not take the NVIDIA GPU."))
+    _run(["modprobe", "-r", "nouveau"])
+    _run(["modprobe", "nvidia_drm"])
+    _settle()
+
+
+def _restart_without_nvidia(reason: str, devices: list[gpu.PciDevice]) -> None:
+    """After _fall_back, with *devices* as it left them: the login screen
+    starts again, and outside live media the next boots keep NVIDIA out."""
     live = LIVE_MARKER.exists()
     if not live:
         for relative in gpu_fallback.persist(Path("/"), reason):
@@ -1299,7 +1304,6 @@ def _start_on_nouveau(reason: str) -> bool:
                 "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
             ),
         )
-    return True
 
 
 def _safe_video(cause: str) -> int:
@@ -1342,8 +1346,16 @@ def _nouveau_fallback(cause: str) -> int:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return EXIT_FAILED
-    if not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
-        return EXIT_OK if _start_on_nouveau(reason) else EXIT_FAILED
+    devices = gpu.scan_pci()
+    if not gpu_fallback.nvidia_in_use(devices):
+        # Without nouveau, a hybrid machine's other GPU shows the screen.
+        if not (
+            gpu_fallback.nouveau_drives(devices) or gpu_fallback.screen_driven(devices)
+        ):
+            _load_nvidia_back()
+            return EXIT_FAILED
+        _restart_without_nvidia(reason, devices)
+        return EXIT_OK
     if LIVE_MARKER.exists():
         _error(
             _(
@@ -1392,6 +1404,27 @@ def requested_mode(cmdline: list[str]) -> str | None:
     return None
 
 
+def _lift_driverless_fallback() -> None:
+    """The fallback kept from an earlier boot blocks NVIDIA, nouveau did not
+    take the card, and no other GPU shows the screen any more: NVIDIA gets
+    its chance again."""
+    if gpu_fallback.persisted_reason(Path("/")) is None or gpu_fallback.screen_driven(
+        gpu.scan_pci()
+    ):
+        return
+    try:
+        # The initramfs still holds the block; this unit's time limit would
+        # stop mkinitcpio halfway.
+        gpu.INITRAMFS_REBUILD_OWED.touch()
+        for relative in gpu_fallback.clear_persisted(Path("/")):
+            _print(term.info(_("Removed {} (nouveau fallback)").format(f"/{relative}")))
+    except OSError as error:
+        _error(str(error))
+        return
+    _run(["modprobe", "nvidia_drm"])
+    _settle()
+
+
 def _boot() -> int:
     """Before the display manager and user managers: keep hybrid machines
     in their mode."""
@@ -1406,7 +1439,8 @@ def _boot() -> int:
     if not integrated and gpu_fallback.undriven_nvidia(devices):
         branch = gpu.installed_branch(gpu.installed_packages())
         if branch:
-            _verify_nvidia(branch)
+            if not _verify_nvidia(branch):
+                _lift_driverless_fallback()
             devices = gpu.scan_pci()
     status = EXIT_OK
     if gpu_mode.is_hybrid(devices):
