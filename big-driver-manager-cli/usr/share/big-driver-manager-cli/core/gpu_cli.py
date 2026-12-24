@@ -1236,6 +1236,14 @@ def _nouveau_first(cause: str) -> bool:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return False
+    return _start_on_nouveau(reason)
+
+
+def _start_on_nouveau(reason: str) -> bool:
+    """After _fall_back: True once nouveau drives the card, kept for the next
+    boots outside live media, and the login screen starts again. Otherwise the
+    NVIDIA driver is loaded back and nothing is kept: a block on it would leave
+    every later boot without a driver."""
     if not gpu_fallback.nouveau_drives(gpu.scan_pci()):
         _error(_("nouveau did not take the NVIDIA GPU."))
         _run(["modprobe", "-r", "nouveau"])
@@ -1293,26 +1301,13 @@ def _safe_video(cause: str) -> int:
 
 
 def _nouveau_fallback(cause: str) -> int:
-    live = LIVE_MARKER.exists()
     persisted_before = gpu_fallback.persisted_reason(Path("/"))
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return EXIT_FAILED
-    switched = not gpu_fallback.nvidia_in_use(gpu.scan_pci())
-    if not live:
-        for relative in gpu_fallback.persist(Path("/"), reason):
-            _print(term.info(_("Wrote {}").format(f"/{relative}")))
-    if switched:
-        _restart_display_manager()
-        if not live:
-            rebuild_initramfs(
-                True,
-                failure=_(
-                    "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-                ),
-            )
-        return EXIT_OK
-    if live:
+    if not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+        return EXIT_OK if _start_on_nouveau(reason) else EXIT_FAILED
+    if LIVE_MARKER.exists():
         _error(
             _(
                 "The NVIDIA modules could not be unloaded; restart and choose "
@@ -1320,6 +1315,8 @@ def _nouveau_fallback(cause: str) -> int:
             )
         )
         return EXIT_FAILED
+    for relative in gpu_fallback.persist(Path("/"), reason):
+        _print(term.info(_("Wrote {}").format(f"/{relative}")))
     if persisted_before:
         # This boot already ran under the fallback and NVIDIA still came up
         # (its modules in the initramfs, a stale image): restarting again

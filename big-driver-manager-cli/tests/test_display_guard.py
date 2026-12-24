@@ -365,8 +365,16 @@ class TestNouveauFallback(unittest.TestCase):
     """LightDM and the display managers that do not read the software settings."""
 
     def _run(
-        self, *, switched, live=False, persisted=None, initramfs=True, fell_back=True
+        self,
+        *,
+        switched,
+        live=False,
+        persisted=None,
+        initramfs=True,
+        fell_back=True,
+        after=None,
     ):
+        """``after``: the cards the fallback leaves, by ``switched`` when None."""
         calls = []
 
         def run(cmd):
@@ -388,8 +396,9 @@ class TestNouveauFallback(unittest.TestCase):
                 patch.object(
                     gpu_cli.gpu,
                     "scan_pci",
-                    return_value=ON_NOUVEAU if switched else ON_NVIDIA,
+                    return_value=after or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
+                patch.object(gpu_cli, "_settle"),
                 patch.object(gpu_cli, "_restart_display_manager") as restart,
                 patch.object(gpu_cli, "_run", side_effect=run),
             ):
@@ -401,6 +410,19 @@ class TestNouveauFallback(unittest.TestCase):
         code, calls, persisted, restarted = self._run(switched=True)
         self.assertEqual((code, persisted, restarted), (0, True, True))
         self.assertEqual(calls, [["mkinitcpio", "-P"]])
+
+    def test_unbound_nouveau_gives_nvidia_back(self):
+        """Guards: recovery: a kept fallback would block NVIDIA on every later
+        boot of a card nouveau does not drive."""
+        for live in (False, True):
+            with self.subTest(live=live):
+                code, calls, persisted, _ = self._run(
+                    switched=True, after=UNBOUND, live=live
+                )
+                self.assertEqual((code, persisted), (gpu_cli.EXIT_FAILED, False))
+                self.assertEqual(
+                    calls, [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
+                )
 
     def test_live_switch_persists_nothing(self):
         code, calls, persisted, restarted = self._run(switched=True, live=True)
