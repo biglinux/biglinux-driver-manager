@@ -437,20 +437,21 @@ def update_peripheral_install_status(
     Args:
         installed_cache: pre-fetched set from ``fetch_installed_set()``.
     """
-    all_packages: list[str] = []
-    all_packages.extend(p.package for p in database.printers)
-    all_packages.extend(s.package for s in database.scanners)
-    installed_map = check_installed_packages(all_packages, installed_cache)
+    entries = [*database.printers, *database.scanners]
+    installed_map = check_installed_packages(
+        [entry.package for entry in entries], installed_cache
+    )
+    for entry in entries:
+        entry.installed = installed_map[entry.package]
+        entry.detected = False
+        entry.detected_device_name = None
 
+    # Raises when lsusb fails: what is installed is known all the same.
     connected_vendors, connected_ids = _detect_usb_peripheral_ids()
-
-    for p in database.printers:
-        p.installed = installed_map.get(p.package, False)
-        p.detected = _match_peripheral_vendor(p, connected_vendors, connected_ids)
-        p.detected_device_name = None
-    for s in database.scanners:
-        s.installed = installed_map.get(s.package, False)
-        s.detected = _match_peripheral_vendor(s, connected_vendors, connected_ids)
+    for entry in entries:
+        entry.detected = _match_peripheral_vendor(
+            entry, connected_vendors, connected_ids
+        )
 
     det_p = sum(1 for p in database.printers if p.detected)
     det_s = sum(1 for s in database.scanners if s.detected)
