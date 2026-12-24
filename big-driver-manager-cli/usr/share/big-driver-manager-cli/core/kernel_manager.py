@@ -31,7 +31,11 @@ from core.constants import (
 )
 from core.i18n import _
 from core.logging_config import get_logger
-from core.package_manager import PackageManager, fetch_repo_package_set
+from core.package_manager import (
+    PackageManager,
+    fetch_repo_package_set,
+    repository_read_errors,
+)
 from core.subprocess_env import subprocess_env
 
 
@@ -49,7 +53,8 @@ class KernelInfo(TypedDict, total=False):
     x64v: int
     obsolete: bool
     # "local": package not in the enabled repos (third-party/self-built);
-    # "manual": kernel installed outside pacman (no package at all)
+    # "manual": kernel installed outside pacman (no package at all);
+    # "unknown": missing from repositories that were read only in part
     source: str
     kver: str
     big: bool
@@ -125,6 +130,8 @@ class KernelManager(BaseManager):
         self.excluded_patterns = EXCLUDED_PATTERNS
         self._modules_dir = MODULES_DIR
         self._lts_cache_file = lts_cache_path()
+        # Why the last kernel search saw only part of the repositories.
+        self.repository_errors: list[str] = []
 
         # LTS versions - lazy loaded to avoid blocking startup
         self._lts_versions = None
@@ -392,14 +399,15 @@ class KernelManager(BaseManager):
         # Installed kernels the repos don't offer still belong on the page.
         # Official-looking names that left the repos are EOL ("obsolete",
         # handled by compute_obsolete_kernels); anything else is a
-        # third-party/self-built package or a manual install. With no
-        # repository kernel at all the repositories could not be read, and
-        # they say nothing about an installed one.
+        # third-party/self-built package or a manual install. Repositories read
+        # only in part cannot tell the first two apart.
         repo_names = {k["name"] for k in filtered_kernels}
         for kernel in installed_kernels:
             if kernel["name"] in repo_names:
                 continue
-            if repo_names and kernel.get("source") != "manual":
+            if kernel.get("source") != "manual" and self.repository_errors:
+                kernel = {**kernel, "source": "unknown"}
+            elif kernel.get("source") != "manual":
                 if self._is_kernel_package(kernel["name"]) and not is_big_kernel(
                     kernel["name"]
                 ):
@@ -421,9 +429,13 @@ class KernelManager(BaseManager):
             List of matching packages.
         """
         cmd = ["pacman", "-Ss", f"^{pattern}"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
+        )
+        self.repository_errors = repository_read_errors(result.stderr)
         if result.returncode != 0:
+            if not self.repository_errors:
+                self.repository_errors = [_("No kernels found.")]
             return []
 
         packages = []
@@ -612,10 +624,11 @@ class KernelManager(BaseManager):
         them (e.g. the main window) don't trigger duplicate pacman queries.
         The running kernel is never flagged as obsolete even if its package
         is missing from the repos (removing it would soft-brick the system).
-        Without one repository kernel in *available* pacman could not read the
-        repositories, and nothing is known to have left them.
+        When the repositories could not all be read, *available* still lists
+        the installed kernels (get_available_kernels); an empty one is a failed
+        query. Neither tells that a kernel left them.
         """
-        if all(k.get("source") in ("local", "manual") for k in available):
+        if not available:
             return []
         available_names = {k["name"] for k in available}
         obsolete: list[KernelInfo] = []

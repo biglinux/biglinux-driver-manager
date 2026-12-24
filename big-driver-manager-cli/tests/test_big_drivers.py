@@ -158,14 +158,15 @@ class TestKernelObsolete(unittest.TestCase):
 
     def test_unread_repositories_are_an_error(self):
         manager = FakeKernels()
-        manager.available = [k for k in manager.installed if k["name"] != "linux-big"]
+        manager.available[1:] = [{**manager.installed[2], "source": "unknown"}]
+        manager.repository_errors = ["error: core.db is damaged"]
         for json_output in (False, True):
             code, out, err, _p, _e = _run(
                 kernel_cli._obsolete, _args(json=json_output), manager
             )
             with self.subTest(json=json_output):
                 self.assertEqual((code, out), (1, ""))
-                self.assertIn("No kernels found", err)
+                self.assertIn("core.db is damaged", err)
 
 
 class TestKernelInstall(unittest.TestCase):

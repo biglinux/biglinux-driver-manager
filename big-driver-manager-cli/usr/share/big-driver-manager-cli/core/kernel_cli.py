@@ -350,10 +350,12 @@ def _list(args: argparse.Namespace) -> int:
 
 
 def _obsolete(args: argparse.Namespace) -> int:
-    kernels, obsolete, running = collect_kernels(KernelManager(), False)
-    if not any(k.get("repository") for k in kernels):
-        # pacman could not read them: "none is obsolete" would be a guess.
-        print_error(f"{_('Repository')}: {_('No kernels found.')}")
+    manager = KernelManager()
+    kernels, obsolete, running = collect_kernels(manager, True)
+    if any(k.get("source") == "unknown" for k in kernels):
+        # "None is obsolete" would be a guess.
+        for error in manager.repository_errors:
+            print_error(f"{_('Repository')}: {error}")
         return EXIT_FAILED
     if args.json:
         print(json.dumps(_json_kernels(obsolete, running), indent=2))

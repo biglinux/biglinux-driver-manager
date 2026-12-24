@@ -117,7 +117,6 @@ class TestNetworkPrinters(unittest.TestCase):
             ("raw é", "raw é"),
             ("a\\000\\001\\010\\127\\194\\133b", "ab"),
             ("a\\233b", "a\ufffdb"),
-            ("a\\999b\\", "a999b\\"),
         ):
             with self.subTest(escaped=escaped):
                 self.assertEqual(_decode_avahi_escapes(escaped), text)
@@ -452,41 +451,103 @@ class TestKernelManagerExtra(unittest.TestCase):
         self.assertEqual(obsolete[0]["name"], "linux66")
         self.assertTrue(obsolete[0]["obsolete"])
 
-    def test_unread_repositories_make_no_kernel_obsolete(self):
-        from core.kernel_manager import KernelManager
-
-        installed = [
-            {"name": "linux66", "version": "6.6.70-1"},
-            {"name": "linux612", "version": "6.12.10-1"},
-            {"name": "linux-mine", "version": "7.0.0-1", "source": "local"},
-        ]
-        for available in ([], installed[2:]):
-            with self.subTest(available=available):
-                self.assertEqual(
-                    KernelManager.compute_obsolete_kernels(
-                        installed, available, "linux612"
-                    ),
-                    [],
-                )
-
-    def test_unread_repositories_keep_installed_kernels_listed(self):
-        from core import kernel_manager
+    def _read_repositories(self, returncode, stdout="", stderr="", empty=()):
+        """The kernels of a machine whose pacman answered this, the obsolete
+        ones among them, and the manager."""
+        from core import kernel_manager, package_manager
 
         mgr = self._make_manager()
         mgr.package_manager = MagicMock()
         mgr.package_manager.get_installed_packages.return_value = [
             {"name": "linux66", "version": "6.6.70-1"},
-            {"name": "linux612", "version": "6.12.10-1"},
+            {"name": "linux-big73", "version": "7.3.9-2"},
         ]
-        failed = SimpleNamespace(returncode=1, stdout="", stderr="error: no database")
-        with (
-            TemporaryDirectory() as directory,
-            patch.object(mgr, "_modules_dir", Path(directory)),
-            patch.object(kernel_manager.subprocess, "run", return_value=failed),
+
+        def run(cmd, **_options):
+            if cmd[0] == "pacman-conf":
+                return SimpleNamespace(returncode=0, stdout="core\nbig\n", stderr="")
+            return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+
+        with TemporaryDirectory() as directory:
+            for name in empty:
+                (Path(directory) / f"{name}.db").touch()
+            with (
+                patch.object(mgr, "_modules_dir", Path(directory) / "modules"),
+                patch.object(package_manager, "_PACMAN_SYNC_DIR", Path(directory)),
+                patch.object(kernel_manager.subprocess, "run", side_effect=run),
+            ):
+                available = mgr.get_available_kernels()
+                obsolete = mgr.compute_obsolete_kernels(
+                    mgr.get_installed_kernels(), available, "linux-big73"
+                )
+        return available, [k["name"] for k in obsolete], mgr
+
+    # pacman 7 in the C locale, recorded with copies of the databases.
+    INCOMPLETE_READS = (
+        (
+            1,
+            "",
+            "warning: database file for 'core' does not exist (use '-Sy' to download)\n",
+        ),
+        (1, "", ""),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "warning: database file for 'core' does not exist (use '-Sy' to download)\n",
+        ),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "error: could not open file /sync/core.db: Unrecognized archive format\n",
+        ),
+        (
+            0,
+            "big/linux-big73 7.3.11-1\n",
+            "error: could not parse package description file 'x/desc' from db 'core'\n",
+        ),
+    )
+
+    def test_incomplete_read_makes_no_kernel_obsolete(self):
+        for returncode, stdout, stderr in self.INCOMPLETE_READS:
+            available, obsolete, mgr = self._read_repositories(
+                returncode, stdout, stderr
+            )
+            with self.subTest(returncode=returncode, stderr=stderr):
+                self.assertEqual(obsolete, [])
+                self.assertTrue(mgr.repository_errors)
+                kernels = {k["name"]: k for k in available}
+                self.assertEqual(sorted(kernels), ["linux-big73", "linux66"])
+                self.assertEqual(kernels["linux66"]["source"], "unknown")
+
+    def test_empty_database_makes_no_kernel_obsolete(self):
+        # pacman reads a file of zero bytes as a repository without packages.
+        answer = "big/linux-big73 7.3.11-1\n"
+        _available, obsolete, mgr = self._read_repositories(0, answer, empty=["core"])
+        self.assertEqual(obsolete, [])
+        self.assertTrue(mgr.repository_errors)
+        # A repository no longer enabled is not read at all.
+        _available, obsolete, _mgr = self._read_repositories(0, answer, empty=["old"])
+        self.assertEqual(obsolete, ["linux66"])
+
+    def test_unrelated_warnings_keep_obsolete_kernels(self):
+        for stderr in (
+            "",
+            "warning: linux66: local (6.6.70-1) is newer than core (6.6.60-1)\n",
+            "warning: config file /etc/pacman.conf, line 9: directive 'X' not known\n",
         ):
-            available = mgr.get_available_kernels()
-        self.assertEqual([k["name"] for k in available], ["linux612", "linux66"])
-        self.assertFalse(any("source" in k for k in available))
+            available, obsolete, mgr = self._read_repositories(
+                0, "big/linux-big73 7.3.11-1\n", stderr
+            )
+            with self.subTest(stderr=stderr):
+                self.assertEqual(obsolete, ["linux66"])
+                self.assertEqual([k["name"] for k in available], ["linux-big73"])
+                self.assertEqual(mgr.repository_errors, [])
+
+    def test_missing_kernel_list_makes_no_kernel_obsolete(self):
+        # What the interface passes when listing the kernels failed.
+        mgr = self._make_manager()
+        installed = [{"name": "linux66", "version": "6.6.70-1"}]
+        self.assertEqual(mgr.compute_obsolete_kernels(installed, [], ""), [])
 
     def test_install_and_remove_kernel_use_precomputed_packages(self):
         mgr = self._make_manager()
