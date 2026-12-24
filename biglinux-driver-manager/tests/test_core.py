@@ -619,9 +619,13 @@ class TestProgressDialogRunningState(unittest.TestCase):
     class _FakeLabel:
         def __init__(self):
             self.text = None
+            self.visible = True
 
         def set_text(self, text):
             self.text = text
+
+        def set_visible(self, visible):
+            self.visible = visible
 
     class _FakeBuffer:
         def __init__(self):
@@ -696,10 +700,14 @@ class TestProgressDialogRunningState(unittest.TestCase):
                 dialog._show_result_idle(success, "Result")
                 self.assertEqual(dialog._icon_stack.name, icon)
                 self.assertEqual(dialog._status_label.text, "Result")
+                # "Installing linux612" is over.
+                self.assertFalse(dialog._title_label.visible)
                 self.assertTrue(dialog._close_btn.visible)
                 self.assertTrue(dialog._can_close)
                 # A failure opens the details to show why.
                 self.assertEqual(bool(dialog._terminal_expander.expanded), not success)
+                dialog.show_progress("Next")
+                self.assertTrue(dialog._title_label.visible)
 
 
 class TestRetryableError(unittest.TestCase):
