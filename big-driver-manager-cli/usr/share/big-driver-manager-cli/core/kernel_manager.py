@@ -130,6 +130,20 @@ def release_identity(release: str) -> tuple[str, set[str]]:
     )
 
 
+def _is_older(version: str, running_version: str) -> bool:
+    """Whether a package version comes before the running release, of another
+    series; one vercmp cannot compare is not called older."""
+    if release_identity(version)[0] == release_identity(running_version)[0]:
+        return False
+    result = subprocess.run(
+        ["vercmp", version, running_version],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip() == "-1"
+
+
 class KernelManager(BaseManager):
     """Manager for handling Linux kernels."""
 
@@ -202,29 +216,39 @@ class KernelManager(BaseManager):
         the package that owns the running image, and the name the kernel
         list gives the running kernel. Like mhwd-kernel, which refuses to
         remove the current kernel: pacman itself would do it without a word.
-        While neither knows it, any kernel that could be it is refused.
+        After its update neither the image nor its directory is left and the
+        name is a guess: any kernel that could be the running one is refused.
         """
-        wanted = set(packages)
-        running = {self.running_kernel_owner(), self.get_running_kernel_package()}
-        running.discard("")
-        in_use = wanted & (running or self._could_be_running())
-        return min(in_use, default="")
+        owner = self.running_kernel_owner()
+        running = {owner, self.get_running_kernel_package()} - {""}
+        if not owner and self._running_kernel_by_directory() is None:
+            running |= self._could_be_running()
+        return min(running.intersection(packages), default="")
+
+    def _running_kernel_by_directory(self) -> str | None:
+        """The pkgbase in the running release's own directory, the release
+        itself for a kernel installed outside pacman, None without one."""
+        running_version = self.get_running_kernel()
+        for entry in scan_module_kernels(self._modules_dir):
+            if entry["kver"] == running_version:
+                return entry["pkgbase"] or running_version
+        return None
 
     def get_running_kernel_package(self) -> str:
         """
         Get the package name of the currently running kernel.
 
+        A guess between its update and the restart: running_kernel_in guards
+        a removal.
+
         Returns:
             The package name of the running kernel, or empty string if not found.
         """
+        exact = self._running_kernel_by_directory()
+        if exact is not None:
+            return exact
+
         running_version = self.get_running_kernel()
-
-        # Exact answer: the running kernel's own pkgbase (or its release
-        # string for a kernel installed outside pacman)
-        for entry in scan_module_kernels(self._modules_dir):
-            if entry["kver"] == running_version:
-                return entry["pkgbase"] or running_version
-
         # Updated and not restarted yet: neither its directory nor its version
         # is left, only the series and the flavor the release names.
         series, words = release_identity(running_version)
@@ -261,17 +285,15 @@ class KernelManager(BaseManager):
         ]
 
     def _could_be_running(self) -> set[str]:
-        """The installed kernels that share the running release's series, for a
-        running kernel that could not be named."""
-        series, _words = release_identity(self.get_running_kernel())
+        """The installed kernels the running one can have been updated to: of
+        its series, or newer when the name holds no series (linux-zen)."""
+        running_version = self.get_running_kernel()
+        series, _words = release_identity(running_version)
         return {
             kernel["name"]
             for kernel in self._running_family()
-            if (
-                kernel_identity(kernel["name"])[0]
-                or release_identity(kernel["version"])[0]
-            )
-            == series
+            if (named := kernel_identity(kernel["name"])[0]) == series
+            or (not named and not _is_older(kernel["version"], running_version))
         }
 
     def _get_lts_kernel_versions(self) -> list[str]:
@@ -718,8 +740,9 @@ class KernelManager(BaseManager):
         (possibly the running kernel) on removal. Those are excluded, and so is
         the LTS kernel of the same name, which can be a metapackage
         (linux-big-lts). So are Manjaro's -meta packages (linux-lts-zfs-meta),
-        which follow a linuxNN of its own. A kernel named plain linux shares its prefix with
-        linux-firmware and the like: only known modules count as its own.
+        which follow a linuxNN of its own. A kernel named plain linux shares
+        its prefix with linux-firmware and the like: only known modules count
+        as its own.
         """
         prefix = f"{kernel_name}-"
         others = [f"{kernel_name}-lts"] + [

@@ -1075,29 +1075,70 @@ class TestBigKernel(unittest.TestCase):
                 km.get_running_kernel = lambda running=running: running
                 self.assertEqual(km.get_running_kernel_package(), package)
 
-    def test_unknown_running_kernel_guards_its_likes(self):
-        installed = {
+    def test_guessed_running_kernel_guards_its_likes(self):
+        """No directory and no owner is left: the name is a guess, and every
+        kernel that could be the running one stays."""
+        likes = {
             "linux-mine": "7.3.11-1",
             "linux73-foo": "7.3.11-1",
             "linux618": "6.18.8-1",
             "linux-old": "6.6.1-1",
             "linux-big73": "7.3.9-2",
         }
-        for running, package, refused in (
-            ("7.3.9-1-custom", "linux-mine", True),
-            ("7.3.9-1-custom", "linux73-foo", True),
-            ("7.3.9-1-custom", "linux618", False),
-            ("7.3.9-1-custom", "linux-old", False),
-            ("7.3.9-1-custom", "linux-big73", False),
+        for running, installed, refused in (
+            ("7.3.9-1-custom", likes, {"linux-mine", "linux73-foo"}),
+            (
+                "7.3.9-1-custom",
+                {
+                    "linux-mine": "7.3.9-2",
+                    "linux73": "7.3.11-1",
+                    "linux618": "6.18.8-1",
+                },
+                {"linux-mine", "linux73"},
+            ),
+            (
+                "7.3.8-arch1-1",
+                {
+                    "linux": "7.3.9.arch1-1",
+                    "linux73": "7.3.11-1",
+                    "linux612": "6.12.1-1",
+                },
+                {"linux", "linux73"},
+            ),
+            (
+                "7.3.9-1-custom",
+                {"linux-mine": "7.4.1-1", "linux-old": "6.6.1-1", "linux74": "7.4.1-1"},
+                {"linux-mine"},
+            ),
+            (
+                "7.3.9-1-MANJARO",
+                {"linux73": "7.3.11-1", "linux-big73": "7.3.9-2"},
+                {"linux73"},
+            ),
         ):
-            with TemporaryDirectory() as t, self.subTest(package=package):
-                km = self._updated_km(Path(t), installed)
-                km.get_running_kernel = lambda running=running: running
-                with patch.object(km, "running_kernel_owner", return_value=""):
-                    self.assertEqual(
-                        km.running_kernel_in([package, f"{package}-headers"]),
-                        package if refused else "",
-                    )
+            for package in installed:
+                with (
+                    TemporaryDirectory() as t,
+                    self.subTest(running=running, package=package, all=[*installed]),
+                ):
+                    km = self._updated_km(Path(t), installed)
+                    km.get_running_kernel = lambda running=running: running
+                    with patch.object(km, "running_kernel_owner", return_value=""):
+                        self.assertEqual(
+                            km.running_kernel_in([package, f"{package}-headers"]),
+                            package if package in refused else "",
+                        )
+
+    def test_known_running_kernel_guards_only_itself(self):
+        installed = {"linux73": "7.3.9-1", "linux-mine": "7.3.9-1"}
+        modules = {"7.3.9-1-MANJARO": "linux73", "7.3.9-1-custom": "linux-mine"}
+        for owner in ("", "linux73"):
+            with TemporaryDirectory() as t, self.subTest(owner=owner):
+                km = self._km(Path(t), installed, modules)
+                km.get_running_kernel = lambda: "7.3.9-1-MANJARO"
+                with patch.object(km, "running_kernel_owner", return_value=owner):
+                    self.assertEqual(km.running_kernel_in(["linux-mine"]), "")
+                    self.assertEqual(km.running_kernel_in(["linux73"]), "linux73")
 
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
