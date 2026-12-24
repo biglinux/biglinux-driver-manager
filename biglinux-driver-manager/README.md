@@ -139,8 +139,7 @@ test those steps on an installed build.
 The interface's own messages come from the checkout's compiled catalogs
 (`usr/share/locale`). The core's come from the installed ones
 (`/usr/share/locale`), so messages added to it in the checkout read in English
-until a build is installed; `BDM_LOCALE_DIR` points it at the checkout's
-(`$cli/usr/share/locale`).
+until a build is installed.
 
 ### Building the Package
 
