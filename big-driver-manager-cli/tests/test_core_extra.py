@@ -439,29 +439,41 @@ class TestKernelManagerExtra(unittest.TestCase):
 
         self.assertEqual(modules, ["linux619-headers", "linux619-nvidia-550xx"])
 
-    def test_get_obsolete_kernels_skips_running_kernel(self):
-        mgr = self._make_manager()
-        with (
-            patch.object(
-                mgr,
-                "get_installed_kernels",
-                return_value=[
-                    {"name": "linux66", "version": "6.6.70-1"},
-                    {"name": "linux612", "version": "6.12.10-1"},
-                ],
-            ),
-            patch.object(
-                mgr,
-                "get_available_kernels",
-                return_value=[{"name": "linux612", "version": "6.12.10-1"}],
-            ),
-            patch.object(mgr, "get_running_kernel_package", return_value="linux612"),
-        ):
-            obsolete = mgr.get_obsolete_kernels()
+    def test_unread_repositories_make_no_kernel_obsolete(self):
+        from core.kernel_manager import KernelManager
 
-        self.assertEqual(len(obsolete), 1)
-        self.assertEqual(obsolete[0]["name"], "linux66")
-        self.assertTrue(obsolete[0]["obsolete"])
+        installed = [
+            {"name": "linux66", "version": "6.6.70-1"},
+            {"name": "linux612", "version": "6.12.10-1"},
+            {"name": "linux-mine", "version": "7.0.0-1", "source": "local"},
+        ]
+        for available in ([], installed[2:]):
+            with self.subTest(available=available):
+                self.assertEqual(
+                    KernelManager.compute_obsolete_kernels(
+                        installed, available, "linux612"
+                    ),
+                    [],
+                )
+
+    def test_unread_repositories_keep_installed_kernels_listed(self):
+        from core import kernel_manager
+
+        mgr = self._make_manager()
+        mgr.package_manager = MagicMock()
+        mgr.package_manager.get_installed_packages.return_value = [
+            {"name": "linux66", "version": "6.6.70-1"},
+            {"name": "linux612", "version": "6.12.10-1"},
+        ]
+        failed = SimpleNamespace(returncode=1, stdout="", stderr="error: no database")
+        with (
+            TemporaryDirectory() as directory,
+            patch.object(mgr, "_modules_dir", Path(directory)),
+            patch.object(kernel_manager.subprocess, "run", return_value=failed),
+        ):
+            available = mgr.get_available_kernels()
+        self.assertEqual([k["name"] for k in available], ["linux612", "linux66"])
+        self.assertFalse(any("source" in k for k in available))
 
     def test_install_and_remove_kernel_use_precomputed_packages(self):
         mgr = self._make_manager()

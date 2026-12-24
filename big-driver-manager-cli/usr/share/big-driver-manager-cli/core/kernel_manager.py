@@ -385,12 +385,14 @@ class KernelManager(BaseManager):
         # Installed kernels the repos don't offer still belong on the page.
         # Official-looking names that left the repos are EOL ("obsolete",
         # handled by compute_obsolete_kernels); anything else is a
-        # third-party/self-built package or a manual install.
+        # third-party/self-built package or a manual install. With no
+        # repository kernel at all the repositories could not be read, and
+        # they say nothing about an installed one.
         repo_names = {k["name"] for k in filtered_kernels}
         for kernel in installed_kernels:
             if kernel["name"] in repo_names:
                 continue
-            if kernel.get("source") != "manual":
+            if repo_names and kernel.get("source") != "manual":
                 if self._is_kernel_package(kernel["name"]) and not is_big_kernel(
                     kernel["name"]
                 ):
@@ -603,7 +605,11 @@ class KernelManager(BaseManager):
         them (e.g. the main window) don't trigger duplicate pacman queries.
         The running kernel is never flagged as obsolete even if its package
         is missing from the repos (removing it would soft-brick the system).
+        Without one repository kernel in *available* pacman could not read the
+        repositories, and nothing is known to have left them.
         """
+        if all(k.get("source") in ("local", "manual") for k in available):
+            return []
         available_names = {k["name"] for k in available}
         obsolete: list[KernelInfo] = []
         for kernel in installed:
@@ -619,19 +625,6 @@ class KernelManager(BaseManager):
             if name not in available_names:
                 kernel = {**kernel, "obsolete": True}
                 obsolete.append(kernel)
-        return obsolete
-
-    def get_obsolete_kernels(self) -> list[KernelInfo]:
-        """Return kernels that are installed but no longer available in repos.
-
-        These are kernels that should be removed because their packages have
-        been dropped from the repositories (e.g. EOL kernels).
-        """
-        installed = self.get_installed_kernels()
-        available = self.get_available_kernels()
-        running_pkg = self.get_running_kernel_package()
-        obsolete = self.compute_obsolete_kernels(installed, available, running_pkg)
-        self._logger.info("Obsolete kernels: %s", [k["name"] for k in obsolete])
         return obsolete
 
     def install_kernel(

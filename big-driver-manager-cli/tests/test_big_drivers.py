@@ -81,11 +81,6 @@ class FakeKernels:
 
         return KernelManager.compute_obsolete_kernels(installed, available, running)
 
-    def get_obsolete_kernels(self):
-        return self.compute_obsolete_kernels(
-            self.installed, self.available, "linux-big"
-        )
-
     def plan_kernel_install(self, name):
         return self.plan or KernelInstallPlan(
             name, [name, f"{name}-headers", f"{name}-nvidia"]
@@ -152,6 +147,25 @@ class TestKernelList(unittest.TestCase):
         self.assertEqual(by_name["linux-big"]["repository_version"], "7.2.11-2")
         self.assertTrue(by_name["linux66"]["obsolete"])
         self.assertTrue(all(k["installed"] for k in data["kernels"]))
+
+
+class TestKernelObsolete(unittest.TestCase):
+    def test_kernels_that_left_the_repositories(self):
+        code, out, _err, _p, _e = _run(kernel_cli._obsolete, _args(), FakeKernels())
+        self.assertEqual(code, 0)
+        self.assertIn("big-drivers kernel remove linux66", out)
+        self.assertNotIn("kernel remove linux618", out)
+
+    def test_unread_repositories_are_an_error(self):
+        manager = FakeKernels()
+        manager.available = [k for k in manager.installed if k["name"] != "linux-big"]
+        for json_output in (False, True):
+            code, out, err, _p, _e = _run(
+                kernel_cli._obsolete, _args(json=json_output), manager
+            )
+            with self.subTest(json=json_output):
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("No kernels found", err)
 
 
 class TestKernelInstall(unittest.TestCase):

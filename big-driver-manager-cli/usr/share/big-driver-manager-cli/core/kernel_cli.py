@@ -39,8 +39,6 @@ EXIT_FAILED = 1
 EXIT_USAGE = 2
 EXIT_NOT_ROOT = 77
 
-_NOT_FROM_REPOSITORIES = ("local", "manual")
-
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
     parser = verbs.add_parser(
@@ -352,9 +350,11 @@ def _list(args: argparse.Namespace) -> int:
 
 
 def _obsolete(args: argparse.Namespace) -> int:
-    manager = KernelManager()
-    running = manager.get_running_kernel_package()
-    obsolete = manager.get_obsolete_kernels()
+    kernels, obsolete, running = collect_kernels(KernelManager(), False)
+    if not any(k.get("repository") for k in kernels):
+        # pacman could not read them: "none is obsolete" would be a guess.
+        print_error(f"{_('Repository')}: {_('No kernels found.')}")
+        return EXIT_FAILED
     if args.json:
         print(json.dumps(_json_kernels(obsolete, running), indent=2))
         return EXIT_OK
@@ -421,9 +421,7 @@ def _install(args: argparse.Namespace) -> int:
         flush=True,
     )
     available = {
-        k["name"]: k
-        for k in manager.get_available_kernels()
-        if k.get("source") not in _NOT_FROM_REPOSITORIES
+        k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
     }
     kernel = available.get(name)
     if kernel is None:

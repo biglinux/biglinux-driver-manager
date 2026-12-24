@@ -396,8 +396,9 @@ class TestComputeObsoleteKernelsPure(unittest.TestCase):
         from core.kernel_manager import KernelManager
 
         installed = [{"name": "linux99", "version": "9.9"}]
+        available = [{"name": "linux612", "version": "6.12"}]
         # linux99 is not in the repos but it IS the running kernel.
-        obs = KernelManager.compute_obsolete_kernels(installed, [], "linux99")
+        obs = KernelManager.compute_obsolete_kernels(installed, available, "linux99")
         self.assertEqual(obs, [])
 
 
