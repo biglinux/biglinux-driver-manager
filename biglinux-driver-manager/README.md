@@ -148,7 +148,8 @@ makepkg -si   # builds big-driver-manager-cli and the interface
 
 ## Usage
 
-Launch from your application menu or via terminal:
+Open **Hardware Management** (the name follows your language) from your
+application menu, or run it from a terminal:
 
 ```bash
 big-driver-manager
