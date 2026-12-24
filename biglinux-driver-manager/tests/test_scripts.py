@@ -342,6 +342,62 @@ class TestLoginCheckScript(ScriptTestCase):
         )
         self.assertEqual(len(self._check(BDM_MAX_DIALOGS="1")), 1)
 
+    def test_built_in_driver_skips_only_the_driver_rows(self):
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\n"
+            "printf '00:02.0 0300: 1234:5678\\n\\tKernel driver in use: usblp\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n1234:5678\tprinter\tb\tpb\tB\n"
+        )
+        self.assertEqual(self._check(), ["pci 1234 5678 printer b pb B"])
+
+    def test_waits_for_its_dialogs(self):
+        """The unit's cgroup dies with the script: a dialog still open then
+        would be killed."""
+        self.dialog_script.write_text(
+            textwrap.dedent(
+                """
+                import os
+                import pathlib
+                import time
+
+                time.sleep(4)
+                shown = pathlib.Path(os.environ["BDM_SHOWN_FILE"]).exists()
+                log = pathlib.Path(os.environ["BDM_DIALOG_LOG"])
+                log.write_text(f"answered, shown file: {shown}\\n")
+                """
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(self._check(), ["answered, shown file: True"])
+
+    def test_one_dialog_for_each_device(self):
+        """Several packages serve one device: the first is offered, none when
+        any of them is installed."""
+        self._write_fake_bin(
+            "lspci",
+            "#!/bin/sh\nprintf '00:02.0 0300: 1234:5678\\n00:03.0 0200: 1234:9999\\n'\n",
+        )
+        self.cache_file.write_text(
+            "1234:5678\tdevice-ids\ta\tpa\tA\n"
+            "1234:9999\tdevice-ids\tc\tpc\tC\n"
+            "1234:5678\tdevice-ids\tb\tpb\tB\n"
+        )
+        offered_a = "pci 1234 5678 device-ids a pa A"
+        offered_c = "pci 1234 9999 device-ids c pc C"
+        for installed, offered in (
+            ("none", [offered_a, offered_c]),
+            ("pa", [offered_c]),
+            ("pb", [offered_c]),
+        ):
+            with self.subTest(installed=installed):
+                self._write_fake_bin("pacman", f'#!/bin/sh\n[ "$2" = {installed} ]\n')
+                self.shown_file.unlink(missing_ok=True)
+                self.dialog_log.unlink(missing_ok=True)
+                self.assertEqual(sorted(self._check()), offered)
+
     def test_shown_file_blocks_repeat_dialogs(self):
         env = self._script_env(
             BDM_CACHE_FILE=str(self.cache_file),

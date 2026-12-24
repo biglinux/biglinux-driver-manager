@@ -6,8 +6,9 @@ ConditionUser=!@system
 [Timer]
 # First check ~90 seconds after login
 OnStartupSec=90
-# Then every 24 hours (in case the user never logs out)
-OnUnitActiveSec=24h
+# Then 24 hours after each check ends, its dialogs answered (in case the user
+# never logs out)
+OnUnitInactiveSec=24h
 
 [Install]
 WantedBy=timers.target
