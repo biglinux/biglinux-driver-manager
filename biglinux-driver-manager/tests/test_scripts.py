@@ -352,6 +352,15 @@ class TestLoginCheckScript(ScriptTestCase):
         self.shown_file.unlink(missing_ok=True)
         self.assertEqual(len(self._check()), 1)
 
+    def test_device_told_about_on_plugging_in_not_repeated(self):
+        state = self.base / "notify-state"
+        state.mkdir()
+        told = state / "1234_5678"
+        told.touch()
+        self.assertEqual(self._check(BDM_NOTIFY_STATE=str(state)), [])
+        os.utime(told, (0, 0))
+        self.assertEqual(len(self._check(BDM_NOTIFY_STATE=str(state))), 1)
+
     def test_nothing_shown_holds_nothing_back(self):
         self.cache_file.write_text("", encoding="utf-8")
         self.assertEqual(self._check(), [])
