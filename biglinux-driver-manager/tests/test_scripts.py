@@ -327,6 +327,18 @@ class TestLoginCheckScript(ScriptTestCase):
             return []
         return self.dialog_log.read_text(encoding="utf-8").splitlines()
 
+    def test_all_in_one_with_its_printer_installed_offers_the_scanner(self):
+        self.cache_file.write_text(
+            "1234:5678\tprinter\ta\tpa\tA\n"
+            "1234:5678\tprinter\tb\tpb\tB\n"
+            "1234:5678\tscanner\tc\tpc\tC\n",
+            encoding="utf-8",
+        )
+        self._write_fake_bin("pacman", '#!/bin/sh\n[ "$2" = pb ]\n')
+        shown = self._check()
+        self.assertEqual(len(shown), 1)
+        self.assertIn("scanner", shown[0])
+
     def test_ignored_firmware_skipped(self):
         self._write_fake_bin(
             "dmesg",

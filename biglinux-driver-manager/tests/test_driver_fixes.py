@@ -55,7 +55,11 @@ class TestPeripheralBrand(unittest.TestCase):
     """A brand is suggested for its printers, not for anything it makes."""
 
     def _detected(
-        self, interface_class: str, subclass: str, driver: str | None
+        self,
+        interface_class: str,
+        subclass: str,
+        driver: str | None,
+        label: str = "",
     ) -> tuple[bool, bool]:
         from core import hardware_detect
         from core.driver_database import PeripheralEntry
@@ -67,6 +71,7 @@ class TestPeripheralBrand(unittest.TestCase):
             _make_usb_device(base, "1-2", "413c", "2107", driver)
             _write(base / "1-2:1.0" / "bInterfaceClass", f"{interface_class}\n")
             _write(base / "1-2:1.0" / "bInterfaceSubClass", f"{subclass}\n")
+            _write(base / "1-2:1.0" / "interface", f"{label}\n")
             with (
                 patch.object(hardware_detect, "_USB_SYSFS", base),
                 patch.object(hardware_detect, "detect_usb_devices", return_value=[]),
@@ -85,6 +90,7 @@ class TestPeripheralBrand(unittest.TestCase):
             ("scanner in use", ("ff", "ff", "usbfs"), (False, True)),
             ("modem", ("ff", "ff", "option"), (False, False)),
             ("phone being debugged", ("ff", "42", None), (False, False)),
+            ("phone sharing files", ("ff", "ff", None, "MTP"), (False, False)),
         ):
             with self.subTest(device=device):
                 self.assertEqual(self._detected(*interface), expected)

@@ -483,14 +483,15 @@ def _is_printer(interface: Path) -> bool:
 
 def _may_be_scanner(interface: Path) -> bool:
     """Scanners have no class of their own: an all-in-one shows its printer,
-    others a vendor specific interface no kernel driver takes. Android's
-    debugging interface (subclass 42) looks the same."""
+    others a vendor specific interface no kernel driver takes. A phone's
+    debugging (subclass 42) and file transfer interfaces look the same."""
     if _is_printer(interface):
         return True
     driver = interface / "driver"
     return (
         _read_sysfs(interface / "bInterfaceClass") == "ff"
         and _read_sysfs(interface / "bInterfaceSubClass") != "42"
+        and _read_sysfs(interface / "interface") != "MTP"
         and (not driver.exists() or driver.resolve().name in _USB_GENERIC_DRIVERS)
     )
 
