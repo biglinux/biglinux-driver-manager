@@ -489,15 +489,16 @@ class KernelManager(BaseManager):
             if kernel["name"] in repo_names:
                 continue
             if kernel.get("source") != "manual" and self.repository_errors:
-                kernel = {**kernel, "source": "unknown"}
+                filtered_kernels.append({**kernel, "source": "unknown"})
             elif kernel.get("source") != "manual":
                 if self._is_kernel_package(kernel["name"]) and not is_big_kernel(
                     kernel["name"]
                 ):
                     continue  # EOL official kernel -> obsolete alert
                 # Third-party/self-built, or linux-big with its repo disabled
-                kernel = {**kernel, "source": "local"}
-            filtered_kernels.append(kernel)
+                filtered_kernels.append({**kernel, "source": "local"})
+            else:
+                filtered_kernels.append(kernel)
 
         return sorted(filtered_kernels, key=lambda k: (k["name"], k["version"]))
 

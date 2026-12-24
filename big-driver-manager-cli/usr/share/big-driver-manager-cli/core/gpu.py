@@ -94,7 +94,7 @@ MHWD_NVIDIA_LINES = {
 }
 _NVIDIA_USERSPACE = re.compile(r"nvidia(-\d+xx)?-utils")
 # An initramfs rebuild that failed or was cut short after its files changed:
-# kept until one succeeds, since the files no longer show that one is owed.
+# kept until one succeeds, since nothing in the files tells that one is owed.
 INITRAMFS_REBUILD_OWED = Path("/var/lib/big-driver-manager/initramfs-rebuild-owed")
 
 # NVIDIA README, "PCI-Express Runtime D3 (RTD3) Power Management": let the

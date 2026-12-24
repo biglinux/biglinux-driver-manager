@@ -578,7 +578,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         _available, obsolete, mgr = self._read_repositories(0, answer, empty=["core"])
         self.assertEqual(obsolete, [])
         self.assertTrue(mgr.repository_errors)
-        # A repository no longer enabled is not read at all.
+        # A disabled repository is not read at all.
         _available, obsolete, _mgr = self._read_repositories(0, answer, empty=["old"])
         self.assertEqual(obsolete, ["linux66"])
 
