@@ -1,0 +1,8 @@
+#!/bin/sh
+# nvidia-utils ends its removal script with "mhwd-gpu --check": without mhwd the
+# missing command makes Pamac report the whole transaction as failed. Not in
+# /usr/bin, where the mhwd package owns this name.
+[ -x /usr/bin/mhwd-gpu ] && exec /usr/bin/mhwd-gpu "$@"
+[ "$*" = --check ] && exit 0
+echo "mhwd-gpu: install the mhwd package to use this command" >&2
+exit 1

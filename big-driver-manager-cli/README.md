@@ -254,6 +254,10 @@ installer job), `big-driver-manager-mhwd-compat.hook` keeps patching mhwd's
 kernel list for linux-big and linux-xanmod, as mhwd-biglinux did, and
 `big-driver-manager-live.service` stays out of the way of mhwd-live.
 
+Without mhwd, `/usr/local/bin/mhwd-gpu` answers the `mhwd-gpu --check` that
+`nvidia-utils` runs when it is installed or removed; with mhwd it hands every
+call to `/usr/bin/mhwd-gpu`.
+
 If the proprietary driver does not come up -- its install failed in the live
 session, or the module loaded but left an NVIDIA card without a driver -- the
 NVIDIA modules are unloaded and nouveau (Mesa's NVIDIA driver) is loaded before
