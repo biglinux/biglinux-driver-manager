@@ -787,6 +787,13 @@ def _fall_back(reason: str) -> bool:
     return True
 
 
+def _supports(
+    branch: str | None, card: gpu.PciDevice, chips: dict[str, gpu.NvidiaChip]
+) -> bool:
+    """The branch drives the card; True without NVIDIA's table to tell."""
+    return not chips or branch in gpu.choose_nvidia([card], chips).compatible
+
+
 def _failed_nvidia(branch: str | None) -> list[gpu.PciDevice]:
     """The NVIDIA cards the installed branch failed to drive. While the driver
     has another card, one the branch does not support is no failure: nouveau
@@ -796,11 +803,7 @@ def _failed_nvidia(branch: str | None) -> list[gpu.PciDevice]:
     if not undriven or not gpu_fallback.nvidia_in_use(devices):
         return undriven
     chips = gpu.load_supported_gpus()
-    return [
-        d
-        for d in undriven
-        if d.driver or not chips or branch in gpu.choose_nvidia([d], chips).compatible
-    ]
+    return [d for d in undriven if d.driver or _supports(branch, d, chips)]
 
 
 def _verify_nvidia(branch: str) -> bool:
@@ -1519,17 +1522,16 @@ def _check() -> int:
     machines without the NVIDIA proprietary driver. Never fails."""
     installed = gpu.installed_packages()
     branch = gpu.installed_branch(installed)
-    devices = gpu.scan_pci()
-    if not branch or not gpu.nvidia_gpus(devices):
+    cards = gpu.nvidia_gpus(gpu.scan_pci())
+    if not branch or not cards:
         return EXIT_OK
+    chips = gpu.load_supported_gpus()
     try:
         plan = gpu.build_plan(
-            devices,
+            [d for d in cards if _supports(branch, d, chips)] or cards,
             gpu.installed_kernels(),
             gpu.repo_packages(),
-            chips=gpu.load_supported_gpus(),
-            # NVIDIA's packages alone: Broadcom's are no NVIDIA module.
-            broadcom_wl_ids=set(),
+            chips=chips,
             installed=installed,
             nvidia_branch=branch,
         )

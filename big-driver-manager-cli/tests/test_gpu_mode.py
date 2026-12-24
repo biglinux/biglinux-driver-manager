@@ -388,6 +388,8 @@ class TestCli(unittest.TestCase):
             ("no wl", current | modules, [NVIDIA, broadcom], None),
             ("no card", current, [INTEL, broadcom], None),
             ("another card", current, [pascal], "GPU"),
+            ("pair", current, [NVIDIA, pascal], "linux-big-nvidia"),
+            ("pair with modules", current | modules, [NVIDIA, pascal], None),
         ):
             with (
                 self.subTest(name),
