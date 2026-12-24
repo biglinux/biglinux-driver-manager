@@ -2552,6 +2552,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot BigLinux-avaimella on asennettu. Jos avainta ei ole vielä "
+"vahvistettu:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2572,40 +2574,53 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Yhtäkään asennettua ydintä ei ole allekirjoitettu BigLinux-avaimella: jos "
+"Secure Boot olisi päällä, tämä tietokone ei käynnistyisi. Asenna linux-big "
+"ja avaa sitten tämä sivu uudelleen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Bootin määritys jäi kesken: jos se olisi päällä, tämä tietokone ei "
+"käynnistyisi. Määritä se uudelleen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux-avainta ei ole rekisteröity: sininen näyttö ohitettiin tai pyyntö "
+"katosi. Pyydä sitä uudelleen, käynnistä sitten tietokone uudelleen ja "
+"vahvista se."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Jäljellä on yksi vaihe, joka tehdään vain kerran:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
 msgstr ""
+"Kytke Secure Boot päälle laiteohjelmiston asetuksista vasta sen jälkeen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux-avain on rekisteröity. Viimeistele kytkemällä Secure Boot päälle "
+"tietokoneen laiteohjelmiston asetuksista (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Määritä uudelleen"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot on määritetty. Käynnistä uudelleen ja vahvista avain sinisellä "
+"näytöllä."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2760,6 +2775,7 @@ msgstr ""
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
+"Ydinluettelo on puutteellinen: pakettien repositorioita ei voitu lukea."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2768,3 +2784,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Nämä ovat viimeiset varaytimesi. Jos käynnissä oleva ydin epäonnistuu, "
+"sinulla ei ole varaydintä.\n"
+"\n"
+"Seuraavat paketit poistetaan:"

@@ -2586,6 +2586,7 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot s BigLinux ključem je instaliran. Ako ključ još nije potvrđen:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2606,40 +2607,52 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Nijedna instalirana jezgra nije potpisana BigLinux ključem: s uključenim "
+"Secure Bootom ovo se računalo ne bi pokrenulo. Instalirajte linux-big, a "
+"zatim ponovno otvorite ovu stranicu."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot nije u potpunosti postavljen: kad bi bio uključen, ovo se "
+"računalo ne bi pokrenulo. Postavite ga ponovno."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux ključ nije registriran: plavi zaslon je preskočen ili je zahtjev "
+"izgubljen. Zatražite ga ponovno, zatim ponovno pokrenite računalo i "
+"potvrdite ga."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Preostao je jedan korak, koji se obavlja samo jednom:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Tek tada uključite Secure Boot u postavkama firmwarea."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux ključ je registriran. Za kraj uključite Secure Boot u postavkama "
+"firmwarea računala (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Postavi ponovno"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot je postavljen. Ponovno pokrenite računalo i potvrdite ključ na "
+"plavom zaslonu."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2796,7 +2809,7 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Popis jezgri nije potpun: repozitoriji paketa nisu se mogli pročitati."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2805,3 +2818,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Ovo su vaši zadnji rezervni kerneli. Ako trenutni kernel zakaže, nećete "
+"imati rezervnu opciju.\n"
+"\n"
+"Sljedeći paketi će biti uklonjeni:"

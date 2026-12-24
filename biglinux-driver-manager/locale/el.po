@@ -2584,6 +2584,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Το Secure Boot με το κλειδί BigLinux είναι εγκατεστημένο. Αν το κλειδί δεν "
+"έχει επιβεβαιωθεί ακόμα:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2605,40 +2607,51 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Κανένας εγκατεστημένος πυρήνας δεν είναι υπογεγραμμένος με το κλειδί "
+"BigLinux: με ενεργό το Secure Boot, αυτός ο υπολογιστής δεν θα ξεκινούσε. "
+"Εγκαταστήστε το linux-big και μετά ανοίξτε ξανά αυτή τη σελίδα."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Το Secure Boot δεν ρυθμίστηκε πλήρως: αν ήταν ενεργό, αυτός ο υπολογιστής "
+"δεν θα ξεκινούσε. Ρυθμίστε το ξανά."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Το κλειδί BigLinux δεν έχει καταχωριστεί: η μπλε οθόνη παραλείφθηκε ή το "
+"αίτημα χάθηκε. Ζητήστε το ξανά, μετά κάντε επανεκκίνηση και επιβεβαιώστε το."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Απομένει ένα βήμα, που γίνεται μόνο μία φορά:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Μόνο τότε ενεργοποιήστε το Secure Boot στις ρυθμίσεις υλικολογισμικού."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Το κλειδί BigLinux έχει καταχωριστεί. Για να ολοκληρώσετε, ενεργοποιήστε το "
+"Secure Boot στις ρυθμίσεις υλικολογισμικού (UEFI) του υπολογιστή."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Ρύθμιση ξανά"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Το Secure Boot ρυθμίστηκε. Κάντε επανεκκίνηση και επιβεβαιώστε το κλειδί "
+"στην μπλε οθόνη."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2800,6 +2813,8 @@ msgstr ""
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
+"Η λίστα πυρήνων είναι ελλιπής: δεν ήταν δυνατή η ανάγνωση των αποθετηρίων "
+"πακέτων."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2808,3 +2823,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Αυτοί είναι οι τελευταίοι εφεδρικοί πυρήνες σας. Αν ο τρέχων πυρήνας "
+"αποτύχει, δεν θα έχετε εναλλακτική.\n"
+"\n"
+"Τα παρακάτω πακέτα θα αφαιρεθούν:"

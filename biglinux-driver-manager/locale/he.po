@@ -2518,7 +2518,7 @@ msgstr "Secure Boot פעיל עם המפתח של BigLinux. נטענים רק מ
 msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
-msgstr ""
+msgstr "Secure Boot עם המפתח של BigLinux מותקן. אם המפתח עדיין לא אושר:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2539,40 +2539,47 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"אף ליבה מותקנת אינה חתומה במפתח של BigLinux: כאשר Secure Boot פעיל, מחשב זה "
+"לא יאותחל. התקן את linux-big, ולאחר מכן פתח דף זה שוב."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"הגדרת Secure Boot לא הושלמה: אם הוא יופעל, מחשב זה לא יאותחל. הגדר אותו שוב."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"המפתח של BigLinux אינו רשום: המסך הכחול דולג או שהבקשה אבדה. בקש אותו שוב, "
+"ולאחר מכן הפעל מחדש ואשר אותו."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "נותר שלב אחד, שמבוצע פעם אחת בלבד:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "רק לאחר מכן הפעל את Secure Boot בהגדרות הקושחה."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"המפתח של BigLinux רשום. כדי לסיים, הפעל את Secure Boot בהגדרות הקושחה (UEFI) "
+"של המחשב."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "הגדרה מחדש"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
-msgstr ""
+msgstr "Secure Boot הוגדר. הפעל מחדש ואשר את המפתח במסך הכחול."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2722,7 +2729,7 @@ msgstr "ה-initramfs נבנה מחדש כדי שהאתחול הבא יקרא א�
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "רשימת הליבות אינה מלאה: לא ניתן היה לקרוא את מאגרי החבילות."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2731,3 +2738,6 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפעילה תיכשל, לא יהיה לך גיבוי.\n"
+"\n"
+"החבילות הבאות יוסרו:"

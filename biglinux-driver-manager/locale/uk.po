@@ -2593,6 +2593,7 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot з ключем BigLinux встановлено. Якщо ключ ще не підтверджено:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2613,40 +2614,52 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Жодне встановлене ядро не підписано ключем BigLinux: з увімкненим Secure "
+"Boot цей комп'ютер не запустився б. Встановіть linux-big, а потім знову "
+"відкрийте цю сторінку."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot налаштовано не повністю: якщо його увімкнути, цей комп'ютер не "
+"запуститься. Налаштуйте його знову."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Ключ BigLinux не зареєстровано: синій екран було пропущено або запит "
+"загубився. Створіть запит ще раз, потім перезавантажте комп'ютер і "
+"підтвердьте ключ."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Залишився один крок, який виконується лише раз:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Лише після цього увімкніть Secure Boot у налаштуваннях прошивки."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Ключ BigLinux зареєстровано. Щоб завершити, увімкніть Secure Boot у "
+"налаштуваннях прошивки комп'ютера (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Налаштувати знову"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot налаштовано. Перезавантажте комп'ютер і підтвердьте ключ на "
+"синьому екрані."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2801,7 +2814,7 @@ msgstr "Initramfs перебудовується, щоб наступне зав
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Список ядер неповний: не вдалося прочитати репозиторії пакунків."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2810,3 +2823,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Це ваші останні резервні ядра. Якщо поточне ядро вийде з ладу, у вас не "
+"буде запасного варіанта.\n"
+"\n"
+"Наступні пакунки будуть видалені:"

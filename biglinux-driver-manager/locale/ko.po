@@ -2493,6 +2493,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"BigLinux 키를 사용하는 Secure Boot가 설치되어 있습니다. 키를 아직 확인하지 않"
+"았다면:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2513,40 +2515,49 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"설치된 커널 중 BigLinux 키로 서명된 것이 없습니다. Secure Boot를 켜면 이 컴퓨"
+"터가 시작되지 않습니다. linux-big을 설치한 다음 이 페이지를 다시 여세요."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot 설정이 완료되지 않았습니다. 켜면 이 컴퓨터가 시작되지 않습니다. "
+"다시 설정하세요."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux 키가 등록되지 않았습니다. 파란 화면을 건너뛰었거나 등록 요청이 사라"
+"졌습니다. 다시 요청한 다음 재부팅하여 확인하세요."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "한 단계가 남았으며, 한 번만 하면 됩니다:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "그런 다음에만 펌웨어 설정에서 Secure Boot를 켜세요."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux 키가 등록되었습니다. 완료하려면 컴퓨터의 펌웨어 설정(UEFI)에서 "
+"Secure Boot를 켜세요."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "다시 설정"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot가 설정되었습니다. 재부팅한 후 파란 화면에서 키를 확인하세요."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2697,7 +2708,7 @@ msgstr "다음 부팅에서 변경 사항을 읽도록 initramfs를 다시 만�
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "커널 목록이 완전하지 않습니다: 패키지 저장소를 읽을 수 없습니다."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2706,3 +2717,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ 이것들은 마지막 백업 커널입니다. 실행 중인 커널에 문제가 발생하면 대체 커널"
+"이 없습니다.\n"
+"\n"
+"다음 패키지가 제거됩니다:"

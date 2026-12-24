@@ -1103,7 +1103,7 @@ msgstr "{} bylo nainstalováno bez balíčku; odstraňte jeho soubory ručně."
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Seznam jader je neúplný: repozitáře balíčků se nepodařilo načíst."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
@@ -1119,6 +1119,8 @@ msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
 "kernel uses, the screen or Wi-Fi may not work."
 msgstr ""
+"V repozitářích chybí: {}. Bez těchto ovladačů, které vaše aktuální jádro "
+"používá, nemusí fungovat obrazovka nebo Wi-Fi."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1159,6 +1161,8 @@ msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
 "removing it."
 msgstr ""
+"{} může být běžící jádro, které bylo aktualizováno. Před jeho odebráním "
+"restartujte počítač."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

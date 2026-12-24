@@ -2593,6 +2593,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot cu cheia BigLinux este instalat. Dacă cheia nu este încă "
+"confirmată:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2613,40 +2615,51 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Niciun kernel instalat nu este semnat cu cheia BigLinux: cu Secure Boot "
+"activat, acest computer nu ar porni. Instalați linux-big, apoi deschideți "
+"din nou această pagină."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot nu a fost configurat complet: dacă ar fi activat, acest computer "
+"nu ar porni. Configurați-l din nou."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Cheia BigLinux nu este înregistrată: ecranul albastru a fost omis sau "
+"cererea s-a pierdut. Cereți-o din nou, apoi reporniți și confirmați-o."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "A mai rămas un pas, care se face o singură dată:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Abia apoi activați Secure Boot din setările firmware-ului."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Cheia BigLinux este înregistrată. Pentru a finaliza, activați Secure Boot "
+"din setările firmware-ului (UEFI) ale computerului."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Configurează din nou"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot este configurat. Reporniți și confirmați cheia pe ecranul "
+"albastru."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2803,6 +2816,7 @@ msgstr ""
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
+"Lista de nuclee este incompletă: depozitele de pachete nu au putut fi citite."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2811,3 +2825,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Acestea sunt ultimele tale kerneluri de rezervă. Dacă kernelul curent "
+"eșuează, nu vei avea o opțiune de rezervă.\n"
+"\n"
+"Următoarele pachete vor fi eliminate:"

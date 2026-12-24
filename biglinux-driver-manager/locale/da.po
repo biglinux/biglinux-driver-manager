@@ -2535,6 +2535,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot med BigLinux-nøglen er installeret. Hvis nøglen endnu ikke er "
+"bekræftet:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2555,40 +2557,49 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Ingen installeret kerne er signeret med BigLinux-nøglen: med Secure Boot "
+"slået til ville denne computer ikke starte. Installer linux-big, og åbn "
+"derefter denne side igen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot blev ikke sat helt op: hvis det var slået til, ville denne "
+"computer ikke starte. Sæt det op igen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux-nøglen er ikke registreret: den blå skærm blev sprunget over, eller "
+"anmodningen gik tabt. Anmod om den igen, genstart derefter, og bekræft den."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Der mangler ét trin, som kun skal udføres én gang:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Slå først derefter Secure Boot til i firmwareindstillingerne."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux-nøglen er registreret. Slå Secure Boot til i computerens "
+"firmwareindstillinger (UEFI) for at blive færdig."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Sæt op igen"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
-msgstr ""
+msgstr "Secure Boot er sat op. Genstart, og bekræft nøglen på den blå skærm."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2740,7 +2751,7 @@ msgstr "Initramfs genopbygges, så næste opstart læser ændringen."
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Listen over kerner er ufuldstændig: pakkearkiverne kunne ikke læses."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2749,3 +2760,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Dette er dine sidste backup-kerner. Hvis den kørende kerne fejler, har du "
+"ingen fallback.\n"
+"\n"
+"Følgende pakker vil blive fjernet:"

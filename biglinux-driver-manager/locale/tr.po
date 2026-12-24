@@ -2528,7 +2528,7 @@ msgstr ""
 msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
-msgstr ""
+msgstr "BigLinux anahtarıyla Secure Boot kurulu. Anahtar henüz onaylanmadıysa:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2549,40 +2549,50 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Kurulu çekirdeklerin hiçbiri BigLinux anahtarıyla imzalı değil: Secure Boot "
+"açıkken bu bilgisayar başlamaz. linux-big paketini kurun, ardından bu "
+"sayfayı yeniden açın."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot tam olarak ayarlanmadı: açık olursa bu bilgisayar başlamaz. "
+"Yeniden ayarlayın."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux anahtarı kayıtlı değil: mavi ekran atlandı veya istek kayboldu. "
+"Yeniden istekte bulunun, ardından yeniden başlatıp onaylayın."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Yalnızca bir kez yapılan tek bir adım kaldı:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Secure Boot'u firmware ayarlarından ancak bundan sonra açın."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux anahtarı kayıtlı. Tamamlamak için bilgisayarın firmware "
+"ayarlarından (UEFI) Secure Boot'u açın."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Yeniden ayarla"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot ayarlandı. Yeniden başlatın ve anahtarı mavi ekranda onaylayın."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2734,7 +2744,7 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Çekirdek listesi eksik: paket depoları okunamadı."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2743,3 +2753,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Bunlar son yedek çekirdeklerinizdir. Çalışan çekirdek başarısız olursa, "
+"geri dönüşünüz olmaz.\n"
+"\n"
+"Aşağıdaki paketler kaldırılacak:"

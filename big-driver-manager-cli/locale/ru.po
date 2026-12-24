@@ -1108,7 +1108,7 @@ msgstr "Ядро {} установлено без пакета; удалите �
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Список ядер неполный: не удалось прочитать репозитории пакетов."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
@@ -1124,6 +1124,8 @@ msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
 "kernel uses, the screen or Wi-Fi may not work."
 msgstr ""
+"В репозиториях нет: {}. Без этих драйверов, которые использует ваше текущее "
+"ядро, экран или Wi-Fi могут не работать."
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1165,6 +1167,8 @@ msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
 "removing it."
 msgstr ""
+"{} может быть текущим ядром, которое было обновлено. Перезагрузите "
+"компьютер, прежде чем удалять его."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

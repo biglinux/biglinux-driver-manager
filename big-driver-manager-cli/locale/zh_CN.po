@@ -1069,7 +1069,7 @@ msgstr "{} 并非通过软件包安装；请手动删除其文件。"
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "内核列表不完整：无法读取软件包仓库。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
@@ -1083,6 +1083,8 @@ msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
 "kernel uses, the screen or Wi-Fi may not work."
 msgstr ""
+"软件仓库中没有 {}。缺少当前内核使用的这些驱动程序，屏幕或 Wi-Fi 可能无法工"
+"作。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1121,7 +1123,7 @@ msgstr "{} 是当前运行的内核。请使用其他内核启动计算机后再
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
 "removing it."
-msgstr ""
+msgstr "{} 可能是正在运行的内核，且已被更新。请先重启计算机，再将其移除。"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

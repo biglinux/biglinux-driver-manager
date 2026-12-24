@@ -2522,6 +2522,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"BigLinux の鍵による Secure Boot はインストール済みです。鍵をまだ確認していな"
+"い場合:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2542,40 +2544,51 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"BigLinux の鍵で署名されたカーネルがインストールされていません。Secure Boot を"
+"有効にすると、このコンピューターは起動しません。linux-big をインストールして"
+"から、このページを開き直してください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot の設定が完了していません。有効にすると、このコンピューターは起動"
+"しません。もう一度設定してください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux の鍵が登録されていません。青い画面がスキップされたか、登録の要求が失"
+"われました。もう一度要求してから、再起動して確認してください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "残りの手順は 1 つです。一度だけ行います:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
 msgstr ""
+"その後で初めて、ファームウェア設定で Secure Boot を有効にしてください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux の鍵は登録済みです。完了するには、コンピューターのファームウェア設"
+"定 (UEFI) で Secure Boot を有効にしてください。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "もう一度設定"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot を設定しました。再起動して、青い画面で鍵を確認してください。"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2730,6 +2743,7 @@ msgstr "次回の起動で変更が読み込まれるように initramfs を再�
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
+"カーネルの一覧は不完全です: パッケージのリポジトリを読み込めませんでした。"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2738,3 +2752,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ これらは最後のバックアップカーネルです。実行中のカーネルが失敗すると、"
+"フォールバックがありません。\n"
+"\n"
+"以下のパッケージが削除されます："

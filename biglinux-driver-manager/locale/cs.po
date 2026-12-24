@@ -2558,6 +2558,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot s klíčem BigLinux je nainstalován. Pokud klíč ještě není "
+"potvrzen:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2578,40 +2580,50 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Žádné nainstalované jádro není podepsáno klíčem BigLinux: se zapnutým Secure "
+"Boot by se tento počítač nespustil. Nainstalujte linux-big a pak tuto "
+"stránku otevřete znovu."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot nebyl nastaven úplně: kdyby byl zapnutý, tento počítač by se "
+"nespustil. Nastavte jej znovu."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Klíč BigLinux není zaregistrován: modrá obrazovka byla přeskočena nebo se "
+"požadavek ztratil. Požádejte o něj znovu, pak restartujte a potvrďte jej."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Zbývá jeden krok, který se provádí jen jednou:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Teprve potom zapněte Secure Boot v nastavení firmwaru."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Klíč BigLinux je zaregistrován. Pro dokončení zapněte Secure Boot v "
+"nastavení firmwaru počítače (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Nastavit znovu"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot je nastaven. Restartujte a potvrďte klíč na modré obrazovce."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2763,7 +2775,7 @@ msgstr "Initramfs se znovu sestaví, aby příští spuštění změnu načetlo.
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Seznam jader je neúplný: repozitáře balíčků se nepodařilo načíst."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2772,3 +2784,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Toto jsou vaše poslední záložní jádra. Pokud aktuální jádro selže, "
+"nebudete mít žádnou záložní možnost.\n"
+"\n"
+"Následující balíčky budou odstraněny:"

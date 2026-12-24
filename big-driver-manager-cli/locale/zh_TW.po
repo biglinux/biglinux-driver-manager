@@ -1072,7 +1072,7 @@ msgstr "{} 並非透過套件安裝；請手動刪除其檔案。"
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "核心清單不完整：無法讀取套件庫。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 msgid ""
@@ -1086,6 +1086,7 @@ msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
 "kernel uses, the screen or Wi-Fi may not work."
 msgstr ""
+"軟體庫中沒有 {}。缺少目前核心使用的這些驅動程式，螢幕或 Wi-Fi 可能無法運作。"
 
 #: usr/share/big-driver-manager-cli/core/kernel_manager.py
 #, python-brace-format
@@ -1124,7 +1125,7 @@ msgstr "{} 是執行中的核心。請以其他核心啟動電腦後再移除它
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
 "removing it."
-msgstr ""
+msgstr "{} 可能是執行中的核心，且已更新。請先重新啟動電腦，再將其移除。"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format

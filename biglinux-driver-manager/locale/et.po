@@ -2545,6 +2545,7 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot BigLinux võtmega on paigaldatud. Kui võti pole veel kinnitatud:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2565,40 +2566,50 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Ükski paigaldatud kernel pole allkirjastatud BigLinux võtmega: "
+"sisselülitatud Secure Booti korral see arvuti ei käivituks. Paigalda linux-"
+"big ja ava see leht uuesti."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot jäi lõpuni seadistamata: kui see oleks sisse lülitatud, siis see "
+"arvuti ei käivituks. Seadista see uuesti."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux võti pole registreeritud: sinine ekraan jäeti vahele või taotlus "
+"läks kaduma. Taotle seda uuesti, seejärel taaskäivita ja kinnita see."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Jäänud on üks samm, mida tehakse ainult üks kord:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Alles seejärel lülita Secure Boot püsivara sätetes sisse."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux võti on registreeritud. Lõpetamiseks lülita Secure Boot arvuti "
+"püsivara (UEFI) sätetes sisse."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Seadista uuesti"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot on seadistatud. Taaskäivita ja kinnita võti sinisel ekraanil."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2749,7 +2760,7 @@ msgstr "Initramfs ehitatakse uuesti, et järgmine käivitus muudatuse loeks."
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Kernelite loend on puudulik: paketihoidlaid ei õnnestunud lugeda."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2758,3 +2769,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Need on teie viimased varukernelid. Kui jooksval kernelil tekib tõrge, ei "
+"ole teil varuvarianti.\n"
+"\n"
+"Järgmised paketid eemaldatakse:"

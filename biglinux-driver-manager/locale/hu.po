@@ -2582,6 +2582,8 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"A Secure Boot a BigLinux kulccsal telepítve van. Ha a kulcs még nincs "
+"megerősítve:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2602,40 +2604,51 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Egyik telepített kernel sincs aláírva a BigLinux kulccsal: bekapcsolt Secure "
+"Boot mellett ez a számítógép nem indulna el. Telepítse a linux-big csomagot, "
+"majd nyissa meg újra ezt az oldalt."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"A Secure Boot beállítása nem fejeződött be: ha be lenne kapcsolva, ez a "
+"számítógép nem indulna el. Állítsa be újra."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"A BigLinux kulcs nincs regisztrálva: a kék képernyő kimaradt, vagy a kérés "
+"elveszett. Kérje újra, majd indítsa újra a gépet, és erősítse meg."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Egy lépés van hátra, amelyet csak egyszer kell elvégezni:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Csak ezután kapcsolja be a Secure Bootot a firmware beállításaiban."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"A BigLinux kulcs regisztrálva van. A befejezéshez kapcsolja be a Secure "
+"Bootot a számítógép firmware-beállításaiban (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Újbóli beállítás"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"A Secure Boot be van állítva. Indítsa újra a gépet, és erősítse meg a "
+"kulcsot a kék képernyőn."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2794,7 +2807,7 @@ msgstr ""
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "A kernelek listája hiányos: a csomagtárolókat nem sikerült beolvasni."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2803,3 +2816,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Ezek az utolsó tartalék kerneljei. Ha a futó kernel meghibásodik, nem lesz "
+"tartalék megoldása.\n"
+"\n"
+"A következő csomagok kerülnek eltávolításra:"

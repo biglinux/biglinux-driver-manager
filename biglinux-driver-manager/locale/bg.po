@@ -2553,6 +2553,7 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot с ключа на BigLinux е инсталиран. Ако ключът още не е потвърден:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2573,40 +2574,51 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Нито едно инсталирано ядро не е подписано с ключа на BigLinux: при включен "
+"Secure Boot този компютър няма да стартира. Инсталирайте linux-big, след "
+"което отворете отново тази страница."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot не е настроен докрай: ако е включен, този компютър няма да "
+"стартира. Настройте го отново."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Ключът на BigLinux не е регистриран: синият екран е бил пропуснат или "
+"заявката се е изгубила. Заявете го отново, след това рестартирайте и го "
+"потвърдете."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Остава една стъпка, която се прави само веднъж:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Едва след това включете Secure Boot в настройките на фърмуера."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Ключът на BigLinux е регистриран. За да завършите, включете Secure Boot в "
+"настройките на фърмуера на компютъра (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Настройване отново"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot е настроен. Рестартирайте и потвърдете ключа на синия екран."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2764,6 +2776,7 @@ msgstr ""
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
+"Списъкът с ядра е непълен: хранилищата с пакети не можаха да бъдат прочетени."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2772,3 +2785,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Това са последните ви резервни ядра. Ако текущото ядро се повреди, няма да "
+"имате резервен вариант.\n"
+"\n"
+"Следните пакети ще бъдат премахнати:"

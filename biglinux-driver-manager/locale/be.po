@@ -2580,6 +2580,7 @@ msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
 msgstr ""
+"Secure Boot з ключом BigLinux усталяваны. Калі ключ яшчэ не пацверджаны:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2600,40 +2601,52 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"Ніводнае ўсталяванае ядро не падпісана ключом BigLinux: з уключаным Secure "
+"Boot гэты камп'ютар не запусціўся б. Усталюйце linux-big, а потым зноў "
+"адкрыйце гэтую старонку."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
 msgstr ""
+"Secure Boot наладжаны не цалкам: калі яго ўключыць, гэты камп'ютар не "
+"запусціцца. Наладзьце яго зноў."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"Ключ BigLinux не зарэгістраваны: сіні экран быў прапушчаны або запыт "
+"згубіўся. Стварыце запыт зноў, потым перазапусціце камп'ютар і пацвердзіце "
+"ключ."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "Застаўся адзін крок, які выконваецца толькі раз:"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "Толькі пасля гэтага ўключыце Secure Boot у наладах мікрапраграмы."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"Ключ BigLinux зарэгістраваны. Каб завяршыць, уключыце Secure Boot у наладах "
+"мікрапраграмы камп'ютара (UEFI)."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "Наладзіць зноў"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
 msgstr ""
+"Secure Boot наладжаны. Перазапусціце камп'ютар і пацвердзіце ключ на сінім "
+"экране."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2785,7 +2798,7 @@ msgstr "Initramfs перазбіраецца, каб наступная загр
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "Спіс ядраў няпоўны: не ўдалося прачытаць рэпазіторыі пакетаў."
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2794,3 +2807,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ Гэта вашы апошнія рэзервовыя ядры. Калі бягучае ядро перастане працаваць, "
+"запаснога варыянта не будзе.\n"
+"\n"
+"Будуць выдаленыя наступныя пакеты:"

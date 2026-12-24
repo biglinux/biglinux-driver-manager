@@ -2423,7 +2423,7 @@ msgstr "Secure Boot 已使用 BigLinux 密钥开启。仅加载已签名的内�
 msgid ""
 "Secure Boot with the BigLinux key is installed. If its key is not confirmed "
 "yet:"
-msgstr ""
+msgstr "使用 BigLinux 密钥的 Secure Boot 已安装。如果密钥尚未确认："
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot"
@@ -2443,40 +2443,46 @@ msgid ""
 "No installed kernel is signed with the BigLinux key: with Secure Boot on, "
 "this computer would not start. Install linux-big, then open this page again."
 msgstr ""
+"已安装的内核均未使用 BigLinux 密钥签名：开启 Secure Boot 后，此计算机将无法启"
+"动。请安装 linux-big，然后重新打开此页面。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "Secure Boot was not set up completely: with it on, this computer would not "
 "start. Set it up again."
-msgstr ""
+msgstr "Secure Boot 未完全设置：开启后，此计算机将无法启动。请重新设置。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is not enrolled: the blue screen was skipped, or its "
 "request was lost. Request it again, then restart and confirm it."
 msgstr ""
+"BigLinux 密钥未注册：蓝色屏幕被跳过，或注册请求已丢失。请重新请求，然后重新启"
+"动并确认。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "One step is left, done only once:"
-msgstr ""
+msgstr "还剩一个步骤，只需执行一次："
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
+msgstr "完成后，才可在固件设置中开启 Secure Boot。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
 "The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
 "settings (UEFI) to finish."
 msgstr ""
+"BigLinux 密钥已注册。请在计算机的固件设置 (UEFI) 中开启 Secure Boot 以完成设"
+"置。"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Set up again"
-msgstr ""
+msgstr "重新设置"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
-msgstr ""
+msgstr "Secure Boot 已设置。请重新启动，并在蓝色屏幕上确认密钥。"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Not now"
@@ -2623,7 +2629,7 @@ msgstr "将重新生成 initramfs，以便下次启动时读取此更改。"
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
-msgstr ""
+msgstr "内核列表不完整：无法读取软件包仓库。"
 
 #: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
@@ -2632,3 +2638,7 @@ msgid ""
 "\n"
 "The following packages will be removed:"
 msgstr ""
+"⚠ 这些是您的最后几个备用内核。如果正在运行的内核发生故障，您将没有备用选"
+"择。\n"
+"\n"
+"将移除以下软件包："
