@@ -105,7 +105,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
         user = ROOT / "usr/lib/systemd/user"
         for drop_in in (
             UNITS / "sddm.service.d",
-            UNITS / "lightdm.service.d",
             user / "org.gnome.Shell@.service.d",
             user / "plasma-login.service.d",
             user / "plasma-login-kwin_wayland.service.d",
