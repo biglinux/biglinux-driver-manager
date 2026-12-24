@@ -1866,7 +1866,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa = build_mesa(self.mesa_mod)
         mesa._repo_set = {"linux-big-nvidia"}
         mesa._nvidia_installed = None
-        driver = VideoDriver(name="video-nvidia", branch="current")
+        driver = VideoDriver(name="video-nvidia", branch="current", module="nvidia")
         for secure_boot, kernel, warned in (
             (True, "linux-xanmod", True),
             (True, "linux-big", False),

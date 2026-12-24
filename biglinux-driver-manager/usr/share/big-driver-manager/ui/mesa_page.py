@@ -1040,10 +1040,10 @@ class MesaSection(BaseSection):
     def _secure_boot_note(self, driver: VideoDriver) -> str:
         """Markup for the end of a confirmation, "" when nothing blocks the driver."""
         if (
-            driver.branch
+            driver.module
             and self._repo_set
             and secure_boot_enabled()
-            and compiles_module(driver.branch, installed_kernels(), self._repo_set)
+            and compiles_module(driver.module, installed_kernels(), self._repo_set)
         ):
             return "\n\n" + GLib.markup_escape_text(SECURE_BOOT_NOTICE)
         return ""

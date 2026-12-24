@@ -620,13 +620,15 @@ class TestKernelCoveredDrivers(unittest.TestCase):
     def test_nvidia_module_built_here_only_without_a_package(self):
         from core.gpu_drivers import compiles_module
 
-        repo = {"linux-big-nvidia-open", "linux612-nvidia"}
+        repo = {"linux-big-nvidia-580xx", "linux612-nvidia-580xx-open"}
         for kernels, compiled in (
-            (["linux-big", "linux612"], False),
-            (["linux-big", "linux-xanmod"], True),
+            (["linux-big"], False),
+            (["linux-big", "linux612"], True),
         ):
             with self.subTest(kernels=kernels):
-                self.assertEqual(compiles_module("current", kernels, repo), compiled)
+                self.assertEqual(
+                    compiles_module("nvidia-580xx", kernels, repo), compiled
+                )
 
 
 class TestNotificationIgnoreList(unittest.TestCase):

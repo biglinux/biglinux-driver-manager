@@ -45,6 +45,8 @@ class TestList(unittest.TestCase):
         pascal = by_name(list_video_drivers([PASCAL], CHIPS, set(), None))
         self.assertTrue(pascal["video-nvidia-580xx"].recommended)
         self.assertFalse(pascal["video-nvidia"].compatible)
+        # Pascal only runs the proprietary module.
+        self.assertEqual(pascal["video-nvidia-580xx"].module, "nvidia-580xx")
 
     def test_installed_and_version(self):
         drivers = by_name(

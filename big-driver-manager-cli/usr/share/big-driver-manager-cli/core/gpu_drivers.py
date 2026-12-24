@@ -51,6 +51,7 @@ class VideoDriver:
     recommended: bool = False
     branch: str | None = None  # NVIDIA branch, None for the VM guest tools
     packages: tuple[str, ...] = ()
+    module: str = ""  # the NVIDIA module this card takes, open or proprietary
 
     @property
     def is_nvidia(self) -> bool:
@@ -121,6 +122,9 @@ def list_video_drivers(
                     compatible=branch_name in choice.compatible,
                     recommended=branch_name == choice.branch,
                     branch=branch_name,
+                    module=branch.open_module
+                    if choice.open_capable and branch.open_module
+                    else branch.module,
                 )
             )
     guests = gpu.VM_GUESTS.get(virtualization or "")
@@ -140,11 +144,10 @@ def list_video_drivers(
     return drivers
 
 
-def compiles_module(branch: str, kernels: list[str], repo: set[str]) -> bool:
-    """Installing the NVIDIA branch builds its module on this computer: the
+def compiles_module(module: str, kernels: list[str], repo: set[str]) -> bool:
+    """Installing the NVIDIA *module* builds it on this computer: the
     repositories lack it for one of the kernels."""
-    modules = (gpu.BRANCHES[branch].module, gpu.BRANCHES[branch].open_module)
-    return any(repo.isdisjoint(f"{k}-{m}" for m in modules if m) for k in kernels)
+    return any(f"{kernel}-{module}" not in repo for kernel in kernels)
 
 
 class GpuDriverManager(BaseManager):
