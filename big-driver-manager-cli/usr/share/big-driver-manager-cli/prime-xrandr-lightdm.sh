@@ -5,9 +5,9 @@
 # One in lightdm.conf would replace ours, so this script would not run.
 conf_dir=${BDM_LIGHTDM_DIR:-/etc/lightdm}
 "${BDM_PRIME_SCRIPT:-/usr/share/big-driver-manager-cli/prime-xrandr.sh}"
-previous=$(cat "$conf_dir"/lightdm.conf.d/*.conf 2>/dev/null |
-    grep -v 'big-driver-manager-cli' |
-    sed -n 's/^[[:space:]]*display-setup-script[[:space:]]*=[[:space:]]*//p' | tail -n 1)
+previous=$(sed -n '/big-driver-manager-cli/d
+    s/^[[:space:]]*display-setup-script[[:space:]]*=[[:space:]]*//p' \
+    "$conf_dir"/lightdm.conf.d/*.conf 2>/dev/null | tail -n 1)
 if [ -n "$previous" ] && [ -x "${previous%% *}" ]; then
     exec $previous
 fi

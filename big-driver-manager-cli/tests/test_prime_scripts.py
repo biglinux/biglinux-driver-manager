@@ -134,19 +134,25 @@ class TestPrimeScripts(unittest.TestCase):
 
 
 class TestSddmChaining(unittest.TestCase):
-    def test_runs_the_display_command_configured_before(self):
-        with TemporaryDirectory() as t:
-            tmp = Path(t)
-            (tmp / "sddm.conf.d").mkdir()
-            previous = tmp / "custom-xsetup"
-            previous.write_text(f'#!/bin/sh\necho ran > "{tmp}/ran"\n')
-            previous.chmod(0o755)
-            (tmp / "sddm.conf").write_text(f"[X11]\nDisplayCommand={previous}\n")
-            (tmp / "sddm.conf.d/zz-big-driver-manager-prime.conf").write_text(
-                gpu_mode.SDDM_DROPIN_TEXT
-            )
-            env = dict(os.environ, BDM_SDDM_DIR=str(tmp), BDM_PRIME_SCRIPT="true")
-            subprocess.run(
-                ["sh", str(SHARE / "prime-xrandr-sddm.sh")], env=env, check=True
-            )
-            self.assertEqual((tmp / "ran").read_text().strip(), "ran")
+    def test_runs_the_last_display_command_configured(self):
+        """Where SDDM reads its settings, in its order."""
+        shipped = "usr/lib/sddm/sddm.conf.d/10-theme.conf"
+        local = "etc/sddm.conf.d/20-screens"
+        for configured in ((shipped,), (shipped, local), (local, "etc/sddm.conf")):
+            with TemporaryDirectory() as t, self.subTest(configured):
+                root = Path(t)
+                for relative in configured:
+                    script = root / Path(relative).name.replace(".conf", "-setup")
+                    script.write_text(f'#!/bin/sh\necho {relative} > "{root}/ran"\n')
+                    script.chmod(0o755)
+                    setting = root / relative
+                    setting.parent.mkdir(parents=True, exist_ok=True)
+                    setting.write_text(f"[X11]\nDisplayCommand={script}\n")
+                own = root / gpu_mode.SDDM_DROPIN
+                own.parent.mkdir(parents=True, exist_ok=True)
+                own.write_text(gpu_mode.SDDM_DROPIN_TEXT)
+                env = dict(os.environ, BDM_SDDM_ROOT=str(root), BDM_PRIME_SCRIPT="true")
+                subprocess.run(
+                    ["sh", str(SHARE / "prime-xrandr-sddm.sh")], env=env, check=True
+                )
+                self.assertEqual((root / "ran").read_text().strip(), configured[-1])
