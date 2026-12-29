@@ -125,7 +125,6 @@ class TestDetectionFailure(WindowTest):
             self.found = found
             with self.assertLogs(level="ERROR"):
                 self.build()
-                self.detections = 0
                 self.detected()
             for page in self.PAGES:
                 with self.subTest(page, found=type(found).__name__):
@@ -251,7 +250,6 @@ class TestInstallRequest(WindowTest):
 
     def question(self) -> str:
         until(self.dialog)
-        settle()
         return " ".join(texts(self.dialog()))
 
     def test_requests_wait_for_first_detection(self):
@@ -267,7 +265,8 @@ class TestInstallRequest(WindowTest):
         self.answer("Cancel")
         self.assertIsNone(self.dialog())
 
-    def test_waits_for_the_operation_before_it(self):
+    @patch("ui.category_page.install_package", return_value=False)
+    def test_waits_for_the_operation_before_it(self, install):
         self.open(database=self.DATABASE)
         self.win.request_install("broadcom-wl")
         self.question()
@@ -275,6 +274,7 @@ class TestInstallRequest(WindowTest):
         self.answer("Install")
         progress = self.win.progress_dialog
         until(progress.get_can_close)
+        self.assertEqual(install.call_args.kwargs, {"package": "broadcom-wl"})
         self.assertIs(self.dialog(), progress)
         self.answer("Close")
         self.assertIn("Install rtl8821ce?", self.question())

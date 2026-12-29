@@ -2,6 +2,7 @@
 what it shows and what pressing its buttons does."""
 
 import importlib.util
+import threading
 import time
 import unittest
 from collections.abc import Callable, Iterator
@@ -87,7 +88,8 @@ def load_script(name: str):
 
 
 def until(condition: Callable[[], object], timeout: float = 10) -> None:
-    """Run the main loop until *condition*, which another thread may bring."""
+    """Run the main loop until *condition*, which another thread may bring, and
+    what came with it is on the screen."""
     context = GLib.MainContext.default()
     deadline = time.monotonic() + timeout
     while not condition():
@@ -95,6 +97,12 @@ def until(condition: Callable[[], object], timeout: float = 10) -> None:
             raise AssertionError("What the test waits for did not happen")
         if not context.iteration(False):
             time.sleep(0.001)
+    settle()
+
+
+def until_idle() -> None:
+    """Wait for the work the program left in the background."""
+    until(lambda: threading.active_count() == 1)
 
 
 def settle() -> None:
@@ -166,7 +174,6 @@ class WindowTest(unittest.TestCase):
         self.asked: list[dict] = []
         self.refused = ""
         self.found: Detection | Exception = make_detection()
-        self.detections = 0
         self.win: window.MainWindow | None = None
         for stub in (
             patch.object(window, "detect", self._detect),
@@ -183,6 +190,8 @@ class WindowTest(unittest.TestCase):
 
     def close(self) -> None:
         if self.win is not None:
+            # A thread that outlived the test would meet the real computer.
+            until_idle()
             self.win.destroy()
             self.win = None
 
@@ -199,6 +208,7 @@ class WindowTest(unittest.TestCase):
     def build(self, width: int = 1280) -> window.MainWindow:
         """The window, its detection running."""
         self.close()
+        self.detections = 0
         self.win = window.MainWindow(application=self.app)
         self.win.set_default_size(width, 720)
         self.win.present()
@@ -213,9 +223,8 @@ class WindowTest(unittest.TestCase):
         return self.win
 
     def detected(self, times: int = 1) -> None:
-        """Wait until *times* detections are shown."""
+        """Wait until the window has shown *times* detections."""
         until(lambda: self.detections >= times and not self.win._detecting)
-        settle()
 
     def go(self, page: str) -> None:
         self.win.open_page(page)
@@ -264,7 +273,6 @@ class WindowTest(unittest.TestCase):
         dialog is closed."""
         progress = self.win.progress_dialog
         until(lambda: self.dialog() is progress and progress.get_can_close())
-        settle()
         succeeded = progress._state.get_visible_child_name() == "success"
         said = progress._status.get_text()
         self.answer("Close")

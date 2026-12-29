@@ -123,7 +123,6 @@ class TestApplication(unittest.TestCase):
         def look(app):
             window = app.get_active_window()
             until(window.get_visible_dialog)
-            settle()
             self.assertIn("Install broadcom-wl?", texts(window.get_visible_dialog()))
             window.get_visible_dialog().force_close()
 

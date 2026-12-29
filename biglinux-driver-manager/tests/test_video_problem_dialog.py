@@ -11,7 +11,7 @@ from core import nvidia_modeset, video_diagnosis
 from core.gpu_drivers import VideoDriver
 from core.nvidia_modeset import ModesetSource
 from gi.repository import Adw, Gio, Gtk
-from screen import buttons, load_script, press, settle, texts, until
+from screen import buttons, load_script, press, texts, until
 from ui import video_problem
 from ui.state_file import read_ignored
 
@@ -67,7 +67,6 @@ class ProblemWindowTest(unittest.TestCase):
         self.addCleanup(self.win.destroy)
         self.win.present()
         until(self.win._primary.is_sensitive)
-        settle()
         return self.win
 
     def main_button(self) -> str:
@@ -85,7 +84,6 @@ class ProblemWindowTest(unittest.TestCase):
         press(buttons(self.win, REPAIR)[0])
         progress = self.win.progress_dialog
         until(progress.get_can_close)
-        settle()
 
 
 class TestRepairs(ProblemWindowTest):

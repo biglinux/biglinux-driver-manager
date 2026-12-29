@@ -6,7 +6,7 @@ from core import secureboot
 from core.subprocess_env import CommandError
 from gi.repository import Gtk
 from package_fakes import package_lists
-from screen import WindowTest, press, settle, shown, texts, until
+from screen import WindowTest, press, settle, shown, texts, until, until_idle
 from ui import secureboot_card
 from ui.secureboot_card import STATE_TEXTS
 
@@ -27,20 +27,16 @@ class TestSecureBootCard(WindowTest):
         ):
             stub.start()
             self.addCleanup(stub.stop)
-        self.reads = 0
 
     def current_state(self) -> str:
-        self.reads += 1
         if isinstance(self.state, Exception):
             raise self.state
         return self.state
 
     def open_in(self, state: str | Exception) -> None:
         self.state = state
-        reads = self.reads
         self.open("kernel")
-        until(lambda: self.reads > reads)
-        settle()
+        until_idle()
 
     def shown_button(self) -> Gtk.Button | None:
         return next(
@@ -100,7 +96,6 @@ class TestSecureBootCard(WindowTest):
                 self.open_in(secureboot.OFF)
                 press(self.shown_button())
                 until(self.dialog)
-                settle()
                 self.state = after
                 self.answer("Enable")
                 succeeded, said = self.result()
@@ -128,7 +123,6 @@ class TestSecureBootCard(WindowTest):
                 self.open_in(secureboot.ACTIVE)
                 press(self.shown_button())
                 until(self.dialog)
-                settle()
                 self.answer("Disable")
                 self.assertEqual(self.result()[0], succeeded)
 
@@ -137,7 +131,6 @@ class TestSecureBootCard(WindowTest):
             self.open_in(state)
             press(self.shown_button())
             until(self.dialog)
-            settle()
             self.answer("Cancel")
         self.assertEqual(self.change.mock_calls, [])
 
