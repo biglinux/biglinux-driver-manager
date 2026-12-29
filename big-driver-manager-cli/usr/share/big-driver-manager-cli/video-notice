@@ -20,7 +20,7 @@ fi
 mapfile -t problem < <(big-driver-manager-cli gpu problem)
 ((${#problem[@]} == 3)) || exit 0
 if [[ -f $dialog ]]; then
-    exec python3 "$dialog" "${problem[0]}"
+    exec /usr/bin/python3 "$dialog" "${problem[0]}"
 fi
 exec notify-send --app-name="$(gettext "Driver Manager")" --icon=video-display \
     --urgency=critical "${problem[1]}" "${problem[2]}"
