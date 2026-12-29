@@ -316,11 +316,12 @@ def enable_units_command(
     the running system (this runs during boot, before the display manager);
     only started in the live session, which keeps nothing, where enabling
     costs a daemon reload per unit on every boot."""
+    # QEMU's units are static, which systemctl would explain in ten lines.
     if root and root != Path("/"):
-        return ["systemctl", "--root", str(root), "enable", *units]
+        return ["systemctl", "--root", str(root), "enable", "--no-warn", *units]
     if live:
         return ["systemctl", "start", "--no-block", *units]
-    return ["systemctl", "enable", "--now", "--no-block", *units]
+    return ["systemctl", "enable", "--now", "--no-block", "--no-warn", *units]
 
 
 def packages_to_replace(

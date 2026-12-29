@@ -288,11 +288,11 @@ class TestPlan(unittest.TestCase):
         )
         self.assertEqual(
             gpu_plan.enable_units_command(["x.service"]),
-            ["systemctl", "enable", "--now", "--no-block", "x.service"],
+            ["systemctl", "enable", "--now", "--no-block", "--no-warn", "x.service"],
         )
         self.assertEqual(
             gpu_plan.enable_units_command(["x.service"], Path("/mnt")),
-            ["systemctl", "--root", "/mnt", "enable", "x.service"],
+            ["systemctl", "--root", "/mnt", "enable", "--no-warn", "x.service"],
         )
         self.assertEqual(
             gpu_plan.enable_units_command(["x.service"], Path("/"), live=True),
