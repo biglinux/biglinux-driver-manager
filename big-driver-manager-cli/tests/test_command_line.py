@@ -367,6 +367,10 @@ class TestOptions(unittest.TestCase):
             cli.color_option(["--color=always", "gpu"]), ("always", ["gpu"])
         )
         self.assertEqual(
+            cli.color_option(["kernel", "list", "--color", "never", "-y"]),
+            ("never", ["kernel", "list", "-y"]),
+        )
+        self.assertEqual(
             cli.color_option(["install", "--", "--no-color"]),
             ("auto", ["install", "--", "--no-color"]),
         )

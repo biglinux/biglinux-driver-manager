@@ -125,22 +125,18 @@ def _parser(prog: str = "big-drivers") -> argparse.ArgumentParser:
 def color_option(argv: list[str]) -> tuple[str, list[str]]:
     """--color/--no-color wherever they are given (before a "--"), so they
     also work after the command: big-drivers kernel list --no-color."""
-    mode, rest = "auto", []
-    for index, argument in enumerate(argv):
-        if argument == "--":
-            rest += argv[index:]
-            break
+    mode, rest, left = "auto", [], list(argv)
+    while left and left[0] != "--":
+        argument = left.pop(0)
+        if argument == "--color" and left:
+            argument += f"={left.pop(0)}"
         if argument == "--no-color":
             mode = "never"
-        elif argument.startswith("--color=") and argument[8:] in (
-            "auto",
-            "always",
-            "never",
-        ):
-            mode = argument[8:]
+        elif argument in ("--color=auto", "--color=always", "--color=never"):
+            mode = argument.removeprefix("--color=")
         else:
             rest.append(argument)
-    return mode, rest
+    return mode, rest + left
 
 
 def _flags(args: argparse.Namespace) -> list[str]:
