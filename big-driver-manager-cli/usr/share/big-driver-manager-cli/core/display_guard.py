@@ -123,6 +123,16 @@ def _logind_sessions() -> list[dict[str, str]] | None:
 PROC = Path("/proc")
 
 
+def _holds_card(process: Path) -> bool:
+    for fd in (process / "fd").iterdir():
+        try:
+            if os.readlink(fd).startswith("/dev/dri/card"):
+                return True
+        except FileNotFoundError:
+            continue  # closed since it was listed
+    return False
+
+
 def _drm_holders() -> dict[str, set[int]]:
     """The processes of each account, root aside, holding a DRM card open:
     the compositors, which take the card from logind."""
@@ -135,12 +145,8 @@ def _drm_holders() -> dict[str, set[int]]:
             # Bytes: a process names itself, in any encoding.
             status = (process / "status").read_bytes()
             uid = int(status.split(b"\nUid:", 1)[1].split()[0])
-            if uid == 0:
-                continue
-            for fd in (process / "fd").iterdir():
-                if os.readlink(fd).startswith("/dev/dri/card"):
-                    holders.setdefault(str(uid), set()).add(int(process.name))
-                    break
+            if uid != 0 and _holds_card(process):
+                holders.setdefault(str(uid), set()).add(int(process.name))
         except OSError:
             continue  # the process ended while being read
     return holders

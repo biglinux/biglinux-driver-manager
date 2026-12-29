@@ -1,6 +1,7 @@
 """core.display_guard: the login screen that never comes up."""
 
 import contextlib
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -581,9 +582,21 @@ class TestDisplayCheck(unittest.TestCase):
                 (proc / str(pid) / "status").write_bytes(
                     b"Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, uid, uid, uid, uid)
                 )
-                (proc / str(pid) / "fd" / "3").symlink_to(target)
+                for fd in "34":
+                    (proc / str(pid) / "fd" / fd).symlink_to(target)
             (proc / "self").mkdir()
-            with patch.object(display_guard, "PROC", proc):
+            readlink, closed = os.readlink, set()
+
+            def readlink_after_a_close(fd):
+                if fd.parent not in closed:
+                    closed.add(fd.parent)
+                    raise FileNotFoundError(fd)
+                return readlink(fd)
+
+            with (
+                patch.object(display_guard, "PROC", proc),
+                patch.object(os, "readlink", readlink_after_a_close),
+            ):
                 self.assertEqual(
                     display_guard._drm_holders(), {"949": {1336}, "1000": {2100}}
                 )
