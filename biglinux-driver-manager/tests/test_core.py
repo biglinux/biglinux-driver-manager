@@ -891,7 +891,9 @@ class TestThreadLauncherInjection(unittest.TestCase):
             (
                 kernels,
                 "running_kernel_in",
-                lambda mgr, **on: mgr.remove_kernels([{"name": "linux612"}], **on),
+                lambda mgr, **on: mgr.remove_kernels(
+                    [{"name": "linux612"}], packages=["linux612"], **on
+                ),
             ),
         )
         for manager, question, operation in operations:

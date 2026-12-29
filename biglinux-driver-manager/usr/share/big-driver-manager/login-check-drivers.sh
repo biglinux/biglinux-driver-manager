@@ -12,6 +12,8 @@ readonly DIALOG_SCRIPT="${BDM_DIALOG_SCRIPT:-/usr/share/big-driver-manager/udev-
 readonly BLACKLIST_FILE="${BDM_BLACKLIST_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/ignored_devices.json}"
 readonly SHOWN_FILE="${BDM_SHOWN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/login_check_shown}"
 readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}" # Don't overwhelm the user
+# Between two dialogs, so that they do not open on top of each other.
+readonly DIALOG_DELAY="${BDM_DIALOG_DELAY:-2}"
 readonly PACMAN_BIN="${BDM_PACMAN_BIN:-pacman}"
 readonly PYTHON_BIN="${BDM_PYTHON_BIN:-python3}"
 readonly LSPCI_BIN="${BDM_LSPCI_BIN:-lspci}"
@@ -137,9 +139,7 @@ for match in "${MATCHES[@]}"; do
     # Launch dialog
     "$PYTHON_BIN" "$DIALOG_SCRIPT" "$bus" "$vid" "$did" "$category" "$driver_name" "$package" "$description" &
     dialog_count=$((dialog_count + 1))
-
-    # Small delay between dialogs to avoid overlap
-    sleep 2
+    sleep "$DIALOG_DELAY"
 done
 
 # ─── Firmware check via dmesg ───
@@ -168,7 +168,7 @@ if [[ -f "$FW_CACHE" ]] && [[ $dialog_count -lt $MAX_DIALOGS ]]; then
             FW_SHOWN["$package"]=1
             "$PYTHON_BIN" "$DIALOG_SCRIPT" "firmware" "0000" "0000" "firmware" "$package" "$package" "$description" &
             dialog_count=$((dialog_count + 1))
-            sleep 2
+            sleep "$DIALOG_DELAY"
         done < <(grep -E "^(${FW_PATTERN})" "$FW_CACHE" || true)
     fi
 fi

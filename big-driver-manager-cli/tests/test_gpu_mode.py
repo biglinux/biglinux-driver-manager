@@ -292,7 +292,11 @@ class TestCli(unittest.TestCase):
             return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
         args = argparse.Namespace(root=Path("/mnt"), pmconfig=None)
-        with patch.object(gpu_cli.os, "lstat", side_effect=lstat):
+        mount = os.statvfs_result((4096, 4096, 1, 1, 1, 1, 1, 1, 0, 255))
+        with (
+            patch.object(gpu_cli.os, "lstat", side_effect=lstat),
+            patch.object(gpu_cli.os, "statvfs", return_value=mount),
+        ):
             reason = gpu_cli._refuse_redirection(args)
         self.assertIn("/mnt/etc", reason)
 
@@ -864,6 +868,9 @@ class TestBranchSwitching(unittest.TestCase):
                 with (
                     patch.object(gpu_cli.gpu, "scan_pci", return_value=[kepler]),
                     patch.object(gpu_cli.gpu, "repo_packages", return_value=set()),
+                    patch.object(
+                        gpu_cli.gpu, "kernel_metapackages_in_step", return_value=[]
+                    ),
                     patch.object(
                         gpu_cli.gpu, "detect_virtualization", return_value=None
                     ),

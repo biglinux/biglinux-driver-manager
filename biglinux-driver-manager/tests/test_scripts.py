@@ -24,7 +24,7 @@ class ScriptTestCase(unittest.TestCase):
     """Common helpers for running shell scripts with fake binaries."""
 
     def setUp(self):
-        self.tmpdir = tempfile.TemporaryDirectory(dir=REPO_ROOT)
+        self.tmpdir = tempfile.TemporaryDirectory()
         self.base = Path(self.tmpdir.name)
         self.fakebin = self.base / "fakebin"
         self.fakebin.mkdir()
@@ -66,6 +66,7 @@ class ScriptTestCase(unittest.TestCase):
         env["PATH"] = f"{self.fakebin}:{env['PATH']}"
         env["USER"] = self.user
         env["BDM_DIALOG_LOG"] = str(self.dialog_log)
+        env["BDM_DIALOG_DELAY"] = "0"
         env.update(extra)
         return env
 

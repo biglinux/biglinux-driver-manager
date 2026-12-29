@@ -1,20 +1,18 @@
 """Safety net: no test may run a privileged or system-changing command.
 
-This project drives pacman/mhwd/pamac through pkexec. A test whose mocks
-miss (e.g. written against a different version of the code) would otherwise
-run the real command — on 2026-09-23 that replaced a developer's mesa.
+The program drives pacman and Pamac, some of it as root. A test whose mocks
+miss would run the real command on the developer's machine, so two layers
+refuse it:
+- Python: subprocess and os calls of a dangerous program raise
+  ``BlockedCommandError``.
+- Child processes (shell scripts under test): stub commands come first on PATH.
 
-Two layers:
-- Python: subprocess/os calls whose program is dangerous raise
-  ``BlockedCommandError`` instead of running.
-- Child processes (shell scripts under test): a directory of stub commands
-  is put first on PATH. Stubs refuse dangerous invocations and pass
-  harmless read-only queries (``pacman -Q``, ``-Si``…) to the real tool.
-
-Blocked attempts are also appended to ``$BDM_BLOCKED_LOG`` so a test run
-can be audited afterwards.
+Neither lets a query through to the machine's package database: a result that
+depends on it is no result. Blocked attempts are also written to
+``$BDM_BLOCKED_LOG``, for a test whose code swallows the error.
 """
 
+import logging
 import os
 import shlex
 import shutil
@@ -26,33 +24,30 @@ from pathlib import Path
 import pytest
 
 # Tests compare the program's English messages; gettext reads the language
-# from the environment when the modules under test are imported, below.
+# from the environment when the core is imported.
 os.environ["LANGUAGE"] = "C"
 
-# The core lives in big-driver-manager-cli; core_path prefers $BDM_CLI_DIR to
-# the installed copy, so the tests run this checkout's core unless told otherwise.
+# The programs prefer $BDM_CLI_DIR to the installed core.
 os.environ.setdefault(
     "BDM_CLI_DIR",
     str(
-        Path(__file__).resolve().parents[2]
+        Path(__file__).resolve().parent
         / "big-driver-manager-cli/usr/share/big-driver-manager-cli"
     ),
 )
-sys.path.insert(
-    0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager")
-)
-import core_path  # noqa: F401
 
-# Always refused, whatever the arguments
-_ALWAYS_BLOCKED = frozenset(
+_BLOCKED = frozenset(
     {
         "pkexec",
         "sudo",
         "doas",
         "su",
         "run0",
+        "pacman",
         "pamac",
         "pamac-installer",
+        "mhwd",
+        "systemctl",
         "systemd-run",
         "mkinitcpio",
         "grub-mkconfig",
@@ -66,26 +61,6 @@ _ALWAYS_BLOCKED = frozenset(
 
 class BlockedCommandError(RuntimeError):
     """Raised when a test tries to run a dangerous command for real."""
-
-
-def _is_read_only(prog: str, args: list[str]) -> bool:
-    """True for invocations that only query the system."""
-    if prog == "pacman":
-        op = args[0] if args else ""
-        # -Q* queries; -S with only query modifiers (-Si, -Ss, -Sl, -Sp, -Sg)
-        if op.startswith("-Q") or op in ("-T", "--version", "-V"):
-            return True
-        return (
-            op.startswith("-S")
-            and len(op) > 2
-            and set(op[2:]) <= set("islpgq")
-            and "--noconfirm" not in args
-        )
-    if prog == "mhwd":
-        return bool(args) and all(a.startswith("-l") or a == "--pci" for a in args)
-    if prog == "systemctl":
-        return bool(args) and args[0] in ("status", "is-active", "is-enabled", "show")
-    return True
 
 
 def _check(cmd) -> None:
@@ -105,16 +80,14 @@ def _check(cmd) -> None:
         inner = argv[2] if argv[1] == "-c" and len(argv) > 2 else None
         if inner is not None:
             for word in shlex.split(inner, posix=True) if inner else []:
-                if os.path.basename(word) in _ALWAYS_BLOCKED:
+                if os.path.basename(word) in _BLOCKED:
                     _refuse(argv)
             return
         rest = [a for a in argv[1:] if "=" not in a or a.startswith("-")]
         if prog == "env" and rest:
             _check(rest)
         return
-    if prog in _ALWAYS_BLOCKED or (
-        prog in ("pacman", "mhwd", "systemctl") and not _is_read_only(prog, argv[1:])
-    ):
+    if prog in _BLOCKED:
         _refuse(argv)
 
 
@@ -128,55 +101,43 @@ def _refuse(argv) -> None:
 
 
 _STUB = """#!/bin/sh
-# Test stub installed by tests/conftest.py — see its docstring.
-prog=$(basename "$0")
-case "$prog" in
-  pacman)
-    case "$1" in
-      -Q*|-T|-V|--version) exec {real_pacman} "$@" ;;
-      -S[islpgq]*)
-        case " $* " in *" --noconfirm "*) ;; *) exec {real_pacman} "$@" ;; esac ;;
-    esac ;;
-  mhwd)
-    case "$1" in -l*) exec {real_mhwd} "$@" ;; esac ;;
-  systemctl)
-    case "$1" in status|is-active|is-enabled|show) exec {real_systemctl} "$@" ;; esac ;;
-esac
-echo "$prog $*" >> "${{BDM_BLOCKED_LOG:-/dev/null}}"
-echo "blocked by tests/conftest.py: $prog $*" >&2
+echo "${0##*/} $*" >> "${BDM_BLOCKED_LOG:-/dev/null}"
+echo "blocked by conftest.py: ${0##*/} $*" >&2
 exit 126
 """
 
 
 def _install_stubs(directory: Path) -> None:
-    def real(name: str) -> str:
-        for base in ("/usr/bin", "/usr/sbin", "/bin"):
-            candidate = Path(base) / name
-            if candidate.exists():
-                return str(candidate)
-        return "/bin/false"
-
-    script = _STUB.format(
-        real_pacman=real("pacman"),
-        real_mhwd=real("mhwd"),
-        real_systemctl=real("systemctl"),
-    )
-    for name in _ALWAYS_BLOCKED | {"pacman", "mhwd", "systemctl"}:
+    for name in _BLOCKED:
         stub = directory / name
-        stub.write_text(script)
+        stub.write_text(_STUB, encoding="utf-8")
         stub.chmod(0o755)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_process_state():
+    """What the program keeps for the life of its process, new for each test."""
+    from core import package_manager
+    from core.constants import APP_NAME
+    from core.driver_database import DriverDatabase
+
+    package_manager.PackageManager.reset_default()
+    package_manager._repo_cache = None
+    DriverDatabase.reset_cache()
+    logger = logging.getLogger(APP_NAME)
+    logger.handlers.clear()
+    logger.propagate = True
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _block_system_commands():
-    """Install both safety layers for the whole test session."""
+    """Both layers, for the whole test session."""
     stub_dir = Path(tempfile.mkdtemp(prefix="bdm-test-stubs-"))
     _install_stubs(stub_dir)
     old_path = os.environ.get("PATH", "")
     os.environ["PATH"] = f"{stub_dir}{os.pathsep}{old_path}"
     os.environ.setdefault("BDM_BLOCKED_LOG", str(stub_dir / "blocked.log"))
-    # Caches written by the code under test (e.g. the LTS list) must not
-    # land in the developer's real ~/.cache
+    # The developer's own ~/.cache stays out of the tests.
     old_cache = os.environ.get("XDG_CACHE_HOME")
     os.environ["XDG_CACHE_HOME"] = str(stub_dir / "cache")
 

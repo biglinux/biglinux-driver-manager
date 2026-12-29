@@ -118,6 +118,7 @@ class TestLoginCheckBlacklist(unittest.TestCase):
             "BDM_LSPCI_BIN": str(state["fake_lspci"]),
             "BDM_DMESG_BIN": "/bin/true",
             "BDM_MAX_DIALOGS": "5",
+            "BDM_DIALOG_DELAY": "0",
             "BDM_FW_CACHE_FILE": str(tmp / "nonexistent_fw_cache"),
         }
         # The script reads USB devices from $BDM_USB_SYSFS, so the fake
@@ -179,8 +180,6 @@ class TestLoginCheckBlacklist(unittest.TestCase):
                 ],
                 blacklist=["0000:FFFF"],
             )
-            # Use a tiny BDM_MAX_DIALOGS so sleep doesn't blow the timeout.
-            os.environ["BDM_MAX_DIALOGS"] = "1"
             log = self._run(tmp, state, sysfs_override=True)
             self.assertIn("rtl8xxxu", log)
 

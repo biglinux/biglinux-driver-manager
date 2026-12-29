@@ -59,6 +59,8 @@ class TestSafeVideoVersions(unittest.TestCase):
                 "--bind", self.state, "/var/lib/big-driver-manager",
                 "--tmpfs", "/run", "--bind", self.run_dir, "/run/big-driver-manager",
                 "--unshare-all", "--die-with-parent",
+                # The real pacman, on the sandbox's database.
+                "--setenv", "PATH", "/usr/bin",
                 "bash", SCRIPT, action,
             ],
             check=True,

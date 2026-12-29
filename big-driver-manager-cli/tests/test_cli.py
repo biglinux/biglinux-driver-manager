@@ -64,6 +64,7 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
                 patch.object(cli.kernel_cli, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
+                patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
                 patch.object(cli, "_removal_targets", return_value=[]),
                 patch.object(cli, "_still_installed", return_value=[]),
             ):
@@ -221,6 +222,7 @@ class TestExecution(unittest.TestCase):
         failed = subprocess.CompletedProcess([], 1, stdout="")
         with (
             patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
             patch.object(cli, "_removal_targets", return_value=[]),
             patch.object(cli.kernel_cli, "run_pamac", return_value=0),
             patch.object(cli.subprocess, "run", return_value=failed),
