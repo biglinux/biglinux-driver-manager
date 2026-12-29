@@ -5,7 +5,6 @@ System health dashboard that answers "Is everything OK?"
 without requiring the user to click anything.
 """
 
-import os
 from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
@@ -15,13 +14,14 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
-from gi.repository import Adw, GLib, Gtk
-from utils.accessibility import animations_enabled
+from gi.repository import GLib, Gtk
+from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui import video_problem
-from ui.base_page import PackageOperationMixin
+from ui.base_page import PackageOperationMixin, package_row, present_confirmation
+from ui.mesa_data import _CAT_ROW_ICONS
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
@@ -67,7 +67,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         # -- Kernel card --
         kernel_card = self._build_intro_card(
-            illustration="banner_kernel.svg",
+            image="banner_kernel.svg",
             title=_("What is Kernel?"),
             text=_(
                 "The kernel is the heart of your operating system. "
@@ -80,7 +80,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         # -- Drivers card --
         drivers_card = self._build_intro_card(
-            illustration="banner_drivers.svg",
+            image="banner_drivers.svg",
             title=_("What are Drivers?"),
             text=_(
                 "Drivers allow each device — like your video card, "
@@ -203,12 +203,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         rec_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         rec_hdr.set_valign(Gtk.Align.CENTER)
-        _base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        rec_icon = Gtk.Image.new_from_file(
-            os.path.join(_base, "assets", "illustrations", "icon_recommended.svg")
-        )
-        rec_icon.set_pixel_size(ICON_SIZE_HEADER)
-        rec_hdr.append(rec_icon)
+        rec_hdr.append(illustration("icon_recommended.svg", ICON_SIZE_HEADER))
         rec_title = Gtk.Label(
             accessible_role=Gtk.AccessibleRole.HEADING,
             label=_("Recommended for your hardware"),
@@ -245,13 +240,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._rec_inner.append(self._rec_toggle_btn)
 
         self._rec_revealer = Gtk.Revealer()
-        if animations_enabled():
-            self._rec_revealer.set_transition_type(
-                Gtk.RevealerTransitionType.SLIDE_DOWN
-            )
-        else:
-            self._rec_revealer.set_transition_type(Gtk.RevealerTransitionType.NONE)
-        self._rec_revealer.set_reveal_child(False)
         self._rec_installed_box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL, spacing=4
         )
@@ -308,13 +296,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         vendor_names: str,
     ) -> None:
         """Show video driver recommendations on the home page."""
-        # Clear previous rows
-        child = self._rec_rows_box.get_first_child()
-        while child is not None:
-            nxt = child.get_next_sibling()
-            self._rec_rows_box.remove(child)
-            child = nxt
-
+        clear_box(self._rec_rows_box)
         total = len(missing) + len(installed)
         self._video_missing_pkgs = list(missing)
         if total == 0:
@@ -363,27 +345,13 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _build_missing_row(self, pkg: dict) -> Gtk.Box:
         """Build a single row for a missing recommended package."""
-        from ui.mesa_data import _CAT_ROW_ICONS, _ICONS_DIR
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        row.add_css_class("purpose-pkg-row")
         icon_file = _CAT_ROW_ICONS.get(pkg.get("cat", ""), "icon_row_gpu_detect.svg")
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
-
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        text_box.set_hexpand(True)
-        name_lbl = Gtk.Label(label=pkg["name"])
-        name_lbl.set_xalign(0)
-        text_box.append(name_lbl)
-        desc_lbl = Gtk.Label(label=pkg.get("short", ""))
-        desc_lbl.set_xalign(0)
-        desc_lbl.set_wrap(True)
-        desc_lbl.add_css_class("dim-label")
-        desc_lbl.add_css_class("caption")
-        text_box.append(desc_lbl)
-        row.append(text_box)
+        row = package_row(
+            illustration(icon_file, ICON_SIZE_ITEM),
+            pkg["name"],
+            pkg.get("short", ""),
+            compact=True,
+        )
 
         pkg_btn = Gtk.Button(label=_("Install"))
         pkg_btn.add_css_class("suggested-action")
@@ -399,12 +367,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _populate_installed_revealer(self, installed: list[dict]) -> None:
         """Populate the revealer with already-installed packages."""
-        child = self._rec_installed_box.get_first_child()
-        while child is not None:
-            nxt = child.get_next_sibling()
-            self._rec_installed_box.remove(child)
-            child = nxt
-
+        clear_box(self._rec_installed_box)
         if installed:
             installed_hdr = Gtk.Label(
                 label=_("Already installed ({})").format(len(installed))
@@ -431,27 +394,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _build_installed_row(self, pkg: dict) -> Gtk.Box:
         """Build a single row for an already-installed recommended package."""
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        row.add_css_class("purpose-pkg-row")
-        row.set_opacity(0.7)
         chk = Gtk.Image.new_from_icon_name("object-select-symbolic")
         chk.set_pixel_size(16)
         chk.set_opacity(0.6)
         chk.update_property([Gtk.AccessibleProperty.LABEL], [_("Installed")])
-        row.append(chk)
-
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        text_box.set_hexpand(True)
-        name_lbl = Gtk.Label(label=pkg["name"])
-        name_lbl.set_xalign(0)
-        text_box.append(name_lbl)
-        desc_lbl = Gtk.Label(label=pkg.get("short", ""))
-        desc_lbl.set_xalign(0)
-        desc_lbl.set_wrap(True)
-        desc_lbl.add_css_class("dim-label")
-        desc_lbl.add_css_class("caption")
-        text_box.append(desc_lbl)
-        row.append(text_box)
+        row = package_row(chk, pkg["name"], pkg.get("short", ""), compact=True)
+        row.set_opacity(0.7)
 
         badge = Gtk.Label(label=_("Installed"))
         badge.add_css_class("dim-label")
@@ -552,22 +500,16 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     @staticmethod
     def _build_intro_card(
-        illustration: str, title: str, text: str, css_variant: str = ""
+        image: str, title: str, text: str, css_variant: str
     ) -> Gtk.Box:
         """Build a compact intro card with inline icon + title."""
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         card.add_css_class("card")
         card.add_css_class("intro-card")
-        if css_variant:
-            card.add_css_class(css_variant)
+        card.add_css_class(css_variant)
 
         # Header: icon left, title centered (same line)
-        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        svg_path = os.path.join(base, "assets", "illustrations", illustration)
-        img = Gtk.Image.new_from_file(svg_path)
-        img.set_pixel_size(40)
-
         lbl_title = Gtk.Label(
             accessible_role=Gtk.AccessibleRole.HEADING,
             label=title,
@@ -578,7 +520,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         lbl_title.add_css_class("title-3")
 
         header = Gtk.CenterBox()
-        header.set_start_widget(img)
+        header.set_start_widget(illustration(image, 40))
         header.set_center_widget(lbl_title)
         header.set_margin_top(14)
         header.set_margin_start(24)
@@ -625,29 +567,20 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         if not self._video_missing_pkgs:
             return
         names = [p["name"] for p in self._video_missing_pkgs]
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Recommended Packages"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        present_confirmation(
+            self,
+            _("Install Recommended Packages"),
             ngettext(
                 "Install <b>{}</b> package?\n\n{}",
                 "Install <b>{}</b> packages?\n\n{}",
                 len(names),
-            ).format(len(names), GLib.markup_escape_text(", ".join(names)))
+            ).format(len(names), GLib.markup_escape_text(", ".join(names))),
+            _("Install All"),
+            partial(self._install_recommended, names),
+            use_markup=True,
         )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install All"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_rec_install_confirm, names)
-        dialog.present(self.get_root())
 
-    def _on_rec_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, names: list[str]
-    ) -> None:
-        if response != "install":
-            return
+    def _install_recommended(self, names: list[str]) -> None:
         # Recommendations are pre-filtered to repo packages: no AUR build
         # wanted for lib32-*.
         self.start_package_operation(
@@ -675,27 +608,18 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Driver"))
-        dialog.set_body(_("Install {}?").format(pkg_name))
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_single_install_confirm, pkg_name, btn)
-        dialog.present(self.get_root())
-
-    def _on_single_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, pkg_name: str, btn: Gtk.Button
-    ) -> None:
-        if response != "install":
-            return
-        self.start_package_operation(
-            self._installer,
-            _("Installing {}").format(pkg_name),
-            partial(self._installer.run_pamac_installer, [pkg_name]),
-            partial(self._on_single_install_done, pkg_name, btn),
+        present_confirmation(
+            self,
+            _("Install Driver"),
+            _("Install {}?").format(pkg_name),
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self._installer,
+                _("Installing {}").format(pkg_name),
+                partial(self._installer.run_pamac_installer, [pkg_name]),
+                partial(self._on_single_install_done, pkg_name, btn),
+            ),
         )
 
     def _on_single_install_done(
@@ -722,9 +646,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _rebuild_alerts(self) -> None:
         """Rebuild all alert cards from the alert list."""
-        while child := self._alert_box.get_first_child():
-            self._alert_box.remove(child)
-
+        clear_box(self._alert_box)
         for alert in self._alerts:
             card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
             card.add_css_class("alert-card")

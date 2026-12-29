@@ -14,7 +14,6 @@ import threading
 import gi
 
 gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
 from core.pacman import shared_lists
 from core.secureboot import (
     ACTIVE,
@@ -32,11 +31,11 @@ from core.secureboot import (
     UNREPORTED,
     SecureBootManager,
 )
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER
 
-from ui.base_page import PackageOperationMixin
+from ui.base_page import PackageOperationMixin, present_confirmation
 
 
 def confirm_steps() -> str:
@@ -127,8 +126,8 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._state = UNAVAILABLE
 
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        for side in ("start", "end"):
-            getattr(inner, f"set_margin_{side}")(16)
+        inner.set_margin_start(16)
+        inner.set_margin_end(16)
         inner.set_margin_top(14)
         inner.set_margin_bottom(14)
         self.append(inner)
@@ -159,9 +158,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._text.set_selectable(True)
         self._text.add_css_class("dim-label")
         inner.append(self._text)
-
-    def set_progress_dialog(self, dialog) -> None:
-        self.progress_dialog = dialog
 
     # -- state ---------------------------------------------------------
 
@@ -209,12 +205,11 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         state = self._state
         # Setting up again only completes what enabling started: no question.
         if state in (FAILED, KEY_MISSING):
-            self._on_response(None, "go", state)
+            self._change_setup(state)
             return
-        dialog = Adw.AlertDialog()
         if state == OFF:
-            dialog.set_heading(_("Enable Secure Boot?"))
-            dialog.set_body(
+            heading = _("Enable Secure Boot?")
+            body = (
                 _(
                     "This installs the boot loaders signed with the "
                     "BigLinux key. Your boot menu stays as it is."
@@ -229,32 +224,25 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 + "\n\n"
                 + confirm_steps()
             )
-            dialog.add_response("cancel", _("Cancel"))
-            dialog.add_response("go", _("Enable"))
-            dialog.set_response_appearance("go", Adw.ResponseAppearance.SUGGESTED)
         else:
-            dialog.set_heading(_("Disable Secure Boot?"))
-            dialog.set_body(
-                _(
-                    "This removes the BigLinux boot loaders.\n\n"
-                    "If Secure Boot is on, turn it off in the firmware "
-                    "settings before restarting, or the computer will not "
-                    "start."
-                )
+            heading = _("Disable Secure Boot?")
+            body = _(
+                "This removes the BigLinux boot loaders.\n\n"
+                "If Secure Boot is on, turn it off in the firmware "
+                "settings before restarting, or the computer will not "
+                "start."
             )
-            dialog.add_response("cancel", _("Cancel"))
-            dialog.add_response("go", _("Disable"))
-            dialog.set_response_appearance("go", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_response, state)
-        dialog.present(self.get_root())
+        present_confirmation(
+            self,
+            heading,
+            body,
+            _("Enable") if state == OFF else _("Disable"),
+            functools.partial(self._change_setup, state),
+            destructive=state != OFF,
+        )
 
-    def _on_response(
-        self, _dialog: Adw.AlertDialog | None, response: str, state: str
-    ) -> None:
-        if response != "go":
-            return
+    def _change_setup(self, state: str) -> None:
+        """Enable, repair or remove the setup, whichever *state* calls for."""
         enabling = state in (OFF, FAILED, KEY_MISSING)
         title = _("Enabling Secure Boot") if enabling else _("Disabling Secure Boot")
         if state == OFF:

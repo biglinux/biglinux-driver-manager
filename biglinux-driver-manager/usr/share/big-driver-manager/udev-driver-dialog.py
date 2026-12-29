@@ -14,7 +14,6 @@ PACKAGE is the pacman package to install
 DESCRIPTION is a brief explanation of the driver
 """
 
-import json
 import os
 import sys
 
@@ -22,11 +21,13 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+import core_path  # noqa: F401  # before anything from core
+from core.constants import CONFIG_DIR
 from gi.repository import Adw, Gio, GLib, Gtk
 from utils.desc_translate import translate_description
 from utils.i18n import _
 from utils.session_launch import open_driver_manager
-from utils.state_file import replace_file
+from utils.state_file import add_ignored, read_ignored
 
 # Use the same app ID as the main desktop file so Wayland taskbar/dock
 # resolves the proper icon instead of a generic fallback.
@@ -34,27 +35,7 @@ _APP_ID = "br.com.biglinux.drivermanager"
 
 
 # --- Blacklist helpers ---
-def _blacklist_path() -> str:
-    config_dir = os.environ.get(
-        "XDG_CONFIG_HOME", os.path.join(os.path.expanduser("~"), ".config")
-    )
-    return os.path.join(config_dir, "big-driver-manager", "ignored_devices.json")
-
-
-def _load_blacklist() -> list[str]:
-    """The ignored device keys; ValueError when the file is not a list."""
-    try:
-        with open(_blacklist_path(), encoding="utf-8") as fh:
-            data = json.load(fh)
-    except FileNotFoundError:
-        return []
-    if not isinstance(data, list) or not all(isinstance(e, str) for e in data):
-        raise ValueError(f"{_blacklist_path()}: not a list of device keys")
-    return data
-
-
-def _save_blacklist(entries: list[str]) -> None:
-    replace_file(_blacklist_path(), json.dumps(sorted(set(entries)), indent=2))
+_IGNORED_FILE = os.path.join(CONFIG_DIR, "ignored_devices.json")
 
 
 def _blacklist_key(category: str, vid: str, did: str, package: str) -> str:
@@ -69,12 +50,7 @@ def _is_blacklisted(key: str) -> bool:
     Checked here, where the hotplug notice and the login check both arrive:
     udev-notify.sh runs as root and cannot read the user's list.
     """
-    try:
-        ignored = _load_blacklist()
-    except (OSError, ValueError) as error:
-        print(f"Ignored devices not read: {error}", file=sys.stderr)
-        return False
-    return key.upper() in {entry.upper() for entry in ignored}
+    return key.upper() in {entry.upper() for entry in read_ignored(_IGNORED_FILE)}
 
 
 # --- Parse CLI args ---
@@ -220,19 +196,10 @@ class DriverDialog(Adw.Application):
         win.set_content(toolbar)
         win.present()
 
-    def _blacklist_key(self) -> str:
-        return _blacklist_key(self._category, self._vid, self._did, self._package)
-
     def _maybe_blacklist(self) -> None:
         if self._ignore_switch.get_active():
-            try:
-                bl = _load_blacklist()
-            except (OSError, ValueError) as error:
-                # Entries that cannot be read cannot be kept either.
-                print(f"Ignored devices not read: {error}", file=sys.stderr)
-                bl = []
-            bl.append(self._blacklist_key())
-            _save_blacklist(bl)
+            key = _blacklist_key(self._category, self._vid, self._did, self._package)
+            add_ignored(_IGNORED_FILE, key)
 
     def _on_close_request(self, _win: Gtk.Window) -> bool:
         self._maybe_blacklist()

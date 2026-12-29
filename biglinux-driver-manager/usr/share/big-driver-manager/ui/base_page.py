@@ -7,12 +7,14 @@ progress handling, dialogs, badges and loading spinner.
 
 import threading
 from collections.abc import Callable
+from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.driver_database import DriverEntry, PeripheralEntry
+from core.driver_installer import DriverInstaller
 from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
@@ -39,14 +41,33 @@ def create_badge(text: str, style_class: str) -> Gtk.Box:
     return box
 
 
-def create_aur_badge() -> Gtk.Box:
-    """Badge marking a package that is built from the AUR."""
-    box = create_badge("AUR", "warning")
-    box.set_tooltip_text(AUR_NOTICE)
-    return box
+def package_row(
+    icon: Gtk.Image,
+    title: str | Gtk.Widget,
+    subtitle: str = "",
+    *,
+    compact: bool = False,
+) -> Gtk.Box:
+    """A row naming a package or device beside its icon; the caller appends
+    the badges and buttons that end it."""
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8 if compact else 10)
+    row.set_valign(Gtk.Align.CENTER)
+    row.add_css_class("purpose-pkg-row")
+    row.append(icon)
+
+    text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1 if compact else 2)
+    text.set_hexpand(True)
+    text.append(Gtk.Label(label=title, xalign=0) if isinstance(title, str) else title)
+    if subtitle:
+        label = Gtk.Label(label=subtitle, xalign=0, wrap=True)
+        label.add_css_class("dim-label")
+        label.add_css_class("caption")
+        text.append(label)
+    row.append(text)
+    return row
 
 
-def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
+def needs_reboot(item: DriverEntry) -> bool:
     """A kernel module or firmware takes effect on the next boot; a printer
     or scanner driver at once."""
     return not isinstance(item, PeripheralEntry)
@@ -54,12 +75,44 @@ def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
 
 def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
     """Tell the person something that needs no decision."""
-    dialog = Adw.AlertDialog()
+    dialog = Adw.AlertDialog()  # noqa: TID251 - owner
     dialog.set_heading(heading)
     dialog.set_body(body)
     dialog.add_response("ok", _("OK"))
     dialog.set_default_response("ok")
     dialog.set_close_response("ok")
+    dialog.present(parent)
+
+
+def present_confirmation(
+    parent: Gtk.Widget | None,
+    heading: str,
+    body: str,
+    action: str,
+    on_confirm: Callable[[], None],
+    *,
+    destructive: bool = False,
+    use_markup: bool = False,
+    extra_child: Gtk.Widget | None = None,
+) -> None:
+    """Ask before *action*, a button's label: *on_confirm* runs only when it is
+    chosen. Cancel is the default, and what closing the dialog means."""
+    dialog = Adw.AlertDialog()  # noqa: TID251 - owner
+    dialog.set_heading(heading)
+    dialog.set_body_use_markup(use_markup)
+    dialog.set_body(body)
+    dialog.set_extra_child(extra_child)
+    dialog.add_response("cancel", _("Cancel"))
+    dialog.add_response("confirm", action)
+    dialog.set_response_appearance(
+        "confirm",
+        Adw.ResponseAppearance.DESTRUCTIVE
+        if destructive
+        else Adw.ResponseAppearance.SUGGESTED,
+    )
+    dialog.set_default_response("cancel")
+    dialog.set_close_response("cancel")
+    dialog.connect("response::confirm", lambda *_args: on_confirm())
     dialog.present(parent)
 
 
@@ -172,10 +225,11 @@ class PackageOperationMixin:
 class BaseSection(PackageOperationMixin, Gtk.Box):
     """Base class for management sections with shared UI functionality."""
 
-    def __init__(self, orientation=Gtk.Orientation.VERTICAL, spacing=12):
-        super().__init__(orientation=orientation, spacing=spacing)
+    def __init__(self) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
         # No margins — the parent Clamp + content box handles them
         self._loading_box = None
+        self._loading_timeout_id = 0
         self._refresh_handler = None
         self._planning_button: Gtk.Button | None = None
 
@@ -203,27 +257,17 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         self._loading_timeout_id = GLib.timeout_add(30000, self._on_loading_timeout)
 
     def _on_loading_timeout(self) -> bool:
-        self._loading_timeout_id = None
-        if self._loading_box is not None and self._loading_label is not None:
-            self._loading_label.set_text(_("This is taking longer than usual…"))
-        return False
+        self._loading_timeout_id = 0
+        self._loading_label.set_text(_("This is taking longer than usual…"))
+        return GLib.SOURCE_REMOVE
 
     def _hide_loading(self) -> None:
-        if hasattr(self, "_loading_timeout_id") and self._loading_timeout_id:
+        if self._loading_timeout_id:
             GLib.source_remove(self._loading_timeout_id)
-            self._loading_timeout_id = None
-        self._loading_label = None
+            self._loading_timeout_id = 0
         if self._loading_box is not None:
             self.remove(self._loading_box)
             self._loading_box = None
-
-    def _get_window(self) -> Gtk.Window:
-        widget = self
-        while widget:
-            if isinstance(widget, Gtk.Window):
-                return widget
-            widget = widget.get_parent()
-        return None
 
     def planning(self) -> bool:
         """A plan runs in the background; its dialog follows."""
@@ -248,7 +292,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         button.set_child(Adw.Spinner())
 
         def finish(callback: Callable, value) -> bool:
-            window = self._get_window()
+            window = self.get_root()
             if window is not None and window.get_visible_dialog() is not None:
                 # Another operation's dialog is open, perhaps its progress:
                 # this plan's dialog waits until no dialog is.
@@ -285,10 +329,28 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler
 
+    def _confirm_driver_removal(
+        self,
+        installer: DriverInstaller,
+        package: str,
+        on_done: Callable[[bool, str | None], None],
+    ) -> None:
+        """Ask before *installer* removes a driver's package."""
+        present_confirmation(
+            self,
+            _("Remove Driver"),
+            _("Remove {}?").format(package),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                installer,
+                _("Removing {}").format(package),
+                partial(installer.remove_package, package),
+                on_done,
+            ),
+            destructive=True,
+        )
+
     def _request_refresh(self) -> None:
         if callable(self._refresh_handler):
             self._refresh_handler()
-
-    def _create_badge(self, text: str, style_class: str) -> Gtk.Box:
-        """Create a colored pill badge (badge-box + color class)."""
-        return create_badge(text, style_class)

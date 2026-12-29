@@ -4,7 +4,6 @@ Mesa / Video driver data definitions and utility functions.
 Extracted from mesa_page.py to keep the UI module focused on presentation.
 """
 
-import os
 import re
 from collections.abc import Collection
 
@@ -43,7 +42,7 @@ def _init_purpose_sections() -> None:
     _PURPOSE_SECTIONS.extend(
         [
             {
-                "id": "gaming",
+                "css_class": "purpose-card-gaming",
                 "title": _("Gaming & 3D Graphics"),
                 "icon": "bkm-vulkan",
                 "desc": _(
@@ -102,7 +101,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "video",
+                "css_class": "purpose-card-video",
                 "title": _("Video Playback"),
                 "icon": "bkm-video-decode",
                 "desc": _(
@@ -150,7 +149,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "compute",
+                "css_class": "purpose-card-compute",
                 "title": _("GPU Compute (AI / ML)"),
                 "icon": "bkm-compute",
                 "desc": _(
@@ -187,7 +186,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "development",
+                "css_class": "",
                 "title": pgettext("software development", "Development"),
                 "icon": "bkm-mesa-development",
                 "desc": _(
@@ -316,13 +315,6 @@ def _init_mesa_names() -> None:
         }
     )
 
-
-# Illustration-style SVG icons directory
-_ICONS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets",
-    "illustrations",
-)
 
 # Row-level SVG icons for Mesa variants
 _MESA_ROW_ICONS: dict[str, str] = {

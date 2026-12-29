@@ -22,36 +22,34 @@ APP_DIR = os.path.join(
 sys.path.insert(0, APP_DIR)
 
 from core import nvidia_modeset
+from core.driver_database import (
+    DriverEntry,
+    DriverModule,
+    FirmwareEntry,
+    PeripheralEntry,
+)
 from core.subprocess_env import CommandError
-from gi_fakes import install_fake_gi, reload_ui_modules
+from gi_fakes import install_fake_gi, reload_ui_modules, shown_alerts
 from package_fakes import package_lists
 
 install_fake_gi()
 
 
-def make_item(
-    name: str,
-    *,
-    package: str | None = None,
-    description: str = "",
-    category: str = "wifi",
-    detected: bool = False,
-    installed: bool = False,
-    compatible: bool = False,
-    device_has_driver: bool = True,
-    detected_device_name: str | None = None,
-):
-    return SimpleNamespace(
-        name=name,
-        package=package or name,
-        description=description,
-        category=category,
-        detected=detected,
-        installed=installed,
-        compatible=compatible,
-        device_has_driver=device_has_driver,
-        detected_device_name=detected_device_name,
-    )
+def make_item(name: str, kind: type[DriverEntry] = DriverModule, **fields):
+    """The database entry of *name*, saying only what the test cares about."""
+    defaults = {"package": name, "description": ""}
+    if kind is not PeripheralEntry:
+        defaults["category"] = "wifi"
+    return kind(name=name, **defaults | fields)
+
+
+def confirm(ask, *args):
+    """Call *ask* and confirm the one question it shows, which is returned."""
+    with shown_alerts() as alerts:
+        ask(*args)
+    [alert] = alerts
+    alert.answer("confirm")
+    return alert
 
 
 class ProgressSpy:
@@ -95,17 +93,11 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
 
     def test_style_manager_base_section_and_progress_dialog(self):
         style_mod = importlib.import_module("utils.style_manager")
-        style_mod.StyleManager._instance = None
-        style_mod.StyleManager._provider = None
-
-        manager = style_mod.StyleManager.get_default()
-        self.assertTrue(manager.load_styles())
-        self.assertTrue(manager.reload_styles())
-        manager.unload_styles()
-        self.assertIsNone(style_mod.StyleManager._provider)
-
-        with patch.object(style_mod.Gdk.Display, "get_default", return_value=None):
-            self.assertFalse(manager.load_styles())
+        with patch.object(
+            style_mod.Gtk.StyleContext, "add_provider_for_display"
+        ) as applied:
+            style_mod.load_styles()
+        self.assertTrue(Path(applied.call_args.args[1]._loaded_path).is_file())
 
         base_page = importlib.import_module("ui.base_page")
         section = base_page.BaseSection()
@@ -118,7 +110,7 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
             section._loading_label.get_text(),
             _("This is taking longer than usual…"),
         )
-        badge = section._create_badge("LTS", "success")
+        badge = base_page.create_badge("LTS", "success")
         self.assertIsNotNone(badge)
         section._hide_loading()
         self.assertIsNone(section._loading_box)
@@ -252,7 +244,7 @@ class TestHomePageSmoke(unittest.TestCase):
         )
         page._installer = installer
 
-        page._on_rec_install_confirm(None, "install", ["vulkan-radeon"])
+        confirm(page._on_install_recommended, None)
         installer.run_pamac_installer.assert_called_once()
         self.assertEqual(
             installer.run_pamac_installer.call_args.args[0], ["vulkan-radeon"]
@@ -261,7 +253,7 @@ class TestHomePageSmoke(unittest.TestCase):
         self.assertFalse(page._rec_card.get_visible())
 
         button = MagicMock()
-        page._on_single_install_confirm(None, "install", "rtl8xxxu", button)
+        confirm(page._on_install_single, "rtl8xxxu", button)
         self.assertEqual(installer.run_pamac_installer.call_count, 2)
         button.set_label.assert_called()
 
@@ -270,7 +262,7 @@ class TestHomePageSmoke(unittest.TestCase):
         installer.run_pamac_installer.side_effect = (
             lambda *_a, complete_callback=None, **_k: complete_callback(False)
         )
-        page._on_single_install_confirm(None, "install", "missing-pkg", MagicMock())
+        confirm(page._on_install_single, "missing-pkg", MagicMock())
         self.assertIn("enabled repositories", progress.errors[-1])
 
 
@@ -312,9 +304,9 @@ class TestCategorySectionSmoke(unittest.TestCase):
         section.progress_dialog = progress
         section._installer = MagicMock()
 
-        section._on_install_response(None, "install", flat_items[0])
+        confirm(section._on_install_clicked, None, flat_items[0])
         section._installer.install_package.assert_called_once()
-        section._on_remove_response(None, "remove", flat_items[1])
+        confirm(section._on_remove_clicked, None, flat_items[1])
         section._installer.remove_package.assert_called_once()
 
         root = RebootRoot()
@@ -336,7 +328,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
                 grouped_items.append(
                     make_item(
                         f"{prefix}-driver-{idx}",
-                        category="printer",
+                        kind=PeripheralEntry,
                         detected=idx == 0,
                         installed=idx == 1,
                     )
@@ -377,6 +369,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         )
         firmware = make_item(
             "bt-firmware",
+            FirmwareEntry,
             description="Bluetooth firmware",
             category="bluetooth",
             installed=True,
@@ -384,7 +377,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         printer = make_item(
             "brlaser",
             description="Brother printer driver",
-            category="printer",
+            kind=PeripheralEntry,
             installed=True,
             detected=True,
             detected_device_name="Brother DCP",
@@ -422,7 +415,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         progress = ProgressSpy()
         page.progress_dialog = progress
         page._installer = MagicMock()
-        page._on_remove_response(None, "remove", module)
+        confirm(page._on_remove_clicked, None, module)
         page._installer.remove_package.assert_called_once()
 
         root = RebootRoot()
@@ -473,6 +466,8 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         self.assertNotIn("7.4.0rc2", shown)
 
     def test_kernel_mesa_window_settings_and_application(self):
+        from core.kernel_manager import KernelInstallPlan
+
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
         kernels = [
@@ -508,23 +503,14 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         root = RebootRoot()
         section.get_root = lambda: root
 
-        section._on_install_response(
-            None,
-            "install",
-            {"name": "linux619"},
-            ["linux619", "linux619-headers"],
-        )
+        plan = KernelInstallPlan("linux619", ["linux619", "linux619-headers"])
+        confirm(section._confirm_kernel_install, {"name": "linux619"}, plan)
         section.kernel_manager.install_kernel.assert_called_once()
         section._install_complete(True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
-        section._on_remove_response(
-            None,
-            "remove",
-            obsolete,
-            ["linux66"],
-        )
+        confirm(section._confirm_removal, obsolete, (["linux66"], None))
         section.kernel_manager.remove_kernels.assert_called_once()
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
@@ -602,9 +588,13 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
 
         db = SimpleNamespace(
             modules=[make_item("rtl8xxxu", category="wifi", detected=True)],
-            firmware=[make_item("bt-firmware", category="bluetooth", detected=True)],
-            printers=[make_item("brlaser", category="printer", detected=True)],
-            scanners=[make_item("sane-airscan", category="scanner", detected=False)],
+            firmware=[
+                make_item(
+                    "bt-firmware", FirmwareEntry, category="bluetooth", detected=True
+                )
+            ],
+            printers=[make_item("brlaser", kind=PeripheralEntry, detected=True)],
+            scanners=[make_item("sane-airscan", kind=PeripheralEntry, detected=False)],
             get_modules_by_category=lambda category: [
                 item
                 for item in [make_item("rtl8xxxu", category="wifi", detected=True)]
@@ -613,8 +603,18 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             get_firmware_by_category=lambda category: [
                 item
                 for item in [
-                    make_item("bt-firmware", category="bluetooth", detected=True),
-                    make_item("scan-firmware", category="scanner", detected=False),
+                    make_item(
+                        "bt-firmware",
+                        FirmwareEntry,
+                        category="bluetooth",
+                        detected=True,
+                    ),
+                    make_item(
+                        "scan-firmware",
+                        FirmwareEntry,
+                        category="scanner",
+                        detected=False,
+                    ),
                 ]
                 if item.category == category
             ],
@@ -640,42 +640,25 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         app_mod = importlib.import_module("ui.application")
         with (
             tempfile.TemporaryDirectory() as tmpdir,
-            patch.object(app_mod, "CONFIG_DIR", tmpdir),
             patch.object(
                 app_mod, "SETTINGS_FILE", os.path.join(tmpdir, "settings.json")
             ),
         ):
-            settings = app_mod.SettingsManager()
-            self.assertEqual(
-                settings._sanitize_settings(
-                    {
-                        "window_width": 1200,
-                        "window_height": 800,
-                        "window_maximized": True,
-                        "custom": "x",
-                        "bad_int": "oops",
-                    }
-                )["custom"],
-                "x",
-            )
-            self.assertTrue(settings.update(window_width=1280))
+            app_mod.SettingsManager().update(window_width=1280)
             self.assertEqual(app_mod.SettingsManager().get("window_width"), 1280)
 
-        fake_style = SimpleNamespace(load_styles=lambda: True)
         fake_window = MagicMock()
         fake_window.is_maximized.return_value = False
         fake_window.get_width.return_value = 1024
         fake_window.get_height.return_value = 768
         with (
-            patch.object(app_mod.StyleManager, "get_default", return_value=fake_style),
-            patch.object(
-                app_mod.Gdk.Display,
-                "get_default",
-                return_value=app_mod.Gdk.Display.get_default(),
-            ),
+            patch.object(app_mod, "load_styles") as load_styles,
             patch.object(app_mod, "KernelManagerWindow", return_value=fake_window),
         ):
             app_instance = app_mod.KernelManagerApplication()
+            load_styles.assert_not_called()  # a second launch never needs them
+            app_instance._emit("startup")
+            load_styles.assert_called_once()
             app_instance.settings_manager = MagicMock()
             app_instance.settings_manager.get.side_effect = lambda key, default=None: {
                 "window_width": 900,
@@ -747,9 +730,9 @@ class TestCategoryVisibility(unittest.TestCase):
         # One installed Brother driver must not reveal every Brother driver
         # while the page shows only detected or installed ones.
         items = [
-            make_item(f"brother-model-{idx}", category="printer", installed=idx == 0)
+            make_item(f"brother-model-{idx}", kind=PeripheralEntry, installed=idx == 0)
             for idx in range(15)
-        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        ] + [make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(10)]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._is_grouped)
         self.assertEqual(shown_names(section), {"brother-model-0"})
@@ -760,7 +743,7 @@ class TestCategoryVisibility(unittest.TestCase):
         # A page with no compatible driver hides its list; a search must still
         # show the drivers it matches, and say so when it matches none.
         items = [
-            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+            make_item(f"scanner-model-{idx}", kind=PeripheralEntry) for idx in range(8)
         ]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._empty_status.get_visible())
@@ -787,8 +770,8 @@ class TestCategoryVisibility(unittest.TestCase):
 
     def test_grouped_search_reaches_hidden_drivers(self):
         items = [
-            make_item(f"brother-model-{idx}", category="printer") for idx in range(15)
-        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+            make_item(f"brother-model-{idx}", kind=PeripheralEntry) for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(10)]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._is_grouped)
         section._search_entry.set_text("epson-model-4")
@@ -798,7 +781,7 @@ class TestCategoryVisibility(unittest.TestCase):
 
     def test_error_keeps_retry_over_pending_search(self):
         items = [
-            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+            make_item(f"scanner-model-{idx}", kind=PeripheralEntry) for idx in range(8)
         ]
         section = printer_section(self.category_mod, items)
         glib = self.category_mod.GLib
@@ -821,7 +804,7 @@ class TestCategoryVisibility(unittest.TestCase):
         self.assertTrue(section._empty_retry_btn.get_visible())
 
     def test_hidden_search_filters_nothing(self):
-        many = [make_item(f"scanner-model-{i}", category="scanner") for i in range(8)]
+        many = [make_item(f"scanner-model-{i}", kind=PeripheralEntry) for i in range(8)]
         section = printer_section(self.category_mod, many)
         section.set_show_all(True)
         section._search_entry.set_text("model-3")
@@ -972,8 +955,6 @@ class TestRebootBanner(unittest.TestCase):
         reload_ui_modules()
 
     def test_banner_only_after_boot_changes(self):
-        from core.driver_database import FirmwareEntry, PeripheralEntry
-
         category_mod = importlib.import_module("ui.category_page")
         section = category_mod.CategorySection(
             title="Other", description="", icon_name="printer", category_id="other"
@@ -1354,8 +1335,6 @@ class TestInstallRequestFeedback(unittest.TestCase):
         self.assertEqual(message.call_args.args[2], self.window_mod._(failed))
 
     def test_unlisted_firmware_under_other(self):
-        from core.driver_database import FirmwareEntry
-
         db = self.window_mod._empty_database_view()
         firmware = FirmwareEntry(
             name="aic94xx-firmware",
@@ -1462,7 +1441,9 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
     def test_installed_rows(self):
         installed_mod = importlib.import_module("ui.installed_page")
         page = installed_mod.InstalledPage()
-        firmware = make_item("bt-firmware", category="bluetooth", installed=True)
+        firmware = make_item(
+            "bt-firmware", FirmwareEntry, category="bluetooth", installed=True
+        )
         page.set_installed_data(
             modules=[],
             firmware=[firmware],
@@ -1487,7 +1468,7 @@ class TestVideoSectionStatus(unittest.TestCase):
         from ui.mesa_data import _PURPOSE_SECTIONS, _init_purpose_sections
 
         _init_purpose_sections()
-        gaming = next(s for s in _PURPOSE_SECTIONS if s["id"] == "gaming")
+        gaming = next(s for s in _PURPOSE_SECTIONS if s["icon"] == "bkm-vulkan")
         mesa = mesa_mod.MesaSection()
         mesa._gpu_vendors = {"nvidia"}
         mesa._has_nvidia_proprietary = True
@@ -1546,7 +1527,7 @@ class TestMainLoopWork(unittest.TestCase):
             with (
                 self.subTest(case),
                 patch("threading.Thread") as thread,
-                patch.object(win.kernel_section, "_get_window", return_value=win),
+                patch.object(win.kernel_section, "get_root", return_value=win),
                 patch.object(button, "has_focus", return_value=True),
                 patch.object(button, "get_mapped", return_value=mapped, create=True),
                 patch.object(button, "grab_focus") as grab,
@@ -1584,23 +1565,20 @@ class TestMainLoopWork(unittest.TestCase):
         section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         button = gtk.Button(label="Remove")
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
-        ):
+        section.progress_dialog = ProgressSpy()
+        with patch("threading.Thread") as thread:
             section._on_remove_clicked(button, {"name": "linux66"})
             section.kernel_manager.installed_modules.assert_not_called()
             section.kernel_manager.running_kernel_in.assert_not_called()
             self.assertFalse(button._sensitive)
-            thread.call_args.kwargs["target"]()
-        dialog.return_value.present.assert_called_once()
-        response = dialog.return_value.connect.call_args.args
-        self.assertEqual(response[-1], ["linux66", "linux66-headers"])
+            confirm(thread.call_args.kwargs["target"])
+        removal = section.kernel_manager.remove_kernels.call_args
+        self.assertEqual(removal.kwargs["packages"], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
 
-    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, list, MagicMock]:
-        """Click *remove* on a page of *kernels*: the dialog's body, its
-        response's arguments and the kernel manager."""
+    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, MagicMock]:
+        """Click *remove* on a page of *kernels* and confirm: the question's
+        body and the kernel manager."""
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
         section.kernel_manager = manager = MagicMock()
@@ -1610,16 +1588,11 @@ class TestMainLoopWork(unittest.TestCase):
         ]
         manager.running_kernel_in.return_value = None
         section.set_preloaded_data(kernels, "linux612", obsolete)
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as alert,
-        ):
+        section.progress_dialog = ProgressSpy()
+        with patch("threading.Thread") as thread:
             remove(section)
-            thread.call_args.kwargs["target"]()
-        dialog = alert.return_value
-        dialog.present.assert_called_once()
-        section._on_remove_response(dialog, "remove", *dialog.connect.call_args[0][2:])
-        return dialog.set_body.call_args.args[0], manager
+            alert = confirm(thread.call_args.kwargs["target"])
+        return alert.get_body(), manager
 
     def test_removal_names_packages_and_last_backup(self):
         running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
@@ -1678,12 +1651,11 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         for warning in ("no linux618-nvidia", ""):
             plan = KernelInstallPlan("linux618", ["linux618"], warning=warning)
-            with patch.object(kernel_mod.Adw, "AlertDialog") as alert:
+            with shown_alerts() as alerts:
                 section._confirm_kernel_install({"name": "linux618"}, plan)
-            body = alert.return_value.set_body.call_args.args[0]
-            self.assertEqual(body.startswith("⚠"), bool(warning))
-            self.assertIn(warning, body)
-            alert.return_value.present.assert_called_once()
+            [alert] = alerts
+            self.assertEqual(alert.get_body().startswith("⚠"), bool(warning))
+            self.assertIn(warning, alert.get_body())
 
     def test_last_backup_label_counts_obsolete_kernels(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
@@ -1714,16 +1686,13 @@ class TestMainLoopWork(unittest.TestCase):
         progress = adw.Dialog()
         progress.present(window)
         button = gtk.Button(label="Remove")
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
-        ):
+        with patch("threading.Thread") as thread, shown_alerts() as alerts:
             section._on_remove_clicked(button, {"name": "linux66"})
             thread.call_args.kwargs["target"]()
-            dialog.return_value.present.assert_not_called()
+            self.assertEqual(alerts, [])
             self.assertTrue(section.planning())
             progress.close()
-        dialog.return_value.present.assert_called_once()
+        self.assertEqual(len(alerts), 1)
         self.assertFalse(section.planning())
 
     def test_video_show_all_runs_no_pacman(self):
@@ -1742,7 +1711,7 @@ class TestMainLoopWork(unittest.TestCase):
         tooltip_mod = importlib.import_module("utils.tooltip_helper")
         category_mod = importlib.import_module("ui.category_page")
         items = [
-            make_item(f"epson-model-{idx}", category="printer") for idx in range(30)
+            make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(30)
         ]
         with patch.object(tooltip_mod.Gtk, "Popover") as popover:
             section = printer_section(category_mod, items)
@@ -1794,7 +1763,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa.mesa_manager = MagicMock()
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big", "lib32-mesa-big"])
-        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        confirm(mesa._present_mesa_dialog, "Big", plan)
         pamac = mesa.mesa_manager.run_pamac_installer
         pamac.assert_called_once()
         self.assertEqual(pamac.call_args.args, (["mesa-big", "lib32-mesa-big"],))
@@ -1807,9 +1776,9 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         installed = VideoDriver(name="video-nvidia", branch="current", installed=True)
         wanted = VideoDriver(name="video-nvidia-580xx", branch="580xx")
         mesa._nvidia_installed = installed
-        with patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog:
+        with shown_alerts() as alerts:
             mesa._on_video_driver_switch_clicked(None, wanted)
-        body = dialog.return_value.set_body.call_args.args[0]
+        body = alerts[0].get_body()
         self.assertIn(installed.display_name, body)
         self.assertIn(wanted.display_name, body)
         self.assertNotIn("video nvidia", body)
@@ -1826,22 +1795,22 @@ class TestMesaSwitchPlanning(unittest.TestCase):
             (True, "linux-big", False),
             (False, "linux-xanmod", False),
         ):
-            for confirm in (
+            for ask in (
                 mesa._on_video_driver_install_clicked,
                 mesa._on_video_driver_switch_clicked,
             ):
                 with (
-                    self.subTest(kernel=kernel, confirm=confirm.__name__),
+                    self.subTest(kernel=kernel, ask=ask.__name__),
                     patch.object(
                         self.mesa_mod, "secure_boot_enabled", return_value=secure_boot
                     ),
                     patch.object(
                         self.mesa_mod, "installed_kernels", return_value=[kernel]
                     ),
-                    patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog,
+                    shown_alerts() as alerts,
                 ):
-                    confirm(None, driver)
-                    body = dialog.return_value.set_body.call_args.args[0]
+                    ask(None, driver)
+                    body = alerts[0].get_body()
                     self.assertEqual("Secure Boot" in body, warned)
 
     def test_switch_counts_only_with_the_variant_in_use(self):
@@ -1852,7 +1821,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa.mesa_manager.last_error_hint = None
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big"])
-        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        confirm(mesa._present_mesa_dialog, "Big", plan)
         done = mesa.mesa_manager.run_pamac_installer.call_args.kwargs[
             "complete_callback"
         ]

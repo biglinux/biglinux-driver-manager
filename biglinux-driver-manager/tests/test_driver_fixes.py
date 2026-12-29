@@ -288,8 +288,8 @@ class TestRepoAvailability(unittest.TestCase):
         from core.driver_database import DriverModule
         from core.hardware_detect import mark_repo_availability
 
-        in_repo = DriverModule("a", "wifi", "", "broadcom-wl-dkms")
-        aur = DriverModule("b", "wifi", "", "rtw89-dkms-git")
+        in_repo = DriverModule("a", "", "broadcom-wl-dkms", category="wifi")
+        aur = DriverModule("b", "", "rtw89-dkms-git", category="wifi")
         db = MagicMock()
         db.all_entries.return_value = [in_repo, aur]
 
@@ -443,7 +443,9 @@ class TestVideoPackageRules(unittest.TestCase):
 
         from ui.mesa_data import _PURPOSE_SECTIONS, _section_packages
 
-        development = next(s for s in _PURPOSE_SECTIONS if s["id"] == "development")
+        development = next(
+            s for s in _PURPOSE_SECTIONS if s["icon"] == "bkm-mesa-development"
+        )
         listed = _section_packages(
             development, {"nvidia"}, True, frozenset(), show_all=False
         )
@@ -520,11 +522,11 @@ class TestKernelCoveredDrivers(unittest.TestCase):
         from core.driver_database import DriverModule
         from ui.category_page import _covered_by_kernel, _is_suggested
 
-        working = DriverModule("r8152", "ethernet", "", "r8152-dkms")
+        working = DriverModule("r8152", "", "r8152-dkms", category="ethernet")
         working.detected, working.device_has_driver = True, True
-        missing = DriverModule("rtl8821cu", "wifi", "", "rtl8821cu-dkms-git")
+        missing = DriverModule("rtl8821cu", "", "rtl8821cu-dkms-git", category="wifi")
         missing.detected = True
-        absent = DriverModule("mt76", "wifi", "", "mt76-dkms-git")
+        absent = DriverModule("mt76", "", "mt76-dkms-git", category="wifi")
 
         self.assertTrue(_covered_by_kernel(working))
         self.assertFalse(_is_suggested(working))
@@ -582,14 +584,16 @@ class TestNotificationIgnoreList(unittest.TestCase):
         return module
 
     def test_ignored_device_is_detected_case_insensitively(self):
+        from utils.state_file import add_ignored
+
         dlg = self._load_dialog()
         with (
             TemporaryDirectory() as tmp,
-            patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}),
+            patch.object(dlg, "_IGNORED_FILE", f"{tmp}/new/ignored.json"),
         ):
             key = dlg._blacklist_key("device-ids", "0bda", "8153", "r8152-dkms")
             self.assertFalse(dlg._is_blacklisted(key))
-            dlg._save_blacklist(["0BDA:8153"])
+            add_ignored(dlg._IGNORED_FILE, "0BDA:8153")
             self.assertTrue(dlg._is_blacklisted(key))
             other = dlg._blacklist_key("device-ids", "0BDA", "8179", "x")
             self.assertFalse(dlg._is_blacklisted(other))
@@ -597,20 +601,35 @@ class TestNotificationIgnoreList(unittest.TestCase):
     def test_damaged_list_is_refused(self):
         """Guards: persisted data: a damaged list is reported, never read as
         an empty one that the next ignore would write over silently."""
+        from utils.state_file import add_ignored, read_ignored
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ignored.json"
+            for damaged in ('["0BDA:81', '{"0BDA:8153": true}', '["0BDA:8153", 1]'):
+                for ask in (
+                    lambda: self.assertEqual(read_ignored(str(path)), []),
+                    lambda: add_ignored(str(path), "1234:5678"),
+                ):
+                    path.write_text(damaged, encoding="utf-8")
+                    with patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                        ask()
+                    self.assertIn("not read", stderr.getvalue())
+                self.assertEqual(read_ignored(str(path)), ["1234:5678"])
+
+    def test_unsaved_list_still_closes_dialog(self):
         dlg = self._load_dialog()
-        with (
-            TemporaryDirectory() as tmp,
-            patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp}),
-        ):
-            path = Path(dlg._blacklist_path())
-            path.parent.mkdir(parents=True)
-            for damaged in ('["0BDA:81', '{"0BDA:8153": true}'):
-                path.write_text(damaged, encoding="utf-8")
-                with self.assertRaises(ValueError):
-                    dlg._load_blacklist()
-                with patch("sys.stderr", new_callable=io.StringIO) as stderr:
-                    self.assertFalse(dlg._is_blacklisted("0BDA:8153"))
-                self.assertIn("not read", stderr.getvalue())
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "file").touch()
+            window = dlg.DriverDialog("usb", "1", "2", "device-ids", "n", "p", "d")
+            window._ignore_switch = MagicMock()
+            with (
+                patch.object(dlg, "_IGNORED_FILE", f"{tmp}/file/ignored.json"),
+                patch.object(window, "quit") as closed,
+                patch("sys.stderr", new_callable=io.StringIO) as stderr,
+            ):
+                window._on_close(None)
+        self.assertIn("not saved", stderr.getvalue())
+        closed.assert_called_once()
 
     def test_failed_write_keeps_the_list(self):
         """Guards: persisted data: a write that fails leaves the previous list

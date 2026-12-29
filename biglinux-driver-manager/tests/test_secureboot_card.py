@@ -14,7 +14,7 @@ sys.path.insert(
     os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
 )
 
-from gi_fakes import install_fake_gi, reload_ui_modules
+from gi_fakes import install_fake_gi, reload_ui_modules, shown_alerts
 
 install_fake_gi()
 
@@ -91,10 +91,16 @@ class TestSecureBootCard(unittest.TestCase):
         manager = MagicMock()
         manager.last_error_hint = None
         self.card.manager = manager
-        self.card._on_response(None, "go", state)
+        with shown_alerts() as alerts:
+            self.card._button._emit("clicked")
+        # Setting up again repairs what the person already asked for.
+        repairs = state in (self.sb.FAILED, self.sb.KEY_MISSING)
+        self.assertEqual(len(alerts), 0 if repairs else 1)
+        for alert in alerts:
+            alert.answer("confirm")
         if state == self.sb.OFF:
             action = manager.enable
-        elif state in (self.sb.FAILED, self.sb.KEY_MISSING):
+        elif repairs:
             action = manager.repair
         else:
             action = manager.disable
@@ -155,9 +161,12 @@ class TestSecureBootCard(unittest.TestCase):
     def test_answer_acts_on_the_state_it_was_asked_in(self):
         """Guards: concurrency: a refresh turning OFF into FAILED while the
         Enable question was open started a privileged repair instead."""
-        self.card._show_state(self.sb.FAILED)
+        self.card._show_state(self.sb.OFF)
         self.card.manager = MagicMock()
-        self.card._on_response(None, "go", self.sb.OFF)
+        with shown_alerts() as alerts:
+            self.card._button._emit("clicked")
+        self.card._show_state(self.sb.FAILED)
+        alerts[0].answer("confirm")
         self.card.manager.enable.assert_called_once()
         self.card.manager.repair.assert_not_called()
 
@@ -169,7 +178,9 @@ class TestSecureBootCard(unittest.TestCase):
     def test_cancel_does_nothing(self):
         self.card._show_state(self.sb.OFF)
         self.card.manager = MagicMock()
-        self.card._on_response(None, "cancel", self.sb.OFF)
+        with shown_alerts() as alerts:
+            self.card._button._emit("clicked")
+        alerts[0].answer("cancel")
         self.card.manager.enable.assert_not_called()
 
 

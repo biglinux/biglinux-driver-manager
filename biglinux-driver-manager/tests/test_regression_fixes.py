@@ -18,7 +18,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
-from unittest.mock import patch
 
 # Source roots
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -91,50 +90,6 @@ class TestPackagingMetadata(unittest.TestCase):
             "ConditionEnvironment=|DISPLAY",
         ):
             self.assertIn(condition, service)
-
-
-# ---------------------------------------------------------------------------
-# C5 — animations_enabled tolerates headless
-# ---------------------------------------------------------------------------
-
-
-class TestAnimationsEnabledHeadless(unittest.TestCase):
-    """C5: ``animations_enabled`` never raises, even with stub Gtk.Settings."""
-
-    def test_without_get_default_returns_true(self):
-        from utils import accessibility
-
-        class FakeSettings:  # no ``get_default`` attribute
-            pass
-
-        with patch.object(accessibility.Gtk, "Settings", FakeSettings):
-            self.assertTrue(accessibility.animations_enabled())
-
-    def test_raises_default_value_true(self):
-        from utils import accessibility
-
-        class FakeSettings:
-            @staticmethod
-            def get_default():
-                raise RuntimeError("no display")
-
-        with patch.object(accessibility.Gtk, "Settings", FakeSettings):
-            self.assertTrue(accessibility.animations_enabled())
-
-    def test_returns_underlying_property(self):
-        from utils import accessibility
-
-        class FakeObj:
-            def get_property(self, _name):
-                return False
-
-        class FakeSettings:
-            @staticmethod
-            def get_default():
-                return FakeObj()
-
-        with patch.object(accessibility.Gtk, "Settings", FakeSettings):
-            self.assertFalse(accessibility.animations_enabled())
 
 
 class TestDriverDatabaseCache(unittest.TestCase):

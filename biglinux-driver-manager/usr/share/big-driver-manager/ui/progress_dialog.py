@@ -16,7 +16,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.logging_config import get_logger
 from gi.repository import Adw, GLib, Gtk
-from utils.accessibility import animations_enabled
 from utils.i18n import _
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
@@ -59,12 +58,8 @@ class ProgressDialog(Adw.Dialog):
         header_row.set_halign(Gtk.Align.CENTER)
 
         self._icon_stack = Gtk.Stack()
-        if animations_enabled():
-            self._icon_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-            self._icon_stack.set_transition_duration(300)
-        else:
-            self._icon_stack.set_transition_type(Gtk.StackTransitionType.NONE)
-            self._icon_stack.set_transition_duration(0)
+        self._icon_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._icon_stack.set_transition_duration(300)
 
         self._spinner = Gtk.Spinner()
         self._spinner.set_size_request(32, 32)

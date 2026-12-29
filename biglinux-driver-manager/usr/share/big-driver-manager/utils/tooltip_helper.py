@@ -14,6 +14,7 @@ from functools import partial
 import gi
 
 gi.require_version("Gtk", "4.0")
+from core.driver_database import DriverEntry
 from gi.repository import GLib, Gtk
 
 from utils.i18n import _
@@ -73,24 +74,8 @@ def _category_tips() -> dict[str, str]:
     }
 
 
-def build_tooltip_body(
-    item,
-    category_id: str,
-) -> str:
-    """Build a structured tooltip body string for a driver/firmware/peripheral.
-
-    Parameters
-    ----------
-    item:
-        A DriverModule, FirmwareEntry, or PeripheralEntry.
-    category_id:
-        The sidebar category key (wifi, printer, etc.).
-
-    Returns
-    -------
-    str
-        Multi-line plain text suitable for a tooltip label.
-    """
+def build_tooltip_body(item: DriverEntry, category_id: str) -> str:
+    """What the tooltip of *item* says on the page of *category_id*."""
     from utils.desc_translate import translate_description
 
     lines: list[str] = []
@@ -98,29 +83,24 @@ def build_tooltip_body(
     lines.append(f"{_('Package')}: {item.package}")
 
     # Status
-    detected = getattr(item, "detected", False)
-    installed = getattr(item, "installed", False)
-    if detected and installed:
+    if item.detected and item.installed:
         lines.append(f"{_('Status')}: {_('Detected and installed')} ✓")
-    elif detected:
+    elif item.detected:
         lines.append(f"{_('Status')}: {_('Detected — not yet installed')}")
-    elif installed:
+    elif item.installed:
         lines.append(f"{_('Status')}: {_('Installed')} ✓")
-    elif getattr(item, "in_repo", None) is False:
+    elif item.in_repo is False:
         lines.append(f"{_('Status')}: {_('Built from the AUR')}")
     else:
         lines.append(f"{_('Status')}: {_('Available in repository')}")
 
     # Device name (if detected)
-    device_name = getattr(item, "detected_device_name", None)
-    if device_name:
-        lines.append(f"{_('Device')}: {device_name}")
+    if item.detected_device_name:
+        lines.append(f"{_('Device')}: {item.detected_device_name}")
 
     # Description
-    desc = getattr(item, "description", "")
-    if desc and desc.strip():
-        translated = translate_description(desc.strip())
-        lines.append(f"\n{translated}")
+    if item.description:
+        lines.append(f"\n{translate_description(item.description)}")
 
     # Didactic tip
     tips = _category_tips()

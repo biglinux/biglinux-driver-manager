@@ -32,7 +32,6 @@ from core.logging_config import get_logger
 from core.mesa_manager import MesaManager
 from core.pacman import last_sync_age_days, shared_lists
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
-from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
 from utils.ui_constants import (
     WINDOW_DEFAULT_HEIGHT,
@@ -334,12 +333,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         content_toolbar.add_top_bar(self._reboot_banner)
 
         self._stack = Gtk.Stack()
-        if animations_enabled():
-            self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-            self._stack.set_transition_duration(150)
-        else:
-            self._stack.set_transition_type(Gtk.StackTransitionType.NONE)
-            self._stack.set_transition_duration(0)
+        self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._stack.set_transition_duration(150)
 
         self._home = HomePage(
             on_navigate=self._navigate_to, on_refresh=self.refresh_data_async
