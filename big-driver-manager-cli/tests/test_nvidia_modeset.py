@@ -17,11 +17,11 @@ class TestModeset(unittest.TestCase):
             usr.mkdir()
             conf = etc / "zz-old.conf"
             original = (
-                "blacklist foo\r\n"
+                "# configuração\r\n"
                 "options nvidia-drm modeset=0 fbdev=1\r\n"
                 "options nvidia_drm modeset=off\r\n"
             )
-            conf.write_text(original, newline="")
+            conf.write_text(original, encoding="latin-1", newline="")
             conf.chmod(0o600)
             continued = etc / "continued.conf"
             # kmod joins the lines with nothing between: fbdev=1.
@@ -50,8 +50,8 @@ class TestModeset(unittest.TestCase):
                 )
                 _, copy = nvidia_modeset.turn_on(found[1:4])
             self.assertEqual(
-                conf.read_bytes().decode(),
-                "blacklist foo\r\n"
+                conf.read_bytes().decode("latin-1"),
+                "# configuração\r\n"
                 "# options nvidia-drm modeset=0 fbdev=1\r\n"
                 "options nvidia-drm fbdev=1\r\n"
                 "# options nvidia_drm modeset=off\r\n",
@@ -62,7 +62,7 @@ class TestModeset(unittest.TestCase):
                 "options nvidia_drm fbdev=1\n",
             )
             self.assertEqual(copy.name, "zz-old.conf.bak1")
-            self.assertEqual(copy.read_bytes().decode(), original)
+            self.assertEqual(copy.read_bytes().decode("latin-1"), original)
             self.assertEqual(stat.S_IMODE(conf.stat().st_mode), 0o600)
             self.assertEqual(stat.S_IMODE(copy.stat().st_mode), 0o600)
             self.assertIn("own copy", (etc / "zz-old.conf.bak").read_text())

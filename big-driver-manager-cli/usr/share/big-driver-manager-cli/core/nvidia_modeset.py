@@ -92,9 +92,10 @@ def off_sources(
                 continue
             seen.add(path.name)
             try:
-                lines = path.read_text(encoding="utf-8").splitlines()
-            except (OSError, UnicodeDecodeError):
+                text = path.read_text(encoding="utf-8", errors="surrogateescape")
+            except OSError:
                 continue
+            lines = text.splitlines()
             sources += [
                 ModesetSource(
                     path, start, "\n".join(lines[start - 1 : start - 1 + count]), count
@@ -121,7 +122,9 @@ def turn_on(sources: list[ModesetSource]) -> list[Path]:
     copies = []
     for path, found in by_file.items():
         # As written, line endings included: only the found lines change.
-        with path.open(encoding="utf-8", newline="") as handle:
+        with path.open(
+            encoding="utf-8", errors="surrogateescape", newline=""
+        ) as handle:
             content = handle.read()
         mode = stat.S_IMODE(path.stat().st_mode)
         lines = content.splitlines(keepends=True)

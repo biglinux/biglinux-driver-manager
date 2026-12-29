@@ -51,7 +51,8 @@ def clear_nvidia(root: Path, installed: Collection[str]) -> list[str]:
         target = system_files.in_root(root, relative)
         if not target.is_file():
             continue
-        lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
+        text = target.read_bytes().decode("utf-8", "surrogateescape")
+        lines = text.splitlines(keepends=True)
         kept = [line for line in lines if not line.startswith(prefixes)]
         if kept != lines:
             system_files.write_atomically(target, "".join(kept))

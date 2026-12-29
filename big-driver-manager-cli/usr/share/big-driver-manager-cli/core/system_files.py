@@ -39,7 +39,9 @@ def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
             leftover.unlink(missing_ok=True)
     try:
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
-        with os.fdopen(fd, "w", encoding="utf-8") as staging:
+        # A person's file may not be UTF-8: read with surrogateescape, its bytes
+        # return as they were.
+        with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as staging:
             os.fchmod(staging.fileno(), mode)  # whatever the umask
             staging.write(content)
         os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
@@ -103,7 +105,7 @@ def is_written(target: Path, content: str) -> bool:
     return (
         not target.is_symlink()
         and target.is_file()
-        and target.read_text(encoding="utf-8") == content
+        and target.read_bytes() == content.encode()
     )
 
 
