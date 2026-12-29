@@ -613,7 +613,7 @@ class TestCommandLine(unittest.TestCase):
             gpu_action="configure", argv=["gpu", "configure"], root=None, pmconfig=None
         )
         with (
-            patch.object(gpu_cli, "is_root", return_value=False),
+            patch.object(privileged, "is_root", return_value=False),
             patch.object(privileged, "elevate", return_value=77) as elevate,
         ):
             self.assertEqual(gpu_cli.run(args), 77)

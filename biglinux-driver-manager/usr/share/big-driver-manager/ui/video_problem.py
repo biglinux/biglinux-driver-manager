@@ -1,11 +1,10 @@
 """This boot's video problem and its repair, the same in the login dialog and
 on the home page.
 
-big-driver-manager-cli names the problem (gpu_fallback.video_problem) and
-its words (gpu_cli.problem_text). An NVIDIA problem is repaired by installing
-the driver recommended for the card, as a fresh install would choose it:
-packages missing for the running kernel, of another version or of another
-branch are replaced in one Pamac transaction.
+core.video_diagnosis names the problem and its words. An NVIDIA problem is
+repaired by installing the driver recommended for the card, as a fresh install
+would choose it: packages missing for the running kernel, of another version or
+of another branch are replaced in one Pamac transaction.
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ import threading
 from collections.abc import Callable
 from functools import partial
 
-from core import gpu_cli, gpu_fallback, pci, running_system
+from core import nvidia_modeset, pci, running_system, video_diagnosis
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import GLib
 from utils.i18n import _
@@ -38,10 +37,10 @@ MODESET_OFF = "nvidia-modeset-off"
 def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
-    problem = gpu_fallback.video_problem(
+    problem = video_diagnosis.video_problem(
         pci.scan_pci(), cmdline=running_system.cmdline_args()
     )
-    return (problem, *gpu_cli.problem_text(problem)) if problem else None
+    return (problem, *video_diagnosis.problem_text(problem)) if problem else None
 
 
 def repair_driver(manager: GpuDriverManager) -> VideoDriver | None:
@@ -65,23 +64,23 @@ def card_name() -> str:
     return product.group(1) if product else name
 
 
-def modeset_sources() -> list[gpu_fallback.ModesetSource]:
+def modeset_sources() -> list[nvidia_modeset.ModesetSource]:
     """The settings that turn NVIDIA mode setting off, which the repair
     comments out. Reads modprobe.d: call it off the main loop."""
-    return gpu_fallback.modeset_off_sources(running_system.cmdline_args())
+    return nvidia_modeset.off_sources(running_system.cmdline_args())
 
 
 def _repaired() -> bool:
     """The module the next boot loads and the installed userspace are one
     version, with its GPU firmware in place."""
     try:
-        module, userspace = gpu_fallback.nvidia_versions()
+        module, userspace = video_diagnosis.nvidia_versions()
     except (OSError, subprocess.TimeoutExpired):
         return False
     return (
         module is not None
         and module == userspace
-        and not gpu_fallback.nvidia_firmware_missing()
+        and not video_diagnosis.nvidia_firmware_missing()
     )
 
 

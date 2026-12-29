@@ -2,20 +2,24 @@
 
 import argparse
 import contextlib
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from core import (
-    gpu_cli,
+    display_guard,
     gpu_fallback,
+    gpu_install,
     gpu_plan,
     initramfs,
     kernel_packages,
     nvidia_branches,
+    pacman,
     pci,
     running_system,
+    safe_video,
     term,
 )
 from core.pci import PciDevice
@@ -36,7 +40,7 @@ def _leave_fallback_state(root: Path) -> None:
         gpu_fallback.PERSIST_MODPROBE,
         gpu_fallback.PERSIST_MODULES_LOAD,
         gpu_fallback.PERSIST_REASON,
-        *gpu_fallback.SAFE_VIDEO_REMEMBERED,
+        *safe_video.REMEMBERED,
     ):
         (root / relative).parent.mkdir(parents=True, exist_ok=True)
         (root / relative).write_text("earlier\n")
@@ -46,8 +50,8 @@ class TestHelpers(unittest.TestCase):
     def test_remote_sessions_are_no_screen(self):
         ssh = {"Type": "x11", "Class": "user", "State": "active", "Remote": "yes"}
         closing = {"Type": "x11", "Class": "user", "State": "closing", "Remote": "no"}
-        self.assertFalse(gpu_fallback.visible_session([ssh, closing]))
-        self.assertFalse(gpu_fallback.visible_session([]))
+        self.assertFalse(display_guard.visible_session([ssh, closing]))
+        self.assertFalse(display_guard.visible_session([]))
 
     def test_sddm_keeps_its_greeter_environment(self):
         # SDDM's order: /usr/lib/sddm/sddm.conf.d, then /etc/sddm.conf.d, each
@@ -75,19 +79,19 @@ class TestHelpers(unittest.TestCase):
             ):
                 (root / relative).parent.mkdir(parents=True, exist_ok=True)
                 (root / relative).write_bytes(text.encode("latin-1"))
-            (root / "etc/sddm.conf.d" / gpu_fallback.SDDM_SAFE_VIDEO_LINK).write_text(
+            (root / "etc/sddm.conf.d" / safe_video.SDDM_LINK).write_text(
                 "GreeterEnvironment=STALE=1\n"
             )
-            config = gpu_fallback.sddm_greeter_config(root)
+            config = safe_video.sddm_greeter_config(root)
             # Read after the link, sddm.conf's GreeterEnvironment would win.
             (root / "etc/sddm.conf").write_text("GreeterEnvironment=MINE=1\n")
-            self.assertIsNone(gpu_fallback.sddm_greeter_config(root))
+            self.assertIsNone(safe_video.sddm_greeter_config(root))
         self.assertEqual(
             config.splitlines(),
             [
                 "[General]",
                 "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell,"
-                + ",".join(gpu_fallback.SAFE_VIDEO_TEXT.splitlines()),
+                + ",".join(safe_video.SETTINGS_TEXT.splitlines()),
             ],
         )
 
@@ -103,7 +107,7 @@ class TestHelpers(unittest.TestCase):
             ):
                 (root / relative).parent.mkdir(parents=True, exist_ok=True)
                 (root / relative).write_text(text)
-            config = gpu_fallback.sddm_greeter_config(root)
+            config = safe_video.sddm_greeter_config(root)
         self.assertNotIn("QT_SCALE_FACTOR", config)
 
     def test_late_sddm_file_wins(self):
@@ -111,7 +115,7 @@ class TestHelpers(unittest.TestCase):
             late = Path(t) / "etc/sddm.conf.d/zzzz.conf"
             late.parent.mkdir(parents=True)
             late.write_text("[General]\nGreeterEnvironment=MINE=1\n")
-            self.assertIsNone(gpu_fallback.sddm_greeter_config(Path(t)))
+            self.assertIsNone(safe_video.sddm_greeter_config(Path(t)))
 
     def test_session_counts_while_its_compositor_draws(self):
         def session(kind, role):
@@ -142,7 +146,7 @@ class TestHelpers(unittest.TestCase):
                     return drawing
 
                 self.assertEqual(
-                    gpu_fallback.visible_session([session(kind, role)], draws), shown
+                    display_guard.visible_session([session(kind, role)], draws), shown
                 )
                 if asked:
                     self.assertEqual(asked, ["949"])
@@ -168,7 +172,7 @@ class TestDisplayFailed(unittest.TestCase):
         scans=ON_NVIDIA,
         uptime=60.0,
         display_manager="plasmalogin.service",
-        safe_video=False,
+        software=False,
         sessions=(),
         sddm_settings=SDDM_SETTINGS,
         live=False,
@@ -197,29 +201,31 @@ class TestDisplayFailed(unittest.TestCase):
                 return rebuilt or cmd[0] != "mkinitcpio"
 
             safe = Path(t) / "safe-video.env"
-            if safe_video:
+            if software:
                 safe.write_text("earlier\n")
             with (
                 patch.object(
-                    gpu_cli, "DISPLAY_MANAGER", Path(t) / "display-manager.service"
+                    display_guard,
+                    "DISPLAY_MANAGER",
+                    Path(t) / "display-manager.service",
                 ),
-                patch.object(gpu_fallback, "SAFE_VIDEO", safe),
+                patch.object(safe_video, "SETTINGS", safe),
                 patch.object(
-                    gpu_cli,
+                    display_guard,
                     "_logind_sessions",
                     return_value=None if sessions is None else list(sessions),
                 ),
-                patch.object(gpu_cli, "_drm_holders", return_value={}),
+                patch.object(display_guard, "_drm_holders", return_value={}),
                 patch.object(
-                    gpu_fallback, "sddm_greeter_config", return_value=sddm_settings
+                    safe_video, "sddm_greeter_config", return_value=sddm_settings
                 ),
                 patch.object(
                     running_system, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"
                 ),
-                patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
-                patch.object(gpu_cli, "_uptime", return_value=uptime),
+                patch.object(display_guard, "LOCK", Path(t) / "lock"),
+                patch.object(display_guard, "_uptime", return_value=uptime),
                 patch.object(
-                    gpu_cli.pacman,
+                    pacman,
                     "installed_versions",
                     return_value=installed_list(installed),
                 ),
@@ -232,9 +238,9 @@ class TestDisplayFailed(unittest.TestCase):
                 else contextlib.nullcontext(),
                 patch.object(gpu_fallback, "persist", return_value=[]) as persist,
                 patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
-                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_fallback, "settle"),
                 patch.object(term, "show_error"),
-                patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
+                patch.object(gpu_fallback, "fall_back", return_value=fell_back) as fb,
                 patch.object(
                     pci,
                     "scan_pci",
@@ -244,7 +250,7 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
                 patch.object(term, "run_shown", side_effect=run),
             ):
-                code = gpu_cli._display_failed()
+                code = display_guard.display_failed()
                 self.owed = initramfs.REBUILD_OWED.exists()
             self.persisted = persist.called
             self.safe_video = safe.read_text() if safe.exists() else None
@@ -263,7 +269,7 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertEqual(
                     calls,
                     [
-                        [str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"],
+                        [str(display_guard.SAFE_VIDEO_VERSIONS), "remember"],
                         ["systemctl", "reset-failed", "display-manager.service"],
                         [
                             "systemctl",
@@ -275,8 +281,8 @@ class TestDisplayFailed(unittest.TestCase):
                 )
 
     def test_software_rendering_once_per_boot(self):
-        with patch.object(gpu_fallback, "forget_safe_video") as forget:
-            code, calls = self._run(safe_video=True)
+        with patch.object(safe_video, "forget") as forget:
+            code, calls = self._run(software=True)
         self.assertEqual((code, calls), (term.EXIT_FAILED, []))
         # Software failed too: the next boots try the hardware driver again.
         forget.assert_called_once_with(Path("/"))
@@ -309,7 +315,9 @@ class TestDisplayFailed(unittest.TestCase):
             with (
                 self.subTest(scans[0].driver),
                 patch.object(gpu_fallback, "recorded", return_value=None),
-                patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
+                patch.object(
+                    display_guard, "_nouveau_fallback", return_value=0
+                ) as nouveau,
             ):
                 code, calls = self._run(scans=scans, display_manager="lightdm.service")
                 self.assertEqual((code, calls), (0, []))
@@ -325,7 +333,7 @@ class TestDisplayFailed(unittest.TestCase):
             ["systemctl", "reset-failed", "display-manager.service"],
             ["systemctl", "restart", "--no-block", "display-manager.service"],
         ]
-        software = [[str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"], *restart]
+        software = [[str(display_guard.SAFE_VIDEO_VERSIONS), "remember"], *restart]
         reload_nvidia = [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
         for name, kwargs, expected in (
             (
@@ -370,12 +378,12 @@ class TestDisplayFailed(unittest.TestCase):
     def test_live_media_never_remember_safe_video(self):
         code, calls = self._run(live=True)
         self.assertEqual(code, 0)
-        self.assertNotIn([str(gpu_cli.SAFE_VIDEO_VERSIONS), "remember"], calls)
+        self.assertNotIn([str(display_guard.SAFE_VIDEO_VERSIONS), "remember"], calls)
 
     def test_nouveau_once_per_boot(self):
         with (
             patch.object(gpu_fallback, "recorded", return_value="earlier"),
-            patch.object(gpu_cli, "_nouveau_fallback", return_value=0) as nouveau,
+            patch.object(display_guard, "_nouveau_fallback", return_value=0) as nouveau,
         ):
             code, calls = self._run(display_manager="lightdm.service")
         self.assertEqual((code, calls), (0, []))
@@ -446,23 +454,23 @@ class TestNouveauFallback(unittest.TestCase):
                     side_effect=clear_persisted if blocked else lambda _root: [],
                 ),
                 patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
-                patch.object(gpu_cli, "_fall_back", return_value=fell_back),
+                patch.object(gpu_fallback, "fall_back", return_value=fell_back),
                 patch.object(
                     pci,
                     "scan_pci",
                     return_value=after or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
-                patch.object(gpu_cli, "_settle"),
+                patch.object(gpu_fallback, "settle"),
                 patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
                 patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
                 patch.object(
-                    gpu_cli,
+                    display_guard,
                     "_restart_display_manager",
                     side_effect=restart_display_manager,
                 ) as restart,
                 patch.object(term, "run_shown", side_effect=run),
             ):
-                code = gpu_cli._nouveau_fallback("no login screen")
+                code = display_guard._nouveau_fallback("no login screen")
                 self.owed = initramfs.REBUILD_OWED.exists()
         return code, calls, persist.called, restart.called
 
@@ -562,10 +570,10 @@ class TestNouveauFallback(unittest.TestCase):
 class TestDisplayCheck(unittest.TestCase):
     def test_failed_logind_query_never_acts(self):
         with (
-            patch.object(gpu_cli, "_logind_sessions", return_value=None),
-            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0),
+            patch.object(display_guard, "_logind_sessions", return_value=None),
+            patch.object(display_guard, "DISPLAY_TIMEOUT", 0),
         ):
-            self.assertIsNone(gpu_cli._wait_for_display())
+            self.assertIsNone(display_guard._wait_for_display())
 
     def test_any_gpu_waits_for_a_login_screen(self):
         greeter = {
@@ -578,12 +586,12 @@ class TestDisplayCheck(unittest.TestCase):
         }
         with (
             patch.object(pci, "scan_pci", return_value=ON_NOUVEAU),
-            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
-            patch.object(gpu_cli, "_drm_holders", return_value={"949": {1336}}),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
-            patch.object(gpu_cli, "_display_failed") as failed,
+            patch.object(display_guard, "_logind_sessions", return_value=[greeter]),
+            patch.object(display_guard, "_drm_holders", return_value={"949": {1336}}),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "display_failed") as failed,
         ):
-            self.assertEqual(gpu_cli._display_check(), 0)
+            self.assertEqual(display_guard.display_check(), 0)
         failed.assert_not_called()
 
     def test_compositor_crash_loop_is_no_login_screen(self):
@@ -596,14 +604,16 @@ class TestDisplayCheck(unittest.TestCase):
         }
         restarted = ({"949": {pid}} for pid in range(1000, 2000))
         with (
-            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
-            patch.object(gpu_cli, "_drm_holders", side_effect=lambda: next(restarted)),
-            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "_logind_sessions", return_value=[greeter]),
+            patch.object(
+                display_guard, "_drm_holders", side_effect=lambda: next(restarted)
+            ),
+            patch.object(display_guard, "GREETER_GRACE", 0.03),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),
-            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            patch.object(display_guard, "display_failed", return_value=0) as failed,
         ):
-            gpu_cli._display_check()
+            display_guard.display_check()
         self.assertIn("compositor", failed.call_args.args[0])
 
     def test_session_crash_loop_is_no_session(self):
@@ -615,15 +625,15 @@ class TestDisplayCheck(unittest.TestCase):
         sessions = autologin()
         with (
             patch.object(
-                gpu_cli, "_logind_sessions", side_effect=lambda: next(sessions)
+                display_guard, "_logind_sessions", side_effect=lambda: next(sessions)
             ),
-            patch.object(gpu_cli, "_drm_holders", return_value={}),
-            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "_drm_holders", return_value={}),
+            patch.object(display_guard, "DISPLAY_TIMEOUT", 0.05),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),
-            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            patch.object(display_guard, "display_failed", return_value=0) as failed,
         ):
-            gpu_cli._display_check()
+            display_guard.display_check()
         self.assertIn("no login screen", failed.call_args.args[0])
 
     def test_drm_holders_by_real_uid(self):
@@ -642,9 +652,9 @@ class TestDisplayCheck(unittest.TestCase):
                 )
                 (proc / str(pid) / "fd" / "3").symlink_to(target)
             (proc / "self").mkdir()
-            with patch.object(gpu_cli, "PROC", proc):
+            with patch.object(display_guard, "PROC", proc):
                 self.assertEqual(
-                    gpu_cli._drm_holders(), {"949": {1336}, "1000": {2100}}
+                    display_guard._drm_holders(), {"949": {1336}, "1000": {2100}}
                 )
 
     def test_latin1_cmdline_is_read(self):
@@ -664,23 +674,25 @@ class TestDisplayCheck(unittest.TestCase):
             "Name": "plasmalogin",
         }
         with (
-            patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
-            patch.object(gpu_cli, "_drm_holders", return_value={}),
-            patch.object(gpu_cli, "GREETER_GRACE", 0.03),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "_logind_sessions", return_value=[greeter]),
+            patch.object(display_guard, "_drm_holders", return_value={}),
+            patch.object(display_guard, "GREETER_GRACE", 0.03),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),
-            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            patch.object(display_guard, "display_failed", return_value=0) as failed,
         ):
-            gpu_cli._display_check()
+            display_guard.display_check()
         self.assertIn("compositor", failed.call_args.args[0])
 
     def test_one_failure_without_nouveau_is_the_last(self):
         with (
-            patch.object(gpu_cli, "_wait_for_display", side_effect=["first", "second"]),
+            patch.object(
+                display_guard, "_wait_for_display", side_effect=["first", "second"]
+            ),
             patch.object(gpu_fallback, "recorded", return_value=None),
-            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            patch.object(display_guard, "display_failed", return_value=0) as failed,
         ):
-            gpu_cli._display_check()
+            display_guard.display_check()
         self.assertEqual(failed.call_count, 1)
 
     def test_session_found(self):
@@ -692,25 +704,25 @@ class TestDisplayCheck(unittest.TestCase):
         }
         with (
             patch.object(pci, "scan_pci", return_value=ON_NVIDIA),
-            patch.object(gpu_cli, "_logind_sessions", return_value=[session]),
-            patch.object(gpu_cli, "_drm_holders", return_value={}),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
-            patch.object(gpu_cli, "_display_failed") as failed,
+            patch.object(display_guard, "_logind_sessions", return_value=[session]),
+            patch.object(display_guard, "_drm_holders", return_value={}),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "display_failed") as failed,
         ):
-            self.assertEqual(gpu_cli._display_check(), 0)
+            self.assertEqual(display_guard.display_check(), 0)
         failed.assert_not_called()
 
     def test_nothing_appears_in_time(self):
         with (
             patch.object(pci, "scan_pci", return_value=ON_NVIDIA),
-            patch.object(gpu_cli, "_logind_sessions", return_value=[]),
-            patch.object(gpu_cli, "_drm_holders", return_value={}),
-            patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
-            patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
+            patch.object(display_guard, "_logind_sessions", return_value=[]),
+            patch.object(display_guard, "_drm_holders", return_value={}),
+            patch.object(display_guard, "DISPLAY_TIMEOUT", 0.05),
+            patch.object(display_guard, "DISPLAY_POLL", 0.01),
             patch.object(gpu_fallback, "recorded", return_value=None),
-            patch.object(gpu_cli, "_display_failed", return_value=0) as failed,
+            patch.object(display_guard, "display_failed", return_value=0) as failed,
         ):
-            gpu_cli._display_check()
+            display_guard.display_check()
         self.assertIn("no login screen", failed.call_args.args[0])
 
 
@@ -728,17 +740,17 @@ class TestInstallClearsTheFallback(unittest.TestCase):
             _leave_fallback_state(root)
             args = argparse.Namespace(root=root, pmconfig=None)
             with (
-                patch.object(gpu_cli, "_build_plan", return_value=plan),
+                patch.object(gpu_install, "plan_from_options", return_value=plan),
                 patch.object(
-                    gpu_cli.pacman,
+                    pacman,
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
                 patch.object(kernel_packages, "installed_kernels", return_value=[]),
-                patch.object(gpu_cli.subprocess, "run") as run,
+                patch.object(subprocess, "run") as run,
             ):
                 run.return_value.returncode = 0
-                self.assertEqual(gpu_cli._install(args), 0)
+                self.assertEqual(gpu_install.install_with_pacman(args), 0)
             self.assertIsNone(gpu_fallback.persisted_reason(root))
 
 

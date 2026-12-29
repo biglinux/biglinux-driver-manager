@@ -37,7 +37,6 @@ class TestExecution(unittest.TestCase):
 
     def _run_as_root(self, argv):
         with (
-            patch.object(cli, "is_root", return_value=True),
             patch.object(cli.privileged, "is_root", return_value=True),
             patch.object(cli.os, "execve") as execve,
         ):
@@ -63,7 +62,7 @@ class TestExecution(unittest.TestCase):
         for argv, expected in cases.items():
             with (
                 self.subTest(argv=argv),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(pamac, "run", return_value=0) as pamac_run,
                 patch.object(privileged, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
@@ -100,7 +99,7 @@ class TestExecution(unittest.TestCase):
     def test_remove_kept_by_pamac_fails(self):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
             patch.object(pamac, "run", return_value=0),
             patch.object(
@@ -129,7 +128,7 @@ class TestExecution(unittest.TestCase):
     def test_recursive_removal_keeps_running_kernel(self):
         # The meta package frees the running kernel it depends on.
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(
                 cli.pacman,
                 "removal_with_dependencies",
@@ -150,7 +149,7 @@ class TestExecution(unittest.TestCase):
         for argv in (["install", "x"], ["remove", "x"]):
             with (
                 self.subTest(argv=argv),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
                 patch.object(pamac, "run", return_value=1),
             ):
@@ -197,10 +196,9 @@ class TestExecution(unittest.TestCase):
         with (
             TemporaryDirectory() as t,
             patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
-            patch.object(cli.gpu_cli, "is_root", return_value=True),
             patch.object(cli.privileged, "is_root", return_value=True),
             patch.object(
-                cli.gpu_cli.pacman,
+                cli.pacman,
                 "installed_versions",
                 return_value=installed_list({"nvidia-utils"}),
             ),
@@ -214,7 +212,7 @@ class TestExecution(unittest.TestCase):
 
     def test_unreadable_inventory_fails_removal(self):
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
             patch.object(pamac, "run", return_value=0),
             patch.object(
@@ -261,7 +259,7 @@ class TestExecution(unittest.TestCase):
             marker.touch()
             with (
                 patch.object(running_system, "LIVE_MARKER", marker),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(pamac, "run", return_value=0) as pamac_run,
                 patch.object(cli.os, "execve") as execve,
             ):
@@ -276,7 +274,7 @@ class TestExecution(unittest.TestCase):
             running, errors = RunningKernel("linux72", certain), io.StringIO()
             with (
                 self.subTest(certain=certain),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(
                     cli.KernelManager, "running_kernel_in", return_value=running
                 ),

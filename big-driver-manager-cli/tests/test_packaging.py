@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from core import display_guard, safe_video
+
 ROOT = Path(__file__).resolve().parent.parent
 UNITS = ROOT / "usr/lib/systemd/system"
 HOOKS = ROOT / "usr/share/libalpm/hooks"
@@ -77,9 +79,8 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("gpu display-failed", failed)
 
     def test_remembered_safe_video_before_each_login_screen(self):
-        from core import gpu_cli
 
-        for unit in gpu_cli.SAFE_VIDEO_DISPLAY_MANAGERS:
+        for unit in display_guard.SAFE_VIDEO_DISPLAY_MANAGERS:
             with self.subTest(unit):
                 drop_in = (UNITS / f"{unit}.d/big-driver-manager.conf").read_text()
                 self.assertIn(
@@ -94,7 +95,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
             ROOT
             / "usr/lib/systemd/user-environment-generators/90-big-driver-manager-safe-video"
         ).read_text()
-        self.assertIn(str(gpu_fallback.SAFE_VIDEO), generator)
+        self.assertIn(str(safe_video.SETTINGS), generator)
         self.assertIn(str(gpu_fallback.NVIDIA_VULKAN_ENV), generator)
         notice = ROOT / (
             "usr/lib/systemd/user/graphical-session.target.wants/"
@@ -111,10 +112,9 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("big-driver-manager-cli gpu problem", script)
 
     def test_sddm_reads_the_safe_video_settings(self):
-        from core import gpu_fallback
 
-        link = ROOT / "etc/sddm.conf.d" / gpu_fallback.SDDM_SAFE_VIDEO_LINK
-        self.assertEqual(link.readlink(), gpu_fallback.SAFE_VIDEO_SDDM)
+        link = ROOT / "etc/sddm.conf.d" / safe_video.SDDM_LINK
+        self.assertEqual(link.readlink(), safe_video.SDDM_SETTINGS)
         # Xorg takes SDDM's own environment, and GNOME Shell its unit's.
         for drop_in in (
             UNITS / "sddm.service.d/big-driver-manager.conf",
@@ -122,7 +122,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
             / "usr/lib/systemd/user/org.gnome.Shell@.service.d/big-driver-manager.conf",
         ):
             self.assertIn(
-                f"EnvironmentFile=-{gpu_fallback.SAFE_VIDEO}", drop_in.read_text()
+                f"EnvironmentFile=-{safe_video.SETTINGS}", drop_in.read_text()
             )
 
     def test_restarted_login_screens_hide_the_nvidia_vulkan_driver(self):
@@ -145,16 +145,13 @@ class TestDisplayGuardUnits(unittest.TestCase):
                 )
 
     def test_seat_login_shells_read_the_safe_video_settings(self):
-        from core import gpu_fallback
 
         script = (ROOT / "etc/profile.d/big-driver-manager-safe-video.sh").read_text()
         with TemporaryDirectory() as t:
             settings = Path(t) / "safe-video.env"
-            settings.write_text("# Written by test\n" + gpu_fallback.SAFE_VIDEO_TEXT)
+            settings.write_text("# Written by test\n" + safe_video.SETTINGS_TEXT)
             profile = Path(t) / "profile.sh"
-            profile.write_text(
-                script.replace(str(gpu_fallback.SAFE_VIDEO), str(settings))
-            )
+            profile.write_text(script.replace(str(safe_video.SETTINGS), str(settings)))
 
             def login(**env):
                 return subprocess.run(
@@ -167,7 +164,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
 
             seat = login(XDG_SEAT="seat0")
             ssh = login(SSH_CONNECTION="10.0.0.1 1 10.0.0.2 22")
-        for setting in gpu_fallback.SAFE_VIDEO_TEXT.splitlines():
+        for setting in safe_video.SETTINGS_TEXT.splitlines():
             self.assertIn(setting, seat)
             self.assertNotIn(setting, ssh)
         self.assertFalse([line for line in seat if line.startswith("setting=")])

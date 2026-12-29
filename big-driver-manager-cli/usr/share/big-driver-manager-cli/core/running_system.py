@@ -33,6 +33,16 @@ def cmdline_value(key: str, args: list[str]) -> str | None:
     return values[-1] if values else None
 
 
+def module_refused(name: str, cmdline: list[str]) -> bool:
+    """module_blacklist= names the module: the kernel refuses even an explicit
+    load, unlike modprobe.blacklist= and modprobe.d's blacklist."""
+    return any(
+        name in argument.partition("=")[2].split(",")
+        for argument in cmdline
+        if argument.startswith("module_blacklist=")
+    )
+
+
 def in_chroot() -> bool:
     """True inside a chroot (an image build, a rescue or installer chroot),
     where /sys and /proc describe the host, not the system being changed."""

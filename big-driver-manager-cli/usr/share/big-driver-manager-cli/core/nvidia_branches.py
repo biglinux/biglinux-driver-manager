@@ -18,6 +18,13 @@ from core.i18n import _
 from core.logging_config import get_logger
 
 _logger = get_logger("NvidiaBranches")
+# In the order they unload: each one uses the ones after it.
+KERNEL_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
+# "install" refuses an explicit modprobe, which "blacklist" lets through.
+MODULES_BLOCKED = "".join(
+    f"blacklist {module}\ninstall {module} /bin/false\n" for module in KERNEL_MODULES
+)
+
 SUPPORTED_GPUS_JSON = running_system.overridable(
     "BDM_SUPPORTED_GPUS",
     "/usr/share/nvidia-driver-assistant/supported-gpus/supported-gpus.json",

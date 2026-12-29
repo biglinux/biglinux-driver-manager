@@ -37,7 +37,6 @@ from core.privileged import (
     PrivilegedRequestError,
     cli_to_pacman,
     cli_to_pamac,
-    is_root,
 )
 from core.subprocess_env import CommandError, subprocess_env
 
@@ -154,7 +153,7 @@ def _flags(args: argparse.Namespace) -> list[str]:
 def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     """(True, Pamac's arguments) for a package request run as the user;
     (False, argv) for pacman, as root on live media."""
-    if not is_root():
+    if not privileged.is_root():
         return True, cli_to_pamac(args.verb, _flags(args), args.packages)
     # Validated first, so a bad name is reported as one even as root.
     command = cli_to_pacman(args.verb, _flags(args), args.packages)
