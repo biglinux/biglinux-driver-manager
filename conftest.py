@@ -35,6 +35,9 @@ atexit.register(shutil.rmtree, _HOME, ignore_errors=True)
 os.environ["XDG_CACHE_HOME"] = os.path.join(_HOME, "cache")
 os.environ["XDG_CONFIG_HOME"] = os.path.join(_HOME, "config")
 os.environ["XDG_DATA_HOME"] = os.path.join(_HOME, "data")
+# So does the computer's hardware.
+os.environ["BDM_TEST"] = "1"
+os.environ["BDM_SYS_ROOT"] = os.path.join(_HOME, "sys")
 
 _BLOCKED = frozenset(
     {

@@ -240,6 +240,7 @@ class TestConfigure(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
+            patch.object(pci, "scan_pci", return_value=HYBRID),
             patch.object(gpu_plan, "build_plan", return_value=plan) as build,
             patch.object(gpu_setup, "set_up") as set_up,
             patch.object(gpu_setup, "clean_up_nvidia") as clean_up,
