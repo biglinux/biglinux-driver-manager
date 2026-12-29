@@ -9,4 +9,6 @@ ignore = ["E402"]  # gi.require_version() must precede gi.repository imports
 extend-select = ["TID251"]
 
 [lint.flake8-tidy-imports.banned-api]
-"os.replace".msg = "Replace files through core.gpu.write_atomically (system files) or utils.state_file.replace_file (program state)"
+"os.replace".msg = "Replace files through core.system_files.write_atomically"
+"gi.repository.Adw.AlertDialog".msg = "Ask and tell through ui.dialogs"
+"gi.repository.Gtk.Image.new_from_file".msg = "Load drawings through ui.widgets.illustration"

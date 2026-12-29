@@ -12,7 +12,6 @@ from core.privileged import (
     PrivilegedRequestError,
     cli_command,
     cli_to_pamac,
-    mhwd_args,
 )
 
 # Each form of the install and remove verbs, and the Pamac arguments it runs.
@@ -85,39 +84,15 @@ class TestPamacForms(unittest.TestCase):
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("remove", [], [])
 
-    def test_flag_combinations_outside_the_table_are_refused(self):
+    def test_unlisted_flag_combinations_refused(self):
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("install", ["--recursive"], ["x"])
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("install", ["--overwrite-all"], ["x"])
 
 
-class TestMhwd(unittest.TestCase):
-    def test_arguments(self):
-        self.assertEqual(
-            mhwd_args("install", "pci", "video-nvidia"), ["-i", "pci", "video-nvidia"]
-        )
-        self.assertEqual(
-            mhwd_args("install", "pci", "video-nvidia", force=True),
-            ["-f", "-i", "pci", "video-nvidia"],
-        )
-        self.assertEqual(mhwd_args("remove", "usb", "x"), ["-r", "usb", "x"])
-
-    def test_invalid_requests(self):
-        for call in (
-            lambda: mhwd_args("purge", "pci", "x"),
-            lambda: mhwd_args("install", "isa", "x"),
-            lambda: mhwd_args("install", "pci", "x;reboot"),
-            lambda: mhwd_args("install", "pci", "-f"),
-            lambda: mhwd_args("install", "pci", "video-nvidia\n"),
-            lambda: mhwd_args("remove", "pci", "x", force=True),
-        ):
-            with self.assertRaises(PrivilegedRequestError):
-                call()
-
-
 class TestCommands(unittest.TestCase):
-    def test_unprivileged_goes_through_pkexec_and_the_cli(self):
+    def test_unprivileged_request_uses_pkexec(self):
         with patch.object(privileged, "is_root", return_value=False):
             self.assertEqual(
                 cli_command(["gpu", "install"]),
@@ -155,7 +130,3 @@ class TestEnvironment(unittest.TestCase):
                     check=True,
                 )
                 self.assertEqual(result.stdout.strip(), expected)
-
-
-if __name__ == "__main__":
-    unittest.main()

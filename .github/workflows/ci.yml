@@ -1,0 +1,59 @@
+name: Tests
+
+# Checks only: the packages are built and published by build-package.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    container: archlinux:base-20261206.0.635019@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring # newer than the pinned image's
+          pacman -Su --noconfirm --needed git ruff shellcheck actionlint gettext \
+            desktop-file-utils appstream polkit python python-pytest pciutils usbutils \
+            gtk4 libadwaita python-gobject
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Shell and workflow
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git grep -lE '^#!.*\b(ba)?sh$' | xargs shellcheck
+          actionlint
+      - name: Desktop entry and metainfo
+        run: |
+          desktop-file-validate biglinux-driver-manager/usr/share/applications/*.desktop
+          appstreamcli validate --no-net biglinux-driver-manager/usr/share/metainfo/*.xml
+      - name: Tests
+        run: | # as makepkg does, never as root
+          useradd --create-home tester
+          runuser -u tester -- python -m pytest -q -p no:cacheprovider
+
+  gpu-flow:
+    runs-on: ubuntu-latest
+    container: archlinux:base-20261206.0.635019@sha256:0324bd70c1c4b19f8fbaf4e3e288445ca85fda2b511567e8696e6c395e6c6917
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Drivers against the real pacman
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          bash big-driver-manager-cli/tests/e2e/gpu-flow.sh

@@ -1,18 +1,17 @@
-#!/bin/bash
-# shellcheck shell=bash
-# Installation hooks for big-driver-manager
-# The device-ID cache belongs to big-driver-manager-cli, which builds it. The
-# login driver check is enabled for every user by its timers.target.wants link.
+#!/usr/bin/env bash
+# Installation hooks for biglinux-driver-manager
 
+# The window runs as the person using it, who cannot write the bytecode beside
+# the modules and would compile them again at every start.
 post_install() {
-    udevadm control --reload-rules 2>/dev/null || true
+    python -m compileall -q /usr/share/big-driver-manager
 }
 
 post_upgrade() {
-    udevadm control --reload-rules 2>/dev/null || true
+    rm -rf /usr/share/big-driver-manager/{__pycache__,ui/__pycache__,utils} # of deleted modules too
+    post_install
 }
 
 post_remove() {
-    rm -rf /tmp/bkm-udev-notify
-    udevadm control --reload-rules 2>/dev/null || true
+    rm -rf /usr/share/big-driver-manager
 }

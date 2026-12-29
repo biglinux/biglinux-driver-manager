@@ -12,6 +12,10 @@ SCRIPT = (
 )
 SAFE_VIDEO = "# Written by big-driver-manager-cli: test\nLIBGL_ALWAYS_SOFTWARE=1\n"
 SDDM = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
+SANDBOX = (
+    *("bwrap", "--unshare-all", "--die-with-parent"),
+    *("--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"),
+)
 
 
 def _install(local: Path, name: str, version: str) -> None:
@@ -30,8 +34,15 @@ def _install(local: Path, name: str, version: str) -> None:
     )
 
 
+def _can_sandbox() -> bool:
+    # A build container may hold bwrap and still refuse it a namespace.
+    return bool(shutil.which("bwrap")) and not subprocess.call(
+        [*SANDBOX, "true"], stderr=subprocess.DEVNULL
+    )
+
+
 @unittest.skipUnless(
-    shutil.which("bwrap") and Path("/usr/share/glvnd/egl_vendor.d").is_dir(),
+    Path("/usr/share/glvnd/egl_vendor.d").is_dir() and _can_sandbox(),
     "needs bwrap and libglvnd",
 )
 class TestSafeVideoVersions(unittest.TestCase):
@@ -53,12 +64,13 @@ class TestSafeVideoVersions(unittest.TestCase):
     def _call(self, action):
         subprocess.run(
             [
-                "bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                *SANDBOX,
                 "--tmpfs", "/var/lib", "--dir", "/var/lib/pacman",
                 "--bind", self.packages, "/var/lib/pacman/local",
                 "--bind", self.state, "/var/lib/big-driver-manager",
                 "--tmpfs", "/run", "--bind", self.run_dir, "/run/big-driver-manager",
-                "--unshare-all", "--die-with-parent",
+                # The real pacman, on the sandbox's database.
+                "--setenv", "PATH", "/usr/bin",
                 "bash", SCRIPT, action,
             ],
             check=True,
@@ -77,7 +89,7 @@ class TestSafeVideoVersions(unittest.TestCase):
         self._call("remember")
         self._call("restore")  # the guard restarts the display manager on that boot
 
-    def test_three_boots_in_software_then_the_driver(self):
+    def test_driver_returns_after_three_boots(self):
         self._remember_after_a_black_screen()
         self.assertIn(
             "mesa-big 26.3.0-1", (self.state / "safe-video-versions").read_text()
@@ -97,7 +109,7 @@ class TestSafeVideoVersions(unittest.TestCase):
         self.assertIsNone(self._boot())
         self.assertEqual(list(self.state.iterdir()), [])
 
-    def test_sddm_settings_only_from_an_sddm_boot(self):
+    def test_sddm_settings_need_sddm_boot(self):
         self._remember_after_a_black_screen()
         self.safe_video.unlink()
         self.sddm.unlink()
@@ -120,7 +132,3 @@ class TestSafeVideoVersions(unittest.TestCase):
         settings.write_text("GSK_RENDERER=gl\n")
         self.assertIsNone(self._boot())
         self.assertEqual(list(self.state.iterdir()), [])
-
-
-if __name__ == "__main__":
-    unittest.main()
