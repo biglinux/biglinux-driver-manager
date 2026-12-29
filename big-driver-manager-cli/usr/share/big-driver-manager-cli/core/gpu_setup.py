@@ -199,16 +199,18 @@ def configure(load: bool = True) -> int:
 
 def _configure(load: bool) -> int:
     installed = pacman.installed_versions()
+    devices = pci.scan_pci()
     branch = nvidia_branches.installed_branch(installed)
-    if branch and not pci.nvidia_gpus(pci.scan_pci()):
-        # The driver without its card (CUDA, an external GPU unplugged): its
-        # files wait for the card, untouched.
+    # The driver without its card (CUDA, an external GPU unplugged): its files
+    # wait for the card, untouched.
+    waits_for_card = branch is not None and not pci.nvidia_gpus(devices)
+    if waits_for_card:
         term.show(term.info(_("No NVIDIA GPU in this computer: nothing to set up.")))
-        return term.EXIT_OK
+        branch = None
     try:
         # No package is chosen here, so the repositories are not read.
         plan = gpu_plan.build_plan(
-            pci.scan_pci(),
+            devices,
             kernel_packages.installed_kernels(),
             repo=(),
             virtualization=running_system.detect_virtualization(),
@@ -225,7 +227,7 @@ def _configure(load: bool) -> int:
     if branch:
         ready = set_up(plan, Path("/"), load)
     else:
-        ready = clean_up_nvidia(Path("/"), installed)
+        ready = waits_for_card or clean_up_nvidia(Path("/"), installed)
         if load:
             # The plan recommends an NVIDIA branch nobody installed: its module
             # stays out, the rest (Broadcom's wl) loads.

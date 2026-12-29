@@ -25,6 +25,7 @@ from core import (
 from core.pci import PciDevice
 from gpu_fakes import (
     ADA,
+    BROADCOM,
     CHIPS,
     HYBRID,
     INTEL,
@@ -355,20 +356,29 @@ class TestConfigure(unittest.TestCase):
         ):
             self.assertEqual(gpu_setup.configure(load=False), term.EXIT_FAILED)
 
-    def test_configure_without_the_card_changes_nothing(self):
+    def test_configure_without_the_card_leaves_nvidia(self):
         with (
             patch.object(
                 pacman,
                 "installed_versions",
                 return_value=installed_list({"nvidia-utils"}),
             ),
-            patch.object(pci, "scan_pci", return_value=[INTEL]),
+            patch.object(pci, "scan_pci", return_value=[INTEL, BROADCOM]),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=["linux-big"]
+            ),
+            patch.object(running_system, "detect_virtualization", return_value="kvm"),
             patch.object(gpu_setup, "set_up") as set_up,
             patch.object(gpu_setup, "clean_up_nvidia") as clean_up,
+            patch.object(gpu_setup, "_load_modules") as load,
+            patch.object(gpu_setup, "_enable_services") as services,
         ):
-            self.assertEqual(gpu_setup.configure(load=False), 0)
+            self.assertEqual(gpu_setup.configure(), 0)
         set_up.assert_not_called()
         clean_up.assert_not_called()
+        # The rest of the computer is set up all the same.
+        self.assertIn(["modprobe", "wl"], load.call_args.args[0])
+        self.assertIn("qemu-guest-agent.service", services.call_args.args[0])
 
     def test_loads_only_modules_the_kernel_has(self):
         # The plan recommends drivers; a module the running kernel lacks
