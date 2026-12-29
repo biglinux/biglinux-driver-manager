@@ -330,7 +330,7 @@ class CategorySection(BaseSection):
         """Open the install confirmation for *item* (used by notifications)."""
         if item.installed:
             present_message(
-                self.get_root(),
+                self,
                 _("Install Driver"),
                 _("{} is already installed.").format(item.package),
             )
@@ -699,7 +699,7 @@ class CategorySection(BaseSection):
         pkg = item.package
         kernel_driver = item.device_driver if _covered_by_kernel(item) else ""
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install Driver"),
             install_confirm_body(pkg, item.in_repo, kernel_driver),
             _("Install"),

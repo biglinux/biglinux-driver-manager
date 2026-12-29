@@ -233,7 +233,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 "start."
             )
         present_confirmation(
-            self.get_root(),
+            self,
             heading,
             body,
             _("Enable") if state == OFF else _("Disable"),

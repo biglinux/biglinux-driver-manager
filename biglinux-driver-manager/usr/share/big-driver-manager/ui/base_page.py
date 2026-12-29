@@ -337,7 +337,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
     ) -> None:
         """Ask before *installer* removes a driver's package."""
         present_confirmation(
-            self.get_root(),
+            self,
             _("Remove Driver"),
             _("Remove {}?").format(package),
             _("Remove"),

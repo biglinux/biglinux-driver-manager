@@ -435,7 +435,7 @@ class MesaSection(BaseSection):
 
     def _mesa_plan_failed(self, name: str, error: Exception) -> None:
         present_message(
-            self.get_root(),
+            self,
             _("Change Video Driver"),
             _("{} cannot be applied now:").format(name) + "\n\n" + str(error),
         )
@@ -452,7 +452,7 @@ class MesaSection(BaseSection):
         )
 
         present_confirmation(
-            self.get_root(),
+            self,
             _("Change Video Driver"),
             body,
             _("Apply"),
@@ -841,7 +841,7 @@ class MesaSection(BaseSection):
     ) -> None:
         free_label = _("open-source") if driver.free_driver else _("proprietary")
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install Driver"),
             _(
                 "Install <b>{}</b> ({} driver)?\n\n"
@@ -868,7 +868,7 @@ class MesaSection(BaseSection):
         installed = self._nvidia_installed
         current_name = installed.display_name if installed else ""
         present_confirmation(
-            self.get_root(),
+            self,
             _("Switch NVIDIA Driver"),
             _(
                 "Switch from <b>{}</b> to <b>{}</b>?\n\n"
@@ -895,7 +895,7 @@ class MesaSection(BaseSection):
         self, _button: Gtk.Button, driver: VideoDriver
     ) -> None:
         present_confirmation(
-            self.get_root(),
+            self,
             _("Remove Driver"),
             _(
                 "Remove <b>{}</b>?\n\nA system reboot may be required after removal."
@@ -938,7 +938,7 @@ class MesaSection(BaseSection):
     ) -> None:
         name = pkg["name"]
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install Package"),
             _("Install <b>{}</b>?\n\n{}").format(
                 GLib.markup_escape_text(name),
@@ -975,7 +975,7 @@ class MesaSection(BaseSection):
     ) -> None:
         name = pkg["name"]
         present_confirmation(
-            self.get_root(),
+            self,
             _("Remove Package"),
             _("Remove <b>{}</b>?").format(GLib.markup_escape_text(name)),
             _("Remove"),

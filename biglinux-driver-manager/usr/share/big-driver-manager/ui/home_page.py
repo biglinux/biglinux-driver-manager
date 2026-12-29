@@ -568,7 +568,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             return
         names = [p["name"] for p in self._video_missing_pkgs]
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install Recommended Packages"),
             ngettext(
                 "Install <b>{}</b> package?\n\n{}",
@@ -609,7 +609,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install Driver"),
             _("Install {}?").format(pkg_name),
             _("Install"),

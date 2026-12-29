@@ -685,7 +685,7 @@ class KernelSection(BaseSection):
 
     def _kernel_plan_failed(self, kernel_name: str, error: Exception) -> None:
         present_message(
-            self.get_root(),
+            self,
             _("{} can't be installed yet").format(kernel_name),
             str(error),
         )
@@ -694,7 +694,7 @@ class KernelSection(BaseSection):
         kernel_name = kernel["name"]
         if not plan.allowed:
             present_message(
-                self.get_root(),
+                self,
                 _("{} can't be installed yet").format(kernel_name),
                 plan.blocked_reason,
             )
@@ -705,7 +705,7 @@ class KernelSection(BaseSection):
             "The following packages will be installed:"
         )
         present_confirmation(
-            self.get_root(),
+            self,
             _("Install {}").format(kernel_name),
             f"⚠ {plan.warning}\n\n{body}" if plan.warning else body,
             _("Install"),
@@ -765,7 +765,7 @@ class KernelSection(BaseSection):
 
     def _removal_plan_failed(self, kernels: list[dict], error: Exception) -> None:
         present_message(
-            self.get_root(),
+            self,
             _("{} can't be removed").format(", ".join(k["name"] for k in kernels)),
             str(error),
         )
@@ -783,14 +783,14 @@ class KernelSection(BaseSection):
         packages, running = plan
         if running is not None and not running.certain:
             present_message(
-                self.get_root(),
+                self,
                 _("{} can't be removed").format(running.package),
                 running.refusal,
             )
             return
         if running is not None:
             present_message(
-                self.get_root(),
+                self,
                 _("Cannot Remove Running Kernel"),
                 _(
                     "This kernel is currently in use. Boot into a different kernel first."
@@ -814,7 +814,7 @@ class KernelSection(BaseSection):
                 "The following packages will be removed:"
             )
         present_confirmation(
-            self.get_root(),
+            self,
             _("Remove {}").format(kernels[0]["name"])
             if single
             else _("Remove Obsolete Kernels"),
