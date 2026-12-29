@@ -265,27 +265,33 @@ class TestPlan(unittest.TestCase):
 
     def test_opencl_follows_the_branch(self):
         """The NVIDIA library that OpenCL programs use has to match the module."""
-        both = repo("opencl-nvidia", "opencl-nvidia-580xx")
-        # card, OpenCL package installed, repositories -> to install, to remove
-        for card, installed, offered, install, remove in (
-            (PASCAL, "opencl-nvidia", both, ["opencl-nvidia-580xx"], ["opencl-nvidia"]),
+        offered = repo(
+            "opencl-nvidia",
+            "opencl-nvidia-580xx",
+            "lib32-opencl-nvidia",
+            "lib32-opencl-nvidia-580xx",
+        )
+        current, legacy = "opencl-nvidia", "opencl-nvidia-580xx"
+        # card, installed -> to install, to remove
+        for card, installed, install, remove in (
+            (PASCAL, {current}, [legacy], [current]),
             (
-                ADA,
-                "opencl-nvidia-580xx",
-                both,
-                ["opencl-nvidia"],
-                ["opencl-nvidia-580xx"],
+                PASCAL,
+                {current, f"lib32-{current}"},
+                [legacy, f"lib32-{legacy}"],
+                [current, f"lib32-{current}"],
             ),
-            (ADA, "opencl-nvidia", both, ["opencl-nvidia"], []),
-            (ADA, "mesa", both, [], []),
+            (ADA, {legacy}, [current], [legacy]),
+            (ADA, {current}, [current], []),
+            (ADA, {"mesa"}, [], []),
             # Nothing to put in its place.
-            (KEPLER, "opencl-nvidia", both, [], []),
+            (KEPLER, {current}, [], []),
         ):
-            with self.subTest(card=card.device, installed=installed):
-                plan = plan_for([card], repo=offered, installed={installed})
+            with self.subTest(card=card.device, installed=sorted(installed)):
+                plan = plan_for([card], repo=offered, installed=installed)
                 self.assertEqual([p for p in plan.install if "opencl" in p], install)
                 self.assertEqual(
-                    gpu_plan.packages_to_replace(plan, {installed}, KERNELS),
+                    gpu_plan.packages_to_replace(plan, installed, KERNELS),
                     (remove, set()),
                 )
 
