@@ -48,13 +48,14 @@ def clear_nvidia(root: Path, installed: Collection[str]) -> list[str]:
         link.unlink()
         changed.append(XORG_LINK)
     for relative, prefixes in NVIDIA_LINES.items():
-        target = system_files.in_root(root, relative)
-        if not target.is_file():
+        source = system_files.in_root(root, relative, follow=True)
+        if not source.is_file():
             continue
-        text = target.read_bytes().decode("utf-8", "surrogateescape")
+        text = source.read_bytes().decode("utf-8", "surrogateescape")
         lines = text.splitlines(keepends=True)
         kept = [line for line in lines if not line.startswith(prefixes)]
         if kept != lines:
+            target = system_files.in_root(root, relative)
             system_files.write_atomically(target, "".join(kept))
             changed.append(relative)
     for profile in profiles:

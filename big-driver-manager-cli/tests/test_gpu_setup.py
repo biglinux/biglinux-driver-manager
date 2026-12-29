@@ -13,6 +13,7 @@ from core import (
     gpu_setup,
     initramfs,
     kernel_packages,
+    mhwd_leftovers,
     nvidia_branches,
     nvidia_modeset,
     pacman,
@@ -588,6 +589,17 @@ class TestCleanUp(unittest.TestCase):
                     self.assertTrue(
                         (root / "var/lib/mhwd/local/pci/video-linux").is_dir()
                     )
+
+    def test_mhwd_link_is_read_inside_the_target(self):
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            self._mhwd_nvidia_root(root)
+            conf = root / "etc/modules-load.d/mhwd-gpu.conf"
+            conf.rename(root / "etc/bdm-test-modules.conf")
+            conf.symlink_to("/etc/bdm-test-modules.conf")
+            mhwd_leftovers.clear_nvidia(root, {"mesa"})
+            self.assertFalse(conf.is_symlink())
+            self.assertNotIn(b"nvidia", conf.read_bytes())
 
 
 class TestBoot(unittest.TestCase):
