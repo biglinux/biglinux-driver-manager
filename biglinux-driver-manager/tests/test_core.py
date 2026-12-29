@@ -2,8 +2,7 @@
 Big Driver Manager - Test Suite
 
 Unit tests for core functionality covering:
-- Mesa driver detection and _is_real_package_installed
-- active_driver logic
+- the Mesa variant in use
 - Kernel package identification (_is_kernel_package)
 - Kernel flag assignment (_add_kernel_flags)
 - LTS version fetching with urllib
@@ -30,112 +29,17 @@ from gi_fakes import install_fake_gi
 install_fake_gi()
 
 
-class TestIsRealPackageInstalled(unittest.TestCase):
-    """Tests for MesaManager._is_real_package_installed."""
-
-    def _make_manager(self):
-        with patch("core.mesa_manager.get_logger"):
-            from core.mesa_manager import MesaManager
-
-            return MesaManager()
-
-    @patch("subprocess.run")
-    def test_exact_match_returns_true(self, mock_run):
-        """Package name matches exactly -> True."""
-        mock_run.return_value = MagicMock(
-            returncode=0,
-            stdout="Name            : mesa-tkg-stable\nVersion         : 24.3.4-1\n",
-        )
-        mgr = self._make_manager()
-        self.assertTrue(mgr._is_real_package_installed("mesa-tkg-stable"))
-
-    @patch("subprocess.run")
-    def test_virtual_provides_returns_false(self, mock_run):
-        """Query for 'mesa' but Name is mesa-tkg-stable -> False."""
-        mock_run.return_value = MagicMock(
-            returncode=0,
-            stdout="Name            : mesa-tkg-stable\nVersion         : 24.3.4-1\n",
-        )
-        mgr = self._make_manager()
-        self.assertFalse(mgr._is_real_package_installed("mesa"))
-
-    @patch("subprocess.run")
-    def test_not_installed_returns_false(self, mock_run):
-        """Package not installed (returncode != 0) -> False."""
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
-        mgr = self._make_manager()
-        self.assertFalse(mgr._is_real_package_installed("mesa-tkg-git"))
-
-    @patch("subprocess.run")
-    def test_lang_c_is_forced(self, mock_run):
-        """Verify LANG=C is set in subprocess environment."""
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
-        mgr = self._make_manager()
-        mgr._is_real_package_installed("mesa")
-
-        call_kwargs = mock_run.call_args
-        env = call_kwargs.kwargs.get("env") or call_kwargs[1].get("env")
-        self.assertEqual(env.get("LANG"), "C")
-
-    @patch("subprocess.run")
-    def test_no_name_field_returns_false(self, mock_run):
-        """Output has no Name field -> False."""
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout="Version         : 24.3.4-1\nDescription     : Mesa\n"
-        )
-        mgr = self._make_manager()
-        self.assertFalse(mgr._is_real_package_installed("mesa"))
-
-
 class TestGetActiveDriver(unittest.TestCase):
-    """Tests for MesaManager.active_driver."""
+    def test_variant_in_use(self):
+        from core.mesa_manager import MesaManager
 
-    def _make_manager(self):
-        with patch("core.mesa_manager.get_logger"):
-            from core.mesa_manager import MesaManager
-
-            return MesaManager()
-
-    @patch("subprocess.run")
-    def test_tkg_stable_detected(self, mock_run):
-        """When mesa-tkg-stable is installed, returns 'tkg-stable'."""
-
-        def side_effect(cmd, **kwargs):
-            pkg = cmd[2]
-            if pkg == "mesa-tkg-stable":
-                return MagicMock(
-                    returncode=0,
-                    stdout=f"Name            : {pkg}\nVersion         : 24.3.4-1\n",
-                )
-            return MagicMock(returncode=1, stdout="")
-
-        mock_run.side_effect = side_effect
-        mgr = self._make_manager()
-        self.assertEqual(mgr.active_driver(), "tkg-stable")
-
-    @patch("subprocess.run")
-    def test_stable_detected(self, mock_run):
-        """When only mesa is installed, returns 'stable'."""
-
-        def side_effect(cmd, **kwargs):
-            pkg = cmd[2]
-            if pkg == "mesa":
-                return MagicMock(
-                    returncode=0,
-                    stdout=f"Name            : {pkg}\nVersion         : 24.3.4-1\n",
-                )
-            return MagicMock(returncode=1, stdout="")
-
-        mock_run.side_effect = side_effect
-        mgr = self._make_manager()
-        self.assertEqual(mgr.active_driver(), "stable")
-
-    @patch("subprocess.run")
-    def test_fallback_to_stable(self, mock_run):
-        """When no driver is detected, falls back to 'stable'."""
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
-        mgr = self._make_manager()
-        self.assertEqual(mgr.active_driver(), "stable")
+        for installed, active in (
+            ({"mesa"}, "stable"),
+            ({"mesa-tkg-stable", "lib32-mesa-tkg-stable"}, "tkg-stable"),
+            ({"linux"}, "stable"),
+        ):
+            with self.subTest(installed=sorted(installed)):
+                self.assertEqual(MesaManager().active_driver(installed), active)
 
 
 class TestIsKernelPackage(unittest.TestCase):
@@ -362,51 +266,6 @@ class TestGetLtsKernelVersions(unittest.TestCase):
 
         self.assertIn("618", DEFAULT_LTS_VERSIONS)
         self.assertNotIn("614", DEFAULT_LTS_VERSIONS)  # 6.14 was never LTS
-
-
-class TestPackageManager(unittest.TestCase):
-    """Tests for PackageManager methods."""
-
-    @patch("subprocess.run")
-    def test_is_package_installed_true(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=0)
-        from core.package_manager import PackageManager
-
-        pm = PackageManager()
-        self.assertTrue(pm.is_package_installed("linux612"))
-
-    @patch("subprocess.run")
-    def test_is_package_installed_false(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=1)
-        from core.package_manager import PackageManager
-
-        pm = PackageManager()
-        self.assertFalse(pm.is_package_installed("linux999"))
-
-    @patch("subprocess.run")
-    def test_get_installed_packages(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout="linux612 6.12.10-1\nmesa 24.3.4-1\n"
-        )
-        from core.package_manager import PackageManager
-
-        pm = PackageManager()
-        packages = pm.get_installed_packages()
-        self.assertEqual(len(packages), 2)
-        self.assertEqual(packages[0]["name"], "linux612")
-        self.assertEqual(packages[0]["version"], "6.12.10-1")
-        self.assertEqual(packages[1]["name"], "mesa")
-
-    @patch("subprocess.run")
-    def test_failed_list_is_reported(self, mock_run):
-        from core.package_manager import PackageManager
-        from core.subprocess_env import CommandError
-
-        mock_run.return_value = MagicMock(
-            returncode=1, stdout="", stderr="error: could not open database\n"
-        )
-        with self.assertRaisesRegex(CommandError, "could not open database"):
-            PackageManager().get_installed_packages()
 
 
 class TestParseStatus(unittest.TestCase):
@@ -796,41 +655,6 @@ class TestObsoleteKernels(unittest.TestCase):
             "linux612",
         )
         self.assertEqual(len(obsolete), 0)
-
-
-class TestFilterExistingInRepos(unittest.TestCase):
-    """Tests for KernelManager._filter_existing_in_repos."""
-
-    def _make_manager(self):
-        from core.kernel_manager import KernelManager
-
-        with patch("core.kernel_manager.PackageManager"):
-            return KernelManager()
-
-    @patch("subprocess.run")
-    def test_filters_to_available(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout="linux614\nlinux614-headers\n"
-        )
-        mgr = self._make_manager()
-        result = mgr._filter_existing_in_repos(
-            ["linux614", "linux614-headers", "linux614-zfs"], "linux614"
-        )
-        self.assertEqual(result, ["linux614", "linux614-headers"])
-
-    @patch("subprocess.run")
-    def test_empty_list_returns_empty(self, mock_run):
-        mgr = self._make_manager()
-        result = mgr._filter_existing_in_repos([], "linux614")
-        self.assertEqual(result, [])
-        mock_run.assert_not_called()
-
-    @patch("subprocess.run")
-    def test_pacman_failure_returns_empty(self, mock_run):
-        mock_run.return_value = MagicMock(returncode=1, stdout="")
-        mgr = self._make_manager()
-        result = mgr._filter_existing_in_repos(["linux614-headers"], "linux614")
-        self.assertEqual(result, [])
 
 
 class TestThreadLauncherInjection(unittest.TestCase):

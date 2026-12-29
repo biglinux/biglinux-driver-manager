@@ -7,7 +7,7 @@ All detection runs in threads so the UI never blocks.
 
 import re
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -295,60 +295,25 @@ def detect_missing_firmware() -> set[str]:
     return missing
 
 
-def check_installed_packages(
-    packages: list[str],
-    _installed_cache: set[str] | None = None,
-) -> dict[str, bool]:
-    """Check which packages are installed via pacman.
-
-    Args:
-        packages: package names to check.
-        _installed_cache: pre-fetched set from ``fetch_installed_set()``.
-            When provided the subprocess call is skipped entirely.
-    """
-    if not packages:
-        return {}
-    installed = (
-        _installed_cache if _installed_cache is not None else fetch_installed_set()
-    )
-    return {pkg: pkg in installed for pkg in packages}
-
-
-def fetch_installed_set() -> set[str]:
-    """The installed package names, from one ``pacman -Qq``; raises
-    CommandError when pacman cannot list them."""
-    output = _run(["pacman", "-Qq"], timeout=10, required=True)
-    return set(output.splitlines())
-
-
 def match_modules(
     database: DriverDatabase,
-    devices: list[DetectedDevice] | None = None,
-    installed_cache: set[str] | None = None,
+    devices: list[DetectedDevice],
+    installed: Collection[str],
 ) -> list[DriverModule]:
     """Match detected devices against the driver database modules.
 
     Updates each module's `detected`, `installed`, and `detected_device_name` fields.
     Updates `installed` for ALL modules, not just detected ones.
     Returns only modules that match at least one detected device.
-
-    Args:
-        installed_cache: pre-fetched set from ``fetch_installed_set()``.
     """
-    if devices is None:
-        devices = detect_all_devices()
-
     # Build lookup sets by bus type
     pci_ids = {(d.vendor_id, d.device_id): d for d in devices if d.bus == "pci"}
     usb_ids = {(d.vendor_id, d.device_id): d for d in devices if d.bus == "usb"}
     sdio_ids = {(d.vendor_id, d.device_id): d for d in devices if d.bus == "sdio"}
 
     detected_modules: list[DriverModule] = []
-    all_packages = [m.package for m in database.modules if m.package]
-    installed_map = check_installed_packages(all_packages, installed_cache)
-
     for module in database.modules:
-        module.installed = installed_map.get(module.package, False)
+        module.installed = module.package in installed
         module.detected = False
         module.detected_device_name = None
         module.device_has_driver = False
@@ -377,38 +342,27 @@ def match_modules(
     return detected_modules
 
 
-def mark_repo_availability(database: DriverDatabase, repo_set: set[str]) -> None:
-    """Flag each database entry as available in the repos or AUR-only.
-
-    With an empty *repo_set* (pacman query failed) availability stays unknown.
-    """
+def mark_repo_availability(
+    database: DriverDatabase, offered: Collection[str] | None
+) -> None:
+    """Flag each database entry as offered by the repositories or AUR-only;
+    neither when *offered* is None, the repositories not read whole."""
     for entry in database.all_entries():
-        entry.in_repo = (entry.package in repo_set) if repo_set else None
+        entry.in_repo = None if offered is None else entry.package in offered
 
 
 def match_firmware(
-    database: DriverDatabase,
-    missing_fw: set[str] | None = None,
-    installed_cache: set[str] | None = None,
+    database: DriverDatabase, missing_fw: set[str], installed: Collection[str]
 ) -> list[FirmwareEntry]:
     """Match missing firmware against the firmware database.
 
     Updates `detected` and `installed` for ALL firmware entries.
     Returns the complete list so the UI can show everything,
     highlighting detected ones.
-
-    Args:
-        installed_cache: pre-fetched set from ``fetch_installed_set()``.
     """
-    if missing_fw is None:
-        missing_fw = detect_missing_firmware()
-
-    all_fw_packages = [fw.package for fw in database.firmware]
-    installed_map = check_installed_packages(all_fw_packages, installed_cache)
-
     detected_count = 0
     for entry in database.firmware:
-        entry.installed = installed_map.get(entry.package, False)
+        entry.installed = entry.package in installed
         entry.detected = False
         for fw_path in entry.firmware_files:
             if fw_path.strip() in missing_fw:
@@ -425,23 +379,15 @@ def match_firmware(
 
 
 def update_peripheral_install_status(
-    database: DriverDatabase,
-    installed_cache: set[str] | None = None,
+    database: DriverDatabase, installed: Collection[str]
 ) -> None:
     """Update installed and detected status for printers and scanners.
 
-    Marks packages as ``installed`` via pacman, and as ``detected`` when a
-    printer or scanner of the entry's model or brand is connected.
-
-    Args:
-        installed_cache: pre-fetched set from ``fetch_installed_set()``.
+    An entry is ``detected`` when a printer or scanner of its model or brand
+    is connected.
     """
-    entries = [*database.printers, *database.scanners]
-    installed_map = check_installed_packages(
-        [entry.package for entry in entries], installed_cache
-    )
-    for entry in entries:
-        entry.installed = installed_map[entry.package]
+    for entry in [*database.printers, *database.scanners]:
+        entry.installed = entry.package in installed
         entry.detected = False
         entry.detected_device_name = None
 

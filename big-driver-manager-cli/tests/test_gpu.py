@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from core import gpu
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
+from core.pacman import RepositoryPackage
 
 VGA = 0x030000
 THREE_D = 0x030200
@@ -355,21 +356,15 @@ class TestPlan(unittest.TestCase):
         self.assertNotIn("linux-big-lts-nvidia-open", plan.install)
 
     def test_kernel_metapackage_only_at_the_installed_release(self):
-        versions = {
-            ("-Qi", "linux-big"): "1:7.3-2",
-            ("-Si", "linux-big"): "1:7.4-1",
-            ("-Qi", "linux-big-lts"): "7.3-1",
-            ("-Si", "linux-big-lts"): "7.3-1",
+        installed = {"linux-big": "1:7.3-2", "linux-big-lts": "7.3-1"}
+        offered = {
+            "linux-big": RepositoryPackage("1:7.4-1", "community"),
+            "linux-big-lts": RepositoryPackage("7.3-1", "community"),
         }
-
-        def pacman(cmd, **_kwargs):
-            version = versions.get((cmd[1], cmd[-1]), "")
-            return unittest.mock.Mock(
-                stdout=f"Version         : {version}\n" if version else ""
-            )
-
-        with unittest.mock.patch.object(gpu.subprocess, "run", side_effect=pacman):
-            self.assertEqual(gpu.kernel_metapackages_in_step(), ["linux-big-lts"])
+        self.assertEqual(
+            gpu.kernel_metapackages_in_step(installed, offered), ["linux-big-lts"]
+        )
+        self.assertEqual(gpu.kernel_metapackages_in_step({}, offered), [])
 
     def test_switch_and_removal_take_the_module_metapackage(self):
         installed = {
@@ -513,45 +508,6 @@ class TestDetection(unittest.TestCase):
 
 
 class TestApplyHelpers(unittest.TestCase):
-    def test_removal_breaks_reads_pacman_dry_run(self):
-        # pacman -Rp under LC_ALL=C: each broken dependency on stdout.
-        broken = (
-            ":: removing nvidia-470xx-utils breaks dependency "
-            "'nvidia-470xx-utils' required by opencl-nvidia-470xx\n"
-            ":: removing nvidia-470xx-utils breaks dependency "
-            "'nvidia-utils>=470' required by cuda\n"
-            ":: removing lib32-nvidia-470xx-utils breaks dependency "
-            "'lib32-nvidia-470xx-utils' required by lib32-opencl-nvidia-470xx\n"
-        )
-        packages = ["nvidia-470xx-utils", "lib32-nvidia-470xx-utils"]
-        for returncode, stdout, stderr, expected in (
-            (0, "nvidia-470xx-utils\nlib32-nvidia-470xx-utils\n", "", set()),
-            (
-                1,
-                broken,
-                "error: failed to prepare transaction\n",
-                {"opencl-nvidia-470xx", "cuda", "lib32-opencl-nvidia-470xx"},
-            ),
-            # Anything else is no answer, never "nothing breaks".
-            (1, "", "error: target not found: nvidia-470xx-utils\n", None),
-        ):
-            result = unittest.mock.Mock(
-                returncode=returncode, stdout=stdout, stderr=stderr
-            )
-            with (
-                self.subTest(returncode=returncode, stdout=stdout[:20]),
-                unittest.mock.patch.object(
-                    gpu.subprocess, "run", return_value=result
-                ) as run,
-            ):
-                self.assertEqual(gpu.removal_breaks(packages, Path("/mnt")), expected)
-                self.assertEqual(
-                    run.call_args.args[0],
-                    ["pacman", "-Rp", "--print-format", "%n", "--root", "/mnt"]
-                    + packages,
-                )
-                self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
-
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"

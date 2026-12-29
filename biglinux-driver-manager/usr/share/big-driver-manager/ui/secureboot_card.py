@@ -14,7 +14,7 @@ import threading
 import gi
 
 gi.require_version("Gtk", "4.0")
-from core.package_manager import PackageManager, fetch_repo_package_set
+from core.pacman import shared_lists
 from core.secureboot import (
     ACTIVE,
     CA_LOST,
@@ -122,9 +122,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self.add_css_class("kernel-installed-card")
         self.set_margin_bottom(20)
         self.set_visible(False)
-        self.manager = SecureBootManager(
-            PackageManager.get_default(), fetch_repo_package_set
-        )
+        self.manager = SecureBootManager()
         self._state = UNAVAILABLE
 
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -164,7 +162,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
     # -- state ---------------------------------------------------------
 
     def refresh(self, then=None) -> None:
-        """Read the state off the main loop (pacman -Slq can take a while),
+        """Read the state off the main loop (reading the repositories takes pacman a while),
         then show it, or hand it to `then` on the main loop."""
         threading.Thread(target=self._read_state, args=(then,), daemon=True).start()
 
@@ -261,7 +259,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         )
 
     def _on_done(self, enabling: bool, success: bool, hint: str | None) -> None:
-        PackageManager.get_default().invalidate_cache()
+        shared_lists().refresh()
         if enabling and success:
             # Pamac reports success even when the install script's
             # "enable" failed: only the state says the restart is safe.

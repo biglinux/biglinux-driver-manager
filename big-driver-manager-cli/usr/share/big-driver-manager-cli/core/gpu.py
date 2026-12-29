@@ -24,13 +24,14 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Collection, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
-from core.subprocess_env import subprocess_env
+from core.pacman import RepositoryPackage
 
 _logger = get_logger("Gpu")
 
@@ -446,8 +447,26 @@ def force_branch(choice: NvidiaChoice, branch: str) -> None:
 KERNEL_METAPACKAGES = ("linux-big", "linux-big-lts")
 
 
+def kernel_metapackages_in_step(
+    installed: Mapping[str, str], offered: Mapping[str, RepositoryPackage]
+) -> list[str]:
+    """Installed kernel metapackages at the release the repositories offer.
+
+    A module metapackage needs its kernel metapackage at its own release: with
+    the repositories ahead, installing one would move the kernel metapackage,
+    and the kernel, ahead of the system's update (keep-series adds it later).
+    """
+    return [
+        meta
+        for meta in KERNEL_METAPACKAGES
+        if meta in installed
+        and meta in offered
+        and installed[meta] == offered[meta].version
+    ]
+
+
 def branch_packages(
-    branch: DriverBranch, installed: set[str], kernels: list[str]
+    branch: DriverBranch, installed: Collection[str], kernels: list[str]
 ) -> list[str]:
     """Installed packages of ``branch``: userspace, DKMS and the module package
     of each kernel. Kernels by pkgbase, not by a "linux" prefix, which would
@@ -460,10 +479,10 @@ def branch_packages(
     # go with it.
     owners = list(kernels) + list(KERNEL_METAPACKAGES)
     names |= {f"{owner}-{module}" for owner in owners for module in modules}
-    return sorted(names & installed)
+    return sorted(names.intersection(installed))
 
 
-def installed_branch(installed: set[str]) -> str | None:
+def installed_branch(installed: Collection[str]) -> str | None:
     """The NVIDIA branch whose userspace is installed, if any."""
     for name, branch in BRANCHES.items():
         if branch.utils[0] in installed:
@@ -531,10 +550,10 @@ def _kernel_module_packages(
     kernels: list[str],
     module: str,
     dkms: str,
-    repo: set[str],
+    repo: Collection[str],
     plan: GpuPlan,
     metas: list[str],
-    installed: set[str],
+    installed: Collection[str],
 ) -> list[str]:
     """``<kernel>-<module>`` for each kernel, DKMS for kernels the repo lacks,
     and ``<meta>-<module>`` for each kernel metapackage of ``metas``. One the
@@ -568,22 +587,22 @@ def _kernel_module_packages(
 def build_plan(
     devices: list[PciDevice],
     kernels: list[str],
-    repo: set[str],
+    repo: Collection[str],
     *,
     nonfree: bool = True,
     virtualization: str | None = None,
     chips: dict[str, NvidiaChip] | None = None,
     broadcom_wl_ids: set[str] | None = None,
-    installed: set[str] | None = None,
+    installed: Collection[str] = (),
     nvidia_branch: str | None = None,
     wayland_only: bool = False,
     kernel_metas: list[str] | None = None,
 ) -> GpuPlan:
     """Everything the machine needs, as packages, units and files.
 
-    ``repo`` is the set of package names the configured repositories offer
-    (``pacman -Slq``); a wanted package outside it is reported, not installed,
-    unless it is already in ``installed``. ``nvidia_branch`` replaces the
+    ``repo`` has the names of the packages the configured repositories offer;
+    a wanted package outside it is reported, not installed, unless it is
+    already in ``installed``. ``nvidia_branch`` replaces the
     recommended NVIDIA branch; ValueError when it does not drive the GPU.
     ``wayland_only``: the desktop has no X11 session, so a recommended branch
     without Wayland support gives way to nouveau; ``nvidia_branch`` still
@@ -603,7 +622,6 @@ def build_plan(
         kernels=list(kernels),
     )
     wanted: list[str] = []
-    installed = installed or set()
     metas = list(kernel_metas or [])
     if nvidia_branch and not nvidia:
         raise ValueError(_("no NVIDIA GPU in this machine"))
@@ -689,109 +707,6 @@ def build_plan(
 # --------------------------------------------------------------------------
 # Applying a plan
 # --------------------------------------------------------------------------
-
-
-def repo_packages(
-    pacman_config: Path | None = None, root: Path | None = None
-) -> set[str]:
-    """Names the configured repositories offer (``pacman -Slq``)."""
-    cmd = ["pacman", "-Slq"]
-    if pacman_config:
-        cmd += ["--config", str(pacman_config)]
-    if root:
-        cmd += ["--root", str(root)]
-    try:
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=60, check=False
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        _logger.warning("pacman -Slq failed: %s", error)
-        return set()
-    return {line.strip() for line in result.stdout.splitlines() if line.strip()}
-
-
-def _pacman_field(cmd: list[str], name: str) -> str:
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-            env={**os.environ, "LC_ALL": "C"},
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        _logger.warning("%s failed: %s", " ".join(cmd), error)
-        return ""
-    for line in result.stdout.splitlines():
-        key, _, value = line.partition(":")
-        if key.strip() == name:
-            return value.strip()
-    return ""
-
-
-def kernel_metapackages_in_step(
-    pacman_config: Path | None = None, root: Path | None = None
-) -> list[str]:
-    """Installed kernel metapackages at the release the repositories offer.
-
-    A module metapackage needs its kernel metapackage at its own release: with
-    the repositories ahead, installing one would move the kernel metapackage,
-    and the kernel, ahead of the system's update (keep-series adds it later).
-    """
-    options = (["--config", str(pacman_config)] if pacman_config else []) + (
-        ["--root", str(root)] if root else []
-    )
-    metas = []
-    for meta in KERNEL_METAPACKAGES:
-        installed = _pacman_field(["pacman", "-Qi", *options, "--", meta], "Version")
-        if installed and installed == _pacman_field(
-            ["pacman", "-Si", *options, "--", meta], "Version"
-        ):
-            metas.append(meta)
-    return metas
-
-
-def removal_breaks(packages: list[str], root: Path | None = None) -> set[str] | None:
-    """Installed packages whose dependencies removing ``packages`` would
-    break, as pacman's own dry run (``pacman -Rp``) decides, other providers
-    counted; None when pacman fails for another reason."""
-    cmd = ["pacman", "-Rp", "--print-format", "%n"]
-    cmd += (["--root", str(root)] if root else []) + packages
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-            env=subprocess_env(),
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        _logger.warning("pacman -Rp failed: %s", error)
-        return None
-    if result.returncode == 0:
-        return set()
-    # ":: removing nvidia-utils breaks dependency 'nvidia-utils' required by x"
-    broken = {
-        line.rsplit(" required by ", 1)[1].strip()
-        for line in result.stdout.splitlines()
-        if " breaks dependency " in line and " required by " in line
-    }
-    if not broken:
-        _logger.warning("pacman -Rp failed: %s", result.stderr.strip())
-    return broken or None
-
-
-def installed_packages(root: Path | None = None) -> set[str]:
-    cmd = ["pacman", "-Qq"] + (["--root", str(root)] if root else [])
-    try:
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=60, check=False
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return set()
-    return set(result.stdout.split())
 
 
 def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
@@ -886,12 +801,12 @@ def remove_files(root: Path, relatives: list[str]) -> list[str]:
     return removed
 
 
-def clear_mhwd_nvidia(root: Path, installed: set[str]) -> list[str]:
+def clear_mhwd_nvidia(root: Path, installed: Collection[str]) -> list[str]:
     """Undo what mhwd's NVIDIA profiles set up, as their post_remove does, and
     drop their records, once no NVIDIA driver is installed: nothing while one
-    is (mhwd's 390xx, which this module does not manage) or while the package
-    list is unknown (empty). Returns the files changed or removed."""
-    if not installed or any(_NVIDIA_USERSPACE.fullmatch(name) for name in installed):
+    is (mhwd's 390xx, which this module does not manage). Returns the files
+    changed or removed."""
+    if any(_NVIDIA_USERSPACE.fullmatch(name) for name in installed):
         return []
     pattern = in_root(root, f"{MHWD_PROFILES}/video-*nvidia*")
     profiles = sorted(p for p in pattern.parent.glob(pattern.name) if p.is_dir())

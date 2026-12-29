@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from core import gpu_cli, kernel_cli, term
 from core.kernel_manager import KernelInstallPlan, RunningKernel
+from package_fakes import installed_list, package_lists
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLI = REPO_ROOT / "usr" / "bin" / "big-driver-manager-cli"
@@ -101,7 +102,11 @@ def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac=
     out, err = io.StringIO(), io.StringIO()
     with (
         patch.object(kernel_cli, "KernelManager", return_value=manager),
-        patch.object(kernel_cli.gpu, "installed_packages", return_value=set(installed)),
+        patch.object(
+            kernel_cli.pacman,
+            "installed_versions",
+            return_value=installed_list(installed),
+        ),
         patch.object(kernel_cli, "run_pamac", return_value=pamac) as pamac_run,
         patch.object(kernel_cli, "elevate", return_value=0) as elevate,
         patch.object(kernel_cli.sys.stdin, "isatty", return_value=stdin_tty),
@@ -230,22 +235,16 @@ class TestKernelInstall(unittest.TestCase):
         pamac.assert_not_called()
 
     def test_big_kernel_missing_wifi_refused(self):
-        from core import kernel_manager
         from core.kernel_manager import KernelManager
 
-        manager = KernelManager(package_manager=object())
+        offered = {"linux-big73", "linux-big73-headers"}
+        manager = KernelManager(package_lists(offered=offered))
         running_modules = ["linux618-headers", "linux618-broadcom-wl"]
         with (
-            patch.object(
-                kernel_manager,
-                "fetch_repo_package_set",
-                return_value={"linux-big73", "linux-big73-headers"},
-            ),
             patch.object(
                 manager, "get_running_kernel_package", return_value="linux618"
             ),
             patch.object(manager, "installed_modules", return_value=running_modules),
-            patch.object(manager, "_pacman_resolve_error", return_value=None),
             patch.object(
                 manager,
                 "get_available_kernels",
@@ -265,18 +264,17 @@ class TestKernelInstall(unittest.TestCase):
         from core import kernel_manager
         from core.kernel_manager import KernelManager
 
-        manager = KernelManager(package_manager=object())
+        manager = KernelManager(package_lists(offered=repository))
         available = [{"name": "linux-big73", "repository": "community"}]
         modules = ["linux618-headers", "linux618-nvidia-open", "linux618-zfs"]
         with (
             patch.object(
-                kernel_manager, "fetch_repo_package_set", return_value=repository
-            ),
-            patch.object(
                 manager, "get_running_kernel_package", return_value="linux618"
             ),
             patch.object(manager, "installed_modules", return_value=modules),
-            patch.object(manager, "_pacman_resolve_error", return_value=resolve_error),
+            patch.object(
+                kernel_manager.pacman, "install_error", return_value=resolve_error
+            ),
             patch.object(manager, "get_available_kernels", return_value=available),
         ):
             return _run(kernel_cli._install, _args(name=name, yes=True), manager)
@@ -348,7 +346,9 @@ class TestKernelInstall(unittest.TestCase):
                     self.subTest(function=function.__name__, said=said),
                     patch.object(kernel_cli, "KernelManager", return_value=manager),
                     patch.object(
-                        kernel_cli.gpu, "installed_packages", side_effect=[old, now]
+                        kernel_cli.pacman,
+                        "installed_versions",
+                        side_effect=[installed_list(old), installed_list(now)],
                     ),
                     patch.object(kernel_cli, "run_pamac", return_value=1),
                     patch.object(kernel_cli, "refuse_root"),

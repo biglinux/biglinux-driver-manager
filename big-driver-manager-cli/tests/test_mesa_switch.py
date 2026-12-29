@@ -149,6 +149,7 @@ class TestCli(unittest.TestCase):
             ) as pamac,
             patch.object(mesa_cli.kernel_cli, "elevate") as elevate,
             patch.object(mesa_cli.kernel_cli, "is_root", return_value=False),
+            patch.object(mesa_cli.pacman, "installed_versions", return_value={}),
             redirect_stdout(out),
             redirect_stderr(err),
         ):

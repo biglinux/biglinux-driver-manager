@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from core import kernel_cli, term
+from core import kernel_cli, pacman, term
 from core.i18n import _
 from core.mesa_manager import MesaManager, MesaSwitchPlan
 
@@ -60,7 +60,7 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
 
 def _list(args: argparse.Namespace) -> int:
     manager = MesaManager()
-    drivers = manager.get_available_drivers()
+    drivers = manager.get_available_drivers(pacman.installed_versions())
     if getattr(args, "json", False):
         print(json.dumps(drivers, indent=2))
         return EXIT_OK
@@ -152,7 +152,7 @@ def _apply(args: argparse.Namespace) -> int:
             )
         )
         return EXIT_FAILED
-    if manager.active_driver() != plan.driver_id:
+    if manager.active_driver(pacman.installed_versions()) != plan.driver_id:
         kernel_cli.print_error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )

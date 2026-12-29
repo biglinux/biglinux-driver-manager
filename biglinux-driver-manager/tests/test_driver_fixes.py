@@ -7,13 +7,12 @@ cancellation and the asset database consistency.
 import io
 import os
 import sys
-import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import ClassVar
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 sys.path.insert(
     0,
@@ -21,6 +20,8 @@ sys.path.insert(
 )
 
 import core_path
+from core.subprocess_env import CommandError
+from package_fakes import package_lists
 
 _ASSETS = core_path.CORE_DIR / "assets"
 _APP_DIR = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager"
@@ -76,7 +77,7 @@ class TestPeripheralBrand(unittest.TestCase):
             ):
                 hardware_detect.update_peripheral_install_status(
                     SimpleNamespace(printers=[printer], scanners=[scanner]),
-                    installed_cache=set(),
+                    installed=set(),
                 )
         return printer.detected, scanner.detected
 
@@ -106,7 +107,7 @@ class TestPeripheralBrand(unittest.TestCase):
         ):
             hardware_detect.update_peripheral_install_status(
                 SimpleNamespace(printers=[brand, model], scanners=[]),
-                installed_cache=set(),
+                installed=set(),
             )
         self.assertEqual((brand.detected, brand.detected_device_name), (True, None))
         self.assertEqual(
@@ -176,7 +177,7 @@ class TestUsbDriverBindings(unittest.TestCase):
             name="RTL8153",
             driver_in_use="r8152",
         )
-        match_modules(db, [device], installed_cache=set())
+        match_modules(db, [device], installed=set())
         self.assertTrue(module.device_has_driver)
         self.assertEqual(module.device_driver, "r8152")
 
@@ -295,7 +296,7 @@ class TestRepoAvailability(unittest.TestCase):
         self.assertTrue(in_repo.in_repo)
         self.assertFalse(aur.in_repo)
 
-        mark_repo_availability(db, set())  # pacman query failed
+        mark_repo_availability(db, None)  # pacman could not tell
         self.assertIsNone(aur.in_repo)
 
     def test_missing_dkms_prerequisites(self):
@@ -321,41 +322,48 @@ class TestDriverInstallerRouting(unittest.TestCase):
     """Every driver goes through Pamac: repository packages directly, AUR
     ones built in the same transaction as their DKMS prerequisites."""
 
-    def _install(self, package):
-        from core.driver_installer import DriverInstaller
+    def _install(self, package, packages):
+        from core import driver_installer
 
-        inst = DriverInstaller()
-        with patch.object(inst, "run_pamac_installer") as pamac:
+        inst = driver_installer.DriverInstaller()
+        with (
+            patch.object(driver_installer.pacman, "shared_lists", lambda: packages),
+            patch.object(inst, "run_pamac_installer") as pamac,
+        ):
             inst.install_package(package)
         pamac.assert_called_once()
         return pamac.call_args.args[0], pamac.call_args.kwargs["build"]
 
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_repo_package_is_installed(self, mock_repo):
-        mock_repo.return_value = {"broadcom-wl-dkms"}
-        self.assertEqual(self._install("broadcom-wl-dkms"), (["broadcom-wl-dkms"], []))
+    def test_repo_package_is_installed(self):
+        packages = package_lists(offered=["broadcom-wl-dkms"])
+        self.assertEqual(
+            self._install("broadcom-wl-dkms", packages), (["broadcom-wl-dkms"], [])
+        )
 
-    @patch("core.driver_installer.fetch_installed_set")
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_dkms_builds_with_prerequisites(self, mock_repo, mock_inst):
-        mock_repo.return_value = {"dkms", "base-devel", "linux72-comm-headers"}
-        mock_inst.return_value = {"linux72-comm", "base-devel"}
-        install, build = self._install("rtw89-dkms-git")
+    def test_aur_dkms_builds_with_prerequisites(self):
+        packages = package_lists(
+            installed=["linux72-comm", "base-devel"],
+            offered=["dkms", "base-devel", "linux72-comm-headers"],
+        )
+        install, build = self._install("rtw89-dkms-git", packages)
         self.assertEqual(install, ["dkms", "linux72-comm-headers"])
         self.assertEqual(build, ["rtw89-dkms-git"])
 
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_aur_non_dkms_is_only_built(self, mock_repo):
-        mock_repo.return_value = {"mesa"}
+    def test_aur_non_dkms_is_only_built(self):
+        packages = package_lists(offered=["mesa"])
         self.assertEqual(
-            self._install("some-printer-driver"), ([], ["some-printer-driver"])
+            self._install("some-printer-driver", packages),
+            ([], ["some-printer-driver"]),
         )
 
-    @patch("core.driver_installer.fetch_repo_package_set")
-    def test_unreadable_repositories_build_nothing(self, mock_repo):
-        # pacman -Slq failed: Pamac resolves the name, never an AUR build.
-        mock_repo.return_value = set()
-        self.assertEqual(self._install("broadcom-wl"), (["broadcom-wl"], []))
+    def test_unreadable_repositories_build_nothing(self):
+        """Pamac resolves the name, never an AUR build."""
+        partial = package_lists(offered=["mesa"], errors=["error: extra.db"])
+        unread = SimpleNamespace(repositories=Mock(side_effect=CommandError("unread")))
+        for packages in (partial, unread):
+            self.assertEqual(
+                self._install("broadcom-wl", packages), (["broadcom-wl"], [])
+            )
 
     def test_removal_goes_through_pamac(self):
         from core.driver_installer import DriverInstaller
@@ -366,63 +374,17 @@ class TestDriverInstallerRouting(unittest.TestCase):
         self.assertEqual(pamac.call_args.kwargs["remove"], ["r8168"])
 
 
-class TestSyncAge(unittest.TestCase):
-    def test_uses_last_sync_from_log(self):
-        import core.package_manager as pm
-
-        with TemporaryDirectory() as tmp:
-            sync = Path(tmp) / "sync"
-            sync.mkdir()
-            old = time.time() - 40 * 86400
-            os.utime(sync, (old, old))
-            log = Path(tmp) / "pacman.log"
-            recent = time.strftime(
-                "%Y-%m-%dT%H:%M:%S-0300", time.localtime(time.time() - 2 * 86400)
-            )
-            log.write_text(
-                "[2020-01-01T10:00:00-0300] [PACMAN] synchronizing package lists\n"
-                f"[{recent}] [PACMAN] synchronizing package lists\n"
-            )
-            with (
-                patch.object(pm, "_PACMAN_SYNC_DIR", sync),
-                patch.object(pm, "_PACMAN_LOG", log),
-            ):
-                age = pm.last_sync_age_days()
-        self.assertAlmostEqual(age, 2, delta=0.1)
-
-    def test_unknown_when_nothing_readable(self):
-        import core.package_manager as pm
-
-        with (
-            patch.object(pm, "_PACMAN_SYNC_DIR", Path("/nonexistent/sync")),
-            patch.object(pm, "_PACMAN_LOG", Path("/nonexistent/pacman.log")),
-        ):
-            self.assertIsNone(pm.last_sync_age_days())
-
-
 class TestRecommendationsAvailability(unittest.TestCase):
     def test_unavailable_packages_are_not_recommended(self):
         from ui.mesa_data import _get_recommendations
 
-        pkg_manager = MagicMock()
         all_missing, _ = _get_recommendations(
-            {"amd"},
-            pkg_manager,
-            "stable",
-            False,
-            intel_gens=frozenset(),
-            installed_set=set(),
+            {"amd"}, set(), "stable", False, intel_gens=frozenset()
         )
         self.assertTrue(all_missing)
         keep = all_missing[0]["name"]
         filtered, _ = _get_recommendations(
-            {"amd"},
-            pkg_manager,
-            "stable",
-            False,
-            intel_gens=frozenset(),
-            installed_set=set(),
-            available_set={keep},
+            {"amd"}, set(), "stable", False, intel_gens=frozenset(), offered={keep}
         )
         self.assertEqual([p["name"] for p in filtered], [keep])
 
@@ -445,12 +407,7 @@ class TestVideoPackageRules(unittest.TestCase):
 
         _init_purpose_sections()
         missing, _ = _get_recommendations(
-            vendors,
-            MagicMock(),
-            "stable",
-            proprietary,
-            intel_gens=intel_gens,
-            installed_set=set(),
+            vendors, set(), "stable", proprietary, intel_gens=intel_gens
         )
         listed = {
             pkg["name"]
@@ -545,12 +502,7 @@ class TestIntelGeneration(unittest.TestCase):
 
         def recommended(gen):
             missing, _ = _get_recommendations(
-                {"intel"},
-                MagicMock(),
-                "stable",
-                False,
-                intel_gens=frozenset({gen}),
-                installed_set=set(),
+                {"intel"}, set(), "stable", False, intel_gens=frozenset({gen})
             )
             return {pkg["name"] for pkg in missing}
 
@@ -698,16 +650,9 @@ class TestKernelDetectionByModules(unittest.TestCase):
     def _manager(self, base: Path, installed: dict[str, str], repo: list[str]):
         from core.kernel_manager import KernelManager
 
-        pm = MagicMock()
-        pm.get_installed_packages.return_value = [
-            {"name": n, "version": v} for n, v in installed.items()
-        ]
-        km = KernelManager(package_manager=pm)
+        km = KernelManager(package_lists(installed, repo))
         km._modules_dir = base
         km._lts_versions = ["618", "612"]
-        km._search_kernel_packages = lambda _pattern: [
-            {"name": n, "version": "1.0-1", "repository": "core"} for n in repo
-        ]
         return km
 
     def _real_system(self, tmp: Path, running: str = "7.2.4-1-MANJARO-COMM"):
@@ -766,7 +711,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
             available = self._real_system(Path(t)).get_available_kernels()
         page = {k["name"]: k for k in available}
         self.assertEqual(page["linux618"]["installed_version"], "6.18.50-1")
-        self.assertEqual(page["linux618"]["version"], "1.0-1")
+        self.assertEqual(page["linux618"]["version"], "2-1")
         self.assertNotIn("installed_version", page["linux612"])
 
     def test_eol_official_kernel_is_still_obsolete(self):
@@ -854,7 +799,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
     def _km(self, owner: str, running_name: str):
         from core.kernel_manager import KernelManager
 
-        km = KernelManager(package_manager=MagicMock())
+        km = KernelManager(package_lists())
         km._thread_launcher = lambda target, args: target(*args)
         km.get_running_kernel = lambda: "7.2.15-2-big"
         km.get_running_kernel_package = lambda: running_name
@@ -864,22 +809,11 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
     def test_owner_is_asked_for_the_running_image(self):
         from core.kernel_manager import KernelManager
 
-        km = KernelManager(package_manager=MagicMock())
+        km = KernelManager(package_lists())
         km.get_running_kernel = lambda: "7.2.15-2-big"
-        result = MagicMock(returncode=0, stdout="linux-big72\n")
-        with patch("core.kernel_manager.subprocess.run", return_value=result) as run:
+        with patch("core.pacman.file_owner", return_value="linux-big72") as owner:
             self.assertEqual(km.running_kernel_owner(), "linux-big72")
-        command = run.call_args.args[0]
-        self.assertEqual(command[:2], ["pacman", "-Qqo"])
-        self.assertTrue(command[2].endswith("/7.2.15-2-big/vmlinuz"), command)
-
-        with patch(
-            "core.kernel_manager.subprocess.run",
-            return_value=MagicMock(returncode=1, stdout=""),
-        ):
-            self.assertEqual(km.running_kernel_owner(), "")
-        with patch("core.kernel_manager.subprocess.run", side_effect=OSError):
-            self.assertEqual(km.running_kernel_owner(), "")
+        owner.assert_called_once_with(Path("/usr/lib/modules/7.2.15-2-big/vmlinuz"))
 
     def test_either_answer_is_enough(self):
         from core.kernel_manager import RunningKernel
@@ -957,7 +891,14 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
 class TestBigKernel(unittest.TestCase):
     """linux-big: fixed name, "-big" release suffix, strict module plan."""
 
-    def _km(self, tmp: Path, installed: dict[str, str], modules: dict[str, str]):
+    def _km(
+        self,
+        tmp: Path,
+        installed: dict[str, str],
+        modules: dict[str, str],
+        offered=(),
+        errors=(),
+    ):
         """KernelManager over a fake /usr/lib/modules ({kver: pkgbase})."""
         from core.kernel_manager import KernelManager
 
@@ -967,71 +908,35 @@ class TestBigKernel(unittest.TestCase):
             (d / "vmlinuz").write_text("")
             if pkgbase:
                 (d / "pkgbase").write_text(pkgbase)
-        pm = MagicMock()
-        pm.get_installed_packages.return_value = [
-            {"name": n, "version": v} for n, v in installed.items()
-        ]
-        km = KernelManager(package_manager=pm)
+        km = KernelManager(package_lists(installed, offered, errors))
         km._modules_dir = tmp
         km._lts_versions = ["618", "612"]
         return km
 
-    def _nvidia_machine(self, tmp: Path, driver="nvidia-open"):
+    def _nvidia_machine(self, tmp: Path, offered, driver="nvidia-open"):
         installed = {
             "linux71": "7.1.8-1",
             "linux71-headers": "7.1.8-1",
             f"linux71-{driver}": "7.1.8-1",
             "nvidia-utils": "580.95.05-1",
         }
-        km = self._km(tmp, installed, {"7.1.8-1-MANJARO": "linux71"})
+        km = self._km(tmp, installed, {"7.1.8-1-MANJARO": "linux71"}, offered)
         km.get_running_kernel = lambda: "7.1.8-1-MANJARO"
         return km
 
     def test_listed_only_when_in_repos(self):
-        with TemporaryDirectory() as t:
-            km = self._km(Path(t), {}, {})
-            km._search_kernel_packages = lambda _p: [
-                {
-                    "name": "linux-big73",
-                    "version": "7.3.1-2",
-                    "repository": "community-testing",
-                },
-                {"name": "linux612", "version": "6.12.1-1", "repository": "core"},
-            ]
-            big = [k for k in km.get_available_kernels() if k["name"] == "linux-big73"]
-            self.assertEqual(big[0]["version"], "7.3.1-2")
-            self.assertTrue(big[0]["big"])
-
-            km._search_kernel_packages = lambda _p: [
-                {"name": "linux612", "version": "6.12.1-1", "repository": "core"}
-            ]
-            names = {k["name"] for k in km.get_available_kernels()}
-            self.assertNotIn("linux-big73", names)
-
-    def test_same_package_in_two_repos_listed_once(self):
-        """testing + stable: only the one pacman -S would install (first)."""
-        with TemporaryDirectory() as t:
-            km = self._km(Path(t), {}, {})
-            km._search_kernel_packages = lambda _p: [
-                {
-                    "name": "linux-big73",
-                    "version": "7.3.2-1",
-                    "repository": "community-testing",
-                },
-                {
-                    "name": "linux-big73",
-                    "version": "7.3.1-1",
-                    "repository": "community-stable",
-                },
-            ]
-            big = [k for k in km.get_available_kernels() if k["name"] == "linux-big73"]
-        self.assertEqual(len(big), 1)
-        self.assertEqual(big[0]["version"], "7.3.2-1")
+        for offered, big in (
+            ({"linux-big73": "7.3.1-2", "linux612": "6.12.1-1"}, ["7.3.1-2"]),
+            ({"linux612": "6.12.1-1"}, []),
+        ):
+            with TemporaryDirectory() as t, self.subTest(offered=list(offered)):
+                available = self._km(Path(t), {}, {}, offered).get_available_kernels()
+                self.assertEqual([k["version"] for k in available if k.get("big")], big)
 
     def test_search_recognizes_linux_big_name(self):
         from core.kernel_manager import KernelManager
 
-        km = KernelManager(package_manager=MagicMock())
+        km = KernelManager(package_lists())
         for kernel in ("linux-big72", "linux-big73"):
             self.assertTrue(km._is_kernel_package(kernel))
         for not_a_kernel in (
@@ -1243,8 +1148,12 @@ class TestBigKernel(unittest.TestCase):
 
     def test_a_series_is_planned_with_its_own_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
-        from core import kernel_manager
-
+        offered = [
+            "linux-big73",
+            "linux-big73-headers",
+            "linux-big73-nvidia-open",
+            "linux-big73-zfs",
+        ]
         installed = {
             "linux-big72": "7.2.15-1",
             "linux-big72-headers": "7.2.15-1",
@@ -1252,29 +1161,13 @@ class TestBigKernel(unittest.TestCase):
             "linux-big72-zfs": "2.4.4-7021501",
         }
         with TemporaryDirectory() as t:
-            km = self._km(Path(t), installed, {"7.2.15-1-big": "linux-big72"})
+            modules = {"7.2.15-1-big": "linux-big72"}
+            km = self._km(Path(t), installed, modules, offered)
             km.get_running_kernel = lambda: "7.2.15-1-big"
-            km._pacman_resolve_error = staticmethod(lambda _p: None)
-            repo = {
-                "linux-big73",
-                "linux-big73-headers",
-                "linux-big73-nvidia-open",
-                "linux-big73-zfs",
-            }
-            with patch.object(
-                kernel_manager, "fetch_repo_package_set", return_value=repo
-            ):
+            with patch("core.pacman.install_error", return_value=None):
                 plan = km.plan_kernel_install("linux-big73")
         self.assertTrue(plan.allowed)
-        self.assertEqual(
-            plan.packages,
-            [
-                "linux-big73",
-                "linux-big73-headers",
-                "linux-big73-nvidia-open",
-                "linux-big73-zfs",
-            ],
-        )
+        self.assertEqual(plan.packages, offered)
 
     def test_installed_outside_repos_is_local_not_obsolete(self):
         from core.kernel_manager import KernelManager
@@ -1284,11 +1177,9 @@ class TestBigKernel(unittest.TestCase):
                 Path(t),
                 {"linux-big": "7.2.7-2", "linux612": "6.12.1-1"},
                 {"7.2.7-2-big": "linux-big", "6.12.1-1-MANJARO": "linux612"},
+                ["linux612"],
             )
             km.get_running_kernel = lambda: "6.12.1-1-MANJARO"
-            km._search_kernel_packages = lambda _p: [
-                {"name": "linux612", "version": "6.12.1-1", "repository": "core"}
-            ]
             available = km.get_available_kernels()
             obsolete = KernelManager.compute_obsolete_kernels(
                 km.get_installed_kernels(), available, "linux612"
@@ -1297,96 +1188,57 @@ class TestBigKernel(unittest.TestCase):
         self.assertEqual(big["source"], "local")
         self.assertEqual(obsolete, [])
 
-    @staticmethod
-    def _pacman(returncode: int, stdout: str = "", stderr: str = ""):
-        """Fake ``subprocess.run`` result of ``pacman -Sp``."""
-        return MagicMock(returncode=returncode, stdout=stdout, stderr=stderr)
+    NVIDIA_SET = ("linux-big", "linux-big-headers", "linux-big-nvidia-open")
 
-    @patch("core.kernel_manager.subprocess.run")
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_plan_installs_kernel_headers_and_matching_nvidia(self, repo, run):
-        repo.return_value = {"linux-big", "linux-big-headers", "linux-big-nvidia-open"}
-        run.return_value = self._pacman(
-            0,
-            "linux-big 7.2.7-2\nlinux-big-headers 7.2.7-2\n"
-            "linux-big-nvidia-open 7.2.7-2\n",
-        )
-        with TemporaryDirectory() as t:
-            km = self._nvidia_machine(Path(t))
+    def test_resolvable_set_is_offered(self):
+        with (
+            TemporaryDirectory() as t,
+            patch("core.pacman.install_error", return_value=None) as resolve,
+        ):
+            km = self._nvidia_machine(Path(t), self.NVIDIA_SET)
             plan = km.plan_kernel_install("linux-big")
         self.assertTrue(plan.allowed, plan.blocked_reason)
-        self.assertEqual(
-            plan.packages, ["linux-big", "linux-big-headers", "linux-big-nvidia-open"]
-        )
+        self.assertEqual(plan.packages, list(self.NVIDIA_SET))
+        resolve.assert_called_once_with(plan.packages)
 
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_missing_nvidia_module_blocks_install(self, repo):
-        repo.return_value = {"linux-big", "linux-big-headers", "linux-big-nvidia-open"}
+    def test_unresolvable_set_is_blocked(self):
+        """The repositories have linux-big 7.2.7-3, its module is for 7.2.7-2."""
+        conflict = ":: unable to satisfy dependency 'linux-big=7.2.7-2'"
+        with (
+            TemporaryDirectory() as t,
+            patch("core.pacman.install_error", return_value=conflict),
+        ):
+            km = self._nvidia_machine(Path(t), self.NVIDIA_SET)
+            plan = km.plan_kernel_install("linux-big")
+        self.assertFalse(plan.allowed)
+        self.assertIn("still being published", plan.blocked_reason)
+        self.assertIn(conflict, plan.blocked_reason)
+
+    def test_missing_nvidia_module_blocks_install(self):
         with TemporaryDirectory() as t:
-            km = self._nvidia_machine(Path(t), driver="nvidia-580xx")
+            km = self._nvidia_machine(Path(t), self.NVIDIA_SET, driver="nvidia-580xx")
             plan = km.plan_kernel_install("linux-big")
         self.assertFalse(plan.allowed)
         self.assertIn("linux-big-nvidia-580xx", plan.blocked_reason)
 
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_broadcom_and_bbswitch_follow_the_current_kernel(self, repo):
-        repo.return_value = {"linux-big", "linux-big-headers", "linux-big-broadcom-wl"}
+    def test_broadcom_and_bbswitch_follow_the_current_kernel(self):
+        installed = {
+            "linux71": "7.1.8-1",
+            "linux71-broadcom-wl": "1",
+            "linux71-bbswitch": "1",
+        }
+        offered = ["linux-big", "linux-big-headers", "linux-big-broadcom-wl"]
         with TemporaryDirectory() as t:
-            installed = {
-                "linux71": "7.1.8-1",
-                "linux71-broadcom-wl": "1",
-                "linux71-bbswitch": "1",
-            }
-            km = self._km(Path(t), installed, {"7.1.8-1-MANJARO": "linux71"})
+            modules = {"7.1.8-1-MANJARO": "linux71"}
+            km = self._km(Path(t), installed, modules, offered)
             km.get_running_kernel = lambda: "7.1.8-1-MANJARO"
             plan = km.plan_kernel_install("linux-big")
         self.assertFalse(plan.allowed)  # bbswitch has no linux-big build
         self.assertIn("linux-big-bbswitch", plan.blocked_reason)
 
-    @patch("core.kernel_manager.subprocess.run")
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_resolvable_set_is_offered(self, repo, run):
-        """pacman -Sp resolves the set: installation is allowed."""
-        repo.return_value = {"linux-big", "linux-big-headers", "linux-big-nvidia-open"}
-        run.return_value = self._pacman(
-            0,
-            "linux-big 7.2.7-3\nlinux-big-headers 7.2.7-3\n"
-            "linux-big-nvidia-open 7.2.7-3\n",
-        )
+    def test_headers_always_required(self):
         with TemporaryDirectory() as t:
-            plan = self._nvidia_machine(Path(t)).plan_kernel_install("linux-big")
-        self.assertTrue(plan.allowed, plan.blocked_reason)
-        cmd = run.call_args.args[0]
-        self.assertEqual(cmd[:4], ["pacman", "-Sp", "--print-format", "%n %v"])
-        self.assertEqual(
-            cmd[4:], ["linux-big", "linux-big-headers", "linux-big-nvidia-open"]
-        )
-
-    @patch("core.kernel_manager.subprocess.run")
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_unresolvable_set_is_blocked(self, repo, run):
-        """Repo has linux-big 7.2.7-3 but the module is still for 7.2.7-2."""
-        repo.return_value = {"linux-big", "linux-big-headers", "linux-big-nvidia-open"}
-        run.return_value = self._pacman(
-            1,
-            stderr=(
-                "error: failed to prepare transaction "
-                "(could not satisfy dependencies)\n"
-                ":: unable to satisfy dependency 'linux-big=7.2.7-2' "
-                "required by linux-big-nvidia-open\n"
-            ),
-        )
-        with TemporaryDirectory() as t:
-            plan = self._nvidia_machine(Path(t)).plan_kernel_install("linux-big")
-        self.assertFalse(plan.allowed)
-        self.assertIn("still being published", plan.blocked_reason)
-        self.assertIn("linux-big=7.2.7-2", plan.blocked_reason)
-
-    @patch("core.kernel_manager.fetch_repo_package_set")
-    def test_headers_always_required(self, repo):
-        repo.return_value = {"linux-big"}
-        with TemporaryDirectory() as t:
-            km = self._km(Path(t), {}, {})
+            km = self._km(Path(t), {}, {}, ["linux-big"])
             km.get_running_kernel = lambda: "x"
             plan = km.plan_kernel_install("linux-big")
         self.assertFalse(plan.allowed)
@@ -1397,45 +1249,39 @@ class TestBigKernel(unittest.TestCase):
         wifi = {"linux71": "7.1.8-1", "linux71-broadcom-wl": "1"}
         headers = "linux618-headers"
         extra = {"linux71-zfs": "1", "linux71-virtualbox-host-modules": "1"}
-        damaged = "error: database 'extra' is not valid\n"
+        damaged = ["error: database 'extra' is not valid"]
         # Installed, offered by the repositories, pacman's errors, named.
         cases = {
-            "nvidia missing": (nvidia, [headers], "", "linux618-nvidia-open"),
-            "wifi missing": (wifi, [headers], "", "linux618-broadcom-wl"),
-            "no module package at all": (wifi, [], "", "linux618-broadcom-wl"),
-            "in the plan": (nvidia, [headers, "linux618-nvidia-open"], "", ""),
-            "no driver": ({"linux71": "7.1.8-1", **extra}, [headers], "", ""),
+            "nvidia missing": (nvidia, [headers], (), "linux618-nvidia-open"),
+            "wifi missing": (wifi, [headers], (), "linux618-broadcom-wl"),
+            "no module package at all": (wifi, [], (), "linux618-broadcom-wl"),
+            "in the plan": (nvidia, [headers, "linux618-nvidia-open"], (), ""),
+            "no driver": ({"linux71": "7.1.8-1", **extra}, [headers], (), ""),
             "installed already": (
                 {**wifi, "linux618-broadcom-wl": "1"},
                 [headers],
-                "",
+                (),
                 "",
             ),
-            "dkms builds it": ({**nvidia, "nvidia-dkms": "1"}, [headers], "", ""),
+            "dkms builds it": ({**nvidia, "nvidia-dkms": "1"}, [headers], (), ""),
             "dkms without headers": (
                 {**nvidia, "nvidia-open-dkms": "1"},
                 [],
-                "",
+                (),
                 "linux618-nvidia-open",
             ),
             "dkms of another driver": (
                 {**wifi, "nvidia-open-dkms": "1"},
                 [headers],
-                "",
+                (),
                 "linux618-broadcom-wl",
             ),
             "repositories unread": (nvidia, [headers], damaged, "'extra'"),
         }
         for name, (installed, offered, errors, named) in cases.items():
-            result = self._pacman(0 if offered else 1, "\n".join(offered), errors)
-            with (
-                self.subTest(name),
-                TemporaryDirectory() as t,
-                patch("core.kernel_manager.subprocess.run", return_value=result),
-                patch("core.package_manager._PACMAN_SYNC_DIR", Path(t) / "sync"),
-            ):
+            with self.subTest(name), TemporaryDirectory() as t:
                 modules = {"7.1.8-1-MANJARO": "linux71"}
-                km = self._km(Path(t) / "modules", installed, modules)
+                km = self._km(Path(t), installed, modules, offered, errors)
                 km.get_running_kernel = lambda: "7.1.8-1-MANJARO"
                 plan = km.plan_kernel_install("linux618")
                 self.assertTrue(plan.allowed)

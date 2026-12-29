@@ -6,8 +6,8 @@ Extracted from mesa_page.py to keep the UI module focused on presentation.
 
 import os
 import re
+from collections.abc import Collection
 
-from core.package_manager import PackageManager
 from utils.i18n import _, pgettext
 
 # Human-readable names and descriptions for Mesa driver variants
@@ -344,7 +344,7 @@ _CAT_ROW_ICONS: dict[str, str] = {
 
 
 def _visible_mesa_variants(
-    drivers: list[dict], repo_set: set[str] | None
+    drivers: list[dict], offered: Collection[str] | None
 ) -> list[dict]:
     """The Mesa variants worth offering: installed, or in the repositories.
 
@@ -354,13 +354,13 @@ def _visible_mesa_variants(
     still be switched away from. With the repository list unknown (None),
     every variant is listed.
     """
-    if repo_set is None:
+    if offered is None:
         return list(drivers)
     return [
         d
         for d in drivers
         if d.get("active")
-        or d.get("detect_package", (d.get("packages") or [""])[0]) in repo_set
+        or d.get("detect_package", (d.get("packages") or [""])[0]) in offered
     ]
 
 
@@ -506,34 +506,25 @@ def _section_packages(
 
 def _get_recommendations(
     gpu_vendors: set[str],
-    pkg_manager: PackageManager,
+    installed_packages: Collection[str],
     active_mesa: str,
     has_nvidia_proprietary: bool,
     *,
     intel_gens: frozenset[int],
-    installed_set: set[str] | None = None,
-    available_set: set[str] | None = None,
+    offered: Collection[str] | None = None,
 ) -> tuple[list[dict], list[dict]]:
     """Return (missing, installed) recommended packages for detected GPUs.
 
     Each item: {"name": str, "short": str, "section": str, "cat": str}.
     The Video page lists the same packages (_section_packages).
 
-    When *installed_set* is provided it is used directly, avoiding
-    subprocess calls via *pkg_manager* (safe for the UI thread).
-    When *available_set* is provided, missing packages that the enabled
-    repositories don't offer (e.g. lib32-* without multilib) are skipped
-    instead of being recommended and then failing to install.
+    Missing packages the enabled repositories do not offer (lib32-* without
+    multilib) are skipped, unless what those offer is unknown (None).
     """
     _init_purpose_sections()
     bundled = _MESA_BUNDLED.get(active_mesa or "stable", frozenset())
     missing: list[dict] = []
     installed: list[dict] = []
-
-    def _is_installed(name: str) -> bool:
-        if installed_set is not None:
-            return name in installed_set
-        return pkg_manager.is_package_installed(name)
 
     for section in _PURPOSE_SECTIONS:
         for pkg in section["packages"]:
@@ -552,9 +543,9 @@ def _get_recommendations(
                 "section": section["title"],
                 "cat": pkg.get("cat", ""),
             }
-            if _is_installed(name):
+            if name in installed_packages:
                 installed.append(entry)
-            elif not available_set or name in available_set:
+            elif offered is None or name in offered:
                 missing.append(entry)
 
     return missing, installed

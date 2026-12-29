@@ -2,13 +2,13 @@
 
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 from core import gpu_drivers
 from core.gpu import NvidiaChip, PciDevice
 from core.gpu_drivers import GpuDriverManager, VideoDriver, list_video_drivers
 from core.subprocess_env import CommandError
+from package_fakes import installed_list
 
 VGA = 0x030000
 INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, boot_vga=True)
@@ -111,7 +111,7 @@ class TestActions(unittest.TestCase):
         from core import base_manager, gpu, privileged
 
         manager = GpuDriverManager()
-        manager._thread_launcher = lambda target, args: target(*args)
+        manager._thread_launcher = manager._report_errors
         completed = []
         commands = []
 
@@ -139,9 +139,9 @@ class TestActions(unittest.TestCase):
             patch.object(manager, "_run_command") as root_request,
             patch.object(manager, "run_cli_command") as live_request,
             patch.object(
-                gpu_drivers.gpu,
-                "installed_packages",
-                return_value=installed,
+                gpu_drivers.pacman,
+                "installed_versions",
+                side_effect=[installed],
             ),
             patch.object(
                 gpu_drivers.gpu, "installed_kernels", return_value=["linux-big"]
@@ -265,10 +265,10 @@ class TestActions(unittest.TestCase):
     def test_unread_packages_fail_the_removal(self):
         driver = VideoDriver(name="video-nvidia", branch="current")
         manager, commands, _root, _live, completed = self._run(
-            "remove_driver", driver, installed=set()
+            "remove_driver", driver, installed=CommandError("unread")
         )
         self.assertEqual((commands, completed), ([], [False]))
-        self.assertTrue(manager.last_error_hint)
+        self.assertEqual(manager.last_error_hint, "unread")
 
     def test_vm_tools_leave_through_pamac(self):
         vm = VideoDriver(name="video-virtualmachine", packages=("open-vm-tools",))
@@ -307,7 +307,9 @@ class TestActions(unittest.TestCase):
                 patch.object(gpu_drivers.gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(manager, "_plan", return_value=plan),
                 patch.object(
-                    gpu_drivers.gpu, "installed_packages", return_value=installed
+                    gpu_drivers.pacman,
+                    "installed_versions",
+                    return_value=installed_list(installed),
                 ),
                 patch.object(
                     gpu_drivers.gpu_fallback, "persisted_reason", return_value=kept
@@ -315,7 +317,7 @@ class TestActions(unittest.TestCase):
                 patch.object(
                     manager,
                     "_repository_files",
-                    side_effect=lambda names, _output: [url(name) for name in names],
+                    side_effect=lambda names, *_: [url(name) for name in names],
                 ) as repository_files,
                 patch.object(manager, "_pamac_transaction") as transaction,
             ):
@@ -336,17 +338,28 @@ class TestActions(unittest.TestCase):
         done = []
         with (
             patch.object(manager, "_plan", return_value=plan),
-            patch.object(gpu_drivers.gpu, "installed_packages", return_value=set()),
+            patch.object(
+                gpu_drivers.pacman,
+                "installed_versions",
+                side_effect=CommandError("unread"),
+            ),
             patch.object(manager, "_pamac_transaction") as transaction,
         ):
-            manager._repair(VideoDriver("video-nvidia"), None, None, done.append)
+            manager._report_errors(
+                manager._repair,
+                (VideoDriver("video-nvidia"), None, None, done.append),
+            )
         transaction.assert_not_called()
         self.assertEqual(done, [False])
-        self.assertIn("could not be read", manager.last_error_hint)
+        self.assertEqual(manager.last_error_hint, "unread")
 
     def test_unread_packages_list_no_driver(self):
         with (
-            patch.object(gpu_drivers.gpu, "installed_packages", return_value=set()),
+            patch.object(
+                gpu_drivers.pacman,
+                "installed_versions",
+                side_effect=CommandError("unread"),
+            ),
             self.assertRaises(CommandError),
         ):
             GpuDriverManager().get_video_drivers()
@@ -354,40 +367,33 @@ class TestActions(unittest.TestCase):
     def test_repository_files_at_installed_version(self):
         cached = "/var/cache/pacman/pkg/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
         remote = "https://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
-        plain = "http://mirror.test/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
-        installed = "nvidia-utils 620.70.06-2\n"
-        # pacman -Sp line -> files given to Pamac (None: refused)
-        for listed, expected in (
-            (f"nvidia-utils 620.70.06-2 file://{cached}\n", [cached]),
-            (f"nvidia-utils 620.70.06-2 {remote}\n", [remote]),
-            (f"nvidia-utils 620.70.06-2 {plain}\n", [plain]),
-            ("nvidia-utils 620.80.01-1 https://mirror.test/x.pkg.tar.zst\n", None),
-            ("nvidia-utils 620.70.06-2 --root=/tmp/x\n", None),
-            ("", None),
+        plain = remote.replace("https", "http")
+        installed = {"nvidia-utils": "620.70.06-2"}
+        for version, location, expected in (
+            ("620.70.06-2", cached, [cached]),
+            ("620.70.06-2", remote, [remote]),
+            ("620.70.06-2", plain, [plain]),
+            ("620.80.01-1", remote, None),
+            ("620.70.06-2", "--root=/tmp/x", None),
+            (None, None, None),
         ):
-            results = [
-                SimpleNamespace(returncode=0, stdout=listed, stderr=""),
-                SimpleNamespace(returncode=0, stdout=installed, stderr=""),
-            ]
-            manager = GpuDriverManager()
+            offered = (
+                {"nvidia-utils": gpu_drivers.pacman.PackageFile(version, location)}
+                if version
+                else {}
+            )
             with (
-                patch.object(gpu_drivers.subprocess, "run", side_effect=results),
-                self.subTest(listed=listed),
+                patch.object(
+                    gpu_drivers.pacman, "repository_files", return_value=offered
+                ),
+                self.subTest(version=version, location=location),
             ):
                 self.assertEqual(
-                    manager._repository_files(["nvidia-utils"], None), expected
+                    GpuDriverManager()._repository_files(
+                        ["nvidia-utils"], installed, None
+                    ),
+                    expected,
                 )
-        # Without the installed version, no repository file counts as it.
-        results = [
-            SimpleNamespace(
-                returncode=0, stdout=f"nvidia-utils 620.70.06-2 {remote}\n", stderr=""
-            ),
-            SimpleNamespace(returncode=1, stdout="", stderr="error: database locked"),
-        ]
-        with patch.object(gpu_drivers.subprocess, "run", side_effect=results):
-            self.assertIsNone(
-                GpuDriverManager()._repository_files(["nvidia-utils"], None)
-            )
 
     def test_cli_runs_through_pkexec(self):
         manager = GpuDriverManager()

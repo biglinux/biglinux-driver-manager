@@ -31,6 +31,7 @@ import stat
 from pathlib import Path
 
 from core.base_manager import BaseManager
+from core.pacman import PackageLists, shared_lists
 from core.privileged import PKEXEC
 
 PACKAGE = "big-secureboot"
@@ -190,20 +191,17 @@ def state(
 class SecureBootManager(BaseManager):
     """Reads the state, installs or removes big-secureboot, and repairs it."""
 
-    def __init__(self, package_manager, repo_packages, **kwargs) -> None:
-        """*package_manager* answers is_package_installed(); *repo_packages*
-        returns the names the repositories offer (fetch_repo_package_set)."""
+    def __init__(self, lists: PackageLists | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
-        self._packages = package_manager
-        self._repo_packages = repo_packages
+        self._lists = lists or shared_lists()
 
     def current_state(self) -> str:
         return state(
             uefi=_EFI_DIR.is_dir(),
             # Firmware with Secure Boot has the variable, on or off.
             supported=_SECURE_BOOT_VAR.exists(),
-            available=PACKAGE in self._repo_packages(),
-            installed=self._packages.is_package_installed(PACKAGE),
+            available=PACKAGE in self._lists.repositories().packages,
+            installed=PACKAGE in self._lists.installed(),
             secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),
             trusts_shim=firmware_trusts_shim(_DB_VAR),
             free=nvram_free(_EFIVARS),

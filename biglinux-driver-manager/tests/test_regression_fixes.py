@@ -18,7 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 # Source roots
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -48,37 +48,6 @@ class TestMesaApplyIsSafe(unittest.TestCase):
             source = Path(module.__file__).read_text(encoding="utf-8")
             with self.subTest(module=module.__name__):
                 self.assertNotRegex(source, r'"-R[a-z]*c[a-z]*"')
-
-
-class TestMesaPackagesAvailable(unittest.TestCase):
-    """C1 helper: bulk package availability query."""
-
-    def _make_manager(self):
-        with patch("core.mesa_manager.get_logger"):
-            from core.mesa_manager import MesaManager
-
-            return MesaManager()
-
-    def test_returns_only_found_names(self):
-        mgr = self._make_manager()
-        fake_out = (
-            "Name            : mesa\n"
-            "Version         : 25\n"
-            "Name            : vulkan-radeon\n"
-            "Version         : 25\n"
-        )
-        with patch(
-            "core.mesa_manager.subprocess.run",
-            return_value=MagicMock(returncode=0, stdout=fake_out),
-        ):
-            found = mgr._packages_available(["mesa", "vulkan-radeon", "bogus"])
-        self.assertEqual(found, {"mesa", "vulkan-radeon"})
-
-    def test_empty_input_skips_subprocess(self):
-        mgr = self._make_manager()
-        with patch("core.mesa_manager.subprocess.run") as run:
-            self.assertEqual(mgr._packages_available([]), set())
-            run.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -184,42 +153,6 @@ class TestAnimationsEnabledHeadless(unittest.TestCase):
             self.assertFalse(accessibility.animations_enabled())
 
 
-class TestSharedPackageManager(unittest.TestCase):
-    def setUp(self):
-        from core.package_manager import PackageManager
-
-        PackageManager.reset_default()
-
-    def test_get_default_returns_singleton(self):
-        from core.package_manager import PackageManager
-
-        self.assertIs(PackageManager.get_default(), PackageManager.get_default())
-
-    def test_managers_share_default_package_manager(self):
-        from core.kernel_manager import KernelManager
-        from core.mesa_manager import MesaManager
-        from core.package_manager import PackageManager
-
-        default = PackageManager.get_default()
-        with (
-            patch("core.kernel_manager.get_logger"),
-            patch("core.mesa_manager.get_logger"),
-        ):
-            km = KernelManager()
-            mm = MesaManager()
-        self.assertIs(km.package_manager, default)
-        self.assertIs(mm.package_manager, default)
-
-    def test_explicit_injection_is_honored(self):
-        from core.kernel_manager import KernelManager
-        from core.package_manager import PackageManager
-
-        pm = PackageManager()
-        with patch("core.kernel_manager.get_logger"):
-            km = KernelManager(package_manager=pm)
-        self.assertIs(km.package_manager, pm)
-
-
 class TestDriverDatabaseCache(unittest.TestCase):
     def setUp(self):
         from core.driver_database import DriverDatabase
@@ -279,35 +212,6 @@ class TestDefaultLtsList(unittest.TestCase):
         # Keep the list sorted ascending for readability.
         as_ints = [int(v) for v in DEFAULT_LTS_VERSIONS]
         self.assertEqual(as_ints, sorted(as_ints))
-
-
-# ---------------------------------------------------------------------------
-# M6 — Public kernel module planning API
-# ---------------------------------------------------------------------------
-
-
-class TestKernelModulePlanningPublicAPI(unittest.TestCase):
-    def _make_manager(self):
-        from core.package_manager import PackageManager
-
-        PackageManager.reset_default()
-        with patch("core.kernel_manager.get_logger"):
-            from core.kernel_manager import KernelManager
-
-            return KernelManager()
-
-    def test_get_modules_for_remove_delegates(self):
-        mgr = self._make_manager()
-        with patch.object(
-            mgr,
-            "installed_modules",
-            return_value=["linux612-headers", "linux612-nvidia"],
-        ) as stub:
-            self.assertEqual(
-                mgr.installed_modules("linux612"),
-                ["linux612-headers", "linux612-nvidia"],
-            )
-            stub.assert_called_once_with("linux612")
 
 
 # ---------------------------------------------------------------------------
