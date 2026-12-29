@@ -24,6 +24,7 @@ from core.mesa_manager import MesaManager
 from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env
 from gi.repository import GLib, Gtk
+from utils.gtk_helpers import clear_box
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -222,7 +223,8 @@ class MesaSection(BaseSection):
         self._mesa_nvidia_note.set_visible(False)
         self._mesa_card_inner.append(self._mesa_nvidia_note)
 
-        # Rows will be added by _update_mesa_list
+        self._mesa_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self._mesa_card_inner.append(self._mesa_rows)
         self._mesa_card.append(self._mesa_card_inner)
         self.append(self._mesa_card)
 
@@ -360,19 +362,7 @@ class MesaSection(BaseSection):
     # ------------------------------------------------------------------
 
     def _update_mesa_list(self, drivers: list[dict]) -> None:
-        # Remove existing variant rows (keep header + help label + nvidia note)
-        while self._mesa_card_inner.get_last_child() is not None:
-            child = self._mesa_card_inner.get_last_child()
-            # Keep the first 3 children (header row + help label + nvidia note)
-            count = 0
-            c = self._mesa_card_inner.get_first_child()
-            while c is not None:
-                count += 1
-                c = c.get_next_sibling()
-            if count <= 3:
-                break
-            self._mesa_card_inner.remove(child)
-
+        clear_box(self._mesa_rows)
         drivers = _visible_mesa_variants(drivers, self._offered)
         if not drivers:
             self._mesa_card.set_visible(False)
@@ -382,7 +372,7 @@ class MesaSection(BaseSection):
 
         for driver in drivers:
             row = self._build_mesa_variant_row(driver)
-            self._mesa_card_inner.append(row)
+            self._mesa_rows.append(row)
 
     def _build_mesa_variant_row(self, driver: dict) -> Gtk.Box:
         """Build a clickable row for a Mesa driver variant inside the card."""
@@ -538,7 +528,7 @@ class MesaSection(BaseSection):
     def _build_vendor_sections(self, video_drivers: list[VideoDriver]) -> None:
         """Build sections by purpose (gaming, video, compute) + NVIDIA proprietary."""
         _init_purpose_sections()
-        self._clear_box(self._vendor_container)
+        clear_box(self._vendor_container)
         self._all_video_drivers = list(video_drivers)
         self._video_driver_rows = []
         self._nvidia_installed: VideoDriver | None = None
@@ -1177,13 +1167,3 @@ class MesaSection(BaseSection):
             reboot=False,
         )
         self._request_refresh()
-
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
-
-    @staticmethod
-    def _clear_box(box: Gtk.Box) -> None:
-        from utils.gtk_helpers import clear_box
-
-        clear_box(box)

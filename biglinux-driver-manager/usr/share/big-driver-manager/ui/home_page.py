@@ -17,6 +17,7 @@ gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
 from gi.repository import GLib, Gtk
 from utils.accessibility import animations_enabled
+from utils.gtk_helpers import clear_box
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -308,13 +309,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         vendor_names: str,
     ) -> None:
         """Show video driver recommendations on the home page."""
-        # Clear previous rows
-        child = self._rec_rows_box.get_first_child()
-        while child is not None:
-            nxt = child.get_next_sibling()
-            self._rec_rows_box.remove(child)
-            child = nxt
-
+        clear_box(self._rec_rows_box)
         total = len(missing) + len(installed)
         self._video_missing_pkgs = list(missing)
         if total == 0:
@@ -399,12 +394,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _populate_installed_revealer(self, installed: list[dict]) -> None:
         """Populate the revealer with already-installed packages."""
-        child = self._rec_installed_box.get_first_child()
-        while child is not None:
-            nxt = child.get_next_sibling()
-            self._rec_installed_box.remove(child)
-            child = nxt
-
+        clear_box(self._rec_installed_box)
         if installed:
             installed_hdr = Gtk.Label(
                 label=_("Already installed ({})").format(len(installed))
@@ -704,9 +694,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _rebuild_alerts(self) -> None:
         """Rebuild all alert cards from the alert list."""
-        while child := self._alert_box.get_first_child():
-            self._alert_box.remove(child)
-
+        clear_box(self._alert_box)
         for alert in self._alerts:
             card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
             card.add_css_class("alert-card")

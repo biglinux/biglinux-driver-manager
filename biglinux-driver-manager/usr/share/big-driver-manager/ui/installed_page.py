@@ -15,6 +15,7 @@ from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
 from core.driver_installer import DriverInstaller
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
+from utils.gtk_helpers import clear_box
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
@@ -200,11 +201,7 @@ class InstalledPage(BaseSection):
 
     def _rebuild_ui(self) -> None:
         """Rebuild the categorized list from self._groups."""
-        while True:
-            child = self._list_box.get_first_child()
-            if child is None:
-                break
-            self._list_box.remove(child)
+        clear_box(self._list_box)
         self._row_data.clear()
 
         total_installed = 0

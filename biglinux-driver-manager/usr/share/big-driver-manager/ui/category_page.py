@@ -17,6 +17,7 @@ from core.driver_installer import DriverInstaller
 from core.hardware_detect import WiredLink
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
+from utils.gtk_helpers import clear_box
 from utils.i18n import _, ngettext
 from utils.tooltip_helper import TooltipHelper, build_tooltip_body
 from utils.ui_constants import ICON_SIZE_ITEM
@@ -296,8 +297,7 @@ class CategorySection(BaseSection):
         Answers the most common Ethernet question — "do I need a driver?" —
         before the user tries installing one for an adapter that already works.
         """
-        while child := self._link_box.get_first_child():
-            self._link_box.remove(child)
+        clear_box(self._link_box)
         for link in links:
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             row.add_css_class("purpose-pkg-row")
@@ -427,11 +427,7 @@ class CategorySection(BaseSection):
     def _rebuild_list(self) -> None:
         """Rebuild the entire list from self._items."""
         self._tooltip.hide()
-        while True:
-            child = self._list_box.get_first_child()
-            if child is None:
-                break
-            self._list_box.remove(child)
+        clear_box(self._list_box)
         self._row_data.clear()
         self._brand_expanders.clear()
         self._is_grouped = False

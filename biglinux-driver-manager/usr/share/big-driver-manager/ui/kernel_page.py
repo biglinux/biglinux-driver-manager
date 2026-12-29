@@ -22,6 +22,7 @@ gi.require_version("Adw", "1")
 from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
+from utils.gtk_helpers import clear_box
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -212,7 +213,7 @@ class KernelSection(BaseSection):
         self._build_obsolete_alerts()
 
         # Installed list (excluding running)
-        self._clear_box(self._installed_list)
+        clear_box(self._installed_list)
         has_installed = len(other_installed) > 0
         self._installed_card.set_visible(has_installed)
         self._installed_list.set_visible(has_installed)
@@ -228,7 +229,7 @@ class KernelSection(BaseSection):
 
     def _build_incomplete_notice(self) -> None:
         """Say that the kernels offered are not all there are, and why."""
-        self._clear_box(self._incomplete_box)
+        clear_box(self._incomplete_box)
         self._incomplete_box.set_visible(bool(self._repository_errors))
         if not self._repository_errors:
             return
@@ -276,7 +277,7 @@ class KernelSection(BaseSection):
 
     def _build_running_card(self, running: dict | None) -> None:
         """Build the prominent running kernel card with gradient style."""
-        self._clear_box(self._running_box)
+        clear_box(self._running_box)
         if not running:
             self._running_box.set_visible(False)
             return
@@ -360,7 +361,7 @@ class KernelSection(BaseSection):
 
     def _build_obsolete_alerts(self) -> None:
         """Build alert cards for obsolete kernels."""
-        self._clear_box(self._obsolete_box)
+        clear_box(self._obsolete_box)
         obsolete = self._obsolete_kernels
         has_obsolete = len(obsolete) > 0
         self._obsolete_box.set_visible(has_obsolete)
@@ -534,7 +535,7 @@ class KernelSection(BaseSection):
 
     def _build_available_groups(self, available: list[dict]) -> None:
         """Build available kernels grouped by type, each in a styled card."""
-        self._clear_box(self._available_container)
+        clear_box(self._available_container)
         if not available:
             self._available_container.set_visible(False)
             return
@@ -986,9 +987,3 @@ class KernelSection(BaseSection):
         img = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, _ROW_ICONS[key]))
         img.set_pixel_size(ICON_SIZE_ITEM)
         return img
-
-    @staticmethod
-    def _clear_box(box: Gtk.Box) -> None:
-        from utils.gtk_helpers import clear_box
-
-        clear_box(box)
