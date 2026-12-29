@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/build-package.yml"><img src="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/build-package.yml/badge.svg" alt="Build package"></a>
+  <a href="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/ci.yml"><img src="https://github.com/biglinux/biglinux-driver-manager/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
   <a href="biglinux-driver-manager/LICENSE"><img src="https://img.shields.io/badge/Interface-MIT-blue.svg" alt="Interface: MIT"></a>
   <a href="big-driver-manager-cli/LICENSE"><img src="https://img.shields.io/badge/CLI-GPL--3.0--or--later-blue.svg" alt="CLI: GPL-3.0-or-later"></a>
 </p>

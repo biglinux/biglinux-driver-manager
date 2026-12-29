@@ -1,28 +1,4 @@
 #!/bin/bash
-# Wrapper to execute Big Driver Manager GUI.
-# Resolves the install directory: /usr/share, or the dev tree.
-
-set -o pipefail
-
-find_install_dir() {
-    if [[ -e /usr/share/big-driver-manager ]]; then
-        printf '%s\n' /usr/share/big-driver-manager
-        return 0
-    fi
-
-    local self_dir
-    self_dir="$(dirname "$(readlink -f "$0")")"
-    if [[ -e "${self_dir}/../share/big-driver-manager" ]]; then
-        printf '%s\n' "${self_dir}/../share/big-driver-manager"
-        return 0
-    fi
-
-    return 1
-}
-
-BIG_DRIVER_MANAGER_DIR="$(find_install_dir)" || {
-    echo "big-driver-manager: installation directory not found" >&2
-    exit 1
-}
-
-exec python3 "${BIG_DRIVER_MANAGER_DIR}/main.py" "$@"
+# Opens the interface of this same tree: a checkout never runs the installed one.
+self=$(readlink -f "$0")
+exec /usr/bin/python3 "${self%/bin/*}/share/big-driver-manager/main.py" "$@"

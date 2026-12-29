@@ -11,8 +11,10 @@ from __future__ import annotations
 import configparser
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
@@ -575,46 +577,21 @@ class TestShellScriptsValid(unittest.TestCase):
         self.assertIn("MAX_CONCURRENT", text)
 
 
-class TestBinWrapperHandlesMissingInstall(unittest.TestCase):
-    """M8: the bash wrapper resolves install dir without brace-range hacks."""
-
-    def test_find_install_dir_returns_dev_tree_fallback(self):
-        """When nothing is installed system-wide the wrapper uses ../share."""
-        import tempfile
-
-        with tempfile.TemporaryDirectory() as td:
-            td_path = Path(td)
-            bin_dir = td_path / "usr" / "bin"
-            share_dir = td_path / "usr" / "share" / "big-driver-manager"
-            bin_dir.mkdir(parents=True)
-            share_dir.mkdir(parents=True)
-            wrapper = bin_dir / "big-driver-manager"
-            wrapper.write_text(
-                (REPO_ROOT / "usr" / "bin" / "big-driver-manager").read_text(
-                    encoding="utf-8"
-                ),
-                encoding="utf-8",
+class TestLauncher(unittest.TestCase):
+    def test_opens_the_interface_of_its_tree(self):
+        with tempfile.TemporaryDirectory() as t:
+            launcher = Path(t, "usr/bin/big-driver-manager")
+            main = Path(t, "usr/share/big-driver-manager/main.py")
+            launcher.parent.mkdir(parents=True)
+            main.parent.mkdir(parents=True)
+            shutil.copy(REPO_ROOT / "usr/bin/big-driver-manager", launcher)
+            main.write_text("import sys; print(__file__, *sys.argv[1:])")
+            link = Path(t, "launcher")
+            link.symlink_to(launcher)
+            result = subprocess.run(
+                [link, "page"], capture_output=True, text=True, check=True
             )
-            wrapper.chmod(0o755)
-            # We source the script (no ``exec`` runs) and invoke only the
-            # helper function. This also covers the defensive `set -o pipefail`.
-            probe = subprocess.run(
-                [
-                    "bash",
-                    "-c",
-                    # Rewrite the exec line out so sourcing is safe.
-                    f"source <(sed 's/^exec /true /' {wrapper}); find_install_dir",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=10,
-                check=False,
-            )
-            self.assertEqual(probe.returncode, 0, msg=probe.stderr)
-            # The probe prints the install directory on stdout; we require
-            # that it points somewhere usable.
-            resolved = probe.stdout.strip().splitlines()[-1]
-            self.assertTrue(resolved, "find_install_dir produced no output")
+            self.assertEqual(result.stdout.split(), [str(main), "page"])
 
 
 # ---------------------------------------------------------------------------

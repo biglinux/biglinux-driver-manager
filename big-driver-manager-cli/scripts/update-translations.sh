@@ -55,4 +55,4 @@ for tag in ("description", "message"):
     )
 policy.write_text(text, encoding="utf-8")
 PY
-echo "updated: locale/$domain.pot, $(ls locale/*.po | wc -l) catalogs, $policy"
+echo "updated: locale/$domain.pot, the catalogs and $policy"
