@@ -138,11 +138,14 @@ PURPOSES = (
         "bkm-compute",
         "edge-yellow",
         (
-            VideoPackage(
-                "opencl-nvidia",
-                _("OpenCL for NVIDIA: Blender, GIMP, Darktable"),
-                _NVIDIA,
-                _COMPUTE,
+            *(
+                VideoPackage(
+                    branch.opencl,
+                    _("OpenCL for NVIDIA: Blender, GIMP, Darktable"),
+                    _NVIDIA,
+                    _COMPUTE,
+                )
+                for branch in nvidia_branches.BRANCHES.values()
             ),
             VideoPackage(
                 "opencl-mesa",
@@ -213,7 +216,10 @@ _VARIANT_PACKAGES = {
     "tkg-git": _TKG_PACKAGES,
 }
 
-_NEEDS_NVIDIA_DRIVER = frozenset({"libva-nvidia-driver", "cuda", "opencl-nvidia"})
+_NEEDS_NVIDIA_DRIVER = frozenset({"libva-nvidia-driver", "cuda"})
+_NVIDIA_OPENCL = {
+    branch.opencl: name for name, branch in nvidia_branches.BRANCHES.items()
+}
 
 
 def _intel_generations(cards: Iterable[GraphicsCard]) -> frozenset[int]:
@@ -229,8 +235,8 @@ class VideoSetup:
 
     vendors: frozenset[str]
     intel_generations: frozenset[int]
-    # The NVIDIA card runs the proprietary driver, not Nouveau.
-    nvidia_driver: bool
+    # Of the proprietary driver installed, None with Nouveau.
+    nvidia_branch: str | None
     mesa_variant: str
     installed: Collection[str]
     # What the repositories have, None when they were not read whole.
@@ -246,7 +252,7 @@ class VideoSetup:
         return cls(
             frozenset(card.vendor for card in cards),
             _intel_generations(cards),
-            nvidia_branches.installed_branch(installed) is not None,
+            nvidia_branches.installed_branch(installed),
             mesa_variants.active(installed),
             installed,
             offered,
@@ -265,12 +271,14 @@ class VideoSetup:
         name, intel = package.name, self.intel_generations
         if not package.vendors & self.vendors:
             return False
+        if name in _NVIDIA_OPENCL:
+            return self.nvidia_branch == _NVIDIA_OPENCL[name]
         if name in _NEEDS_NVIDIA_DRIVER:
-            return self.nvidia_driver
+            return self.nvidia_branch is not None
         if name == "vulkan-nouveau":
-            return not self.nvidia_driver
+            return self.nvidia_branch is None
         if name == "libva-mesa-driver":
-            return "amd" in self.vendors or not self.nvidia_driver
+            return "amd" in self.vendors or self.nvidia_branch is None
         if intel and name == "intel-media-driver":
             return max(intel) >= 8
         if intel and name == "libva-intel-driver":

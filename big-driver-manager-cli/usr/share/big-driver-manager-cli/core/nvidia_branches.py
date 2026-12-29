@@ -48,6 +48,7 @@ class DriverBranch:
     open_module: str | None
     dkms: str
     open_dkms: str | None
+    opencl: str  # works only with the module of its own version
     wayland: bool
 
     def flavor(self, open_module: bool) -> tuple[str, str]:
@@ -58,9 +59,7 @@ class DriverBranch:
         return self.module, self.dkms
 
 
-# Oldest last: when chips disagree, the oldest branch any of them needs wins,
-# because a newer driver dropped those chips while the older one still drives
-# the newer chips.
+# Newest first: choose_nvidia takes the first that drives every chip.
 BRANCHES: dict[str, DriverBranch] = {
     "current": DriverBranch(
         "current",
@@ -70,6 +69,7 @@ BRANCHES: dict[str, DriverBranch] = {
         "nvidia-open",
         "nvidia-dkms",
         "nvidia-open-dkms",
+        "opencl-nvidia",
         True,
     ),
     "580xx": DriverBranch(
@@ -80,6 +80,7 @@ BRANCHES: dict[str, DriverBranch] = {
         "nvidia-580xx-open",
         "nvidia-580xx-dkms",
         "nvidia-580xx-open-dkms",
+        "opencl-nvidia-580xx",
         True,
     ),
     "470xx": DriverBranch(
@@ -90,6 +91,7 @@ BRANCHES: dict[str, DriverBranch] = {
         None,
         "nvidia-470xx-dkms",
         None,
+        "opencl-nvidia-470xx",
         # 470 has no GBM: GNOME and Plasma fall back to their X11 session.
         False,
     ),

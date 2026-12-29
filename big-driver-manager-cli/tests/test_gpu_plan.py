@@ -17,6 +17,7 @@ from gpu_fakes import (
     FERMI,
     INTEL,
     KEPLER,
+    KERNELS,
     PASCAL,
     VGA,
     plan_for,
@@ -254,6 +255,32 @@ class TestPlan(unittest.TestCase):
             gpu_plan.packages_to_replace(plan, installed, ["linux-big"]),
             (["linux-big-nvidia"], set()),
         )
+
+    def test_opencl_follows_the_branch(self):
+        """The NVIDIA library that OpenCL programs use has to match the module."""
+        both = repo("opencl-nvidia", "opencl-nvidia-580xx")
+        # card, OpenCL package installed, repositories -> to install, to remove
+        for card, installed, offered, install, remove in (
+            (PASCAL, "opencl-nvidia", both, ["opencl-nvidia-580xx"], ["opencl-nvidia"]),
+            (
+                ADA,
+                "opencl-nvidia-580xx",
+                both,
+                ["opencl-nvidia"],
+                ["opencl-nvidia-580xx"],
+            ),
+            (ADA, "opencl-nvidia", both, ["opencl-nvidia"], []),
+            (ADA, "mesa", both, [], []),
+            # Nothing to put in its place.
+            (KEPLER, "opencl-nvidia", both, [], []),
+        ):
+            with self.subTest(card=card.device, installed=installed):
+                plan = plan_for([card], repo=offered, installed={installed})
+                self.assertEqual([p for p in plan.install if "opencl" in p], install)
+                self.assertEqual(
+                    gpu_plan.packages_to_replace(plan, {installed}, KERNELS),
+                    (remove, set()),
+                )
 
     def test_essential_missing(self):
         plan = build_plan([ADA], ["linux-big", "linux72-comm"], REPO, chips=CHIPS)

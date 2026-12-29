@@ -179,6 +179,11 @@ def _choose_branch(
     return choice
 
 
+def _opencl_packages(installed: Collection[str]) -> list[str]:
+    names = (branch.opencl for branch in nvidia_branches.BRANCHES.values())
+    return [name for name in names if name in installed]
+
+
 def _nvidia_packages(
     plan: GpuPlan, repo: Collection[str], metas: list[str], installed: Collection[str]
 ) -> list[str]:
@@ -190,6 +195,8 @@ def _nvidia_packages(
     # dropped from under Steam and other 32-bit programs.
     if all(name in repo or name in installed for name in branch.lib32):
         packages += branch.lib32
+    if branch.opencl in repo and _opencl_packages(installed):
+        packages.append(branch.opencl)
     module, dkms = branch.flavor(choice.open_module)
     packages += _kernel_module_packages(
         plan.kernels, module, dkms, repo, plan, metas, installed
@@ -346,6 +353,8 @@ def packages_to_replace(
         # multilib repository is gone is wanted, not something to remove).
         keep = set(plan.install) | set(plan.wanted)
         installed_now = nvidia_branches.installed_nvidia_packages(installed, kernels)
+        if plan.branch.opencl in keep:
+            installed_now += _opencl_packages(installed)
         return [p for p in installed_now if p not in keep], set()
     packages = nvidia_branches.nvidia_removal(installed, kernels)
     if not packages:
