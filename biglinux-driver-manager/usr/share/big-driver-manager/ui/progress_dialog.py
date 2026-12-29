@@ -91,6 +91,7 @@ class ProgressDialog(Adw.Dialog):
                 min_content_height=200, max_content_height=280, child=self._output
             ),
         )
+        self._details.connect("notify::expanded", self._fit_height)
         content.append(self._details)
 
         self._close = Gtk.Button(
@@ -106,6 +107,10 @@ class ProgressDialog(Adw.Dialog):
                 child=content,
             )
         )
+
+    def _fit_height(self, *_args) -> None:
+        """A dialog keeps the height it opened with until told to measure."""
+        self.set_content_height(-1)
 
     def _take_focus(self) -> None:
         """Without a focus here, Escape reaches the window behind."""
@@ -138,12 +143,17 @@ class ProgressDialog(Adw.Dialog):
         self._details.set_expanded(False)
         self._close.set_visible(False)
         self._state.set_visible_child_name("running")
+        self._fit_height()
         self.present(self._parent)
         self.add_tick_callback(self._on_first_frame)
 
     def set_status(self, text: str) -> None:
         """What the operation is doing now; callable from any thread."""
-        GLib.idle_add(self._status.set_text, text)
+        GLib.idle_add(self._show_status, text)
+
+    def _show_status(self, text: str) -> None:
+        self._status.set_text(text)
+        self._fit_height()
 
     def append_terminal_output(self, text: str) -> None:
         """Callable from any thread."""
@@ -179,4 +189,5 @@ class ProgressDialog(Adw.Dialog):
         self._status.set_text(message)
         self.update_property([Gtk.AccessibleProperty.LABEL], [message])
         self._close.set_visible(True)
+        self._fit_height()
         self._take_focus()

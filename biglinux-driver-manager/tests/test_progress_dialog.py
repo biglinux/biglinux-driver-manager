@@ -75,6 +75,23 @@ class TestProgressDialog(WindowTest):
                 self.answer("Close")
                 self.assertIsNone(self.dialog())
 
+    def test_shows_all_of_what_it_says(self):
+        """A dialog keeps the height it opened with unless told to change it."""
+        content = self.progress.get_child()
+
+        def hidden() -> int:
+            settle()
+            width, height = content.get_width(), content.get_height()
+            return content.measure(Gtk.Orientation.VERTICAL, width).natural - height
+
+        self.assertEqual(hidden(), 0)
+        self.details().set_expanded(True)
+        self.assertEqual(hidden(), 0)
+        self.progress.set_status("Continue in the Pamac window. " * 5)
+        self.assertEqual(hidden(), 0)
+        self.progress.show_error("The result\n\nThe reason")
+        self.assertEqual(hidden(), 0)
+
     def test_the_status_changes_while_it_runs(self):
         self.progress.set_status("Continue in the Pamac window")
         settle()
