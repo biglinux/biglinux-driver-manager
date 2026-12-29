@@ -1,34 +1,25 @@
-# Hebrew translations for big-driver-manager-cli package.
-# Copyright (C) 2026 THE big-driver-manager-cli'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the big-driver-manager-cli package.
-# Automatically generated, 2026.
-#
+# Hebrew translations for big-driver-manager-cli.
+# This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-23 23:50-0300\n"
-"PO-Revision-Date: 2026-10-20 00:31-0300\n"
-"Last-Translator: AI-assisted translation\n"
-"Language-Team: none\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Hebrew\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? "
+"2 : 3);\n"
 
 #: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: שגיאה: %(message)s\n"
-
-#: locale/extra_msgids.py
-msgid "Authentication is required to set up graphics drivers"
-msgstr "נדרש אימות כדי להגדיר את מנהלי ההתקנים הגרפיים"
-
-#: locale/extra_msgids.py
-msgid "Set up graphics drivers and hardware configurations"
-msgstr "הגדרת מנהלי התקנים גרפיים ותצורות חומרה"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -131,10 +122,6 @@ msgid "graphics cards and their drivers"
 msgstr "כרטיסי מסך ומנהלי ההתקנים שלהם"
 
 #: usr/bin/big-driver-manager-cli
-msgid "install or remove an mhwd configuration"
-msgstr "התקנה או הסרה של תצורת mhwd"
-
-#: usr/bin/big-driver-manager-cli
 msgid "install packages from the repositories"
 msgstr "התקנת חבילות מהמאגרים"
 
@@ -149,10 +136,6 @@ msgstr "התקנה מחדש של חבילות שכבר מותקנות"
 #: usr/bin/big-driver-manager-cli
 msgid "remove packages"
 msgstr "הסרת חבילות"
-
-#: usr/bin/big-driver-manager-cli
-msgid "replace a conflicting configuration"
-msgstr "החלפת תצורה מתנגשת"
 
 #: usr/bin/big-driver-manager-cli
 msgid "show the version and exit"
@@ -170,43 +153,7 @@ msgstr "מנהלי ההתקנים שמחשב זה צריך"
 msgid "which GPU draws the screen"
 msgstr "איזה GPU מצייר את המסך"
 
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
-msgstr "NVIDIA {branch} אינו תומך ב-GPU זה (תואמים: {compatible})"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr "NVIDIA {} אינו תומך ב-Wayland ולא מותקנת הפעלת X11: נשאר nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} אינו תומך ב-Wayland: יש להשתמש בהפעלת X11"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-msgid "no NVIDIA GPU in this machine"
-msgstr "אין GPU של NVIDIA במחשב זה"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "no {module} package for {kernels}: building it with {dkms}"
-msgstr "אין חבילת {module} עבור {kernels}: בונה אותה עם {dkms}"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "אין"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "{}: no supported NVIDIA driver, keeping nouveau"
-msgstr "{}: אין מנהל התקן נתמך של NVIDIA, נשאר nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
 "A file SDDM reads after the software settings sets GreeterEnvironment; "
 "SDDM's login screen keeps the hardware driver."
@@ -214,22 +161,60 @@ msgstr ""
 "קובץ ש-SDDM קורא אחרי הגדרות התוכנה מגדיר את GreeterEnvironment; מסך הכניסה "
 "של SDDM נשאר עם מנהל ההתקן של החומרה."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"לאחת הליבות עדיין אין מודול מנהל התקן של NVIDIA; היא תופעל ללא מנהל ההתקן של "
-"NVIDIA."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr "בניית ה-initramfs מחדש נכשלה; לא תתבצע הפעלה מחדש לאותו מצב."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
+msgstr "בניית ה-initramfs מחדש נכשלה; ייתכן ש-NVIDIA ייטען שוב באתחול הבא."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting once to start with nouveau"
+msgstr "מפעיל מחדש פעם אחת כדי להתחיל עם nouveau"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting the login screen with software rendering"
+msgstr "מסך הכניסה מופעל מחדש בעיבוד תוכנה"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
-"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
-"without acceleration, at the resolution the computer starts with. Repairing "
-"undoes that setting."
+"The NVIDIA driver still loads after it was blocked; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the driver from a text "
+"console."
 msgstr ""
-"הגדרה מסוימת מכבה את ה-mode setting של מנהל ההתקן של NVIDIA, ולכן המסך מצויר "
-"ללא האצה, ברזולוציה שבה המחשב עולה. התיקון מבטל את ההגדרה הזו."
+"מנהל ההתקן של NVIDIA עדיין נטען למרות שנחסם; לא תתבצע הפעלה מחדש נוספת. יש "
+"לבנות מחדש את ה-initramfs (mkinitcpio -P) או להסיר את מנהל ההתקן ממסוף טקסט."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"לא ניתן לפרוק את מודולי NVIDIA; יש להפעיל מחדש ולבחור ברשומת האתחול ללא "
+"מנהלי התקנים קנייניים."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr "מנהל התצוגה נכשל זמן רב לאחר האתחול, לא בזמן שמנהל ההתקן הופעל"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr "מסך הכניסה לא הופיע גם בעיבוד תוכנה; הוא לא יופעל מחדש שוב."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "נכתב: {}"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau לא השתלט על ה-GPU של NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -238,61 +223,8 @@ msgid "ACTION"
 msgstr "פעולה"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Commented out line {line} of {path}"
-msgstr "שורה {line} ב-{path} הפכה להערה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "לא ניתן להחזיר: {}. התקינו אותן שוב עם pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Downloading the drivers failed."
-msgstr "הורדת מנהלי ההתקנים נכשלה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
-"leaves behind. Repair the driver to install them again."
-msgstr ""
-"חסרים קבצים מקושחת ה-GPU של מנהל ההתקן של NVIDIA, מה שקורה אחרי עדכון פגום. "
-"תקנו את מנהל ההתקן כדי להתקין אותם מחדש."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "מצב GPU: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "GPU status"
-msgstr "מצב GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics"
-msgstr "גרפיקה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics drivers ready."
-msgstr "מנהלי ההתקנים הגרפיים מוכנים."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Hybrid"
-msgstr "היברידי"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Inside a chroot: the graphics settings stay as they are."
 msgstr "בתוך chroot: הגדרות הגרפיקה נשארות כפי שהן."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Install"
-msgstr "התקנה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "ניתן להתקין אותו עם: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -302,17 +234,8 @@ msgid ""
 "them."
 msgstr ""
 "מתקין את מנהלי ההתקנים שהמחשב הזה צריך. במערכת מותקנת Pamac מתקין אותם ושואל "
-"במסוף, ולאחר מכן קובצי המערכת מוגדרים כמנהל; במדיה חיה ועם --root או --"
-"pmconfig, pacman מתקין אותם."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "התקנת מנהלי ההתקנים נכשלה (קוד יציאה של Pamac: {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Installing the drivers failed."
-msgstr "התקנת מנהלי ההתקנים נכשלה."
+"במסוף, ולאחר מכן קובצי המערכת מוגדרים בהרשאות מנהל; במדיה חיה ועם --root או "
+"--pmconfig, pacman מתקין אותם."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -321,282 +244,8 @@ msgid "JSON output"
 msgstr "פלט JSON"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Kept the previous file as {}"
-msgstr "הקובץ הקודם נשמר בשם {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Kernels"
-msgstr "גרעינים"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Mode"
-msgstr "מצב"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA GPU"
-msgstr "GPU של NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA מצייר את המסך (הפעלות Xorg)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver"
-msgstr "מנהל התקן NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver did not start"
-msgstr "מנהל ההתקן של NVIDIA לא הופעל"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver without display control"
-msgstr "מנהל ההתקן של NVIDIA ללא שליטה בתצוגה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA mode setting turns on at the next boot."
-msgstr "ה-mode setting של NVIDIA יופעל באתחול הבא."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
-msgstr ""
-"NVIDIA עדיין נטען למרות שהחלופה חוסמת אותו; לא תתבצע הפעלה מחדש נוספת. יש "
-"לבנות מחדש את ה-initramfs (mkinitcpio -P) או להסיר את מנהל ההתקן של NVIDIA "
-"ממסוף טקסט."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA turned off"
-msgstr "NVIDIA כבוי"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA GPU in this computer: nothing to set up."
-msgstr "אין GPU של NVIDIA במחשב זה: אין מה להגדיר."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "לא מותקן מנהל התקן קנייני של NVIDIA: ההגדרות שלו הוסרו."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No administrator setting turns NVIDIA mode setting off."
-msgstr "אין הגדרת מנהל מערכת שמכבה את ה-mode setting של NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No video driver"
-msgstr "אין מנהל התקן לווידאו"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"לא נטען מנהל התקן לווידאו: המסך משתמש בווידאו הבסיסי של המחשב, ברזולוציה "
-"קבועה וללא האצה. יש להשתמש במנהל מנהלי ההתקנים כדי להתקין אחד."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Not in the repositories"
-msgstr "לא במאגרים"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Reading the offline repository failed."
-msgstr "קריאת המאגר הלא מקוון נכשלה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed."
-msgstr "בניית ה-initramfs מחדש נכשלה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr "בניית ה-initramfs מחדש נכשלה; לא תתבצע הפעלה מחדש לאותו מצב."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr "בניית ה-initramfs מחדש נכשלה; ייתכן ש-NVIDIA ייטען שוב באתחול הבא."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {}"
-msgstr "הוסר: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "הוסר: {} (חלופת nouveau)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "הסרת מנהל ההתקן של NVIDIA נכשלה (קוד יציאה של Pamac: {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the NVIDIA driver failed."
-msgstr "הסרת מנהל ההתקן של NVIDIA נכשלה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "הסרת מנהל ההתקן המותקן של NVIDIA נכשלה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "מחליף: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting once to start with nouveau"
-msgstr "מפעיל מחדש פעם אחת כדי להתחיל עם nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting the login screen with software rendering"
-msgstr "מסך הכניסה מופעל מחדש בעיבוד תוכנה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "משחזר את מנהל ההתקן הקודם של NVIDIA ממטמון החבילות"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver did not start on this boot. Repairing installs the driver "
-"this card needs again; a restart shows whether it starts."
-msgstr ""
-"מנהל ההתקן של NVIDIA לא הופעל באתחול הזה. התיקון מתקין מחדש את מנהל ההתקן "
-"שהכרטיס הזה צריך; הפעלה מחדש תראה אם הוא מופעל."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver failed in this live session: installing the open source "
-"drivers"
-msgstr ""
-"מנהל ההתקן של NVIDIA נכשל בהפעלה החיה הזו: מתקין את מנהלי ההתקנים בקוד פתוח"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver module and its libraries are different versions, which an "
-"interrupted update leaves behind. Repair the driver to install matching ones."
-msgstr ""
-"מודול מנהל ההתקן של NVIDIA והספריות שלו בגרסאות שונות, מה שקורה אחרי עדכון "
-"שנקטע. תקנו את מנהל ההתקן כדי להתקין גרסאות תואמות."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"לא ניתן לפרוק את מודולי NVIDIA; יש להפעיל מחדש ולבחור ברשומת האתחול ללא "
-"מנהלי התקנים קנייניים."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-"
-"drivers gpu remove'."
-msgstr ""
-"מנהל ההתקן הקנייני של NVIDIA מותקן: יש להסיר אותו קודם באמצעות 'big-drivers "
-"gpu remove'."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "מנהל ההתקן הקנייני של NVIDIA אינו מותקן"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr "מנהל התצוגה נכשל זמן רב לאחר האתחול, לא בזמן שמנהל ההתקן הופעל"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The initramfs is not rebuilt here"
-msgstr "ה-initramfs אינו נבנה מחדש כאן"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
-"(mkinitcpio -P)."
-msgstr ""
-"ה-initramfs של {} עדיין מכיל את ההגדרות שהוסרו: יש לבנות אותו מחדש שם "
-"(mkinitcpio -P)."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "לא ניתן להגדיר את מנהל ההתקן המותקן של NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "לא ניתן היה לקרוא את החבילות המותקנות; דבר לא שונה."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
-"boot loader's settings."
-msgstr ""
-"שורת הפקודה של הליבה מכבה את ה-mode setting של NVIDIA ({}): הסירו אותו "
-"בהגדרות מנהל האתחול."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
-msgstr "מסך הכניסה לא הופיע גם בעיבוד תוכנה; הוא לא יופעל מחדש שוב."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
-"without its driver. Repair the driver to install it."
-msgstr ""
-"בליבה הפועלת אין מודול מנהל התקן של NVIDIA, ולכן כרטיס ה-NVIDIA עובד בלי "
-"מנהל ההתקן שלו. תקנו את מנהל ההתקן כדי להתקין אותו."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
-msgstr ""
-"מנהל ההתקן של הווידאו לא עלה, ולכן המסך מצויר ללא האצה ועלול להיות איטי. יש "
-"להשתמש במנהל מנהלי ההתקנים כדי לתקן זאת."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"החבילות האלה צריכות את מנהל ההתקן של NVIDIA: {packages}. יש להסיר אותן קודם, "
-"או להשאיר את NVIDIA {branch} עם --nvidia-branch {branch}."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "נדרשות הרשאות מנהל."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "משתמש ב-nouveau במקום מנהל ההתקן של NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Video in safe mode"
-msgstr "וידאו במצב בטוח"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Virtual machine"
-msgstr "מכונה וירטואלית"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "נכתב: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "boot display"
-msgstr "תצוגת אתחול"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -607,7 +256,7 @@ msgstr ""
 "chroot של מערכת אחרת)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "choose which GPU drives a hybrid machine"
+msgid "choose which GPU a hybrid machine uses"
 msgstr "בחירת ה-GPU שמפעיל מחשב היברידי"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -632,60 +281,21 @@ msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree משורת הפקודה של הליבה (מדיה חיה)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "graphics drivers (replaces mhwd)"
-msgstr "מנהלי התקנים גרפיים (מחליף את mhwd)"
+msgid "graphics drivers and GPU modes"
+msgstr "מנהלי התקנים גרפיים ומצבי GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "install the drivers this machine needs"
 msgstr "התקנת מנהלי ההתקנים שמחשב זה צריך"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgid ""
+"instead of the recommended NVIDIA driver (must be able to drive the GPU)"
 msgstr "במקום מנהל ההתקן המומלץ של NVIDIA (חייב לתמוך ב-GPU)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "name what is wrong with the video this boot (login notice)"
-msgstr "ציון מה לא תקין בווידאו באתחול הזה (הודעה בכניסה)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no"
-msgstr "לא"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no display controller"
-msgstr "אין בקר תצוגה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no driver"
-msgstr "אין מנהל התקן"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not installed"
-msgstr "לא מותקן"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not set"
-msgstr "לא הוגדר"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nothing"
-msgstr "כלום"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nouveau did not take the NVIDIA GPU."
-msgstr "nouveau לא השתלט על ה-GPU של NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
-"the next boot"
-msgstr ""
-"nouveau מפעיל את ה-GPU של NVIDIA בהפעלה הזו: מנהל ההתקן של NVIDIA ישתלט עליו "
-"באתחול הבא"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "open kernel module"
-msgstr "מודול ליבה פתוח"
+msgstr "ציון מה לא תקין בתצוגה באתחול הזה (הודעה בכניסה)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open source drivers only"
@@ -694,14 +304,6 @@ msgstr "מנהלי התקנים בקוד פתוח בלבד"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "תצורת pacman, למשל המאגר הלא מקוון של המדיה החיה"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "pacman could not check what removing the NVIDIA driver breaks."
-msgstr "pacman לא הצליח לבדוק מה הסרת מנהל ההתקן של NVIDIA תשבור."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "proprietary kernel module"
-msgstr "מודול ליבה קנייני"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "recorded GPU mode and hardware"
@@ -732,37 +334,61 @@ msgid "target system (installer)"
 msgstr "מערכת היעד (תוכנית ההתקנה)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "ה-GPU המשולב מצייר את המסך, NVIDIA לפי דרישה (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
 msgstr "אזהרה על ליבות ללא מודול NVIDIA שלהן (וו של pacman)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "yes"
-msgstr "כן"
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA driver"
+msgstr "מנהל התקן NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "מנהל התקן NVIDIA {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"הגדרת מנהל ההתקן הגרפי נכשלה: יש להריץ 'big-drivers gpu configure' כמנהל כדי "
+"להשלים."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Setting up the graphics driver…"
+msgstr "מתבצעת הגדרה של מנהל ההתקן הגרפי…"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "The repositories did not list the driver's packages."
+msgstr "המאגרים לא הציגו את החבילות של מנהל ההתקן."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 #, python-brace-format
 msgid ""
-"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
-"package, so it is left as it is."
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
 msgstr ""
-"{path} מכבה את ה-mode setting של NVIDIA בשורה {line}; הקובץ שייך לחבילה, "
-"ולכן הוא נשאר כפי שהוא."
+"במאגרים יש גרסאות חדשות יותר של {}: יש לעדכן קודם את המערכת ואז לתקן את מנהל "
+"ההתקן."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Virtual machine guest tools"
+msgstr "כלי אורח למכונה וירטואלית"
+
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
-msgid "{} could not be enabled"
-msgstr "לא ניתן להפעיל את {}"
+msgid "Removed {}"
+msgstr "הוסר: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{}: נכשל; ייטען באתחול הבא"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -771,15 +397,93 @@ msgstr ""
 "{}, ו-module_blacklist= בשורת הפקודה של הליבה חוסם את nouveau: אין מנהל התקן "
 "ל-GPU של NVIDIA באתחול זה"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: חוזר ל-nouveau, מנהל ההתקן בקוד פתוח עבור NVIDIA"
 
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "לא ניתן להחזיר: {}. יש להתקין אותן שוב עם pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Downloading the drivers failed."
+msgstr "הורדת מנהלי ההתקנים נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "Graphics drivers ready."
+msgstr "מנהלי ההתקנים הגרפיים מוכנים."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "התקנת מנהלי ההתקנים נכשלה (קוד יציאה של Pamac: {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Installing the drivers failed."
+msgstr "התקנת מנהלי ההתקנים נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Reading the offline repository failed."
+msgstr "קריאת המאגר הלא מקוון נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "הסרת מנהל ההתקן של NVIDIA נכשלה (קוד יציאה של Pamac: {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "הסרת מנהל ההתקן של NVIDIA נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "הסרת מנהל ההתקן המותקן של NVIDIA נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "מחליף: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "משחזר את מנהל ההתקן הקודם של NVIDIA ממטמון החבילות"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"מנהל ההתקן של NVIDIA נכשל בהפעלה החיה הזו: מתקין את מנהלי ההתקנים בקוד פתוח"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"מנהל ההתקן הקנייני של NVIDIA מותקן: יש להסיר אותו קודם באמצעות 'big-drivers "
+"gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "מנהל ההתקן הקנייני של NVIDIA אינו מותקן"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"החבילות האלה צריכות את מנהל ההתקן של NVIDIA: {packages}. יש להסיר אותן קודם, "
+"או להשאיר את NVIDIA {branch} עם --nvidia-branch {branch}."
+
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in /etc/lightdm/"
+"instead of this mode's script: move that line into a file in /etc/lightdm/"
 "lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf מגדיר display-setup-script, ש-LightDM מריץ במקום "
@@ -799,21 +503,197 @@ msgstr ""
 "נשאר על המסך"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "יש לבנות מחדש את ה-initramfs (mkinitcpio -P)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "מצב GPU לא ידוע: {mode} (יש להשתמש ב-{modes})"
 
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr "NVIDIA {} אינו תומך ב-Wayland ולא מותקנת הפעלת X11: נשאר nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} אינו תומך ב-Wayland: יש להשתמש בהפעלת X11"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "אין GPU של NVIDIA במחשב זה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "אין חבילת {module} עבור {kernels}: בונה אותה עם {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: אין מנהל התקן נתמך של NVIDIA, נשאר nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "GPU status"
+msgstr "מצב GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Graphics"
+msgstr "גרפיקה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Hybrid"
+msgstr "היברידי"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "התקנה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "ליבות"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Mode"
+msgstr "מצב"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA GPU"
+msgstr "GPU של NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA מצייר את המסך (הפעלות Xorg)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA כבוי"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Not in the repositories"
+msgstr "לא במאגרים"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "משתמש ב-nouveau במקום מנהל ההתקן של NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Virtual machine"
+msgstr "מכונה וירטואלית"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no"
+msgstr "לא"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no display controller"
+msgstr "אין בקר תצוגה"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no driver"
+msgstr "אין מנהל התקן"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+msgid "none"
+msgstr "אין"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not installed"
+msgstr "לא מותקן"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not set"
+msgstr "לא הוגדר"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "nothing"
+msgstr "כלום"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "open kernel module"
+msgstr "מודול ליבה פתוח"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "primary GPU"
+msgstr "GPU ראשי"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "proprietary kernel module"
+msgstr "מודול ליבה קנייני"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "ה-GPU המשולב מצייר את המסך, NVIDIA לפי דרישה (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "yes"
+msgstr "כן"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"לאחת הליבות עדיין אין מודול מנהל התקן של NVIDIA; היא תופעל ללא מנהל ההתקן של "
+"NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "מצב GPU: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "ניתן להתקין אותו עם: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "אין GPU של NVIDIA במחשב זה: אין מה להגדיר."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "לא ניתן להגדיר את מנהל ההתקן המותקן של NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau מפעיל את ה-GPU של NVIDIA בהפעלה הזו: מנהל ההתקן של NVIDIA ישתלט עליו "
+"באתחול הבא"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "לא ניתן להפעיל את {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} failed; the driver loads on the next boot"
+msgstr "{}: נכשל; מנהל ההתקן ייטען באתחול הבא"
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+msgid "Rebuilding the initramfs failed."
+msgstr "בניית ה-initramfs מחדש נכשלה."
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+#, python-brace-format
+msgid ""
+"The initramfs of {} still holds the old settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"ה-initramfs של {} עדיין מכיל את ההגדרות הישנות: יש לבנות אותו מחדש שם "
+"(mkinitcpio -P)."
+
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
 msgstr "'rmc' לא נלקח בחשבון: הליבה הפועלת לעולם אינה מוסרת."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "נדרשות הרשאות מנהל; מבקש את הסיסמה..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install a kernel"
@@ -871,11 +751,11 @@ msgstr "מקרא"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "מחפש את {} במאגרים..."
+msgid "Looking for {} in the repositories…"
+msgstr "מחפש את {} במאגרים…"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 msgid "No kernels found."
 msgstr "לא נמצאו ליבות."
 
@@ -896,14 +776,6 @@ msgstr "דבר לא שונה."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "חבילות:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid ""
-"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
-"for the password itself."
-msgstr ""
-"Pamac רץ כמשתמש שלך: הפעל זאת ללא sudo או pkexec, ו-Pamac יבקש את הסיסמה "
-"בעצמו."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -936,35 +808,19 @@ msgstr "יש להפעיל מחדש כדי להשתמש בה; שאר הליבות
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Running"
-msgstr "פועל"
+msgstr "פועלת"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "See the kernels you can install with: "
 msgstr "ניתן לראות את הליבות שאפשר להתקין עם: "
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "אין מסוף לאישור: יש להוסיף --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "They receive no updates; remove them with:"
 msgstr "הן אינן מקבלות עדכונים; ניתן להסיר אותן עם:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "נדרשות הרשאות מנהל: יש להריץ עם sudo או pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Version"
 msgstr "גרסה"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[Y/n]"
-msgstr "[כ/ל, ברירת מחדל: כ]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[y/N]"
-msgstr "[כ/ל, ברירת מחדל: ל]"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "available"
@@ -985,7 +841,7 @@ msgstr "התקנת ליבה עם הכותרות והמודולים שלה באמ
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "installed"
-msgstr "הותקן"
+msgstr "מותקנת"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "installed kernels that left the repositories"
@@ -1035,12 +891,6 @@ msgstr "הסרת ליבה והמודולים שלה באמצעות Pamac"
 msgid "running"
 msgstr "פועלת"
 
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "y"
-msgstr "כ"
-
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} cannot be installed now."
@@ -1058,8 +908,17 @@ msgstr "{} כבר מותקנת, עם כל המודולים שלה."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} אינה ליבה במאגרים המוגדרים."
+msgid "{} is not a kernel you can install from the repositories."
+msgstr "{} אינה ליבה שאפשר להתקין מהמאגרים."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} אינה ליבה: היא רק מתקינה את החדשה ביותר. 'big-drivers kernel list' מציג "
+"את הליבות שאפשר להסיר."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1073,6 +932,15 @@ msgstr "{} היא הליבה המותקנת היחידה."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
+msgid ""
+"{} is the running kernel and receives no updates: install another one and "
+"restart the computer."
+msgstr ""
+"{} היא הליבה הפועלת ואינה מקבלת עדכונים: יש להתקין ליבה אחרת ולהפעיל את "
+"המחשב מחדש."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
 msgid "{} removed."
 msgstr "{} הוסרה."
 
@@ -1081,18 +949,19 @@ msgstr "{} הוסרה."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "{} הותקנה ללא חבילה; יש להסיר את הקבצים שלה ידנית."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr "רשימת הליבות אינה מלאה: לא ניתן היה לקרוא את מאגרי החבילות."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
-msgstr "המודולים של linux-big לגרסה זו עדיין מתפרסמים. נסה שוב בעוד כמה דקות."
+msgstr ""
+"המודולים של linux-big לגרסה זו עדיין מתפרסמים. יש לנסות שוב בעוד כמה דקות."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
@@ -1101,7 +970,7 @@ msgstr ""
 "חסרים במאגרים: {}. בלי מנהלי ההתקנים האלה, שהליבה הנוכחית שלך משתמשת בהם, "
 "ייתכן שהמסך או ה-Wi-Fi לא יפעלו."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -1111,35 +980,36 @@ msgid ""
 "Without them linux-big would start without these drivers (for example "
 "without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"הליבה הנוכחי שלך משתמש במודולים של מנהלי התקנים שעדיין אינם זמינים עבור "
+"הליבה הנוכחית שלך משתמשת במודולים של מנהלי התקנים שעדיין אינם זמינים עבור "
 "linux-big:\n"
 "{}\n"
 "\n"
-"בלעדיהם, linux-big יופעל ללא מנהלי ההתקנים האלה (למשל ללא מנהל התקן NVIDIA), "
-"ולכן הוא אינו מוצע כרגע."
+"בלעדיהם, linux-big תופעל ללא מנהלי ההתקנים האלה (למשל ללא מנהל ההתקן של "
+"NVIDIA), ולכן היא אינה מוצעת כרגע."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid "pacman reported:"
 msgstr "pacman דיווח:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} אינו זמין במאגרים המוגדרים."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
 "it."
 msgstr "{} היא הליבה הפועלת. יש להפעיל את המחשב עם ליבה אחרת כדי להסיר אותה."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
 "removing it."
-msgstr "ייתכן ש-{} היא הליבה הפועלת, שעודכנה. הפעילו מחדש את המחשב לפני הסרתה."
+msgstr ""
+"ייתכן ש-{} היא הליבה הפועלת, שעודכנה. יש להפעיל מחדש את המחשב לפני הסרתה."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1151,12 +1021,12 @@ msgid "Package"
 msgstr "חבילה"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac מציג מה הן מחליפות ושואל לפני שמשהו משתנה."
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr "Pamac מציג את החבילות שיוחלפו ושואל לפני שמשהו משתנה."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Restart the computer to use it."
-msgstr "הפעילו מחדש את המחשב כדי להשתמש בו."
+msgstr "יש להפעיל מחדש את המחשב כדי להשתמש בו."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "See the variants with: "
@@ -1182,6 +1052,11 @@ msgid ""
 msgstr ""
 "מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. Pamac מתקין את החבילות של "
 "הגרסה ומציג מה הן מחליפות לפני שמשהו משתנה."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "בוצע מעבר ל-{}."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1218,13 +1093,217 @@ msgstr "הגרסאות, עם סימון של זו שבשימוש"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} driver applied successfully!"
-msgstr "מנהל ההתקן {} הוחל בהצלחה!"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} אינו תומך ב-GPU זה (תואמים: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "שורה {line} ב-{path} הפכה להערה"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "הקובץ הקודם נשמר בשם {}"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "ה-mode setting של NVIDIA יופעל באתחול הבא."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "אין הגדרת מנהל מערכת שמכבה את ה-mode setting של NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"שורת הפקודה של הליבה מכבה את ה-mode setting של NVIDIA ({}): יש להסיר אותו "
+"בהגדרות מנהל האתחול."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} מכבה את ה-mode setting של NVIDIA בשורה {line}; הקובץ שייך לחבילה, "
+"ולכן הוא נשאר כפי שהוא."
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The installed packages could not be read: {}"
+msgstr "לא ניתן היה לקרוא את החבילות המותקנות: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The package repositories could not be read: {}"
+msgstr "לא ניתן היה לקרוא את מאגרי החבילות: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "pacman could not check what the removal breaks: {}"
+msgstr "pacman לא הצליח לבדוק מה ההסרה תשבור: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac התקין או הסיר חבילות, אך שלב מאוחר יותר נכשל."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "Command: {}"
+msgstr "פקודה: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr "יש להמשיך בחלון של Pamac: הוא מציג מה ישתנה ושואל לפני שמשהו משתנה."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac did not apply the changes: they were canceled in its window or failed "
+"there."
+msgstr "Pamac לא החיל את השינויים: הם בוטלו בחלון שלו או שנכשלו שם."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac התקין או הסיר חבילות, אך שלב מאוחר יותר נכשל: בחלון שלו הוצג איזה שלב. "
+"ייתכן שמה שהותקן לא יפעל."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "pamac-installer הסתיים עם קוד יציאה {}."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "pamac-installer לא נמצא: יש להתקין את החבילה pamac-gtk."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "Administrator rights are needed; asking for the password…"
+msgstr "נדרשות הרשאות מנהל; מבקש את הסיסמה…"
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac רץ כמשתמש שלך: יש להריץ זאת ללא sudo או pkexec, ו-Pamac יבקש את הסיסמה "
+"בעצמו."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "נדרשות הרשאות מנהל: יש להריץ עם sudo או pkexec."
+
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "The command failed (exit code {})."
+msgstr "הפקודה נכשלה (קוד יציאה {})."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "אין מסוף לאישור: יש להוסיף --yes."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[Y/n]"
+msgstr "[כ/ל, ברירת מחדל: כ]"
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[y/N]"
+msgstr "[כ/ל, ברירת מחדל: ל]"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "y"
+msgstr "כ"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"הגדרה מסוימת מכבה את ה-mode setting של מנהל ההתקן של NVIDIA, ולכן המסך מצויר "
+"ללא האצה, ברזולוציה שבה המחשב עולה. התיקון מבטל את ההגדרה הזו."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, as happens after a "
+"broken update. Repair the driver to install them again."
+msgstr ""
+"חסרים קבצים מקושחת ה-GPU של מנהל ההתקן של NVIDIA, מה שקורה אחרי עדכון פגום. "
+"יש לתקן את מנהל ההתקן כדי להתקין אותם מחדש."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver did not start"
+msgstr "מנהל ההתקן של NVIDIA לא הופעל"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver without display control"
+msgstr "מנהל ההתקן של NVIDIA ללא שליטה בתצוגה"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "No graphics driver"
+msgstr "אין מנהל התקן גרפי"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"No graphics driver is loaded: the screen uses the computer's basic video, "
+"with a fixed resolution and no acceleration. Use the Driver Manager to "
+"install one."
+msgstr ""
+"לא נטען מנהל התקן גרפי: המסך משתמש בתצוגה הבסיסית של המחשב, ברזולוציה קבועה "
+"וללא האצה. יש להשתמש במנהל ההתקנים כדי להתקין אחד."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"מנהל ההתקן של NVIDIA לא הופעל באתחול הזה. התיקון מתקין מחדש את מנהל ההתקן "
+"שהכרטיס הזה צריך; הפעלה מחדש תראה אם הוא מופעל."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, as "
+"happens after an interrupted update. Repair the driver to install matching "
+"ones."
+msgstr ""
+"מודול מנהל ההתקן של NVIDIA והספריות שלו בגרסאות שונות, מה שקורה אחרי עדכון "
+"שנקטע. יש לתקן את מנהל ההתקן כדי להתקין גרסאות תואמות."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The graphics driver did not start, so the screen is drawn without "
+"acceleration and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"מנהל ההתקן הגרפי לא הופעל, ולכן המסך מצויר ללא האצה ועלול להיות איטי. יש "
+"להשתמש במנהל ההתקנים כדי לתקן זאת."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"בליבה הפועלת אין מודול מנהל התקן של NVIDIA, ולכן כרטיס ה-NVIDIA עובד בלי "
+"מנהל ההתקן שלו. יש לתקן את מנהל ההתקן כדי להתקין אותו."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "Video in safe mode"
+msgstr "תצוגה במצב בטוח"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Driver Manager"
@@ -1236,116 +1315,16 @@ msgstr "מנהל ההתקן של NVIDIA אינו בשימוש"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The NVIDIA driver could not take over the video card, so this session uses "
-"the open source driver, and installing the system will use it too."
+"The NVIDIA driver could not take over the graphics card, so this session "
+"uses the open source driver, and installing the system will use it too."
 msgstr ""
 "מנהל ההתקן של NVIDIA לא הצליח להשתלט על כרטיס המסך, ולכן ההפעלה הזו משתמשת "
 "במנהל ההתקן בקוד פתוח, וגם התקנת המערכת תשתמש בו."
 
-#~ msgid "Open the Driver Manager"
-#~ msgstr "פתיחת מנהל מנהלי ההתקנים"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "הגדרת מנהלי התקנים גרפיים ותצורות חומרה"
 
-#~ msgid "Safe graphics"
-#~ msgstr "גרפיקה בטוחה"
-
-#, python-brace-format
-#~ msgid "✅ {} driver applied successfully!"
-#~ msgstr "✅ מנהל ההתקן {} הוחל בהצלחה!"
-
-#~ msgid ""
-#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
-#~ "asks for the password itself."
-#~ msgstr ""
-#~ "install ו-remove רצים כמשתמש שלך, ללא sudo או pkexec: Pamac מבקש את "
-#~ "הסיסמה בעצמו."
-
-#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
-#~ msgstr "חזרה ל-nouveau לאחר כשל של מנהל התצוגה (OnFailure)"
-
-#~ msgid "fall back to nouveau when no login screen appears (service)"
-#~ msgstr "חזרה ל-nouveau כשלא מופיע מסך כניסה (שירות)"
-
-#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
-#~ msgstr "מעבר בין גרסאות Mesa (stable, tkg, amber)"
-
-#~ msgid "Authentication is required to install or remove drivers"
-#~ msgstr "נדרש אימות כדי להתקין או להסיר מנהלי התקנים"
-
-#~ msgid "Install or remove drivers, kernels and Mesa"
-#~ msgstr "התקנה או הסרה של מנהלי התקנים, ליבות ו-Mesa"
-
-#~ msgid "remove the NVIDIA proprietary driver"
-#~ msgstr "הסרת מנהל ההתקן הקנייני של NVIDIA"
-
-#~ msgid "NVIDIA proprietary driver removed."
-#~ msgstr "מנהל ההתקן הקנייני של NVIDIA הוסר."
-
-#~ msgid "install a kernel with its headers and modules"
-#~ msgstr "התקנת ליבה עם הכותרות והמודולים שלה"
-
-#~ msgid "remove a kernel and its modules"
-#~ msgstr "הסרת ליבה והמודולים שלה"
-
-#~ msgid "do not ask for confirmation"
-#~ msgstr "ללא בקשת אישור"
-
-#, python-brace-format
-#~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "התקנת {name} נכשלה (קוד יציאה של pacman: {code})."
-
-#, python-brace-format
-#~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "הסרת {name} נכשלה (קוד יציאה של pacman: {code})."
-
-#~ msgid ""
-#~ "Switch the Mesa graphics stack between its variants. The old variant is "
-#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr ""
-#~ "מחליף את מחסנית הגרפיקה Mesa בין הגרסאות שלה. הגרסה הישנה מוחלפת "
-#~ "בטרנזקציה אחת: שום דבר שתלוי ב-Mesa לא מוסר."
-
-#~ msgid "show what switching would do"
-#~ msgstr "הצגת מה שההחלפה תעשה"
-
-#~ msgid "switch to a variant"
-#~ msgstr "מעבר לגרסה"
-
-#~ msgid "Replaced"
-#~ msgstr "מוחלפות"
-
-#~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "מוסרות קודם, מוחזרות אם ההחלפה נכשלת"
-
-#~ msgid "Downloading the packages failed. Nothing was changed."
-#~ msgstr "הורדת החבילות נכשלה. דבר לא שונה."
-
-#~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "הסרת החבילות הישנות נכשלה. דבר לא שונה."
-
-#, python-brace-format
-#~ msgid "Installing {} failed."
-#~ msgstr "התקנת {} נכשלה."
-
-#~ msgid "Putting back the packages removed for the switch"
-#~ msgstr "מחזיר את החבילות שהוסרו לצורך ההחלפה"
-
-#, python-brace-format
-#~ msgid "{} is not in the configured repositories."
-#~ msgstr "{} אינו נמצא במאגרים המוגדרים."
-
-#~ msgid "No packages available to install."
-#~ msgstr "אין חבילות זמינות להתקנה."
-
-#, python-brace-format
-#~ msgid "{package} is needed by {users}, which would stop working."
-#~ msgstr "{package} נדרש עבור {users}, שיפסיק לעבוד."
-
-#, python-brace-format
-#~ msgid "Installing {} driver"
-#~ msgstr "מתקין את מנהל ההתקן {}"
-
-#~ msgid "overwrite conflicting files (Mesa variant switch)"
-#~ msgstr "דריסת קבצים מתנגשים (החלפת גרסת Mesa)"
-
-#~ msgid "also remove packages that depend on them"
-#~ msgstr "הסרה גם של חבילות שתלויות בהן"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Authentication is required to set up graphics drivers"
+msgstr "נדרש אימות כדי להגדיר את מנהלי ההתקנים הגרפיים"

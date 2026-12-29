@@ -1,16 +1,27 @@
-"""Terminal presentation for big-drivers: colour, emphasis, icons and tables.
+"""What the commands of big-drivers share in the terminal: exit codes,
+messages, the question, color, icons and tables.
 
-Colour only reaches a terminal. Output that goes through a pipe -- the
-graphical interface reads this program's output through pkexec, systemd
-writes it to the journal -- stays plain text, as does anything run with
-NO_COLOR set, TERM=dumb or --color=never.
+Color only reaches a terminal. Output that goes through a pipe (the graphical
+interface reads this program's output through pkexec, systemd writes it to the
+journal) stays plain text, as does anything run with NO_COLOR set, TERM=dumb
+or --color=never.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
+import subprocess
 import sys
 import unicodedata
+
+from core.i18n import _
+from core.subprocess_env import subprocess_env
+
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_USAGE = 2
+EXIT_NOT_ROOT = 77
 
 _mode = "auto"  # auto | always | never
 
@@ -37,7 +48,6 @@ def enabled(stream=None) -> bool:
 _CODES = {
     "bold": "1",
     "dim": "2",
-    "italic": "3",
     "underline": "4",
     "red": "31",
     "green": "32",
@@ -79,7 +89,7 @@ def warn(text: str) -> str:
 
 
 def fail(text: str) -> str:
-    return f"{style(_icon('✖', 'x'), 'bold', 'red')} {text}"
+    return f"{style(_icon('✖', 'x'), 'bold', 'red', stream=sys.stderr)} {text}"
 
 
 def info(text: str) -> str:
@@ -145,3 +155,60 @@ def table(rows: list[list[str]], indent: int = 2) -> str:
         ]
         lines.append(" " * indent + "  ".join(cells).rstrip())
     return "\n".join(lines)
+
+
+def show(text: str = "", stream=None) -> None:
+    stream = stream or sys.stdout
+    try:
+        print(text, file=stream, flush=True)
+    except BrokenPipeError:
+        # Whoever read the output is gone (an interface that closed): work
+        # begun as root is finished all the same.
+        nowhere = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(nowhere, stream.fileno())
+        os.close(nowhere)
+
+
+def show_error(text: str) -> None:
+    show(fail(text), sys.stderr)
+
+
+def show_note(text: str) -> None:
+    show(warn(text))
+
+
+def show_done(text: str) -> None:
+    show(ok(text))
+
+
+def run_shown(command: list[str], **environment: str) -> bool:
+    """Show *command* and run it; False when it fails."""
+    show(dim("$ " + " ".join(command)))
+    try:
+        result = subprocess.run(
+            command, env={**subprocess_env(), **environment}, check=False
+        )
+    except OSError as error:
+        show_error(str(error))
+        return False
+    return result.returncode == 0
+
+
+def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
+    if args.yes:
+        return True
+    if not sys.stdin.isatty():
+        show_error(_("There is no terminal to confirm in: add --yes."))
+        return False
+    choices = _("[Y/n]") if default else _("[y/N]")
+    prompt = f"{style('?', 'bold', 'magenta')} {bold(question)} {choices} "
+    try:
+        answer = input(prompt).strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        show()
+        return False
+    if not answer:
+        return default
+    # Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+    # letter is compared. English "y" is always accepted too.
+    return answer[0] in {"y", _("y")[:1].lower()}

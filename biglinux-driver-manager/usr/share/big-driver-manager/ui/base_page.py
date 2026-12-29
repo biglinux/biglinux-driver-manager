@@ -1,239 +1,158 @@
-"""
-Big Driver Manager - Base Section
+"""What the pages share: changing packages behind the progress dialog, and
+planning a change off the main loop.
 
-Shared functionality for UI sections (Kernel, Mesa):
-progress handling, dialogs, badges and loading spinner.
+A page reaches the window through its actions: ``win.refresh``,
+``win.show-page``, ``win.show-all`` and ``win.recommend-restart``.
 """
 
 import threading
 from collections.abc import Callable
+from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
-from core.secureboot import secure_boot_enabled
+from core import pamac_window
+from core.operation import Operation
 from gi.repository import Adw, GLib, Gtk
-from utils.i18n import _
 
-AUR_NOTICE = _(
-    "This package is not in the official repositories. It will be built "
-    "from the AUR on your computer, which can take several minutes and is "
-    "not reviewed by the distribution."
-)
+from ui.dialogs import present_confirmation
+from ui.i18n import _
+from ui.progress_dialog import ProgressDialog
 
-
-def create_badge(text: str, style_class: str) -> Gtk.Box:
-    """Create a colored pill badge (badge-box + color class)."""
-    badge = Gtk.Label.new(text)
-    badge.add_css_class("caption")
-    badge.add_css_class("badge")
-
-    box = Gtk.Box()
-    box.add_css_class(style_class)
-    box.add_css_class("badge-box")
-    box.set_valign(Gtk.Align.CENTER)
-    box.update_property([Gtk.AccessibleProperty.LABEL], [text])
-    box.append(badge)
-    return box
-
-
-def create_aur_badge() -> Gtk.Box:
-    """Badge marking a package that is built from the AUR."""
-    box = create_badge("AUR", "warning")
-    box.set_tooltip_text(AUR_NOTICE)
-    return box
-
-
-def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
-    """A kernel module or firmware takes effect on the next boot; a printer
-    or scanner driver at once."""
-    return not isinstance(item, PeripheralEntry)
-
-
-def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
-    """Tell the person something that needs no decision."""
-    dialog = Adw.AlertDialog()
-    dialog.set_heading(heading)
-    dialog.set_body(body)
-    dialog.add_response("ok", _("OK"))
-    dialog.set_default_response("ok")
-    dialog.set_close_response("ok")
-    dialog.present(parent)
-
-
+RESTART_NOTICE = _("The change takes effect once the computer restarts.")
 SECURE_BOOT_NOTICE = _(
     "Secure Boot is on and blocks drivers compiled on this computer: "
     "this driver will only work with Secure Boot turned off."
 )
 
 
-def install_confirm_body(
-    package: str, in_repo: bool | None, kernel_driver: str = ""
-) -> str:
-    """Body text for the install confirmation dialog.
+class PackageOperations:
+    """For a widget that changes packages: only this drives the progress dialog."""
 
-    *kernel_driver* is the built-in driver already running the device, if any.
-    """
-    body = _("Install {}?").format(package)
-    if kernel_driver:
-        body += "\n\n" + _(
-            "Your device already works with the built-in driver {}, which is "
-            "the recommended option. Only install this third-party driver to "
-            "work around a specific problem — it may conflict with the "
-            "built-in one."
-        ).format(kernel_driver)
-    if "dkms" in package and secure_boot_enabled():
-        body += "\n\n" + SECURE_BOOT_NOTICE
-    if in_repo is False:
-        body += "\n\n" + AUR_NOTICE
-    return body
+    progress_dialog: ProgressDialog
+    # Of the Gtk.Widget this is combined with.
+    activate_action: Callable[..., bool]
 
-
-class PackageOperationMixin:
-    """Progress and result handling shared by pages that run package
-    operations, the only code that drives the progress dialog.
-    """
-
-    progress_dialog = None
-    # Provided by the Gtk.Widget the mixin is combined with.
-    get_root: Callable[[], Gtk.Root | None]
-
-    def set_progress_dialog(self, dialog) -> None:
-        self.progress_dialog = dialog
-
-    def start_package_operation(
+    def start_operation(
         self,
-        manager,
         title: str,
-        run: Callable[..., None],
-        on_done: Callable[[bool, str | None], None],
+        work: Callable[[Operation], bool],
+        on_done: Callable[[bool, str], None],
     ) -> None:
-        """Present the progress dialog and start *run*.
+        """Show the progress dialog and run *work* in the background, such as
+        ``functools.partial(pamac_window.apply, install=[package])``.
+        *on_done(succeeded, failure)* runs on the GTK main loop."""
+        self.progress_dialog.show_progress(title)
+        Operation(
+            self.progress_dialog.set_status,
+            self.progress_dialog.append_terminal_output,
+            partial(GLib.idle_add, on_done),
+        ).start(work)
 
-        *run* receives status/output/complete callbacks, e.g.
-        ``functools.partial(manager.run_pamac_installer, [pkg])``.
-        *on_done(success, error_hint)* runs on the GTK main loop.
-        """
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(title)
-        try:
-            run(
-                status_callback=self._op_status,
-                output_callback=self._op_output,
-                complete_callback=lambda ok: GLib.idle_add(
-                    self._op_complete, manager, ok, on_done
-                ),
-            )
-        except Exception as error:  # noqa: BLE001 - shown in the open dialog
-            on_done(False, f"{type(error).__name__}: {error}")
-
-    # ProgressDialog marshals these to the main loop itself, so they are
-    # safe to call from the worker thread.
-    def _op_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _op_output(self, line: str) -> None:
-        if self.progress_dialog and line:
-            self.progress_dialog.append_terminal_output(line)
-
-    @staticmethod
-    def _op_complete(manager, ok: bool, on_done) -> bool:
-        on_done(ok, manager.last_error_hint)
-        return False
-
-    def _report_operation_result(
+    def report_operation(
         self,
         success: bool,
-        success_msg: str,
-        failure_msg: str,
-        hint: str | None,
+        done: str,
+        failed: str,
+        reason: str,
         *,
-        reboot: bool,
+        restart: bool = False,
     ) -> None:
-        """Show the final state, including the known cause of a failure;
-        *reboot* when the change takes effect only on the next boot."""
-        if success and reboot:
-            window = self.get_root()
-            if hasattr(window, "show_reboot_banner"):
-                window.show_reboot_banner()
-        if not self.progress_dialog:
-            return
+        """Say how an operation ended, a failure with the known *reason*, and
+        with *restart* that a success takes effect on the next boot only."""
         if success:
-            self.progress_dialog.show_success(success_msg)
+            if restart:
+                self.activate_action("win.recommend-restart")
+            self.progress_dialog.show_success(done)
         else:
-            self.progress_dialog.show_error(
-                f"{failure_msg}\n\n{hint}" if hint else failure_msg
-            )
+            self.progress_dialog.show_error(f"{failed}\n\n{reason}".strip())
 
 
-class BaseSection(PackageOperationMixin, Gtk.Box):
-    """Base class for management sections with shared UI functionality."""
+class BasePage(PackageOperations, Gtk.Box):
+    """One page of the window."""
 
-    def __init__(self, orientation=Gtk.Orientation.VERTICAL, spacing=12):
-        super().__init__(orientation=orientation, spacing=spacing)
-        # No margins — the parent Clamp + content box handles them
-        self._loading_box = None
-        self._refresh_handler = None
+    def __init__(self, progress_dialog: ProgressDialog, spacing: int = 0) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+        self.progress_dialog = progress_dialog
         self._planning_button: Gtk.Button | None = None
 
-    def _show_loading(self) -> None:
-        if self._loading_box is not None:
-            return
+    def change_packages(
+        self,
+        title: str,
+        work: Callable[[Operation], bool],
+        done: str,
+        failed: str,
+        *,
+        restart: bool,
+    ) -> None:
+        """Run *work*, say how it ended and read every page again: a failed
+        transaction may have changed packages too."""
 
-        self._loading_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self._loading_box.set_valign(Gtk.Align.CENTER)
-        self._loading_box.set_halign(Gtk.Align.CENTER)
-        self._loading_box.set_vexpand(True)
+        def finish(success: bool, reason: str) -> None:
+            text = f"{done}\n\n{RESTART_NOTICE}" if restart else done
+            self.report_operation(success, text, failed, reason, restart=restart)
+            self.activate_action("win.refresh")
 
-        spinner = Gtk.Spinner()
-        spinner.set_size_request(32, 32)
-        spinner.set_tooltip_text(_("Loading..."))
-        spinner.update_property([Gtk.AccessibleProperty.LABEL], [_("Loading")])
-        spinner.start()
-        self._loading_box.append(spinner)
+        self.start_operation(title, work, finish)
 
-        self._loading_label = Gtk.Label(label=_("Loading..."))
-        self._loading_label.add_css_class("dim-label")
-        self._loading_box.append(self._loading_label)
+    def ask_install(
+        self,
+        name: str,
+        work: Callable[[Operation], bool],
+        *notes: str,
+        restart: bool = False,
+    ) -> None:
+        """Ask before *work* installs *name*; *notes* are what to know first."""
+        present_confirmation(
+            self,
+            _("Install Driver"),
+            "\n\n".join((_("Install {}?").format(name), *notes)),
+            _("Install"),
+            partial(
+                self.change_packages,
+                _("Installing {}").format(name),
+                work,
+                _("{} was installed.").format(name),
+                _("{} was not installed.").format(name),
+                restart=restart,
+            ),
+        )
 
-        self.append(self._loading_box)
-        self._loading_timeout_id = GLib.timeout_add(30000, self._on_loading_timeout)
-
-    def _on_loading_timeout(self) -> bool:
-        self._loading_timeout_id = None
-        if self._loading_box is not None and self._loading_label is not None:
-            self._loading_label.set_text(_("This is taking longer than usual…"))
-        return False
-
-    def _hide_loading(self) -> None:
-        if hasattr(self, "_loading_timeout_id") and self._loading_timeout_id:
-            GLib.source_remove(self._loading_timeout_id)
-            self._loading_timeout_id = None
-        self._loading_label = None
-        if self._loading_box is not None:
-            self.remove(self._loading_box)
-            self._loading_box = None
-
-    def _get_window(self) -> Gtk.Window:
-        widget = self
-        while widget:
-            if isinstance(widget, Gtk.Window):
-                return widget
-            widget = widget.get_parent()
-        return None
+    def ask_removal(
+        self,
+        name: str,
+        work: Callable[[Operation], bool] | None = None,
+        *,
+        restart: bool = False,
+    ) -> None:
+        """Ask before removing *name*, the package itself without *work*."""
+        present_confirmation(
+            self,
+            _("Remove Driver"),
+            _("Remove {}?").format(name),
+            _("Remove"),
+            partial(
+                self.change_packages,
+                _("Removing {}").format(name),
+                work or partial(pamac_window.apply, remove=[name]),
+                _("{} was removed.").format(name),
+                _("{} was not removed.").format(name),
+                restart=restart,
+            ),
+            destructive=True,
+        )
 
     def planning(self) -> bool:
         """A plan runs in the background; its dialog follows."""
         return self._planning_button is not None
 
-    def _plan_in_background(
+    def plan_in_background[T](
         self,
         button: Gtk.Button,
-        plan: Callable[[], object],
-        on_plan: Callable[[object], None],
+        plan: Callable[[], T],
+        on_plan: Callable[[T], None],
         on_error: Callable[[Exception], None],
     ) -> None:
         """Run *plan()*, which queries pacman, off the main loop while
@@ -248,7 +167,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         button.set_child(Adw.Spinner())
 
         def finish(callback: Callable, value) -> bool:
-            window = self._get_window()
+            window = self.get_root()
             if window is not None and window.get_visible_dialog() is not None:
                 # Another operation's dialog is open, perhaps its progress:
                 # this plan's dialog waits until no dialog is.
@@ -277,18 +196,4 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
                 return
             GLib.idle_add(finish, on_plan, result)
 
-        try:
-            threading.Thread(target=work, daemon=True).start()
-        except RuntimeError as error:  # Thread.start found no thread to start
-            finish(on_error, error)
-
-    def set_refresh_handler(self, handler) -> None:
-        self._refresh_handler = handler
-
-    def _request_refresh(self) -> None:
-        if callable(self._refresh_handler):
-            self._refresh_handler()
-
-    def _create_badge(self, text: str, style_class: str) -> Gtk.Box:
-        """Create a colored pill badge (badge-box + color class)."""
-        return create_badge(text, style_class)
+        threading.Thread(target=work, daemon=True).start()

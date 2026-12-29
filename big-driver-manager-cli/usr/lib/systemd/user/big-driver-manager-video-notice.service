@@ -1,5 +1,5 @@
 [Unit]
-Description=Tell the user when the screen is drawn without its video driver
+Description=Tell the user when the screen is drawn without its graphics driver
 # Login screen accounts: system ones, and GDM's, whose user manager says so.
 ConditionUser=!@system
 ConditionEnvironment=!XDG_SESSION_CLASS=greeter

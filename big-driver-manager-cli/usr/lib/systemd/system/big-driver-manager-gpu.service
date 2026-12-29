@@ -1,4 +1,3 @@
-# Replaces nvidia-manager-verify.service (mhwd-biglinux).
 [Unit]
 Description=Big Driver Manager: keep a hybrid GPU in its mode
 After=big-driver-manager-live.service systemd-modules-load.service
@@ -14,7 +13,9 @@ RemainAfterExit=yes
 # card's audio function; `gpu boot` still decides from the display controllers.
 ExecCondition=/bin/sh -c 'grep -qsx 0x10de /sys/bus/pci/devices/*/vendor'
 ExecStart=/usr/bin/big-driver-manager-cli gpu boot
-TimeoutStartSec=30s
+# Two udev waits of 15 s and the module loads between them, before nouveau has
+# the card and the login screen may start.
+TimeoutStartSec=60s
 
 [Install]
 WantedBy=graphical.target

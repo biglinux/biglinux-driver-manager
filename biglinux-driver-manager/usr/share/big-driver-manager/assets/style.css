@@ -1,0 +1,111 @@
+/* libadwaita draws everything this file does not mention. */
+
+/* Sidebar: toggle buttons that look like a list of pages. */
+button.sidebar-button {
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 0 10px;
+    min-height: 38px;
+    background: transparent;
+}
+button.sidebar-button:hover {
+    background: alpha(var(--window-fg-color), 0.05);
+}
+button.sidebar-button:checked {
+    background: alpha(var(--accent-bg-color), 0.18);
+    border-color: alpha(var(--accent-bg-color), 0.14);
+}
+button.sidebar-button:checked label,
+button.sidebar-button:checked image {
+    color: color-mix(in srgb, var(--accent-color) 60%, var(--window-fg-color));
+}
+
+/* Cards: the color of the left edge says what they hold. */
+.section-card {
+    border-left: 3px solid alpha(var(--edge-color), 0.4);
+}
+.edge-blue { --edge-color: var(--blue-3); }
+.edge-green { --edge-color: var(--green-4); }
+.edge-yellow { --edge-color: var(--yellow-5); }
+.edge-orange { --edge-color: var(--orange-3); }
+.edge-purple { --edge-color: var(--purple-3); }
+.edge-nvidia { --edge-color: #76b900; }
+
+/* The introduction and the kernel in use. */
+.hero-card {
+    border-radius: 18px;
+    background-image: linear-gradient(
+        to bottom right,
+        alpha(var(--hero-color), 0.08),
+        alpha(var(--hero-color), 0.02)
+    );
+    box-shadow:
+        0 0 0 1px alpha(var(--hero-color), 0.2),
+        0 4px 16px alpha(var(--hero-color), 0.08);
+}
+.hero-blue { --hero-color: var(--blue-3); }
+.hero-green { --hero-color: var(--green-5); }
+
+.package-row {
+    padding: 10px 12px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background: alpha(var(--window-fg-color), 0.03);
+}
+
+.alert-card {
+    --edge-color: var(--yellow-5);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid alpha(var(--edge-color), 0.25);
+    border-left: 4px solid var(--edge-color);
+    background: alpha(var(--edge-color), 0.04);
+}
+.alert-card.info { --edge-color: var(--blue-3); }
+
+/* The text leans toward the window's: a plain status color on its own tint
+   is hard to read at this size. */
+.badge {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+}
+.badge.success {
+    background: alpha(var(--success-color), 0.12);
+    color: color-mix(in srgb, var(--success-color) 70%, var(--window-fg-color));
+}
+.badge.warning {
+    background: alpha(var(--warning-color), 0.12);
+    color: color-mix(in srgb, var(--warning-color) 75%, var(--window-fg-color));
+}
+.badge.accent {
+    background: alpha(var(--accent-color), 0.12);
+    color: color-mix(in srgb, var(--accent-color) 50%, var(--window-fg-color));
+}
+.badge.purple {
+    background: alpha(var(--purple-3), 0.12);
+    color: color-mix(in srgb, var(--purple-1) 45%, var(--window-fg-color));
+}
+
+/* libadwaita's 55% is hard to read in the long explanations. */
+.dim-label { opacity: 0.75; }
+
+/* The command output of the progress dialog. */
+.terminal {
+    padding: 12px;
+    font-size: 0.75rem;
+}
+
+/* The login dialog for a video problem: what kind of news it is. */
+.video-problem-badge {
+    min-width: 80px;
+    min-height: 80px;
+    border-radius: 99px;
+    background: alpha(var(--warning-color), 0.16);
+    color: var(--warning-color);
+}
+.video-problem-badge.repaired {
+    background: alpha(var(--success-color), 0.16);
+    color: var(--success-color);
+}

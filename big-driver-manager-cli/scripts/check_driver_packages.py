@@ -1,73 +1,57 @@
 #!/usr/bin/env python3
-"""Report where each package in assets/device-ids comes from.
+"""List the packages of the driver database that no longer exist.
 
-For every device-ids/*/pkg, checks the enabled pacman repositories
-(``pacman -Si``) and, if absent there, the AUR RPC. Exits with status 1
-when a package exists in neither, so renamed/removed packages are caught
-before users hit "target not found".
-
-Usage: scripts/check_driver_packages.py [--assets PATH]
+Looks for each one in the enabled pacman repositories and, when absent there, in
+the AUR. Exits with status 1 when a package is in neither, so a renamed or
+removed one is found before a person asks for it.
 """
 
-import argparse
 import json
 import subprocess
 import sys
 import urllib.parse
 import urllib.request
+from collections import defaultdict
+from itertools import batched
 from pathlib import Path
 
-_DEFAULT_ASSETS = (
-    Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli/assets"
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli")
 )
+from core import driver_database
+
 _AUR_RPC = "https://aur.archlinux.org/rpc/v5/info"
+_NAMES_PER_REQUEST = 100  # the address of a request has a length limit
 
 
-def _in_repo(pkg: str) -> bool:
-    return (
-        subprocess.run(
-            ["pacman", "-Si", pkg], capture_output=True, check=False
-        ).returncode
-        == 0
+def _in_repositories() -> set[str]:
+    listed = subprocess.run(
+        ["pacman", "-Slq"], capture_output=True, text=True, check=True
     )
+    return set(listed.stdout.split())
 
 
-def _in_aur(pkgs: list[str]) -> set[str]:
-    if not pkgs:
-        return set()
-    query = urllib.parse.urlencode([("arg[]", p) for p in pkgs])
-    with urllib.request.urlopen(f"{_AUR_RPC}?{query}", timeout=30) as resp:
-        data = json.load(resp)
-    return {r["Name"] for r in data.get("results", [])}
+def _in_aur(packages: list[str]) -> set[str]:
+    found: set[str] = set()
+    for names in batched(packages, _NAMES_PER_REQUEST):
+        query = urllib.parse.urlencode([("arg[]", name) for name in names])
+        with urllib.request.urlopen(f"{_AUR_RPC}?{query}", timeout=30) as response:
+            found.update(entry["Name"] for entry in json.load(response)["results"])
+    return found
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--assets", type=Path, default=_DEFAULT_ASSETS)
-    args = parser.parse_args()
-
-    packages = {
-        pkg_file.parent.name: pkg_file.read_text().strip()
-        for pkg_file in sorted((args.assets / "device-ids").glob("*/pkg"))
-    }
-    not_in_repo = [p for p in packages.values() if not _in_repo(p)]
-    aur = _in_aur(not_in_repo)
-
-    missing = 0
-    for module, pkg in packages.items():
-        if pkg not in not_in_repo:
-            source = "repo"
-        elif pkg in aur:
-            source = "AUR"
-        else:
-            source = "MISSING"
-            missing += 1
-        print(f"{source:8} {module:22} {pkg}")
-
-    in_repo = len(packages) - len(not_in_repo)
+    entries = defaultdict(list)
+    for entry in driver_database.load().entries():
+        entries[entry.package].append(f"{entry.category}/{entry.name}")
+    outside = sorted(entries.keys() - _in_repositories())
+    aur = _in_aur(outside)
+    missing = [package for package in outside if package not in aur]
+    for package in missing:
+        print(f"{package}: {', '.join(entries[package])}")
     print(
-        f"\n{in_repo} in repos, {len(aur)} AUR-only, {missing} missing "
-        f"({len(packages)} total)"
+        f"{len(entries) - len(outside)} in the repositories, {len(aur)} only in the "
+        f"AUR, {len(missing)} missing"
     )
     return 1 if missing else 0
 
