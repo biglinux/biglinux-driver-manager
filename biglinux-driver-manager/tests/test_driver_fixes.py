@@ -616,7 +616,7 @@ class TestNotificationIgnoreList(unittest.TestCase):
                     self.assertIn("not read", stderr.getvalue())
                 self.assertEqual(read_ignored(str(path)), ["1234:5678"])
 
-    def test_list_that_cannot_be_saved_closes_the_dialog(self):
+    def test_unsaved_list_still_closes_dialog(self):
         dlg = self._load_dialog()
         with TemporaryDirectory() as tmp:
             (Path(tmp) / "file").touch()

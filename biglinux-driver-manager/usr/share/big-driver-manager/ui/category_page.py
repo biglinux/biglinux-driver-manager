@@ -712,25 +712,9 @@ class CategorySection(BaseSection):
             ),
         )
 
-    def _on_remove_clicked(
-        self,
-        _btn: Gtk.Button,
-        item: DriverEntry,
-    ) -> None:
-        pkg = item.package
-        present_confirmation(
-            self.get_root(),
-            _("Remove Driver"),
-            _("Remove {}?").format(pkg),
-            _("Remove"),
-            partial(
-                self.start_package_operation,
-                self._installer,
-                _("Removing {}").format(pkg),
-                partial(self._installer.remove_package, pkg),
-                partial(self._on_complete, item),
-            ),
-            destructive=True,
+    def _on_remove_clicked(self, _btn: Gtk.Button, item: DriverEntry) -> None:
+        self._confirm_driver_removal(
+            self._installer, item.package, partial(self._on_complete, item)
         )
 
     def _on_complete(

@@ -25,7 +25,7 @@ from utils.gtk_helpers import clear_box
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, needs_reboot, present_confirmation
+from ui.base_page import BaseSection, needs_reboot
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -330,25 +330,9 @@ class InstalledPage(BaseSection):
     # Remove action
     # ------------------------------------------------------------------
 
-    def _on_remove_clicked(
-        self,
-        _btn: Gtk.Button,
-        item: DriverEntry,
-    ) -> None:
-        pkg = item.package
-        present_confirmation(
-            self.get_root(),
-            _("Remove Driver"),
-            _("Remove {}?").format(pkg),
-            _("Remove"),
-            partial(
-                self.start_package_operation,
-                self._installer,
-                _("Removing {}").format(pkg),
-                partial(self._installer.remove_package, pkg),
-                partial(self._on_complete, item),
-            ),
-            destructive=True,
+    def _on_remove_clicked(self, _btn: Gtk.Button, item: DriverEntry) -> None:
+        self._confirm_driver_removal(
+            self._installer, item.package, partial(self._on_complete, item)
         )
 
     def _remove_item_from_groups(self, item: DriverEntry) -> None:

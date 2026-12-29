@@ -7,12 +7,14 @@ progress handling, dialogs, badges and loading spinner.
 
 import threading
 from collections.abc import Callable
+from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_database import DriverEntry, PeripheralEntry
+from core.driver_installer import DriverInstaller
 from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
@@ -326,6 +328,28 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
 
     def set_refresh_handler(self, handler) -> None:
         self._refresh_handler = handler
+
+    def _confirm_driver_removal(
+        self,
+        installer: DriverInstaller,
+        package: str,
+        on_done: Callable[[bool, str | None], None],
+    ) -> None:
+        """Ask before *installer* removes a driver's package."""
+        present_confirmation(
+            self.get_root(),
+            _("Remove Driver"),
+            _("Remove {}?").format(package),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                installer,
+                _("Removing {}").format(package),
+                partial(installer.remove_package, package),
+                on_done,
+            ),
+            destructive=True,
+        )
 
     def _request_refresh(self) -> None:
         if callable(self._refresh_handler):
