@@ -2,8 +2,7 @@
 # Installation hooks for big-driver-manager-cli
 
 # A person's own runs cannot write the bytecode beside the modules and would
-# compile them again every time. Not shipped as files: the runs as root write
-# the same ones, which pacman would then refuse to overwrite.
+# compile them again every time. PKGBUILD tells why they are not shipped as files.
 _compile() {
     rm -rf /usr/share/big-driver-manager-cli/core/__pycache__ # of deleted modules too
     python -m compileall -q /usr/share/big-driver-manager-cli/core

@@ -94,6 +94,8 @@ def test_package_holds_generated_files(tmp_path, package, generated):
             symlinks=True,
             ignore=shutil.ignore_patterns("tests", "__pycache__", "*.mo"),
         )
+    # As the test suite leaves it: an upgrade fails on shipped bytecode.
+    (source / package / "usr/share/__pycache__").mkdir()
     pkgdir = tmp_path / "pkg"
     pkgdir.mkdir()
     subprocess.run(
@@ -106,4 +108,4 @@ def test_package_holds_generated_files(tmp_path, package, generated):
         assert line in (pkgdir / "usr" / file).read_text(encoding="utf-8")
     catalog = pkgdir / f"usr/share/locale/pt_BR/LC_MESSAGES/{package}.mo"
     assert catalog.is_file()
-    assert not list(tmp_path.rglob("__pycache__"))
+    assert not list(pkgdir.rglob("__pycache__"))

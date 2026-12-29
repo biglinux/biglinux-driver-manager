@@ -25,8 +25,7 @@ checkdepends=('python-pytest' 'pciutils' 'usbutils' 'python-gobject' 'gtk4' 'lib
 
 check() {
     cd "${srcdir}/${pkgbase}"
-    # The packages are made of this same tree: no bytecode in it.
-    PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider
+    python -m pytest -q -p no:cacheprovider
 }
 
 _install_tree() {
@@ -37,6 +36,9 @@ _install_tree() {
     if [[ -d etc ]]; then
         cp -a etc "${pkgdir}/"
     fi
+    # check() ran this tree. Bytecode shipped as files stops the upgrade: the
+    # runs as root write the same ones.
+    find "${pkgdir}" -name __pycache__ -prune -exec rm -r {} +
 
     basename -as .po locale/*.po >locale/LINGUAS
     local language
@@ -104,6 +106,6 @@ package_biglinux-driver-manager() {
     _translate xml usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
     install -d "${pkgdir}/usr/lib/udev/hwdb.d"
     PYTHONPATH=../big-driver-manager-cli/usr/share/big-driver-manager-cli \
-        python -B scripts/device-hwdb.py \
+        python scripts/device-hwdb.py \
         >"${pkgdir}/usr/lib/udev/hwdb.d/70-big-driver-manager.hwdb"
 }
