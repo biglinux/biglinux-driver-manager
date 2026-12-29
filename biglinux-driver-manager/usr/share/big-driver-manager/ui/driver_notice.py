@@ -25,6 +25,29 @@ from ui.widgets import (
 _ICONS = {category.id: category.icon for category in CATEGORIES}
 
 
+def _driver_list(found: list[Suggestion]) -> Gtk.ScrolledWindow:
+    rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    for suggestion in found:
+        entry = suggestion.entry
+        details = (
+            translate_description(entry.description),
+            _("Package: {}").format(entry.package),
+        )
+        rows.append(
+            package_row(
+                theme_icon(_ICONS[entry.category], ICON_SIZE_ROW),
+                suggestion.device_name or entry.name,
+                "\n".join(filter(None, details)),
+            )
+        )
+    return Gtk.ScrolledWindow(
+        hscrollbar_policy=Gtk.PolicyType.NEVER,
+        propagate_natural_height=True,
+        max_content_height=320,
+        child=rows,
+    )
+
+
 class DriverNotice(Adw.ApplicationWindow):
     def __init__(
         self, application: Adw.Application, found: list[Suggestion], ignored_file: str
@@ -43,28 +66,7 @@ class DriverNotice(Adw.ApplicationWindow):
         page.append(
             heading(ngettext("Driver available", "Drivers available", count), "title-1")
         )
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        for suggestion in found:
-            entry = suggestion.entry
-            details = (
-                translate_description(entry.description),
-                _("Package: {}").format(entry.package),
-            )
-            rows.append(
-                package_row(
-                    theme_icon(_ICONS[entry.category], ICON_SIZE_ROW),
-                    suggestion.device_name or entry.name,
-                    "\n".join(filter(None, details)),
-                )
-            )
-        page.append(
-            Gtk.ScrolledWindow(
-                hscrollbar_policy=Gtk.PolicyType.NEVER,
-                propagate_natural_height=True,
-                max_content_height=320,
-                child=rows,
-            )
-        )
+        page.append(_driver_list(found))
         page.append(
             note(
                 ngettext(

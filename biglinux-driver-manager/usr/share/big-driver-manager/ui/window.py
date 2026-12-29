@@ -404,7 +404,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _fill(self, pages: dict[str, Callable[[], None]], failed: set[str]) -> bool:
         """Show in each page what was found for it. An error in one ends the
-        detection as failed: what the others show can no longer be trusted."""
+        detection as failed: what the others show may be wrong too."""
         self._note_page_focus()
         try:
             for page, show in pages.items():

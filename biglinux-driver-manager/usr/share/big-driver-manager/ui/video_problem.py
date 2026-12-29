@@ -95,7 +95,7 @@ def _install_again(operation: Operation, driver: VideoDriver | None) -> bool:
         module, userspace = video_diagnosis.nvidia_versions()
         repaired = module is not None and module == userspace
     except FileNotFoundError:
-        # The running kernel was replaced meanwhile: only the restart tells.
+        # The transaction replaced the running kernel: only the restart tells.
         repaired = True
     if not repaired or video_diagnosis.nvidia_firmware_missing():
         return operation.fail(

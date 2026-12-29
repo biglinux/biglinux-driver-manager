@@ -23,7 +23,7 @@ from core import kernel_packages, pacman, pamac, privileged, term
 from core.i18n import _
 from core.kernel_install_plan import plan_kernel_install
 from core.kernels import KernelInfo, Kernels
-from core.privileged import PrivilegedRequestError, validate_packages
+from core.privileged import validate_packages
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -296,11 +296,7 @@ def _summary(title: str, kernel: KernelInfo, packages: list[str], running: str) 
 
 def _install(args: argparse.Namespace) -> int:
     name = args.name
-    try:
-        validate_packages([name])
-    except PrivilegedRequestError as error:
-        term.show_error(str(error))
-        return term.EXIT_USAGE
+    validate_packages([name])
     catalog = Kernels()
     term.show(
         term.step(_("Looking for {} in the repositories…").format(term.bold(name))),
@@ -373,11 +369,7 @@ def _install(args: argparse.Namespace) -> int:
 
 def _remove(args: argparse.Namespace) -> int:
     name = args.name
-    try:
-        validate_packages([name])
-    except PrivilegedRequestError as error:
-        term.show_error(str(error))
-        return term.EXIT_USAGE
+    validate_packages([name])
     catalog = Kernels()
     installed = {k["name"]: k for k in catalog.get_installed_kernels()}
     kernel = installed.get(name)

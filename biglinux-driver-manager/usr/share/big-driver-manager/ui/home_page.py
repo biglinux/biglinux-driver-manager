@@ -277,22 +277,23 @@ class HomePage(BasePage):
             install_all.connect("clicked", self._on_install_all, names)
             content.append(install_all)
         if installed:
-            rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            for package in installed:
-                row = package_row(
-                    illustration(package.icon, ICON_SIZE_ROW),
-                    package.name,
-                    package.description,
-                )
-                row.append(badge(_("Installed"), "success"))
-                rows.append(row)
-            content.append(
-                Gtk.Expander(
-                    label=_("Already installed ({})").format(len(installed)),
-                    child=rows,
-                )
-            )
+            content.append(self._installed_list(installed))
         return card
+
+    @staticmethod
+    def _installed_list(installed: list[VideoPackage]) -> Gtk.Expander:
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for package in installed:
+            row = package_row(
+                illustration(package.icon, ICON_SIZE_ROW),
+                package.name,
+                package.description,
+            )
+            row.append(badge(_("Installed"), "success"))
+            rows.append(row)
+        return Gtk.Expander(
+            label=_("Already installed ({})").format(len(installed)), child=rows
+        )
 
     def _on_install(self, _button: Gtk.Button, package: VideoPackage) -> None:
         self.ask_install(

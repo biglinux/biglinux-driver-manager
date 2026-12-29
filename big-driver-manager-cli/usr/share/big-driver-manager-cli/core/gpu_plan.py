@@ -212,6 +212,17 @@ def _nvidia_packages(
     return packages
 
 
+def _broadcom_packages(
+    plan: GpuPlan, repo: Collection[str], metas: list[str], installed: Collection[str]
+) -> list[str]:
+    # As mhwd's broadcom-wl did: free the card from the open drivers.
+    plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
+    plan.load.append(["modprobe", "wl"])
+    return _kernel_module_packages(
+        plan.kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
+    )
+
+
 def build_plan(
     devices: list[pci.PciDevice],
     kernels: list[str],
@@ -264,18 +275,20 @@ def build_plan(
         plan.services.append("switcheroo-control.service")
 
     if nonfree and not read_ids(_BROADCOM_WL_IDS).isdisjoint(d.id for d in devices):
-        wanted += _kernel_module_packages(
-            kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
-        )
-        # As mhwd's broadcom-wl did: free the card from the open drivers.
-        plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
-        plan.load.append(["modprobe", "wl"])
+        wanted += _broadcom_packages(plan, repo, metas, installed)
 
     if virtualization in VM_GUESTS:
         packages, units = VM_GUESTS[virtualization]
         wanted += packages
         plan.services += units
 
+    _sort_wanted(plan, wanted, repo, installed)
+    return plan
+
+
+def _sort_wanted(
+    plan: GpuPlan, wanted: list[str], repo: Collection[str], installed: Collection[str]
+) -> None:
     plan.wanted = list(dict.fromkeys(wanted))
     for name in plan.wanted:
         if name in repo:
@@ -283,7 +296,6 @@ def build_plan(
         elif name not in installed:
             plan.unavailable.append(name)
     plan.wanted += [name for name in plan.kept if name not in plan.wanted]
-    return plan
 
 
 def pacman_install_command(

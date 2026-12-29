@@ -48,6 +48,10 @@ def apply(
         command += ["--remove", *remove]
     if build:
         command += ["--build", *build]
+    return _run(operation, command)
+
+
+def _run(operation: Operation, command: list[str]) -> bool:
     operation.output(_("Command: {}").format(" ".join(command)))
     operation.status(
         _(

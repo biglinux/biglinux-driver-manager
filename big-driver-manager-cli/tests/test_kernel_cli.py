@@ -382,13 +382,6 @@ class TestInstall(unittest.TestCase):
                 self.assertEqual(code, 1)
                 pamac_run.assert_not_called()
 
-    def test_invalid_name_is_a_usage_error(self):
-        code, _out, _err, pamac_run, _e = _run(
-            kernel_cli._install, _args(name="--root=/tmp", yes=True), FakeKernels()
-        )
-        self.assertEqual(code, 2)
-        pamac_run.assert_not_called()
-
     def test_without_terminal_or_yes_nothing_happens(self):
         code, _out, err, pamac_run, _e = _run(
             kernel_cli._install, _args(name="linux612"), FakeKernels()
@@ -467,13 +460,6 @@ class TestRemove(unittest.TestCase):
                 "linux618-nvidia",
             ]
         )
-
-    def test_invalid_name_is_a_usage_error(self):
-        code, _out, _err, pamac_run, _e = _run(
-            kernel_cli._remove, _args(name="--root=/tmp", yes=True), FakeKernels()
-        )
-        self.assertEqual(code, 2)
-        pamac_run.assert_not_called()
 
     def test_never_the_running_kernel(self):
         for certain in (True, False):

@@ -29,7 +29,7 @@ class KernelInfo(TypedDict, total=False):
     xanmod: bool
     cachyos: bool
     opt_level: str
-    # Installed, and no longer in the repositories: it gets no updates.
+    # Installed, but absent from the repositories: it gets no updates.
     obsolete: bool
     # "local": package not in the enabled repos (third-party/self-built);
     # "manual": kernel installed outside pacman (no package at all);

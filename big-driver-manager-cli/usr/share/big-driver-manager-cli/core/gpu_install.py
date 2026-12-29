@@ -190,31 +190,18 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
         return term.EXIT_FAILED
 
     # Download first: the old branch only goes once the new one is at hand.
-    if plan.install:
-        download = gpu_plan.pacman_install_command(
-            plan.install, args.pmconfig, pacman_root
-        )
-        download[1] = "-Sw"
-        if not _run_pacman(download):
-            term.show_error(_("Downloading the drivers failed."))
-            if running and nvidia:
-                _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
-            return term.EXIT_FAILED
+    if plan.install and not _download(plan.install, args):
+        if running and nvidia:
+            _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
+        return term.EXIT_FAILED
 
     replaced, blocked = gpu_plan.packages_to_replace(
         plan, installed, kernels, pacman_root
     )
     if _removal_refused(blocked, plan.declined):
         return term.EXIT_FAILED
-    if replaced:
-        term.show(term.step(_("Replacing: {}").format(" ".join(replaced))))
-        # -dd: the new branch provides nvidia-utils again right after. Without
-        # one (nouveau) nothing may break, and no dependency goes after it:
-        # a kernel installed as one is the target's only kernel.
-        mode = "-Rdd" if nvidia else "-Rn"
-        if not _run_pacman(_pacman_remove(replaced, mode, args)):
-            term.show_error(_("Removing the installed NVIDIA driver failed."))
-            return term.EXIT_FAILED
+    if replaced and not _take_out(replaced, nvidia, args):
+        return term.EXIT_FAILED
 
     if plan.install and not _run_pacman(
         gpu_plan.pacman_install_command(plan.install, args.pmconfig, pacman_root)
@@ -240,6 +227,30 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
         return term.EXIT_FAILED
     term.show_done(_("Graphics drivers ready."))
     return term.EXIT_OK
+
+
+def _download(packages: list[str], args: argparse.Namespace) -> bool:
+    command = gpu_plan.pacman_install_command(
+        packages, args.pmconfig, target_root.pacman_root(args)
+    )
+    command[1] = "-Sw"
+    if _run_pacman(command):
+        return True
+    term.show_error(_("Downloading the drivers failed."))
+    return False
+
+
+def _take_out(packages: list[str], switching: bool, args: argparse.Namespace) -> bool:
+    """Remove the installed NVIDIA driver, for another branch when *switching*."""
+    term.show(term.step(_("Replacing: {}").format(" ".join(packages))))
+    # -dd: the new branch provides nvidia-utils again right after. Without
+    # one (nouveau) nothing may break, and no dependency goes after it:
+    # a kernel installed as one is the target's only kernel.
+    mode = "-Rdd" if switching else "-Rn"
+    if _run_pacman(_pacman_remove(packages, mode, args)):
+        return True
+    term.show_error(_("Removing the installed NVIDIA driver failed."))
+    return False
 
 
 def _put_back(packages: list[str], args: argparse.Namespace) -> bool:

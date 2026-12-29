@@ -67,23 +67,25 @@ class TestShippedDatabase(unittest.TestCase):
                     self.assertRegex(file, r"^/\S(.*\S)?$")
 
 
+_ONE_OF_EACH_KIND = {
+    "device-ids/rtl8821cu/category": "wifi\n",
+    "device-ids/rtl8821cu/description": "Realtek adapters\n",
+    "device-ids/rtl8821cu/pkg": "rtl8821cu-dkms-git\n",
+    "device-ids/rtl8821cu/usb.ids": "0bda:c811\n0bda:c820\n",
+    "firmware/b43-firmware/category": "wifi\n",
+    "firmware/b43-firmware/description": "Broadcom firmware\n",
+    "firmware/b43-firmware/b43-firmware": "/usr/lib/firmware/b43/a.fw\n",
+    "printer/brlaser/description": "Brother printers\n",
+    "printer/brlaser/usb_vendors.ids": "04f9\n",
+    "scanner/brscan4/description": "Brother scanners\n",
+    "scanner/brscan4/usb.ids": "04f9:0216\n",
+}
+
+
 class TestLoad(unittest.TestCase):
     def test_a_folder_is_a_package(self):
-        files = {
-            "device-ids/rtl8821cu/category": "wifi\n",
-            "device-ids/rtl8821cu/description": "Realtek adapters\n",
-            "device-ids/rtl8821cu/pkg": "rtl8821cu-dkms-git\n",
-            "device-ids/rtl8821cu/usb.ids": "0bda:c811\n0bda:c820\n",
-            "firmware/b43-firmware/category": "wifi\n",
-            "firmware/b43-firmware/description": "Broadcom firmware\n",
-            "firmware/b43-firmware/b43-firmware": "/usr/lib/firmware/b43/a.fw\n",
-            "printer/brlaser/description": "Brother printers\n",
-            "printer/brlaser/usb_vendors.ids": "04f9\n",
-            "scanner/brscan4/description": "Brother scanners\n",
-            "scanner/brscan4/usb.ids": "04f9:0216\n",
-        }
         with TemporaryDirectory() as folder:
-            for name, text in files.items():
+            for name, text in _ONE_OF_EACH_KIND.items():
                 path = Path(folder) / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)

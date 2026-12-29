@@ -284,6 +284,11 @@ class TestPackageVerbs(unittest.TestCase):
         code, execve = self._run_as_root(["install", "--", "--root=/mnt"])
         self.assertEqual(code, cli.term.EXIT_USAGE)
         execve.assert_not_called()
+        for verb in ("install", "remove"):
+            with self.subTest(verb=verb), patch.object(pamac, "run") as pamac_run:
+                code = cli.main(["kernel", verb, "--yes", "--", "--root=/mnt"])
+                self.assertEqual(code, cli.term.EXIT_USAGE)
+                pamac_run.assert_not_called()
 
     def test_cascade_and_overwrite_are_gone(self):
         for argv in (
