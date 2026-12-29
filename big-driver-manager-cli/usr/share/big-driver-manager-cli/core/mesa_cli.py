@@ -133,13 +133,15 @@ def _apply(args: argparse.Namespace) -> int:
         term.show(term.info(_("Nothing was changed.")))
         return term.EXIT_FAILED
 
+    before = pacman.installed_versions()
     code = pamac.run(["install", *plan.install])
     term.show()
     if code != 0:
-        term.show_error(
+        pamac.report_failure(
+            before,
             _("Switching to {name} failed (Pamac exit code {code}).").format(
                 name=plan.name, code=code
-            )
+            ),
         )
         return term.EXIT_FAILED
     if mesa_variants.active(pacman.installed_versions()) != plan.driver_id:
