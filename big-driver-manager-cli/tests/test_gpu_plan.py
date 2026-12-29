@@ -180,6 +180,13 @@ class TestPlan(unittest.TestCase):
         )
         self.assertIn("linux-big73-nvidia-open", plan.install)
         self.assertIn("linux-big-lts-nvidia-open", plan.install)
+        manjaro = plan_for(
+            [ADA],
+            kernels=["linux618"],
+            repo=repo("linux-nvidia-open-meta"),
+            kernel_metas=["linux-meta"],
+        )
+        self.assertIn("linux-nvidia-open-meta", manjaro.install)
         # Not installed, or the repositories ahead of the installed release.
         without_meta = plan_for([ADA], kernels=["linux-big73"], repo=offline)
         self.assertNotIn("linux-big-lts-nvidia-open", without_meta.install)

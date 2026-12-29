@@ -119,13 +119,21 @@ class TestBranches(unittest.TestCase):
             "linux-big73-nvidia-open",
             "linux-big-lts-nvidia-open",
             "linux-big-lts",
+            "linux-lts-nvidia-open-meta",
+            "linux-lts-meta",
         }
         names = nvidia_branches.branch_packages(
             nvidia_branches.BRANCHES["current"], installed, ["linux-big73"]
         )
-        self.assertIn("linux-big73-nvidia-open", names)
-        self.assertIn("linux-big-lts-nvidia-open", names)
-        self.assertNotIn("linux-big-lts", names)
+        self.assertEqual(
+            names,
+            [
+                "linux-big-lts-nvidia-open",
+                "linux-big73-nvidia-open",
+                "linux-lts-nvidia-open-meta",
+                "nvidia-utils",
+            ],
+        )
 
 
 class TestChipTable(unittest.TestCase):

@@ -45,10 +45,18 @@ def installed_kernels(root: Path = Path("/")) -> list[str]:
     return names
 
 
-# The BigLinux kernel metapackages (big-kernel): each follows one series, and
-# its module metapackages move with it, so the series it brings next gets the
-# module in the same update.
-KERNEL_METAPACKAGES = ("linux-big", "linux-big-lts")
+# The kernel metapackages of BigLinux (big-kernel) and Manjaro: each follows one
+# series, and its module metapackages move with it, so the series it brings next
+# gets the module in the same update.
+BIG_METAPACKAGES = ("linux-big", "linux-big-lts")
+KERNEL_METAPACKAGES = (*BIG_METAPACKAGES, "linux-meta", "linux-lts-meta")
+
+
+def module_package(kernel: str, module: str) -> str:
+    """The package of *module* for a kernel or metapackage: linux73-nvidia, and
+    linux-nvidia-meta for linux-meta."""
+    stem = kernel.removesuffix("-meta")
+    return f"{stem}-{module}{kernel[len(stem) :]}"
 
 
 def kernel_metapackages_in_step(

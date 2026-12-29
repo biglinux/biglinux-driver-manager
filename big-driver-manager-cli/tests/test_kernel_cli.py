@@ -476,7 +476,7 @@ class TestRemove(unittest.TestCase):
     def test_kernel_metapackage_is_no_kernel(self):
         manager = FakeKernels()
         manager.installed = [k for k in manager.installed if k["name"] != "linux-big"]
-        for name in ("linux-big", "linux-big-lts"):
+        for name in ("linux-big", "linux-big-lts", "linux-meta"):
             code, _out, err, pamac_run, _e = _run(
                 kernel_cli._remove, _args(name=name, yes=True), manager
             )

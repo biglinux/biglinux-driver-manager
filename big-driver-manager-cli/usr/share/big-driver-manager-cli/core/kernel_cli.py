@@ -304,8 +304,9 @@ def _install(args: argparse.Namespace) -> int:
     )
     available = {k["name"]: k for k in catalog.get_kernels() if k.get("repository")}
     kernel = available.get(name)
-    if kernel is None and name in kernel_packages.KERNEL_METAPACKAGES:
+    if kernel is None and name in kernel_packages.BIG_METAPACKAGES:
         # Not in the kernel list; the plan checks that the repositories have it.
+        # Manjaro's conflict with the series before, which can be running.
         kernel = KernelInfo(name=name, version="", installed=False)
     if kernel is None and catalog.repository_errors:
         _show_repository_errors(catalog)
