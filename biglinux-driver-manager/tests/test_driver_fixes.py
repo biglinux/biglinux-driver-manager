@@ -442,7 +442,9 @@ class TestVideoPackageRules(unittest.TestCase):
 
         from ui.mesa_data import _PURPOSE_SECTIONS, _section_packages
 
-        development = next(s for s in _PURPOSE_SECTIONS if s["id"] == "development")
+        development = next(
+            s for s in _PURPOSE_SECTIONS if s["icon"] == "bkm-mesa-development"
+        )
         listed = _section_packages(
             development, {"nvidia"}, True, frozenset(), show_all=False
         )

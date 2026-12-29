@@ -1490,7 +1490,7 @@ class TestVideoSectionStatus(unittest.TestCase):
         from ui.mesa_data import _PURPOSE_SECTIONS, _init_purpose_sections
 
         _init_purpose_sections()
-        gaming = next(s for s in _PURPOSE_SECTIONS if s["id"] == "gaming")
+        gaming = next(s for s in _PURPOSE_SECTIONS if s["icon"] == "bkm-vulkan")
         mesa = mesa_mod.MesaSection()
         mesa._gpu_vendors = {"nvidia"}
         mesa._has_nvidia_proprietary = True

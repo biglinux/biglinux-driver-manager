@@ -50,6 +50,48 @@ from ui.mesa_data import (
 )
 
 
+def _purpose_card(
+    icon_name: str,
+    title: str,
+    description: str,
+    css_class: str = "",
+    status: Gtk.Widget | None = None,
+) -> tuple[Gtk.Box, Gtk.Box]:
+    """A titled card, *status* at the end of its header, and the box inside it
+    that takes the rows."""
+    card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    card.add_css_class("card")
+    if css_class:
+        card.add_css_class(css_class)
+    card.set_margin_top(20)
+
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    content.set_margin_start(16)
+    content.set_margin_end(16)
+    content.set_margin_top(16)
+    content.set_margin_bottom(16)
+    card.append(content)
+
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+    header.set_valign(Gtk.Align.CENTER)
+    icon = Gtk.Image.new_from_icon_name(icon_name)
+    icon.set_pixel_size(ICON_SIZE_HEADER)
+    header.append(icon)
+    heading = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING, label=title)
+    heading.add_css_class("title-4")
+    heading.set_halign(Gtk.Align.START)
+    heading.set_hexpand(True)
+    header.append(heading)
+    if status is not None:
+        header.append(status)
+    content.append(header)
+
+    text = Gtk.Label(label=description, xalign=0, wrap=True)
+    text.add_css_class("dim-label")
+    content.append(text)
+    return card, content
+
+
 class MesaSection(BaseSection):
     """Video driver management page — list-based layout."""
 
@@ -161,44 +203,16 @@ class MesaSection(BaseSection):
         self.append(hdr_card)
 
         # Mesa variant card (single card with variant rows inside)
-        self._mesa_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self._mesa_card.add_css_class("card")
-        self._mesa_card.add_css_class("purpose-card-mesa")
-        self._mesa_card.set_margin_top(20)
-        self._mesa_card.set_visible(False)
-
-        self._mesa_card_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._mesa_card_inner.set_margin_start(16)
-        self._mesa_card_inner.set_margin_end(16)
-        self._mesa_card_inner.set_margin_top(16)
-        self._mesa_card_inner.set_margin_bottom(16)
-
-        # Card header
-        mesa_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        mesa_hdr.set_valign(Gtk.Align.CENTER)
-        mesa_icon = Gtk.Image.new_from_icon_name("bkm-mesa-stable")
-        mesa_icon.set_pixel_size(ICON_SIZE_HEADER)
-        mesa_hdr.append(mesa_icon)
-        mesa_title = Gtk.Label(
-            accessible_role=Gtk.AccessibleRole.HEADING, label=_("Mesa Variant")
-        )
-        mesa_title.add_css_class("title-4")
-        mesa_title.set_halign(Gtk.Align.START)
-        mesa_title.set_hexpand(True)
-        mesa_hdr.append(mesa_title)
-        self._mesa_card_inner.append(mesa_hdr)
-
-        self._mesa_help_label = Gtk.Label()
-        self._mesa_help_label.set_text(
+        self._mesa_card, content = _purpose_card(
+            "bkm-mesa-stable",
+            _("Mesa Variant"),
             _(
                 "Choose which Mesa build to use. "
                 "Only one variant can be active at a time."
-            )
+            ),
+            "purpose-card-mesa",
         )
-        self._mesa_help_label.set_wrap(True)
-        self._mesa_help_label.set_xalign(0)
-        self._mesa_help_label.add_css_class("dim-label")
-        self._mesa_card_inner.append(self._mesa_help_label)
+        self._mesa_card.set_visible(False)
 
         # Warning label for NVIDIA proprietary users (hidden by default)
         self._mesa_nvidia_note = Gtk.Label()
@@ -216,11 +230,10 @@ class MesaSection(BaseSection):
         self._mesa_nvidia_note.add_css_class("dim-label")
         self._mesa_nvidia_note.add_css_class("warning")
         self._mesa_nvidia_note.set_visible(False)
-        self._mesa_card_inner.append(self._mesa_nvidia_note)
+        content.append(self._mesa_nvidia_note)
 
         self._mesa_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._mesa_card_inner.append(self._mesa_rows)
-        self._mesa_card.append(self._mesa_card_inner)
+        content.append(self._mesa_rows)
         self.append(self._mesa_card)
 
         # Per-vendor sections container (NVIDIA, Intel, AMD, Other)
@@ -524,54 +537,23 @@ class MesaSection(BaseSection):
             self._build_other_section(other_drv)
 
     def _build_nvidia_section(self, nvidia_drv: list[VideoDriver]) -> None:
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        card.add_css_class("card")
-        card.add_css_class("purpose-card-nvidia")
-        card.set_margin_top(20)
-
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        inner.set_margin_start(16)
-        inner.set_margin_end(16)
-        inner.set_margin_top(16)
-        inner.set_margin_bottom(16)
-
-        # Header
-        hdr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        hdr_row.set_valign(Gtk.Align.CENTER)
-
-        icon = Gtk.Image.new_from_icon_name("bkm-gpu-driver")
-        icon.set_pixel_size(ICON_SIZE_HEADER)
-        hdr_row.append(icon)
-
-        lbl = Gtk.Label(
-            accessible_role=Gtk.AccessibleRole.HEADING,
-            label=_("NVIDIA Proprietary Driver"),
-        )
-        lbl.add_css_class("title-4")
-        lbl.set_halign(Gtk.Align.START)
-        lbl.set_hexpand(True)
-        hdr_row.append(lbl)
-
-        inner.append(hdr_row)
-
-        help_lbl = Gtk.Label()
         if (
             "nvidia" in self._gpu_vendors
             and nvidia_drv
             and not any(d.compatible for d in nvidia_drv)
         ):
-            help_lbl.set_text(_("No NVIDIA driver supports this video card."))
+            description = _("No NVIDIA driver supports this video card.")
         else:
-            help_lbl.set_text(
-                _(
-                    "Official closed-source driver with the best performance "
-                    "for gaming, AI, and professional workloads."
-                )
+            description = _(
+                "Official closed-source driver with the best performance "
+                "for gaming, AI, and professional workloads."
             )
-        help_lbl.set_wrap(True)
-        help_lbl.set_xalign(0)
-        help_lbl.add_css_class("dim-label")
-        inner.append(help_lbl)
+        card, content = _purpose_card(
+            "bkm-gpu-driver",
+            _("NVIDIA Proprietary Driver"),
+            description,
+            "purpose-card-nvidia",
+        )
 
         # "Only one version" hint — shown only when multiple versions available
         self._nvidia_one_version_lbl = Gtk.Label()
@@ -584,7 +566,7 @@ class MesaSection(BaseSection):
         self._nvidia_one_version_lbl.set_visible(
             False
         )  # Updated by _apply_video_driver_visibility
-        inner.append(self._nvidia_one_version_lbl)
+        content.append(self._nvidia_one_version_lbl)
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
@@ -597,8 +579,7 @@ class MesaSection(BaseSection):
             rows_box.append(row)
             self._video_driver_rows.append((row, drv))
 
-        inner.append(rows_box)
-        card.append(inner)
+        content.append(rows_box)
         self._vendor_container.append(card)
         self._apply_video_driver_visibility()
 
@@ -629,34 +610,6 @@ class MesaSection(BaseSection):
             for pkg in recommended
         )
 
-        # Outer card container with subtle tinted background
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        card.add_css_class("card")
-        card.add_css_class(f"purpose-card-{section['id']}")
-        card.set_margin_top(20)
-
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        inner.set_margin_start(16)
-        inner.set_margin_end(16)
-        inner.set_margin_top(16)
-        inner.set_margin_bottom(16)
-
-        # Header: icon + title + status indicator
-        hdr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        hdr_row.set_valign(Gtk.Align.CENTER)
-
-        icon = Gtk.Image.new_from_icon_name(section["icon"])
-        icon.set_pixel_size(ICON_SIZE_HEADER)
-        hdr_row.append(icon)
-
-        lbl = Gtk.Label(
-            accessible_role=Gtk.AccessibleRole.HEADING, label=section["title"]
-        )
-        lbl.add_css_class("title-4")
-        lbl.set_halign(Gtk.Align.START)
-        lbl.set_hexpand(True)
-        hdr_row.append(lbl)
-
         # Status indicator: a section with nothing recommended has no status
         if not recommended:
             status = None
@@ -678,29 +631,19 @@ class MesaSection(BaseSection):
                 [Gtk.AccessibleProperty.LABEL],
                 [_("Some packages not installed")],
             )
-        if status is not None:
-            hdr_row.append(status)
 
-        inner.append(hdr_row)
-
-        # Description
-        help_lbl = Gtk.Label()
-        help_lbl.set_text(section["desc"])
-        help_lbl.set_wrap(True)
-        help_lbl.set_xalign(0)
-        help_lbl.add_css_class("dim-label")
-        inner.append(help_lbl)
-
-        # Package rows (flat, no boxed-list border — card is the container)
+        card, content = _purpose_card(
+            section["icon"],
+            section["title"],
+            section["desc"],
+            section["css_class"],
+            status,
+        )
         for pkg in relevant:
-            row = self._build_purpose_pkg_card_row(pkg)
-            if row:
-                inner.append(row)
-
-        card.append(inner)
+            content.append(self._build_purpose_pkg_card_row(pkg))
         self._vendor_container.append(card)
 
-    def _build_purpose_pkg_card_row(self, pkg: dict) -> Gtk.Box | None:
+    def _build_purpose_pkg_card_row(self, pkg: dict) -> Gtk.Box:
         """Build a package row inside a purpose card."""
         name = pkg["name"]
         active_mesa = self._active_mesa or "stable"
@@ -742,44 +685,14 @@ class MesaSection(BaseSection):
         return row
 
     def _build_other_section(self, drivers: list[VideoDriver]) -> None:
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        card.add_css_class("card")
-        card.set_margin_top(20)
-
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        inner.set_margin_start(16)
-        inner.set_margin_end(16)
-        inner.set_margin_top(16)
-        inner.set_margin_bottom(16)
-
-        hdr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        hdr_row.set_valign(Gtk.Align.CENTER)
-
-        icon = Gtk.Image.new_from_icon_name("bkm-gpu-detect")
-        icon.set_pixel_size(ICON_SIZE_HEADER)
-        hdr_row.append(icon)
-
-        lbl = Gtk.Label(
-            accessible_role=Gtk.AccessibleRole.HEADING, label=_("Other Drivers")
-        )
-        lbl.add_css_class("title-4")
-        lbl.set_halign(Gtk.Align.START)
-        lbl.set_hexpand(True)
-        hdr_row.append(lbl)
-
-        inner.append(hdr_row)
-
-        help_lbl = Gtk.Label()
-        help_lbl.set_text(
+        card, content = _purpose_card(
+            "bkm-gpu-detect",
+            _("Other Drivers"),
             _(
                 "Additional drivers for special hardware configurations "
                 "like virtual machines."
-            )
+            ),
         )
-        help_lbl.set_wrap(True)
-        help_lbl.set_xalign(0)
-        help_lbl.add_css_class("dim-label")
-        inner.append(help_lbl)
 
         rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
@@ -788,8 +701,7 @@ class MesaSection(BaseSection):
             rows_box.append(row)
             self._video_driver_rows.append((row, drv))
 
-        inner.append(rows_box)
-        card.append(inner)
+        content.append(rows_box)
         self._vendor_container.append(card)
 
     @staticmethod

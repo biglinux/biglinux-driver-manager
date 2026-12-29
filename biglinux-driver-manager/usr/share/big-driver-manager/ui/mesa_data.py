@@ -42,7 +42,7 @@ def _init_purpose_sections() -> None:
     _PURPOSE_SECTIONS.extend(
         [
             {
-                "id": "gaming",
+                "css_class": "purpose-card-gaming",
                 "title": _("Gaming & 3D Graphics"),
                 "icon": "bkm-vulkan",
                 "desc": _(
@@ -101,7 +101,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "video",
+                "css_class": "purpose-card-video",
                 "title": _("Video Playback"),
                 "icon": "bkm-video-decode",
                 "desc": _(
@@ -149,7 +149,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "compute",
+                "css_class": "purpose-card-compute",
                 "title": _("GPU Compute (AI / ML)"),
                 "icon": "bkm-compute",
                 "desc": _(
@@ -186,7 +186,7 @@ def _init_purpose_sections() -> None:
                 ],
             },
             {
-                "id": "development",
+                "css_class": "",
                 "title": pgettext("software development", "Development"),
                 "icon": "bkm-mesa-development",
                 "desc": _(
