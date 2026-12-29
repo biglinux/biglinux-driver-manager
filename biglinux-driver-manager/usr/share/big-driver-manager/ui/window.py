@@ -21,7 +21,7 @@ from ui.category_page import CategoryPage
 from ui.detection import Detection, detect
 from ui.dialogs import present_message
 from ui.home_page import HomePage
-from ui.i18n import _
+from ui.i18n import _, pgettext
 from ui.installed_page import InstalledPage
 from ui.kernel_page import KernelPage
 from ui.progress_dialog import ProgressDialog
@@ -118,7 +118,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _build_sidebar(self) -> Adw.NavigationPage:
         items = [
             (HOME, "go-home-symbolic", _("Home")),
-            ("installed", "emblem-default-symbolic", _("Installed")),
+            (
+                "installed",
+                "emblem-default-symbolic",
+                pgettext("page name", "Installed"),
+            ),
             ("kernel", "utilities-terminal-symbolic", _("Kernel")),
             ("video", "video-display-symbolic", _("Video")),
             *((category.id, category.icon, category.title) for category in CATEGORIES),

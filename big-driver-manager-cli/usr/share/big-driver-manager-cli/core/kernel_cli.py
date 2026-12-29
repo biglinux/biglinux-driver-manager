@@ -303,7 +303,7 @@ def _install(args: argparse.Namespace) -> int:
         return term.EXIT_USAGE
     catalog = Kernels()
     term.show(
-        term.step(_("Looking for {} in the repositories...").format(term.bold(name))),
+        term.step(_("Looking for {} in the repositories…").format(term.bold(name))),
     )
     available = {k["name"]: k for k in catalog.get_kernels() if k.get("repository")}
     kernel = available.get(name)

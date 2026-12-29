@@ -24,6 +24,7 @@ TESTING = KernelKind(
         "It can have bugs that the final version fixes; keep a stable "
         "kernel installed to boot into."
     ),
+    # Translators: a kind of kernel
     _("Testing"),
     "warning",
 )
@@ -54,7 +55,7 @@ XANMOD = KernelKind(
         "Tuned for faster gaming and a more responsive desktop. "
         "Great for daily use if you want extra performance."
     ),
-    "Xanmod",
+    "XanMod",
     "purple",
     "icon_kernel_row_xanmod.svg",
 )
@@ -89,6 +90,7 @@ LOCAL = KernelKind(
         "provide (community or self-built). It is updated by whoever "
         "provides the package, not by system updates."
     ),
+    # Translators: a kind of kernel
     _("Local"),
     "accent",
 )
@@ -98,6 +100,7 @@ MANUAL = KernelKind(
         "This kernel was not installed by a package, so it can't be "
         "updated or removed here. Manage it the same way it was installed."
     ),
+    # Translators: a kind of kernel
     _("Manual"),
     "warning",
 )
@@ -133,6 +136,7 @@ _LTS_GROUP = KernelGroup(
     "edge-green",
 )
 _STANDARD_GROUP = KernelGroup(
+    # Translators: a group of kernels
     _("Standard"),
     _(
         "Always up to date with the latest features and hardware support. "
@@ -142,7 +146,7 @@ _STANDARD_GROUP = KernelGroup(
     "edge-blue",
 )
 _XANMOD_GROUP = KernelGroup(
-    _("Xanmod (Performance)"),
+    _("XanMod (Performance)"),
     _(
         "Tuned for gaming and desktop responsiveness. "
         "A good option for daily use with extra performance."

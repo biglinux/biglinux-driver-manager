@@ -137,7 +137,7 @@ class ProgressDialog(Adw.Dialog):
         self._title.set_visible(True)
         # The previous result's message named the dialog until now.
         self.update_property([Gtk.AccessibleProperty.LABEL], [title])
-        self._status.set_text(_("Please wait..."))
+        self._status.set_text(_("Please wait…"))
         self._output.get_buffer().set_text("")
         self._color_output()
         self._details.set_expanded(False)

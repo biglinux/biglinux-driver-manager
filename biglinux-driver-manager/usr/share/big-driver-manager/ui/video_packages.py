@@ -339,9 +339,8 @@ VARIANT_TEXTS = {
     "tkg-git": (
         _("Development"),
         _(
-            "Built from the very latest source code with cutting-edge "
-            "features. Offers the best gaming performance but is the "
-            "least tested: only for advanced users."
+            "Built from Mesa's latest source code: the newest features, "
+            "and the least tested. Only for advanced users."
         ),
     ),
     "amber": (

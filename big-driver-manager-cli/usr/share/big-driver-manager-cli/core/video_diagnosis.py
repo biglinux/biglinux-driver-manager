@@ -172,16 +172,16 @@ PROBLEM_TEXT = {
     "nvidia-version-mismatch": (
         N_("NVIDIA driver did not start"),
         N_(
-            "The NVIDIA driver module and its libraries are different versions, "
-            "which an interrupted update leaves behind. Repair the driver to "
-            "install matching ones."
+            "The NVIDIA driver module and its libraries are different versions, as "
+            "happens after an interrupted update. Repair the driver to install "
+            "matching ones."
         ),
     ),
     "nvidia-firmware-missing": (
         N_("NVIDIA driver did not start"),
         N_(
-            "Files of the NVIDIA driver's GPU firmware are missing, which a broken "
-            "update leaves behind. Repair the driver to install them again."
+            "Files of the NVIDIA driver's GPU firmware are missing, as happens after "
+            "a broken update. Repair the driver to install them again."
         ),
     ),
     "nvidia-modeset-off": (
@@ -202,14 +202,14 @@ PROBLEM_TEXT = {
     "safe-video": (
         N_("Video in safe mode"),
         N_(
-            "The video driver did not start, so the screen is drawn without "
+            "The graphics driver did not start, so the screen is drawn without "
             "acceleration and may be slow. Use the Driver Manager to fix it."
         ),
     ),
     "no-driver": (
-        N_("No video driver"),
+        N_("No graphics driver"),
         N_(
-            "No video driver is loaded: the screen uses the computer's basic "
+            "No graphics driver is loaded: the screen uses the computer's basic "
             "video, with a fixed resolution and no acceleration. Use the Driver "
             "Manager to install one."
         ),

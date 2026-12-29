@@ -118,7 +118,7 @@ def _load_modules(commands: list[list[str]]) -> None:
         # Unloading a module that is not loaded "fails" too: not news.
         if not term.run_shown(cmd) and "-r" not in cmd:
             term.show_note(
-                _("{} failed; it loads on the next boot").format(" ".join(cmd))
+                _("{} failed; the driver loads on the next boot").format(" ".join(cmd))
             )
 
 

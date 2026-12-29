@@ -85,9 +85,8 @@ STATE_TEXTS = {
         "computer would not start. Set it up again."
     ),
     KEY_MISSING: _(
-        "The BigLinux key is not enrolled: the blue screen was skipped, "
-        "or its request was lost. Request it again, then restart and "
-        "confirm it."
+        "The BigLinux key is not enrolled: the blue screen was skipped, or its "
+        "request was lost. Request the key again, then restart and confirm it."
     ),
     PENDING: "\n".join(
         (_("One step is left, done only once:"), CONFIRM_STEPS, _THEN_TURN_ON)

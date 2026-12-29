@@ -110,13 +110,13 @@ class VideoPage(BasePage):
         """The graphics cards and the driver each one uses."""
         card, content = section_card(
             illustration("banner_mesa.svg", ICON_SIZE_HEADER),
-            _("Video Drivers"),
+            _("Graphics Drivers"),
             edge="edge-blue",
         )
         content.append(
             _markup_note(
                 _(
-                    "On Linux, video drivers for AMD, Intel and NVIDIA (free "
+                    "On Linux, graphics drivers for AMD, Intel and NVIDIA (free "
                     "software Nouveau) are built into a single project called "
                     "<b>Mesa</b>. Below you can choose a Mesa variant and manage "
                     "extra packages for gaming, video playback, compute and AI."
@@ -157,10 +157,7 @@ class VideoPage(BasePage):
         card, content = section_card(
             theme_icon("bkm-mesa-stable", ICON_SIZE_HEADER),
             _("Mesa Variant"),
-            _(
-                "Choose which Mesa build to use. "
-                "Only one variant can be active at a time."
-            ),
+            _("Choose the Mesa variant to use. Only one can be active at a time."),
             "edge-blue",
         )
         if setup.nvidia_driver:
@@ -168,10 +165,10 @@ class VideoPage(BasePage):
                 _markup_note(
                     _(
                         "<b>Note:</b> You are using the NVIDIA proprietary driver. "
-                        "Mesa is only used for minor tasks in this case. "
-                        "We recommend keeping the <b>Stable</b> variant: "
-                        "other versions will not improve performance and may "
-                        "cause instabilities."
+                        "Mesa is only used for minor tasks in this case. We "
+                        "recommend keeping the <b>Stable</b> variant: the others "
+                        "will not improve performance and can make the system "
+                        "unstable."
                     )
                 )
             )
@@ -208,14 +205,14 @@ class VideoPage(BasePage):
     def _mesa_plan_failed(self, name: str, error: Exception) -> None:
         present_message(
             self,
-            _("Change Video Driver"),
+            _("Change Graphics Driver"),
             _("{} cannot be applied now:").format(name) + f"\n\n{error}",
         )
 
     def _ask_mesa_switch(self, name: str, plan: MesaSwitchPlan) -> None:
         present_confirmation(
             self,
-            _("Change Video Driver"),
+            _("Change Graphics Driver"),
             "\n\n".join(
                 (
                     _("Switch to {}?").format(name),
@@ -250,7 +247,7 @@ class VideoPage(BasePage):
                 "for gaming, AI, and professional workloads."
             )
             if any(driver.compatible for driver in drivers)
-            else _("No NVIDIA driver supports this video card."),
+            else _("No NVIDIA driver supports this graphics card."),
             "edge-nvidia",
         )
         shown = [

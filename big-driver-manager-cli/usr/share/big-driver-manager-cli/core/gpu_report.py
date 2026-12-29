@@ -32,7 +32,7 @@ def _gpu_rows(gpus: list[dict]) -> list[list[str]]:
         driver = item["driver"]
         tags = []
         if item["boot_vga"]:
-            tags.append(term.style(_("boot display"), "cyan"))
+            tags.append(term.style(_("primary GPU"), "cyan"))
         rows.append(
             [
                 term.dim(item["slot"]),

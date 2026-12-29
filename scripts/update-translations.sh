@@ -22,6 +22,7 @@ merge() {
     for catalog in locale/*.po; do
         msgmerge --quiet --update --backup=none --no-fuzzy-matching --add-location=file \
             "$catalog" "locale/$domain.pot"
+        msgattrib --no-obsolete --output-file="$catalog" "$catalog"
     done
 }
 
@@ -35,7 +36,7 @@ merge
 
 cd ../biglinux-driver-manager
 domain=biglinux-driver-manager
-extract --language=Python usr/share/big-driver-manager/{,ui/,utils/}*.py
+extract --language=Python usr/share/big-driver-manager/{,ui/}*.py
 extract --join-existing usr/share/applications/br.com.biglinux.drivermanager.desktop \
     usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 merge

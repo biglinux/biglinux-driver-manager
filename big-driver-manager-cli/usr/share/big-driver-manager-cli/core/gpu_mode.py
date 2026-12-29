@@ -183,8 +183,9 @@ def apply_mode(
             change.notes.append(
                 _(
                     "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM "
-                    "runs instead of this mode's: move that line into a file in "
-                    "/etc/lightdm/lightdm.conf.d, where this mode runs it after its own"
+                    "runs instead of this mode's script: move that line into a file "
+                    "in /etc/lightdm/lightdm.conf.d, where this mode runs it after "
+                    "its own"
                 )
             )
     if change.needs_initramfs:

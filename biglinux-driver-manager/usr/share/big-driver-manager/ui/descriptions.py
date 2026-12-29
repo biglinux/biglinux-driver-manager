@@ -13,18 +13,13 @@ from ui.i18n import N_, _
 # Case does not matter. The longest phrase that fits is the one translated.
 _PHRASES = (
     N_("Printing driver for"),
-    N_("Printer driver for"),
-    N_("Driver for the"),
     N_("Driver for"),
     N_("Driver set (printing and scanning) for"),
-    N_("LPR and CUPS driver for the"),
     N_("LPR and CUPS driver for"),
     N_("LPR driver and CUPS wrapper for"),
     N_("LPR driver for"),
     N_("CUPS wrapper for"),
-    N_("CUPS driver for the"),
     N_("CUPS driver for"),
-    N_("CUPS and LPR drivers for the"),
     N_("color multifunction printer"),
     N_("multifunction printer"),
     N_("ink tank multifunction printer"),
@@ -71,7 +66,7 @@ _PHRASES = (
     N_("one-touch scanning"),
     N_("scanner panel button"),
     N_("PPD files for"),
-    N_("Administration tool for managing"),
+    N_("Administration tool for"),
     N_("printers on your network"),
     N_("(proprietary)"),
 )

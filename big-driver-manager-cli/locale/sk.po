@@ -1,34 +1,24 @@
-# Slovak translations for big-driver-manager-cli package.
-# Copyright (C) 2026 THE big-driver-manager-cli'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the big-driver-manager-cli package.
-# Automatically generated, 2026.
-#
+# Slovak translations for big-driver-manager-cli.
+# This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-23 23:50-0300\n"
-"PO-Revision-Date: 2026-10-20 00:31-0300\n"
-"Last-Translator: AI-assisted translation\n"
-"Language-Team: none\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 1 : (n>=2 && n<=4) ? 2 : 0;\n"
 
 #: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: chyba: %(message)s\n"
-
-#: locale/extra_msgids.py
-msgid "Authentication is required to set up graphics drivers"
-msgstr "Na nastavenie grafických ovládačov sa vyžaduje overenie"
-
-#: locale/extra_msgids.py
-msgid "Set up graphics drivers and hardware configurations"
-msgstr "Nastaviť grafické ovládače a konfigurácie hardvéru"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -131,10 +121,6 @@ msgid "graphics cards and their drivers"
 msgstr "grafické karty a ich ovládače"
 
 #: usr/bin/big-driver-manager-cli
-msgid "install or remove an mhwd configuration"
-msgstr "inštalovať alebo odstrániť konfiguráciu mhwd"
-
-#: usr/bin/big-driver-manager-cli
 msgid "install packages from the repositories"
 msgstr "inštalovať balíky z repozitárov"
 
@@ -151,16 +137,12 @@ msgid "remove packages"
 msgstr "odstrániť balíky"
 
 #: usr/bin/big-driver-manager-cli
-msgid "replace a conflicting configuration"
-msgstr "nahradiť konfliktnú konfiguráciu"
-
-#: usr/bin/big-driver-manager-cli
 msgid "show the version and exit"
 msgstr "zobraziť verziu a skončiť"
 
 #: usr/bin/big-driver-manager-cli
 msgid "switch the Mesa variant"
-msgstr "prepnúť variantu Mesa"
+msgstr "prepnúť variant Mesa"
 
 #: usr/bin/big-driver-manager-cli
 msgid "the drivers this machine needs"
@@ -170,45 +152,7 @@ msgstr "ovládače, ktoré tento počítač potrebuje"
 msgid "which GPU draws the screen"
 msgstr "ktoré GPU vykresľuje obrazovku"
 
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
-msgstr "NVIDIA {branch} toto GPU neovláda (kompatibilné: {compatible})"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} nepodporuje Wayland a nie je nainštalovaná žiadna relácia X11: "
-"ponecháva sa nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} nepodporuje Wayland: použite reláciu X11"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-msgid "no NVIDIA GPU in this machine"
-msgstr "v tomto počítači nie je GPU NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "no {module} package for {kernels}: building it with {dkms}"
-msgstr "pre {kernels} nie je balík {module}: zostaví sa pomocou {dkms}"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "žiadny"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "{}: no supported NVIDIA driver, keeping nouveau"
-msgstr "{}: žiadny podporovaný ovládač NVIDIA, ponecháva sa nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
 "A file SDDM reads after the software settings sets GreeterEnvironment; "
 "SDDM's login screen keeps the hardware driver."
@@ -216,23 +160,67 @@ msgstr ""
 "Súbor, ktorý SDDM číta po softvérových nastaveniach, nastavuje "
 "GreeterEnvironment; prihlasovacia obrazovka SDDM ponechá hardvérový ovládač."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
-"Jedno z jadier zatiaľ nemá modul ovládača NVIDIA; spustilo by sa bez "
-"ovládača NVIDIA."
+"Opätovné zostavenie initramfs zlyhalo; reštart do rovnakého stavu sa "
+"nevykoná."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
-"without acceleration, at the resolution the computer starts with. Repairing "
-"undoes that setting."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Nastavenie vypína režim mode setting ovládača NVIDIA, takže obrazovka sa "
-"vykresľuje bez akcelerácie, v rozlíšení, s ktorým sa počítač spúšťa. Oprava "
-"toto nastavenie zruší."
+"Opätovné zostavenie initramfs zlyhalo; pri ďalšom štarte sa NVIDIA môže "
+"znova načítať."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting once to start with nouveau"
+msgstr "Jednorazový reštart na spustenie s nouveau"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Reštartovanie prihlasovacej obrazovky so softvérovým vykresľovaním"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA driver still loads after it was blocked; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the driver from a text "
+"console."
+msgstr ""
+"Ovládač NVIDIA sa stále načítava, aj keď bol zablokovaný; ďalší reštart sa "
+"nevykoná. Znova zostavte initramfs (mkinitcpio -P) alebo ovládač odstráňte z "
+"textovej konzoly."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"Moduly NVIDIA nemožno uvoľniť; reštartujte a zvoľte položku spustenia bez "
+"proprietárnych ovládačov."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr "Správca displeja zlyhal dlho po štarte, nie pri spúšťaní ovládača"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Prihlasovacia obrazovka sa nezobrazila ani so softvérovým vykresľovaním; "
+"znova sa nereštartuje."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Zapísané: {}"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau neprevzal kontrolu nad GPU NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -241,61 +229,8 @@ msgid "ACTION"
 msgstr "AKCIA"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Commented out line {line} of {path}"
-msgstr "Zakomentovaný riadok {line} v {path}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Nedá sa vrátiť: {}. Nainštalujte ich znova pomocou pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Downloading the drivers failed."
-msgstr "Sťahovanie ovládačov zlyhalo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
-"leaves behind. Repair the driver to install them again."
-msgstr ""
-"Chýbajú súbory firmware GPU ovládača NVIDIA, čo zostáva po chybnej "
-"aktualizácii. Opravte ovládač, aby sa znova nainštalovali."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "Režim GPU: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "GPU status"
-msgstr "Stav GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics"
-msgstr "Grafika"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics drivers ready."
-msgstr "Grafické ovládače sú pripravené."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Hybrid"
-msgstr "Hybridný"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Inside a chroot: the graphics settings stay as they are."
 msgstr "Vnútri chroot: grafické nastavenia zostávajú bez zmeny."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Install"
-msgstr "Nainštalovať"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Nainštalujte ho pomocou: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -306,17 +241,8 @@ msgid ""
 msgstr ""
 "Nainštaluje ovládače, ktoré tento počítač potrebuje. V nainštalovanom "
 "systéme ich nainštaluje Pamac a opýta sa v termináli, potom sa systémové "
-"súbory nastavia ako správca; na živom médiu a s --root alebo --pmconfig ich "
-"nainštaluje pacman."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "Inštalácia ovládačov zlyhala (návratový kód Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Installing the drivers failed."
-msgstr "Inštalácia ovládačov zlyhala."
+"súbory nastavia s oprávneniami správcu; na živom médiu a s --root alebo --"
+"pmconfig ich nainštaluje pacman."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -325,294 +251,8 @@ msgid "JSON output"
 msgstr "výstup vo formáte JSON"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Kept the previous file as {}"
-msgstr "Predchádzajúci súbor bol ponechaný ako {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Kernels"
-msgstr "Jadrá"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Mode"
-msgstr "Režim"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA GPU"
-msgstr "GPU NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA vykresľuje obrazovku (relácie Xorg)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver"
-msgstr "Ovládač NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver did not start"
-msgstr "Ovládač NVIDIA sa nespustil"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Balíky ovládača NVIDIA chýbajúce v repozitároch: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver without display control"
-msgstr "Ovládač NVIDIA bez riadenia obrazovky"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA mode setting turns on at the next boot."
-msgstr "Režim mode setting NVIDIA sa zapne pri ďalšom štarte."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
-msgstr ""
-"NVIDIA sa stále načítava, hoci ju záložné riešenie blokuje; ďalší reštart sa "
-"nevykoná. Znova zostavte initramfs (mkinitcpio -P) alebo odstráňte ovládač "
-"NVIDIA z textovej konzoly."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA turned off"
-msgstr "NVIDIA vypnutá"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA GPU in this computer: nothing to set up."
-msgstr "V tomto počítači nie je GPU NVIDIA: nie je čo nastavovať."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Nie je nainštalovaný žiadny proprietárny ovládač NVIDIA: jeho nastavenia "
-"boli odstránené."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No administrator setting turns NVIDIA mode setting off."
-msgstr "Žiadne nastavenie správcu nevypína režim mode setting NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No video driver"
-msgstr "Žiadny ovládač grafiky"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Nie je načítaný žiadny ovládač grafiky: obrazovka používa základné video "
-"počítača s pevným rozlíšením a bez akcelerácie. Nainštalujte ovládač v "
-"Správcovi ovládačov."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Not in the repositories"
-msgstr "Nie je v repozitároch"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Reading the offline repository failed."
-msgstr "Čítanie offline repozitára zlyhalo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed."
-msgstr "Opätovné zostavenie initramfs zlyhalo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr ""
-"Opätovné zostavenie initramfs zlyhalo; reštart do rovnakého stavu sa "
-"nevykoná."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Opätovné zostavenie initramfs zlyhalo; pri ďalšom štarte sa NVIDIA môže "
-"znova načítať."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Odstránené: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Odstránené: {} (záložný nouveau)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "Odstránenie ovládača NVIDIA zlyhalo (návratový kód Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the NVIDIA driver failed."
-msgstr "Odstránenie ovládača NVIDIA zlyhalo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Odstránenie nainštalovaného ovládača NVIDIA zlyhalo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Nahrádza sa: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting once to start with nouveau"
-msgstr "Jednorazový reštart na spustenie s nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting the login screen with software rendering"
-msgstr "Reštartovanie prihlasovacej obrazovky so softvérovým vykresľovaním"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr ""
-"Obnovuje sa predchádzajúci ovládač NVIDIA z vyrovnávacej pamäte balíkov"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver did not start on this boot. Repairing installs the driver "
-"this card needs again; a restart shows whether it starts."
-msgstr ""
-"Ovládač NVIDIA sa pri tomto štarte nespustil. Oprava znova nainštaluje "
-"ovládač, ktorý táto karta potrebuje; reštart ukáže, či sa spustí."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver failed in this live session: installing the open source "
-"drivers"
-msgstr ""
-"Ovládač NVIDIA v tejto živej relácii zlyhal: inštalujú sa ovládače s "
-"otvoreným zdrojovým kódom"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver module and its libraries are different versions, which an "
-"interrupted update leaves behind. Repair the driver to install matching ones."
-msgstr ""
-"Modul ovládača NVIDIA a jeho knižnice majú rôzne verzie, čo zostáva po "
-"prerušenej aktualizácii. Opravte ovládač, aby sa nainštalovali zodpovedajúce "
-"verzie."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Moduly NVIDIA nemožno uvoľniť; reštartujte a zvoľte položku spustenia bez "
-"proprietárnych ovládačov."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-"
-"drivers gpu remove'."
-msgstr ""
-"Proprietárny ovládač NVIDIA je nainštalovaný: najprv ho odstráňte príkazom "
-"'big-drivers gpu remove'."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "Proprietárny ovládač NVIDIA nie je nainštalovaný"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr "Správca displeja zlyhal dlho po štarte, nie pri spúšťaní ovládača"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs sa tu znova nezostavuje"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
-"(mkinitcpio -P)."
-msgstr ""
-"initramfs systému {} stále obsahuje odstránené nastavenia: zostavte ho tam "
-"znova (mkinitcpio -P)."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Nainštalovaný ovládač NVIDIA nie je možné nastaviť: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "Nainštalované balíky sa nepodarilo prečítať; nič sa nezmenilo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
-"boot loader's settings."
-msgstr ""
-"Príkazový riadok jadra vypína režim mode setting NVIDIA ({}): odstráňte ho v "
-"nastaveniach zavádzača."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
-msgstr ""
-"Prihlasovacia obrazovka sa nezobrazila ani so softvérovým vykresľovaním; "
-"znova sa nereštartuje."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
-"without its driver. Repair the driver to install it."
-msgstr ""
-"Bežiace jadro nemá modul ovládača NVIDIA, takže karta NVIDIA funguje bez "
-"svojho ovládača. Opravte ovládač, aby sa nainštaloval."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
-msgstr ""
-"Ovládač grafiky sa nespustil, preto sa obrazovka vykresľuje bez akcelerácie "
-"a môže byť pomalá. Opravte to v Správcovi ovládačov."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Tieto balíky potrebujú ovládač NVIDIA: {packages}. Najprv ich odstráňte "
-"alebo ponechajte NVIDIA {branch} pomocou --nvidia-branch {branch}."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "Vyžaduje to oprávnenia správcu."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "Používa sa nouveau namiesto ovládača NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Video in safe mode"
-msgstr "Video v núdzovom režime"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Virtual machine"
-msgstr "Virtuálny počítač"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Zapísané: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "boot display"
-msgstr "displej pri štarte"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -623,7 +263,7 @@ msgstr ""
 "neuvoľňuje (vnútri chrootu iného systému)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "choose which GPU drives a hybrid machine"
+msgid "choose which GPU a hybrid machine uses"
 msgstr "zvoliť, ktoré GPU riadi hybridný počítač"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -652,15 +292,16 @@ msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree z príkazového riadka jadra (živé médiá)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "graphics drivers (replaces mhwd)"
-msgstr "grafické ovládače (nahrádza mhwd)"
+msgid "graphics drivers and GPU modes"
+msgstr "grafické ovládače a režimy GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "install the drivers this machine needs"
 msgstr "nainštalovať ovládače, ktoré tento počítač potrebuje"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgid ""
+"instead of the recommended NVIDIA driver (must be able to drive the GPU)"
 msgstr "namiesto odporúčaného ovládača NVIDIA (musí ovládať GPU)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -670,60 +311,12 @@ msgstr ""
 "prihlásení)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no"
-msgstr "nie"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no display controller"
-msgstr "žiadny radič displeja"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no driver"
-msgstr "žiadny ovládač"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not installed"
-msgstr "nenainštalované"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not set"
-msgstr "nenastavené"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nothing"
-msgstr "nič"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nouveau did not take the NVIDIA GPU."
-msgstr "nouveau neprevzal kontrolu nad GPU NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
-"the next boot"
-msgstr ""
-"nouveau v tejto relácii ovláda GPU NVIDIA: ovládač NVIDIA prevezme riadenie "
-"pri ďalšom štarte"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "open kernel module"
-msgstr "otvorený modul jadra"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open source drivers only"
 msgstr "iba ovládače s otvoreným zdrojovým kódom"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "konfigurácia pacman, napr. offline repozitár živého média"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "pacman could not check what removing the NVIDIA driver breaks."
-msgstr "pacman nemohol overiť, čo by odstránenie ovládača NVIDIA narušilo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "proprietary kernel module"
-msgstr "proprietárny modul jadra"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "recorded GPU mode and hardware"
@@ -754,37 +347,61 @@ msgid "target system (installer)"
 msgstr "cieľový systém (inštalátor)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "integrované GPU vykresľuje obrazovku, NVIDIA na požiadanie (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
-msgstr "upozorniť na jadrá bez ich modulu NVIDIA (hák pacman)"
+msgstr "upozorniť na jadrá bez ich modulu NVIDIA (hook pacman)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "yes"
-msgstr "áno"
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA driver"
+msgstr "Ovládač NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Balíky ovládača NVIDIA chýbajúce v repozitároch: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "Ovládač NVIDIA {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"Nastavenie grafického ovládača zlyhalo: na dokončenie spustite ako správca "
+"'big-drivers gpu configure'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Setting up the graphics driver…"
+msgstr "Nastavuje sa ovládač grafiky…"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Repozitáre nevypísali balíky ovládača."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 #, python-brace-format
 msgid ""
-"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
-"package, so it is left as it is."
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
 msgstr ""
-"{path} vypína režim mode setting NVIDIA na riadku {line}; patrí balíku, "
-"preto zostáva nezmenený."
+"Repozitáre majú novšie verzie {}: najprv aktualizujte systém, potom opravte "
+"ovládač."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Virtual machine guest tools"
+msgstr "Nástroje hosťa virtuálneho počítača"
+
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
-msgid "{} could not be enabled"
-msgstr "{} nemožno povoliť"
+msgid "Removed {}"
+msgstr "Odstránené: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} zlyhalo; načíta sa pri ďalšom štarte"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -793,20 +410,99 @@ msgstr ""
 "{} a module_blacklist= v príkazovom riadku jadra zakazuje nouveau: pri tomto "
 "štarte nie je pre GPU NVIDIA žiadny ovládač"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: prechod na nouveau, ovládač NVIDIA s otvoreným zdrojovým kódom"
 
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Nedá sa vrátiť: {}. Nainštalujte ich znova pomocou pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Downloading the drivers failed."
+msgstr "Sťahovanie ovládačov zlyhalo."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "Graphics drivers ready."
+msgstr "Grafické ovládače sú pripravené."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Inštalácia ovládačov zlyhala (návratový kód Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Installing the drivers failed."
+msgstr "Inštalácia ovládačov zlyhala."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Reading the offline repository failed."
+msgstr "Čítanie offline repozitára zlyhalo."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "Odstránenie ovládača NVIDIA zlyhalo (návratový kód Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Odstránenie ovládača NVIDIA zlyhalo."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Odstránenie nainštalovaného ovládača NVIDIA zlyhalo."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Nahrádza sa: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr ""
+"Obnovuje sa predchádzajúci ovládač NVIDIA z vyrovnávacej pamäte balíkov"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"Ovládač NVIDIA v tejto živej relácii zlyhal: inštalujú sa ovládače s "
+"otvoreným zdrojovým kódom"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"Proprietárny ovládač NVIDIA je nainštalovaný: najprv ho odstráňte príkazom "
+"'big-drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "Proprietárny ovládač NVIDIA nie je nainštalovaný"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid ""
+"These packages need the NVIDIA driver: {packages}. Remove them first, or "
+"keep NVIDIA {branch} with --nvidia-branch {branch}."
+msgstr ""
+"Tieto balíky potrebujú ovládač NVIDIA: {packages}. Najprv ich odstráňte "
+"alebo ponechajte NVIDIA {branch} pomocou --nvidia-branch {branch}."
+
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in /etc/lightdm/"
+"instead of this mode's script: move that line into a file in /etc/lightdm/"
 "lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf nastavuje display-setup-script, ktorý LightDM "
 "spúšťa namiesto skriptu tohto režimu: presuňte tento riadok do súboru v /etc/"
-"lightdm/lightdm.conf.d, kde ho tento režim spustí po svojom"
+"lightdm/lightdm.conf.d, kde ho tento režim spustí až po vlastnom skripte"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid "GPU modes need an integrated GPU and an NVIDIA GPU"
@@ -829,13 +525,205 @@ msgstr "initramfs treba znova zostaviť (mkinitcpio -P)"
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "neznámy režim GPU: {mode} (použite {modes})"
 
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid ""
+"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
+"nouveau"
+msgstr ""
+"NVIDIA {} nepodporuje Wayland a nie je nainštalovaná žiadna relácia X11: "
+"ponecháva sa nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "NVIDIA {} has no Wayland support: use an X11 session"
+msgstr "NVIDIA {} nepodporuje Wayland: použite reláciu X11"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "v tomto počítači nie je GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "pre {kernels} nie je balík {module}: zostaví sa pomocou {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: žiadny podporovaný ovládač NVIDIA, ponecháva sa nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "GPU status"
+msgstr "Stav GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Graphics"
+msgstr "Grafika"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Hybrid"
+msgstr "Hybridný"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Nainštalovať"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Jadrá"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Mode"
+msgstr "Režim"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA GPU"
+msgstr "GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA vykresľuje obrazovku (relácie Xorg)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA vypnutá"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Not in the repositories"
+msgstr "Nie je v repozitároch"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "Používa sa nouveau namiesto ovládača NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Virtual machine"
+msgstr "Virtuálny počítač"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no"
+msgstr "nie"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no display controller"
+msgstr "žiadny radič displeja"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no driver"
+msgstr "žiadny ovládač"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+msgid "none"
+msgstr "žiadne"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not installed"
+msgstr "nenainštalované"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not set"
+msgstr "nenastavené"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "nothing"
+msgstr "nič"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "open kernel module"
+msgstr "otvorený modul jadra"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "primary GPU"
+msgstr "hlavné GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "proprietary kernel module"
+msgstr "proprietárny modul jadra"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "integrované GPU vykresľuje obrazovku, NVIDIA na požiadanie (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "yes"
+msgstr "áno"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Jedno z jadier zatiaľ nemá modul ovládača NVIDIA; spustilo by sa bez "
+"ovládača NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "Režim GPU: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Nainštalujte ho pomocou: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "V tomto počítači nie je GPU NVIDIA: nie je čo nastavovať."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA proprietary driver installed: its settings are removed."
+msgstr ""
+"Nie je nainštalovaný žiadny proprietárny ovládač NVIDIA: jeho nastavenia "
+"boli odstránené."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "The initramfs is not rebuilt here"
+msgstr "Initramfs sa tu znova nezostavuje"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Nainštalovaný ovládač NVIDIA nie je možné nastaviť: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau v tejto relácii ovláda GPU NVIDIA: ovládač NVIDIA prevezme riadenie "
+"pri ďalšom štarte"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "{} nemožno povoliť"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} failed; the driver loads on the next boot"
+msgstr "{}: nepodarilo sa; ovládač sa načíta pri ďalšom štarte"
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Opätovné zostavenie initramfs zlyhalo."
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+#, python-brace-format
+msgid ""
+"The initramfs of {} still holds the removed settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"initramfs systému {} stále obsahuje odstránené nastavenia: zostavte ho tam "
+"znova (mkinitcpio -P)."
+
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
 msgstr "'rmc' sa ignoruje: bežiace jadro sa nikdy neodstraňuje."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Sú potrebné oprávnenia správcu; žiada sa o heslo..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install a kernel"
@@ -894,11 +782,11 @@ msgstr "Legenda"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Hľadá sa {} v repozitároch..."
+msgid "Looking for {} in the repositories…"
+msgstr "Hľadá sa {} v repozitároch…"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 msgid "No kernels found."
 msgstr "Nenašli sa žiadne jadrá."
 
@@ -919,14 +807,6 @@ msgstr "Nič sa nezmenilo."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Balíky:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid ""
-"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
-"for the password itself."
-msgstr ""
-"Pamac beží ako váš vlastný používateľ: spustite to bez sudo alebo pkexec a "
-"Pamac si o heslo vypýta sám."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -967,28 +847,12 @@ msgid "See the kernels you can install with: "
 msgstr "Jadrá, ktoré možno nainštalovať, zobrazíte pomocou: "
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Nie je k dispozícii terminál na potvrdenie: pridajte --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "They receive no updates; remove them with:"
 msgstr "Nedostávajú žiadne aktualizácie; odstráňte ich pomocou:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Vyžaduje to oprávnenia správcu: spustite to pomocou sudo alebo pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Version"
 msgstr "Verzia"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[Y/n]"
-msgstr "[A/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[y/N]"
-msgstr "[a/N]"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "available"
@@ -1009,7 +873,7 @@ msgstr "nainštalovať jadro s hlavičkami a modulmi pomocou Pamac"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "installed"
-msgstr "nainštalovaný"
+msgstr "nainštalované"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "installed kernels that left the repositories"
@@ -1059,12 +923,6 @@ msgstr "odstrániť jadro a jeho moduly pomocou Pamac"
 msgid "running"
 msgstr "beží"
 
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "y"
-msgstr "a"
-
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} cannot be installed now."
@@ -1082,8 +940,8 @@ msgstr "{} je už nainštalované, so všetkými modulmi."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} nie je jadro v nakonfigurovaných repozitároch."
+msgid "{} is not a kernel you can install from the repositories."
+msgstr "{} nie je jadro, ktoré možno nainštalovať z repozitárov."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1097,6 +955,15 @@ msgstr "{} je jediné nainštalované jadro."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
+msgid ""
+"{} is the running kernel and receives no updates: install another one and "
+"restart the computer."
+msgstr ""
+"{} je bežiace jadro a nedostáva aktualizácie: nainštalujte iné a reštartujte "
+"počítač."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
 msgid "{} removed."
 msgstr "{} odstránené."
 
@@ -1105,12 +972,12 @@ msgstr "{} odstránené."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "{} bolo nainštalované bez balíka; odstráňte jeho súbory ručne."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr "Zoznam jadier je neúplný: repozitáre balíkov sa nepodarilo načítať."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -1118,7 +985,7 @@ msgstr ""
 "Moduly linux-big pre túto verziu sa stále zverejňujú. Skúste to znova o "
 "niekoľko minút."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
@@ -1127,7 +994,7 @@ msgstr ""
 "V repozitároch chýba: {}. Bez týchto ovládačov, ktoré vaše aktuálne jadro "
 "používa, nemusí fungovať obrazovka alebo Wi-Fi."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -1144,16 +1011,16 @@ msgstr ""
 "Bez nich by sa linux-big spustil bez týchto ovládačov (napríklad bez "
 "ovládača NVIDIA), takže zatiaľ nie je ponúkaný."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid "pacman reported:"
 msgstr "pacman nahlásil:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} nie je k dispozícii v nakonfigurovaných repozitároch."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -1161,7 +1028,7 @@ msgid ""
 msgstr ""
 "{} je bežiace jadro. Na jeho odstránenie spustite počítač s iným jadrom."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
@@ -1180,8 +1047,9 @@ msgid "Package"
 msgstr "Balík"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac ukáže, čo nahradia, a pred akoukoľvek zmenou sa opýta."
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr ""
+"Pamac ukáže balíky, ktoré budú nahradené, a pred akoukoľvek zmenou sa opýta."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Restart the computer to use it."
@@ -1210,7 +1078,12 @@ msgid ""
 "variant's packages and shows what they replace before anything changes."
 msgstr ""
 "Prepína grafický stack Mesa medzi jeho variantmi. Pamac nainštaluje balíky "
-"varianty a pred akoukoľvek zmenou ukáže, čo nahradia."
+"variantu a pred akoukoľvek zmenou ukáže, čo nahradia."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Prepnuté na {}."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1219,11 +1092,11 @@ msgstr "Prepnutie na {name} zlyhalo (návratový kód Pamac {code})."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "VARIANT"
-msgstr "VARIANTA"
+msgstr "VARIANT"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Variant"
-msgstr "Varianta"
+msgstr "Variant"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "in use"
@@ -1239,21 +1112,230 @@ msgstr "prepínať medzi variantmi Mesa (stable, big, tkg, amber)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "switch to a variant, through Pamac (pamac install)"
-msgstr "prepnúť na variantu pomocou Pamac (pamac install)"
+msgstr "prepnúť na variant pomocou Pamac (pamac install)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "the variants, the one in use marked"
-msgstr "varianty, používaná je označená"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-#, python-brace-format
-msgid "{} driver applied successfully!"
-msgstr "Ovládač {} bol úspešne použitý!"
+msgstr "varianty, používaný je označený"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} po prepnutí nie je používaná Mesa."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} toto GPU neovláda (kompatibilné: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Zakomentovaný riadok {line} v {path}"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Predchádzajúci súbor bol ponechaný ako {}"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "Režim mode setting NVIDIA sa zapne pri ďalšom štarte."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Žiadne nastavenie správcu nevypína režim mode setting NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Príkazový riadok jadra vypína režim mode setting NVIDIA ({}): odstráňte ho v "
+"nastaveniach zavádzača."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} vypína režim mode setting NVIDIA na riadku {line}; patrí balíku, "
+"preto zostáva nezmenený."
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The installed packages could not be read: {}"
+msgstr "Nainštalované balíky sa nepodarilo načítať: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The package repositories could not be read: {}"
+msgstr "Repozitáre balíkov sa nepodarilo načítať: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "pacman could not check what the removal breaks: {}"
+msgstr "pacman nemohol overiť, čo by odstránenie narušilo: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac nainštaloval alebo odstránil balíky, ale neskorší krok zlyhal."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "Command: {}"
+msgstr "Príkaz: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Pokračujte v okne Pamac: zobrazí, čo sa zmení, a pred akoukoľvek zmenou sa "
+"opýta."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac did not apply the changes: they were canceled in its window or failed "
+"there."
+msgstr "Pamac zmeny nepoužil: boli zrušené v jeho okne alebo tam zlyhali."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac nainštaloval alebo odstránil balíky, ale neskorší krok zlyhal: jeho "
+"okno ukázalo ktorý. To, čo bolo nainštalované, nemusí fungovať."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "pamac-installer skončil s návratovým kódom {}."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "pamac-installer sa nenašiel: nainštalujte balík pamac-gtk."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "Administrator rights are needed; asking for the password…"
+msgstr "Sú potrebné oprávnenia správcu; žiada sa o heslo…"
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac beží ako váš vlastný používateľ: spustite to bez sudo alebo pkexec a "
+"Pamac si o heslo vypýta sám."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Vyžaduje to oprávnenia správcu: spustite to pomocou sudo alebo pkexec."
+
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "The command failed (exit code {})."
+msgstr "Príkaz zlyhal (návratový kód {})."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Nie je k dispozícii terminál na potvrdenie: pridajte --yes."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[Y/n]"
+msgstr "[A/n]"
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[y/N]"
+msgstr "[a/N]"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "y"
+msgstr "a"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"Nastavenie vypína režim mode setting ovládača NVIDIA, takže obrazovka sa "
+"vykresľuje bez akcelerácie, v rozlíšení, s ktorým sa počítač spúšťa. Oprava "
+"toto nastavenie zruší."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, as happens after a "
+"broken update. Repair the driver to install them again."
+msgstr ""
+"Chýbajú súbory firmvéru GPU ovládača NVIDIA, čo sa stáva po chybnej "
+"aktualizácii. Opravte ovládač, aby sa znova nainštalovali."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver did not start"
+msgstr "Ovládač NVIDIA sa nespustil"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver without display control"
+msgstr "Ovládač NVIDIA bez riadenia obrazovky"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "No graphics driver"
+msgstr "Žiadny ovládač grafiky"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"No graphics driver is loaded: the screen uses the computer's basic video, "
+"with a fixed resolution and no acceleration. Use the Driver Manager to "
+"install one."
+msgstr ""
+"Nie je načítaný žiadny ovládač grafiky: obrazovka používa základnú grafiku "
+"počítača s pevným rozlíšením a bez akcelerácie. Nainštalujte ovládač v "
+"Správcovi ovládačov."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"Ovládač NVIDIA sa pri tomto štarte nespustil. Oprava znova nainštaluje "
+"ovládač, ktorý táto karta potrebuje; reštart ukáže, či sa spustí."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, as "
+"happens after an interrupted update. Repair the driver to install matching "
+"ones."
+msgstr ""
+"Modul ovládača NVIDIA a jeho knižnice majú rôzne verzie, čo sa stáva po "
+"prerušenej aktualizácii. Opravte ovládač, aby sa nainštalovali zodpovedajúce "
+"verzie."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The graphics driver did not start, so the screen is drawn without "
+"acceleration and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Ovládač grafiky sa nespustil, preto sa obrazovka vykresľuje bez akcelerácie "
+"a môže byť pomalá. Opravte to v Správcovi ovládačov."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Bežiace jadro nemá modul ovládača NVIDIA, takže karta NVIDIA funguje bez "
+"svojho ovládača. Opravte ovládač, aby sa nainštaloval."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "Video in safe mode"
+msgstr "Grafika v núdzovom režime"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Driver Manager"
@@ -1265,116 +1347,16 @@ msgstr "Ovládač NVIDIA sa nepoužíva"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The NVIDIA driver could not take over the video card, so this session uses "
-"the open source driver, and installing the system will use it too."
+"The NVIDIA driver could not take over the graphics card, so this session "
+"uses the open source driver, and installing the system will use it too."
 msgstr ""
 "Ovládač NVIDIA nedokázal prevziať grafickú kartu, takže táto relácia používa "
 "ovládač s otvoreným zdrojovým kódom a inštalácia systému ho použije tiež."
 
-#~ msgid "Open the Driver Manager"
-#~ msgstr "Otvoriť Správcu ovládačov"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Nastaviť grafické ovládače a konfigurácie hardvéru"
 
-#~ msgid "Safe graphics"
-#~ msgstr "Bezpečná grafika"
-
-#, python-brace-format
-#~ msgid "✅ {} driver applied successfully!"
-#~ msgstr "✅ Ovládač {} bol úspešne použitý!"
-
-#~ msgid ""
-#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
-#~ "asks for the password itself."
-#~ msgstr ""
-#~ "install a remove spúšťajte ako vlastný používateľ, bez sudo alebo pkexec: "
-#~ "Pamac si o heslo vypýta sám."
-
-#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
-#~ msgstr "prejsť na nouveau po zlyhaní správcu displeja (OnFailure)"
-
-#~ msgid "fall back to nouveau when no login screen appears (service)"
-#~ msgstr "prejsť na nouveau, keď sa neobjaví prihlasovacia obrazovka (služba)"
-
-#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
-#~ msgstr "prepínanie medzi variantmi Mesa (stable, tkg, amber)"
-
-#~ msgid "Authentication is required to install or remove drivers"
-#~ msgstr "Na inštaláciu alebo odstránenie ovládačov sa vyžaduje overenie"
-
-#~ msgid "Install or remove drivers, kernels and Mesa"
-#~ msgstr "Inštalovať alebo odstrániť ovládače, jadrá a Mesa"
-
-#~ msgid "remove the NVIDIA proprietary driver"
-#~ msgstr "odstrániť proprietárny ovládač NVIDIA"
-
-#~ msgid "NVIDIA proprietary driver removed."
-#~ msgstr "Proprietárny ovládač NVIDIA bol odstránený."
-
-#~ msgid "install a kernel with its headers and modules"
-#~ msgstr "nainštalovať jadro s hlavičkami a modulmi"
-
-#~ msgid "remove a kernel and its modules"
-#~ msgstr "odstrániť jadro a jeho moduly"
-
-#~ msgid "do not ask for confirmation"
-#~ msgstr "nepýtať sa na potvrdenie"
-
-#, python-brace-format
-#~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "Inštalácia {name} zlyhala (návratový kód pacman {code})."
-
-#, python-brace-format
-#~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "Odstránenie {name} zlyhalo (návratový kód pacman {code})."
-
-#~ msgid ""
-#~ "Switch the Mesa graphics stack between its variants. The old variant is "
-#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr ""
-#~ "Prepína grafický stack Mesa medzi jeho variantmi. Stará varianta sa "
-#~ "nahradí v jedinej transakcii: nič, čo závisí od Mesa, sa neodstráni."
-
-#~ msgid "show what switching would do"
-#~ msgstr "ukázať, čo by prepnutie urobilo"
-
-#~ msgid "switch to a variant"
-#~ msgstr "prepnúť na variantu"
-
-#~ msgid "Replaced"
-#~ msgstr "Nahradené"
-
-#~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "Odstránené vopred, vrátené, ak prepnutie zlyhá"
-
-#~ msgid "Downloading the packages failed. Nothing was changed."
-#~ msgstr "Stiahnutie balíkov zlyhalo. Nič sa nezmenilo."
-
-#~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "Odstránenie starých balíkov zlyhalo. Nič sa nezmenilo."
-
-#, python-brace-format
-#~ msgid "Installing {} failed."
-#~ msgstr "Inštalácia {} zlyhala."
-
-#~ msgid "Putting back the packages removed for the switch"
-#~ msgstr "Vracanie balíkov odstránených kvôli prepnutiu"
-
-#, python-brace-format
-#~ msgid "{} is not in the configured repositories."
-#~ msgstr "{} nie je v nastavených repozitároch."
-
-#~ msgid "No packages available to install."
-#~ msgstr "Žiadne balíky na inštaláciu."
-
-#, python-brace-format
-#~ msgid "{package} is needed by {users}, which would stop working."
-#~ msgstr "{package} potrebuje {users}, ktorý by prestal fungovať."
-
-#, python-brace-format
-#~ msgid "Installing {} driver"
-#~ msgstr "Inštaluje sa ovládač {}"
-
-#~ msgid "overwrite conflicting files (Mesa variant switch)"
-#~ msgstr "prepísať konfliktné súbory (prepnutie variantu Mesa)"
-
-#~ msgid "also remove packages that depend on them"
-#~ msgstr "odstrániť aj balíky, ktoré od nich závisia"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Na nastavenie grafických ovládačov sa vyžaduje overenie"

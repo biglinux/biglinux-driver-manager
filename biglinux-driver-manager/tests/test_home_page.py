@@ -60,7 +60,7 @@ class TestAlerts(WindowTest):
         self.open(
             kernels=[make_kernel("linux612"), make_kernel("linux61", obsolete=True)]
         )
-        self.assert_shown("Obsolete kernel: linux61")
+        self.assert_shown("Kernel linux61 is obsolete")
         press(self.button("Manage"))
         self.assertEqual(self.win._pages.get_visible_child_name(), "kernel")
 
@@ -103,12 +103,12 @@ class TestVideoProblem(WindowTest):
             press(self.button("Repair driver"))
             succeeded, said = self.result()
         self.assertFalse(succeeded)
-        self.assertIn("No NVIDIA driver supports this video card.", said)
+        self.assertIn("No NVIDIA driver supports this graphics card.", said)
         self.assertFalse(self.restart_recommended())
         self.assertTrue(self.button("Repair driver").is_sensitive())
 
     def test_one_without_repair_leads_to_the_video_page(self):
-        self.open(video_problem=("no-driver", "No video driver", "Why"))
+        self.open(video_problem=("no-driver", "No graphics driver", "Why"))
         press(self.button("Manage"))
         self.assertEqual(self.win._pages.get_visible_child_name(), "video")
 

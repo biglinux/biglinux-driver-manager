@@ -1,332 +1,95 @@
-# Translations for biglinux-driver-manager.
+# French translations for biglinux-driver-manager.
 # This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-03 00:00+0000\n"
-"PO-Revision-Date: 2026-10-03 00:00+0000\n"
-"Last-Translator: Codex (AI-assisted translation and review)\n"
-"Language-Team: French <fr@li.org>\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: French\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Database locked. Retrying in {} seconds..."
-msgstr "Base de données verrouillée. Nouvelle tentative dans {} secondes..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Hardware Management"
+msgstr "Gestion du matériel"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Waiting {} s before retry..."
-msgstr "Attente de {} s avant la nouvelle tentative..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Driver and Kernel Manager"
+msgstr "Gestionnaire de pilotes et de noyaux"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Retry attempt {} of {}..."
-msgstr "Tentative de nouvelle tentative {} sur {}..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Manage hardware drivers and kernel settings"
+msgstr "Gérer les pilotes matériels et les paramètres du noyau"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Starting {}..."
-msgstr "Démarrage de {}..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Command: {}"
-msgstr "Commande : {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Error: {}"
-msgstr "Erreur : {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} complete!"
-msgstr "{} terminé !"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} completed successfully."
-msgstr "{} terminé avec succès."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed."
-msgstr "{} a échoué."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed (exit code: {})"
-msgstr "{} a échoué (code de sortie : {})"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, "
-"belong to a disabled repository (such as multilib), or the package database "
-"may be outdated.\n"
-"Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
+#. Translators: words people search for; add the ones your language uses
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
 msgstr ""
-"Paquet non disponible dans les dépôts activés. Il peut provenir de l'AUR, "
-"appartenir à un dépôt désactivé (tel que multilib), ou la base de données "
-"des paquets peut être obsolète.  \n"
-"Suggestion : Mettez à jour l'ensemble du système avec 'sudo pacman -Syu' et "
-"réessayez."
+"pilote;pilotes;driver;drivers;noyau;kernel;mesa;nvidia;amd;intel;gpu;carte "
+"graphique;matériel;hardware;firmware;mhwd;imprimante;scanner;wifi;bluetooth;"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
-"'sudo pacman -Syyu'."
-msgstr ""
-"Un conflit a empêché l'opération de se terminer.\n"
-"Suggestion : Nettoyez le cache et mettez à jour avec 'sudo pacman -Scc' "
-"suivi de 'sudo pacman -Syyu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
-"and resolve the conflict."
-msgstr ""
-"Certains fichiers de ce paquet existent déjà sur le système.\n"
-"Suggestion : Vérifiez quel paquet possède le fichier avec 'pacman -Qo "
-"<file_path>' et résolvez le conflit."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Required dependencies could not be resolved.\n"
-"Suggestion: Update the full system first with 'sudo pacman -Syu'."
-msgstr ""
-"Les dépendances requises n'ont pas pu être résolues.\n"
-"Suggestion : Mettez d'abord à jour l'ensemble du système avec 'sudo pacman "
-"-Syu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
-"manjaro-keyring'."
-msgstr ""
-"La signature du paquet n'a pas pu être vérifiée.\n"
-"Suggestion : Mettez à jour vos porte-clés avec 'sudo pacman -S archlinux-"
-"keyring manjaro-keyring'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/"
-"lib/pacman/db.lck'."
-msgstr ""
-"La base de données des paquets est verrouillée par un autre processus.\n"
-"Si aucun autre gestionnaire de paquets n'est en cours d'exécution, supprimez "
-"le verrou avec 'sudo rm /var/lib/pacman/db.lck'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Not enough disk space to complete the operation.\n"
-"Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
-msgstr ""
-"Espace disque insuffisant pour terminer l'opération.\n"
-"Suggestion : Libérez de l'espace en vidant le cache des paquets avec 'sudo "
-"pacman -Scc'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try "
-"updating your mirror list."
-msgstr ""
-"Impossible de télécharger les fichiers requis.\n"
-"Suggestion : Vérifiez votre connexion internet. Si le problème persiste, "
-"essayez de mettre à jour votre liste de miroirs."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A downloaded package is corrupted.\n"
-"Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
-msgstr ""
-"Un paquet téléchargé est corrompu.\n"
-"Suggestion : Videz le cache avec 'sudo pacman -Scc' et réessayez."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Generating GRUB configuration..."
-msgstr "Génération de la configuration GRUB..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Running post-transaction hooks..."
-msgstr "Exécution des hooks post-transaction..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages..."
-msgstr "Installation des paquets..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages..."
-msgstr "Suppression des paquets..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking for file conflicts..."
-msgstr "Vérification des conflits de fichiers..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking dependencies..."
-msgstr "Vérification des dépendances..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Synchronizing package databases..."
-msgstr "Synchronisation des bases de données des paquets..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Downloading packages..."
-msgstr "Téléchargement des paquets..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/base_page.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Please wait..."
-msgstr "Veuillez patienter..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Installing {}"
-msgstr "Installation de {} en cours"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Removing {}"
-msgstr "Suppression de {} en cours"
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} n'est pas disponible dans les dépôts configurés."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"Votre noyau actuel utilise des modules pilotes qui ne sont pas encore "
-"disponibles pour linux-big :\n"
-"{}\n"
-"\n"
-"Sans eux, linux-big démarrerait sans ces pilotes (par exemple sans le pilote "
-"NVIDIA), il n'est donc pas proposé pour le moment."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Les modules de linux-big pour cette version sont encore en cours de "
-"publication. Réessayez dans quelques minutes."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid "pacman reported:"
-msgstr "pacman a signalé :"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Firmware available"
-msgstr "Firmware disponible"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Printer driver available"
-msgstr "Pilote d'imprimante disponible"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Scanner driver available"
-msgstr "Pilote de scanner disponible"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver available"
-msgstr "Pilote disponible"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this firmware."
-msgstr ""
-"Ouvrez le Gestionnaire de pilotes pour examiner et installer ce "
-"micrologiciel."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this driver."
-msgstr ""
-"Ouvrir le Gestionnaire de pilotes pour examiner et installer ce pilote."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver Manager"
-msgstr "Gestionnaire de pilotes"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this firmware again"
-msgstr "Ne pas alerter pour ce firmware à nouveau."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this device again"
-msgstr "Ne plus alerter pour cet appareil"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Close"
-msgstr "Fermer"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager"
-msgstr "Ouvrir le Gestionnaire de pilotes"
+#: usr/share/big-driver-manager/ui/application.py
+msgid "Open on a page, such as video, wifi or kernel"
+msgstr "Ouvrir sur une page, comme video, wifi ou kernel"
 
 #: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
-msgstr "Ouvrez la page d'un package de pilote et proposez de l'installer."
+msgstr "Ouvrir la page d'un paquet de pilote et proposer de l'installer"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid ""
-"This package is not in the official repositories. It will be built from the "
-"AUR on your computer, which can take several minutes and is not reviewed by "
-"the distribution."
-msgstr ""
-"Ce paquet n'est pas dans les dépôts officiels. Il sera construit à partir de "
-"l'AUR sur votre ordinateur, ce qui peut prendre plusieurs minutes et n'est "
-"pas examiné par la distribution."
-
-#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Install"
+msgstr "Installer"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Install Driver"
+msgstr "Installer le pilote"
+
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "Installer {} ?"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid ""
-"Your device already works with the built-in driver {}, which is the "
-"recommended option. Only install this third-party driver to work around a "
-"specific problem — it may conflict with the built-in one."
-msgstr ""
-"Votre appareil fonctionne déjà avec le pilote intégré {}, qui est l'option "
-"recommandée. N'installez ce pilote tiers que pour contourner un problème "
-"spécifique — il peut entrer en conflit avec le pilote intégré."
+msgid "Installing {}"
+msgstr "Installation de {} en cours"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Remove"
+msgstr "Supprimer"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "Remove Driver"
+msgstr "Supprimer le pilote"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Supprimer {} ?"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Removing {}"
+msgstr "Suppression de {} en cours"
 
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
@@ -337,76 +100,235 @@ msgstr ""
 "ce pilote ne fonctionnera qu'avec Secure Boot désactivé."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading..."
-msgstr "Chargement..."
+msgid "The change takes effect once the computer restarts."
+msgstr "Le changement prend effet au redémarrage de l'ordinateur."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading"
-msgstr "Chargement"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was installed."
+msgstr "{} installé."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "This is taking longer than usual…"
-msgstr "Cela prend plus de temps que d'habitude…"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not installed."
+msgstr "{} n'a pas été installé."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "OK"
-msgstr "OK"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not removed."
+msgstr "{} n'a pas été supprimé."
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Other"
-msgstr "Autre"
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was removed."
+msgstr "{} supprimé."
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers..."
-msgstr "Rechercher des pilotes..."
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D Printers"
+msgstr "Imprimantes 3D"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers"
-msgstr "Rechercher des pilotes"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network"
-msgstr "Recherche d'imprimantes sur le réseau"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network…"
-msgstr "Recherche d'imprimantes sur le réseau…"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No more automatically detected compatible drivers in this category."
-msgstr ""
-"Plus de pilotes compatibles détectés automatiquement dans cette catégorie."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Show drivers without detected compatibility"
-msgstr "Afficher les pilotes sans compatibilité détectée"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No drivers needed for this category"
-msgstr "Aucun pilote nécessaire pour cette catégorie"
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/categories.py
 msgid ""
-"No drivers in this category were automatically detected as compatible with "
-"your hardware."
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
 msgstr ""
-"Aucun pilote dans cette catégorie n'a été détecté automatiquement comme "
-"compatible avec votre matériel."
+"Le firmware d'imprimante 3D permet la communication entre le trancheur et le "
+"matériel de l'imprimante."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D printer firmware."
+msgstr "Firmware d'imprimante 3D."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Pilotes et firmwares supplémentaires pour matériel spécialisé."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio"
+msgstr "Audio"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio device firmware."
+msgstr "Firmware de périphériques audio."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth adapter drivers."
+msgstr "Pilotes d'adaptateur Bluetooth."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "DVB / TV"
+msgstr "DVB / TV"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Digital TV tuner firmware."
+msgstr "Firmware de tuner TV numérique."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Digital TV tuners usually need specific firmware. Without it the device "
+"won't be recognized by the system."
+msgstr ""
+"Les tuners TV numérique nécessitent généralement un firmware spécifique. "
+"Sans celui-ci, l'appareil ne sera pas reconnu par le système."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your Wi-Fi is already working, the built-in kernel driver is usually the "
+"best option. Install an alternative only if you have connection problems."
+msgstr ""
+"Si votre Wi-Fi fonctionne déjà, le pilote intégré au noyau est généralement "
+"la meilleure option. N'installez une alternative que si vous avez des "
+"problèmes de connexion."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your touchscreen doesn't respond, installing the matching firmware "
+"usually fixes it."
+msgstr ""
+"Si votre écran tactile ne répond pas, l'installation du firmware "
+"correspondant résout généralement le problème."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most audio devices work with ALSA built into the kernel. Extra firmware is "
+"only needed for specific USB audio interfaces."
+msgstr ""
+"La plupart des appareils audio fonctionnent avec ALSA intégré au noyau. Un "
+"firmware supplémentaire n'est nécessaire que pour des interfaces audio USB "
+"spécifiques."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
+msgstr ""
+"La plupart des webcams fonctionnent automatiquement. Un firmware "
+"supplémentaire peut améliorer la qualité d'image ou activer des "
+"fonctionnalités supplémentaires."
+
+#: usr/share/big-driver-manager/ui/categories.py
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "Other"
+msgstr "Autres"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printer drivers and support packages."
+msgstr "Pilotes d'imprimante et paquets de prise en charge."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Printer drivers let the system communicate with your model. If the printer "
+"was detected on your network or USB, installing the matching driver is "
+"recommended."
+msgstr ""
+"Les pilotes d'imprimante permettent au système de communiquer avec votre "
+"modèle. Si l'imprimante a été détectée sur votre réseau ou en USB, "
+"l'installation du pilote correspondant est recommandée."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printers"
+msgstr "Imprimantes"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Scanner drivers (SANE backends) allow scanning applications to communicate "
+"with your scanner model."
+msgstr ""
+"Les pilotes de scanner (backends SANE) permettent aux applications de "
+"numérisation de communiquer avec votre modèle de scanner."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanner drivers and SANE backends."
+msgstr "Pilotes de scanner et backends SANE."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanners"
+msgstr "Scanners"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
+"installing the firmware for your adapter may solve the problem."
+msgstr ""
+"Certains adaptateurs Bluetooth nécessitent un firmware supplémentaire pour "
+"fonctionner. Si l'appairage échoue, l'installation du firmware de votre "
+"adaptateur peut résoudre le problème."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen"
+msgstr "Écran tactile"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen device firmware."
+msgstr "Firmware d'écrans tactiles."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam"
+msgstr "Webcam"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam drivers and firmware."
+msgstr "Pilotes et firmwares de webcams."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wired network adapter drivers."
+msgstr "Pilotes d'adaptateur réseau filaire."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
+msgstr ""
+"Les adaptateurs réseau filaire fonctionnent presque toujours directement. Un "
+"pilote supplémentaire n'est nécessaire que pour du matériel très récent ou "
+"rare."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wireless network adapter drivers."
+msgstr "Pilotes d'adaptateur réseau sans fil."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "Adapter {} — working (driver {})"
-msgstr "Adaptateur {} — fonctionnel (pilote {})"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "unknown"
-msgstr "inconnu"
+msgid "Adapter {}: working (driver {})"
+msgstr "Adaptateur {} : fonctionnel (pilote {})"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
 msgstr "Câble connecté"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Detected"
+msgstr "Détecté"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Install {}"
+msgstr "Installer {}"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Installed"
+msgstr "Installé"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Interface disabled"
@@ -414,15 +336,15 @@ msgstr "Interface désactivée"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
-"No cable or link detected. Check the cable and the router/switch port — no "
+"No cable or link detected. Check the cable and the router/switch port: no "
 "extra driver is needed."
 msgstr ""
-"Aucun câble ou lien détecté. Vérifiez le câble et le port du routeur/switch "
-"— aucun pilote supplémentaire n'est nécessaire."
+"Aucun câble ni connexion détecté. Vérifiez le câble et le port du routeur/"
+"switch : aucun pilote supplémentaire n'est nécessaire."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "Detection Error"
-msgstr "Erreur de détection"
+msgid "No driver in this category matches the search."
+msgstr "Aucun pilote de cette catégorie ne correspond à la recherche."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
@@ -432,17 +354,16 @@ msgstr ""
 "votre matériel."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Detected"
-msgstr "Détecté"
+msgid "No drivers needed for this category"
+msgstr "Aucun pilote nécessaire pour cette catégorie"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Installed"
-msgstr "Installé"
+msgid "No matching drivers"
+msgstr "Aucun pilote correspondant"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No other compatible drivers were detected in this category."
+msgstr "Aucun autre pilote compatible n'a été détecté dans cette catégorie."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
@@ -454,75 +375,449 @@ msgid "Not needed: device already works with built-in driver {}"
 msgstr "Pas nécessaire : l'appareil fonctionne déjà avec le pilote intégré {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove"
-msgstr "Supprimer"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install"
-msgstr "Installer"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/driver_notice.py
 #, python-brace-format
-msgid "Install {}"
-msgstr "Installer {}"
+msgid "Package: {}"
+msgstr "Paquet : {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Supprimer {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Driver"
-msgstr "Installer le pilote"
+msgid "Search drivers"
+msgstr "Rechercher des pilotes"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Searching for printers on the network…"
+msgstr "Recherche d'imprimantes sur le réseau…"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "Show drivers without detected compatibility"
+msgstr "Afficher les pilotes sans compatibilité détectée"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid ""
+"This package is not in the official repositories. It will be built from the "
+"AUR on your computer, which can take several minutes. The distribution does "
+"not review it."
+msgstr ""
+"Ce paquet n'est pas dans les dépôts officiels. Il sera compilé depuis l'AUR "
+"sur votre ordinateur, ce qui peut prendre plusieurs minutes. La distribution "
+"ne vérifie pas ce paquet."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid ""
+"Your device already works with the built-in driver {}, which is the "
+"recommended option. Only install this third-party driver to work around a "
+"specific problem: it may conflict with the built-in one."
+msgstr ""
+"Votre appareil fonctionne déjà avec le pilote intégré {}, qui est l'option "
+"recommandée. N'installez ce pilote tiers que pour contourner un problème "
+"spécifique : il peut entrer en conflit avec le pilote intégré."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "unknown"
+msgstr "inconnu"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mbit/s"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} détecté"
+msgstr[1] "{} détectés"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} pilote"
+msgstr[1] "{} pilotes"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} installé"
+msgstr[1] "{} installés"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} est déjà installé."
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(print system integration)"
+msgstr "(intégration au système d'impression)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(printer communication)"
+msgstr "(communication avec l'imprimante)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(proprietary)"
+msgstr "(propriétaire)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Administration tool for"
+msgstr "Outil pour gérer"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth driver for"
+msgstr "Pilote Bluetooth pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth firmware for"
+msgstr "Firmware Bluetooth pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS driver for"
+msgstr "Pilote CUPS pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS wrapper for"
+msgstr "Wrapper CUPS pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Data files required by"
+msgstr "Fichiers de données requis par"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver for"
+msgstr "Pilote pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver set (printing and scanning) for"
+msgstr "Ensemble de pilotes (impression et numérisation) pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware files for"
+msgstr "Fichiers firmware pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware for"
+msgstr "Firmware pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! frontend for"
+msgstr "Interface Image Scan! pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! plugin for"
+msgstr "Plugin Image Scan! pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR and CUPS driver for"
+msgstr "Pilote LPR et CUPS pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver and CUPS wrapper for"
+msgstr "Pilote LPR et wrapper CUPS pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver for"
+msgstr "Pilote LPR pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "PPD files for"
+msgstr "Fichiers PPD pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Printing driver for"
+msgstr "Pilote d'impression pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SANE scanner driver for"
+msgstr "Pilote SANE de scanner pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SCSI controllers"
+msgstr "contrôleurs SCSI"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner driver for"
+msgstr "Pilote de scanner pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner software for"
+msgstr "Logiciel de numérisation pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB MIDI interfaces"
+msgstr "interfaces MIDI USB"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB dual-band wireless adapters"
+msgstr "adaptateurs sans fil USB double bande"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB tri-band wireless adapters"
+msgstr "adaptateurs sans fil USB triple bande"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB wireless adapters"
+msgstr "adaptateurs sans fil USB"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi chips"
+msgstr "puces Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi driver for"
+msgstr "Pilote Wi-Fi pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi multifunction printer"
+msgstr "imprimante multifonction Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wired network driver for"
+msgstr "Pilote réseau filaire pour"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color laser printer"
+msgstr "imprimante laser couleur"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color multifunction printer"
+msgstr "imprimante multifonction couleur"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "controller chips"
+msgstr "puces contrôleur"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) receivers"
+msgstr "récepteurs TV numérique (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) tuners"
+msgstr "tuners TV numérique (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV tuner"
+msgstr "tuner TV numérique"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "désactive xpad et le pilote Wi-Fi MT7612U"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "ink tank multifunction printer"
+msgstr "imprimante multifonction à réservoir d'encre"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printer"
+msgstr "imprimante jet d'encre"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printers"
+msgstr "imprimantes jet d'encre"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label and receipt printer"
+msgstr "imprimante d'étiquettes et de reçus"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label printer"
+msgstr "imprimante d'étiquettes"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printer"
+msgstr "imprimante laser"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printers"
+msgstr "imprimantes laser"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "legacy devices only"
+msgstr "appareils anciens uniquement"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "multifunction printer"
+msgstr "imprimante multifonction"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "network adapters"
+msgstr "adaptateurs réseau"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "one-touch scanning"
+msgstr "numérisation par simple pression"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "printers on your network"
+msgstr "les imprimantes de votre réseau"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "scanner panel button"
+msgstr "bouton du panneau du scanner"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "stable tested version"
+msgstr "version stable testée"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "touchscreen controllers"
+msgstr "contrôleurs d'écrans tactiles"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless adapters"
+msgstr "adaptateurs sans fil"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless cards"
+msgstr "cartes sans fil"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless networking chips"
+msgstr "puces réseau sans fil"
+
+#: usr/share/big-driver-manager/ui/dialogs.py
 msgid "Cancel"
 msgstr "Annuler"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Driver"
-msgstr "Supprimer le pilote"
+#: usr/share/big-driver-manager/ui/dialogs.py
+msgid "OK"
+msgstr "OK"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "Remove {}?"
-msgstr "Supprimer {} ?"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Close"
+msgstr "Fermer"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation completed successfully."
-msgstr "Opération terminée avec succès."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Don't alert for this device again"
+msgid_plural "Don't alert for these devices again"
+msgstr[0] "Ne plus alerter pour cet appareil"
+msgstr[1] "Ne plus alerter pour ces appareils"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation failed. Check logs for details."
-msgstr "Échec de l'opération. Consultez les journaux pour plus de détails."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Driver Manager"
+msgstr "Gestionnaire de pilotes"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Driver available"
+msgid_plural "Drivers available"
+msgstr[0] "Pilote disponible"
+msgstr[1] "Pilotes disponibles"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Open Driver Manager"
+msgstr "Ouvrir le Gestionnaire de pilotes"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Open Driver Manager to review and install this driver."
+msgid_plural "Open Driver Manager to review and install these drivers."
+msgstr[0] ""
+"Ouvrez le Gestionnaire de pilotes pour examiner et installer ce pilote."
+msgstr[1] ""
+"Ouvrez le Gestionnaire de pilotes pour examiner et installer ces pilotes."
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "What is Kernel?"
-msgstr "Qu'est-ce que le noyau ?"
+#, python-brace-format
+msgid "A device lacks its firmware, which is available: {}"
+msgstr "Il manque à un appareil son firmware, qui est disponible : {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Already installed ({})"
+msgstr "Déjà installés ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid ""
+"Drivers allow each device, like your graphics card, Wi-Fi, or sound, to "
+"communicate with the system. If everything is already working, you probably "
+"don't need to change anything."
+msgstr ""
+"Les pilotes permettent à chaque appareil, comme votre carte graphique, votre "
+"Wi-Fi ou votre carte son, de communiquer avec le système. Si tout fonctionne "
+"déjà, vous n'avez probablement rien à changer."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Go to drivers"
+msgstr "Aller aux pilotes"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Hardware detection failed. Check system logs for details."
+msgstr ""
+"Échec de la détection du matériel. Consultez les journaux système pour plus "
+"de détails."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Install All"
+msgstr "Tout installer"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Install Recommended Packages"
+msgstr "Installer les paquets recommandés"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "Installer {} recommandé"
+msgstr[1] "Installer les {} recommandés"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "Installation de {} paquet"
+msgstr[1] "Installation de {} paquets"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Kernel {} is obsolete: it no longer receives security updates."
+msgstr ""
+"Le noyau {} est obsolète : il ne reçoit plus de mises à jour de sécurité."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Manage"
+msgstr "Gérer"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Package installation failed."
+msgstr "L'installation des paquets a échoué."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Recommended for your hardware"
+msgstr "Recommandé pour votre matériel"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Réparer le pilote"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "La réparation du pilote a échoué."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Correction suggérée pour un problème détecté"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "The following packages will be installed:"
+msgstr "Les paquets suivants seront installés :"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
@@ -535,1299 +830,6 @@ msgstr ""
 "déjà intégrés au noyau."
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "What are Drivers?"
-msgstr "Qu'est-ce qu'un pilote ?"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"Drivers allow each device — like your video card, Wi-Fi, or sound — to "
-"communicate with the system. If everything is already working, you probably "
-"don't need to change anything."
-msgstr ""
-"Les pilotes permettent à chaque appareil — comme votre carte vidéo, votre Wi-"
-"Fi ou votre son — de communiquer avec le système. Si tout fonctionne déjà, "
-"vous n'avez probablement rien à changer."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system"
-msgstr "Vérification de votre système"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system…"
-msgstr "Vérification de votre système…"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Detecting hardware and installed drivers."
-msgstr "Détection du matériel et des pilotes installés."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Recommended for your hardware"
-msgstr "Recommandé pour votre matériel"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install recommended"
-msgstr "Installer la recommandation"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} has no driver loaded. A compatible driver is available: {}"
-msgstr "{} n'a aucun pilote chargé. Un pilote compatible est disponible : {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Go to drivers"
-msgstr "Aller aux pilotes"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Already installed ({})"
-msgstr "Déjà installés ({})"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Show installed packages"
-msgstr "Afficher les paquets installés"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Hide installed packages"
-msgstr "Masquer les paquets installés"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install Recommended Packages"
-msgstr "Installer les paquets recommandés"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install All"
-msgstr "Tout installer"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "All recommended packages installed successfully!"
-msgstr "Tous les paquets recommandés ont été installés avec succès !"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Package installation failed."
-msgstr "L'installation du package a échoué."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installed {}"
-msgstr "Installé {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} installed successfully!"
-msgstr "{} installé avec succès !"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installation of {} failed."
-msgstr "L'installation de {} a échoué."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Information"
-msgstr "Information"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Warning"
-msgstr "Avertissement"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{missing} of {total} recommended packages is not installed."
-msgid_plural "{missing} of {total} recommended packages are not installed."
-msgstr[0] "{missing} des {total} paquets recommandés n'est pas installé."
-msgstr[1] "{missing} des {total} paquets recommandés ne sont pas installés."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "The recommended video package for your {vendor} hardware is installed."
-msgid_plural ""
-"All {total} recommended video packages for your {vendor} hardware are "
-"installed."
-msgstr[0] ""
-"Le paquet vidéo recommandé pour votre matériel {vendor} est installé."
-msgstr[1] ""
-"Les {total} paquets vidéo recommandés pour votre matériel {vendor} sont "
-"installés."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgid_plural "Install all {} recommended"
-msgstr[0] "Installer les {} recommandés"
-msgstr[1] "Installer les {} recommandés"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> package?\n"
-"\n"
-"{}"
-msgid_plural ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr[0] ""
-"Installer <b>{}</b> paquet ?\n"
-"\n"
-"{}"
-msgstr[1] ""
-"Installer <b>{}</b> paquets ?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} package"
-msgid_plural "Installing {} packages"
-msgstr[0] "Installation de {} paquet"
-msgstr[1] "Installation de {} paquets"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Kernels"
-msgstr "Noyaux"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video / GPU"
-msgstr "Vidéo / GPU"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Ethernet"
-msgstr "Ethernet"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "DVB / TV"
-msgstr "DVB / TV"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio"
-msgstr "Audio"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam"
-msgstr "Webcam"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen"
-msgstr "Écran tactile"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printers"
-msgstr "Imprimantes"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D Printers"
-msgstr "Imprimantes 3D"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanners"
-msgstr "Scanners"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Installed Drivers"
-msgstr "Pilotes installés"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid ""
-"All drivers and firmware currently installed on your system, grouped by "
-"category."
-msgstr ""
-"Tous les pilotes et micrologiciels installés sur votre système, regroupés "
-"par catégorie."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "No extra drivers installed"
-msgstr "Aucun pilote supplémentaire installé"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Your system is using only default drivers."
-msgstr "Votre système n'utilise que les pilotes par défaut."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Running"
-msgstr "En cours d'exécution"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Active"
-msgstr "Actif"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} installed driver"
-msgid_plural "{} installed drivers"
-msgstr[0] "{} pilote installé"
-msgstr[1] "{} pilotes installés"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} category"
-msgid_plural "{} categories"
-msgstr[0] "{} catégorie"
-msgstr[1] "{} catégories"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Stable, long-term support"
-msgstr "Stable, support à long terme"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Receives security updates for years. Best choice for most users — reliable "
-"and well-tested."
-msgstr ""
-"Reçoit des mises à jour de sécurité pendant des années. Meilleur choix pour "
-"la plupart des utilisateurs — fiable et bien testé."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Low-latency, real-time"
-msgstr "Faible latence, temps réel"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be "
-"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
-"users."
-msgstr ""
-"Conçu pour la production audio/vidéo et les tâches nécessitant un timing "
-"précis. Peut être incompatible avec certains pilotes (ex. NVIDIA). "
-"Recommandé uniquement pour les utilisateurs avancés."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Gaming & performance optimized"
-msgstr "Optimisé pour le jeu et la performance"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Tuned for faster gaming and a more responsive desktop. Great for daily use "
-"if you want extra performance."
-msgstr ""
-"Réglé pour un jeu plus rapide et un bureau plus réactif. Idéal pour un usage "
-"quotidien si vous souhaitez des performances accrues."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Performance optimized by CachyOS"
-msgstr "Performance optimisée par CachyOS"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
-"gaming and desktop responsiveness."
-msgstr ""
-"Ordonnanceur EEVDF avec optimisations LTO, AutoFDO et Propeller. Excellent "
-"pour les jeux et la réactivité du bureau."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Official kernel.org kernel with Manjaro's configuration and patches, plus "
-"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
-"(Arrow Lake / Meteor Lake)."
-msgstr ""
-"Noyau officiel de kernel.org avec la configuration et les correctifs de "
-"Manjaro, ainsi que l'ordonnanceur BORE, une compilation Clang + ThinLTO et "
-"des corrections pour les GPU Intel récents (Arrow Lake / Meteor Lake)."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Package from outside the official repositories"
-msgstr "Paquet hors des dépôts officiels"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Installed from a package that the enabled repositories don't provide "
-"(community or self-built). It is updated by whoever provides the package, "
-"not by system updates."
-msgstr ""
-"Installé à partir d'un paquet que les dépôts activés ne fournissent pas "
-"(communauté ou compilé localement). Il est mis à jour par celui qui fournit "
-"le paquet, pas par les mises à jour du système."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Local"
-msgstr "Local"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Installed manually, outside the package manager"
-msgstr "Installé manuellement, en dehors du gestionnaire de paquets"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"This kernel was not installed by a package, so it can't be updated or "
-"removed here. Manage it the same way it was installed."
-msgstr ""
-"Ce noyau n'a pas été installé par un paquet, il ne peut donc pas être mis à "
-"jour ou supprimé ici. Gérez-le de la même manière qu'il a été installé."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Manual"
-msgstr "Manuel"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Latest features & drivers"
-msgstr "Dernières fonctionnalités et pilotes"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Always up to date with the newest features and hardware support."
-msgstr ""
-"Toujours à jour avec les dernières fonctionnalités et la prise en charge du "
-"matériel."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Release candidate for testing, may be unstable"
-msgstr "Version candidate à tester, peut être instable"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"A preview of the next kernel version, published for testing. It can have "
-"bugs that the final version fixes; keep a stable kernel installed to boot "
-"into."
-msgstr ""
-"Une préversion du prochain noyau, publiée pour les tests. Elle peut contenir "
-"des bogues que la version finale corrige ; gardez un noyau stable installé "
-"pour démarrer dessus."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Testing"
-msgstr "Test"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Installed Kernels"
-msgstr "Noyaux installés"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove all obsolete kernels"
-msgstr "Supprimer tous les kernels obsolètes"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel in use"
-msgstr "Kernel en cours d'utilisation"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "In Use"
-msgstr "En cours d'utilisation"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Obsolete Kernels — Removal Recommended"
-msgstr "Kernels obsolètes — Suppression recommandée"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "No longer receives security updates"
-msgstr "Ne reçoit plus de mises à jour de sécurité"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Remove kernel {}"
-msgstr "Supprimer le kernel {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Last backup"
-msgstr "Dernier noyau de secours"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "At least one backup kernel must remain installed"
-msgstr "Au moins un noyau de sauvegarde doit rester installé"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Not removable here"
-msgstr "Non supprimable ici"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Installed outside the package manager. Remove its files from /boot and /usr/"
-"lib/modules the same way it was installed."
-msgstr ""
-"Installé en dehors du gestionnaire de paquets. Supprimez ses fichiers de /"
-"boot et /usr/lib/modules de la même manière qu'il a été installé."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Recommended for most users. These kernels receive security updates for years "
-"and are thoroughly tested."
-msgstr ""
-"Recommandé pour la plupart des utilisateurs. Ces noyaux reçoivent des mises "
-"à jour de sécurité pendant des années et sont rigoureusement testés."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Always up to date with the latest features and hardware support. Good if you "
-"need the newest drivers."
-msgstr ""
-"Toujours à jour avec les dernières fonctionnalités et le support matériel. "
-"Idéal si vous avez besoin des pilotes les plus récents."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Tuned for gaming and desktop responsiveness. A good option for daily use "
-"with extra performance."
-msgstr ""
-"Optimisé pour les jeux et la réactivité du bureau. Une bonne option pour un "
-"usage quotidien avec des performances accrues."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Built for audio/video production needing precise timing. May be incompatible "
-"with some drivers (e.g. NVIDIA). Only for advanced users."
-msgstr ""
-"Conçu pour la production audio/vidéo nécessitant une synchronisation "
-"précise. Peut être incompatible avec certains pilotes (par ex. NVIDIA). "
-"Réservé aux utilisateurs avancés."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "LTS — Long Term Support (Recommended)"
-msgstr "LTS — Support à Long Terme (Recommandé)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Standard"
-msgstr "Standard"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Xanmod (Performance)"
-msgstr "Xanmod (Performance)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Real-Time (Advanced)"
-msgstr "Temps Réel (Avancé)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Hide available kernels"
-msgstr "Masquer les noyaux disponibles"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Install kernel {}"
-msgstr "Installer le noyau {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be installed yet"
-msgstr "{} ne peut pas encore être installé"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be removed"
-msgstr "{} ne peut pas être supprimé"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Your current kernel stays installed; you can choose between them in the boot "
-"menu (GRUB).\n"
-"\n"
-"The following packages will be installed:"
-msgstr ""
-"Votre noyau actuel reste installé ; vous pouvez choisir entre les deux dans "
-"le menu de démarrage (GRUB).\n"
-"\n"
-"Les paquets suivants seront installés :"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installed successfully.\n"
-"You may need to reboot to use it."
-msgstr ""
-"Noyau installé avec succès.\n"
-"Vous devrez peut-être redémarrer pour l’utiliser."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Échec de l'installation du noyau.\n"
-"Consultez la sortie du terminal pour plus de détails."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Cannot Remove Running Kernel"
-msgstr "Impossible de supprimer le noyau en cours d'exécution"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "This kernel is currently in use. Boot into a different kernel first."
-msgstr ""
-"Ce noyau est actuellement utilisé. Démarrez d'abord avec un noyau différent."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
-msgstr ""
-"⚠ Ceci est votre dernier noyau de secours. Si le noyau en cours d'exécution "
-"échoue, vous n'aurez aucune solution de repli.\n"
-"\n"
-"Les paquets suivants seront supprimés :"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The following packages will be removed:"
-msgstr "Les paquets suivants seront supprimés :"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel removed successfully."
-msgstr "Noyau supprimé avec succès."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel removal failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Échec de la suppression du noyau.\n"
-"Consultez la sortie du terminal pour plus de détails."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove Obsolete Kernels"
-msgstr "Supprimer les noyaux obsolètes"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove All"
-msgstr "Tout supprimer"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "All obsolete kernels removed successfully."
-msgstr "Tous les noyaux obsolètes ont été supprimés avec succès."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "What's new in Linux {}"
-msgstr "Nouveautés de Linux {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available kernel"
-msgid_plural "Show {} available kernels"
-msgstr[0] "Afficher {} noyau disponible"
-msgstr[1] "Afficher {} noyaux disponibles"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Previews of the next kernel version, for testing. Not recommended for daily "
-"use."
-msgstr ""
-"Préversions du prochain noyau, pour les tests. Déconseillées pour un usage "
-"quotidien."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Testing (Release Candidates)"
-msgstr "Test (versions candidates)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Latest NVIDIA driver — best performance and newest features"
-msgstr ""
-"Dernier pilote NVIDIA — meilleures performances et fonctionnalités récentes"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 575 series — use if the latest driver causes issues"
-msgstr "Série NVIDIA 575 — à utiliser si le dernier pilote pose problème"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 570 series — use if the latest driver causes issues"
-msgstr "Série NVIDIA 570 — à utiliser si le dernier pilote pose problème"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"Pour ordinateurs portables Intel + NVIDIA — bascule entre les GPU pour "
-"économiser la batterie"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Pour ordinateurs portables Intel + NVIDIA — série NVIDIA 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Pour ordinateurs portables Intel + NVIDIA — série NVIDIA 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr ""
-"Pour ordinateurs portables Intel + NVIDIA — NVIDIA 470 (héritage, pas de "
-"Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
-msgstr ""
-"Pour ordinateurs portables Intel + NVIDIA — NVIDIA 390 (GPU très anciens "
-"uniquement)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"Pour ordinateurs portables AMD + NVIDIA — bascule entre les GPU pour "
-"économiser la batterie"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Pour ordinateurs portables AMD + NVIDIA — série NVIDIA 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Pour ordinateurs portables AMD + NVIDIA — série NVIDIA 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr ""
-"Pour ordinateurs portables AMD + NVIDIA — NVIDIA 470 (héritage, pas de "
-"Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
-msgstr ""
-"Affichage optimisé pour machines virtuelles (VirtualBox, VMware, QEMU/KVM)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Gaming & 3D Graphics"
-msgstr "Jeux et graphismes 3D"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
-"applications."
-msgstr ""
-"Bibliothèques Vulkan et OpenGL essentielles pour les jeux, Steam, Wine/"
-"Proton et les applications 3D."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for AMD Radeon GPUs"
-msgstr "Vulkan pour GPU AMD Radeon"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
-msgstr ""
-"Vulkan 32 bits (AMD) — nécessaire pour Steam, Wine/Proton et les jeux plus "
-"anciens"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for Intel GPUs"
-msgstr "Vulkan pour GPU Intel"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
-msgstr ""
-"Vulkan 32 bits (Intel) — nécessaire pour Steam, Wine/Proton et les jeux plus "
-"anciens"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
-msgstr ""
-"Vulkan open-source pour NVIDIA (Nouveau) — pas besoin de pilote propriétaire"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
-msgstr ""
-"OpenGL 32 bits — nécessaire pour Steam, Wine/Proton et les jeux 32 bits plus "
-"anciens"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Video Playback"
-msgstr "Lecture vidéo"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
-"and video calls smoother while reducing CPU and power usage."
-msgstr ""
-"Décodage vidéo accéléré par matériel (VAAPI/VDPAU). Rend les vidéos, le "
-"streaming et les appels vidéo plus fluides tout en réduisant l’utilisation "
-"du CPU et la consommation d’énergie."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for NVIDIA proprietary driver"
-msgstr "VAAPI pour pilote propriétaire NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
-msgstr "VAAPI pour Intel (Broadwell / Gen 8 et plus récent)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI pour anciens Intel (Haswell à Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
-msgstr "VAAPI pour AMD et NVIDIA open-source (Nouveau)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU pour AMD/NVIDIA open-source — API héritée remplacée par VAAPI et "
-"Vulkan. Probablement pas nécessaire."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "GPU Compute (AI / ML)"
-msgstr "Calcul GPU (IA / ML)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Your graphics card can do more than display images — it can also help with "
-"heavy processing tasks. These libraries allow programs to use the GPU for "
-"things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants "
-"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
-"Blender, applying filters in GIMP or Darktable, generating images with "
-"Stable Diffusion, and running physics simulations."
-msgstr ""
-"Votre carte graphique peut faire bien plus qu'afficher des images — elle "
-"peut aussi aider pour les tâches de traitement intensif. Ces bibliothèques "
-"permettent aux programmes d'utiliser le GPU pour des tâches comme "
-"l'intelligence artificielle, le montage vidéo, le rendu 3D, le traitement "
-"d'images et les simulations scientifiques. Exemples : exécuter des "
-"assistants IA locaux (Ollama, LocalAI), transcrire de l'audio avec Whisper, "
-"effectuer des rendus 3D dans Blender, appliquer des filtres dans GIMP ou "
-"Darktable, générer des images avec Stable Diffusion et exécuter des "
-"simulations physiques."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgctxt "software development"
-msgid "Development"
-msgstr "Développement"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Tools for people who write programs. Running programs that use the GPU does "
-"not need them: the NVIDIA driver already includes CUDA support."
-msgstr ""
-"Outils pour les personnes qui écrivent des programmes. Ils ne sont pas "
-"nécessaires pour exécuter des programmes qui utilisent le GPU : le pilote "
-"NVIDIA inclut déjà la prise en charge de CUDA."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
-"download)"
-msgstr ""
-"NVIDIA CUDA Toolkit : compilateur et bibliothèques pour développer des "
-"programmes CUDA (téléchargement volumineux)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
-msgstr "OpenCL pour NVIDIA — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for AMD — Blender, GIMP, Darktable"
-msgstr "OpenCL pour AMD — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for Intel — Blender, GIMP, Darktable"
-msgstr "OpenCL pour Intel — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Stable"
-msgstr "Stable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Officially tested by the Mesa team. The safest and most reliable choice for "
-"everyday use, gaming, and video playback."
-msgstr ""
-"Testé officiellement par l'équipe Mesa. Le choix le plus sûr et fiable pour "
-"un usage quotidien, les jeux et la lecture vidéo."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Recommended"
-msgstr "Recommandé"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Performance"
-msgstr "Performance"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Modified version with gaming optimizations for extra performance. Reliable "
-"for most users but may rarely cause instabilities."
-msgstr ""
-"Version modifiée avec optimisations pour les jeux pour des performances "
-"accrues. Fiable pour la plupart des utilisateurs mais peut rarement causer "
-"des instabilités."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Development"
-msgstr "Développement"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Built from the very latest source code with cutting-edge features. Offers "
-"the best gaming performance but is the least tested — only for advanced "
-"users."
-msgstr ""
-"Construit à partir du code source le plus récent avec des fonctionnalités de "
-"pointe. Offre les meilleures performances pour les jeux mais est le moins "
-"testé — réservé aux utilisateurs avancés."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Legacy"
-msgstr "Ancien"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
-"install this if newer Mesa versions don't work with your hardware."
-msgstr ""
-"Pour les cartes graphiques très anciennes qui ne supportent que OpenGL 2.1 "
-"ou antérieur. Installez ceci uniquement si les versions plus récentes de "
-"Mesa ne fonctionnent pas avec votre matériel."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Video Drivers"
-msgstr "Pilotes vidéo"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
-"are built into a single project called <b>Mesa</b>. Below you can choose a "
-"Mesa variant and manage extra packages for gaming, video playback, compute "
-"and AI."
-msgstr ""
-"Sous Linux, les pilotes vidéo pour AMD, Intel et NVIDIA (logiciel libre "
-"Nouveau) sont intégrés dans un seul projet appelé <b>Mesa</b>. Vous pouvez "
-"ci-dessous choisir une variante de Mesa et gérer les paquets supplémentaires "
-"pour les jeux, la lecture vidéo, le calcul et l'IA."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
-"official proprietary driver for the best performance in gaming, AI and "
-"professional applications."
-msgstr ""
-"Votre ordinateur possède une carte graphique <b>NVIDIA</b>. Vous pouvez "
-"installer le pilote propriétaire officiel pour de meilleures performances en "
-"jeux, IA et applications professionnelles."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa Variant"
-msgstr "Variante Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Choose which Mesa build to use. Only one variant can be active at a time."
-msgstr ""
-"Choisissez la version de Mesa à utiliser. Une seule variante peut être "
-"active à la fois."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
-"— other versions will not improve performance and may cause instabilities."
-msgstr ""
-"<b>Remarque :</b> Vous utilisez le pilote propriétaire NVIDIA. Mesa n'est "
-"utilisé que pour des tâches mineures dans ce cas. Nous recommandons de "
-"garder la variante <b>Stable</b> — les autres versions n'amélioreront pas "
-"les performances et pourraient causer des instabilités."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Detected graphics cards:"
-msgstr "Cartes graphiques détectées :"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA proprietary driver (not Mesa)"
-msgstr "Pilote propriétaire NVIDIA (pas Mesa)"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa driver"
-msgstr "Pilote Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch"
-msgstr "Basculer"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch to {}"
-msgstr "Basculer vers {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Change Video Driver"
-msgstr "Changer le pilote vidéo"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Apply"
-msgstr "Appliquer"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Applying {}"
-msgstr "Application de {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Video driver changed successfully!\n"
-"\n"
-"You must reboot your system for the new driver to become active."
-msgstr ""
-"Pilote vidéo changé avec succès !\n"
-"\n"
-"Vous devez redémarrer votre système pour que le nouveau pilote soit actif."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver change failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Échec du changement de pilote.\n"
-"Vérifiez la sortie du terminal pour plus de détails."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} n'est pas le Mesa utilisé après le changement."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA Proprietary Driver"
-msgstr "Pilote propriétaire NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Official closed-source driver with the best performance for gaming, AI, and "
-"professional workloads."
-msgstr ""
-"Pilote propriétaire officiel avec les meilleures performances pour les jeux, "
-"l'IA et les charges de travail professionnelles."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Only one version can be active at a time."
-msgstr "Une seule version peut être active à la fois."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "All recommended packages installed"
-msgstr "Tous les paquets recommandés sont installés"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Some packages not installed"
-msgstr "Certains paquets ne sont pas installés"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Included"
-msgstr "Inclus"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Already included in your Mesa version ({})"
-msgstr "Déjà inclus dans votre version de Mesa ({})"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Other Drivers"
-msgstr "Autres pilotes"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Additional drivers for special hardware configurations like virtual machines."
-msgstr ""
-"Pilotes supplémentaires pour des configurations matérielles spéciales comme "
-"les machines virtuelles."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Compatible"
-msgstr "Compatible"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Open Source"
-msgstr "Code source ouvert"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Proprietary"
-msgstr "Propriétaire"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "⚠ No Wayland support · No longer maintained"
-msgstr "⚠ Pas de support Wayland · Plus maintenu"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch from {} to {}"
-msgstr "Passer de {} à {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "open-source"
-msgstr "à code source ouvert"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "proprietary"
-msgstr "propriétaire"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> ({} driver)?\n"
-"\n"
-"A system reboot may be required after installation."
-msgstr ""
-"Installer <b>{}</b> ({} pilote) ?\n"
-"\n"
-"Un redémarrage du système peut être nécessaire après l'installation."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch NVIDIA Driver"
-msgstr "Changer de pilote NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"Pamac replaces the current driver in the same transaction and asks before "
-"applying it.\n"
-"A system reboot will be required."
-msgstr ""
-"Passer de <b>{}</b> à <b>{}</b> ?\n"
-"\n"
-"Pamac remplace le pilote actuel dans la même transaction et demande "
-"confirmation avant de l'appliquer.\n"
-"Un redémarrage du système sera nécessaire."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switching to {}"
-msgstr "Passage à {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Remove <b>{}</b>?\n"
-"\n"
-"A system reboot may be required after removal."
-msgstr ""
-"Supprimer <b>{}</b> ?\n"
-"\n"
-"Un redémarrage du système peut être nécessaire après la suppression."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "activated"
-msgstr "activé"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "installed"
-msgstr "installé"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "removed"
-msgstr "supprimé"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"{} was {} successfully!\n"
-"\n"
-"A system reboot may be required."
-msgstr ""
-"{} a été {} avec succès !\n"
-"\n"
-"Un redémarrage du système peut être nécessaire."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver operation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"L'opération sur le pilote a échoué.\n"
-"Vérifiez la sortie du terminal pour plus de détails."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Package"
-msgstr "Installer le paquet"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b>?\n"
-"\n"
-"{}"
-msgstr ""
-"Installer <b>{}</b> ?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Unavailable"
-msgstr "Indisponible"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Not available in the enabled repositories. 32-bit (lib32) packages require "
-"the multilib repository."
-msgstr ""
-"Non disponible dans les dépôts activés. Les paquets 32 bits (lib32) "
-"nécessitent le dépôt multilib."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Package"
-msgstr "Supprimer le paquet"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove <b>{}</b>?"
-msgstr "Supprimer <b>{}</b> ?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "{} was {} successfully!"
-msgstr "{} a été {} avec succès !"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Package operation failed."
-msgstr "L'opération du package a échoué."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation in progress"
-msgstr "Opération en cours"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Technical details"
-msgstr "Détails techniques"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Terminal output"
-msgstr "Sortie du terminal"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation completed successfully!"
-msgstr "Opération terminée avec succès !"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation failed. Check terminal output for details."
-msgstr ""
-"Échec de l'opération. Consultez la sortie du terminal pour plus de détails."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Mesa, NVIDIA, and GPU drivers."
-msgstr "Pilotes Mesa, NVIDIA et GPU."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wireless network adapter drivers."
-msgstr "Pilotes d'adaptateur réseau sans fil."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wired network adapter drivers."
-msgstr "Pilotes d'adaptateur réseau filaire."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth adapter drivers."
-msgstr "Pilotes d'adaptateur Bluetooth."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Digital TV tuner firmware."
-msgstr "Firmware de tuner TV numérique."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio device firmware."
-msgstr "Firmware du périphérique audio."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam drivers and firmware."
-msgstr "Pilotes et micrologiciels de webcams."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen device firmware."
-msgstr "Firmware du périphérique écran tactile."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printer drivers and support packages."
-msgstr "Pilotes d'imprimante et packages de support."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D printer firmware."
-msgstr "Firmware d'imprimante 3D."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanner drivers and SANE backends."
-msgstr "Pilotes de scanner et backends SANE."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Additional drivers and firmware."
-msgstr "Pilotes et micrologiciels supplémentaires."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Categories"
-msgstr "Catégories"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Home"
-msgstr "Accueil"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Kernel"
-msgstr "Noyau"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video"
-msgstr "Vidéo"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "A system reboot is recommended to apply changes."
-msgstr ""
-"Un redémarrage du système est recommandé pour appliquer les modifications."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Content"
-msgstr "Contenu"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing drivers detected as compatible with your computer"
-msgstr "Affichage des pilotes détectés comme compatibles avec votre ordinateur"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Show all drivers"
-msgstr "Afficher tous les pilotes"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Menu"
-msgstr "Menu"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Application menu"
-msgstr "Menu de l'application"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "About"
-msgstr "À propos"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection failed. Check system logs for details."
-msgstr ""
-"Échec de la détection du matériel. Consultez les journaux système pour plus "
-"de détails."
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "Obsolete kernel: {} — no longer receives security updates"
-msgstr "Noyau obsolète : {} — ne reçoit plus de mises à jour de sécurité"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Manage"
-msgstr "Gérer"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Affichage de tous les pilotes, y compris les incompatibles"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Dismiss"
-msgstr "Masquer"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Try Again"
-msgstr "Réessayer"
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "{} is not among the drivers this program offers."
-msgstr "{} ne fait pas partie des pilotes proposés par ce programme."
-
-#: usr/share/big-driver-manager/ui/window.py
 #, python-brace-format
 msgid ""
 "The package database was last updated {} day ago. Update your system before "
@@ -1844,636 +846,248 @@ msgstr[1] ""
 "a {} jours. Mettez à jour votre système avant d'installer des pilotes pour "
 "éviter les échecs de téléchargement et les paquets manquants."
 
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printing driver for"
-msgstr "Pilote d'impression pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printer driver for"
-msgstr "Pilote d'imprimante pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for the"
-msgstr "Pilote pour le"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for"
-msgstr "Pilote pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver set (printing and scanning) for"
-msgstr "Ensemble de pilotes (impression et numérisation) pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Complete stand-alone driver set (printing and scanning) for"
-msgstr "Ensemble de pilotes autonome complet (impression et numérisation) pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for the"
-msgstr "Pilote LPR et CUPS pour le"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for"
-msgstr "Pilote LPR et CUPS pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver and CUPS wrapper for"
-msgstr "Pilote LPR et wrapper CUPS pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver for"
-msgstr "Pilote LPR pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS wrapper for"
-msgstr "Wrapper CUPS pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for the"
-msgstr "Pilote CUPS pour le"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for"
-msgstr "Pilote CUPS pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS and LPR drivers for the"
-msgstr "Pilotes CUPS et LPR pour le"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS printer driver"
-msgstr "Pilote d'imprimante CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver"
-msgstr "Pilote CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color multifunction printer"
-msgstr "imprimante multifonction couleur"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printer"
-msgstr "imprimante multifonction"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "ink tank multifunction printer"
-msgstr "imprimante multifonction à réservoir d'encre"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi multifunction printer"
-msgstr "imprimante multifonction Wi-Fi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color laser printer"
-msgstr "imprimante laser couleur"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer driver"
-msgstr "pilote d'imprimante laser"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer"
-msgstr "imprimante laser"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer driver"
-msgstr "pilote d'imprimante jet d'encre"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer"
-msgstr "imprimante jet d'encre"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printers"
-msgstr "imprimantes jet d'encre"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label and receipt printer"
-msgstr "imprimante d'étiquettes et de reçus"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label printer"
-msgstr "imprimante d'étiquettes"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printers"
-msgstr "imprimantes laser"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printer communication"
-msgstr "communication imprimante"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "print system integration"
-msgstr "intégration au système d'impression"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "series inkjet printer"
-msgstr "imprimante jet d'encre série"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction inkjet"
-msgstr "multifonction jet d'encre"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(printer communication)"
-msgstr "(communication imprimante)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(print system integration)"
-msgstr "(intégration au système d'impression)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi driver for"
-msgstr "Pilote Wi-Fi pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "DKMS driver for"
-msgstr "Pilote DKMS pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wired network driver for"
-msgstr "Pilote réseau filaire pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "disables xpad and the MT7612U Wi-Fi driver"
-msgstr "désactive xpad et le pilote Wi-Fi MT7612U"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth driver for"
-msgstr "Pilote Bluetooth pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Kernel driver module for"
-msgstr "Module pilote noyau pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless driver"
-msgstr "pilote sans fil"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless adapters"
-msgstr "adaptateurs sans fil"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB wireless adapters"
-msgstr "adaptateurs sans fil USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB dual-band wireless adapters"
-msgstr "adaptateurs sans fil USB double bande"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB tri-band wireless adapters"
-msgstr "adaptateurs sans fil USB triple bande"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Ethernet driver"
-msgstr "pilote Ethernet"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "monitor mode & frame injection support"
-msgstr "prise en charge du mode moniteur et de l'injection de frames"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware for"
-msgstr "Firmware pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth firmware for"
-msgstr "Firmware Bluetooth pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware files for"
-msgstr "Fichiers firmware pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) receivers"
-msgstr "récepteurs TV numérique (DVB)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) tuners"
-msgstr "tuners TV numérique (DVB)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV tuner"
-msgstr "tuner TV numérique"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless networking chips"
-msgstr "puces réseau sans fil"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi chips"
-msgstr "puces Wi-Fi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless cards"
-msgstr "cartes sans fil"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network adapters"
-msgstr "adaptateurs réseau"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "touchscreen controllers"
-msgstr "contrôleurs d'écrans tactiles"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB audio interfaces"
-msgstr "interfaces audio USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB logic analyzers"
-msgstr "analyseurs logiques USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB MIDI interfaces"
-msgstr "interfaces MIDI USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller cards"
-msgstr "cartes contrôleur"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller chips"
-msgstr "puces contrôleur"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SCSI controllers"
-msgstr "contrôleurs SCSI"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "legacy devices only"
-msgstr "appareils anciens uniquement"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "stable tested version"
-msgstr "version stable testée"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "latest release"
-msgstr "dernière version"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner software for"
-msgstr "Logiciel de numérisation pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner driver for"
-msgstr "Pilote de scanner pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SANE scanner driver for"
-msgstr "Pilote SANE de scanner pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner plugin for Image Scan!"
-msgstr "plugin de scanner pour Image Scan!"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! plugin for"
-msgstr "Plugin Image Scan! pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! frontend for"
-msgstr "Interface Image Scan! pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Data files required by"
-msgstr "Fichiers de données requis par"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanners and multifunction printers"
-msgstr "scanners et imprimantes multifonction"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printers"
-msgstr "imprimantes multifonction"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "flatbed and all-in-one scanners"
-msgstr "scanners à plat et tout-en-un"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB and network scanners"
-msgstr "scanners USB et réseau"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network and USB scanners"
-msgstr "scanners réseau et USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "portable document scanner"
-msgstr "scanner de documents portable"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "one-touch scanning"
-msgstr "numérisation en un clic"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner panel button"
-msgstr "bouton du panneau du scanner"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers, supplied by"
-msgstr "imprimantes, fournies par"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "PPD files for"
-msgstr "Fichiers PPD pour"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Administration tool for managing"
-msgstr "Outil d'administration pour gérer"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers on your network"
-msgstr "les imprimantes de votre réseau"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(proprietary)"
-msgstr "(propriétaire)"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your Wi-Fi is already working, the built-in kernel driver is usually the "
-"best option. Install an alternative only if you have connection problems."
-msgstr ""
-"Si votre Wi-Fi fonctionne déjà, le pilote intégré au noyau est généralement "
-"la meilleure option. N'installez une alternative que si vous avez des "
-"problèmes de connexion."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is "
-"only needed for very new or rare hardware."
-msgstr ""
-"Les adaptateurs réseau filaire fonctionnent presque toujours directement. Un "
-"pilote supplémentaire n'est nécessaire que pour du matériel très récent ou "
-"rare."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
-"installing the firmware for your adapter may solve the problem."
-msgstr ""
-"Certains adaptateurs Bluetooth nécessitent un firmware supplémentaire pour "
-"fonctionner. Si l'appairage échoue, l'installation du firmware de votre "
-"adaptateur peut résoudre le problème."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Digital TV tuners usually need specific firmware. Without it the device "
-"won't be recognized by the system."
-msgstr ""
-"Les tuners TV numérique nécessitent généralement un firmware spécifique. "
-"Sans celui-ci, l'appareil ne sera pas reconnu par le système."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most audio devices work with ALSA built into the kernel. Extra firmware is "
-"only needed for specific USB audio interfaces."
-msgstr ""
-"La plupart des appareils audio fonctionnent avec ALSA intégré au noyau. Un "
-"firmware supplémentaire n'est nécessaire que pour des interfaces audio USB "
-"spécifiques."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or "
-"enable additional features."
-msgstr ""
-"La plupart des webcams fonctionnent automatiquement. Un firmware "
-"supplémentaire peut améliorer la qualité d'image ou activer des "
-"fonctionnalités supplémentaires."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your touchscreen doesn't respond, installing the matching firmware "
-"usually fixes it."
-msgstr ""
-"Si votre écran tactile ne répond pas, l'installation du firmware "
-"correspondant résout généralement le problème."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Printer drivers let the system communicate with your model. If the printer "
-"was detected on your network or USB, installing the matching driver is "
-"recommended."
-msgstr ""
-"Les pilotes d'imprimante permettent au système de communiquer avec votre "
-"modèle. Si l'imprimante a été détectée sur votre réseau ou en USB, "
-"l'installation du pilote correspondant est recommandée."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"3D printer firmware enables communication between the slicer and the printer "
-"hardware."
-msgstr ""
-"Le firmware d'imprimante 3D permet la communication entre le trancheur et le "
-"matériel de l'imprimante."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Scanner drivers (SANE backends) allow scanning applications to communicate "
-"with your scanner model."
-msgstr ""
-"Les pilotes de scanner (backends SANE) permettent aux applications de "
-"numérisation de communiquer avec votre modèle de scanner."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional drivers and firmware for specialized hardware."
-msgstr "Pilotes et micrologiciels supplémentaires pour matériel spécialisé."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Package"
-msgstr "Paquet"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected and installed"
-msgstr "Détecté et installé"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Status"
-msgstr "Statut"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected — not yet installed"
-msgstr "Détecté — pas encore installé"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Available in repository"
-msgstr "Disponible dans le dépôt"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Built from the AUR"
-msgstr "Compilé depuis l'AUR"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Device"
-msgstr "Appareil"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver"
-msgstr "Pilote propriétaire NVIDIA"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver, X11 only"
-msgstr "Pilote propriétaire NVIDIA, X11 uniquement"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "Virtual machine guest tools"
-msgstr "Outils invités pour machine virtuelle"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch to <b>{}</b>?"
-msgstr "Basculer vers <b>{}</b> ?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install: {}"
-msgstr "À installer : {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "A system reboot will be required for the change to take effect."
-msgstr ""
-"Un redémarrage du système sera nécessaire pour que le changement prenne "
-"effet."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} cannot be applied now:"
-msgstr "{} ne peut pas être appliqué maintenant :"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "New"
-msgstr "Nouveau"
-
-#: usr/share/big-driver-manager/ui/application.py
-msgid "Open on a page, such as video, wifi or kernel"
-msgstr "Ouvrir sur une page, comme video, wifi ou kernel"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No matching drivers"
-msgstr "Aucun pilote correspondant"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No driver in this category matches the search."
-msgstr "Aucun pilote de cette catégorie ne correspond à la recherche."
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "The recommended packages were installed."
+msgstr "Les paquets recommandés ont été installés."
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} is already installed."
-msgstr "{} est déjà installé."
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Le paquet vidéo recommandé pour votre matériel {vendor} est installé."
+msgstr[1] ""
+"Les {total} paquets vidéo recommandés pour votre matériel {vendor} sont "
+"installés."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Réessayer"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What are drivers?"
+msgstr "Qu'est-ce qu'un pilote ?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What is the kernel?"
+msgstr "Qu'est-ce que le noyau ?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} driver"
-msgid_plural "{} drivers"
-msgstr[0] "{} pilote"
-msgstr[1] "{} pilotes"
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} des {total} paquets recommandés n'est pas installé."
+msgstr[1] "{missing} des {total} paquets recommandés ne sont pas installés."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} detected"
-msgid_plural "{} detected"
-msgstr[0] "{} détecté"
-msgstr[1] "{} détectés"
+msgid "{} has no driver loaded. A compatible driver is available: {}"
+msgstr "{} n'a aucun pilote chargé. Un pilote compatible est disponible : {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} installed"
-msgid_plural "{} installed"
-msgstr[0] "{} installé"
-msgstr[1] "{} installés"
+msgid "{} may need its driver, which is available: {}"
+msgstr "{} a peut-être besoin de son pilote, qui est disponible : {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Installed Drivers"
+msgstr "Pilotes installés"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Kernels"
+msgstr "Noyaux"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Open Source"
+msgstr "Open source"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Proprietary"
+msgstr "Propriétaire"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Running"
+msgstr "En cours d'exécution"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Video / GPU"
+msgstr "Vidéo / GPU"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
-msgid "{} Mb/s"
-msgstr "{} Mbit/s"
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} catégorie"
+msgstr[1] "{} catégories"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} pilote installé"
+msgstr[1] "{} pilotes installés"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Always up to date with the newest features and hardware support."
+msgstr ""
+"Toujours à jour avec les dernières fonctionnalités et la prise en charge du "
+"matériel."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "At least one backup kernel must remain installed"
+msgstr "Au moins un noyau de secours doit rester installé"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "In Use"
+msgstr "En cours d'utilisation"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Install kernel {}"
+msgstr "Installer le noyau {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Installed Kernels"
+msgstr "Noyaux installés"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
-"administrator to finish."
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
 msgstr ""
-"La configuration du pilote graphique a échoué : exécutez 'big-drivers gpu "
-"configure' en tant qu'administrateur pour terminer."
+"Installé en dehors du gestionnaire de paquets. Supprimez ses fichiers de /"
+"boot et /usr/lib/modules de la même manière qu'il a été installé."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Graphics driver setup"
-msgstr "Configuration du pilote graphique"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Kernel in use"
+msgstr "Noyau en cours d'utilisation"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "pamac-installer was not found: install the pamac-gtk package."
-msgstr "pamac-installer est introuvable : installez le paquet pamac-gtk."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Last backup"
+msgstr "Dernier noyau de secours"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Continue in the Pamac window: it shows what will change and asks before "
-"changing anything."
-msgstr ""
-"Continuez dans la fenêtre de Pamac : elle affiche ce qui va changer et "
-"demande confirmation avant toute modification."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Latest features & drivers"
+msgstr "Dernières fonctionnalités et pilotes"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac did not apply the changes: they were cancelled in its window or failed "
-"there."
-msgstr ""
-"Pamac n'a pas appliqué les modifications : elles ont été annulées dans sa "
-"fenêtre ou y ont échoué."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "No longer receives security updates"
+msgstr "Ne reçoit plus de mises à jour de sécurité"
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac installed or removed packages, but a later step failed: its window "
-"told which. What was installed may not work."
-msgstr ""
-"Pamac a installé ou supprimé des paquets, mais une étape suivante a échoué : "
-"sa fenêtre a indiqué laquelle. Ce qui a été installé peut ne pas fonctionner."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Not removable here"
+msgstr "Non supprimable ici"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Pamac installed or removed packages, but a later step failed."
-msgstr ""
-"Pamac a installé ou supprimé des paquets, mais une étape suivante a échoué."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Obsolete Kernels: Removal Recommended"
+msgstr "Noyaux obsolètes : suppression recommandée"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove All"
+msgstr "Tout supprimer"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove Obsolete Kernels"
+msgstr "Supprimer les noyaux obsolètes"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove all obsolete kernels"
+msgstr "Supprimer tous les noyaux obsolètes"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "pamac-installer finished with exit code {}."
-msgstr "pamac-installer s'est terminé avec le code de sortie {}."
+msgid "Remove kernel {}"
+msgstr "Supprimer le noyau {}"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Still working..."
-msgstr "Toujours en cours..."
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Paquets du pilote NVIDIA absents des dépôts : {}"
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Afficher {} noyau disponible"
+msgstr[1] "Afficher {} noyaux disponibles"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Pamac shows what they replace and asks before changing anything."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The following packages will be removed:"
+msgstr "Les paquets suivants seront supprimés :"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
-"Pamac affiche ce qu'ils remplacent et demande confirmation avant toute "
-"modification."
+"La liste des noyaux est incomplète : les dépôts de paquets n'ont pas pu être "
+"lus."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Not compatible with your graphics card"
-msgstr "Non compatible avec votre carte graphique"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were not removed."
+msgstr "Les noyaux obsolètes n'ont pas été supprimés."
 
-#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were removed."
+msgstr "Les noyaux obsolètes ont été supprimés."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"This is your last backup kernel. If the running kernel fails, you will have "
+"no fallback."
+msgid_plural ""
+"These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback."
+msgstr[0] ""
+"Ceci est votre dernier noyau de secours. Si le noyau en cours d'exécution "
+"échoue, vous n'aurez aucune solution de repli."
+msgstr[1] ""
+"Ce sont vos derniers noyaux de secours. Si le noyau en cours d'exécution "
+"échoue, vous n'aurez aucune solution de repli."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "NVIDIA {} driver"
-msgstr "pilote NVIDIA {}"
+msgid "What's new in Linux {}"
+msgstr "Nouveautés de Linux {}"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB)."
+msgstr ""
+"Votre noyau actuel reste installé ; vous pouvez choisir entre les deux dans "
+"le menu de démarrage (GRUB)."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be installed yet"
+msgstr "{} ne peut pas encore être installé"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} ne peut pas être supprimé"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Une préversion du prochain noyau, publiée pour les tests. Elle peut contenir "
+"des bogues que la version finale corrige ; gardez un noyau stable installé "
+"pour démarrer dessus."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
+msgstr ""
+"Toujours à jour avec les dernières fonctionnalités et la prise en charge du "
+"matériel. Idéal si vous avez besoin des pilotes les plus récents."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
@@ -2481,7 +1095,138 @@ msgstr ""
 "Noyau BigLinux (big-kernel), optimisé pour le jeu et l'usage général (BORE, "
 "Clang ThinLTO, corrections Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
+msgstr ""
+"Conçu pour la production audio/vidéo nécessitant une synchronisation "
+"précise. Peut être incompatible avec certains pilotes (par ex. NVIDIA). "
+"Réservé aux utilisateurs avancés."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
+msgstr ""
+"Conçu pour la production audio/vidéo et les tâches nécessitant une "
+"synchronisation précise. Peut être incompatible avec certains pilotes (par "
+"ex. NVIDIA). Recommandé uniquement pour les utilisateurs avancés."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
+msgstr ""
+"Ordonnanceur EEVDF avec optimisations LTO, AutoFDO et Propeller. Excellent "
+"pour les jeux et la réactivité du bureau."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Gaming & performance optimized"
+msgstr "Optimisé pour le jeu et la performance"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Installed from a package that the enabled repositories don't provide "
+"(community or self-built). It is updated by whoever provides the package, "
+"not by system updates."
+msgstr ""
+"Installé à partir d'un paquet que les dépôts activés ne fournissent pas "
+"(communauté ou compilé localement). Il est mis à jour par celui qui fournit "
+"le paquet, pas par les mises à jour du système."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Installed manually, outside the package manager"
+msgstr "Installé manuellement, en dehors du gestionnaire de paquets"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "LTS: Long Term Support (Recommended)"
+msgstr "LTS : support à long terme (recommandé)"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Local"
+msgstr "Local"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Low-latency, real-time"
+msgstr "Faible latence, temps réel"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Manual"
+msgstr "Manuel"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Official kernel.org kernel with Manjaro's configuration and patches, plus "
+"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
+"(Arrow Lake / Meteor Lake)."
+msgstr ""
+"Noyau officiel de kernel.org avec la configuration et les correctifs de "
+"Manjaro, ainsi que l'ordonnanceur BORE, une compilation Clang + ThinLTO et "
+"des corrections pour les GPU Intel récents (Arrow Lake / Meteor Lake)."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Package from outside the official repositories"
+msgstr "Paquet hors des dépôts officiels"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Performance optimized by CachyOS"
+msgstr "Performance optimisée par CachyOS"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Préversions du prochain noyau, pour les tests. Déconseillées pour un usage "
+"quotidien."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Real-Time (Advanced)"
+msgstr "Temps réel (avancé)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Receives security updates for years. Best choice for most users: reliable "
+"and well-tested."
+msgstr ""
+"Reçoit des mises à jour de sécurité pendant des années. Meilleur choix pour "
+"la plupart des utilisateurs : fiable et bien testé."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
+msgstr ""
+"Recommandé pour la plupart des utilisateurs. Ces noyaux reçoivent des mises "
+"à jour de sécurité pendant des années et sont rigoureusement testés."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Version candidate à tester, peut être instable"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Stable, long-term support"
+msgstr "Stable, support à long terme"
+
+#. Translators: a group of kernels
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Standard"
+msgstr "Standard"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing"
+msgstr "Test"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing (Release Candidates)"
+msgstr "Test (versions candidates)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
@@ -2491,20 +1236,94 @@ msgstr ""
 "(BORE, Clang ThinLTO, corrections Intel). Il est installé en plus de votre "
 "noyau actuel."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigLinux"
-msgstr "BigLinux"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"The latest official Mesa release, built by BigLinux with its own LLVM. New "
-"drivers sooner than the regular release, without extra patches."
+"This kernel was not installed by a package, so it can't be updated or "
+"removed here. Manage it the same way it was installed."
 msgstr ""
-"La dernière version officielle de Mesa, compilée par BigLinux avec son "
-"propre LLVM. De nouveaux pilotes plus tôt que dans la version habituelle, "
-"sans correctifs supplémentaires."
+"Ce noyau n'a pas été installé par un paquet, il ne peut donc pas être mis à "
+"jour ou supprimé ici. Gérez-le de la même manière qu'il a été installé."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Tuned for faster gaming and a more responsive desktop. Great for daily use "
+"if you want extra performance."
+msgstr ""
+"Réglé pour un jeu plus rapide et un bureau plus réactif. Idéal pour un usage "
+"quotidien si vous souhaitez des performances accrues."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Tuned for gaming and desktop responsiveness. A good option for daily use "
+"with extra performance."
+msgstr ""
+"Optimisé pour les jeux et la réactivité du bureau. Une bonne option pour un "
+"usage quotidien avec des performances accrues."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "XanMod (Performance)"
+msgstr "XanMod (Performance)"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Please wait…"
+msgstr "Veuillez patienter…"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Technical details"
+msgstr "Détails techniques"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Terminal output"
+msgstr "Sortie du terminal"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Could not change the Secure Boot setup."
+msgstr "Impossible de modifier la configuration de Secure Boot."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disable"
+msgstr "Désactiver"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disable Secure Boot?"
+msgstr "Désactiver Secure Boot ?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disabling Secure Boot"
+msgstr "Désactivation de Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable"
+msgstr "Activer"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable Secure Boot?"
+msgstr "Activer Secure Boot ?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enabling Secure Boot"
+msgstr "Activation de Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Aucun noyau installé n'est signé avec la clé BigLinux : avec Secure Boot "
+"activé, cet ordinateur ne démarrerait pas. Installez linux-big, puis rouvrez "
+"cette page."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Il reste une étape, à faire une seule fois :"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr ""
+"Activez Secure Boot dans les paramètres du firmware seulement après cela."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+#, python-brace-format
 msgid ""
 "Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
 "and “Yes”, type the password {} and choose “Reboot”."
@@ -2514,36 +1333,20 @@ msgstr ""
 "“Reboot”."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enabling Secure Boot"
-msgstr "Activation de Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disabling Secure Boot"
-msgstr "Désactivation de Secure Boot"
+msgid "Secure Boot"
+msgstr "Secure Boot"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"Could not change the Secure Boot setup. Check the terminal output for "
-"details."
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
 msgstr ""
-"Impossible de modifier la configuration de Secure Boot. Consultez la sortie "
-"du terminal pour plus de détails."
+"Secure Boot est activé avec la clé BigLinux. Seuls les modules du noyau "
+"signés sont chargés."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable"
-msgstr "Activer"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disable"
-msgstr "Désactiver"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable Secure Boot?"
-msgstr "Activer Secure Boot ?"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disable Secure Boot?"
-msgstr "Désactiver Secure Boot ?"
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot est configuré. Redémarrez et confirmez la clé sur l'écran bleu."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
@@ -2551,23 +1354,23 @@ msgstr "Configuration de Secure Boot supprimée."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This removes the BigLinux boot loaders.\n"
-"\n"
-"If Secure Boot is on, turn it off in the firmware settings before "
-"restarting, or the computer will not start."
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
 msgstr ""
-"Cela supprime les chargeurs d'amorçage BigLinux.\n"
-"\n"
-"Si Secure Boot est activé, désactivez-le dans les paramètres du firmware "
-"avant de redémarrer, sinon l'ordinateur ne démarrera pas."
+"Secure Boot n'a pas été entièrement configuré : s'il était activé, cet "
+"ordinateur ne démarrerait pas. Configurez-le à nouveau."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This installs the boot loaders signed with the BigLinux key. Your boot menu "
-"stays as it is."
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
 msgstr ""
-"Cela installe les chargeurs d'amorçage signés avec la clé BigLinux. Votre "
-"menu de démarrage reste inchangé."
+"Secure Boot avec la clé BigLinux est installé. Si la clé n'est pas encore "
+"confirmée :"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Configurer à nouveau"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2577,6 +1380,31 @@ msgstr ""
 "Démarrer avec Secure Boot à l'aide de la clé BigLinux : l'ordinateur ne "
 "démarrera alors que des chargeurs d'amorçage et des noyaux dotés d'une "
 "signature de confiance."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"La clé BigLinux est enregistrée. Pour terminer, activez Secure Boot dans les "
+"paramètres du firmware (UEFI) de l'ordinateur."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request the key again, then restart and confirm it."
+msgstr ""
+"La clé BigLinux n'est pas enregistrée : l'écran bleu a été ignoré ou la "
+"demande a été perdue. Refaites la demande, puis redémarrez et confirmez la "
+"clé."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"Le firmware n'a pas assez d'espace libre pour ajouter la clé BigLinux. Il "
+"est généralement rempli par d'anciens rapports de plantage qu'il conserve."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2592,30 +1420,23 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"The firmware does not have enough free space to add the BigLinux key. Old "
-"crash reports it keeps usually fill it."
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
 msgstr ""
-"Le firmware n'a pas assez d'espace libre pour ajouter la clé BigLinux. Il "
-"est généralement rempli par d'anciens rapports de plantage qu'il conserve."
+"Cela installe les chargeurs d'amorçage signés avec la clé BigLinux. Votre "
+"menu de démarrage reste inchangé."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
 msgstr ""
-"Secure Boot est activé avec la clé BigLinux. Seuls les modules du noyau "
-"signés sont chargés."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
-"yet:"
-msgstr ""
-"Secure Boot avec la clé BigLinux est installé. Si la clé n'est pas encore "
-"confirmée :"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot"
-msgstr "Secure Boot"
+"Cela supprime les chargeurs d'amorçage BigLinux.\n"
+"\n"
+"Si Secure Boot est activé, désactivez-le dans les paramètres du firmware "
+"avant de redémarrer, sinon l'ordinateur ne démarrera pas."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2627,93 +1448,445 @@ msgstr ""
 "signés : ceux de BigLinux sont signés, les modules compilés localement avec "
 "DKMS ne le sont pas. L'hibernation n'est pas non plus disponible."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit OpenGL: needed by Steam, Wine/Proton and older 32-bit games"
+msgstr ""
+"OpenGL 32 bits : nécessaire pour Steam, Wine/Proton et les jeux 32 bits plus "
+"anciens"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (AMD): needed by Steam, Wine/Proton and older games"
+msgstr ""
+"Vulkan 32 bits (AMD) : nécessaire pour Steam, Wine/Proton et les jeux plus "
+"anciens"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (Intel): needed by Steam, Wine/Proton and older games"
+msgstr ""
+"Vulkan 32 bits (Intel) : nécessaire pour Steam, Wine/Proton et les jeux plus "
+"anciens"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
-"this computer would not start. Install linux-big, then open this page again."
+"Built from Mesa's latest source code: the newest features, and the least "
+"tested. Only for advanced users."
 msgstr ""
-"Aucun noyau installé n'est signé avec la clé BigLinux : avec Secure Boot "
-"activé, cet ordinateur ne démarrerait pas. Installez linux-big, puis rouvrez "
-"cette page."
+"Compilé à partir du code source le plus récent de Mesa : les fonctionnalités "
+"les plus récentes, et les moins testées. Réservé aux utilisateurs avancés."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Development"
+msgstr "Développement"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgctxt "software development"
+msgid "Development"
+msgstr "Développement"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"Secure Boot was not set up completely: with it on, this computer would not "
-"start. Set it up again."
+"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
+"install this if newer Mesa versions don't work with your hardware."
 msgstr ""
-"Secure Boot n'a pas été entièrement configuré : s'il était activé, cet "
-"ordinateur ne démarrerait pas. Configurez-le à nouveau."
+"Pour les cartes graphiques très anciennes qui ne prennent en charge "
+"qu'OpenGL 2.1 ou antérieur. Installez ceci uniquement si les versions plus "
+"récentes de Mesa ne fonctionnent pas avec votre matériel."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "GPU Compute (AI / ML)"
+msgstr "Calcul GPU (IA / ML)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Gaming & 3D Graphics"
+msgstr "Jeux et graphismes 3D"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is not enrolled: the blue screen was skipped, or its "
-"request was lost. Request it again, then restart and confirm it."
+"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
+"and video calls smoother while reducing CPU and power usage."
 msgstr ""
-"La clé BigLinux n'est pas enregistrée : l'écran bleu a été ignoré ou la "
-"demande a été perdue. Refaites la demande, puis redémarrez et confirmez la "
-"clé."
+"Décodage vidéo accéléré par matériel (VAAPI/VDPAU). Rend les vidéos, le "
+"streaming et les appels vidéo plus fluides tout en réduisant l’utilisation "
+"du CPU et la consommation d’énergie."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "One step is left, done only once:"
-msgstr "Il reste une étape, à faire une seule fois :"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Legacy"
+msgstr "Ancien"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr ""
-"Activez Secure Boot dans les paramètres du firmware seulement après cela."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
-"settings (UEFI) to finish."
+"Modified version with gaming optimizations for extra performance. Reliable "
+"for most users but may rarely cause instabilities."
 msgstr ""
-"La clé BigLinux est enregistrée. Pour terminer, activez Secure Boot dans les "
-"paramètres du firmware (UEFI) de l'ordinateur."
+"Version modifiée avec des optimisations pour les jeux qui améliorent les "
+"performances. Fiable pour la plupart des utilisateurs, mais peut causer des "
+"instabilités dans de rares cas."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Set up again"
-msgstr "Configurer à nouveau"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
+"download)"
 msgstr ""
-"Secure Boot est configuré. Redémarrez et confirmez la clé sur l'écran bleu."
+"NVIDIA CUDA Toolkit : compilateur et bibliothèques pour développer des "
+"programmes CUDA (téléchargement volumineux)"
 
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Officially tested by the Mesa team. The safest and most reliable choice for "
+"everyday use, gaming, and video playback."
+msgstr ""
+"Testé officiellement par l'équipe Mesa. Le choix le plus sûr et le plus "
+"fiable pour un usage quotidien, les jeux et la lecture vidéo."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Open-source Vulkan for NVIDIA (Nouveau): no proprietary driver needed"
+msgstr ""
+"Vulkan open source pour NVIDIA (Nouveau) : pas besoin de pilote propriétaire"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for AMD: Blender, GIMP, Darktable"
+msgstr "OpenCL pour AMD : Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for Intel: Blender, GIMP, Darktable"
+msgstr "OpenCL pour Intel : Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for NVIDIA: Blender, GIMP, Darktable"
+msgstr "OpenCL pour NVIDIA : Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Performance"
+msgstr "Performance"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Stable"
+msgstr "Stable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"La dernière version officielle de Mesa, compilée par BigLinux avec son "
+"propre LLVM. De nouveaux pilotes plus tôt que dans la version habituelle, "
+"sans correctifs supplémentaires."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Tools for people who write programs. Running programs that use the GPU does "
+"not need them: the NVIDIA driver already includes CUDA support."
+msgstr ""
+"Outils pour les personnes qui écrivent des programmes. Ils ne sont pas "
+"nécessaires pour exécuter des programmes qui utilisent le GPU : le pilote "
+"NVIDIA inclut déjà la prise en charge de CUDA."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
+msgstr "VAAPI pour AMD et NVIDIA open source (Nouveau)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
+msgstr "VAAPI pour Intel (Broadwell / Gen 8 et plus récent)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for NVIDIA proprietary driver"
+msgstr "VAAPI pour pilote propriétaire NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
+msgstr "VAAPI pour anciens Intel (Haswell à Coffee Lake / Gen 4–9)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
+"Vulkan. Probably not needed."
+msgstr ""
+"VDPAU pour AMD/NVIDIA open source : ancienne API en cours de remplacement "
+"par VAAPI et Vulkan. Probablement pas nécessaire."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Video Playback"
+msgstr "Lecture vidéo"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
+"applications."
+msgstr ""
+"Bibliothèques Vulkan et OpenGL essentielles pour les jeux, Steam, Wine/"
+"Proton et les applications 3D."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for AMD Radeon GPUs"
+msgstr "Vulkan pour GPU AMD Radeon"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for Intel GPUs"
+msgstr "Vulkan pour GPU Intel"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Your graphics card can do more than display images: it can also help with "
+"heavy processing tasks. These libraries allow programs to use the GPU for "
+"things like artificial intelligence, video editing, 3D rendering, image "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"Blender, applying filters in GIMP or Darktable, generating images with "
+"Stable Diffusion, and running physics simulations."
+msgstr ""
+"Votre carte graphique peut faire bien plus qu'afficher des images : elle "
+"peut aussi aider pour les tâches de traitement intensif. Ces bibliothèques "
+"permettent aux programmes d'utiliser le GPU pour des tâches comme "
+"l'intelligence artificielle, le montage vidéo, le rendu 3D, le traitement "
+"d'images et les simulations scientifiques. Exemples : exécuter des "
+"assistants IA locaux (Ollama, LocalAI), transcrire de l'audio avec Whisper, "
+"effectuer des rendus 3D dans Blender, appliquer des filtres dans GIMP ou "
+"Darktable, générer des images avec Stable Diffusion et exécuter des "
+"simulations physiques."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> "
+"variant: the others will not improve performance and can make the system "
+"unstable."
+msgstr ""
+"<b>Remarque :</b> Vous utilisez le pilote propriétaire NVIDIA. Mesa n'est "
+"utilisé que pour des tâches mineures dans ce cas. Nous recommandons de "
+"garder la variante <b>Stable</b> : les autres versions n'amélioreront pas "
+"les performances et pourraient causer des instabilités."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Active"
+msgstr "Actif"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Additional drivers for special hardware configurations like virtual machines."
+msgstr ""
+"Pilotes supplémentaires pour des configurations matérielles spéciales comme "
+"les machines virtuelles."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "All recommended packages installed"
+msgstr "Tous les paquets recommandés sont installés"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Already included in your Mesa version ({})"
+msgstr "Déjà inclus dans votre version de Mesa ({})"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Change Graphics Driver"
+msgstr "Changer le pilote vidéo"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Choose the Mesa variant to use. Only one can be active at a time."
+msgstr ""
+"Choisissez la version de Mesa à utiliser. Une seule variante peut être "
+"active à la fois."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Compatible"
+msgstr "Compatible"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Detected graphics cards:"
+msgstr "Cartes graphiques détectées :"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Graphics Drivers"
+msgstr "Pilotes vidéo"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Included"
+msgstr "Inclus"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Latest NVIDIA driver: best performance and newest features"
+msgstr ""
+"Dernier pilote NVIDIA : meilleures performances et fonctionnalités récentes"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa Variant"
+msgstr "Variante de Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa driver"
+msgstr "Pilote Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA Proprietary Driver"
+msgstr "Pilote propriétaire NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA proprietary driver (not Mesa)"
+msgstr "Pilote propriétaire NVIDIA (pas Mesa)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#: usr/share/big-driver-manager/ui/video_problem.py
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Not now"
-msgstr "Pas maintenant"
+msgid "No NVIDIA driver supports this graphics card."
+msgstr "Aucun pilote NVIDIA ne prend en charge cette carte graphique."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repair driver"
-msgstr "Réparer le pilote"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No Wayland support, no longer maintained"
+msgstr "Wayland non pris en charge, plus maintenu"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No driver in use"
+msgstr "Aucun pilote utilisé"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Not available in the enabled repositories. 32-bit (lib32) packages require "
+"the multilib repository."
+msgstr ""
+"Non disponible dans les dépôts activés. Les paquets 32 bits (lib32) "
+"nécessitent le dépôt multilib."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Non compatible avec votre carte graphique"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Official closed-source driver with the best performance for gaming, AI, and "
+"professional workloads."
+msgstr ""
+"Pilote propriétaire officiel avec les meilleures performances pour les jeux, "
+"l'IA et les charges de travail professionnelles."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"On Linux, graphics drivers for AMD, Intel and NVIDIA (free software Nouveau) "
+"are built into a single project called <b>Mesa</b>. Below you can choose a "
+"Mesa variant and manage extra packages for gaming, video playback, compute "
+"and AI."
+msgstr ""
+"Sous Linux, les pilotes vidéo pour AMD, Intel et NVIDIA (logiciel libre "
+"Nouveau) sont intégrés dans un seul projet appelé <b>Mesa</b>. Vous pouvez "
+"ci-dessous choisir une variante de Mesa et gérer les paquets supplémentaires "
+"pour les jeux, la lecture vidéo, le calcul et l'IA."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Only one version can be active at a time."
+msgstr "Une seule version peut être active à la fois."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
+msgstr ""
+"Affichage optimisé pour machines virtuelles (VirtualBox, VMware, QEMU/KVM)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Other Drivers"
+msgstr "Autres pilotes"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it."
+msgstr ""
+"Pamac remplace le pilote actuel dans la même transaction et demande "
+"confirmation avant de l'appliquer."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr ""
+"Pamac affiche les paquets remplacés et demande confirmation avant toute "
+"modification."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Some packages not installed"
+msgstr "Certains paquets ne sont pas installés"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch"
+msgstr "Changer"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch NVIDIA Driver"
+msgstr "Changer de pilote NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}"
+msgstr "Passer de {} à {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}?"
+msgstr "Passer de {} à {} ?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}"
+msgstr "Passer à {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}?"
+msgstr "Passer à {} ?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Passage à {} effectué."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switching to {}"
+msgstr "Passage à {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "The switch to {} failed."
+msgstr "Le passage à {} a échoué."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Unavailable"
+msgstr "Indisponible"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
+"official proprietary driver for the best performance in gaming, AI and "
+"professional applications."
+msgstr ""
+"Votre ordinateur possède une carte graphique <b>NVIDIA</b>. Vous pouvez "
+"installer le pilote propriétaire officiel pour obtenir les meilleures "
+"performances dans les jeux, l'IA et les applications professionnelles."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} cannot be applied now:"
+msgstr "{} ne peut pas être appliqué maintenant :"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} n'est pas le Mesa utilisé après le changement."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Un réglage désactive toujours le modesetting NVIDIA."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr "Pilote NVIDIA réinstallé. Redémarrez l'ordinateur pour l'essayer."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver repaired. Restart the computer to use it."
 msgstr "Pilote NVIDIA réparé. Redémarrez l'ordinateur pour l'utiliser."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repairing the driver failed."
-msgstr "La réparation du pilote a échoué."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "NVIDIA driver repaired"
-msgstr "Pilote NVIDIA réparé"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart the computer to use it."
-msgstr "Redémarrez l'ordinateur pour l'utiliser."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart now"
-msgstr "Redémarrer maintenant"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Later"
-msgstr "Plus tard"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Could not restart"
-msgstr "Impossible de redémarrer"
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the NVIDIA driver"
+msgstr "Réparation du pilote NVIDIA"
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid ""
@@ -2721,75 +1894,95 @@ msgid ""
 "are still different versions, or its GPU firmware is still missing."
 msgstr ""
 "Les paquets du pilote ont été installés, mais le module NVIDIA et ses "
-"bibliothèques sont toujours de versions différentes, ou son micrologiciel "
-"GPU est toujours manquant."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "No NVIDIA driver supports this video card."
-msgstr "Aucun pilote NVIDIA ne prend en charge cette carte graphique."
-
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "Repairing the {}"
-msgstr "Réparation du {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "What the repair does"
-msgstr "Ce que fait la réparation"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Checking the recommended driver…"
-msgstr "Vérification du pilote recommandé…"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Asks for the administrator password"
-msgstr "Demande le mot de passe administrateur"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Pamac lists the packages before it changes the system."
-msgstr "Pamac liste les paquets avant de modifier le système."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Ends with a restart"
-msgstr "Se termine par un redémarrage"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The driver starts working once the computer restarts."
-msgstr "Le pilote fonctionne dès que l'ordinateur redémarre."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Installs the {}"
-msgstr "Installe le {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Recommended for {}"
-msgstr "Recommandé pour {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Suggested fix for a detected problem"
-msgstr "Correction suggérée pour un problème détecté"
+"bibliothèques sont toujours de versions différentes, ou son firmware GPU est "
+"toujours manquant."
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "Turning NVIDIA mode setting on"
 msgstr "Activation du modesetting NVIDIA"
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "A setting still turns NVIDIA mode setting off."
-msgstr "Un réglage désactive toujours le modesetting NVIDIA."
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Information"
+msgstr "Information"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Comments out line {line} of {path}"
-msgstr "Commente la ligne {line} de {path}"
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Warning"
+msgstr "Avertissement"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Remove {} from the boot options"
-msgstr "Supprimez {} des options de démarrage"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The boot loader's settings hold it, which the repair cannot change."
+#: usr/share/big-driver-manager/ui/window.py
+msgid "A system reboot is recommended to apply changes."
 msgstr ""
-"Il se trouve dans les réglages du chargeur d'amorçage, que la réparation ne "
-"peut pas modifier."
+"Un redémarrage du système est recommandé pour appliquer les modifications."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "About"
+msgstr "À propos"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Application menu"
+msgstr "Menu de l'application"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Categories"
+msgstr "Catégories"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Checking your system…"
+msgstr "Vérification de votre système…"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Content"
+msgstr "Contenu"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detecting hardware and installed drivers."
+msgstr "Détection du matériel et des pilotes installés."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detection Error"
+msgstr "Erreur de détection"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Masquer"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Home"
+msgstr "Accueil"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgctxt "page name"
+msgid "Installed"
+msgstr "Installés"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Kernel"
+msgstr "Noyau"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Menu"
+msgstr "Menu"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Show all drivers"
+msgstr "Afficher tous les pilotes"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Affichage de tous les pilotes, y compris les incompatibles"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing drivers detected as compatible with your computer"
+msgstr "Affichage des pilotes détectés comme compatibles avec votre ordinateur"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Video"
+msgstr "Vidéo"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} ne fait pas partie des pilotes proposés par ce programme."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
@@ -2797,32 +1990,83 @@ msgstr ""
 "Ce fichier appartient à un paquet, la réparation le laisse donc tel quel."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "{path} turns it off on line {line}"
-msgstr "{path} le désactive à la ligne {line}"
+msgid "Asks for the administrator password"
+msgstr "Demande le mot de passe administrateur"
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "NVIDIA driver installed again. Restart the computer to try it."
-msgstr "Pilote NVIDIA réinstallé. Redémarrez l'ordinateur pour l'essayer."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Vérification du pilote recommandé…"
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "The repositories did not list the driver's packages."
-msgstr "Les dépôts n'ont pas listé les paquets du pilote."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Comments out line {line} of {path}"
+msgstr "Commente la ligne {line} de {path}"
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"The repositories have newer versions of {}: update the system first, then "
-"repair the driver."
-msgstr ""
-"Les dépôts ont des versions plus récentes de {} : mettez d'abord le système "
-"à jour, puis réparez le pilote."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not check the recommended driver"
+msgstr "Impossible de vérifier le pilote recommandé"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Impossible de redémarrer"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Don't show this at login again"
 msgstr "Ne plus afficher ceci à la connexion"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Could not check the recommended driver"
-msgstr "Impossible de vérifier le pilote recommandé"
+msgid "Ends with a restart"
+msgstr "Se termine par un redémarrage"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Installs the {}"
+msgstr "Installe le {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Plus tard"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "Pilote NVIDIA réparé"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac liste les paquets avant de modifier le système."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Recommended for {}"
+msgstr "Recommandé pour {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Remove {} from the boot options"
+msgstr "Supprimez {} des options de démarrage"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Redémarrez l'ordinateur pour l'utiliser."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid ""
+"The boot loader's settings turn it off, and the repair cannot change them."
+msgstr ""
+"Il se trouve dans les réglages du chargeur d'amorçage, que la réparation ne "
+"peut pas modifier."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Le pilote fonctionne dès que l'ordinateur redémarre."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
@@ -2830,37 +2074,64 @@ msgstr ""
 "L'initramfs est reconstruit pour que le prochain démarrage prenne en compte "
 "la modification."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Ce que fait la réparation"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "{path} turns it off on line {line}"
+msgstr "{path} le désactive à la ligne {line}"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Install drivers, kernels and Mesa versions"
+msgstr "Installez des pilotes, des noyaux et des versions de Mesa"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""
-"The kernel list is incomplete: the package repositories could not be read."
+"Finds the hardware in the computer and offers the driver packages it needs: "
+"graphics cards, Wi-Fi, Bluetooth, printers, scanners, TV tuners and more."
 msgstr ""
-"La liste des noyaux est incomplète : les dépôts de paquets n'ont pas pu être "
-"lus."
+"Détecte le matériel de l'ordinateur et propose les paquets de pilotes dont "
+"il a besoin : cartes graphiques, Wi-Fi, Bluetooth, imprimantes, scanners, "
+"tuners TV et plus encore."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "What it does:"
+msgstr "Ce qu'il fait :"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
+"Installs the NVIDIA driver the card supports, and chooses which card a "
+"laptop with two of them uses"
 msgstr ""
-"⚠ Ce sont vos derniers noyaux de secours. Si le noyau en cours d'exécution "
-"échoue, vous n'aurez aucune solution de repli.\n"
-"\n"
-"Les paquets suivants seront supprimés :"
+"Installe le pilote NVIDIA pris en charge par la carte, et choisit la carte "
+"utilisée par un ordinateur portable qui en a deux"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Hardware Management"
-msgstr "Gestion du matériel"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs a kernel together with the driver modules the computer needs, and "
+"removes old kernels"
+msgstr ""
+"Installe un noyau avec les modules de pilotes dont l'ordinateur a besoin, et "
+"supprime les anciens noyaux"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Driver and Kernel Manager"
-msgstr "Gestionnaire de pilotes et du noyau"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Changes the Mesa version used by AMD, Intel and open source NVIDIA graphics"
+msgstr ""
+"Change la version de Mesa utilisée par les cartes AMD, Intel et NVIDIA avec "
+"pilote open source"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Manage hardware drivers and kernel settings"
-msgstr "Gérer les pilotes matériels et les paramètres du noyau"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Shows a login screen drawn in software when a graphics driver fails to start"
+msgstr ""
+"Affiche un écran de connexion en rendu logiciel lorsqu'un pilote graphique "
+"ne démarre pas"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
-msgstr "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Pamac shows every package change and asks before applying it."
+msgstr ""
+"Pamac affiche chaque modification de paquets et demande confirmation avant "
+"de l'appliquer."

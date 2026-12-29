@@ -1,328 +1,95 @@
-# Translations for biglinux-driver-manager.
+# Czech translations for biglinux-driver-manager.
 # This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-03 00:00+0000\n"
-"PO-Revision-Date: 2026-10-03 00:00+0000\n"
-"Last-Translator: Codex (AI-assisted translation and review)\n"
-"Language-Team: Czech <cs@li.org>\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Czech\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Database locked. Retrying in {} seconds..."
-msgstr "Databáze uzamčena. Další pokus za {} sekund..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Hardware Management"
+msgstr "Správa hardwaru"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Waiting {} s before retry..."
-msgstr "Čekám {} s před opakováním..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Driver and Kernel Manager"
+msgstr "Správce ovladačů a jader"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Retry attempt {} of {}..."
-msgstr "Pokus o opakování {} z {}..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Manage hardware drivers and kernel settings"
+msgstr "Správa hardwarových ovladačů a nastavení jádra"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Starting {}..."
-msgstr "Spouštím {}..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Command: {}"
-msgstr "Příkaz: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Error: {}"
-msgstr "Chyba: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} complete!"
-msgstr "{} dokončeno!"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} completed successfully."
-msgstr "{} úspěšně dokončeno."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed."
-msgstr "{} selhalo."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed (exit code: {})"
-msgstr "{} se nezdařilo (kód ukončení: {})"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, "
-"belong to a disabled repository (such as multilib), or the package database "
-"may be outdated.\n"
-"Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
+#. Translators: words people search for; add the ones your language uses
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
 msgstr ""
-"Balíček není k dispozici v povolených repozitářích. Může pocházet z AUR, "
-"patřit do zakázaného repozitáře (například multilib), nebo může být databáze "
-"balíčků zastaralá.  \n"
-"Návrh: Aktualizujte celý systém pomocí 'sudo pacman -Syu' a zkuste to znovu."
+"ovladač;ovladače;driver;drivers;jádro;kernel;mesa;nvidia;amd;intel;gpu;grafická "
+"karta;hardware;firmware;mhwd;tiskárna;skener;wifi;bluetooth;"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
-"'sudo pacman -Syyu'."
-msgstr ""
-"Konflikt zabránil dokončení operace.\n"
-"Doporučení: Vyčistěte cache a aktualizujte příkazy 'sudo pacman -Scc' "
-"následovaným 'sudo pacman -Syyu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
-"and resolve the conflict."
-msgstr ""
-"Některé soubory z tohoto balíčku již na systému existují.\n"
-"Doporučení: Zkontrolujte, který balíček vlastní soubor pomocí 'pacman -Qo "
-"<file_path>' a vyřešte konflikt."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Required dependencies could not be resolved.\n"
-"Suggestion: Update the full system first with 'sudo pacman -Syu'."
-msgstr ""
-"Nepodařilo se vyřešit požadované závislosti.\n"
-"Doporučení: Nejprve aktualizujte celý systém příkazem 'sudo pacman -Syu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
-"manjaro-keyring'."
-msgstr ""
-"Podpis balíčku nelze ověřit.\n"
-"Doporučení: Aktualizujte své klíčenky příkazem 'sudo pacman -S archlinux-"
-"keyring manjaro-keyring'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/"
-"lib/pacman/db.lck'."
-msgstr ""
-"Databáze balíčků je uzamčena jiným procesem.\n"
-"Pokud neběží žádný jiný správce balíčků, odstraňte zámek příkazem 'sudo rm /"
-"var/lib/pacman/db.lck'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Not enough disk space to complete the operation.\n"
-"Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
-msgstr ""
-"Není dostatek místa na disku pro dokončení operace.\n"
-"Doporučení: Uvolněte místo vyčištěním cache balíčků pomocí 'sudo pacman "
-"-Scc'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try "
-"updating your mirror list."
-msgstr ""
-"Nepodařilo se stáhnout požadované soubory.\n"
-"Doporučení: Zkontrolujte své internetové připojení. Pokud problém přetrvává, "
-"zkuste aktualizovat seznam zrcadel."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A downloaded package is corrupted.\n"
-"Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
-msgstr ""
-"Stažený balíček je poškozený.\n"
-"Doporučení: Vyčistěte cache pomocí 'sudo pacman -Scc' a zkuste to znovu."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Generating GRUB configuration..."
-msgstr "Generování konfigurace GRUB..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Running post-transaction hooks..."
-msgstr "Spouštění post-transakčních háků..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages..."
-msgstr "Instalace balíčků..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages..."
-msgstr "Odebírání balíčků..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking for file conflicts..."
-msgstr "Kontrola konfliktů souborů..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking dependencies..."
-msgstr "Kontrola závislostí..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Synchronizing package databases..."
-msgstr "Synchronizace databází balíčků..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Downloading packages..."
-msgstr "Stahování balíčků..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/base_page.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Please wait..."
-msgstr "Čekejte prosím..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Installing {}"
-msgstr "Instalace {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Removing {}"
-msgstr "Odstraňuji {}"
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} není k dispozici v nakonfigurovaných repozitářích."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"Váš aktuální kernel používá moduly ovladačů, které pro linux-big ještě "
-"nejsou k dispozici:\n"
-"{}\n"
-"\n"
-"Bez nich by se linux-big spustil bez těchto ovladačů (například bez ovladače "
-"NVIDIA), takže zatím není nabízen."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Moduly linux-big pro tuto verzi se stále zveřejňují. Zkuste to znovu za pár "
-"minut."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid "pacman reported:"
-msgstr "pacman nahlásil:"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Firmware available"
-msgstr "Firmware k dispozici"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Printer driver available"
-msgstr "Ovladač tiskárny k dispozici"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Scanner driver available"
-msgstr "Ovladač skeneru k dispozici"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver available"
-msgstr "Ovladač k dispozici"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this firmware."
-msgstr ""
-"Otevřete správce ovladačů pro zkontrolování a instalaci tohoto firmwaru."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this driver."
-msgstr ""
-"Otevřete správce ovladačů pro zkontrolování a instalaci tohoto ovladače."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver Manager"
-msgstr "Správce ovladačů"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this firmware again"
-msgstr "Už neupozorňovat na tento firmware"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this device again"
-msgstr "Už neupozorňovat na toto zařízení"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Close"
-msgstr "Zavřít"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager"
-msgstr "Otevřít správce ovladačů"
+#: usr/share/big-driver-manager/ui/application.py
+msgid "Open on a page, such as video, wifi or kernel"
+msgstr "Otevřít na stránce, například video, wifi nebo kernel"
 
 #: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
-msgstr "Otevřete stránku balíčku ovladače a nabídněte jeho instalaci."
+msgstr "Otevřít stránku balíčku ovladače a nabídnout jeho instalaci"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid ""
-"This package is not in the official repositories. It will be built from the "
-"AUR on your computer, which can take several minutes and is not reviewed by "
-"the distribution."
-msgstr ""
-"Tento balíček není v oficiálních repozitářích. Bude sestaven z AUR na vašem "
-"počítači, což může trvat několik minut a není přezkoumán distribucí."
-
-#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Install"
+msgstr "Instalovat"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Install Driver"
+msgstr "Instalovat ovladač"
+
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "Nainstalovat {}?"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid ""
-"Your device already works with the built-in driver {}, which is the "
-"recommended option. Only install this third-party driver to work around a "
-"specific problem — it may conflict with the built-in one."
-msgstr ""
-"Vaše zařízení již funguje s vestavěným ovladačem {}, který je doporučenou "
-"možností. Tento ovladač třetí strany nainstalujte pouze k obcházení "
-"konkrétního problému — může být v konfliktu s vestavěným ovladačem."
+msgid "Installing {}"
+msgstr "Instalace: {}"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Remove"
+msgstr "Odebrat"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "Remove Driver"
+msgstr "Odebrat ovladač"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Odebrat {}?"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Removing {}"
+msgstr "Odebírání: {}"
 
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
@@ -333,98 +100,212 @@ msgstr ""
 "ovladač bude fungovat pouze s vypnutým Secure Boot."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading..."
-msgstr "Načítání..."
+msgid "The change takes effect once the computer restarts."
+msgstr "Změna se projeví po restartu počítače."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading"
-msgstr "Načítání"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was installed."
+msgstr "Nainstalováno: {}."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "This is taking longer than usual…"
-msgstr "Trvá to déle než obvykle…"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not installed."
+msgstr "{}: instalace neproběhla."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "OK"
-msgstr "OK"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not removed."
+msgstr "{}: odebrání neproběhlo."
 
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was removed."
+msgstr "Odebráno: {}."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D Printers"
+msgstr "3D tiskárny"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
+msgstr ""
+"Firmware 3D tiskárny umožňuje komunikaci mezi slicerem a hardwarem tiskárny."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D printer firmware."
+msgstr "Firmware 3D tiskáren."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Další ovladače a firmware pro specializovaný hardware."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio"
+msgstr "Zvuk"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio device firmware."
+msgstr "Firmware zvukových zařízení."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth adapter drivers."
+msgstr "Ovladače adaptérů Bluetooth."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "DVB / TV"
+msgstr "DVB / TV"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Digital TV tuner firmware."
+msgstr "Firmware digitálních TV tunerů."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Digital TV tuners usually need specific firmware. Without it the device "
+"won't be recognized by the system."
+msgstr ""
+"Digitální televizní tunery obvykle vyžadují specifický firmware. Bez něj "
+"zařízení systém nerozpozná."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your Wi-Fi is already working, the built-in kernel driver is usually the "
+"best option. Install an alternative only if you have connection problems."
+msgstr ""
+"Pokud vaše Wi-Fi již funguje, ovladač vestavěný v jádře je obvykle nejlepší "
+"volbou. Nainstalujte alternativu pouze v případě problémů s připojením."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your touchscreen doesn't respond, installing the matching firmware "
+"usually fixes it."
+msgstr ""
+"Pokud vaše dotyková obrazovka nereaguje, instalace odpovídajícího firmwaru "
+"obvykle problém vyřeší."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most audio devices work with ALSA built into the kernel. Extra firmware is "
+"only needed for specific USB audio interfaces."
+msgstr ""
+"Většina zvukových zařízení funguje s ALSA zabudovanou v jádře. Dodatečný "
+"firmware je potřeba pouze pro specifická USB audio rozhraní."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
+msgstr ""
+"Většina webkamer funguje automaticky. Dodatečný firmware může zlepšit "
+"kvalitu obrazu nebo umožnit další funkce."
+
+#: usr/share/big-driver-manager/ui/categories.py
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Other"
 msgstr "Ostatní"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers..."
-msgstr "Vyhledat ovladače..."
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printer drivers and support packages."
+msgstr "Ovladače tiskáren a podpůrné balíčky."
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers"
-msgstr "Hledat ovladače"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network"
-msgstr "Hledání tiskáren v síti"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network…"
-msgstr "Hledání tiskáren v síti…"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No more automatically detected compatible drivers in this category."
-msgstr ""
-"Žádné další automaticky detekované kompatibilní ovladače v této kategorii."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Show drivers without detected compatibility"
-msgstr "Zobrazit ovladače bez zjištěné kompatibility"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No drivers needed for this category"
-msgstr "Pro tuto kategorii nejsou potřeba žádné ovladače"
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/categories.py
 msgid ""
-"No drivers in this category were automatically detected as compatible with "
-"your hardware."
+"Printer drivers let the system communicate with your model. If the printer "
+"was detected on your network or USB, installing the matching driver is "
+"recommended."
 msgstr ""
-"V této kategorii nebyly automaticky detekovány žádné ovladače kompatibilní s "
-"vaším hardwarem."
+"Ovladače tiskáren umožňují systému komunikovat s vaším modelem. Pokud byla "
+"tiskárna detekována v síti nebo přes USB, doporučuje se nainstalovat "
+"odpovídající ovladač."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printers"
+msgstr "Tiskárny"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Scanner drivers (SANE backends) allow scanning applications to communicate "
+"with your scanner model."
+msgstr ""
+"Ovladače skenerů (SANE backendy) umožňují skenovacím aplikacím komunikovat s "
+"vaším modelem skeneru."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanner drivers and SANE backends."
+msgstr "Ovladače skenerů a backendy SANE."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanners"
+msgstr "Skenery"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
+"installing the firmware for your adapter may solve the problem."
+msgstr ""
+"Některé Bluetooth adaptéry potřebují dodatečný firmware, aby fungovaly. "
+"Pokud párování selže, instalace firmwaru pro váš adaptér může problém "
+"vyřešit."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen"
+msgstr "Dotyková obrazovka"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen device firmware."
+msgstr "Firmware dotykových obrazovek."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam"
+msgstr "Webová kamera"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam drivers and firmware."
+msgstr "Ovladače a firmware webkamer."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wired network adapter drivers."
+msgstr "Ovladače drátových síťových adaptérů."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
+msgstr ""
+"Drátové síťové adaptéry téměř vždy fungují ihned po připojení. Dodatečný "
+"ovladač je potřeba pouze pro velmi nový nebo vzácný hardware."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wireless network adapter drivers."
+msgstr "Ovladače bezdrátových síťových adaptérů."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "Adapter {} — working (driver {})"
-msgstr "Adaptér {} — fungující (ovladač {})"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "unknown"
-msgstr "neznámý"
+msgid "Adapter {}: working (driver {})"
+msgstr "Adaptér {}: funguje (ovladač {})"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
-msgstr "Kabel připojený"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Interface disabled"
-msgstr "Rozhraní zakázáno"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid ""
-"No cable or link detected. Check the cable and the router/switch port — no "
-"extra driver is needed."
-msgstr ""
-"Nebylo detekováno žádné kabelové připojení ani odkaz. Zkontrolujte kabel a "
-"port routeru/přepínače — není potřeba žádný další ovladač."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Detection Error"
-msgstr "Chyba detekce"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid ""
-"No drivers in this category were detected as necessary for your hardware."
-msgstr ""
-"V této kategorii nebyly detekovány žádné ovladače nezbytné pro váš hardware."
+msgstr "Kabel připojen"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
@@ -433,11 +314,50 @@ msgstr "Zjištěno"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Install {}"
+msgstr "Instalovat {}"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Installed"
-msgstr "Instalováno"
+msgstr "Nainstalováno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "Interface disabled"
+msgstr "Rozhraní zakázáno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid ""
+"No cable or link detected. Check the cable and the router/switch port: no "
+"extra driver is needed."
+msgstr ""
+"Nebyl detekován kabel ani spojení. Zkontrolujte kabel a port routeru nebo "
+"přepínače: není potřeba žádný další ovladač."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No driver in this category matches the search."
+msgstr "Žádný ovladač v této kategorii neodpovídá hledání."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid ""
+"No drivers in this category were detected as necessary for your hardware."
+msgstr ""
+"V této kategorii nebyly detekovány žádné ovladače nezbytné pro váš hardware."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No drivers needed for this category"
+msgstr "Pro tuto kategorii nejsou potřeba žádné ovladače"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No matching drivers"
+msgstr "Žádné odpovídající ovladače"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No other compatible drivers were detected in this category."
+msgstr "V této kategorii nebyly nalezeny žádné další kompatibilní ovladače."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
@@ -449,127 +369,368 @@ msgid "Not needed: device already works with built-in driver {}"
 msgstr "Není potřeba: zařízení již funguje s vestavěným ovladačem {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove"
-msgstr "Odebrat"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install"
-msgstr "Instalovat"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/driver_notice.py
 #, python-brace-format
-msgid "Install {}"
-msgstr "Instalovat {}"
+msgid "Package: {}"
+msgstr "Balíček: {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Odebrat {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Driver"
-msgstr "Instalovat ovladač"
+msgid "Search drivers"
+msgstr "Hledat ovladače"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Searching for printers on the network…"
+msgstr "Hledání tiskáren v síti…"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "Show drivers without detected compatibility"
+msgstr "Zobrazit ovladače bez zjištěné kompatibility"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid ""
+"This package is not in the official repositories. It will be built from the "
+"AUR on your computer, which can take several minutes. The distribution does "
+"not review it."
+msgstr ""
+"Tento balíček není v oficiálních repozitářích. Bude sestaven z AUR na vašem "
+"počítači, což může trvat několik minut. Distribuce jej nekontroluje."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid ""
+"Your device already works with the built-in driver {}, which is the "
+"recommended option. Only install this third-party driver to work around a "
+"specific problem: it may conflict with the built-in one."
+msgstr ""
+"Vaše zařízení již funguje s vestavěným ovladačem {}, který je doporučenou "
+"možností. Tento ovladač třetí strany nainstalujte pouze k obejití "
+"konkrétního problému: může být v konfliktu s vestavěným ovladačem."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "unknown"
+msgstr "neznámý"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} zjištěn"
+msgstr[1] "{} zjištěny"
+msgstr[2] "{} zjištěno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} ovladač"
+msgstr[1] "{} ovladače"
+msgstr[2] "{} ovladačů"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} nainstalován"
+msgstr[1] "{} nainstalovány"
+msgstr[2] "{} nainstalováno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} je již nainstalován."
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(print system integration)"
+msgstr "(integrace tiskového systému)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(printer communication)"
+msgstr "(komunikace s tiskárnou)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(proprietary)"
+msgstr "(proprietární)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Administration tool for"
+msgstr "Nástroj pro správu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth driver for"
+msgstr "Bluetooth ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth firmware for"
+msgstr "Bluetooth firmware pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS driver for"
+msgstr "CUPS ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS wrapper for"
+msgstr "CUPS wrapper pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Data files required by"
+msgstr "Datové soubory, které vyžaduje"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver for"
+msgstr "Ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver set (printing and scanning) for"
+msgstr "Sada ovladačů (tisk a skenování) pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware files for"
+msgstr "Soubory firmwaru pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware for"
+msgstr "Firmware pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! frontend for"
+msgstr "frontend Image Scan! pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! plugin for"
+msgstr "plugin Image Scan! pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR and CUPS driver for"
+msgstr "LPR a CUPS ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver and CUPS wrapper for"
+msgstr "LPR ovladač a CUPS wrapper pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver for"
+msgstr "LPR ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "PPD files for"
+msgstr "PPD soubory pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Printing driver for"
+msgstr "Tiskový ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SANE scanner driver for"
+msgstr "SANE ovladač skeneru pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SCSI controllers"
+msgstr "SCSI řadiče"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner driver for"
+msgstr "Ovladač skeneru pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner software for"
+msgstr "Skenovací software pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB MIDI interfaces"
+msgstr "USB MIDI rozhraní"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB dual-band wireless adapters"
+msgstr "USB dvoupásmové bezdrátové adaptéry"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB tri-band wireless adapters"
+msgstr "USB třípásmové bezdrátové adaptéry"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB wireless adapters"
+msgstr "USB bezdrátové adaptéry"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi chips"
+msgstr "Wi-Fi čipy"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi driver for"
+msgstr "Wi-Fi ovladač pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi multifunction printer"
+msgstr "multifunkční tiskárnu s Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wired network driver for"
+msgstr "Ovladač drátové sítě pro"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color laser printer"
+msgstr "barevnou laserovou tiskárnu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color multifunction printer"
+msgstr "barevnou multifunkční tiskárnu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "controller chips"
+msgstr "řadičové čipy"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) receivers"
+msgstr "přijímače digitální TV (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) tuners"
+msgstr "tunery digitální TV (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV tuner"
+msgstr "tuner digitální TV"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "vypne xpad a ovladač Wi-Fi MT7612U"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "ink tank multifunction printer"
+msgstr "multifunkční tiskárnu s inkoustovými nádržkami"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printer"
+msgstr "inkoustovou tiskárnu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printers"
+msgstr "inkoustové tiskárny"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label and receipt printer"
+msgstr "tiskárnu štítků a účtenek"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label printer"
+msgstr "tiskárnu štítků"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printer"
+msgstr "laserovou tiskárnu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printers"
+msgstr "laserové tiskárny"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "legacy devices only"
+msgstr "pouze starší zařízení"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "multifunction printer"
+msgstr "multifunkční tiskárnu"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "network adapters"
+msgstr "síťové adaptéry"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "one-touch scanning"
+msgstr "skenování jedním dotykem"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "printers on your network"
+msgstr "tiskáren ve vaší síti"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "scanner panel button"
+msgstr "tlačítko na panelu skeneru"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "stable tested version"
+msgstr "stabilní testovaná verze"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "touchscreen controllers"
+msgstr "řadiče dotykových obrazovek"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless adapters"
+msgstr "bezdrátové adaptéry"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless cards"
+msgstr "bezdrátové karty"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless networking chips"
+msgstr "čipy pro bezdrátové sítě"
+
+#: usr/share/big-driver-manager/ui/dialogs.py
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Driver"
-msgstr "Odebrat ovladač"
+#: usr/share/big-driver-manager/ui/dialogs.py
+msgid "OK"
+msgstr "OK"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "Remove {}?"
-msgstr "Odstranit {}?"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Close"
+msgstr "Zavřít"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation completed successfully."
-msgstr "Operace byla úspěšně dokončena."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Don't alert for this device again"
+msgid_plural "Don't alert for these devices again"
+msgstr[0] "Už neupozorňovat na toto zařízení"
+msgstr[1] "Už neupozorňovat na tato zařízení"
+msgstr[2] "Už neupozorňovat na tato zařízení"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation failed. Check logs for details."
-msgstr "Operace selhala. Podrobnosti naleznete v protokolech."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Driver Manager"
+msgstr "Správce ovladačů"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What is Kernel?"
-msgstr "Co je to jádro?"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Driver available"
+msgid_plural "Drivers available"
+msgstr[0] "Ovladač k dispozici"
+msgstr[1] "Ovladače k dispozici"
+msgstr[2] "Ovladače k dispozici"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"The kernel is the heart of your operating system. It controls your "
-"processor, memory, and all hardware. Most drivers already come built-in with "
-"the kernel."
-msgstr ""
-"Jádro je srdcem vašeho operačního systému. Řídí váš procesor, paměť a "
-"veškerý hardware. Většina ovladačů je již součástí jádra."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Open Driver Manager"
+msgstr "Otevřít Správce ovladačů"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What are Drivers?"
-msgstr "Co jsou ovladače?"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"Drivers allow each device — like your video card, Wi-Fi, or sound — to "
-"communicate with the system. If everything is already working, you probably "
-"don't need to change anything."
-msgstr ""
-"Ovladače umožňují každému zařízení — jako je vaše grafická karta, Wi-Fi nebo "
-"zvuk — komunikovat se systémem. Pokud už vše funguje, pravděpodobně nemusíte "
-"nic měnit."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system"
-msgstr "Kontroluji váš systém"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system…"
-msgstr "Kontrola systému…"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Detecting hardware and installed drivers."
-msgstr "Detekce hardwaru a nainstalovaných ovladačů."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Recommended for your hardware"
-msgstr "Doporučeno pro váš hardware"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install recommended"
-msgstr "Nainstalovat doporučené"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Open Driver Manager to review and install this driver."
+msgid_plural "Open Driver Manager to review and install these drivers."
+msgstr[0] ""
+"Otevřete Správce ovladačů a tento ovladač zkontrolujte a nainstalujte."
+msgstr[1] ""
+"Otevřete Správce ovladačů a tyto ovladače zkontrolujte a nainstalujte."
+msgstr[2] ""
+"Otevřete Správce ovladačů a tyto ovladače zkontrolujte a nainstalujte."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} has no driver loaded. A compatible driver is available: {}"
-msgstr "{} nemá načtený ovladač. K dispozici je kompatibilní ovladač: {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Go to drivers"
-msgstr "Přejít k ovladačům"
+msgid "A device lacks its firmware, which is available: {}"
+msgstr "Zařízení chybí firmware, který je k dispozici: {}"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -577,74 +738,32 @@ msgid "Already installed ({})"
 msgstr "Již nainstalováno ({})"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Show installed packages"
-msgstr "Zobrazit nainstalované balíčky"
+msgid ""
+"Drivers allow each device, like your graphics card, Wi-Fi, or sound, to "
+"communicate with the system. If everything is already working, you probably "
+"don't need to change anything."
+msgstr ""
+"Ovladače umožňují každému zařízení, jako je vaše grafická karta, Wi-Fi nebo "
+"zvuk, komunikovat se systémem. Pokud už vše funguje, pravděpodobně nemusíte "
+"nic měnit."
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Hide installed packages"
-msgstr "Skrýt nainstalované balíčky"
+msgid "Go to drivers"
+msgstr "Přejít k ovladačům"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install Recommended Packages"
-msgstr "Nainstalovat doporučené balíčky"
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Hardware detection failed. Check system logs for details."
+msgstr ""
+"Detekce hardwaru selhala. Podrobnosti naleznete v systémových protokolech."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Nainstalovat vše"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "All recommended packages installed successfully!"
-msgstr "Všechny doporučené balíčky byly úspěšně nainstalovány!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Package installation failed."
-msgstr "Instalace balíčku selhala."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installed {}"
-msgstr "Nainstalováno {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} installed successfully!"
-msgstr "{} byla úspěšně nainstalována!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installation of {} failed."
-msgstr "Instalace {} se nezdařila."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Information"
-msgstr "Informace"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Warning"
-msgstr "Varování"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{missing} of {total} recommended packages is not installed."
-msgid_plural "{missing} of {total} recommended packages are not installed."
-msgstr[0] "{missing} z {total} doporučených balíčků není nainstalován."
-msgstr[1] "{missing} z {total} doporučených balíčků nejsou nainstalovány."
-msgstr[2] "{missing} z {total} doporučených balíčků není nainstalováno."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "The recommended video package for your {vendor} hardware is installed."
-msgid_plural ""
-"All {total} recommended video packages for your {vendor} hardware are "
-"installed."
-msgstr[0] "Doporučený video balíček pro váš hardware {vendor} je nainstalován."
-msgstr[1] ""
-"Všechny {total} doporučené video balíčky pro váš hardware {vendor} jsou "
-"nainstalovány."
-msgstr[2] ""
-"Všech {total} doporučených video balíčků pro váš hardware {vendor} je "
-"nainstalováno."
+msgid "Install Recommended Packages"
+msgstr "Nainstalovat doporučené balíčky"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -656,1157 +775,60 @@ msgstr[2] "Nainstalovat všechny doporučené ({})"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid ""
-"Install <b>{}</b> package?\n"
-"\n"
-"{}"
-msgid_plural ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr[0] ""
-"Nainstalovat <b>{}</b> balíček?\n"
-"\n"
-"{}"
-msgstr[1] ""
-"Nainstalovat <b>{}</b> balíčky?\n"
-"\n"
-"{}"
-msgstr[2] ""
-"Nainstalovat <b>{}</b> balíčků?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Installing {} package"
 msgid_plural "Installing {} packages"
 msgstr[0] "Instalace {} balíčku"
 msgstr[1] "Instalace {} balíčků"
 msgstr[2] "Instalace {} balíčků"
 
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Kernels"
-msgstr "Jádra"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video / GPU"
-msgstr "Video / GPU"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Ethernet"
-msgstr "Ethernet"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "DVB / TV"
-msgstr "DVB / TV"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio"
-msgstr "Zvuk"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam"
-msgstr "Webová kamera"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen"
-msgstr "Dotyková obrazovka"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printers"
-msgstr "Tiskárny"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D Printers"
-msgstr "3D tiskárny"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanners"
-msgstr "Skenery"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Installed Drivers"
-msgstr "Nainstalované ovladače"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid ""
-"All drivers and firmware currently installed on your system, grouped by "
-"category."
-msgstr ""
-"Všechny ovladače a firmware aktuálně nainstalované ve vašem systému, "
-"seskupené podle kategorie."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "No extra drivers installed"
-msgstr "Nejsou nainstalovány žádné další ovladače"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Your system is using only default drivers."
-msgstr "Váš systém používá pouze výchozí ovladače."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Running"
-msgstr "Běží"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Active"
-msgstr "Aktivní"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} installed driver"
-msgid_plural "{} installed drivers"
-msgstr[0] "{} nainstalovaný ovladač"
-msgstr[1] "{} nainstalované ovladače"
-msgstr[2] "{} nainstalovaných ovladačů"
+msgid "Kernel {} is obsolete: it no longer receives security updates."
+msgstr "Jádro {} je zastaralé: už nedostává bezpečnostní aktualizace."
 
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} category"
-msgid_plural "{} categories"
-msgstr[0] "{} kategorie"
-msgstr[1] "{} kategorie"
-msgstr[2] "{} kategorií"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Stable, long-term support"
-msgstr "Stabilní, dlouhodobá podpora"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Receives security updates for years. Best choice for most users — reliable "
-"and well-tested."
-msgstr ""
-"Dostává bezpečnostní aktualizace po mnoho let. Nejlepší volba pro většinu "
-"uživatelů — spolehlivé a dobře otestované."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Low-latency, real-time"
-msgstr "Nízká latence, v reálném čase"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be "
-"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
-"users."
-msgstr ""
-"Navrženo pro audio/video produkci a úkoly vyžadující přesné časování. Může "
-"být nekompatibilní s některými ovladači (např. NVIDIA). Doporučeno pouze pro "
-"pokročilé uživatele."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Gaming & performance optimized"
-msgstr "Optimalizováno pro hry a výkon"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Tuned for faster gaming and a more responsive desktop. Great for daily use "
-"if you want extra performance."
-msgstr ""
-"Laděno pro rychlejší hraní a citlivější desktop. Skvělé pro každodenní "
-"použití, pokud chcete vyšší výkon."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Performance optimized by CachyOS"
-msgstr "Výkon optimalizovaný CachyOS"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
-"gaming and desktop responsiveness."
-msgstr ""
-"Plánovač EEVDF s optimalizacemi LTO, AutoFDO a Propeller. Vynikající pro "
-"hraní her a odezvu na ploše."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Official kernel.org kernel with Manjaro's configuration and patches, plus "
-"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
-"(Arrow Lake / Meteor Lake)."
-msgstr ""
-"Oficiální kernel z kernel.org s konfigurací a patchi Manjaro, navíc plánovač "
-"BORE, sestavení pomocí Clang + ThinLTO a opravy pro novější grafické karty "
-"Intel (Arrow Lake / Meteor Lake)."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Package from outside the official repositories"
-msgstr "Balíček mimo oficiální repozitáře"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Installed from a package that the enabled repositories don't provide "
-"(community or self-built). It is updated by whoever provides the package, "
-"not by system updates."
-msgstr ""
-"Nainstalováno z balíčku, který povolené repozitáře neposkytují (komunitní "
-"nebo vlastní sestavení). Aktualizuje ho ten, kdo balíček poskytuje, nikoli "
-"aktualizace systému."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Local"
-msgstr "Místní"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Installed manually, outside the package manager"
-msgstr "Nainstalováno ručně, mimo správce balíčků"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"This kernel was not installed by a package, so it can't be updated or "
-"removed here. Manage it the same way it was installed."
-msgstr ""
-"Toto jádro nebylo nainstalováno pomocí balíčku, takže jej zde nelze "
-"aktualizovat ani odebrat. Spravujte jej stejným způsobem, jakým bylo "
-"nainstalováno."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Manual"
-msgstr "Ruční"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Latest features & drivers"
-msgstr "Nejnovější funkce a ovladače"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Always up to date with the newest features and hardware support."
-msgstr "Vždy aktuální s nejnovějšími funkcemi a podporou hardwaru."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Release candidate for testing, may be unstable"
-msgstr "Kandidát na vydání k testování, může být nestabilní"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"A preview of the next kernel version, published for testing. It can have "
-"bugs that the final version fixes; keep a stable kernel installed to boot "
-"into."
-msgstr ""
-"Předběžná verze příštího jádra zveřejněná k testování. Může obsahovat chyby, "
-"které finální verze opraví; ponechte nainstalované stabilní jádro, ze "
-"kterého lze spustit systém."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Testing"
-msgstr "Testování"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Installed Kernels"
-msgstr "Nainstalovaná jádra"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove all obsolete kernels"
-msgstr "Odstranit všechna zastaralá jádra"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel in use"
-msgstr "Aktuálně používané jádro"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "In Use"
-msgstr "Používá se"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Obsolete Kernels — Removal Recommended"
-msgstr "Zastaralá jádra — doporučeno odstranit"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "No longer receives security updates"
-msgstr "Již nedostává bezpečnostní aktualizace"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Remove kernel {}"
-msgstr "Odebrat kernel {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Last backup"
-msgstr "Poslední záložní jádro"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "At least one backup kernel must remain installed"
-msgstr "Musí zůstat nainstalováno alespoň jedno záložní jádro"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Not removable here"
-msgstr "Zde nelze odebrat"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Installed outside the package manager. Remove its files from /boot and /usr/"
-"lib/modules the same way it was installed."
-msgstr ""
-"Nainstalováno mimo správce balíčků. Odeberte jeho soubory z /boot a /usr/lib/"
-"modules stejným způsobem, jakým bylo nainstalováno."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Recommended for most users. These kernels receive security updates for years "
-"and are thoroughly tested."
-msgstr ""
-"Doporučeno pro většinu uživatelů. Tyto kernely dostávají bezpečnostní "
-"aktualizace po mnoho let a jsou důkladně testovány."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Always up to date with the latest features and hardware support. Good if you "
-"need the newest drivers."
-msgstr ""
-"Vždy aktuální s nejnovějšími funkcemi a podporou hardwaru. Dobré, pokud "
-"potřebujete nejnovější ovladače."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Tuned for gaming and desktop responsiveness. A good option for daily use "
-"with extra performance."
-msgstr ""
-"Optimalizováno pro hraní her a odezvu na ploše. Dobrá volba pro každodenní "
-"použití s vyšším výkonem."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Built for audio/video production needing precise timing. May be incompatible "
-"with some drivers (e.g. NVIDIA). Only for advanced users."
-msgstr ""
-"Vytvořeno pro audio/video produkci vyžadující přesné časování. Může být "
-"nekompatibilní s některými ovladači (např. NVIDIA). Pouze pro pokročilé "
-"uživatele."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "LTS — Long Term Support (Recommended)"
-msgstr "LTS — Dlouhodobá podpora (doporučeno)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Standard"
-msgstr "Standardní"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Xanmod (Performance)"
-msgstr "Xanmod (výkon)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Real-Time (Advanced)"
-msgstr "Reálný čas (pokročilé)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Hide available kernels"
-msgstr "Skrýt dostupná jádra"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Install kernel {}"
-msgstr "Nainstalovat jádro {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be installed yet"
-msgstr "{} zatím nelze nainstalovat"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be removed"
-msgstr "{} nelze odebrat"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Your current kernel stays installed; you can choose between them in the boot "
-"menu (GRUB).\n"
-"\n"
-"The following packages will be installed:"
-msgstr ""
-"Váš aktuální kernel zůstane nainstalován; můžete si mezi nimi vybrat ve "
-"spouštěcí nabídce (GRUB).\n"
-"\n"
-"Budou nainstalovány následující balíčky:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installed successfully.\n"
-"You may need to reboot to use it."
-msgstr ""
-"Kernel byl úspěšně nainstalován.\n"
-"Možná bude třeba restartovat, aby se použil."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Instalace kernelu selhala.\n"
-"Podívejte se na výstup terminálu pro podrobnosti."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Cannot Remove Running Kernel"
-msgstr "Nelze odebrat spuštěné jádro"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "This kernel is currently in use. Boot into a different kernel first."
-msgstr "Tento kernel je právě používán. Nejprve nabootujte do jiného kernelu."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
-msgstr ""
-"⚠ Toto je vaše poslední záložní jádro. Pokud aktuální jádro selže, nebudete "
-"mít žádnou záložní možnost.\n"
-"\n"
-"Následující balíčky budou odstraněny:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The following packages will be removed:"
-msgstr "Následující balíčky budou odebrány:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel removed successfully."
-msgstr "Jádro bylo úspěšně odstraněno."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel removal failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Odstranění kernelu selhalo.\n"
-"Podívejte se na výstup terminálu pro podrobnosti."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove Obsolete Kernels"
-msgstr "Odstraňte zastaralá jádra"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove All"
-msgstr "Odstranit vše"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "All obsolete kernels removed successfully."
-msgstr "Všechna zastaralá jádra byla úspěšně odstraněna."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "What's new in Linux {}"
-msgstr "Co je nového v Linuxu {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available kernel"
-msgid_plural "Show {} available kernels"
-msgstr[0] "Zobrazit {} dostupné jádro"
-msgstr[1] "Zobrazit {} dostupná jádra"
-msgstr[2] "Zobrazit {} dostupných jader"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Previews of the next kernel version, for testing. Not recommended for daily "
-"use."
-msgstr ""
-"Předběžné verze příštího jádra k testování. Nedoporučuje se pro každodenní "
-"použití."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Testing (Release Candidates)"
-msgstr "Testování (kandidáti na vydání)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Latest NVIDIA driver — best performance and newest features"
-msgstr "Nejnovější ovladač NVIDIA — nejlepší výkon a nejnovější funkce"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 575 series — use if the latest driver causes issues"
-msgstr ""
-"NVIDIA 575 série — použijte, pokud nejnovější ovladač způsobuje problémy"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 570 series — use if the latest driver causes issues"
-msgstr ""
-"NVIDIA 570 série — použijte, pokud nejnovější ovladač způsobuje problémy"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
-msgstr "Pro notebooky Intel + NVIDIA — přepíná mezi GPU pro úsporu baterie"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Pro notebooky Intel + NVIDIA — NVIDIA 575 série"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Pro notebooky Intel + NVIDIA — NVIDIA 570 série"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr "Pro notebooky Intel + NVIDIA — NVIDIA 470 (legacy, bez Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
-msgstr "Pro notebooky Intel + NVIDIA — NVIDIA 390 (pouze velmi staré GPU)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
-msgstr "Pro notebooky AMD + NVIDIA — přepíná mezi GPU pro úsporu baterie"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Pro notebooky AMD + NVIDIA — NVIDIA 575 série"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Pro notebooky AMD + NVIDIA — NVIDIA 570 série"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr "Pro notebooky AMD + NVIDIA — NVIDIA 470 (legacy, bez Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
-msgstr ""
-"Optimalizované zobrazení pro virtuální stroje (VirtualBox, VMware, QEMU/KVM)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Gaming & 3D Graphics"
-msgstr "Hry a 3D grafika"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
-"applications."
-msgstr ""
-"Knihovny Vulkan a OpenGL nezbytné pro hry, Steam, Wine/Proton a 3D aplikace."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for AMD Radeon GPUs"
-msgstr "Vulkan pro AMD Radeon GPU"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
-msgstr "32bitový Vulkan (AMD) — potřeba pro Steam, Wine/Proton a starší hry"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for Intel GPUs"
-msgstr "Vulkan pro Intel GPU"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
-msgstr "32bitový Vulkan (Intel) — potřeba pro Steam, Wine/Proton a starší hry"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
-msgstr ""
-"Open-source Vulkan pro NVIDIA (Nouveau) — není potřeba proprietární ovladač"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
-msgstr "32bitový OpenGL — potřeba pro Steam, Wine/Proton a starší 32bitové hry"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Video Playback"
-msgstr "Přehrávání videa"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
-"and video calls smoother while reducing CPU and power usage."
-msgstr ""
-"Hardwarově akcelerované dekódování videa (VAAPI/VDPAU). Zajišťuje plynulejší "
-"videa, streamování a videohovory při snížení zatížení CPU a spotřeby energie."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for NVIDIA proprietary driver"
-msgstr "VAAPI pro proprietární ovladač NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
-msgstr "VAAPI pro Intel (Broadwell / Gen 8 a novější)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI pro starší Intel (Haswell až Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
-msgstr "VAAPI pro AMD a NVIDIA open-source (Nouveau)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU pro AMD/NVIDIA open-source — zastaralé API nahrazované VAAPI a "
-"Vulkanem. Pravděpodobně není potřeba."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "GPU Compute (AI / ML)"
-msgstr "GPU výpočty (AI / ML)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Your graphics card can do more than display images — it can also help with "
-"heavy processing tasks. These libraries allow programs to use the GPU for "
-"things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants "
-"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
-"Blender, applying filters in GIMP or Darktable, generating images with "
-"Stable Diffusion, and running physics simulations."
-msgstr ""
-"Vaše grafická karta dokáže víc než jen zobrazovat obrázky — může také pomoci "
-"s náročnými výpočetními úlohami. Tyto knihovny umožňují programům využívat "
-"GPU pro věci jako umělá inteligence, úprava videa, 3D rendering, zpracování "
-"obrázků a vědecké simulace. Příklady: spuštění lokálních AI asistentů "
-"(Ollama, LocalAI), přepisování zvuku pomocí Whisper, renderování 3D scén v "
-"Blenderu, aplikace filtrů v GIMPu nebo Darktable, generování obrázků pomocí "
-"Stable Diffusion a spouštění fyzikálních simulací."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgctxt "software development"
-msgid "Development"
-msgstr "Vývoj"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Tools for people who write programs. Running programs that use the GPU does "
-"not need them: the NVIDIA driver already includes CUDA support."
-msgstr ""
-"Nástroje pro ty, kdo píšou programy. Ke spouštění programů, které využívají "
-"GPU, nejsou potřeba: ovladač NVIDIA už podporu CUDA obsahuje."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
-"download)"
-msgstr ""
-"NVIDIA CUDA Toolkit: kompilátor a knihovny pro vývoj programů CUDA (velké "
-"stahování)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
-msgstr "OpenCL pro NVIDIA — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for AMD — Blender, GIMP, Darktable"
-msgstr "OpenCL pro AMD — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for Intel — Blender, GIMP, Darktable"
-msgstr "OpenCL pro Intel — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Stable"
-msgstr "Stabilní"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Officially tested by the Mesa team. The safest and most reliable choice for "
-"everyday use, gaming, and video playback."
-msgstr ""
-"Oficiálně testováno týmem Mesa. Nejbezpečnější a nejspolehlivější volba pro "
-"každodenní použití, hraní her a přehrávání videa."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Recommended"
-msgstr "Doporučeno"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Performance"
-msgstr "Výkon"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Modified version with gaming optimizations for extra performance. Reliable "
-"for most users but may rarely cause instabilities."
-msgstr ""
-"Upravená verze s herními optimalizacemi pro vyšší výkon. Spolehlivá pro "
-"většinu uživatelů, ale může zřídka způsobit nestability."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Development"
-msgstr "Vývoj"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Built from the very latest source code with cutting-edge features. Offers "
-"the best gaming performance but is the least tested — only for advanced "
-"users."
-msgstr ""
-"Sestaveno z nejnovějšího zdrojového kódu s nejmodernějšími funkcemi. Nabízí "
-"nejlepší herní výkon, ale je nejméně testované — pouze pro pokročilé "
-"uživatele."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Legacy"
-msgstr "Pro starší hardware"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
-"install this if newer Mesa versions don't work with your hardware."
-msgstr ""
-"Pro velmi staré grafické karty, které podporují pouze OpenGL 2.1 nebo "
-"starší. Nainstalujte pouze v případě, že novější verze Mesa s vaším "
-"hardwarem nefungují."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Video Drivers"
-msgstr "Ovladače videa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
-"are built into a single project called <b>Mesa</b>. Below you can choose a "
-"Mesa variant and manage extra packages for gaming, video playback, compute "
-"and AI."
-msgstr ""
-"Na Linuxu jsou video ovladače pro AMD, Intel a NVIDIA (volně dostupný "
-"software Nouveau) integrovány do jednoho projektu nazvaného <b>Mesa</b>. "
-"Níže si můžete vybrat variantu Mesa a spravovat doplňkové balíčky pro hraní "
-"her, přehrávání videa, výpočty a AI."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
-"official proprietary driver for the best performance in gaming, AI and "
-"professional applications."
-msgstr ""
-"Váš počítač má grafickou kartu <b>NVIDIA</b>. Pro nejlepší výkon v hrách, AI "
-"a profesionálních aplikacích můžete nainstalovat oficiální proprietární "
-"ovladač."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa Variant"
-msgstr "Varianta Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Choose which Mesa build to use. Only one variant can be active at a time."
-msgstr ""
-"Vyberte, kterou verzi Mesa chcete použít. Najednou může být aktivní pouze "
-"jedna varianta."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
-"— other versions will not improve performance and may cause instabilities."
-msgstr ""
-"<b>Poznámka:</b> Používáte proprietární ovladač NVIDIA. Mesa se v tomto "
-"případě používá pouze pro drobné úlohy. Doporučujeme ponechat variantu "
-"<b>Stabilní</b> — jiné verze výkon nezlepší a mohou způsobit nestability."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Detected graphics cards:"
-msgstr "Detekované grafické karty:"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA proprietary driver (not Mesa)"
-msgstr "Proprietární ovladač NVIDIA (ne Mesa)"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa driver"
-msgstr "Ovladač Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch"
-msgstr "Přepnout"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch to {}"
-msgstr "Přepnout na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Change Video Driver"
-msgstr "Změnit video ovladač"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Apply"
-msgstr "Použít"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Applying {}"
-msgstr "Používá se {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Video driver changed successfully!\n"
-"\n"
-"You must reboot your system for the new driver to become active."
-msgstr ""
-"Video ovladač byl úspěšně změněn!\n"
-"\n"
-"Pro aktivaci nového ovladače musíte restartovat systém."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver change failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Změna ovladače selhala.\n"
-"Podívejte se na výstup terminálu pro podrobnosti."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} po přepnutí není používanou Mesa."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA Proprietary Driver"
-msgstr "Proprietární ovladač NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Official closed-source driver with the best performance for gaming, AI, and "
-"professional workloads."
-msgstr ""
-"Oficiální uzavřený ovladač s nejlepším výkonem pro hry, AI a profesionální "
-"pracovní zatížení."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Only one version can be active at a time."
-msgstr "Aktivní může být pouze jedna verze najednou."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "All recommended packages installed"
-msgstr "Všechny doporučené balíčky nainstalovány"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Some packages not installed"
-msgstr "Některé balíčky nenainstalovány"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Included"
-msgstr "Zahrnuto"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Already included in your Mesa version ({})"
-msgstr "Již zahrnuto ve vaší verzi Mesa ({})"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Other Drivers"
-msgstr "Ostatní ovladače"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Additional drivers for special hardware configurations like virtual machines."
-msgstr ""
-"Další ovladače pro speciální hardwarové konfigurace, jako jsou virtuální "
-"stroje."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Compatible"
-msgstr "Kompatibilní"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Open Source"
-msgstr "Otevřený zdrojový kód"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Proprietary"
-msgstr "Proprietární"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "⚠ No Wayland support · No longer maintained"
-msgstr "⚠ Žádná podpora Wayland · Už není udržováno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch from {} to {}"
-msgstr "Přepnout z {} na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "open-source"
-msgstr "s otevřeným zdrojovým kódem"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "proprietary"
-msgstr "proprietární"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> ({} driver)?\n"
-"\n"
-"A system reboot may be required after installation."
-msgstr ""
-"Nainstalovat <b>{}</b> ({} ovladač)?\n"
-"\n"
-"Po instalaci může být nutný restart systému."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch NVIDIA Driver"
-msgstr "Přepněte ovladač NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"Pamac replaces the current driver in the same transaction and asks before "
-"applying it.\n"
-"A system reboot will be required."
-msgstr ""
-"Přepnout z <b>{}</b> na <b>{}</b>?\n"
-"\n"
-"Pamac nahradí aktuální ovladač ve stejné transakci a před použitím se "
-"zeptá.\n"
-"Bude vyžadován restart systému."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switching to {}"
-msgstr "Přepínání na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Remove <b>{}</b>?\n"
-"\n"
-"A system reboot may be required after removal."
-msgstr ""
-"Odstranit <b>{}</b>?\n"
-"\n"
-"Po odstranění může být vyžadován restart systému."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "activated"
-msgstr "aktivováno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "installed"
-msgstr "nainstalováno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "removed"
-msgstr "odstraněno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"{} was {} successfully!\n"
-"\n"
-"A system reboot may be required."
-msgstr ""
-"{} byl {} úspěšně!\n"
-"\n"
-"Může být vyžadován restart systému."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver operation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Operace s ovladačem selhala.\n"
-"Podívejte se na výstup terminálu pro podrobnosti."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Package"
-msgstr "Nainstalovat balíček"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b>?\n"
-"\n"
-"{}"
-msgstr ""
-"Nainstalovat <b>{}</b>?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Unavailable"
-msgstr "Nedostupné"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Not available in the enabled repositories. 32-bit (lib32) packages require "
-"the multilib repository."
-msgstr ""
-"Není k dispozici v povolených repozitářích. Balíčky 32-bit (lib32) vyžadují "
-"repozitář multilib."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Package"
-msgstr "Odebrat balíček"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove <b>{}</b>?"
-msgstr "Odstranit <b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "{} was {} successfully!"
-msgstr "{} byl {} úspěšně!"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Package operation failed."
-msgstr "Operace balíčku selhala."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation in progress"
-msgstr "Probíhá operace"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Technical details"
-msgstr "Technické detaily"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Terminal output"
-msgstr "Výstup terminálu"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation completed successfully!"
-msgstr "Operace byla úspěšně dokončena!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation failed. Check terminal output for details."
-msgstr "Operace selhala. Podrobnosti zkontrolujte ve výstupu terminálu."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Mesa, NVIDIA, and GPU drivers."
-msgstr "Ovladače Mesa, NVIDIA a GPU."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wireless network adapter drivers."
-msgstr "Ovladače bezdrátových síťových adaptérů."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wired network adapter drivers."
-msgstr "Ovladače drátových síťových adaptérů."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth adapter drivers."
-msgstr "Ovladače adaptéru Bluetooth."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Digital TV tuner firmware."
-msgstr "Firmware digitálního TV tuneru."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio device firmware."
-msgstr "Firmware zvukového zařízení."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam drivers and firmware."
-msgstr "Ovladače a firmware webkamer."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen device firmware."
-msgstr "Firmware dotykové obrazovky."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printer drivers and support packages."
-msgstr "Ovladače tiskárny a podpůrné balíčky."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D printer firmware."
-msgstr "Firmware 3D tiskárny."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanner drivers and SANE backends."
-msgstr "Ovladače skeneru a backendy SANE."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Additional drivers and firmware."
-msgstr "Další ovladače a firmware."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Categories"
-msgstr "Kategorie"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Home"
-msgstr "Domů"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Kernel"
-msgstr "Jádro"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video"
-msgstr "Video"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "A system reboot is recommended to apply changes."
-msgstr "Pro použití změn se doporučuje restartovat systém."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Content"
-msgstr "Obsah"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing drivers detected as compatible with your computer"
-msgstr "Zobrazuji ovladače detekované jako kompatibilní s vaším počítačem"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Show all drivers"
-msgstr "Zobrazit všechny ovladače"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Menu"
-msgstr "Nabídka"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Application menu"
-msgstr "Menu aplikace"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "About"
-msgstr "O aplikaci"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection failed. Check system logs for details."
-msgstr ""
-"Detekce hardwaru selhala. Podrobnosti naleznete v systémových protokolech."
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "Obsolete kernel: {} — no longer receives security updates"
-msgstr "Zastaralé jádro: {} — již nedostává bezpečnostní aktualizace"
-
-#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Manage"
 msgstr "Spravovat"
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Zobrazuji všechny ovladače, včetně nekompatibilních"
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Package installation failed."
+msgstr "Instalace balíčku selhala."
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Dismiss"
-msgstr "Skrýt"
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Recommended for your hardware"
+msgstr "Doporučeno pro váš hardware"
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Try Again"
-msgstr "Zkusit znovu"
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Opravit ovladač"
 
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "{} is not among the drivers this program offers."
-msgstr "{} není mezi ovladači, které tento program nabízí."
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Oprava ovladače selhala."
 
-#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Navrhovaná oprava zjištěného problému"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "The following packages will be installed:"
+msgstr "Budou nainstalovány následující balíčky:"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid ""
+"The kernel is the heart of your operating system. It controls your "
+"processor, memory, and all hardware. Most drivers already come built-in with "
+"the kernel."
+msgstr ""
+"Jádro je srdcem vašeho operačního systému. Řídí váš procesor, paměť a "
+"veškerý hardware. Většina ovladačů je již součástí jádra."
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid ""
 "The package database was last updated {} day ago. Update your system before "
@@ -1827,700 +849,588 @@ msgstr[2] ""
 "systém před instalací ovladačů, abyste se vyhnuli chybám při stahování a "
 "chybějícím balíčkům."
 
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printing driver for"
-msgstr "Tiskový ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printer driver for"
-msgstr "Tiskový ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for the"
-msgstr "Ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for"
-msgstr "Ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver set (printing and scanning) for"
-msgstr "Sada ovladačů (tisk a skenování) pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Complete stand-alone driver set (printing and scanning) for"
-msgstr "Kompletní samostatná sada ovladačů (tisk a skenování) pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for the"
-msgstr "LPR a CUPS ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for"
-msgstr "LPR a CUPS ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver and CUPS wrapper for"
-msgstr "LPR ovladač a CUPS wrapper pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver for"
-msgstr "LPR ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS wrapper for"
-msgstr "CUPS wrapper pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for the"
-msgstr "CUPS ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for"
-msgstr "CUPS ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS and LPR drivers for the"
-msgstr "Ovladače CUPS a LPR pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS printer driver"
-msgstr "Ovladač tiskárny CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver"
-msgstr "Ovladač CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color multifunction printer"
-msgstr "barevná multifunkční tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printer"
-msgstr "multifunkční tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "ink tank multifunction printer"
-msgstr "multifunkční tiskárna s inkoustovou nádržkou"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi multifunction printer"
-msgstr "multifunkční tiskárna s Wi-Fi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color laser printer"
-msgstr "barevná laserová tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer driver"
-msgstr "ovladač laserové tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer"
-msgstr "laserová tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer driver"
-msgstr "ovladač inkoustové tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer"
-msgstr "inkoustová tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printers"
-msgstr "inkoustové tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label and receipt printer"
-msgstr "tiskárna štítků a účtenek"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label printer"
-msgstr "tiskárna štítků"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printers"
-msgstr "laserové tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printer communication"
-msgstr "komunikace s tiskárnou"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "print system integration"
-msgstr "integrace tiskového systému"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "series inkjet printer"
-msgstr "řada inkoustových tiskáren"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction inkjet"
-msgstr "multifunkční inkoustová tiskárna"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(printer communication)"
-msgstr "(komunikace s tiskárnou)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(print system integration)"
-msgstr "(integrace tiskového systému)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi driver for"
-msgstr "Wi-Fi ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "DKMS driver for"
-msgstr "DKMS ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wired network driver for"
-msgstr "ovladač pro kabelovou síť"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "disables xpad and the MT7612U Wi-Fi driver"
-msgstr "vypne xpad a ovladač Wi-Fi MT7612U"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth driver for"
-msgstr "Bluetooth ovladač pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Kernel driver module for"
-msgstr "modul jádrového ovladače pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless driver"
-msgstr "bezdrátový ovladač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless adapters"
-msgstr "bezdrátové adaptéry"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB wireless adapters"
-msgstr "USB bezdrátové adaptéry"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB dual-band wireless adapters"
-msgstr "USB dvoupásmové bezdrátové adaptéry"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB tri-band wireless adapters"
-msgstr "USB třípásmové bezdrátové adaptéry"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Ethernet driver"
-msgstr "Ethernetový ovladač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "monitor mode & frame injection support"
-msgstr "podpora monitorovacího režimu a vkládání rámců"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware for"
-msgstr "Firmware pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth firmware for"
-msgstr "Bluetooth firmware pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware files for"
-msgstr "Soubory firmwaru pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) receivers"
-msgstr "digitální TV (DVB) přijímače"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) tuners"
-msgstr "digitální TV (DVB) tunery"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV tuner"
-msgstr "digitální TV tuner"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless networking chips"
-msgstr "čipy pro bezdrátové sítě"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi chips"
-msgstr "Wi-Fi čipy"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless cards"
-msgstr "bezdrátové karty"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network adapters"
-msgstr "síťové adaptéry"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "touchscreen controllers"
-msgstr "ovladače dotykových obrazovek"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB audio interfaces"
-msgstr "USB audio rozhraní"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB logic analyzers"
-msgstr "USB logické analyzátory"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB MIDI interfaces"
-msgstr "USB MIDI rozhraní"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller cards"
-msgstr "řadičové karty"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller chips"
-msgstr "řadičové čipy"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SCSI controllers"
-msgstr "SCSI řadiče"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "legacy devices only"
-msgstr "pouze starší zařízení"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "stable tested version"
-msgstr "stabilní testovaná verze"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "latest release"
-msgstr "nejnovější vydání"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner software for"
-msgstr "Software pro skenery pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner driver for"
-msgstr "Ovladač skeneru pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SANE scanner driver for"
-msgstr "SANE ovladač skeneru pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner plugin for Image Scan!"
-msgstr "plugin skeneru pro Image Scan!"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! plugin for"
-msgstr "plugin Image Scan! pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! frontend for"
-msgstr "frontend Image Scan! pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Data files required by"
-msgstr "Datové soubory požadované"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanners and multifunction printers"
-msgstr "skenery a multifunkční tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printers"
-msgstr "multifunkční tiskárny"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "flatbed and all-in-one scanners"
-msgstr "ploché a multifunkční skenery"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB and network scanners"
-msgstr "USB a síťové skenery"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network and USB scanners"
-msgstr "síťové a USB skenery"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "portable document scanner"
-msgstr "přenosný dokumentový skener"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "one-touch scanning"
-msgstr "jedním dotykem skenování"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner panel button"
-msgstr "tlačítko na panelu skeneru"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers, supplied by"
-msgstr "tiskárny, dodávané společností"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "PPD files for"
-msgstr "PPD soubory pro"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Administration tool for managing"
-msgstr "Nástroj pro správu pro řízení"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers on your network"
-msgstr "tiskáren ve vaší síti"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(proprietary)"
-msgstr "(vlastnický)"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your Wi-Fi is already working, the built-in kernel driver is usually the "
-"best option. Install an alternative only if you have connection problems."
-msgstr ""
-"Pokud vaše Wi-Fi již funguje, vestavěný kernelový ovladač je obvykle "
-"nejlepší volbou. Nainstalujte alternativu pouze v případě problémů s "
-"připojením."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is "
-"only needed for very new or rare hardware."
-msgstr ""
-"Drátové síťové adaptéry téměř vždy fungují ihned po připojení. Dodatečný "
-"ovladač je potřeba pouze pro velmi nový nebo vzácný hardware."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
-"installing the firmware for your adapter may solve the problem."
-msgstr ""
-"Některé Bluetooth adaptéry potřebují dodatečný firmware, aby fungovaly. "
-"Pokud párování selže, instalace firmwaru pro váš adaptér může problém "
-"vyřešit."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Digital TV tuners usually need specific firmware. Without it the device "
-"won't be recognized by the system."
-msgstr ""
-"Digitální televizní tunery obvykle vyžadují specifický firmware. Bez něj "
-"zařízení systém nerozpozná."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most audio devices work with ALSA built into the kernel. Extra firmware is "
-"only needed for specific USB audio interfaces."
-msgstr ""
-"Většina zvukových zařízení funguje s ALSA zabudovanou v jádře. Dodatečný "
-"firmware je potřeba pouze pro specifická USB audio rozhraní."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or "
-"enable additional features."
-msgstr ""
-"Většina webkamer funguje automaticky. Dodatečný firmware může zlepšit "
-"kvalitu obrazu nebo umožnit další funkce."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your touchscreen doesn't respond, installing the matching firmware "
-"usually fixes it."
-msgstr ""
-"Pokud vaše dotyková obrazovka nereaguje, instalace odpovídajícího firmwaru "
-"obvykle problém vyřeší."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Printer drivers let the system communicate with your model. If the printer "
-"was detected on your network or USB, installing the matching driver is "
-"recommended."
-msgstr ""
-"Ovladače tiskáren umožňují systému komunikovat s vaším modelem. Pokud byla "
-"tiskárna detekována v síti nebo přes USB, doporučuje se nainstalovat "
-"odpovídající ovladač."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"3D printer firmware enables communication between the slicer and the printer "
-"hardware."
-msgstr ""
-"Firmware 3D tiskárny umožňuje komunikaci mezi slicerem a hardwarem tiskárny."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Scanner drivers (SANE backends) allow scanning applications to communicate "
-"with your scanner model."
-msgstr ""
-"Ovladače skenerů (SANE backendy) umožňují skenovacím aplikacím komunikovat s "
-"vaším modelem skeneru."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional drivers and firmware for specialized hardware."
-msgstr "Další ovladače a firmware pro specializovaný hardware."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Package"
-msgstr "Balíček"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected and installed"
-msgstr "Zjištěno a nainstalováno"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Status"
-msgstr "Stav"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected — not yet installed"
-msgstr "Zjištěno — dosud nenainstalováno"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Available in repository"
-msgstr "Dostupné v repozitáři"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Built from the AUR"
-msgstr "Sestavuje se z AUR"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Device"
-msgstr "Zařízení"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver"
-msgstr "Proprietární ovladač NVIDIA"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver, X11 only"
-msgstr "Proprietární ovladač NVIDIA, pouze X11"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "Virtual machine guest tools"
-msgstr "Nástroje hosta virtuálního počítače"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch to <b>{}</b>?"
-msgstr "Přepnout na <b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install: {}"
-msgstr "Nainstalovat: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "A system reboot will be required for the change to take effect."
-msgstr "Aby se změna projevila, bude nutné restartovat systém."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} cannot be applied now:"
-msgstr "{} nyní nelze použít:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "New"
-msgstr "Nové"
-
-#: usr/share/big-driver-manager/ui/application.py
-msgid "Open on a page, such as video, wifi or kernel"
-msgstr "Otevřít na stránce, například video, wifi nebo kernel"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No matching drivers"
-msgstr "Žádné odpovídající ovladače"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No driver in this category matches the search."
-msgstr "Žádný ovladač v této kategorii neodpovídá hledání."
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "The recommended packages were installed."
+msgstr "Doporučené balíčky byly nainstalovány."
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} is already installed."
-msgstr "{} je již nainstalován."
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Doporučený grafický balíček pro váš hardware {vendor} je nainstalován."
+msgstr[1] ""
+"Všechny {total} doporučené grafické balíčky pro váš hardware {vendor} jsou "
+"nainstalovány."
+msgstr[2] ""
+"Všech {total} doporučených grafických balíčků pro váš hardware {vendor} je "
+"nainstalováno."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Zkusit znovu"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What are drivers?"
+msgstr "Co jsou ovladače?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What is the kernel?"
+msgstr "Co je to jádro?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} driver"
-msgid_plural "{} drivers"
-msgstr[0] "{} ovladač"
-msgstr[1] "{} ovladače"
-msgstr[2] "{} ovladačů"
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} z {total} doporučených balíčků není nainstalován."
+msgstr[1] "{missing} z {total} doporučených balíčků nejsou nainstalovány."
+msgstr[2] "{missing} z {total} doporučených balíčků není nainstalováno."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} detected"
-msgid_plural "{} detected"
-msgstr[0] "{} zjištěn"
-msgstr[1] "{} zjištěny"
-msgstr[2] "{} zjištěno"
+msgid "{} has no driver loaded. A compatible driver is available: {}"
+msgstr "{} nemá načtený ovladač. K dispozici je kompatibilní ovladač: {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} installed"
-msgid_plural "{} installed"
-msgstr[0] "{} nainstalován"
-msgstr[1] "{} nainstalovány"
-msgstr[2] "{} nainstalováno"
+msgid "{} may need its driver, which is available: {}"
+msgstr "{} možná potřebuje svůj ovladač, který je k dispozici: {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Installed Drivers"
+msgstr "Nainstalované ovladače"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Kernels"
+msgstr "Jádra"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Open Source"
+msgstr "Otevřený zdrojový kód"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Proprietary"
+msgstr "Proprietární"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Running"
+msgstr "Běží"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Video / GPU"
+msgstr "Grafika / GPU"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
-msgid "{} Mb/s"
-msgstr "{} Mb/s"
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategorie"
+msgstr[1] "{} kategorie"
+msgstr[2] "{} kategorií"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} nainstalovaný ovladač"
+msgstr[1] "{} nainstalované ovladače"
+msgstr[2] "{} nainstalovaných ovladačů"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Always up to date with the newest features and hardware support."
+msgstr "Vždy aktuální s nejnovějšími funkcemi a podporou hardwaru."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "At least one backup kernel must remain installed"
+msgstr "Musí zůstat nainstalováno alespoň jedno záložní jádro"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "In Use"
+msgstr "Používá se"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Install kernel {}"
+msgstr "Nainstalovat jádro {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Installed Kernels"
+msgstr "Nainstalovaná jádra"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
-"administrator to finish."
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
 msgstr ""
-"Nastavení grafického ovladače selhalo: pro dokončení spusťte jako správce "
-"'big-drivers gpu configure'."
+"Nainstalováno mimo správce balíčků. Odeberte jeho soubory z /boot a /usr/lib/"
+"modules stejným způsobem, jakým bylo nainstalováno."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Graphics driver setup"
-msgstr "Nastavení grafického ovladače"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Kernel in use"
+msgstr "Aktuálně používané jádro"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "pamac-installer was not found: install the pamac-gtk package."
-msgstr "pamac-installer nebyl nalezen: nainstalujte balíček pamac-gtk."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Last backup"
+msgstr "Poslední záložní jádro"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Latest features & drivers"
+msgstr "Nejnovější funkce a ovladače"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "No longer receives security updates"
+msgstr "Již nedostává bezpečnostní aktualizace"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Not removable here"
+msgstr "Zde nelze odebrat"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Obsolete Kernels: Removal Recommended"
+msgstr "Zastaralá jádra: doporučeno odebrat"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove All"
+msgstr "Odebrat vše"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove Obsolete Kernels"
+msgstr "Odebrat zastaralá jádra"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove all obsolete kernels"
+msgstr "Odebrat všechna zastaralá jádra"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Remove kernel {}"
+msgstr "Odebrat jádro {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Zobrazit {} dostupné jádro"
+msgstr[1] "Zobrazit {} dostupná jádra"
+msgstr[2] "Zobrazit {} dostupných jader"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The following packages will be removed:"
+msgstr "Následující balíčky budou odebrány:"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Continue in the Pamac window: it shows what will change and asks before "
-"changing anything."
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Seznam jader je neúplný: repozitáře balíčků se nepodařilo načíst."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were not removed."
+msgstr "Zastaralá jádra nebyla odebrána."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were removed."
+msgstr "Zastaralá jádra byla odebrána."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"This is your last backup kernel. If the running kernel fails, you will have "
+"no fallback."
+msgid_plural ""
+"These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback."
+msgstr[0] ""
+"Toto je vaše poslední záložní jádro. Pokud aktuální jádro selže, nebudete "
+"mít žádnou záložní možnost."
+msgstr[1] ""
+"Toto jsou vaše poslední záložní jádra. Pokud aktuální jádro selže, nebudete "
+"mít žádnou záložní možnost."
+msgstr[2] ""
+"Toto jsou vaše poslední záložní jádra. Pokud aktuální jádro selže, nebudete "
+"mít žádnou záložní možnost."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "What's new in Linux {}"
+msgstr "Co je nového v Linuxu {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB)."
 msgstr ""
-"Pokračujte v okně Pamac: zobrazí, co se změní, a před jakoukoli změnou se "
-"zeptá."
+"Vaše aktuální jádro zůstane nainstalováno; můžete si mezi nimi vybrat ve "
+"spouštěcí nabídce (GRUB)."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac did not apply the changes: they were cancelled in its window or failed "
-"there."
-msgstr "Pamac změny nepoužil: byly zrušeny v jeho okně nebo tam selhaly."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be installed yet"
+msgstr "{} zatím nelze nainstalovat"
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} nelze odebrat"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Pamac installed or removed packages, but a later step failed: its window "
-"told which. What was installed may not work."
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
 msgstr ""
-"Pamac nainstaloval nebo odebral balíčky, ale pozdější krok selhal: jeho okno "
-"ukázalo který. To, co bylo nainstalováno, nemusí fungovat."
+"Předběžná verze příštího jádra zveřejněná k testování. Může obsahovat chyby, "
+"které finální verze opraví; ponechte nainstalované stabilní jádro, ze "
+"kterého lze spustit systém."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Pamac installed or removed packages, but a later step failed."
-msgstr "Pamac nainstaloval nebo odebral balíčky, ale pozdější krok selhal."
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
+msgstr ""
+"Vždy aktuální s nejnovějšími funkcemi a podporou hardwaru. Dobré, pokud "
+"potřebujete nejnovější ovladače."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-#, python-brace-format
-msgid "pamac-installer finished with exit code {}."
-msgstr "pamac-installer skončil s kódem ukončení {}."
-
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Still working..."
-msgstr "Stále probíhá..."
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Balíčky ovladače NVIDIA chybějící v repozitářích: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac ukáže, co nahradí, a před jakoukoli změnou se zeptá."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Not compatible with your graphics card"
-msgstr "Není kompatibilní s vaší grafickou kartou"
-
-#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-#, python-brace-format
-msgid "NVIDIA {} driver"
-msgstr "Ovladač NVIDIA {}"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
 msgstr ""
-"Kernel BigLinux (big-kernel), optimalizovaný pro hraní her a běžné použití "
+"Jádro BigLinux (big-kernel), optimalizované pro hraní her a běžné použití "
 "(BORE, Clang ThinLTO, opravy pro Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
+msgstr ""
+"Vytvořeno pro audio/video produkci vyžadující přesné časování. Může být "
+"nekompatibilní s některými ovladači (např. NVIDIA). Pouze pro pokročilé "
+"uživatele."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
+msgstr ""
+"Navrženo pro audio/video produkci a úkoly vyžadující přesné časování. Může "
+"být nekompatibilní s některými ovladači (např. NVIDIA). Doporučeno pouze pro "
+"pokročilé uživatele."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
+msgstr ""
+"Plánovač EEVDF s optimalizacemi LTO, AutoFDO a Propeller. Vynikající pro "
+"hraní her a rychlou odezvu plochy."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Gaming & performance optimized"
+msgstr "Optimalizováno pro hry a výkon"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Installed from a package that the enabled repositories don't provide "
+"(community or self-built). It is updated by whoever provides the package, "
+"not by system updates."
+msgstr ""
+"Nainstalováno z balíčku, který povolené repozitáře neposkytují (komunitní "
+"nebo vlastní sestavení). Aktualizuje ho ten, kdo balíček poskytuje, nikoli "
+"aktualizace systému."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Installed manually, outside the package manager"
+msgstr "Nainstalováno ručně, mimo správce balíčků"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "LTS: Long Term Support (Recommended)"
+msgstr "LTS: Dlouhodobá podpora (doporučeno)"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Local"
+msgstr "Místní"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Low-latency, real-time"
+msgstr "Nízká latence, v reálném čase"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Manual"
+msgstr "Ruční"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Official kernel.org kernel with Manjaro's configuration and patches, plus "
+"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
+"(Arrow Lake / Meteor Lake)."
+msgstr ""
+"Oficiální jádro z kernel.org s konfigurací a záplatami Manjaro, navíc "
+"plánovač BORE, sestavení pomocí Clang + ThinLTO a opravy pro novější GPU "
+"Intel (Arrow Lake / Meteor Lake)."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Package from outside the official repositories"
+msgstr "Balíček mimo oficiální repozitáře"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Performance optimized by CachyOS"
+msgstr "Výkon optimalizovaný CachyOS"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Předběžné verze příštího jádra k testování. Nedoporučuje se pro každodenní "
+"použití."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Real-Time (Advanced)"
+msgstr "Reálný čas (pokročilé)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Receives security updates for years. Best choice for most users: reliable "
+"and well-tested."
+msgstr ""
+"Dostává bezpečnostní aktualizace po mnoho let. Nejlepší volba pro většinu "
+"uživatelů: spolehlivé a dobře otestované."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
+msgstr ""
+"Doporučeno pro většinu uživatelů. Tato jádra dostávají bezpečnostní "
+"aktualizace po mnoho let a jsou důkladně testována."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Kandidát na vydání k testování, může být nestabilní"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Stable, long-term support"
+msgstr "Stabilní, dlouhodobá podpora"
+
+#. Translators: a group of kernels
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Standard"
+msgstr "Standardní"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing"
+msgstr "Testovací"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing (Release Candidates)"
+msgstr "Testovací (kandidáti na vydání)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
 "kernel."
 msgstr ""
-"Kernel BigLinux (big-kernel), optimalizovaný pro hraní her a běžné použití "
+"Jádro BigLinux (big-kernel), optimalizované pro hraní her a běžné použití "
 "(BORE, Clang ThinLTO, opravy pro Intel). Nainstaluje se vedle vašeho "
-"aktuálního kernelu."
+"aktuálního jádra."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigLinux"
-msgstr "BigLinux"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"The latest official Mesa release, built by BigLinux with its own LLVM. New "
-"drivers sooner than the regular release, without extra patches."
+"This kernel was not installed by a package, so it can't be updated or "
+"removed here. Manage it the same way it was installed."
 msgstr ""
-"Nejnovější oficiální vydání Mesa, sestavené BigLinux s vlastním LLVM. Nové "
-"ovladače dříve než v běžném vydání, bez dalších záplat."
+"Toto jádro nebylo nainstalováno pomocí balíčku, takže jej zde nelze "
+"aktualizovat ani odebrat. Spravujte jej stejným způsobem, jakým bylo "
+"nainstalováno."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
-"and “Yes”, type the password {} and choose “Reboot”."
+"Tuned for faster gaming and a more responsive desktop. Great for daily use "
+"if you want extra performance."
 msgstr ""
-"Restartujte. Na modré obrazovce stiskněte libovolnou klávesu, zvolte “Enroll "
-"MOK”, “Continue” a “Yes”, zadejte heslo {} a zvolte “Reboot”."
+"Laděno pro rychlejší hraní a svižnější plochu. Skvělé pro každodenní "
+"použití, pokud chcete vyšší výkon."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enabling Secure Boot"
-msgstr "Zapínání Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disabling Secure Boot"
-msgstr "Vypínání Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Could not change the Secure Boot setup. Check the terminal output for "
-"details."
+"Tuned for gaming and desktop responsiveness. A good option for daily use "
+"with extra performance."
 msgstr ""
-"Nastavení Secure Boot se nepodařilo změnit. Podívejte se na výstup terminálu "
-"pro podrobnosti."
+"Optimalizováno pro hraní her a rychlou odezvu plochy. Dobrá volba pro "
+"každodenní použití s vyšším výkonem."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "XanMod (Performance)"
+msgstr "XanMod (výkon)"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Please wait…"
+msgstr "Čekejte prosím…"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Technical details"
+msgstr "Technické detaily"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Terminal output"
+msgstr "Výstup terminálu"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable"
-msgstr "Zapnout"
+msgid "Could not change the Secure Boot setup."
+msgstr "Nastavení Secure Boot se nepodařilo změnit."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Vypnout"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable Secure Boot?"
-msgstr "Zapnout Secure Boot?"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Vypnout Secure Boot?"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disabling Secure Boot"
+msgstr "Vypínání Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable"
+msgstr "Zapnout"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable Secure Boot?"
+msgstr "Zapnout Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enabling Secure Boot"
+msgstr "Zapínání Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Žádné nainstalované jádro není podepsáno klíčem BigLinux: se zapnutým Secure "
+"Boot by se tento počítač nespustil. Nainstalujte linux-big a pak tuto "
+"stránku otevřete znovu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Zbývá jeden krok, který se provádí jen jednou:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Teprve potom zapněte Secure Boot v nastavení firmwaru."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+#, python-brace-format
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"Restartujte. Na modré obrazovce stiskněte libovolnou klávesu, zvolte „Enroll "
+"MOK“, „Continue“ a „Yes“, zadejte heslo {} a zvolte „Reboot“."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"Secure Boot je zapnutý s klíčem BigLinux. Načítají se pouze podepsané moduly "
+"jádra."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot je nastaven. Restartujte a potvrďte klíč na modré obrazovce."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Nastavení Secure Boot bylo odstraněno."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot nebyl nastaven úplně: kdyby byl zapnutý, tento počítač by se "
+"nespustil. Nastavte jej znovu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot s klíčem BigLinux je nainstalován. Pokud klíč ještě není "
+"potvrzen:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Nastavit znovu"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"Spustit se Secure Boot pomocí klíče BigLinux: počítač pak spustí jen "
+"zavaděče a jádra s důvěryhodným podpisem."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"Klíč BigLinux je zaregistrován. Pro dokončení zapněte Secure Boot v "
+"nastavení firmwaru počítače (UEFI)."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request the key again, then restart and confirm it."
+msgstr ""
+"Klíč BigLinux není zaregistrován: modrá obrazovka byla přeskočena nebo se "
+"požadavek ztratil. Požádejte o něj znovu, pak restartujte a potvrďte jej."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"Firmware nemá dost volného místa pro přidání klíče BigLinux. Obvykle ho "
+"zaplňují staré zprávy o pádech, které uchovává."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"Firmware tohoto počítače nepřijímá zavaděče podepsané společností Microsoft "
+"pro jiné systémy, které Secure Boot s klíčem BigLinux potřebuje. Zapněte "
+"„Allow Microsoft 3rd Party UEFI CA“ v nastavení firmwaru a pak tuto stránku "
+"otevřete znovu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"Tímto se nainstalují zavaděče podepsané klíčem BigLinux. Vaše spouštěcí "
+"nabídka zůstane beze změny."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2536,61 +1446,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This installs the boot loaders signed with the BigLinux key. Your boot menu "
-"stays as it is."
-msgstr ""
-"Tímto se nainstalují zavaděče podepsané klíčem BigLinux. Vaše spouštěcí "
-"nabídka zůstane beze změny."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Start with Secure Boot using the BigLinux key: the computer then only starts "
-"boot loaders and kernels with a trusted signature."
-msgstr ""
-"Spustit se Secure Boot pomocí klíče BigLinux: počítač pak spustí jen "
-"zavaděče a jádra s důvěryhodným podpisem."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"This computer's firmware does not accept boot loaders signed by Microsoft "
-"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
-"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
-"page again."
-msgstr ""
-"Firmware tohoto počítače nepřijímá zavaděče podepsané společností Microsoft "
-"pro jiné systémy, které Secure Boot s klíčem BigLinux potřebuje. Zapněte "
-"“Allow Microsoft 3rd Party UEFI CA” v nastavení firmwaru a pak tuto stránku "
-"otevřete znovu."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"The firmware does not have enough free space to add the BigLinux key. Old "
-"crash reports it keeps usually fill it."
-msgstr ""
-"Firmware nemá dost volného místa pro přidání klíče BigLinux. Obvykle ho "
-"zaplňují staré zprávy o pádech, které uchovává."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
-msgstr ""
-"Secure Boot je zapnutý s klíčem BigLinux. Načítají se pouze podepsané moduly "
-"jádra."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
-"yet:"
-msgstr ""
-"Secure Boot s klíčem BigLinux je nainstalován. Pokud klíč ještě není "
-"potvrzen:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot"
-msgstr "Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
 "Hibernation is not available either."
@@ -2599,92 +1454,430 @@ msgstr ""
 "BigLinux jsou podepsané, moduly sestavené lokálně pomocí DKMS nikoli. "
 "Hibernace také není k dispozici."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit OpenGL: needed by Steam, Wine/Proton and older 32-bit games"
+msgstr "32bitový OpenGL: potřeba pro Steam, Wine/Proton a starší 32bitové hry"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (AMD): needed by Steam, Wine/Proton and older games"
+msgstr "32bitový Vulkan (AMD): potřeba pro Steam, Wine/Proton a starší hry"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (Intel): needed by Steam, Wine/Proton and older games"
+msgstr "32bitový Vulkan (Intel): potřeba pro Steam, Wine/Proton a starší hry"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
-"this computer would not start. Install linux-big, then open this page again."
+"Built from Mesa's latest source code: the newest features, and the least "
+"tested. Only for advanced users."
 msgstr ""
-"Žádné nainstalované jádro není podepsáno klíčem BigLinux: se zapnutým Secure "
-"Boot by se tento počítač nespustil. Nainstalujte linux-big a pak tuto "
-"stránku otevřete znovu."
+"Sestaveno z nejnovějšího zdrojového kódu Mesa: nejnovější funkce, ale "
+"nejméně otestované. Pouze pro pokročilé uživatele."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Development"
+msgstr "Vývojová verze"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgctxt "software development"
+msgid "Development"
+msgstr "Vývoj"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"Secure Boot was not set up completely: with it on, this computer would not "
-"start. Set it up again."
+"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
+"install this if newer Mesa versions don't work with your hardware."
 msgstr ""
-"Secure Boot nebyl nastaven úplně: kdyby byl zapnutý, tento počítač by se "
-"nespustil. Nastavte jej znovu."
+"Pro velmi staré grafické karty, které podporují pouze OpenGL 2.1 nebo "
+"starší. Nainstalujte pouze v případě, že novější verze Mesa s vaším "
+"hardwarem nefungují."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "GPU Compute (AI / ML)"
+msgstr "GPU výpočty (AI / ML)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Gaming & 3D Graphics"
+msgstr "Hry a 3D grafika"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is not enrolled: the blue screen was skipped, or its "
-"request was lost. Request it again, then restart and confirm it."
+"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
+"and video calls smoother while reducing CPU and power usage."
 msgstr ""
-"Klíč BigLinux není zaregistrován: modrá obrazovka byla přeskočena nebo se "
-"požadavek ztratil. Požádejte o něj znovu, pak restartujte a potvrďte jej."
+"Hardwarově akcelerované dekódování videa (VAAPI/VDPAU). Zajišťuje plynulejší "
+"videa, streamování a videohovory při snížení zatížení CPU a spotřeby energie."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "One step is left, done only once:"
-msgstr "Zbývá jeden krok, který se provádí jen jednou:"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Legacy"
+msgstr "Pro starší hardware"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr "Teprve potom zapněte Secure Boot v nastavení firmwaru."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
-"settings (UEFI) to finish."
+"Modified version with gaming optimizations for extra performance. Reliable "
+"for most users but may rarely cause instabilities."
 msgstr ""
-"Klíč BigLinux je zaregistrován. Pro dokončení zapněte Secure Boot v "
-"nastavení firmwaru počítače (UEFI)."
+"Upravená verze s herními optimalizacemi pro vyšší výkon. Spolehlivá pro "
+"většinu uživatelů, ale může zřídka způsobit nestability."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Set up again"
-msgstr "Nastavit znovu"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
+"download)"
 msgstr ""
-"Secure Boot je nastaven. Restartujte a potvrďte klíč na modré obrazovce."
+"NVIDIA CUDA Toolkit: kompilátor a knihovny pro vývoj programů CUDA (velký "
+"objem ke stažení)"
 
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Officially tested by the Mesa team. The safest and most reliable choice for "
+"everyday use, gaming, and video playback."
+msgstr ""
+"Oficiálně testováno týmem Mesa. Nejbezpečnější a nejspolehlivější volba pro "
+"každodenní použití, hraní her a přehrávání videa."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Open-source Vulkan for NVIDIA (Nouveau): no proprietary driver needed"
+msgstr ""
+"Open-source Vulkan pro NVIDIA (Nouveau): není potřeba proprietární ovladač"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for AMD: Blender, GIMP, Darktable"
+msgstr "OpenCL pro AMD: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for Intel: Blender, GIMP, Darktable"
+msgstr "OpenCL pro Intel: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for NVIDIA: Blender, GIMP, Darktable"
+msgstr "OpenCL pro NVIDIA: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Performance"
+msgstr "Výkon"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Stable"
+msgstr "Stabilní"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"Nejnovější oficiální vydání Mesa, sestavené projektem BigLinux s vlastním "
+"LLVM. Nové ovladače dříve než v běžném vydání, bez dalších záplat."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Tools for people who write programs. Running programs that use the GPU does "
+"not need them: the NVIDIA driver already includes CUDA support."
+msgstr ""
+"Nástroje pro ty, kdo píšou programy. Ke spouštění programů, které využívají "
+"GPU, nejsou potřeba: ovladač NVIDIA už podporu CUDA obsahuje."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
+msgstr "VAAPI pro AMD a NVIDIA open-source (Nouveau)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
+msgstr "VAAPI pro Intel (Broadwell / Gen 8 a novější)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for NVIDIA proprietary driver"
+msgstr "VAAPI pro proprietární ovladač NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
+msgstr "VAAPI pro starší Intel (Haswell až Coffee Lake / Gen 4–9)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
+"Vulkan. Probably not needed."
+msgstr ""
+"VDPAU pro AMD/NVIDIA open-source: zastaralé API nahrazované VAAPI a "
+"Vulkanem. Pravděpodobně není potřeba."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Video Playback"
+msgstr "Přehrávání videa"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
+"applications."
+msgstr ""
+"Knihovny Vulkan a OpenGL nezbytné pro hry, Steam, Wine/Proton a 3D aplikace."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for AMD Radeon GPUs"
+msgstr "Vulkan pro AMD Radeon GPU"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for Intel GPUs"
+msgstr "Vulkan pro Intel GPU"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Your graphics card can do more than display images: it can also help with "
+"heavy processing tasks. These libraries allow programs to use the GPU for "
+"things like artificial intelligence, video editing, 3D rendering, image "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"Blender, applying filters in GIMP or Darktable, generating images with "
+"Stable Diffusion, and running physics simulations."
+msgstr ""
+"Vaše grafická karta dokáže víc než jen zobrazovat obrázky: může také pomoci "
+"s náročnými výpočetními úlohami. Tyto knihovny umožňují programům využívat "
+"GPU pro věci jako umělá inteligence, úprava videa, 3D rendering, zpracování "
+"obrázků a vědecké simulace. Příklady: spuštění lokálních AI asistentů "
+"(Ollama, LocalAI), přepisování zvuku pomocí Whisper, renderování 3D scén v "
+"Blenderu, aplikace filtrů v GIMPu nebo Darktable, generování obrázků pomocí "
+"Stable Diffusion a spouštění fyzikálních simulací."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> "
+"variant: the others will not improve performance and can make the system "
+"unstable."
+msgstr ""
+"<b>Poznámka:</b> Používáte proprietární ovladač NVIDIA. Mesa se v tomto "
+"případě používá pouze pro drobné úlohy. Doporučujeme ponechat variantu "
+"<b>Stabilní</b>: jiné verze výkon nezlepší a mohou způsobit nestability."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Active"
+msgstr "Aktivní"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Additional drivers for special hardware configurations like virtual machines."
+msgstr ""
+"Další ovladače pro speciální hardwarové konfigurace, jako jsou virtuální "
+"stroje."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "All recommended packages installed"
+msgstr "Všechny doporučené balíčky nainstalovány"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Already included in your Mesa version ({})"
+msgstr "Již zahrnuto ve vaší verzi Mesa ({})"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Change Graphics Driver"
+msgstr "Změnit ovladač grafiky"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Choose the Mesa variant to use. Only one can be active at a time."
+msgstr ""
+"Vyberte, kterou verzi Mesa chcete použít. Najednou může být aktivní pouze "
+"jedna varianta."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Compatible"
+msgstr "Kompatibilní"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Detected graphics cards:"
+msgstr "Detekované grafické karty:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Graphics Drivers"
+msgstr "Ovladače grafiky"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Included"
+msgstr "Zahrnuto"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Latest NVIDIA driver: best performance and newest features"
+msgstr "Nejnovější ovladač NVIDIA: nejlepší výkon a nejnovější funkce"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa Variant"
+msgstr "Varianta Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa driver"
+msgstr "Ovladač Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA Proprietary Driver"
+msgstr "Proprietární ovladač NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA proprietary driver (not Mesa)"
+msgstr "Proprietární ovladač NVIDIA (ne Mesa)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#: usr/share/big-driver-manager/ui/video_problem.py
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Not now"
-msgstr "Teď ne"
+msgid "No NVIDIA driver supports this graphics card."
+msgstr "Tuto grafickou kartu nepodporuje žádný ovladač NVIDIA."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repair driver"
-msgstr "Opravit ovladač"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No Wayland support, no longer maintained"
+msgstr "Bez podpory Wayland, už není udržován"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No driver in use"
+msgstr "Nepoužívá se žádný ovladač"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Not available in the enabled repositories. 32-bit (lib32) packages require "
+"the multilib repository."
+msgstr ""
+"Není k dispozici v povolených repozitářích. 32bitové (lib32) balíčky "
+"vyžadují repozitář multilib."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Není kompatibilní s vaší grafickou kartou"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Official closed-source driver with the best performance for gaming, AI, and "
+"professional workloads."
+msgstr ""
+"Oficiální uzavřený ovladač s nejlepším výkonem pro hry, AI a profesionální "
+"pracovní zatížení."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"On Linux, graphics drivers for AMD, Intel and NVIDIA (free software Nouveau) "
+"are built into a single project called <b>Mesa</b>. Below you can choose a "
+"Mesa variant and manage extra packages for gaming, video playback, compute "
+"and AI."
+msgstr ""
+"Na Linuxu jsou ovladače grafiky pro AMD, Intel a NVIDIA (svobodný software "
+"Nouveau) integrovány do jednoho projektu nazvaného <b>Mesa</b>. Níže si "
+"můžete vybrat variantu Mesa a spravovat doplňkové balíčky pro hraní her, "
+"přehrávání videa, výpočty a AI."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Only one version can be active at a time."
+msgstr "Aktivní může být pouze jedna verze najednou."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
+msgstr ""
+"Optimalizované zobrazení pro virtuální stroje (VirtualBox, VMware, QEMU/KVM)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Other Drivers"
+msgstr "Ostatní ovladače"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it."
+msgstr ""
+"Pamac nahradí aktuální ovladač ve stejné transakci a před použitím se zeptá."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr ""
+"Pamac ukáže balíčky, které budou nahrazeny, a před jakoukoli změnou se zeptá."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Some packages not installed"
+msgstr "Některé balíčky nenainstalovány"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch"
+msgstr "Přepnout"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch NVIDIA Driver"
+msgstr "Přepnout ovladač NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}"
+msgstr "Vyměnit {} za {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}?"
+msgstr "Vyměnit {} za {}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}"
+msgstr "Přepnout na {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}?"
+msgstr "Přepnout na {}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Přepnuto na {}."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switching to {}"
+msgstr "Přepínání na {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "The switch to {} failed."
+msgstr "Přepnutí na {} selhalo."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Unavailable"
+msgstr "Nedostupné"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
+"official proprietary driver for the best performance in gaming, AI and "
+"professional applications."
+msgstr ""
+"Váš počítač má grafickou kartu <b>NVIDIA</b>. Pro nejlepší výkon v hrách, AI "
+"a profesionálních aplikacích můžete nainstalovat oficiální proprietární "
+"ovladač."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} cannot be applied now:"
+msgstr "{} nyní nelze použít:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} is not the Mesa in use after the switch."
+msgstr "Po přepnutí se nepoužívá varianta Mesa {}."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "Nastavení stále vypíná modesetting NVIDIA."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"Ovladač NVIDIA znovu nainstalován. Restartujte počítač a vyzkoušejte ho."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver repaired. Restart the computer to use it."
 msgstr ""
 "Ovladač NVIDIA opraven. Restartujte počítač, abyste jej mohli používat."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repairing the driver failed."
-msgstr "Oprava ovladače selhala."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "NVIDIA driver repaired"
-msgstr "Ovladač NVIDIA opraven"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart the computer to use it."
-msgstr "Restartujte počítač, abyste jej mohli používat."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart now"
-msgstr "Restartovat nyní"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Later"
-msgstr "Později"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Could not restart"
-msgstr "Nelze restartovat"
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the NVIDIA driver"
+msgstr "Oprava ovladače NVIDIA"
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid ""
@@ -2694,137 +1887,232 @@ msgstr ""
 "Balíčky ovladače byly nainstalovány, ale modul NVIDIA a jeho knihovny mají "
 "stále různé verze, nebo stále chybí jeho firmware GPU."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "No NVIDIA driver supports this video card."
-msgstr "Tuto grafickou kartu nepodporuje žádný ovladač NVIDIA."
-
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "Repairing the {}"
-msgstr "Opravuje se {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "What the repair does"
-msgstr "Co oprava udělá"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Checking the recommended driver…"
-msgstr "Kontrola doporučeného ovladače…"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Asks for the administrator password"
-msgstr "Vyžádá heslo správce"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Pamac lists the packages before it changes the system."
-msgstr "Pamac před změnou systému vypíše balíčky."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Ends with a restart"
-msgstr "Končí restartem"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The driver starts working once the computer restarts."
-msgstr "Ovladač začne fungovat po restartu počítače."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Installs the {}"
-msgstr "Nainstaluje {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Recommended for {}"
-msgstr "Doporučeno pro {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Suggested fix for a detected problem"
-msgstr "Navrhovaná oprava zjištěného problému"
-
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "Turning NVIDIA mode setting on"
 msgstr "Zapíná se modesetting NVIDIA"
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "A setting still turns NVIDIA mode setting off."
-msgstr "Nastavení stále vypíná modesetting NVIDIA."
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Information"
+msgstr "Informace"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Comments out line {line} of {path}"
-msgstr "Zakomentuje řádek {line} v {path}"
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Warning"
+msgstr "Varování"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Remove {} from the boot options"
-msgstr "Odstraňte {} z voleb spouštění"
+#: usr/share/big-driver-manager/ui/window.py
+msgid "A system reboot is recommended to apply changes."
+msgstr "Pro použití změn se doporučuje restartovat systém."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The boot loader's settings hold it, which the repair cannot change."
-msgstr "Je to v nastavení zavaděče, které oprava nemůže změnit."
+#: usr/share/big-driver-manager/ui/window.py
+msgid "About"
+msgstr "O aplikaci"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Application menu"
+msgstr "Nabídka aplikace"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Categories"
+msgstr "Kategorie"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Checking your system…"
+msgstr "Kontrola systému…"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Content"
+msgstr "Obsah"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detecting hardware and installed drivers."
+msgstr "Detekce hardwaru a nainstalovaných ovladačů."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detection Error"
+msgstr "Chyba detekce"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Skrýt"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Home"
+msgstr "Domů"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgctxt "page name"
+msgid "Installed"
+msgstr "Nainstalované"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Kernel"
+msgstr "Jádro"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Menu"
+msgstr "Nabídka"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Show all drivers"
+msgstr "Zobrazit všechny ovladače"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Zobrazeny všechny ovladače, včetně nekompatibilních"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing drivers detected as compatible with your computer"
+msgstr "Zobrazeny ovladače detekované jako kompatibilní s vaším počítačem"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Video"
+msgstr "Grafika"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} není mezi ovladači, které tento program nabízí."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
 msgstr "Tento soubor patří k balíčku, takže ho oprava ponechá."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "{path} turns it off on line {line}"
-msgstr "{path} to vypíná na řádku {line}"
-
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "NVIDIA driver installed again. Restart the computer to try it."
-msgstr ""
-"Ovladač NVIDIA znovu nainstalován. Restartujte počítač a vyzkoušejte ho."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "The repositories did not list the driver's packages."
-msgstr "Repozitáře neuvedly balíčky ovladače."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"The repositories have newer versions of {}: update the system first, then "
-"repair the driver."
-msgstr ""
-"Repozitáře obsahují novější verze {}: nejprve aktualizujte systém a potom "
-"opravte ovladač."
+msgid "Asks for the administrator password"
+msgstr "Vyžádá heslo správce"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Don't show this at login again"
-msgstr "Při přihlášení už nezobrazovat"
+msgid "Checking the recommended driver…"
+msgstr "Kontrola doporučeného ovladače…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Comments out line {line} of {path}"
+msgstr "Zakomentuje řádek {line} v {path}"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Could not check the recommended driver"
 msgstr "Doporučený ovladač se nepodařilo ověřit"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Nelze restartovat"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Při přihlášení už nezobrazovat"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Končí restartem"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Installs the {}"
+msgstr "Nainstaluje {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Později"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "Ovladač NVIDIA opraven"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Teď ne"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac před změnou systému vypíše balíčky."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Recommended for {}"
+msgstr "Doporučeno pro {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Remove {} from the boot options"
+msgstr "Odstraňte {} z voleb spouštění"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Restartovat nyní"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Restartujte počítač, abyste jej mohli používat."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid ""
+"The boot loader's settings turn it off, and the repair cannot change them."
+msgstr "Je to v nastavení zavaděče, které oprava nemůže změnit."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Ovladač začne fungovat po restartu počítače."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "Initramfs se znovu sestaví, aby příští spuštění změnu načetlo."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"The kernel list is incomplete: the package repositories could not be read."
-msgstr "Seznam jader je neúplný: repozitáře balíčků se nepodařilo načíst."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Co oprava udělá"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "{path} turns it off on line {line}"
+msgstr "{path} to vypíná na řádku {line}"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Install drivers, kernels and Mesa versions"
+msgstr "Instalujte ovladače, jádra a verze Mesa"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
+"Finds the hardware in the computer and offers the driver packages it needs: "
+"graphics cards, Wi-Fi, Bluetooth, printers, scanners, TV tuners and more."
 msgstr ""
-"⚠ Toto jsou vaše poslední záložní jádra. Pokud aktuální jádro selže, "
-"nebudete mít žádnou záložní možnost.\n"
-"\n"
-"Následující balíčky budou odstraněny:"
+"Najde hardware v počítači a nabídne balíčky ovladačů, které potřebuje: "
+"grafické karty, Wi-Fi, Bluetooth, tiskárny, skenery, TV tunery a další."
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Hardware Management"
-msgstr "Správa hardwaru"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "What it does:"
+msgstr "Co program dělá:"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Driver and Kernel Manager"
-msgstr "Správce ovladačů a jádra"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs the NVIDIA driver the card supports, and chooses which card a "
+"laptop with two of them uses"
+msgstr ""
+"Nainstaluje ovladač NVIDIA, který karta podporuje, a zvolí, kterou kartu "
+"používá notebook se dvěma kartami"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Manage hardware drivers and kernel settings"
-msgstr "Správa hardwarových ovladačů a nastavení jádra"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs a kernel together with the driver modules the computer needs, and "
+"removes old kernels"
+msgstr ""
+"Nainstaluje jádro spolu s moduly ovladačů, které počítač potřebuje, a "
+"odebere stará jádra"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
-msgstr "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Changes the Mesa version used by AMD, Intel and open source NVIDIA graphics"
+msgstr ""
+"Mění verzi Mesa, kterou používají grafické karty AMD, Intel a NVIDIA s "
+"otevřeným ovladačem"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Shows a login screen drawn in software when a graphics driver fails to start"
+msgstr ""
+"Zobrazí přihlašovací obrazovku se softwarovým vykreslováním, když se "
+"grafický ovladač nespustí"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Pamac shows every package change and asks before applying it."
+msgstr "Pamac ukáže každou změnu balíčků a před jejím provedením se zeptá."

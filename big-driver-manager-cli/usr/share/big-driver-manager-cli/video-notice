@@ -14,7 +14,7 @@ if [[ -e ${BIG_DRIVER_MANAGER_LIVE:-/livefs-pkgs.txt} &&
     -e ${BIG_DRIVER_MANAGER_NVIDIA_FALLBACK:-/run/big-driver-manager/nvidia-fallback} ]]; then
     exec notify-send --app-name="$(gettext "Driver Manager")" --icon=video-display \
         --urgency=critical "$(gettext "NVIDIA driver not in use")" \
-        "$(gettext "The NVIDIA driver could not take over the video card, so this session uses the open source driver, and installing the system will use it too.")"
+        "$(gettext "The NVIDIA driver could not take over the graphics card, so this session uses the open source driver, and installing the system will use it too.")"
 fi
 
 mapfile -t problem < <(big-driver-manager-cli gpu problem)

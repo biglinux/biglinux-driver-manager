@@ -103,7 +103,7 @@ class TestRepairs(ProblemWindowTest):
 
     def test_without_a_driver_it_leads_to_the_manager(self):
         for answer, said in (
-            (None, "No NVIDIA driver supports this video card."),
+            (None, "No NVIDIA driver supports this graphics card."),
             (OSError("no database"), "no database"),
         ):
             with self.subTest(answer):

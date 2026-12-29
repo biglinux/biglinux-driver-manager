@@ -78,7 +78,7 @@ def success_text(problem: str) -> str:
 
 def _turn_modeset_on(operation: Operation) -> bool:
     command = privileged.cli_command(["gpu", "enable-modeset"])
-    if not root_command.run(operation, command, _("Turning NVIDIA mode setting on")):
+    if not root_command.run(operation, command):
         return False
     if modeset_sources():
         return operation.fail(_("A setting still turns NVIDIA mode setting off."))
@@ -88,7 +88,7 @@ def _turn_modeset_on(operation: Operation) -> bool:
 def _install_again(operation: Operation, driver: VideoDriver | None) -> bool:
     driver = driver or recommended_driver()
     if driver is None:
-        return operation.fail(_("No NVIDIA driver supports this video card."))
+        return operation.fail(_("No NVIDIA driver supports this graphics card."))
     if not gpu_drivers.repair_driver(operation, driver):
         return False
     try:

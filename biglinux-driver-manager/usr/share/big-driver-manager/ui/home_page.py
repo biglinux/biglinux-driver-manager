@@ -91,7 +91,7 @@ class HomePage(BasePage):
         cards.append(
             _intro_card(
                 "banner_kernel.svg",
-                _("What is Kernel?"),
+                _("What is the kernel?"),
                 _(
                     "The kernel is the heart of your operating system. "
                     "It controls your processor, memory, and all hardware. "
@@ -103,9 +103,9 @@ class HomePage(BasePage):
         cards.append(
             _intro_card(
                 "banner_drivers.svg",
-                _("What are Drivers?"),
+                _("What are drivers?"),
                 _(
-                    "Drivers allow each device, like your video card, "
+                    "Drivers allow each device, like your graphics card, "
                     "Wi-Fi, or sound, to communicate with the system. "
                     "If everything is already working, you probably "
                     "don't need to change anything."
@@ -179,7 +179,7 @@ class HomePage(BasePage):
                 self.append(
                     alert_card(
                         _(
-                            "Obsolete kernel: {}, no longer receives security updates"
+                            "Kernel {} is obsolete: it no longer receives security updates."
                         ).format(kernel["name"]),
                         button=_page_button(_("Manage"), "kernel"),
                     )

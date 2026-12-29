@@ -122,15 +122,14 @@ class TestRootCommand(unittest.TestCase):
     def test_every_line_arrives(self):
         followed = Followed()
         script = ["sh", "-c", "echo start; echo; printf 'end\\nlast'"]
-        self.assertTrue(root_command.run(followed.operation, script, "Setup"))
+        self.assertTrue(root_command.run(followed.operation, script))
         self.assertEqual(followed.lines[1:], ["start", "end", "last"])
 
-    def test_failure_names_the_command(self):
+    def test_failure_gives_the_exit_code(self):
         followed = Followed()
         script = ["sh", "-c", "echo 'error: no space'; exit 3"]
-        self.assertFalse(root_command.run(followed.operation, script, "Setup"))
+        self.assertFalse(root_command.run(followed.operation, script))
         self.assertIn("error: no space", followed.lines)
-        self.assertIn("Setup", followed.operation.failure)
         self.assertIn("3", followed.operation.failure)
 
 

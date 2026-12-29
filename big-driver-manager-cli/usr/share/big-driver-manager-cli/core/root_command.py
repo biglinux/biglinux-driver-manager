@@ -6,9 +6,7 @@ from core.i18n import _
 from core.operation import Operation
 
 
-def run(operation: Operation, command: list[str], name: str) -> bool:
-    """Run *command*, which *name* describes for the person."""
-    operation.status(_("Starting {}...").format(name))
+def run(operation: Operation, command: list[str]) -> bool:
     operation.output(_("Command: {}").format(" ".join(command)))
     with subprocess.Popen(
         command,
@@ -24,5 +22,5 @@ def run(operation: Operation, command: list[str], name: str) -> bool:
     if process.returncode == 0:
         return True
     return operation.fail(
-        _("{} failed (exit code: {})").format(name, process.returncode)
+        _("The command failed (exit code {}).").format(process.returncode)
     )

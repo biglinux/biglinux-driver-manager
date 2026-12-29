@@ -1,4 +1,4 @@
-"""The video drivers the interface offers, and their installation.
+"""The graphics drivers the interface offers, and their installation.
 
 The packages change in one Pamac transaction, from ``big-driver-manager-cli gpu
 plan --json``; after an install ``gpu configure`` sets up the system files as
@@ -43,7 +43,7 @@ def driver_name(branch: str) -> str:
 
 @dataclass
 class VideoDriver:
-    """One installable video driver, named as mhwd named its configurations."""
+    """One installable graphics driver, named as mhwd named its configurations."""
 
     name: str
     version: str = ""
@@ -148,9 +148,7 @@ def _branch_option(driver: VideoDriver) -> list[str]:
 def install_driver(operation: Operation, driver: VideoDriver) -> bool:
     if running_system.LIVE_MARKER.exists():
         return root_command.run(
-            operation,
-            cli_command(["gpu", "install", *_branch_option(driver)]),
-            _("Installing {}").format(driver.display_name),
+            operation, cli_command(["gpu", "install", *_branch_option(driver)])
         )
     plan = _plan(operation, driver)
     return plan is not None and _apply_plan(operation, plan, configure=True)
@@ -189,11 +187,7 @@ def remove_driver(operation: Operation, driver: VideoDriver) -> bool:
     if not driver.branch:
         return pamac_window.apply(operation, remove=driver.packages)
     if running_system.LIVE_MARKER.exists():
-        return root_command.run(
-            operation,
-            cli_command(["gpu", "remove"]),
-            _("Removing {}").format(driver.display_name),
-        )
+        return root_command.run(operation, cli_command(["gpu", "remove"]))
     # The package hook clears the driver's files inside the transaction.
     return pamac_window.apply(
         operation,
@@ -248,9 +242,8 @@ def _apply(
         return False
     if not configure:
         return True
-    if root_command.run(
-        operation, cli_command(["gpu", "configure"]), _("Graphics driver setup")
-    ):
+    operation.status(_("Setting up the graphics driver…"))
+    if root_command.run(operation, cli_command(["gpu", "configure"])):
         return True
     return operation.fail(
         _(

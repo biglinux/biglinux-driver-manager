@@ -33,7 +33,7 @@ class TestLayout(WindowTest):
     def test_escape_goes_home(self):
         self.open("kernel")
         self.assertTrue(press_key(self.win, Gdk.KEY_Escape))
-        self.assert_shown("What is Kernel?")
+        self.assert_shown("What is the kernel?")
 
     def test_show_all_reaches_every_driver_page(self):
         for page in ("video", "wifi", "printer"):
@@ -285,4 +285,4 @@ class TestInstallRequest(WindowTest):
         self.open("video")
         with self.assertLogs(level="WARNING"):
             self.win.open_page("no-such-page")
-        self.assert_shown("Video Drivers")
+        self.assert_shown("Graphics Drivers")

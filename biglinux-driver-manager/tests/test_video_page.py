@@ -52,7 +52,7 @@ class TestCards(VideoTest):
                     compatible,
                 )
                 self.assertEqual(
-                    "No NVIDIA driver supports this video card." in shown_texts,
+                    "No NVIDIA driver supports this graphics card." in shown_texts,
                     not compatible,
                 )
 

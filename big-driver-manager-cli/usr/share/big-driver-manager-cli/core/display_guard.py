@@ -385,9 +385,9 @@ def _nouveau_fallback(cause: str) -> int:
     failure = _("Rebuilding the initramfs failed; not restarting into the same state.")
     if persisted_before:
         failure = _(
-            "NVIDIA still loads although the fallback blocks it; not restarting "
-            "again. Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA "
-            "driver from a text console."
+            "The NVIDIA driver still loads after it was blocked; not restarting "
+            "again. Rebuild the initramfs (mkinitcpio -P) or remove the driver "
+            "from a text console."
         )
         # This boot already ran under the fallback and NVIDIA still came up.
         # Unless an owed rebuild explains it, restarting again would loop.

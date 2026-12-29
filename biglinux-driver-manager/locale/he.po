@@ -1,13 +1,14 @@
-# Translations for biglinux-driver-manager.
+# Hebrew translations for biglinux-driver-manager.
 # This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-03 00:00+0000\n"
-"PO-Revision-Date: 2026-10-03 00:00+0000\n"
-"Last-Translator: Codex (AI-assisted translation and review)\n"
-"Language-Team: Hebrew <he@li.org>\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Hebrew\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -15,308 +16,81 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? "
 "2 : 3);\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Database locked. Retrying in {} seconds..."
-msgstr "המסד נתונים נעול. מנסה שוב בעוד {} שניות..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Hardware Management"
+msgstr "ניהול חומרה"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Waiting {} s before retry..."
-msgstr "ממתין {} שניות לפני ניסיון חוזר..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Driver and Kernel Manager"
+msgstr "ניהול מנהלי התקנים וליבות"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Retry attempt {} of {}..."
-msgstr "ניסיון חוזר {} מתוך {}..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Manage hardware drivers and kernel settings"
+msgstr "ניהול מנהלי ההתקנים של החומרה והגדרות הליבה"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Starting {}..."
-msgstr "מתחיל {}..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Command: {}"
-msgstr "פקודה: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Error: {}"
-msgstr "שגיאה: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} complete!"
-msgstr "{} הושלם!"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} completed successfully."
-msgstr "{} הושלם בהצלחה."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed."
-msgstr "{} נכשל."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed (exit code: {})"
-msgstr "{} נכשל (קוד יציאה: {})"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, "
-"belong to a disabled repository (such as multilib), or the package database "
-"may be outdated.\n"
-"Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
+#. Translators: words people search for; add the ones your language uses
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
 msgstr ""
-"החבילה אינה זמינה במאגרים המופעלים. ייתכן שהיא מגיעה מ-AUR, שייכת למאגר "
-"מושבת (כגון multilib), או שמסד הנתונים של החבילות עשוי להיות מיושן.  \n"
-"הצעה: עדכן את כל המערכת עם 'sudo pacman -Syu' ונסה שוב."
+"מנהל התקן;דרייבר;driver;drivers;ליבה;kernel;mesa;nvidia;amd;intel;gpu;כרטיס "
+"מסך;חומרה;hardware;קושחה;firmware;mhwd;מדפסת;סורק;wifi;bluetooth;"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
-"'sudo pacman -Syyu'."
-msgstr ""
-"קונפליקט מנע את השלמת הפעולה.\n"
-"הצעה: נקה את המטמון ועדכן עם 'sudo pacman -Scc' ואחריו 'sudo pacman -Syyu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
-"and resolve the conflict."
-msgstr ""
-"חלק מהקבצים מהחבילה הזו כבר קיימים במערכת.\n"
-"הצעה: בדוק איזו חבילה שייכת לקובץ עם 'pacman -Qo <file_path>' ופתור את "
-"הקונפליקט."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Required dependencies could not be resolved.\n"
-"Suggestion: Update the full system first with 'sudo pacman -Syu'."
-msgstr ""
-"לא ניתן היה לפתור את התלויות הנדרשות.\n"
-"הצעה: עדכן את כל המערכת תחילה עם 'sudo pacman -Syu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
-"manjaro-keyring'."
-msgstr ""
-"לא ניתן היה לאמת את חתימת החבילה.\n"
-"הצעה: עדכן את מפתחות האבטחה שלך עם 'sudo pacman -S archlinux-keyring manjaro-"
-"keyring'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/"
-"lib/pacman/db.lck'."
-msgstr ""
-"מאגר החבילות נעול על ידי תהליך אחר.\n"
-"אם אין מנהל חבילות אחר פועל, הסר את הנעילה עם 'sudo rm /var/lib/pacman/"
-"db.lck'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Not enough disk space to complete the operation.\n"
-"Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
-msgstr ""
-"אין מספיק מקום בדיסק להשלמת הפעולה.\n"
-"הצעה: שחרר מקום על ידי ניקוי מטמון החבילות עם 'sudo pacman -Scc'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try "
-"updating your mirror list."
-msgstr ""
-"לא ניתן היה להוריד את הקבצים הנדרשים.\n"
-"הצעה: בדוק את חיבור האינטרנט שלך. אם הבעיה נמשכת, נסה לעדכן את רשימת המראות "
-"שלך."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A downloaded package is corrupted.\n"
-"Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
-msgstr ""
-"חבילה שהורדה פגומה.\n"
-"הצעה: נקה את המטמון עם 'sudo pacman -Scc' ונסה שוב."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Generating GRUB configuration..."
-msgstr "יוצר תצורת GRUB..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Running post-transaction hooks..."
-msgstr "מריץ תהליכים לאחר העסקה..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages..."
-msgstr "מתקין חבילות..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages..."
-msgstr "מסיר חבילות..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking for file conflicts..."
-msgstr "בודק קונפליקטים בקבצים..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking dependencies..."
-msgstr "בודק תלות..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Synchronizing package databases..."
-msgstr "מסנכרן מאגרי חבילות..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Downloading packages..."
-msgstr "מוריד חבילות..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/base_page.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Please wait..."
-msgstr "אנא המתן..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Installing {}"
-msgstr "מתקין {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Removing {}"
-msgstr "מסיר {}"
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} אינו זמין במאגרים המוגדרים."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"הליבה הנוכחי שלך משתמש במודולים של מנהלי התקנים שעדיין אינם זמינים עבור "
-"linux-big:\n"
-"{}\n"
-"\n"
-"בלעדיהם, linux-big יופעל ללא מנהלי ההתקנים האלה (למשל ללא מנהל התקן NVIDIA), "
-"ולכן הוא אינו מוצע כרגע."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr "המודולים של linux-big לגרסה זו עדיין מתפרסמים. נסה שוב בעוד כמה דקות."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid "pacman reported:"
-msgstr "pacman דיווח:"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Firmware available"
-msgstr "קושחה זמינה"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Printer driver available"
-msgstr "מנהל התקן מדפסת זמין"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Scanner driver available"
-msgstr "מנהל התקן סורק זמין"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver available"
-msgstr "מנהל התקן זמין"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this firmware."
-msgstr "פתח את מנהל מנהלי ההתקנים כדי לבדוק ולהתקין את הקושחה הזו."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this driver."
-msgstr "פתח את מנהל ההתקנים כדי לבדוק ולהתקין את מנהל ההתקן הזה."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver Manager"
-msgstr "מנהל ההתקנים"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this firmware again"
-msgstr "אל תתריע על קושחת זו שוב"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this device again"
-msgstr "אל תתריע שוב עבור התקן זה"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Close"
-msgstr "סגור"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager"
-msgstr "פתיחת מנהל ההתקנים"
+#: usr/share/big-driver-manager/ui/application.py
+msgid "Open on a page, such as video, wifi or kernel"
+msgstr "פתיחה בעמוד, כמו video, wifi או kernel"
 
 #: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
-msgstr "פתח את עמוד חבילת מנהל ההתקן והצע להתקין אותה"
+msgstr "פתיחת העמוד של חבילת מנהל התקן והצעה להתקין אותה"
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid ""
-"This package is not in the official repositories. It will be built from the "
-"AUR on your computer, which can take several minutes and is not reviewed by "
-"the distribution."
-msgstr ""
-"חבילה זו אינה נמצאת במאגרים הרשמיים. היא תיבנה מה-AUR במחשב שלך, מה שיכול "
-"לקחת מספר דקות ואינה נבדקת על ידי ההפצה."
-
-#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Install"
+msgstr "התקנה"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Install Driver"
+msgstr "התקנת מנהל התקן"
+
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "להתקין את {}?"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid ""
-"Your device already works with the built-in driver {}, which is the "
-"recommended option. Only install this third-party driver to work around a "
-"specific problem — it may conflict with the built-in one."
-msgstr ""
-"המכשיר שלך כבר עובד עם מנהל ההתקן המובנה {}, שהוא האפשרות המומלצת. התקן את "
-"מנהל ההתקן של צד שלישי הזה רק כדי לעקוף בעיה ספציפית — הוא עשוי להתנגש עם "
-"המובנה."
+msgid "Installing {}"
+msgstr "מתקין {}"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Remove"
+msgstr "הסרה"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "Remove Driver"
+msgstr "הסרת מנהל התקן"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "להסיר את {}?"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Removing {}"
+msgstr "מסיר {}"
 
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
@@ -327,73 +101,225 @@ msgstr ""
 "כאשר Secure Boot כבוי."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading..."
-msgstr "טוען..."
+msgid "The change takes effect once the computer restarts."
+msgstr "השינוי ייכנס לתוקף אחרי שהמחשב יופעל מחדש."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading"
-msgstr "טוען..."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was installed."
+msgstr "התקנת {} הושלמה."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "This is taking longer than usual…"
-msgstr "זה לוקח יותר זמן מהרגיל…"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not installed."
+msgstr "התקנת {} לא בוצעה."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "OK"
-msgstr "אישור"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not removed."
+msgstr "הסרת {} לא בוצעה."
 
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was removed."
+msgstr "הסרת {} הושלמה."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D Printers"
+msgstr "מדפסות תלת־ממד"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
+msgstr "קושחת מדפסת תלת-ממד מאפשרת תקשורת בין תוכנת החיתוך לחומרת המדפסת."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D printer firmware."
+msgstr "קושחת מדפסת תלת-ממד."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "מנהלי התקנים וקושחה נוספים לחומרה מיוחדת."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio"
+msgstr "שמע"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio device firmware."
+msgstr "קושחת התקן שמע."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth adapter drivers."
+msgstr "מנהלי התקנים של מתאם Bluetooth."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "DVB / TV"
+msgstr "DVB / TV"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Digital TV tuner firmware."
+msgstr "קושחה לטיונר של טלוויזיה דיגיטלית."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Digital TV tuners usually need specific firmware. Without it the device "
+"won't be recognized by the system."
+msgstr ""
+"טיונרים של טלוויזיה דיגיטלית זקוקים בדרך כלל לקושחה ייעודית. בלעדיה המערכת "
+"לא תזהה את המכשיר."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your Wi-Fi is already working, the built-in kernel driver is usually the "
+"best option. Install an alternative only if you have connection problems."
+msgstr ""
+"אם ה-Wi-Fi שלך כבר עובד, מנהל ההתקן המובנה בליבה הוא בדרך כלל האפשרות הטובה "
+"ביותר. כדאי להתקין חלופה רק אם יש בעיות חיבור."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your touchscreen doesn't respond, installing the matching firmware "
+"usually fixes it."
+msgstr "אם מסך המגע שלך לא מגיב, התקנת הקושחה המתאימה בדרך כלל פותרת זאת."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most audio devices work with ALSA built into the kernel. Extra firmware is "
+"only needed for specific USB audio interfaces."
+msgstr ""
+"רוב מכשירי השמע עובדים עם ALSA המובנה בליבה. קושחה נוספת נדרשת רק לממשקי שמע "
+"USB ספציפיים."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
+msgstr ""
+"רוב מצלמות הרשת עובדות אוטומטית. קושחה נוספת עשויה לשפר את איכות התמונה או "
+"לאפשר תכונות נוספות."
+
+#: usr/share/big-driver-manager/ui/categories.py
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Other"
 msgstr "אחר"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers..."
-msgstr "חפש מנהלי התקנים..."
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printer drivers and support packages."
+msgstr "מנהלי התקנים וחבילות תמיכה למדפסות."
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers"
-msgstr "חיפוש מנהלי התקן"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network"
-msgstr "מחפש מדפסות ברשת"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network…"
-msgstr "מחפש מדפסות ברשת…"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No more automatically detected compatible drivers in this category."
-msgstr "אין עוד מנהלי התקנים תואמים שזוהו אוטומטית בקטגוריה זו."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Show drivers without detected compatibility"
-msgstr "הצג מנהלי התקנים ללא תאימות שזוהתה"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No drivers needed for this category"
-msgstr "אין מנהלי התקנים דרושים לקטגוריה זו"
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/categories.py
 msgid ""
-"No drivers in this category were automatically detected as compatible with "
-"your hardware."
-msgstr "לא זוהו מנהלי התקנים בקטגוריה זו שתואמים אוטומטית לחומרה שלך."
+"Printer drivers let the system communicate with your model. If the printer "
+"was detected on your network or USB, installing the matching driver is "
+"recommended."
+msgstr ""
+"מנהלי התקנים למדפסות מאפשרים למערכת לתקשר עם דגם המדפסת שלך. אם המדפסת זוהתה "
+"ברשת או ב-USB, מומלץ להתקין את מנהל ההתקן המתאים."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printers"
+msgstr "מדפסות"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Scanner drivers (SANE backends) allow scanning applications to communicate "
+"with your scanner model."
+msgstr ""
+"מנהלי התקנים לסורקים (מנועי SANE) מאפשרים לתוכנות סריקה לתקשר עם דגם הסורק "
+"שלך."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanner drivers and SANE backends."
+msgstr "מנהלי התקנים ומנועי SANE לסורקים."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanners"
+msgstr "סורקים"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
+"installing the firmware for your adapter may solve the problem."
+msgstr ""
+"חלק ממתאמי ה-Bluetooth זקוקים לקושחה נוספת כדי לפעול. אם הזיווג נכשל, התקנת "
+"הקושחה למתאם שלך עשויה לפתור את הבעיה."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen"
+msgstr "מסך מגע"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen device firmware."
+msgstr "קושחת התקן מסך מגע."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam"
+msgstr "מצלמת רשת"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam drivers and firmware."
+msgstr "מנהלי התקנים וקושחה למצלמות רשת."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wired network adapter drivers."
+msgstr "מנהלי התקנים של מתאם רשת קווית."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
+msgstr ""
+"מתאמי רשת קווית כמעט תמיד עובדים מיד. מנהל התקן נוסף נדרש רק לחומרה חדשה "
+"מאוד או נדירה."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wireless network adapter drivers."
+msgstr "מנהלי התקנים של מתאם רשת אלחוטית."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "Adapter {} — working (driver {})"
-msgstr "מתאם {} — פועל (מנהל התקן {})"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "unknown"
-msgstr "לא ידוע"
+msgid "Adapter {}: working (driver {})"
+msgstr "מתאם {}: פועל (מנהל התקן {})"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
 msgstr "כבל מחובר"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Detected"
+msgstr "זוהה"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Install {}"
+msgstr "התקנת {}"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Installed"
+msgstr "מותקן"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Interface disabled"
@@ -401,15 +327,15 @@ msgstr "הממשק מושבת"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
-"No cable or link detected. Check the cable and the router/switch port — no "
+"No cable or link detected. Check the cable and the router/switch port: no "
 "extra driver is needed."
 msgstr ""
-"לא זוהה כבל או קישור. בדוק את הכבל ואת יציאת הראוטר/מתג - אין צורך במנהל "
+"לא זוהה כבל או חיבור. יש לבדוק את הכבל ואת יציאת הנתב/המתג: אין צורך במנהל "
 "התקן נוסף."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "Detection Error"
-msgstr "שגיאת זיהוי"
+msgid "No driver in this category matches the search."
+msgstr "אף מנהל התקן בקטגוריה זו אינו תואם לחיפוש."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
@@ -417,17 +343,16 @@ msgid ""
 msgstr "לא זוהו מנהלי התקנים בקטגוריה זו שנדרשים לחומרה שלך."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Detected"
-msgstr "זוהו"
+msgid "No drivers needed for this category"
+msgstr "לא נדרשים מנהלי התקנים בקטגוריה זו"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Installed"
-msgstr "מותקן"
+msgid "No matching drivers"
+msgstr "אין מנהלי התקנים תואמים"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No other compatible drivers were detected in this category."
+msgstr "לא זוהו מנהלי התקנים תואמים נוספים בקטגוריה זו."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
@@ -436,1887 +361,62 @@ msgstr "לא מותקן"
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
 msgid "Not needed: device already works with built-in driver {}"
-msgstr "לא נדרש: המכשיר כבר עובד עם מנהל התקן מובנה {}"
+msgstr "לא נדרש: המכשיר כבר עובד עם מנהל ההתקן המובנה {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove"
-msgstr "הסרה"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install"
-msgstr "התקנה"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/driver_notice.py
 #, python-brace-format
-msgid "Install {}"
-msgstr "התקן {}"
+msgid "Package: {}"
+msgstr "חבילה: {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
 #, python-brace-format
 msgid "Remove {}"
-msgstr "הסר את {}"
+msgstr "הסרת {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Driver"
-msgstr "התקנת מנהל התקן"
+msgid "Search drivers"
+msgstr "חיפוש מנהלי התקנים"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Cancel"
-msgstr "ביטול"
+msgid "Searching for printers on the network…"
+msgstr "מחפש מדפסות ברשת…"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Driver"
-msgstr "הסרת מנהל התקן"
+msgid "Show drivers without detected compatibility"
+msgstr "הצגת מנהלי התקנים שהתאמתם לא זוהתה"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "Remove {}?"
-msgstr "הסירו את {}?"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation completed successfully."
-msgstr "הפעולה הושלמה בהצלחה."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation failed. Check logs for details."
-msgstr "הפעולה נכשלה. בדוק את היומנים לפרטים."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What is Kernel?"
-msgstr "מהי ליבת מערכת ההפעלה?"
-
-#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
-"The kernel is the heart of your operating system. It controls your "
-"processor, memory, and all hardware. Most drivers already come built-in with "
-"the kernel."
+"This package is not in the official repositories. It will be built from the "
+"AUR on your computer, which can take several minutes. The distribution does "
+"not review it."
 msgstr ""
-"הליבה היא לב מערכת ההפעלה. היא מנהלת את המעבד, הזיכרון וכל החומרה. רוב מנהלי "
-"ההתקנים כבר כלולים בליבה."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What are Drivers?"
-msgstr "מהם מנהלי התקנים?"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"Drivers allow each device — like your video card, Wi-Fi, or sound — to "
-"communicate with the system. If everything is already working, you probably "
-"don't need to change anything."
-msgstr ""
-"מנהלי התקנים מאפשרים לכל התקן — למשל כרטיס מסך, מתאם Wi-Fi או כרטיס קול — "
-"לתקשר עם המערכת. אם הכול כבר פועל, כנראה שאין צורך לשנות דבר."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system"
-msgstr "בודק את המערכת שלך"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system…"
-msgstr "בודק את המערכת שלך…"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Detecting hardware and installed drivers."
-msgstr "זיהוי חומרה ומנהלי התקנים מותקנים."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Recommended for your hardware"
-msgstr "מומלץ עבור החומרה שלך"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install recommended"
-msgstr "התקן מומלץ"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} has no driver loaded. A compatible driver is available: {}"
-msgstr "{} אין לו מנהל התקן טעון. מנהל התקן תואם זמין: {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Go to drivers"
-msgstr "מעבר למנהלי התקנים"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Already installed ({})"
-msgstr "כבר מותקן ({})"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Show installed packages"
-msgstr "הצג חבילות מותקנות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Hide installed packages"
-msgstr "הסתר חבילות מותקנות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install Recommended Packages"
-msgstr "התקן חבילות מומלצות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install All"
-msgstr "התקן הכל"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "All recommended packages installed successfully!"
-msgstr "כל החבילות המומלצות הותקנו בהצלחה!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Package installation failed."
-msgstr "התקנת החבילה נכשלה."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installed {}"
-msgstr "הותקן {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} installed successfully!"
-msgstr "{} הותקן בהצלחה!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installation of {} failed."
-msgstr "ההתקנה של {} נכשלה."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Information"
-msgstr "מידע"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Warning"
-msgstr "אזהרה"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{missing} of {total} recommended packages is not installed."
-msgid_plural "{missing} of {total} recommended packages are not installed."
-msgstr[0] "{missing} מתוך {total} החבילות המומלצות אינה מותקנת."
-msgstr[1] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
-msgstr[2] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
-msgstr[3] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "The recommended video package for your {vendor} hardware is installed."
-msgid_plural ""
-"All {total} recommended video packages for your {vendor} hardware are "
-"installed."
-msgstr[0] "חבילת הווידאו המומלצת עבור החומרה {vendor} שלך מותקנת."
-msgstr[1] ""
-"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
-msgstr[2] ""
-"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
-msgstr[3] ""
-"כל {total} חבילות הווידאו המומלצות עבור החומרה {vendor} שלך מותקנות."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Install all {} recommended"
-msgid_plural "Install all {} recommended"
-msgstr[0] "התקן את כל {} המומלצות"
-msgstr[1] "התקן את כל {} המומלצות"
-msgstr[2] "התקן את כל {} המומלצות"
-msgstr[3] "התקן את כל {} המומלצות"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> package?\n"
-"\n"
-"{}"
-msgid_plural ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr[0] ""
-"להתקין <b>{}</b> חבילה?\n"
-"\n"
-"{}"
-msgstr[1] ""
-"להתקין <b>{}</b> חבילות?\n"
-"\n"
-"{}"
-msgstr[2] ""
-"להתקין <b>{}</b> חבילות?\n"
-"\n"
-"{}"
-msgstr[3] ""
-"להתקין <b>{}</b> חבילות?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installing {} package"
-msgid_plural "Installing {} packages"
-msgstr[0] "התקנת {} חבילה"
-msgstr[1] "התקנת {} חבילות"
-msgstr[2] "התקנת {} חבילות"
-msgstr[3] "התקנת {} חבילות"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Kernels"
-msgstr "גרעינים"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video / GPU"
-msgstr "וידאו / GPU"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Ethernet"
-msgstr "Ethernet"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "DVB / TV"
-msgstr "DVB / TV"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio"
-msgstr "שמע"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam"
-msgstr "מצלמת רשת"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen"
-msgstr "מסך מגע"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printers"
-msgstr "מדפסות"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D Printers"
-msgstr "מדפסות תלת־ממד"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanners"
-msgstr "סורקים"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Installed Drivers"
-msgstr "מנהלי התקנים מותקנים"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid ""
-"All drivers and firmware currently installed on your system, grouped by "
-"category."
-msgstr "כל מנהלי ההתקן והקושחה המותקנים כעת במערכת שלך, מקובצים לפי קטגוריה."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "No extra drivers installed"
-msgstr "לא מותקנים מנהלי התקן נוספים"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Your system is using only default drivers."
-msgstr "המערכת שלך משתמשת רק במנהלי התקן ברירת מחדל."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Running"
-msgstr "פועל"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Active"
-msgstr "פעיל"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} installed driver"
-msgid_plural "{} installed drivers"
-msgstr[0] "{} מנהל התקן מותקן"
-msgstr[1] "{} מנהלי התקן מותקנים"
-msgstr[2] "{} מנהלי התקן מותקנים"
-msgstr[3] "{} מנהלי התקן מותקנים"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} category"
-msgid_plural "{} categories"
-msgstr[0] "{} קטגוריה"
-msgstr[1] "{} קטגוריות"
-msgstr[2] "{} קטגוריות"
-msgstr[3] "{} קטגוריות"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Stable, long-term support"
-msgstr "יציב, תמיכה ארוכת טווח"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Receives security updates for years. Best choice for most users — reliable "
-"and well-tested."
-msgstr ""
-"מקבל עדכוני אבטחה למשך שנים. הבחירה הטובה ביותר לרוב המשתמשים — אמין ונבדק "
-"היטב."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Low-latency, real-time"
-msgstr "זמן תגובה נמוך, בזמן אמת"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be "
-"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
-"users."
-msgstr ""
-"מעוצב להפקת אודיו/וידאו ומשימות הדורשות תזמון מדויק. עלול להיות לא תואם עם "
-"כמה מנהלי התקנים (למשל NVIDIA). מומלץ רק למשתמשים מתקדמים."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Gaming & performance optimized"
-msgstr "אופטימיזציה למשחקים וביצועים"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Tuned for faster gaming and a more responsive desktop. Great for daily use "
-"if you want extra performance."
-msgstr ""
-"מכוון למשחקים מהירים ולשולחן עבודה רספונסיבי יותר. מצוין לשימוש יומיומי אם "
-"רוצים ביצועים נוספים."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Performance optimized by CachyOS"
-msgstr "ביצועים מותאמים על ידי CachyOS"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
-"gaming and desktop responsiveness."
-msgstr ""
-"מתזמן EEVDF עם אופטימיזציות LTO, AutoFDO ו-Propeller. מצוין למשחקים ולתגובה "
-"מהירה של שולחן העבודה."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Official kernel.org kernel with Manjaro's configuration and patches, plus "
-"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
-"(Arrow Lake / Meteor Lake)."
-msgstr ""
-"ליבה רשמית מ-kernel.org עם התצורה והטלאים של Manjaro, בתוספת מתזמן BORE, "
-"בנייה עם Clang + ThinLTO ותיקונים למעבדי גרפיקה חדשים של Intel (Arrow Lake / "
-"Meteor Lake)."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Package from outside the official repositories"
-msgstr "חבילה שאינה מהמאגרים הרשמיים"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Installed from a package that the enabled repositories don't provide "
-"(community or self-built). It is updated by whoever provides the package, "
-"not by system updates."
-msgstr ""
-"הותקן מחבילה שאינה מסופקת על ידי המאגרים המופעלים (קהילה או בנייה עצמית). "
-"מתעדכן על ידי מי שמספק את החבילה, לא על ידי עדכוני המערכת."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Local"
-msgstr "מקומי"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Installed manually, outside the package manager"
-msgstr "הותקן ידנית, מחוץ למנהל החבילות"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"This kernel was not installed by a package, so it can't be updated or "
-"removed here. Manage it the same way it was installed."
-msgstr ""
-"ליבה זה לא הותקן על ידי חבילה, ולכן לא ניתן לעדכן או להסיר אותו כאן. נהל "
-"אותו באותה דרך שבה הותקן."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Manual"
-msgstr "ידני"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Latest features & drivers"
-msgstr "תכונות ומנהלי התקנים עדכניים ביותר"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Always up to date with the newest features and hardware support."
-msgstr "תמיד מעודכן עם התכונות החדשות ביותר ותמיכה בחומרה."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Release candidate for testing, may be unstable"
-msgstr "גרסה מועמדת לבדיקה, עלולה להיות לא יציבה"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"A preview of the next kernel version, published for testing. It can have "
-"bugs that the final version fixes; keep a stable kernel installed to boot "
-"into."
-msgstr ""
-"גרסה מקדימה של גרסת הליבה הבאה, שפורסמה לבדיקה. ייתכנו בה באגים שהגרסה "
-"הסופית מתקנת; השאר ליבה יציבה מותקנת כדי לאתחל ממנה."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Testing"
-msgstr "בדיקה"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Installed Kernels"
-msgstr "ליבות מותקנות"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove all obsolete kernels"
-msgstr "הסר את כל הליבות המיושנים"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel in use"
-msgstr "ליבה בשימוש"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "In Use"
-msgstr "בשימוש"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Obsolete Kernels — Removal Recommended"
-msgstr "ליבות מיושנות — מומלץ להסיר"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "No longer receives security updates"
-msgstr "כבר לא מקבל עדכוני אבטחה"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Remove kernel {}"
-msgstr "הסר ליבה {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Last backup"
-msgstr "ליבת הגיבוי האחרונה"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "At least one backup kernel must remain installed"
-msgstr "יש להשאיר לפחות ליבת גיבוי אחת מותקנת"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Not removable here"
-msgstr "לא ניתן להסיר כאן"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Installed outside the package manager. Remove its files from /boot and /usr/"
-"lib/modules the same way it was installed."
-msgstr ""
-"הותקן מחוץ למנהל החבילות. הסר את הקבצים שלו מ-/boot ומ-/usr/lib/modules "
-"באותה דרך שבה הותקן."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Recommended for most users. These kernels receive security updates for years "
-"and are thoroughly tested."
-msgstr ""
-"מומלץ לרוב המשתמשים. ליבות אלו מקבלות עדכוני אבטחה במשך שנים ונבדקות בקפידה."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Always up to date with the latest features and hardware support. Good if you "
-"need the newest drivers."
-msgstr ""
-"תמיד מעודכן עם התכונות האחרונות ותמיכה בחומרה. טוב אם אתה צריך את מנהלי "
-"ההתקנים החדשים ביותר."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Tuned for gaming and desktop responsiveness. A good option for daily use "
-"with extra performance."
-msgstr ""
-"מותאם לגיימינג ולתגובתיות שולחן העבודה. אפשרות טובה לשימוש יומי עם ביצועים "
-"משופרים."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Built for audio/video production needing precise timing. May be incompatible "
-"with some drivers (e.g. NVIDIA). Only for advanced users."
-msgstr ""
-"בנוי להפקת אודיו/וידאו שדורשת תזמון מדויק. עלול להיות לא תואם עם מנהלי "
-"התקנים מסוימים (למשל NVIDIA). מיועד למשתמשים מתקדמים בלבד."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "LTS — Long Term Support (Recommended)"
-msgstr "LTS — תמיכה ארוכת טווח (מומלץ)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Standard"
-msgstr "סטנדרטי"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Xanmod (Performance)"
-msgstr "Xanmod (ביצועים)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Real-Time (Advanced)"
-msgstr "זמן אמת (מתקדם)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Hide available kernels"
-msgstr "הסתר ליבות זמינות"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Install kernel {}"
-msgstr "התקן ליבה {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be installed yet"
-msgstr "לא ניתן עדיין להתקין את {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be removed"
-msgstr "לא ניתן להסיר את {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Your current kernel stays installed; you can choose between them in the boot "
-"menu (GRUB).\n"
-"\n"
-"The following packages will be installed:"
-msgstr ""
-"הליבה הנוכחי שלך יישאר מותקן; תוכל לבחור ביניהם בתפריט האתחול (GRUB).\n"
-"\n"
-"החבילות הבאות יותקנו:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installed successfully.\n"
-"You may need to reboot to use it."
-msgstr ""
-"הליבה הותקן בהצלחה.\n"
-"ייתכן שתצטרך לאתחל מחדש כדי להשתמש בו."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"התקנת הליבה נכשלה.\n"
-"בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Cannot Remove Running Kernel"
-msgstr "לא ניתן להסיר ליבה שנמצאת בשימוש"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "This kernel is currently in use. Boot into a different kernel first."
-msgstr "ליבה זו נמצאת בשימוש כרגע. אתחל לליבה אחרת קודם."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
-msgstr ""
-"⚠ זוהי ליבת הגיבוי האחרונה שלך. אם הליבה הפעילה תיכשל, לא יהיה לך גיבוי.\n"
-"\n"
-"החבילות הבאות יוסרו:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The following packages will be removed:"
-msgstr "החבילות הבאות יוסרו:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel removed successfully."
-msgstr "הליבה הוסרה בהצלחה."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel removal failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"הסרת הליבה נכשלה.\n"
-"בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove Obsolete Kernels"
-msgstr "הסר ליבות מיושנות"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove All"
-msgstr "הסר הכל"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "All obsolete kernels removed successfully."
-msgstr "כל הליבות המיושנות הוסרו בהצלחה."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "What's new in Linux {}"
-msgstr "מה חדש ב-Linux {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available kernel"
-msgid_plural "Show {} available kernels"
-msgstr[0] "הצג {} ליבה זמינה"
-msgstr[1] "הצג {} ליבות זמינות"
-msgstr[2] "הצג {} ליבות זמינות"
-msgstr[3] "הצג {} ליבות זמינות"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Previews of the next kernel version, for testing. Not recommended for daily "
-"use."
-msgstr "גרסאות מקדימות של גרסת הליבה הבאה, לבדיקה. לא מומלצות לשימוש יומיומי."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Testing (Release Candidates)"
-msgstr "בדיקה (גרסאות מועמדות)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Latest NVIDIA driver — best performance and newest features"
-msgstr ""
-"מנהל ההתקן האחרון של NVIDIA — הביצועים הטובים ביותר והתכונות החדשות ביותר"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 575 series — use if the latest driver causes issues"
-msgstr "סדרת NVIDIA 575 — השתמש אם מנהל ההתקן האחרון גורם לבעיות"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 570 series — use if the latest driver causes issues"
-msgstr "סדרת NVIDIA 570 — השתמש אם מנהל ההתקן האחרון גורם לבעיות"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"למחשבים ניידים עם Intel + NVIDIA — מתחלף בין כרטיסי המסך כדי לחסוך בסוללה"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
-msgstr "למחשבים ניידים עם Intel + NVIDIA — סדרת NVIDIA 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
-msgstr "למחשבים ניידים עם Intel + NVIDIA — סדרת NVIDIA 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr "למחשבים ניידים עם Intel + NVIDIA — NVIDIA 470 (מורשת, ללא Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
-msgstr "למחשבים ניידים עם Intel + NVIDIA — NVIDIA 390 (רק GPUs ישנים מאוד)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"למחשבים ניידים עם AMD + NVIDIA — מתחלף בין כרטיסי המסך כדי לחסוך בסוללה"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
-msgstr "למחשבים ניידים עם AMD + NVIDIA — סדרת NVIDIA 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
-msgstr "למחשבים ניידים עם AMD + NVIDIA — סדרת NVIDIA 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr "למחשבים ניידים עם AMD + NVIDIA — NVIDIA 470 (מורשת, ללא Wayland)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
-msgstr "תצוגה מותאמת למכונות וירטואליות (VirtualBox, VMware, QEMU/KVM)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Gaming & 3D Graphics"
-msgstr "גיימינג וגרפיקה תלת-ממדית"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
-"applications."
-msgstr ""
-"ספריות Vulkan ו-OpenGL החיוניות למשחקים, Steam, Wine/Proton ויישומי 3D."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for AMD Radeon GPUs"
-msgstr "Vulkan עבור כרטיסי מסך AMD Radeon"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
-msgstr "Vulkan 32 ביט (AMD) — דרוש ל-Steam, Wine/Proton ומשחקים ישנים יותר"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for Intel GPUs"
-msgstr "Vulkan עבור כרטיסי מסך Intel"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
-msgstr "Vulkan 32 ביט (Intel) — דרוש ל-Steam, Wine/Proton ומשחקים ישנים יותר"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
-msgstr "Vulkan קוד פתוח עבור NVIDIA (Nouveau) — לא נדרש מנהל התקן קנייני"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
-msgstr "OpenGL 32 ביט — דרוש ל-Steam, Wine/Proton ומשחקים ישנים ב-32 ביט"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Video Playback"
-msgstr "ניגון וידאו"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
-"and video calls smoother while reducing CPU and power usage."
-msgstr ""
-"פענוח וידאו מואץ בחומרה (VAAPI/VDPAU). משפר את ניגון הווידאו, הזרמות ושיחות "
-"וידאו תוך הפחתת שימוש במעבד ובצריכת חשמל."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for NVIDIA proprietary driver"
-msgstr "VAAPI עבור מנהל התקן קנייני של NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
-msgstr "VAAPI עבור Intel (Broadwell / Gen 8 ומעלה)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI עבור Intel ישן יותר (Haswell עד Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
-msgstr "VAAPI עבור AMD ו-NVIDIA קוד פתוח (Nouveau)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU עבור AMD/NVIDIA קוד פתוח — API ישן שמוחלף על ידי VAAPI ו-Vulkan. כנראה "
-"לא נדרש."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "GPU Compute (AI / ML)"
-msgstr "חישוב GPU (AI / ML)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Your graphics card can do more than display images — it can also help with "
-"heavy processing tasks. These libraries allow programs to use the GPU for "
-"things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants "
-"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
-"Blender, applying filters in GIMP or Darktable, generating images with "
-"Stable Diffusion, and running physics simulations."
-msgstr ""
-"כרטיס המסך שלך יכול לעשות יותר מהצגת תמונות — הוא גם יכול לעזור במשימות "
-"עיבוד כבדות. ספריות אלו מאפשרות לתוכניות להשתמש ב-GPU לדברים כמו בינה "
-"מלאכותית, עריכת וידאו, רינדור תלת מימד, עיבוד תמונה וסימולציות מדעיות. "
-"דוגמאות: הפעלת עוזרי AI מקומיים (Ollama, LocalAI), תמלול קול עם Whisper, "
-"רינדור סצנות תלת מימד ב-Blender, יישום פילטרים ב-GIMP או Darktable, יצירת "
-"תמונות עם Stable Diffusion, והפעלת סימולציות פיזיקה."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgctxt "software development"
-msgid "Development"
-msgstr "פיתוח"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Tools for people who write programs. Running programs that use the GPU does "
-"not need them: the NVIDIA driver already includes CUDA support."
-msgstr ""
-"כלים למי שכותבים תוכנות. אין בהם צורך כדי להריץ תוכנות שמשתמשות ב־GPU: מנהל "
-"ההתקן של NVIDIA כבר כולל תמיכה ב־CUDA."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
-"download)"
-msgstr "NVIDIA CUDA Toolkit: מהדר וספריות לפיתוח תוכנות CUDA (הורדה גדולה)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
-msgstr "OpenCL ל-NVIDIA — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for AMD — Blender, GIMP, Darktable"
-msgstr "OpenCL ל-AMD — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for Intel — Blender, GIMP, Darktable"
-msgstr "OpenCL ל-Intel — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Stable"
-msgstr "יציב"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Officially tested by the Mesa team. The safest and most reliable choice for "
-"everyday use, gaming, and video playback."
-msgstr ""
-"נבדק רשמית על ידי צוות Mesa. הבחירה הבטוחה והאמינה ביותר לשימוש יומיומי, "
-"משחקים וניגון וידאו."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Recommended"
-msgstr "מומלץ"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Performance"
-msgstr "ביצועים"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Modified version with gaming optimizations for extra performance. Reliable "
-"for most users but may rarely cause instabilities."
-msgstr ""
-"גרסה מותאמת עם אופטימיזציות למשחקים לביצועים נוספים. אמינה לרוב המשתמשים אך "
-"עלולה לעיתים לגרום לאי יציבות."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Development"
-msgstr "פיתוח"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Built from the very latest source code with cutting-edge features. Offers "
-"the best gaming performance but is the least tested — only for advanced "
-"users."
-msgstr ""
-"נבנה מהקוד המקורי העדכני ביותר עם תכונות חדשניות. מציע את ביצועי המשחק "
-"הטובים ביותר אך הוא הפחות נבדק — רק למשתמשים מתקדמים."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Legacy"
-msgstr "לחומרה ישנה"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
-"install this if newer Mesa versions don't work with your hardware."
-msgstr ""
-"לכרטיסי מסך ישנים מאוד התומכים רק ב-OpenGL 2.1 או מוקדם יותר. התקן זאת רק אם "
-"גרסאות Mesa חדשות יותר לא עובדות עם החומרה שלך."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Video Drivers"
-msgstr "מנהלי התקנים לווידאו"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
-"are built into a single project called <b>Mesa</b>. Below you can choose a "
-"Mesa variant and manage extra packages for gaming, video playback, compute "
-"and AI."
-msgstr ""
-"בלינוקס, מנהלי התקנים לגרפיקה של AMD, Intel ו-NVIDIA (תוכנת קוד פתוח "
-"Nouveau) משולבים בפרויקט אחד בשם <b>Mesa</b>. למטה תוכל לבחור גרסת Mesa "
-"ולנהל חבילות נוספות למשחקים, ניגון וידאו, חישוב ו-AI."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
-"official proprietary driver for the best performance in gaming, AI and "
-"professional applications."
-msgstr ""
-"המחשב שלך כולל כרטיס גרפי <b>NVIDIA</b>. ניתן להתקין את מנהל ההתקן הרשמי "
-"הקנייני לביצועים מיטביים במשחקים, AI ויישומים מקצועיים."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa Variant"
-msgstr "גרסת Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Choose which Mesa build to use. Only one variant can be active at a time."
-msgstr "בחר איזו גרסת Mesa להשתמש. רק גרסה אחת יכולה להיות פעילה בכל פעם."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
-"— other versions will not improve performance and may cause instabilities."
-msgstr ""
-"<b>הערה:</b> אתה משתמש במנהל התקן הקנייני של NVIDIA. Mesa משמשת רק למשימות "
-"קטנות במקרה זה. אנו ממליצים לשמור על גרסת <b>יציב</b> — גרסאות אחרות לא "
-"ישפרו את הביצועים ועלולות לגרום לחוסר יציבות."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Detected graphics cards:"
-msgstr "כרטיסי גרפיקה שזוהו:"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA proprietary driver (not Mesa)"
-msgstr "מנהל התקן קנייני של NVIDIA (לא Mesa)"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa driver"
-msgstr "מנהל התקן Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch"
-msgstr "החלף"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch to {}"
-msgstr "החלף ל- {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Change Video Driver"
-msgstr "שנה מנהל התקן וידאו"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Apply"
-msgstr "החל"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Applying {}"
-msgstr "מיישם {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Video driver changed successfully!\n"
-"\n"
-"You must reboot your system for the new driver to become active."
-msgstr ""
-"מנהל התקן הווידאו שונה בהצלחה!\n"
-"\n"
-"עליך לאתחל את המערכת כדי שמנהל ההתקן החדש ייכנס לתוקף."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver change failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"שינוי מנהל ההתקן נכשל.\n"
-"בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA Proprietary Driver"
-msgstr "מנהל התקן קנייני של NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Official closed-source driver with the best performance for gaming, AI, and "
-"professional workloads."
-msgstr ""
-"מנהל התקן רשמי קוד סגור עם הביצועים הטובים ביותר לגיימינג, AI ועומסי עבודה "
-"מקצועיים."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Only one version can be active at a time."
-msgstr "רק גרסה אחת יכולה להיות פעילה בכל פעם."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "All recommended packages installed"
-msgstr "כל החבילות המומלצות מותקנות"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Some packages not installed"
-msgstr "חלק מהחבילות לא מותקנות"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Included"
-msgstr "כלול"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Already included in your Mesa version ({})"
-msgstr "כבר כלול בגרסת Mesa שלך ({})"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Other Drivers"
-msgstr "מנהלי התקנים אחרים"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Additional drivers for special hardware configurations like virtual machines."
-msgstr "מנהלי התקנים נוספים לתצורות חומרה מיוחדות כמו מכונות וירטואליות."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Compatible"
-msgstr "תואם"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Open Source"
-msgstr "קוד פתוח"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Proprietary"
-msgstr "קנייני"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "⚠ No Wayland support · No longer maintained"
-msgstr "⚠ אין תמיכה ב-Wayland · לא מתוחזק יותר"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch from {} to {}"
-msgstr "החלף מ-{} ל-{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "open-source"
-msgstr "קוד פתוח"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "proprietary"
-msgstr "קנייני"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> ({} driver)?\n"
-"\n"
-"A system reboot may be required after installation."
-msgstr ""
-"התקן את <b>{}</b> (מנהל התקן {})?\n"
-"\n"
-"ייתכן שיהיה צורך באתחול מערכת לאחר ההתקנה."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch NVIDIA Driver"
-msgstr "החלף מנהל התקן NVIDIA"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"Pamac replaces the current driver in the same transaction and asks before "
-"applying it.\n"
-"A system reboot will be required."
-msgstr ""
-"להחליף מ-<b>{}</b> ל-<b>{}</b>?\n"
-"\n"
-"Pamac מחליף את מנהל ההתקן הנוכחי באותה טרנזקציה ושואל לפני ההחלה.\n"
-"יהיה צורך באתחול מערכת."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switching to {}"
-msgstr "מעבר ל-{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Remove <b>{}</b>?\n"
-"\n"
-"A system reboot may be required after removal."
-msgstr ""
-"הסר את <b>{}</b>?\n"
-"\n"
-"ייתכן שיהיה צורך באתחול מערכת לאחר ההסרה."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "activated"
-msgstr "הופעל"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "installed"
-msgstr "הותקן"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "removed"
-msgstr "הוסר"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"{} was {} successfully!\n"
-"\n"
-"A system reboot may be required."
-msgstr ""
-"{} {} בהצלחה!\n"
-"\n"
-"ייתכן שתידרש הפעלה מחדש של המערכת."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver operation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"הפעלת מנהל ההתקן נכשלה.\n"
-"בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Package"
-msgstr "התקן חבילה"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b>?\n"
-"\n"
-"{}"
-msgstr ""
-"להתקין <b>{}</b>?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Unavailable"
-msgstr "לא זמין"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Not available in the enabled repositories. 32-bit (lib32) packages require "
-"the multilib repository."
-msgstr ""
-"לא זמין במאגרים הפעילים. חבילות 32 סיביות (lib32) דורשות את מאגר multilib."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Package"
-msgstr "הסר חבילה"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove <b>{}</b>?"
-msgstr "להסיר <b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "{} was {} successfully!"
-msgstr "{} {} בהצלחה!"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Package operation failed."
-msgstr "פעולת החבילה נכשלה."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation in progress"
-msgstr "פעולה בתהליך"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Technical details"
-msgstr "פרטים טכניים"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Terminal output"
-msgstr "פלט טרמינל"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation completed successfully!"
-msgstr "הפעולה הושלמה בהצלחה!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation failed. Check terminal output for details."
-msgstr "הפעולה נכשלה. בדוק את פלט הטרמינל לפרטים."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Mesa, NVIDIA, and GPU drivers."
-msgstr "מנהלי התקנים של Mesa, NVIDIA ו-GPU."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wireless network adapter drivers."
-msgstr "מנהלי התקנים של מתאם רשת אלחוטית."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wired network adapter drivers."
-msgstr "מנהלי התקנים של מתאם רשת קווי."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth adapter drivers."
-msgstr "מנהלי התקנים של מתאם Bluetooth."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Digital TV tuner firmware."
-msgstr "קושחה של מכוון טלוויזיה דיגיטלית."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio device firmware."
-msgstr "קושחת התקן שמע."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam drivers and firmware."
-msgstr "מנהלי התקנים וקושחה למצלמות רשת."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen device firmware."
-msgstr "קושחת התקן מסך מגע."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printer drivers and support packages."
-msgstr "מנהלי התקנים ותוספי תמיכה למדפסות."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D printer firmware."
-msgstr "קושחת מדפסת תלת-ממד."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanner drivers and SANE backends."
-msgstr "מנהלי התקנים וסביבות SANE לסורקים."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Additional drivers and firmware."
-msgstr "מנהלי התקנים וקושחה נוספים."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Categories"
-msgstr "קטגוריות"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Home"
-msgstr "בית"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Kernel"
-msgstr "ליבה"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video"
-msgstr "וידאו"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "A system reboot is recommended to apply changes."
-msgstr "מומלץ לאתחל את המערכת כדי להחיל את השינויים."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Content"
-msgstr "תוכן"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing drivers detected as compatible with your computer"
-msgstr "מציג מנהלי התקנים שזוהו כמתאימים למחשב שלך"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Show all drivers"
-msgstr "הצג את כל מנהלי ההתקנים"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Menu"
-msgstr "תפריט"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Application menu"
-msgstr "תפריט האפליקציה"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "About"
-msgstr "על אודות"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection failed. Check system logs for details."
-msgstr "זיהוי חומרה נכשל. בדוק את יומני המערכת לפרטים."
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "Obsolete kernel: {} — no longer receives security updates"
-msgstr "ליבה מיושנת: {} — אינה מקבלת עוד עדכוני אבטחה"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Manage"
-msgstr "ניהול"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "מציג את כל מנהלי ההתקנים, כולל אלה שאינם תואמים"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Dismiss"
-msgstr "הסתר"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Try Again"
-msgstr "ניסיון חוזר"
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "{} is not among the drivers this program offers."
-msgstr "{} אינו בין מנהלי ההתקן שתוכנה זו מציעה."
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid ""
-"The package database was last updated {} day ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgid_plural ""
-"The package database was last updated {} days ago. Update your system before "
-"installing drivers to avoid download failures and missing packages."
-msgstr[0] ""
-"מאגר החבילות עודכן לאחרונה לפני {} יום. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
-msgstr[1] ""
-"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
-msgstr[2] ""
-"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
-msgstr[3] ""
-"מאגר החבילות עודכן לאחרונה לפני {} ימים. עדכן את המערכת שלך לפני התקנת מנהלי "
-"התקנים כדי למנוע כישלונות בהורדה וחבילות חסרות."
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printing driver for"
-msgstr "מנהל התקן להדפסה עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printer driver for"
-msgstr "מנהל התקן למדפסת עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for the"
-msgstr "מנהל התקן עבור ה"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for"
-msgstr "מנהל התקן עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver set (printing and scanning) for"
-msgstr "חבילת מנהלי התקנים (הדפסה וסריקה) עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Complete stand-alone driver set (printing and scanning) for"
-msgstr "חבילת מנהלי התקנים עצמאית מלאה (הדפסה וסריקה) עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for the"
-msgstr "מנהל התקן LPR ו-CUPS עבור ה"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for"
-msgstr "מנהל התקן LPR ו-CUPS עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver and CUPS wrapper for"
-msgstr "מנהל התקן LPR ועטיפת CUPS עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver for"
-msgstr "מנהל התקן LPR עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS wrapper for"
-msgstr "עטיפת CUPS עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for the"
-msgstr "מנהל התקן CUPS עבור ה-"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for"
-msgstr "מנהל התקן CUPS עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS and LPR drivers for the"
-msgstr "מנהלי התקנים של CUPS ו-LPR עבור ה-"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS printer driver"
-msgstr "מנהל התקן למדפסת CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver"
-msgstr "מנהל התקן CUPS"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color multifunction printer"
-msgstr "מדפסת רב-תכליתית צבעונית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printer"
-msgstr "מדפסת רב-תכליתית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "ink tank multifunction printer"
-msgstr "מדפסת רב-תכליתית עם מיכל דיו"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi multifunction printer"
-msgstr "מדפסת רב-תכליתית אלחוטית (Wi-Fi)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color laser printer"
-msgstr "מדפסת לייזר צבעונית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer driver"
-msgstr "מנהל התקן למדפסת לייזר"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer"
-msgstr "מדפסת לייזר"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer driver"
-msgstr "מנהל התקן למדפסת הזרקת דיו"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer"
-msgstr "מדפסת הזרקת דיו"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printers"
-msgstr "מדפסות הזרקת דיו"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label and receipt printer"
-msgstr "מדפסת תוויות וקבלות"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label printer"
-msgstr "מדפסת תוויות"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printers"
-msgstr "מדפסות לייזר"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printer communication"
-msgstr "תקשורת מדפסת"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "print system integration"
-msgstr "אינטגרציה של מערכת הדפסה"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "series inkjet printer"
-msgstr "סדרת מדפסות הזרקת דיו"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction inkjet"
-msgstr "מדפסת הזרקת דיו רב-תכליתית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(printer communication)"
-msgstr "(תקשורת מדפסת)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(print system integration)"
-msgstr "(אינטגרציה של מערכת הדפסה)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi driver for"
-msgstr "מנהל התקן Wi-Fi עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "DKMS driver for"
-msgstr "מנהל התקן DKMS עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wired network driver for"
-msgstr "מנהל התקן רשת קווית עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "disables xpad and the MT7612U Wi-Fi driver"
-msgstr "משבית את xpad ואת מנהל ההתקן MT7612U של Wi-Fi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth driver for"
-msgstr "מנהל התקן Bluetooth עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Kernel driver module for"
-msgstr "מודול מנהל התקן ליבה עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless driver"
-msgstr "מנהל התקן אלחוטי"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless adapters"
-msgstr "מתאמי אלחוטי"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB wireless adapters"
-msgstr "מתאמי אלחוטי USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB dual-band wireless adapters"
-msgstr "מתאמי אלחוטי USB דו-פס"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB tri-band wireless adapters"
-msgstr "מתאמי אלחוטי USB תלת-פס"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Ethernet driver"
-msgstr "מנהל התקן Ethernet"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "monitor mode & frame injection support"
-msgstr "תמיכה במצב ניטור והזרקת מסגרות"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware for"
-msgstr "קושחה עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth firmware for"
-msgstr "קושחת Bluetooth עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware files for"
-msgstr "קבצי קושחה עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) receivers"
-msgstr "מקלטי טלוויזיה דיגיטלית (DVB)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) tuners"
-msgstr "כרטיסי טיונר טלוויזיה דיגיטלית (DVB)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV tuner"
-msgstr "טיונר טלוויזיה דיגיטלית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless networking chips"
-msgstr "שבבי רשת אלחוטית"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi chips"
-msgstr "שבבי Wi-Fi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless cards"
-msgstr "כרטיסים אלחוטיים"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network adapters"
-msgstr "מתאמי רשת"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "touchscreen controllers"
-msgstr "בקרי מסך מגע"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB audio interfaces"
-msgstr "ממשקי שמע USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB logic analyzers"
-msgstr "אנליזטורים לוגיים USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB MIDI interfaces"
-msgstr "ממשקי MIDI USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller cards"
-msgstr "כרטיסי בקר"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller chips"
-msgstr "שבבי בקר"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SCSI controllers"
-msgstr "בקרי SCSI"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "legacy devices only"
-msgstr "רק למכשירים ישנים"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "stable tested version"
-msgstr "גרסה יציבה שנבדקה"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "latest release"
-msgstr "הגרסה האחרונה"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner software for"
-msgstr "תוכנת סורק עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner driver for"
-msgstr "מנהל התקן לסורק עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SANE scanner driver for"
-msgstr "מנהל התקן SANE לסורק עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner plugin for Image Scan!"
-msgstr "תוסף סורק עבור Image Scan!"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! plugin for"
-msgstr "תוסף Image Scan! עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! frontend for"
-msgstr "ממשק Image Scan! עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Data files required by"
-msgstr "קבצי נתונים הנדרשים על ידי"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanners and multifunction printers"
-msgstr "סורקים ומדפסות רב-תכליתיות"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printers"
-msgstr "מדפסות רב-תכליתיות"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "flatbed and all-in-one scanners"
-msgstr "סורקים שטוחים והכל-באחד"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB and network scanners"
-msgstr "סורקי USB ורשת"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network and USB scanners"
-msgstr "סורקי רשת ו-USB"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "portable document scanner"
-msgstr "סורק מסמכים נייד"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "one-touch scanning"
-msgstr "סריקה בלחיצה אחת"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner panel button"
-msgstr "כפתור בלוח הסורק"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers, supplied by"
-msgstr "מדפסות, מסופקות על ידי"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "PPD files for"
-msgstr "קבצי PPD עבור"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Administration tool for managing"
-msgstr "כלי ניהול לניהול"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers on your network"
-msgstr "מדפסות ברשת שלך"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(proprietary)"
-msgstr "(קנייני)"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your Wi-Fi is already working, the built-in kernel driver is usually the "
-"best option. Install an alternative only if you have connection problems."
-msgstr ""
-"אם ה-Wi-Fi שלך כבר עובד, מנהל ההתקן המובנה בליבה הוא בדרך כלל האפשרות הטובה "
-"ביותר. התקן חלופה רק אם יש לך בעיות חיבור."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is "
-"only needed for very new or rare hardware."
-msgstr ""
-"מתאמי רשת קווית כמעט תמיד עובדים מיד. מנהל התקן נוסף נדרש רק לחומרה חדשה "
-"מאוד או נדירה."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
-"installing the firmware for your adapter may solve the problem."
-msgstr ""
-"חלק ממתאמי ה-Bluetooth זקוקים לקושחה נוספת כדי לפעול. אם הזיווג נכשל, התקנת "
-"הקושחה למתאם שלך עשויה לפתור את הבעיה."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Digital TV tuners usually need specific firmware. Without it the device "
-"won't be recognized by the system."
-msgstr ""
-"כרטיסי טלוויזיה דיגיטלית בדרך כלל זקוקים לקושחה ספציפית. בלעדיה המכשיר לא "
-"יזוהה על ידי המערכת."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most audio devices work with ALSA built into the kernel. Extra firmware is "
-"only needed for specific USB audio interfaces."
-msgstr ""
-"רוב מכשירי השמע עובדים עם ALSA המובנה בליבה. קושחה נוספת נדרשת רק לממשקי שמע "
-"USB ספציפיים."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or "
-"enable additional features."
-msgstr ""
-"רוב מצלמות האינטרנט עובדות אוטומטית. קושחה נוספת עשויה לשפר את איכות התמונה "
-"או לאפשר תכונות נוספות."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your touchscreen doesn't respond, installing the matching firmware "
-"usually fixes it."
-msgstr "אם המסך המגע שלך לא מגיב, התקנת הקושחה המתאימה בדרך כלל פותרת זאת."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Printer drivers let the system communicate with your model. If the printer "
-"was detected on your network or USB, installing the matching driver is "
-"recommended."
-msgstr ""
-"מנהלי התקנים למדפסות מאפשרים למערכת לתקשר עם הדגם שלך. אם המדפסת זוהתה ברשת "
-"או ב-USB, מומלץ להתקין את מנהל ההתקן המתאים."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"3D printer firmware enables communication between the slicer and the printer "
-"hardware."
-msgstr "קושחת מדפסת תלת-ממד מאפשרת תקשורת בין תוכנת החיתוך לחומרת המדפסת."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Scanner drivers (SANE backends) allow scanning applications to communicate "
-"with your scanner model."
-msgstr ""
-"מנהלי התקנים לסורקים (SANE backends) מאפשרים לתוכנות סריקה לתקשר עם דגם "
-"הסורק שלך."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional drivers and firmware for specialized hardware."
-msgstr "מנהלי התקנים וקושחה נוספים לחומרה מיוחדת."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Package"
-msgstr "חבילה"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected and installed"
-msgstr "זוהה והותקן"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Status"
-msgstr "סטטוס"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected — not yet installed"
-msgstr "זוהה — עדיין לא מותקן"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Available in repository"
-msgstr "זמין במאגר"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Built from the AUR"
-msgstr "נבנה מ-AUR"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Device"
-msgstr "מכשיר"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver"
-msgstr "מנהל התקן קנייני של NVIDIA"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver, X11 only"
-msgstr "מנהל התקן קנייני של NVIDIA, X11 בלבד"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "Virtual machine guest tools"
-msgstr "כלי אורח למכונה וירטואלית"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch to <b>{}</b>?"
-msgstr "להחליף ל-<b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install: {}"
-msgstr "להתקנה: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "A system reboot will be required for the change to take effect."
-msgstr "יש לאתחל את המערכת כדי שהשינוי ייכנס לתוקף."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} cannot be applied now:"
-msgstr "לא ניתן להחיל את {} כעת:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "New"
-msgstr "חדש"
-
-#: usr/share/big-driver-manager/ui/application.py
-msgid "Open on a page, such as video, wifi or kernel"
-msgstr "פתיחה בעמוד, כמו video, wifi או kernel"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No matching drivers"
-msgstr "אין מנהלי התקן תואמים"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No driver in this category matches the search."
-msgstr "אף מנהל התקן בקטגוריה זו אינו תואם לחיפוש."
+"חבילה זו אינה נמצאת במאגרים הרשמיים. היא תיבנה מה-AUR במחשב שלך, והבנייה "
+"יכולה להימשך מספר דקות. ההפצה אינה בודקת את החבילה."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "{} is already installed."
-msgstr "{} כבר מותקן."
+msgid ""
+"Your device already works with the built-in driver {}, which is the "
+"recommended option. Only install this third-party driver to work around a "
+"specific problem: it may conflict with the built-in one."
+msgstr ""
+"המכשיר שלך כבר עובד עם מנהל ההתקן המובנה {}, שהוא האפשרות המומלצת. כדאי "
+"להתקין את מנהל ההתקן הזה, של צד שלישי, רק כדי לעקוף בעיה ספציפית: הוא עלול "
+"להתנגש עם המובנה."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "unknown"
+msgstr "לא ידוע"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "{} driver"
-msgid_plural "{} drivers"
-msgstr[0] "{} מנהל התקן"
-msgstr[1] "{} מנהלי התקן"
-msgstr[2] "{} מנהלי התקן"
-msgstr[3] "{} מנהלי התקן"
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
@@ -2329,6 +429,15 @@ msgstr[3] "{} זוהו"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} מנהל התקן"
+msgstr[1] "{} מנהלי התקנים"
+msgstr[2] "{} מנהלי התקנים"
+msgstr[3] "{} מנהלי התקנים"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
 msgid "{} installed"
 msgid_plural "{} installed"
 msgstr[0] "{} מותקן"
@@ -2338,149 +447,901 @@ msgstr[3] "{} מותקנים"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "{} Mb/s"
-msgstr "{} Mb/s"
+msgid "{} is already installed."
+msgstr "{} כבר מותקן."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(print system integration)"
+msgstr "(אינטגרציה של מערכת הדפסה)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(printer communication)"
+msgstr "(תקשורת מדפסת)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(proprietary)"
+msgstr "(קנייני)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Administration tool for"
+msgstr "כלי ניהול עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth driver for"
+msgstr "מנהל התקן Bluetooth עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth firmware for"
+msgstr "קושחת Bluetooth עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS driver for"
+msgstr "מנהל התקן CUPS עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS wrapper for"
+msgstr "עטיפת CUPS עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Data files required by"
+msgstr "קבצי נתונים הנדרשים על ידי"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver for"
+msgstr "מנהל התקן עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver set (printing and scanning) for"
+msgstr "חבילת מנהלי התקנים (הדפסה וסריקה) עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware files for"
+msgstr "קבצי קושחה עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware for"
+msgstr "קושחה עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! frontend for"
+msgstr "ממשק Image Scan! עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! plugin for"
+msgstr "תוסף Image Scan! עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR and CUPS driver for"
+msgstr "מנהל התקן LPR ו-CUPS עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver and CUPS wrapper for"
+msgstr "מנהל התקן LPR ועטיפת CUPS עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver for"
+msgstr "מנהל התקן LPR עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "PPD files for"
+msgstr "קבצי PPD עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Printing driver for"
+msgstr "מנהל התקן להדפסה עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SANE scanner driver for"
+msgstr "מנהל התקן SANE לסורק עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SCSI controllers"
+msgstr "בקרי SCSI"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner driver for"
+msgstr "מנהל התקן לסורק עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner software for"
+msgstr "תוכנת סורק עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB MIDI interfaces"
+msgstr "ממשקי MIDI בחיבור USB"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB dual-band wireless adapters"
+msgstr "מתאמי USB אלחוטיים דו-פסיים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB tri-band wireless adapters"
+msgstr "מתאמי USB אלחוטיים תלת-פסיים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB wireless adapters"
+msgstr "מתאמי USB אלחוטיים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi chips"
+msgstr "שבבי Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi driver for"
+msgstr "מנהל התקן Wi-Fi עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi multifunction printer"
+msgstr "מדפסת רב-תכליתית אלחוטית (Wi-Fi)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wired network driver for"
+msgstr "מנהל התקן רשת קווית עבור"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color laser printer"
+msgstr "מדפסת לייזר צבעונית"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color multifunction printer"
+msgstr "מדפסת רב-תכליתית צבעונית"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "controller chips"
+msgstr "שבבי בקר"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) receivers"
+msgstr "מקלטי טלוויזיה דיגיטלית (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) tuners"
+msgstr "טיונרים של טלוויזיה דיגיטלית (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV tuner"
+msgstr "טיונר טלוויזיה דיגיטלית"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "משבית את xpad ואת מנהל ההתקן של Wi-Fi MT7612U"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "ink tank multifunction printer"
+msgstr "מדפסת רב-תכליתית עם מיכל דיו"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printer"
+msgstr "מדפסת הזרקת דיו"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printers"
+msgstr "מדפסות הזרקת דיו"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label and receipt printer"
+msgstr "מדפסת תוויות וקבלות"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label printer"
+msgstr "מדפסת תוויות"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printer"
+msgstr "מדפסת לייזר"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printers"
+msgstr "מדפסות לייזר"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "legacy devices only"
+msgstr "רק למכשירים ישנים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "multifunction printer"
+msgstr "מדפסת רב-תכליתית"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "network adapters"
+msgstr "מתאמי רשת"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "one-touch scanning"
+msgstr "סריקה בלחיצה אחת"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "printers on your network"
+msgstr "מדפסות ברשת שלך"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "scanner panel button"
+msgstr "כפתור בלוח הסורק"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "stable tested version"
+msgstr "גרסה יציבה שנבדקה"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "touchscreen controllers"
+msgstr "בקרי מסך מגע"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless adapters"
+msgstr "מתאמים אלחוטיים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless cards"
+msgstr "כרטיסים אלחוטיים"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless networking chips"
+msgstr "שבבי רשת אלחוטית"
+
+#: usr/share/big-driver-manager/ui/dialogs.py
+msgid "Cancel"
+msgstr "ביטול"
+
+#: usr/share/big-driver-manager/ui/dialogs.py
+msgid "OK"
+msgstr "אישור"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Close"
+msgstr "סגירה"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Don't alert for this device again"
+msgid_plural "Don't alert for these devices again"
+msgstr[0] "לא להתריע שוב על התקן זה"
+msgstr[1] "לא להתריע שוב על התקנים אלה"
+msgstr[2] "לא להתריע שוב על התקנים אלה"
+msgstr[3] "לא להתריע שוב על התקנים אלה"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Driver Manager"
+msgstr "מנהל ההתקנים"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Driver available"
+msgid_plural "Drivers available"
+msgstr[0] "מנהל התקן זמין"
+msgstr[1] "מנהלי התקנים זמינים"
+msgstr[2] "מנהלי התקנים זמינים"
+msgstr[3] "מנהלי התקנים זמינים"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Open Driver Manager"
+msgstr "פתיחת מנהל ההתקנים"
+
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Open Driver Manager to review and install this driver."
+msgid_plural "Open Driver Manager to review and install these drivers."
+msgstr[0] "יש לפתוח את מנהל ההתקנים כדי לבדוק את מנהל ההתקן הזה ולהתקין אותו."
+msgstr[1] ""
+"יש לפתוח את מנהל ההתקנים כדי לבדוק את מנהלי ההתקנים האלה ולהתקין אותם."
+msgstr[2] ""
+"יש לפתוח את מנהל ההתקנים כדי לבדוק את מנהלי ההתקנים האלה ולהתקין אותם."
+msgstr[3] ""
+"יש לפתוח את מנהל ההתקנים כדי לבדוק את מנהלי ההתקנים האלה ולהתקין אותם."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "A device lacks its firmware, which is available: {}"
+msgstr "להתקן חסרה הקושחה שלו, והיא זמינה: {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Already installed ({})"
+msgstr "כבר מותקנות ({})"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
-"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
-"administrator to finish."
+"Drivers allow each device, like your graphics card, Wi-Fi, or sound, to "
+"communicate with the system. If everything is already working, you probably "
+"don't need to change anything."
 msgstr ""
-"הגדרת מנהל ההתקן הגרפי נכשלה: יש להריץ 'big-drivers gpu configure' כמנהל כדי "
-"להשלים."
+"מנהלי התקנים מאפשרים לכל התקן, למשל כרטיס מסך, מתאם Wi-Fi או כרטיס קול, "
+"לתקשר עם המערכת. אם הכול כבר פועל, כנראה שאין צורך לשנות דבר."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Graphics driver setup"
-msgstr "הגדרת מנהל ההתקן הגרפי"
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Go to drivers"
+msgstr "מעבר למנהלי התקנים"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "pamac-installer was not found: install the pamac-gtk package."
-msgstr "pamac-installer לא נמצא: יש להתקין את החבילה pamac-gtk."
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Hardware detection failed. Check system logs for details."
+msgstr "זיהוי החומרה נכשל. פרטים ביומני המערכת."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Install All"
+msgstr "התקנת הכול"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Install Recommended Packages"
+msgstr "התקנת החבילות המומלצות"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Install all {} recommended"
+msgid_plural "Install all {} recommended"
+msgstr[0] "התקנת {} חבילה מומלצת"
+msgstr[1] "התקנת כל {} החבילות המומלצות"
+msgstr[2] "התקנת כל {} החבילות המומלצות"
+msgstr[3] "התקנת כל {} החבילות המומלצות"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Installing {} package"
+msgid_plural "Installing {} packages"
+msgstr[0] "התקנת {} חבילה"
+msgstr[1] "התקנת {} חבילות"
+msgstr[2] "התקנת {} חבילות"
+msgstr[3] "התקנת {} חבילות"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "Kernel {} is obsolete: it no longer receives security updates."
+msgstr "הליבה {} מיושנת: היא אינה מקבלת עוד עדכוני אבטחה."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Manage"
+msgstr "ניהול"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Package installation failed."
+msgstr "התקנת החבילה נכשלה."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Recommended for your hardware"
+msgstr "מומלץ עבור החומרה שלך"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "תיקון מנהל ההתקן"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "תיקון מנהל ההתקן נכשל."
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "תיקון מוצע לבעיה שזוהתה"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "The following packages will be installed:"
+msgstr "החבילות הבאות יותקנו:"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid ""
-"Continue in the Pamac window: it shows what will change and asks before "
-"changing anything."
-msgstr "יש להמשיך בחלון של Pamac: הוא מציג מה ישתנה ושואל לפני שמשהו משתנה."
-
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac did not apply the changes: they were cancelled in its window or failed "
-"there."
-msgstr "Pamac לא החיל את השינויים: הם בוטלו בחלון שלו או שנכשלו שם."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac installed or removed packages, but a later step failed: its window "
-"told which. What was installed may not work."
+"The kernel is the heart of your operating system. It controls your "
+"processor, memory, and all hardware. Most drivers already come built-in with "
+"the kernel."
 msgstr ""
-"Pamac התקין או הסיר חבילות, אך שלב מאוחר יותר נכשל: בחלון שלו הוצג איזה שלב. "
-"ייתכן שמה שהותקן לא יפעל."
+"הליבה היא לב מערכת ההפעלה. היא מנהלת את המעבד, הזיכרון וכל החומרה. רוב מנהלי "
+"ההתקנים כבר כלולים בליבה."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Pamac installed or removed packages, but a later step failed."
-msgstr "Pamac התקין או הסיר חבילות, אך שלב מאוחר יותר נכשל."
-
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "pamac-installer finished with exit code {}."
-msgstr "pamac-installer הסתיים עם קוד יציאה {}."
+msgid ""
+"The package database was last updated {} day ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgid_plural ""
+"The package database was last updated {} days ago. Update your system before "
+"installing drivers to avoid download failures and missing packages."
+msgstr[0] ""
+"מאגר החבילות עודכן לאחרונה לפני {} יום. יש לעדכן את המערכת לפני התקנת מנהלי "
+"התקנים כדי למנוע כשלים בהורדה וחבילות חסרות."
+msgstr[1] ""
+"מאגר החבילות עודכן לאחרונה לפני {} ימים. יש לעדכן את המערכת לפני התקנת מנהלי "
+"התקנים כדי למנוע כשלים בהורדה וחבילות חסרות."
+msgstr[2] ""
+"מאגר החבילות עודכן לאחרונה לפני {} יום. יש לעדכן את המערכת לפני התקנת מנהלי "
+"התקנים כדי למנוע כשלים בהורדה וחבילות חסרות."
+msgstr[3] ""
+"מאגר החבילות עודכן לאחרונה לפני {} ימים. יש לעדכן את המערכת לפני התקנת מנהלי "
+"התקנים כדי למנוע כשלים בהורדה וחבילות חסרות."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Still working..."
-msgstr "עדיין בעבודה..."
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "The recommended packages were installed."
+msgstr "החבילות המומלצות הותקנו."
 
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "חבילות מנהל התקן NVIDIA שחסרות במאגרים: {}"
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] "חבילת הגרפיקה המומלצת עבור חומרת {vendor} שלך מותקנת."
+msgstr[1] "כל {total} חבילות הגרפיקה המומלצות עבור חומרת {vendor} שלך מותקנות."
+msgstr[2] "כל {total} חבילות הגרפיקה המומלצות עבור חומרת {vendor} שלך מותקנות."
+msgstr[3] "כל {total} חבילות הגרפיקה המומלצות עבור חומרת {vendor} שלך מותקנות."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac מציג מה הן מחליפות ושואל לפני שמשהו משתנה."
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "ניסיון חוזר"
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Not compatible with your graphics card"
-msgstr "אינו תואם לכרטיס הגרפיקה שלך"
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What are drivers?"
+msgstr "מהם מנהלי התקנים?"
 
-#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What is the kernel?"
+msgstr "מהי ליבת מערכת ההפעלה?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "NVIDIA {} driver"
-msgstr "מנהל התקן NVIDIA {}"
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} מתוך {total} החבילות המומלצות אינה מותקנת."
+msgstr[1] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
+msgstr[2] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
+msgstr[3] "{missing} מתוך {total} החבילות המומלצות אינן מותקנות."
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{} has no driver loaded. A compatible driver is available: {}"
+msgstr "ל-{} לא נטען מנהל התקן. מנהל התקן תואם זמין: {}"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#, python-brace-format
+msgid "{} may need its driver, which is available: {}"
+msgstr "ייתכן ש-{} צריך את מנהל ההתקן שלו, שזמין: {}"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Installed Drivers"
+msgstr "מנהלי התקנים מותקנים"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Kernels"
+msgstr "ליבות"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Open Source"
+msgstr "קוד פתוח"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Proprietary"
+msgstr "קנייני"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Running"
+msgstr "פועלת"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Video / GPU"
+msgstr "גרפיקה / GPU"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} קטגוריה"
+msgstr[1] "{} קטגוריות"
+msgstr[2] "{} קטגוריות"
+msgstr[3] "{} קטגוריות"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} מנהל התקן מותקן"
+msgstr[1] "{} מנהלי התקנים מותקנים"
+msgstr[2] "{} מנהלי התקנים מותקנים"
+msgstr[3] "{} מנהלי התקנים מותקנים"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Always up to date with the newest features and hardware support."
+msgstr "תמיד מעודכנת עם התכונות החדשות ביותר ותמיכה בחומרה."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "At least one backup kernel must remain installed"
+msgstr "יש להשאיר לפחות ליבת גיבוי אחת מותקנת"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "In Use"
+msgstr "בשימוש"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Install kernel {}"
+msgstr "התקנת הליבה {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Installed Kernels"
+msgstr "ליבות מותקנות"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
+msgstr ""
+"הותקנה מחוץ למנהל החבילות. יש להסיר את הקבצים שלה מ-/boot ומ-/usr/lib/"
+"modules באותה דרך שבה הותקנה."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Kernel in use"
+msgstr "ליבה בשימוש"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Last backup"
+msgstr "ליבת הגיבוי האחרונה"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Latest features & drivers"
+msgstr "התכונות ומנהלי ההתקנים העדכניים ביותר"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "No longer receives security updates"
+msgstr "כבר לא מקבלת עדכוני אבטחה"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Not removable here"
+msgstr "לא ניתן להסיר כאן"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Obsolete Kernels: Removal Recommended"
+msgstr "ליבות מיושנות: מומלץ להסיר"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove All"
+msgstr "הסרת הכול"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove Obsolete Kernels"
+msgstr "הסרת ליבות מיושנות"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove all obsolete kernels"
+msgstr "הסרת כל הליבות המיושנות"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Remove kernel {}"
+msgstr "הסרת הליבה {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "הצגת {} ליבה זמינה"
+msgstr[1] "הצגת {} ליבות זמינות"
+msgstr[2] "הצגת {} ליבות זמינות"
+msgstr[3] "הצגת {} ליבות זמינות"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The following packages will be removed:"
+msgstr "החבילות הבאות יוסרו:"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "רשימת הליבות אינה מלאה: לא ניתן היה לקרוא את מאגרי החבילות."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were not removed."
+msgstr "הליבות המיושנות לא הוסרו."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were removed."
+msgstr "הליבות המיושנות הוסרו."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"This is your last backup kernel. If the running kernel fails, you will have "
+"no fallback."
+msgid_plural ""
+"These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback."
+msgstr[0] ""
+"זוהי ליבת הגיבוי האחרונה שלך. אם הליבה הפועלת תיכשל, לא תהיה ליבה חלופית."
+msgstr[1] ""
+"אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפועלת תיכשל, לא תהיה ליבה חלופית."
+msgstr[2] ""
+"אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפועלת תיכשל, לא תהיה ליבה חלופית."
+msgstr[3] ""
+"אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפועלת תיכשל, לא תהיה ליבה חלופית."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "What's new in Linux {}"
+msgstr "מה חדש ב-Linux {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB)."
+msgstr ""
+"הליבה הנוכחית שלך נשארת מותקנת; אפשר לבחור ביניהן בתפריט האתחול (GRUB)."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be installed yet"
+msgstr "לא ניתן עדיין להתקין את {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "לא ניתן להסיר את {}"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"גרסה מקדימה של גרסת הליבה הבאה, שפורסמה לבדיקה. ייתכנו בה באגים שהגרסה "
+"הסופית מתקנת; כדאי להשאיר ליבה יציבה מותקנת כדי לאתחל ממנה."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
+msgstr ""
+"תמיד מעודכנות עם התכונות האחרונות ותמיכה בחומרה. מתאימות למי שצריך את מנהלי "
+"ההתקנים החדשים ביותר."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
 msgstr ""
-"ליבה BigLinux (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang ThinLTO, "
-"תיקוני Intel)"
+"ליבת BigLinux (big-kernel), מותאמת למשחקים ולשימוש כללי (BORE, Clang "
+"ThinLTO, תיקוני Intel)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
+msgstr ""
+"בנויות להפקת אודיו/וידאו שדורשת תזמון מדויק. עלולות שלא להתאים למנהלי התקנים "
+"מסוימים (למשל NVIDIA). מיועדות למשתמשים מתקדמים בלבד."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
+msgstr ""
+"מיועדת להפקת אודיו/וידאו ולמשימות הדורשות תזמון מדויק. עלולה שלא להתאים "
+"למנהלי התקנים מסוימים (למשל NVIDIA). מומלצת רק למשתמשים מתקדמים."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
+msgstr ""
+"מתזמן EEVDF עם אופטימיזציות LTO, AutoFDO ו-Propeller. מצוין למשחקים ולתגובה "
+"מהירה של שולחן העבודה."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Gaming & performance optimized"
+msgstr "אופטימיזציה למשחקים וביצועים"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Installed from a package that the enabled repositories don't provide "
+"(community or self-built). It is updated by whoever provides the package, "
+"not by system updates."
+msgstr ""
+"הותקנה מחבילה שהמאגרים המופעלים אינם מספקים (מהקהילה או מבנייה עצמית). מי "
+"שמספק את החבילה מעדכן אותה, ולא עדכוני המערכת."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Installed manually, outside the package manager"
+msgstr "הותקנה ידנית, מחוץ למנהל החבילות"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "LTS: Long Term Support (Recommended)"
+msgstr "LTS: תמיכה ארוכת טווח (מומלץ)"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Local"
+msgstr "מקומית"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Low-latency, real-time"
+msgstr "השהיה נמוכה, זמן אמת"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Manual"
+msgstr "ידנית"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Official kernel.org kernel with Manjaro's configuration and patches, plus "
+"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
+"(Arrow Lake / Meteor Lake)."
+msgstr ""
+"ליבה רשמית מ-kernel.org עם התצורה והטלאים של Manjaro, בתוספת מתזמן BORE, "
+"בנייה עם Clang + ThinLTO ותיקונים למעבדי גרפיקה חדשים של Intel (Arrow Lake / "
+"Meteor Lake)."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Package from outside the official repositories"
+msgstr "חבילה שאינה מהמאגרים הרשמיים"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Performance optimized by CachyOS"
+msgstr "ביצועים מותאמים על ידי CachyOS"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr "גרסאות מקדימות של גרסת הליבה הבאה, לבדיקה. לא מומלצות לשימוש יומיומי."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Real-Time (Advanced)"
+msgstr "זמן אמת (מתקדם)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Receives security updates for years. Best choice for most users: reliable "
+"and well-tested."
+msgstr ""
+"מקבלת עדכוני אבטחה למשך שנים. הבחירה הטובה ביותר לרוב המשתמשים: אמינה ונבדקה "
+"היטב."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
+msgstr ""
+"מומלצות לרוב המשתמשים. ליבות אלו מקבלות עדכוני אבטחה במשך שנים ונבדקות "
+"בקפידה."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "גרסה מועמדת לבדיקה, עלולה להיות לא יציבה"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Stable, long-term support"
+msgstr "יציבה, תמיכה ארוכת טווח"
+
+#. Translators: a group of kernels
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Standard"
+msgstr "סטנדרטיות"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing"
+msgstr "בדיקה"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing (Release Candidates)"
+msgstr "בדיקה (גרסאות מועמדות)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
 "kernel."
 msgstr ""
-"ליבה BigLinux (big-kernel), מותאם למשחקים ולשימוש כללי (BORE, Clang ThinLTO, "
-"תיקוני Intel). הוא מותקן לצד הליבה הנוכחי שלך."
+"ליבת BigLinux (big-kernel), מותאמת למשחקים ולשימוש כללי (BORE, Clang "
+"ThinLTO, תיקוני Intel). היא מותקנת לצד הליבה הנוכחית שלך."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigLinux"
-msgstr "BigLinux"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"The latest official Mesa release, built by BigLinux with its own LLVM. New "
-"drivers sooner than the regular release, without extra patches."
+"This kernel was not installed by a package, so it can't be updated or "
+"removed here. Manage it the same way it was installed."
 msgstr ""
-"הגרסה הרשמית העדכנית ביותר של Mesa, שנבנתה על ידי BigLinux עם LLVM משלה. "
-"מנהלי התקנים חדשים מוקדם יותר מהגרסה הרגילה, ללא תיקונים נוספים."
+"ליבה זו לא הותקנה על ידי חבילה, ולכן לא ניתן לעדכן או להסיר אותה כאן. יש "
+"לנהל אותה באותה דרך שבה הותקנה."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
-"and “Yes”, type the password {} and choose “Reboot”."
+"Tuned for faster gaming and a more responsive desktop. Great for daily use "
+"if you want extra performance."
 msgstr ""
-"הפעל מחדש. במסך הכחול, לחץ על מקש כלשהו, בחר “Enroll MOK”, “Continue” "
-"ו-“Yes”, הקלד את הסיסמה {} ובחר “Reboot”."
+"מכוונת למשחקים מהירים יותר ולשולחן עבודה מגיב יותר. מצוינת לשימוש יומיומי "
+"למי שרוצה ביצועים נוספים."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enabling Secure Boot"
-msgstr "מפעיל את Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disabling Secure Boot"
-msgstr "משבית את Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Could not change the Secure Boot setup. Check the terminal output for "
-"details."
-msgstr "לא ניתן לשנות את הגדרת Secure Boot. בדוק את פלט הטרמינל לפרטים."
+"Tuned for gaming and desktop responsiveness. A good option for daily use "
+"with extra performance."
+msgstr ""
+"מותאמות למשחקים ולתגובתיות של שולחן העבודה. אפשרות טובה לשימוש יומיומי עם "
+"ביצועים משופרים."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "XanMod (Performance)"
+msgstr "XanMod (ביצועים)"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Please wait…"
+msgstr "נא להמתין…"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Technical details"
+msgstr "פרטים טכניים"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Terminal output"
+msgstr "פלט המסוף"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable"
-msgstr "הפעלה"
+msgid "Could not change the Secure Boot setup."
+msgstr "לא ניתן לשנות את הגדרת Secure Boot."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "השבתה"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disable Secure Boot?"
+msgstr "להשבית את Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disabling Secure Boot"
+msgstr "משבית את Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable"
+msgstr "הפעלה"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Enable Secure Boot?"
 msgstr "להפעיל את Secure Boot?"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disable Secure Boot?"
-msgstr "להשבית את Secure Boot?"
+msgid "Enabling Secure Boot"
+msgstr "מפעיל את Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"אף ליבה מותקנת אינה חתומה במפתח של BigLinux: כאשר Secure Boot פעיל, מחשב זה "
+"לא יעלה. יש להתקין את linux-big ולאחר מכן לפתוח שוב את הדף הזה."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "נותר שלב אחד, שמבוצע פעם אחת בלבד:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "רק לאחר מכן יש להפעיל את Secure Boot בהגדרות הקושחה."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+#, python-brace-format
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"יש להפעיל מחדש. במסך הכחול יש ללחוץ על מקש כלשהו, לבחור “Enroll MOK”, "
+"“Continue” ו-“Yes”, להקליד את הסיסמה {} ולבחור “Reboot”."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr "Secure Boot פעיל עם המפתח של BigLinux. נטענים רק מודולי ליבה חתומים."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr "Secure Boot הוגדר. יש להפעיל מחדש ולאשר את המפתח במסך הכחול."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
@@ -2488,23 +1349,21 @@ msgstr "הגדרת Secure Boot הוסרה."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This removes the BigLinux boot loaders.\n"
-"\n"
-"If Secure Boot is on, turn it off in the firmware settings before "
-"restarting, or the computer will not start."
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
 msgstr ""
-"פעולה זו מסירה את מנהלי האתחול של BigLinux.\n"
-"\n"
-"אם Secure Boot פעיל, כבה אותו בהגדרות הקושחה לפני ההפעלה מחדש, אחרת המחשב לא "
-"יאותחל."
+"הגדרת Secure Boot לא הושלמה: אם הוא יופעל, מחשב זה לא יעלה. יש להגדיר אותו "
+"שוב."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This installs the boot loaders signed with the BigLinux key. Your boot menu "
-"stays as it is."
-msgstr ""
-"פעולה זו מתקינה את מנהלי האתחול החתומים במפתח של BigLinux. תפריט האתחול שלך "
-"יישאר כפי שהוא."
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr "Secure Boot עם המפתח של BigLinux מותקן. אם המפתח עדיין לא אושר:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "הגדרה מחדש"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2516,14 +1375,19 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This computer's firmware does not accept boot loaders signed by Microsoft "
-"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
-"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
-"page again."
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
 msgstr ""
-"הקושחה של מחשב זה אינה מקבלת מנהלי אתחול שנחתמו על ידי Microsoft עבור מערכות "
-"אחרות, ש-Secure Boot עם המפתח של BigLinux זקוק להם. הפעל את “Allow Microsoft "
-"3rd Party UEFI CA” בהגדרות הקושחה, ולאחר מכן פתח דף זה שוב."
+"המפתח של BigLinux רשום. כדי לסיים, יש להפעיל את Secure Boot בהגדרות הקושחה "
+"(UEFI) של המחשב."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request the key again, then restart and confirm it."
+msgstr ""
+"המפתח של BigLinux אינו רשום: המסך הכחול דולג או שהבקשה אבדה. יש לבקש את "
+"הרישום שוב, ולאחר מכן להפעיל מחדש ולאשר את המפתח."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2535,18 +1399,34 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
-msgstr "Secure Boot פעיל עם המפתח של BigLinux. נטענים רק מודולי ליבה חתומים."
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"הקושחה של מחשב זה אינה מקבלת מנהלי אתחול שנחתמו על ידי Microsoft עבור מערכות "
+"אחרות, ש-Secure Boot עם המפתח של BigLinux זקוק להם. יש להפעיל את “Allow "
+"Microsoft 3rd Party UEFI CA” בהגדרות הקושחה, ולאחר מכן לפתוח שוב את הדף הזה."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
-"yet:"
-msgstr "Secure Boot עם המפתח של BigLinux מותקן. אם המפתח עדיין לא אושר:"
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"פעולה זו מתקינה את מנהלי האתחול החתומים במפתח של BigLinux. תפריט האתחול שלך "
+"יישאר כפי שהוא."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot"
-msgstr "Secure Boot"
+msgid ""
+"This removes the BigLinux boot loaders.\n"
+"\n"
+"If Secure Boot is on, turn it off in the firmware settings before "
+"restarting, or the computer will not start."
+msgstr ""
+"פעולה זו מסירה את מנהלי האתחול של BigLinux.\n"
+"\n"
+"אם Secure Boot פעיל, יש לכבות אותו בהגדרות הקושחה לפני ההפעלה מחדש, אחרת "
+"המחשב לא יעלה."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2558,88 +1438,416 @@ msgstr ""
 "BigLinux חתומים, ומודולים שנבנו מקומית עם DKMS אינם חתומים. גם מצב תרדמה "
 "אינו זמין."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit OpenGL: needed by Steam, Wine/Proton and older 32-bit games"
+msgstr "OpenGL 32 סיביות: דרוש ל-Steam, Wine/Proton ומשחקים ישנים ב-32 סיביות"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (AMD): needed by Steam, Wine/Proton and older games"
+msgstr "Vulkan 32 סיביות (AMD): דרוש ל-Steam, Wine/Proton ומשחקים ישנים יותר"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (Intel): needed by Steam, Wine/Proton and older games"
+msgstr "Vulkan 32 סיביות (Intel): דרוש ל-Steam, Wine/Proton ומשחקים ישנים יותר"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
-"this computer would not start. Install linux-big, then open this page again."
+"Built from Mesa's latest source code: the newest features, and the least "
+"tested. Only for advanced users."
 msgstr ""
-"אף ליבה מותקנת אינה חתומה במפתח של BigLinux: כאשר Secure Boot פעיל, מחשב זה "
-"לא יאותחל. התקן את linux-big, ולאחר מכן פתח דף זה שוב."
+"נבנתה מקוד המקור העדכני ביותר של Mesa: התכונות החדשות ביותר, והבדוקות פחות "
+"מכולן. רק למשתמשים מתקדמים."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Development"
+msgstr "גרסת פיתוח"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgctxt "software development"
+msgid "Development"
+msgstr "פיתוח"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"Secure Boot was not set up completely: with it on, this computer would not "
-"start. Set it up again."
+"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
+"install this if newer Mesa versions don't work with your hardware."
 msgstr ""
-"הגדרת Secure Boot לא הושלמה: אם הוא יופעל, מחשב זה לא יאותחל. הגדר אותו שוב."
+"לכרטיסי מסך ישנים מאוד התומכים רק ב-OpenGL 2.1 או מוקדם יותר. כדאי להתקין "
+"זאת רק אם גרסאות Mesa חדשות יותר לא עובדות עם החומרה שלך."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "GPU Compute (AI / ML)"
+msgstr "חישוב GPU (AI / ML)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Gaming & 3D Graphics"
+msgstr "משחקים וגרפיקה תלת-ממדית"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is not enrolled: the blue screen was skipped, or its "
-"request was lost. Request it again, then restart and confirm it."
+"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
+"and video calls smoother while reducing CPU and power usage."
 msgstr ""
-"המפתח של BigLinux אינו רשום: המסך הכחול דולג או שהבקשה אבדה. בקש אותו שוב, "
-"ולאחר מכן הפעל מחדש ואשר אותו."
+"פענוח וידאו מואץ בחומרה (VAAPI/VDPAU). משפר את ניגון הווידאו, הזרמות ושיחות "
+"וידאו תוך הפחתת שימוש במעבד ובצריכת חשמל."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "One step is left, done only once:"
-msgstr "נותר שלב אחד, שמבוצע פעם אחת בלבד:"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Legacy"
+msgstr "לחומרה ישנה"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr "רק לאחר מכן הפעל את Secure Boot בהגדרות הקושחה."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
-"settings (UEFI) to finish."
+"Modified version with gaming optimizations for extra performance. Reliable "
+"for most users but may rarely cause instabilities."
 msgstr ""
-"המפתח של BigLinux רשום. כדי לסיים, הפעל את Secure Boot בהגדרות הקושחה (UEFI) "
-"של המחשב."
+"גרסה מותאמת עם אופטימיזציות למשחקים לביצועים נוספים. אמינה לרוב המשתמשים אך "
+"עלולה לעיתים לגרום לאי יציבות."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Set up again"
-msgstr "הגדרה מחדש"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
+"download)"
+msgstr "NVIDIA CUDA Toolkit: מהדר וספריות לפיתוח תוכנות CUDA (הורדה גדולה)"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
-msgstr "Secure Boot הוגדר. הפעל מחדש ואשר את המפתח במסך הכחול."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Officially tested by the Mesa team. The safest and most reliable choice for "
+"everyday use, gaming, and video playback."
+msgstr ""
+"נבדקה רשמית על ידי צוות Mesa. הבחירה הבטוחה והאמינה ביותר לשימוש יומיומי, "
+"משחקים וניגון וידאו."
 
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Open-source Vulkan for NVIDIA (Nouveau): no proprietary driver needed"
+msgstr "Vulkan בקוד פתוח עבור NVIDIA (Nouveau): לא נדרש מנהל התקן קנייני"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for AMD: Blender, GIMP, Darktable"
+msgstr "OpenCL ל-AMD: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for Intel: Blender, GIMP, Darktable"
+msgstr "OpenCL ל-Intel: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for NVIDIA: Blender, GIMP, Darktable"
+msgstr "OpenCL ל-NVIDIA: Blender, GIMP, Darktable"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Performance"
+msgstr "ביצועים"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Stable"
+msgstr "יציבה"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"הגרסה הרשמית העדכנית ביותר של Mesa, שנבנתה על ידי BigLinux עם LLVM משלה. "
+"מנהלי התקנים חדשים מוקדם יותר מהגרסה הרגילה, ללא טלאים נוספים."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Tools for people who write programs. Running programs that use the GPU does "
+"not need them: the NVIDIA driver already includes CUDA support."
+msgstr ""
+"כלים למי שכותב תוכנות. אין בהם צורך כדי להריץ תוכנות שמשתמשות ב-GPU: מנהל "
+"ההתקן של NVIDIA כבר כולל תמיכה ב-CUDA."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
+msgstr "VAAPI עבור AMD ו-NVIDIA בקוד פתוח (Nouveau)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
+msgstr "VAAPI עבור Intel (Broadwell / Gen 8 ומעלה)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for NVIDIA proprietary driver"
+msgstr "VAAPI עבור מנהל ההתקן הקנייני של NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
+msgstr "VAAPI עבור Intel ישן יותר (Haswell עד Coffee Lake / Gen 4–9)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
+"Vulkan. Probably not needed."
+msgstr ""
+"VDPAU עבור AMD/NVIDIA בקוד פתוח: API ישן שמוחלף על ידי VAAPI ו-Vulkan. כנראה "
+"לא נדרש."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Video Playback"
+msgstr "ניגון וידאו"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
+"applications."
+msgstr ""
+"ספריות Vulkan ו-OpenGL החיוניות למשחקים, Steam, Wine/Proton ויישומי 3D."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for AMD Radeon GPUs"
+msgstr "Vulkan עבור כרטיסי מסך AMD Radeon"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for Intel GPUs"
+msgstr "Vulkan עבור כרטיסי מסך Intel"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Your graphics card can do more than display images: it can also help with "
+"heavy processing tasks. These libraries allow programs to use the GPU for "
+"things like artificial intelligence, video editing, 3D rendering, image "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"Blender, applying filters in GIMP or Darktable, generating images with "
+"Stable Diffusion, and running physics simulations."
+msgstr ""
+"כרטיס המסך שלך יכול לעשות יותר מהצגת תמונות: הוא גם יכול לעזור במשימות עיבוד "
+"כבדות. ספריות אלו מאפשרות לתוכנות להשתמש ב-GPU לדברים כמו בינה מלאכותית, "
+"עריכת וידאו, רינדור תלת-ממד, עיבוד תמונה וסימולציות מדעיות. דוגמאות: הפעלת "
+"עוזרי AI מקומיים (Ollama, LocalAI), תמלול שמע עם Whisper, רינדור סצנות תלת-"
+"ממד ב-Blender, החלת מסננים ב-GIMP או ב-Darktable, יצירת תמונות עם Stable "
+"Diffusion והפעלת סימולציות פיזיקליות."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> "
+"variant: the others will not improve performance and can make the system "
+"unstable."
+msgstr ""
+"<b>הערה:</b> מנהל ההתקן הקנייני של NVIDIA נמצא בשימוש. במקרה זה Mesa משמשת "
+"רק למשימות קטנות. מומלץ להישאר עם הגרסה ה<b>יציבה</b>: גרסאות אחרות לא ישפרו "
+"את הביצועים ועלולות לגרום לחוסר יציבות."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Active"
+msgstr "פעילה"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Additional drivers for special hardware configurations like virtual machines."
+msgstr "מנהלי התקנים נוספים לתצורות חומרה מיוחדות כמו מכונות וירטואליות."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "All recommended packages installed"
+msgstr "כל החבילות המומלצות מותקנות"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Already included in your Mesa version ({})"
+msgstr "כבר כלול בגרסת Mesa שלך ({})"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Change Graphics Driver"
+msgstr "החלפת מנהל ההתקן הגרפי"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Choose the Mesa variant to use. Only one can be active at a time."
+msgstr ""
+"יש לבחור באיזו גרסת Mesa להשתמש. רק גרסה אחת יכולה להיות פעילה בכל פעם."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Compatible"
+msgstr "תואם"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Detected graphics cards:"
+msgstr "כרטיסי מסך שזוהו:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Graphics Drivers"
+msgstr "מנהלי התקנים גרפיים"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Included"
+msgstr "כלול"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Latest NVIDIA driver: best performance and newest features"
+msgstr ""
+"מנהל ההתקן האחרון של NVIDIA: הביצועים הטובים ביותר והתכונות החדשות ביותר"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa Variant"
+msgstr "גרסת Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa driver"
+msgstr "מנהל התקן Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA Proprietary Driver"
+msgstr "מנהל התקן קנייני של NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA proprietary driver (not Mesa)"
+msgstr "מנהל התקן קנייני של NVIDIA (לא Mesa)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#: usr/share/big-driver-manager/ui/video_problem.py
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Not now"
-msgstr "לא עכשיו"
+msgid "No NVIDIA driver supports this graphics card."
+msgstr "אין מנהל התקן של NVIDIA שתומך בכרטיס המסך הזה."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repair driver"
-msgstr "תיקון מנהל ההתקן"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No Wayland support, no longer maintained"
+msgstr "אין תמיכה ב-Wayland, לא מתוחזק יותר"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No driver in use"
+msgstr "אין מנהל התקן בשימוש"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Not available in the enabled repositories. 32-bit (lib32) packages require "
+"the multilib repository."
+msgstr ""
+"לא זמין במאגרים הפעילים. חבילות 32 סיביות (lib32) דורשות את מאגר multilib."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not compatible with your graphics card"
+msgstr "אינו תואם לכרטיס המסך שלך"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Official closed-source driver with the best performance for gaming, AI, and "
+"professional workloads."
+msgstr ""
+"מנהל התקן רשמי בקוד סגור עם הביצועים הטובים ביותר למשחקים, AI ועומסי עבודה "
+"מקצועיים."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"On Linux, graphics drivers for AMD, Intel and NVIDIA (free software Nouveau) "
+"are built into a single project called <b>Mesa</b>. Below you can choose a "
+"Mesa variant and manage extra packages for gaming, video playback, compute "
+"and AI."
+msgstr ""
+"בלינוקס, מנהלי ההתקנים הגרפיים של AMD, Intel ו-NVIDIA (התוכנה החופשית "
+"Nouveau) משולבים בפרויקט אחד בשם <b>Mesa</b>. למטה אפשר לבחור גרסת Mesa "
+"ולנהל חבילות נוספות למשחקים, ניגון וידאו, חישוב ו-AI."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Only one version can be active at a time."
+msgstr "רק גרסה אחת יכולה להיות פעילה בכל פעם."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
+msgstr "תצוגה מותאמת למכונות וירטואליות (VirtualBox, VMware, QEMU/KVM)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Other Drivers"
+msgstr "מנהלי התקנים אחרים"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it."
+msgstr "Pamac מחליף את מנהל ההתקן הנוכחי באותה טרנזקציה ושואל לפני ההחלה."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr "Pamac מציג את החבילות שיוחלפו ושואל לפני שמשהו משתנה."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Some packages not installed"
+msgstr "חלק מהחבילות לא מותקנות"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch"
+msgstr "החלפה"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch NVIDIA Driver"
+msgstr "החלפת מנהל התקן NVIDIA"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}"
+msgstr "החלפה מ-{} ל-{}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}?"
+msgstr "להחליף מ-{} ל-{}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}"
+msgstr "מעבר ל-{}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}?"
+msgstr "לעבור ל-{}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "בוצע מעבר ל-{}."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switching to {}"
+msgstr "עובר ל-{}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "The switch to {} failed."
+msgstr "המעבר ל-{} נכשל."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Unavailable"
+msgstr "לא זמין"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
+"official proprietary driver for the best performance in gaming, AI and "
+"professional applications."
+msgstr ""
+"במחשב שלך יש כרטיס מסך <b>NVIDIA</b>. ניתן להתקין את מנהל ההתקן הקנייני "
+"הרשמי לביצועים מיטביים במשחקים, ב-AI וביישומים מקצועיים."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} cannot be applied now:"
+msgstr "לא ניתן להחיל את {} כעת:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} אינו ה-Mesa שבשימוש לאחר ההחלפה."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "A setting still turns NVIDIA mode setting off."
+msgstr "הגדרה מסוימת עדיין מכבה את ה-mode setting של NVIDIA."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver installed again. Restart the computer to try it."
+msgstr ""
+"מנהל ההתקן של NVIDIA הותקן מחדש. יש להפעיל מחדש את המחשב כדי לנסות אותו."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver repaired. Restart the computer to use it."
-msgstr "מנהל ההתקן של NVIDIA תוקן. הפעילו מחדש את המחשב כדי להשתמש בו."
+msgstr "מנהל ההתקן של NVIDIA תוקן. יש להפעיל מחדש את המחשב כדי להשתמש בו."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repairing the driver failed."
-msgstr "תיקון מנהל ההתקן נכשל."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "NVIDIA driver repaired"
-msgstr "מנהל ההתקן של NVIDIA תוקן"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart the computer to use it."
-msgstr "הפעילו מחדש את המחשב כדי להשתמש בו."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart now"
-msgstr "הפעלה מחדש כעת"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Later"
-msgstr "מאוחר יותר"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Could not restart"
-msgstr "לא ניתן להפעיל מחדש"
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the NVIDIA driver"
+msgstr "מתקן את מנהל ההתקן של NVIDIA"
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid ""
@@ -2649,135 +1857,227 @@ msgstr ""
 "חבילות מנהל ההתקן הותקנו, אבל מודול NVIDIA והספריות שלו עדיין בגרסאות שונות, "
 "או שקושחת ה-GPU שלו עדיין חסרה."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "No NVIDIA driver supports this video card."
-msgstr "אין מנהל התקן של NVIDIA שתומך בכרטיס המסך הזה."
-
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "Repairing the {}"
-msgstr "מתקן את {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "What the repair does"
-msgstr "מה התיקון עושה"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Checking the recommended driver…"
-msgstr "בודק את מנהל ההתקן המומלץ…"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Asks for the administrator password"
-msgstr "מבקש את סיסמת מנהל המערכת"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Pamac lists the packages before it changes the system."
-msgstr "Pamac מציג את החבילות לפני שהוא משנה את המערכת."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Ends with a restart"
-msgstr "מסתיים בהפעלה מחדש"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The driver starts working once the computer restarts."
-msgstr "מנהל ההתקן יתחיל לעבוד אחרי שהמחשב יופעל מחדש."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Installs the {}"
-msgstr "מתקין את {}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Recommended for {}"
-msgstr "מומלץ עבור {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Suggested fix for a detected problem"
-msgstr "תיקון מוצע לבעיה שזוהתה"
-
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "Turning NVIDIA mode setting on"
 msgstr "מפעיל את ה-mode setting של NVIDIA"
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "A setting still turns NVIDIA mode setting off."
-msgstr "הגדרה מסוימת עדיין מכבה את ה-mode setting של NVIDIA."
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Information"
+msgstr "מידע"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Comments out line {line} of {path}"
-msgstr "הופך את שורה {line} ב-{path} להערה"
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Warning"
+msgstr "אזהרה"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Remove {} from the boot options"
-msgstr "הסירו את {} מאפשרויות האתחול"
+#: usr/share/big-driver-manager/ui/window.py
+msgid "A system reboot is recommended to apply changes."
+msgstr "מומלץ לאתחל את המערכת כדי להחיל את השינויים."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The boot loader's settings hold it, which the repair cannot change."
-msgstr "זה נמצא בהגדרות מנהל האתחול, שהתיקון לא יכול לשנות."
+#: usr/share/big-driver-manager/ui/window.py
+msgid "About"
+msgstr "על אודות"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Application menu"
+msgstr "תפריט האפליקציה"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Categories"
+msgstr "קטגוריות"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Checking your system…"
+msgstr "בודק את המערכת שלך…"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Content"
+msgstr "תוכן"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detecting hardware and installed drivers."
+msgstr "מזהה את החומרה ואת מנהלי ההתקנים המותקנים."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detection Error"
+msgstr "שגיאת זיהוי"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "הסתרה"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Home"
+msgstr "בית"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgctxt "page name"
+msgid "Installed"
+msgstr "מותקנים"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Kernel"
+msgstr "ליבה"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Menu"
+msgstr "תפריט"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Show all drivers"
+msgstr "הצגת כל מנהלי ההתקנים"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "מציג את כל מנהלי ההתקנים, כולל אלה שאינם תואמים"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing drivers detected as compatible with your computer"
+msgstr "מציג מנהלי התקנים שזוהו כמתאימים למחשב שלך"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Video"
+msgstr "גרפיקה"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} אינו בין מנהלי ההתקנים שתוכנה זו מציעה."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "A package owns that file, so the repair leaves it."
 msgstr "הקובץ הזה שייך לחבילה, ולכן התיקון לא נוגע בו."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "{path} turns it off on line {line}"
-msgstr "{path} מכבה אותו בשורה {line}"
-
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "NVIDIA driver installed again. Restart the computer to try it."
-msgstr "מנהל ההתקן של NVIDIA הותקן מחדש. הפעילו מחדש את המחשב כדי לנסות אותו."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "The repositories did not list the driver's packages."
-msgstr "המאגרים לא הציגו את החבילות של מנהל ההתקן."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"The repositories have newer versions of {}: update the system first, then "
-"repair the driver."
-msgstr ""
-"במאגרים יש גרסאות חדשות יותר של {}: עדכנו קודם את המערכת ואז תקנו את מנהל "
-"ההתקן."
+msgid "Asks for the administrator password"
+msgstr "מבקש את סיסמת מנהל המערכת"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Don't show this at login again"
-msgstr "לא להציג זאת שוב בכניסה"
+msgid "Checking the recommended driver…"
+msgstr "בודק את מנהל ההתקן המומלץ…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Comments out line {line} of {path}"
+msgstr "הופך את שורה {line} ב-{path} להערה"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Could not check the recommended driver"
 msgstr "לא ניתן לבדוק את מנהל ההתקן המומלץ"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "לא ניתן להפעיל מחדש"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "לא להציג זאת שוב בכניסה"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "מסתיים בהפעלה מחדש"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Installs the {}"
+msgstr "מתקין את {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "מאוחר יותר"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "מנהל ההתקן של NVIDIA תוקן"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "לא עכשיו"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac מציג את החבילות לפני שהוא משנה את המערכת."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Recommended for {}"
+msgstr "מומלץ עבור {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Remove {} from the boot options"
+msgstr "יש להסיר את {} מאפשרויות האתחול"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "הפעלה מחדש כעת"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "יש להפעיל מחדש את המחשב כדי להשתמש בו."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid ""
+"The boot loader's settings turn it off, and the repair cannot change them."
+msgstr "זה נמצא בהגדרות מנהל האתחול, שהתיקון לא יכול לשנות."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "מנהל ההתקן יתחיל לעבוד אחרי שהמחשב יופעל מחדש."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr "ה-initramfs נבנה מחדש כדי שהאתחול הבא יקרא את השינוי."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"The kernel list is incomplete: the package repositories could not be read."
-msgstr "רשימת הליבות אינה מלאה: לא ניתן היה לקרוא את מאגרי החבילות."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "מה התיקון עושה"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "{path} turns it off on line {line}"
+msgstr "{path} מכבה אותו בשורה {line}"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Install drivers, kernels and Mesa versions"
+msgstr "התקנת מנהלי התקנים, ליבות וגרסאות Mesa"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
+"Finds the hardware in the computer and offers the driver packages it needs: "
+"graphics cards, Wi-Fi, Bluetooth, printers, scanners, TV tuners and more."
 msgstr ""
-"⚠ אלה ליבות הגיבוי האחרונות שלך. אם הליבה הפעילה תיכשל, לא יהיה לך גיבוי.\n"
-"\n"
-"החבילות הבאות יוסרו:"
+"מוצא את החומרה שבמחשב ומציע את חבילות מנהלי ההתקנים הדרושות לה: כרטיסי מסך, "
+"Wi-Fi, ‏Bluetooth, מדפסות, סורקים, מקלטי טלוויזיה ועוד."
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Hardware Management"
-msgstr "ניהול חומרה"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "What it does:"
+msgstr "מה התוכנה עושה:"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Driver and Kernel Manager"
-msgstr "מנהל דרייברים וליבה"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs the NVIDIA driver the card supports, and chooses which card a "
+"laptop with two of them uses"
+msgstr ""
+"מתקין את מנהל ההתקן של NVIDIA שהכרטיס תומך בו, ובוחר באיזה כרטיס ישתמש מחשב "
+"נייד שיש בו שניים"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "Manage hardware drivers and kernel settings"
-msgstr "ניהול דרייברי חומרה והגדרות ליבה"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs a kernel together with the driver modules the computer needs, and "
+"removes old kernels"
+msgstr "מתקין ליבה יחד עם מודולי מנהלי ההתקנים שהמחשב צריך, ומסיר ליבות ישנות"
 
-#: usr/share/applications/br.com.biglinux.drivermanager.desktop
-msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
-msgstr "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Changes the Mesa version used by AMD, Intel and open source NVIDIA graphics"
+msgstr ""
+"מחליף את גרסת Mesa שמשמשת כרטיסי AMD, ‏Intel ו-NVIDIA עם מנהל התקן בקוד פתוח"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Shows a login screen drawn in software when a graphics driver fails to start"
+msgstr "מציג מסך כניסה בעיבוד תוכנה כאשר מנהל התקן גרפי אינו עולה"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Pamac shows every package change and asks before applying it."
+msgstr "Pamac מציג כל שינוי בחבילות ושואל לפני שהוא מוחל."

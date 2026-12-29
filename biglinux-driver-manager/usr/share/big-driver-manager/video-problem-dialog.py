@@ -183,7 +183,7 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             return
         if driver is None:
             GLib.idle_add(
-                self._show_no_repair, _("No NVIDIA driver supports this video card.")
+                self._show_no_repair, _("No NVIDIA driver supports this graphics card.")
             )
         else:
             GLib.idle_add(self._show_driver_repair, driver, card)
@@ -228,8 +228,8 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             if source.path is None:
                 title = _("Remove {} from the boot options").format(source.text)
                 reason = _(
-                    "The boot loader's settings hold it, which the repair "
-                    "cannot change."
+                    "The boot loader's settings turn it off, and the repair cannot "
+                    "change them."
                 )
             elif source not in edited:
                 title = _("{path} turns it off on line {line}").format(

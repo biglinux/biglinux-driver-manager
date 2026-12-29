@@ -36,8 +36,8 @@ from ui.widgets import (
 
 AUR_NOTICE = _(
     "This package is not in the official repositories. It will be built "
-    "from the AUR on your computer, which can take several minutes and is "
-    "not reviewed by the distribution."
+    "from the AUR on your computer, which can take several minutes. The "
+    "distribution does not review it."
 )
 
 # From this many drivers on, the list is grouped by brand and can be searched.
@@ -292,9 +292,7 @@ class CategoryPage(BasePage):
 
     def _show_all_offer(self) -> Gtk.Box:
         offer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=24)
-        text = note(
-            _("No more automatically detected compatible drivers in this category.")
-        )
+        text = note(_("No other compatible drivers were detected in this category."))
         text.set_xalign(0.5)
         text.set_justify(Gtk.Justification.CENTER)
         offer.append(text)

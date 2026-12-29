@@ -209,9 +209,7 @@ def enable(operation: Operation) -> bool:
 def repair(operation: Operation) -> bool:
     """Run big-secureboot enable again, as root: it puts back what is missing
     and requests the key again when it was lost."""
-    return root_command.run(
-        operation, [PKEXEC, "/usr/bin/big-secureboot", "enable"], "Secure Boot"
-    )
+    return root_command.run(operation, [PKEXEC, "/usr/bin/big-secureboot", "enable"])
 
 
 def disable(operation: Operation) -> bool:

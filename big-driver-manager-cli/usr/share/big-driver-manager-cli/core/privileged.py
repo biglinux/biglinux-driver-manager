@@ -106,9 +106,7 @@ def elevate(argv: list[str]) -> int:
         )
         return term.EXIT_NOT_ROOT
     color = "always" if term.enabled() else "never"
-    term.show(
-        term.step(_("Administrator rights are needed; asking for the password..."))
-    )
+    term.show(term.step(_("Administrator rights are needed; asking for the password…")))
     try:
         os.execvp(PKEXEC, [PKEXEC, CLI_BIN, f"--color={color}", *argv])
     except OSError as error:

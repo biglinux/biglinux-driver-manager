@@ -43,7 +43,7 @@ from core.i18n import _
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
-    parser = verbs.add_parser("gpu", help=_("graphics drivers (replaces mhwd)"))
+    parser = verbs.add_parser("gpu", help=_("graphics drivers and GPU modes"))
     actions = parser.add_subparsers(dest="gpu_action", metavar=_("ACTION"))
 
     def target_options(sub: argparse.ArgumentParser) -> None:
@@ -97,7 +97,9 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
         sub.add_argument(
             "--nvidia-branch",
             choices=list(nvidia_branches.BRANCHES),
-            help=_("instead of the recommended NVIDIA driver (must drive the GPU)"),
+            help=_(
+                "instead of the recommended NVIDIA driver (must be able to drive the GPU)"
+            ),
         )
 
     actions.add_parser(
@@ -110,9 +112,7 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     # The package hook runs it inside the transaction, where no module loads.
     configure.add_argument("--no-load", action="store_true", help=argparse.SUPPRESS)
 
-    mode = actions.add_parser(
-        "mode", help=_("choose which GPU drives a hybrid machine")
-    )
+    mode = actions.add_parser("mode", help=_("choose which GPU a hybrid machine uses"))
     mode.add_argument("mode", choices=gpu_mode.MODES)
     mode.add_argument("--root", type=Path, help=_("target system (installer)"))
 

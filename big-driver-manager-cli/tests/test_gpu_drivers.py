@@ -1,4 +1,4 @@
-"""core.gpu_drivers: the interface's view of video drivers, without mhwd."""
+"""core.gpu_drivers: the interface's view of graphics drivers, without mhwd."""
 
 import json
 import subprocess
@@ -146,8 +146,8 @@ class TestActions(unittest.TestCase):
                 )
             return subprocess.CompletedProcess(command, pamac_code)
 
-        def run_as_root(_operation, command, name):
-            as_root.append((command, name))
+        def run_as_root(_operation, command):
+            as_root.append(command)
             return True
 
         operation = Operation(
@@ -196,9 +196,7 @@ class TestActions(unittest.TestCase):
                 "linux-big-nvidia-open",
             ],
         )
-        self.assertEqual(
-            as_root[0][0], ["pkexec", privileged.CLI_BIN, "gpu", "configure"]
-        )
+        self.assertEqual(as_root[0], ["pkexec", privileged.CLI_BIN, "gpu", "configure"])
         self.assertEqual(ended, (True, ""))
 
     def test_unapplied_pamac_skips_configure(self):
@@ -233,21 +231,15 @@ class TestActions(unittest.TestCase):
         self.assertIn("no NVIDIA GPU", failure)
 
     def test_live_media_keep_pacman(self):
-        _ = gpu_drivers._
-        name = _("NVIDIA {} driver").format("580xx")
-        for action, request, said in (
-            (
-                gpu_drivers.install_driver,
-                ["install", "--nvidia-branch", "580xx"],
-                _("Installing {}").format(name),
-            ),
-            (gpu_drivers.remove_driver, ["remove"], _("Removing {}").format(name)),
+        for action, request in (
+            (gpu_drivers.install_driver, ["install", "--nvidia-branch", "580xx"]),
+            (gpu_drivers.remove_driver, ["remove"]),
         ):
             commands, as_root, _ended = self._run(action, self.NVIDIA_580, live=True)
             with self.subTest(request=request):
                 self.assertEqual(commands, [])
                 command = ["pkexec", privileged.CLI_BIN, "gpu", *request]
-                self.assertEqual(as_root, [(command, said)])
+                self.assertEqual(as_root, [command])
 
     def test_drivers_have_names_people_read(self):
         _ = gpu_drivers._

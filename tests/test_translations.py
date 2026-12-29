@@ -29,6 +29,26 @@ def test_catalogs_are_complete_and_valid(domain):
     assert refused == []
 
 
+def test_templates_hold_the_texts_of_the_sources(tmp_path):
+    for directory in (*DOMAINS, "scripts"):
+        shutil.copytree(
+            ROOT / directory,
+            tmp_path / directory,
+            symlinks=True,
+            ignore=shutil.ignore_patterns("tests", "__pycache__", "*.po"),
+        )
+    # Without catalogs to merge into, the loop over them has nothing to do.
+    script = tmp_path / "scripts/update-translations.sh"
+    subprocess.run(["bash", "-O", "nullglob", script], check=True)
+    for domain in DOMAINS:
+        template = Path(domain, "locale", f"{domain}.pot")
+        kept, extracted = ROOT / template, tmp_path / template
+        for definitions, references in ((kept, extracted), (extracted, kept)):
+            subprocess.run(
+                ["msgcmp", "--use-untranslated", definitions, references], check=True
+            )
+
+
 def test_both_packages_have_the_same_languages():
     cli, interface = (
         {catalog.stem for catalog in (ROOT / domain / "locale").glob("*.po")}
