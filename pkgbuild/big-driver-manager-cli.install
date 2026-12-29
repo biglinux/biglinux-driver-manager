@@ -7,6 +7,14 @@ _build_cache() {
     fi
 }
 
+# A person's own runs cannot write the bytecode beside the modules and would
+# compile them again every time. Not shipped as files: the runs as root write
+# the same ones, which pacman would then refuse to overwrite.
+_compile() {
+    rm -rf /usr/share/big-driver-manager-cli/core/__pycache__ # of deleted modules too
+    python -m compileall -q /usr/share/big-driver-manager-cli/core
+}
+
 # big-driver-manager-gpu: before the display manager on every boot (replaces
 # nvidia-manager-verify). big-driver-manager-live: live media only, guarded by
 # its own conditions (replaces mhwd-live). big-driver-manager-display-check:
@@ -17,6 +25,7 @@ _units=(big-driver-manager-gpu.service big-driver-manager-live.service
 
 post_install() {
     _build_cache
+    _compile
     systemctl enable "${_units[@]}" 2>/dev/null || true
 }
 
@@ -24,6 +33,7 @@ post_install() {
 # one): an upgrade must not re-enable what an administrator disabled.
 post_upgrade() {
     _build_cache
+    _compile
 }
 
 # The GPU mode and nouveau fallback files are cleared by
@@ -33,5 +43,5 @@ pre_remove() {
 }
 
 post_remove() {
-    rm -rf /var/cache/big-driver-manager
+    rm -rf /var/cache/big-driver-manager /usr/share/big-driver-manager-cli
 }

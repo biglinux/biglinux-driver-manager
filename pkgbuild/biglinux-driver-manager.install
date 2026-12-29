@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Installation hooks for biglinux-driver-manager
+
+# The window runs as the person using it, who cannot write the bytecode beside
+# the modules and would compile them again at every start.
+post_install() {
+    python -m compileall -q /usr/share/big-driver-manager
+}
+
+post_upgrade() {
+    rm -rf /usr/share/big-driver-manager/{,ui/,utils/}__pycache__ # of deleted modules too
+    post_install
+}
+
+post_remove() {
+    rm -rf /usr/share/big-driver-manager
+}
