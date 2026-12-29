@@ -1,17 +1,5 @@
-"""``big-driver-manager-cli gpu ...``: graphics drivers without mhwd.
-
-detect     what display controllers, kernels and virtualization there are
-plan       what ``install`` would do (no root needed)
-install    install the drivers the machine needs: through Pamac on an
-           installed system, then ``configure``; with pacman on live media
-           and for the installer (--root, --pmconfig)
-remove     remove the NVIDIA proprietary driver through Pamac, then
-           ``configure``
-configure  make the system files match the installed driver (root)
-mode       hybrid | nvidia | integrated on an integrated + NVIDIA machine
-status     recorded mode and hardware
-boot       what runs before the display manager on every boot
-"""
+"""``big-driver-manager-cli gpu ...``: which owner answers each action, and
+which actions need root."""
 
 from __future__ import annotations
 
@@ -109,8 +97,9 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
         "configure",
         help=_("set up the system files for the installed graphics driver"),
     )
-    # The package hook runs it inside the transaction, where no module loads.
+    # The package hooks' own, inside the transaction, where no module loads.
     configure.add_argument("--no-load", action="store_true", help=argparse.SUPPRESS)
+    configure.add_argument("--guest-tools", action="store_true", help=argparse.SUPPRESS)
 
     mode = actions.add_parser("mode", help=_("choose which GPU a hybrid machine uses"))
     mode.add_argument("mode", choices=gpu_mode.MODES)
@@ -190,11 +179,12 @@ def _show_problem() -> int:
     return term.EXIT_OK
 
 
-def _configure(load: bool) -> int:
-    if not load and os.environ.get(gpu_install.SETUP_FOLLOWS):
+def _configure(args: argparse.Namespace) -> int:
+    from_hook = args.no_load or args.guest_tools
+    if from_hook and os.environ.get(gpu_install.SETUP_FOLLOWS):
         return term.EXIT_OK
     if (
-        not load
+        from_hook
         and running_system.in_chroot()
         and not running_system.HOST_LIVE_MARKER.exists()
     ):
@@ -205,7 +195,9 @@ def _configure(load: bool) -> int:
             term.info(_("Inside a chroot: the graphics settings stay as they are."))
         )
         return term.EXIT_OK
-    return gpu_setup.configure(load)
+    if args.guest_tools:
+        return gpu_setup.enable_guest_services()
+    return gpu_setup.configure(load=not args.no_load)
 
 
 # Started by units and by the repair, as root already.
@@ -252,7 +244,7 @@ def run(args: argparse.Namespace) -> int:
     if action == "install":
         return gpu_install.install_with_pacman(args)
     if action == "configure":
-        return _configure(load=not args.no_load)
+        return _configure(args)
     return gpu_setup.apply_mode(
         args.mode, target_root.target_root(args), running_system.LIVE_MARKER.exists()
     )

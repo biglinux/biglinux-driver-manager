@@ -39,7 +39,8 @@ installed kernel.
 ## Installing and removing
 
 On an installed system the packages go to Pamac in one transaction, as the person
-using it. The system files are written afterwards by `gpu configure`, as root.
+using it. A pacman hook writes the system files inside it, as root. `gpu install` then
+runs `gpu configure`, which also loads the driver.
 
 The install stops before anything changes when:
 
@@ -55,7 +56,8 @@ the dependencies nothing else uses, because a kernel can be one of them.
 
 `gpu configure` makes the files follow the packages. A pacman hook runs it whenever an
 NVIDIA driver is installed or removed, by whatever program. An upgrade leaves the files
-alone.
+alone. Another hook enables the services of a virtual machine's guest tools when they are
+installed.
 
 | File | Written for |
 |---|---|
@@ -63,6 +65,7 @@ alone.
 | `/etc/modprobe.d/big-driver-manager-nvidia-power.conf`, `/etc/udev/rules.d/80-big-driver-manager-nvidia-power.rules` | Letting the NVIDIA card of a laptop sleep, when the chip can |
 | `/etc/big-driver-manager/gpu-mode` | The mode of a laptop with two cards |
 | `/etc/modprobe.d/zz-big-driver-manager-gpu-mode.conf` | The `nvidia` and `integrated` modes |
+| `/etc/udev/rules.d/81-big-driver-manager-gpu-mode.rules` | The `integrated` mode |
 | `big-driver-manager` files of Xorg, LightDM, SDDM and GDM | The `nvidia` mode |
 
 Without an NVIDIA driver it removes these files and those mhwd's NVIDIA profiles left,
@@ -76,7 +79,11 @@ and rebuilds the initramfs if one of them was in it.
   on the discrete graphics card" use the NVIDIA one, which sleeps the rest of the time.
 - `nvidia`: the NVIDIA card stays awake and draws X11 sessions and the login screens of
   LightDM, SDDM and GDM. Wayland sessions do not change.
-- `integrated`: the NVIDIA modules never load.
+- `integrated`: the NVIDIA modules never load, and a udev rule lets the card power down.
+
+`nvidia` and `integrated` need the NVIDIA driver installed. Without it nouveau drives the
+card, as in `hybrid`. A file the mode lacks, such as that of a display manager installed
+later, is written at the next boot.
 
 `bdm.gpu=MODE` on the kernel command line asks for a mode on live media.
 `biglinux-gpu-manager` still works, as another name for this command.
@@ -97,7 +104,8 @@ itself fails in the first ten minutes.
 | Display manager | What happens |
 |---|---|
 | Plasma Login, SDDM, GDM, greetd | The login screen starts again drawn in software, and so does the session. The driver stays installed. A notice in the session offers the repair |
-| LightDM and others, with the NVIDIA driver | nouveau takes the card, for the next boots too. When the NVIDIA modules cannot be unloaded, the computer restarts once |
+| LightDM, with the NVIDIA driver | nouveau takes the card, for the next boots too. When the NVIDIA modules cannot be unloaded, the computer restarts once |
+| Others | Nothing: the system does not tell their login screen from a black one |
 
 The 470 driver has no Wayland support. On a system without an X11 session, nouveau is
 tried before software drawing.

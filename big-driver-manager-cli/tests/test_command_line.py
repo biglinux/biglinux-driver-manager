@@ -221,6 +221,15 @@ class TestPackageVerbs(unittest.TestCase):
         ):
             self.assertEqual(cli.main(["remove", "mesa"]), 1)
 
+    def test_unwritable_file_is_an_error_message(self):
+        full = OSError(28, "No space left on device", "/etc/modprobe.d/x.conf")
+        with (
+            patch.object(cli.gpu_cli, "run", side_effect=full),
+            redirect_stderr(io.StringIO()) as said,
+        ):
+            self.assertEqual(cli.main(["gpu", "status"]), term.EXIT_FAILED)
+        self.assertIn("/etc/modprobe.d/x.conf", said.getvalue())
+
     def test_live_root_requests_use_pacman(self):
         # Live media, as root: nobody there to answer Pamac.
         cases = {

@@ -9,7 +9,7 @@ nvidia      NVIDIA stays awake and is the Xorg primary GPU. On a laptop the
             done for the greeter (LightDM, SDDM, GDM) and for X11 sessions.
             Wayland sessions are not affected: the compositor already renders
             where it should.
-integrated  the NVIDIA modules never load: best battery life.
+integrated  the NVIDIA modules never load, and the card may power down.
 
 Only the deviations from the hybrid baseline are written; switching back to
 hybrid removes them. Ported from biglinux-gpu-manager (mhwd-biglinux), whose
@@ -35,6 +35,8 @@ MODE_MODPROBE = "etc/modprobe.d/zz-big-driver-manager-gpu-mode.conf"
 NVIDIA_PRIMARY_XORG = "etc/X11/xorg.conf.d/99-big-driver-manager-nvidia-primary.conf"
 LIGHTDM_DROPIN = "etc/lightdm/lightdm.conf.d/zz-big-driver-manager-prime.conf"
 SDDM_DROPIN = "etc/sddm.conf.d/zz-big-driver-manager-prime.conf"
+# 81-: after the power rules in core.gpu_plan, whose "on" at unbind it overrides
+INTEGRATED_POWER_UDEV = "etc/udev/rules.d/81-big-driver-manager-gpu-mode.rules"
 SESSION_AUTOSTART = "etc/xdg/autostart/big-driver-manager-prime.desktop"
 GDM_GREETER_AUTOSTART = (
     "usr/share/gdm/greeter/autostart/big-driver-manager-prime.desktop"
@@ -53,6 +55,14 @@ NVIDIA_MODE_MODPROBE_TEXT = (
 )
 INTEGRATED_MODE_MODPROBE_TEXT = (
     _HEADER.format(mode="integrated") + nvidia_branches.MODULES_BLOCKED
+)
+# The kernel keeps a PCI device without a driver at full power until its
+# power/control says "auto"; then the port above it can cut the power.
+INTEGRATED_POWER_UDEV_TEXT = _HEADER.format(mode="integrated") + "".join(
+    f'ACTION=="add|unbind", SUBSYSTEM=="pci", ATTR{{vendor}}=="0x10de", '
+    f'ATTR{{class}}=="{display_class}", TEST=="power/control", '
+    f'ATTR{{power/control}}="auto"\n'
+    for display_class in ("0x030000", "0x030200")
 )
 NVIDIA_PRIMARY_XORG_TEXT = (
     _HEADER.format(mode="nvidia")
@@ -95,7 +105,10 @@ _MODE_FILES: dict[str, dict[str, str]] = {
         SESSION_AUTOSTART: AUTOSTART_TEXT,
         GDM_GREETER_AUTOSTART: AUTOSTART_TEXT,
     },
-    "integrated": {MODE_MODPROBE: INTEGRATED_MODE_MODPROBE_TEXT},
+    "integrated": {
+        MODE_MODPROBE: INTEGRATED_MODE_MODPROBE_TEXT,
+        INTEGRATED_POWER_UDEV: INTEGRATED_POWER_UDEV_TEXT,
+    },
 }
 _ALL_FILES = {path for files in _MODE_FILES.values() for path in files}
 # Written only when that display manager is installed.
@@ -131,14 +144,29 @@ def read_mode(root: Path = Path("/")) -> str | None:
         try:
             value = in_root(root, relative, follow=True).read_text(encoding="utf-8")
             value = value.strip()
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             continue
         if value in MODES:
             return value
         # biglinux-gpu-manager numeric modes: 1-8 iGPU primary, 9-16 NVIDIA
-        if value.isdigit():
+        if value.isdecimal():
             return "nvidia" if 9 <= int(value) <= 16 else "hybrid"
     return None
+
+
+def _files(mode: str, root: Path) -> dict[str, str]:
+    """The files of *mode* for what *root* has installed."""
+    return {
+        relative: content
+        for relative, content in _MODE_FILES[mode].items()
+        if relative not in _DM_FILES or _present(root, _DM_FILES[relative])
+    }
+
+
+def is_complete(mode: str, root: Path = Path("/")) -> bool:
+    """Whether the recorded *mode* has all its files. A display manager installed
+    since needs one more, and biglinux-gpu-manager's record comes with none."""
+    return all((root / relative).exists() for relative in _files(mode, root))
 
 
 def apply_mode(
@@ -154,14 +182,8 @@ def apply_mode(
     if not pci.is_hybrid(devices):
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
-    wanted = _MODE_FILES[mode]
-    absent = {
-        relative for relative, marker in _DM_FILES.items() if not _present(root, marker)
-    }
-    change.removed = remove_files(root, sorted(_ALL_FILES - set(wanted)))
-    for relative, content in wanted.items():
-        if relative in absent:
-            continue
+    change.removed = remove_files(root, sorted(_ALL_FILES - set(_MODE_FILES[mode])))
+    for relative, content in _files(mode, root).items():
         target = in_root(root, relative)
         if is_written(target, content):
             continue
@@ -188,8 +210,6 @@ def apply_mode(
                     "its own"
                 )
             )
-    if change.needs_initramfs:
-        change.notes.append(_("the initramfs must be rebuilt (mkinitcpio -P)"))
     return change
 
 
@@ -204,7 +224,7 @@ def _lightdm_conf_sets_setup_script(root: Path) -> bool:
     """lightdm.conf, read after lightdm.conf.d, sets a seat's display-setup-script."""
     try:
         conf = in_root(root, "etc/lightdm/lightdm.conf", follow=True)
-        text = conf.read_text(encoding="utf-8")
+        text = conf.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
     section = ""
@@ -242,6 +262,6 @@ def requested_mode(cmdline: list[str]) -> str | None:
     value = asked("bdm.gpu", cmdline) or asked("bignvidia", cmdline)
     if value in MODES:
         return value
-    if value and value.isdigit() and 1 <= int(value) <= 16:
+    if value and value.isdecimal() and 1 <= int(value) <= 16:
         return "nvidia" if int(value) >= 9 else "hybrid"
     return None

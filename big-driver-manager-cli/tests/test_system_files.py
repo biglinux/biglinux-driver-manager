@@ -64,6 +64,18 @@ class TestWrite(unittest.TestCase):
             self.assertTrue(alive.exists())
             self.assertTrue(other.exists())
 
+    def test_staging_of_another_account_stays(self):
+        """Guards: security: root clears only what root left behind."""
+        with TemporaryDirectory() as t:
+            left = Path(t) / ".x.conf.999999999"
+            left.touch()
+            other_account = os.geteuid() + 1
+            with unittest.mock.patch.object(
+                system_files.os, "geteuid", return_value=other_account
+            ):
+                system_files.write_atomically(Path(t) / "x.conf", "new\n")
+            self.assertTrue(left.exists())
+
     def test_link_to_same_text_is_replaced(self):
         """Guards: regression: a link whose target in the running system held
         the same text was kept, though inside the root it reads another file."""

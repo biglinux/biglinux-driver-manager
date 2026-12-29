@@ -29,7 +29,7 @@ def rebuild(needed: bool, root: Path = Path("/"), failure: str | None = None) ->
         if needed:
             term.show_note(
                 _(
-                    "The initramfs of {} still holds the removed settings: "
+                    "The initramfs of {} still holds the old settings: "
                     "rebuild it there (mkinitcpio -P)."
                 ).format(root)
             )

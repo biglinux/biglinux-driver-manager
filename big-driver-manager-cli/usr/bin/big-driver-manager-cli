@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     except PrivilegedRequestError as error:
         term.show_error(str(error))
         return term.EXIT_USAGE
-    except CommandError as error:
+    except (CommandError, OSError) as error:
         term.show_error(str(error))
         return term.EXIT_FAILED
 

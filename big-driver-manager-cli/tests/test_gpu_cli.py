@@ -239,7 +239,11 @@ class TestPackageHook(unittest.TestCase):
         environment = transaction.call_args.kwargs["env"]
         self.assertEqual(environment[gpu_install.SETUP_FOLLOWS], "1")
         args = argparse.Namespace(
-            gpu_action="configure", no_load=True, root=None, pmconfig=None
+            gpu_action="configure",
+            no_load=True,
+            guest_tools=False,
+            root=None,
+            pmconfig=None,
         )
         with (
             patch.dict(os.environ, {gpu_install.SETUP_FOLLOWS: "1"}),
@@ -253,7 +257,11 @@ class TestPackageHook(unittest.TestCase):
         # An image build scans the build host's cards, not the target's; a
         # chroot opened from live media (the installer) runs on the target.
         args = argparse.Namespace(
-            gpu_action="configure", no_load=True, root=None, pmconfig=None
+            gpu_action="configure",
+            no_load=True,
+            guest_tools=False,
+            root=None,
+            pmconfig=None,
         )
         cases = (
             # chroot, host is live media, configured
@@ -276,3 +284,29 @@ class TestPackageHook(unittest.TestCase):
                     running_system.HOST_LIVE_MARKER.touch()
                 self.assertEqual(gpu_cli.run(args), 0)
             self.assertEqual(configure.called, configured)
+
+    def test_guest_tools_leave_the_driver_alone(self):
+        """A nouveau fallback stays until the driver itself changes."""
+        for chroot in (False, True):
+            args = argparse.Namespace(
+                gpu_action="configure",
+                no_load=False,
+                guest_tools=True,
+                root=None,
+                pmconfig=None,
+            )
+            with (
+                self.subTest(chroot=chroot),
+                patch.dict(os.environ, clear=False) as env,
+                patch.object(privileged, "is_root", return_value=True),
+                patch.object(running_system, "in_chroot", return_value=chroot),
+                patch.object(running_system, "HOST_LIVE_MARKER", Path("/nonexistent")),
+                patch.object(gpu_setup, "configure") as configure,
+                patch.object(
+                    gpu_setup, "enable_guest_services", return_value=0
+                ) as enable,
+            ):
+                env.pop(gpu_install.SETUP_FOLLOWS, None)
+                self.assertEqual(gpu_cli.run(args), 0)
+                configure.assert_not_called()
+                self.assertEqual(enable.called, not chroot)

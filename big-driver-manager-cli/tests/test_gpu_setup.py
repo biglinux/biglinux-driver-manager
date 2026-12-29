@@ -22,7 +22,15 @@ from core import (
     term,
 )
 from core.pci import PciDevice
-from gpu_fakes import ADA, CHIPS, HYBRID, INTEL, VGA, with_display_managers
+from gpu_fakes import (
+    ADA,
+    CHIPS,
+    HYBRID,
+    INTEL,
+    ON_NVIDIA,
+    VGA,
+    with_display_managers,
+)
 from package_fakes import installed_list, repository_list
 
 REPO = {
@@ -115,6 +123,11 @@ class TestSetUp(unittest.TestCase):
         with (
             patch.object(pci, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(term, "run_shown", return_value=True) as run,
+            patch.object(
+                pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
+            ),
             patch.object(gpu_mode, "apply_mode") as apply_mode,
         ):
             apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
@@ -135,11 +148,86 @@ class TestSetUp(unittest.TestCase):
         with (
             patch.object(pci, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(term, "run_shown", return_value=True) as run,
+            patch.object(
+                pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
+            ),
             patch.object(gpu_mode, "apply_mode") as apply_mode,
         ):
             apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
             gpu_setup.apply_mode("integrated", Path("/mnt"), live=False)
         self.assertNotIn("modprobe", [c.args[0][0] for c in run.call_args_list])
+
+    def test_modes_that_steer_nvidia_need_its_driver(self):
+        for mode, installed, code in (
+            ("nvidia", {"mesa"}, term.EXIT_USAGE),
+            ("integrated", {"mesa"}, term.EXIT_USAGE),
+            ("integrated", {"nvidia-580xx-utils"}, term.EXIT_OK),
+            ("hybrid", {"mesa"}, term.EXIT_OK),
+        ):
+            with (
+                self.subTest(mode=mode, installed=installed),
+                patch.object(pci, "scan_pci", return_value=HYBRID),
+                patch.object(
+                    pacman, "installed_versions", return_value=installed_list(installed)
+                ),
+                patch.object(term, "run_shown", return_value=True),
+                patch.object(
+                    gpu_mode, "apply_mode", return_value=gpu_mode.ModeChange(mode)
+                ) as apply_mode,
+            ):
+                self.assertEqual(gpu_setup.apply_mode(mode, Path("/"), live=True), code)
+                self.assertEqual(apply_mode.called, code == term.EXIT_OK)
+
+    def test_rebuild_owed_before_slow_commands(self):
+        """Guards: recovery: stopped while systemctl or modprobe runs, only the
+        mark says the initramfs is stale."""
+        change = gpu_mode.ModeChange(
+            "hybrid",
+            removed=[gpu_mode.MODE_MODPROBE],
+            services=["switcheroo-control.service"],
+        )
+        with (
+            TemporaryDirectory() as t,
+            patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
+            patch.object(pci, "scan_pci", return_value=HYBRID),
+            patch.object(gpu_mode, "apply_mode", return_value=change),
+            patch.object(term, "run_shown", side_effect=KeyboardInterrupt),
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                gpu_setup.apply_mode("hybrid", Path("/"), live=False)
+            self.assertTrue(initramfs.REBUILD_OWED.exists())
+
+    def test_full_disk_owes_the_initramfs(self):
+        """Guards: recovery: a file may have changed before the one that could
+        not be written, and only the mark says the initramfs is stale."""
+        full = OSError(28, "No space left on device", "/etc/modprobe.d/x.conf")
+        with (
+            patch.object(pci, "scan_pci", return_value=HYBRID),
+            patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
+            patch.object(
+                pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
+            ),
+            patch.object(gpu_mode, "apply_mode", side_effect=full),
+            patch.object(gpu_plan, "build_plan", return_value=gpu_plan.GpuPlan()),
+            patch.object(gpu_setup, "set_up", side_effect=full),
+            patch.object(term, "show_error") as show_error,
+        ):
+            for name, change in (
+                ("mode", lambda: gpu_setup.apply_mode("nvidia", Path("/"), live=False)),
+                ("configure", lambda: gpu_setup.configure(load=False)),
+            ):
+                with (
+                    self.subTest(name),
+                    TemporaryDirectory() as t,
+                    patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
+                ):
+                    self.assertEqual(change(), term.EXIT_FAILED)
+                    self.assertTrue(initramfs.REBUILD_OWED.exists())
+                    self.assertIn("No space left", show_error.call_args.args[0])
 
 
 class TestConfigure(unittest.TestCase):
@@ -358,6 +446,24 @@ class TestConfigure(unittest.TestCase):
             )
 
 
+class TestGuestServices(unittest.TestCase):
+    def test_services_follow_the_virtual_machine(self):
+        for kind, units in (
+            ("vmware", ["vmtoolsd.service"]),
+            ("kvm", ["qemu-guest-agent.service", "spice-vdagentd.socket"]),
+            ("microsoft", []),
+            (None, []),
+        ):
+            with (
+                self.subTest(kind),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "detect_virtualization", lambda k=kind: k),
+                patch.object(term, "run_shown", return_value=True) as run,
+            ):
+                self.assertEqual(gpu_setup.enable_guest_services(), 0)
+                self.assertEqual([c.args[0][-1] for c in run.call_args_list], units)
+
+
 class TestCleanUp(unittest.TestCase):
     def test_clean_up_removes_nvidia_files(self):
         with TemporaryDirectory() as t:
@@ -430,11 +536,14 @@ class TestCleanUp(unittest.TestCase):
                     "options nvidia_drm modeset=1\noptions snd_hda_intel power_save=1\n"
                 ),
             ),
-            ("etc/modules-load.d/mhwd-gpu.conf", "##\n \nnvidia\nnvidia-drm\n"),
+            (
+                "etc/modules-load.d/mhwd-gpu.conf",
+                "# módulos\r\n \nnvidia\nnvidia-drm\n",
+            ),
             ("etc/X11/mhwd.d/nvidia.conf", 'Section "Device"\n'),
         ):
             (root / relative).parent.mkdir(parents=True, exist_ok=True)
-            (root / relative).write_text(text)
+            (root / relative).write_bytes(text.encode("latin-1"))
         link = root / "etc/X11/xorg.conf.d/90-mhwd.conf"
         link.parent.mkdir(parents=True)
         link.symlink_to("/etc/X11/mhwd.d/nvidia.conf")
@@ -459,7 +568,7 @@ class TestCleanUp(unittest.TestCase):
                 ):
                     gpu_setup.clean_up_nvidia(root, installed)
                 modprobe = (root / "etc/modprobe.d/mhwd-gpu.conf").read_text()
-                modules = (root / "etc/modules-load.d/mhwd-gpu.conf").read_text()
+                modules = (root / "etc/modules-load.d/mhwd-gpu.conf").read_bytes()
                 gone = [
                     not (root / relative).exists()
                     and not (root / relative).is_symlink()
@@ -472,9 +581,10 @@ class TestCleanUp(unittest.TestCase):
                 with self.subTest(installed=sorted(installed)):
                     self.assertEqual(gone, [cleared] * 3)
                     self.assertEqual("nouveau" not in modprobe, cleared)
-                    self.assertEqual("nvidia" not in modules, cleared)
+                    self.assertEqual(b"nvidia" not in modules, cleared)
                     # What mhwd did not write, and its other profile, stay.
                     self.assertIn("options snd_hda_intel power_save=1", modprobe)
+                    self.assertIn("# módulos\r\n".encode("latin-1"), modules)
                     self.assertTrue(
                         (root / "var/lib/mhwd/local/pci/video-linux").is_dir()
                     )
@@ -577,6 +687,7 @@ class TestBoot(unittest.TestCase):
                     return_value=installed_list({"nvidia-utils"}),
                 ),
                 patch.object(gpu_mode, "read_mode", return_value=mode),
+                patch.object(gpu_mode, "is_complete", return_value=True),
                 patch.object(gpu_fallback, "verify_nvidia") as verify,
             ):
                 gpu_setup.boot()
@@ -596,6 +707,32 @@ class TestBoot(unittest.TestCase):
             ):
                 self.assertEqual(gpu_setup.boot(), 0)
             self.assertTrue(env.exists())
+
+    def test_boot_completes_the_recorded_mode(self):
+        for mode, complete, installed, applied in (
+            ("integrated", True, {"nvidia-utils"}, []),
+            ("integrated", False, {"nvidia-utils"}, ["integrated"]),
+            ("nvidia", False, {"nvidia-utils"}, ["nvidia"]),
+            ("nvidia", False, {"mesa"}, ["hybrid"]),
+        ):
+            with (
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(pci, "scan_pci", return_value=[INTEL, *ON_NVIDIA]),
+                patch.object(
+                    pacman, "installed_versions", return_value=installed_list(installed)
+                ) as asked,
+                patch.object(gpu_mode, "read_mode", return_value=mode),
+                patch.object(gpu_mode, "is_complete", return_value=complete),
+                patch.object(gpu_fallback, "hide_unused_nvidia_vulkan"),
+                patch.object(gpu_setup, "apply_mode", return_value=0) as apply_mode,
+            ):
+                self.assertEqual(gpu_setup.boot(), 0)
+            with self.subTest(mode=mode, complete=complete, installed=installed):
+                self.assertEqual(
+                    [c.args[0] for c in apply_mode.call_args_list], applied
+                )
+                # Every login waits for this unit.
+                self.assertEqual(asked.called, not complete)
 
     def test_boot_mode_request_honored_only_live(self):
         for live, expected in ((False, []), (True, ["nvidia"])):

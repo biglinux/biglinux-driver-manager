@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from core import display_guard, gpu_fallback, safe_video
+from core.gpu_plan import VM_GUESTS
+from core.nvidia_branches import BRANCHES
 
 ROOT = Path(__file__).resolve().parent.parent
 UNITS = ROOT / "usr/lib/systemd/system"
@@ -184,20 +186,32 @@ class TestCleanupOnRemoval(unittest.TestCase):
         self.assertTrue(os.access(ROOT / target, os.X_OK))
 
 
-class TestNvidiaHook(unittest.TestCase):
+class TestGraphicsHooks(unittest.TestCase):
     def test_driver_changes_set_up_the_files(self):
         hook = (HOOKS / "big-driver-manager-nvidia.hook").read_text()
         for line in (
-            "Type = Package",
-            "Operation = Install",
-            "Operation = Remove",
-            "Target = nvidia-utils",
             "When = PostTransaction",
             "Exec = /usr/bin/big-driver-manager-cli gpu configure --no-load",
         ):
             self.assertIn(line, hook)
         # An upgrade keeps the files and a persisted nouveau fallback.
         self.assertNotIn("Operation = Upgrade", hook)
+        self.assertIn("Operation = Remove", hook)
+        for branch in BRANCHES.values():
+            self.assertIn(f"Target = {branch.utils[0]}\n", hook)
+
+    def test_guest_tools_enable_their_services(self):
+        hook = (HOOKS / "big-driver-manager-guest-tools.hook").read_text()
+        self.assertIn("When = PostTransaction", hook)
+        self.assertIn(
+            "Exec = /usr/bin/big-driver-manager-cli gpu configure --guest-tools", hook
+        )
+        # An upgrade must not enable what an administrator disabled.
+        self.assertNotIn("Operation = Upgrade", hook)
+        # The X driver is the one guest package without a service.
+        packages = {p for names, _units in VM_GUESTS.values() for p in names}
+        for package in packages - {"xf86-input-vmmouse"}:
+            self.assertIn(f"Target = {package}\n", hook)
 
 
 class TestPolkit(unittest.TestCase):

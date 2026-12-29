@@ -15,6 +15,7 @@ from core import (
     gpu_setup,
     initramfs,
     mhwd_leftovers,
+    pacman,
     pci,
     running_system,
     system_files,
@@ -22,8 +23,12 @@ from core import (
 )
 from core.pci import PciDevice
 from gpu_fakes import HYBRID, INTEL, VGA
+from package_fakes import installed_list
 
-SHARE = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager-cli"
+CLEANUP = (
+    Path(__file__).resolve().parent.parent
+    / "usr/share/libalpm/scripts/big-driver-manager-cleanup"
+)
 
 
 class TestOwedRebuild(unittest.TestCase):
@@ -40,6 +45,11 @@ class TestOwedRebuild(unittest.TestCase):
                 ),
                 patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
                 patch.object(pci, "scan_pci", return_value=HYBRID),
+                patch.object(
+                    pacman,
+                    "installed_versions",
+                    return_value=installed_list({"nvidia-utils"}),
+                ),
                 patch.object(gpu_mode, "apply_mode", return_value=mode_file),
                 patch.object(gpu_mode, "clear_mode", return_value=mode_file),
                 patch.object(
@@ -71,6 +81,11 @@ class TestOwedRebuild(unittest.TestCase):
             TemporaryDirectory() as t,
             patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
             patch.object(pci, "scan_pci", return_value=HYBRID),
+            patch.object(
+                pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
+            ),
             patch.object(gpu_mode, "apply_mode", side_effect=changes),
             patch.object(term, "show"),
             patch.object(term, "show_error"),
@@ -195,8 +210,22 @@ class TestOwedRebuild(unittest.TestCase):
                 self.assertTrue(gpu_fallback.let_nvidia_try_again(Path("/")))
                 run.assert_called_once()
 
+    def test_uncleared_file_aborts_the_removal(self):
+        """Guards: recovery: a drop-in left behind would name a deleted script."""
+        with (
+            TemporaryDirectory() as t,
+            patch.object(sys, "path", list(sys.path)),
+            patch.object(gpu_mode, "clear_mode", side_effect=OSError("read-only")),
+            patch.object(gpu_fallback, "clear_persisted", return_value=[]) as fallback,
+            patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
+            patch.object(Path, "rmdir"),
+            self.assertRaises(SystemExit) as exit_,
+        ):
+            runpy.run_path(str(CLEANUP))
+        self.assertEqual(exit_.exception.code, 1)
+        fallback.assert_called_once()
+
     def test_removal_keeps_owed_rebuild_until_done(self):
-        script = SHARE.parent / "libalpm/scripts/big-driver-manager-cleanup"
         cases = (
             # owed before, live, mkinitcpio status, rebuilds, owed after
             (True, False, 1, True, True),
@@ -228,7 +257,7 @@ class TestOwedRebuild(unittest.TestCase):
                         run.side_effect = status
                     else:
                         run.return_value.returncode = status
-                    runpy.run_path(str(script))
+                    runpy.run_path(str(CLEANUP))
                 case = (owed_before, live, status)
                 self.assertEqual(exit_.exception.code, 0, case)
                 commands = [call.args[0] for call in run.call_args_list]

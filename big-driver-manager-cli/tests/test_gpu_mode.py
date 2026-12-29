@@ -1,5 +1,6 @@
 """core.gpu_mode: the files of each mode on a hybrid machine."""
 
+import subprocess
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -94,18 +95,31 @@ class TestModes(unittest.TestCase):
     def test_lightdm_override_of_mode_is_reported(self):
         # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
         for conf, reported in (
-            ("[Seat:*]\ndisplay-setup-script=/usr/bin/x\n", True),
+            ("# configuração\n[Seat:*]\ndisplay-setup-script=/usr/bin/x\n", True),
             ("[Seat:*]\n#display-setup-script=/usr/bin/x\n", False),
             ("[LightDM]\ndisplay-setup-script=/usr/bin/x\n", False),
         ):
             with TemporaryDirectory() as t:
                 root = Path(t)
                 with_display_managers(root, "lightdm")
-                (root / "etc/lightdm/lightdm.conf").write_text(conf)
+                (root / "etc/lightdm/lightdm.conf").write_text(conf, "latin-1")
                 change = gpu_mode.apply_mode("nvidia", HYBRID, root)
             self.assertEqual(
                 any("lightdm.conf sets" in n for n in change.notes), reported, conf
             )
+
+    def test_missing_file_leaves_mode_incomplete(self):
+        for mode, complete in (("nvidia", False), ("integrated", True)):
+            with TemporaryDirectory() as t, self.subTest(mode):
+                root = Path(t)
+                with_display_managers(root, "lightdm")
+                gpu_mode.apply_mode(mode, HYBRID, root)
+                self.assertTrue(gpu_mode.is_complete(mode, root))
+                with_display_managers(root, "sddm")
+                self.assertEqual(gpu_mode.is_complete(mode, root), complete)
+        with TemporaryDirectory() as t:
+            self.assertTrue(gpu_mode.is_complete("hybrid", Path(t)))
+            self.assertFalse(gpu_mode.is_complete("integrated", Path(t)))
 
     def test_back_to_hybrid_removes_every_override(self):
         with TemporaryDirectory() as t:
@@ -125,6 +139,32 @@ class TestModes(unittest.TestCase):
                 self.assertFalse((root / relative).exists(), relative)
             self.assertEqual(gpu_mode.read_mode(root), "hybrid")
             self.assertIn("switcheroo-control.service", change.services)
+
+    def test_unreadable_mode_file_counts_as_none(self):
+        for content in (b"\xff\xfe", "²".encode(), b"turbo"):
+            with TemporaryDirectory() as t, self.subTest(content):
+                mode = Path(t) / gpu_mode.MODE_FILE
+                mode.parent.mkdir(parents=True)
+                mode.write_bytes(content)
+                self.assertIsNone(gpu_mode.read_mode(Path(t)))
+
+    def test_integrated_lets_the_card_sleep(self):
+        """Guards: idle power: a card no driver holds stays fully on until the
+        rule lets it sleep, and only this mode leaves it without one."""
+        with TemporaryDirectory() as t:
+            root = Path(t)
+            gpu_mode.apply_mode("integrated", HYBRID, root)
+            rules = root / gpu_mode.INTEGRATED_POWER_UDEV
+            self.assertIn('ATTR{power/control}="auto"', rules.read_text())
+            verified = subprocess.run(
+                ["udevadm", "verify", "--no-summary", str(rules)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(verified.returncode, 0, verified.stderr)
+            gpu_mode.apply_mode("hybrid", HYBRID, root)
+            self.assertFalse(rules.exists())
 
     def test_integrated_blocks_every_nvidia_module(self):
         with TemporaryDirectory() as t:

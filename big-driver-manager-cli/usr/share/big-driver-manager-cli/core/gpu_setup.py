@@ -4,7 +4,7 @@ installed: after an install, from the package hook and on every boot."""
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from pathlib import Path
 
 from core import (
@@ -70,7 +70,7 @@ def set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
             gpu_fallback.verify_nvidia(branch.name)
         elif plan.declined:
             rebuilt = _hand_to_nouveau(plan.declined) and rebuilt
-    _enable_services(plan, root)
+    _enable_services(plan.services, root)
     # The package hook too, which loads nothing: the next login reads it. A
     # chroot's sessions are not this system's.
     if root == Path("/") and not running_system.in_chroot():
@@ -122,10 +122,10 @@ def _load_modules(commands: list[list[str]]) -> None:
             )
 
 
-def _enable_services(plan: gpu_plan.GpuPlan, root: Path) -> None:
+def _enable_services(units: Iterable[str], root: Path) -> None:
     # One unit at a time, and never fatal: a service missing from the
     # repositories must not cost the rest of the setup.
-    for unit in plan.services:
+    for unit in units:
         if not term.run_shown(
             gpu_plan.enable_units_command(
                 [unit], root, running_system.LIVE_MARKER.exists()
@@ -134,13 +134,42 @@ def _enable_services(plan: gpu_plan.GpuPlan, root: Path) -> None:
             term.show_note(_("{} could not be enabled").format(unit))
 
 
+def _cut_short(error: OSError, root: Path) -> int:
+    """A file could not be written or removed. Others may have changed before
+    it, and nothing in them tells that the initramfs is stale."""
+    term.show_error(str(error))
+    if root == Path("/") and not running_system.LIVE_MARKER.exists():
+        initramfs.owe_rebuild()
+    return term.EXIT_FAILED
+
+
+def _require_nvidia_driver(root: Path) -> None:
+    """Without it nouveau drives the card, and a mode that steers NVIDIA's
+    modules changes nothing."""
+    if not nvidia_branches.installed_branch(pacman.installed_versions(root)):
+        raise gpu_mode.GpuModeError(_("The NVIDIA proprietary driver is not installed"))
+
+
 def apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
     """``rebuild=False`` only marks the initramfs rebuild as owed."""
+    devices = pci.scan_pci()
     try:
-        change = gpu_mode.apply_mode(mode, pci.scan_pci(), root)
+        if mode != "hybrid" and pci.is_hybrid(devices):
+            _require_nvidia_driver(root)
+        change = gpu_mode.apply_mode(mode, devices, root)
     except gpu_mode.GpuModeError as error:
         term.show_error(str(error))
         return term.EXIT_USAGE
+    except CommandError as error:
+        term.show_error(str(error))
+        return term.EXIT_FAILED
+    except OSError as error:
+        return _cut_short(error, root)
+    # The live system boots the initramfs of its medium.
+    rebuild = rebuild and not (live and root == Path("/"))
+    if change.needs_initramfs and root == Path("/") and not live:
+        # Before what follows, which may be cut short.
+        initramfs.owe_rebuild()
     for path in change.written:
         term.show(term.info(_("Wrote {}").format(f"/{path}")))
     for path in change.removed:
@@ -151,16 +180,8 @@ def apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
         # Already loaded this boot (the live session installs and loads the
         # driver first): unload now, the blacklist takes over from here.
         term.run_shown(["modprobe", "-r", *nvidia_branches.KERNEL_MODULES])
-    # The live system boots an initramfs from the medium; another root is the
-    # installer's job.
-    if live or root != Path("/"):
-        if change.needs_initramfs:
-            term.show_note(_("The initramfs is not rebuilt here"))
-    elif rebuild:
-        if not initramfs.rebuild(change.needs_initramfs):
-            return term.EXIT_FAILED
-    elif change.needs_initramfs:
-        initramfs.owe_rebuild()
+    if rebuild and not initramfs.rebuild(change.needs_initramfs, root):
+        return term.EXIT_FAILED
     for note in change.notes:
         term.show_note(note)
     term.show_done(_("GPU mode: {}").format(term.bold(change.mode)))
@@ -170,6 +191,13 @@ def apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
 def configure(load: bool = True) -> int:
     """Make the system files match the installed packages: those of the
     installed NVIDIA branch, or none of NVIDIA's; then the plan's services."""
+    try:
+        return _configure(load)
+    except OSError as error:
+        return _cut_short(error, Path("/"))
+
+
+def _configure(load: bool) -> int:
     installed = pacman.installed_versions()
     branch = nvidia_branches.installed_branch(installed)
     if branch and not pci.nvidia_gpus(pci.scan_pci()):
@@ -195,21 +223,27 @@ def configure(load: bool = True) -> int:
         )
         return term.EXIT_FAILED
     if branch:
-        if not set_up(plan, Path("/"), load):
-            return term.EXIT_FAILED
-        term.show_done(_("Graphics drivers ready."))
-        return term.EXIT_OK
-    cleaned = clean_up_nvidia(Path("/"), installed)
-    if load:
-        # The plan recommends an NVIDIA branch nobody installed: its module
-        # stays out, the rest (Broadcom's wl) loads.
-        _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
-    _enable_services(plan, Path("/"))
-    if not cleaned:
+        ready = set_up(plan, Path("/"), load)
+    else:
+        ready = clean_up_nvidia(Path("/"), installed)
+        if load:
+            # The plan recommends an NVIDIA branch nobody installed: its module
+            # stays out, the rest (Broadcom's wl) loads.
+            _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
+        _enable_services(plan.services, Path("/"))
+    if not ready:
         return term.EXIT_FAILED
-    term.show_done(
-        _("No NVIDIA proprietary driver installed: its settings are removed.")
-    )
+    term.show_done(_("Graphics drivers ready."))
+    return term.EXIT_OK
+
+
+def enable_guest_services() -> int:
+    """Those of the guest tools for this kind of virtual machine, which their
+    packages leave off."""
+    kind = running_system.detect_virtualization()
+    if kind in gpu_plan.VM_GUESTS:
+        _packages, units = gpu_plan.VM_GUESTS[kind]
+        _enable_services(units, Path("/"))
     return term.EXIT_OK
 
 
@@ -242,27 +276,32 @@ def boot() -> int:
     in their mode."""
     live = running_system.LIVE_MARKER.exists()
     devices = pci.scan_pci()
-    # The proprietary driver is installed and allowed: it must have taken the
-    # card by now (modules-load.d, udev), or the display manager would start
-    # on a card nobody drives. Every login waits for this unit, so pacman is
-    # asked only about an NVIDIA card left without a driver.
-    integrated = gpu_mode.read_mode() == "integrated"
-    status, unread = term.EXIT_OK, None
-    if not integrated and gpu_fallback.undriven_nvidia(devices):
+    mode = gpu_mode.read_mode()
+    undriven = mode != "integrated" and gpu_fallback.undriven_nvidia(devices)
+    lacks_files = mode is not None and not gpu_mode.is_complete(mode)
+    status, branch, unread = term.EXIT_OK, None, None
+    # Every login waits for this unit, so pacman is asked only when the driver
+    # matters: an NVIDIA card without one, or a mode to finish.
+    if undriven or lacks_files:
         try:
             branch = nvidia_branches.installed_branch(pacman.installed_versions())
         except CommandError as error:
-            branch, unread = None, error
-        if branch:
-            gpu_fallback.verify_nvidia(branch)
-            devices = pci.scan_pci()
+            unread = error
+    if undriven and branch:
+        # Installed and allowed, it must have taken the card by now
+        # (modules-load.d, udev), or the display manager would start on a card
+        # nobody drives.
+        gpu_fallback.verify_nvidia(branch)
+        devices = pci.scan_pci()
     if pci.is_hybrid(devices):
         requested = gpu_mode.requested_mode(running_system.cmdline_args())
         if requested and live:
             status = apply_mode(requested, Path("/"), live)
-        elif gpu_mode.read_mode() is None:
-            # The unit's time limit would stop mkinitcpio halfway.
-            status = apply_mode("hybrid", Path("/"), live, rebuild=False)
+        elif mode is None or (lacks_files and not unread):
+            # The other modes need the driver. The unit's time limit would stop
+            # mkinitcpio halfway.
+            kept = mode if mode and branch else "hybrid"
+            status = apply_mode(kept, Path("/"), live, rebuild=False)
         # The mode may have unloaded the NVIDIA driver.
         devices = pci.scan_pci()
     gpu_fallback.hide_unused_nvidia_vulkan(devices)

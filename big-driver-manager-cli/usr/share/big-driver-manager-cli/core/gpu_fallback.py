@@ -216,13 +216,14 @@ def fall_back(reason: str) -> bool:
     term.show_error(
         _("{}: falling back to nouveau, the open source NVIDIA driver").format(reason)
     )
-    for cmd in fallback_commands(cmdline):
-        term.run_shown(cmd)
-    settle()
+    # Before the work: the boot unit's time limit may stop it halfway.
     try:
         record(reason)
     except OSError:
         pass
+    for cmd in fallback_commands(cmdline):
+        term.run_shown(cmd)
+    settle()
     return True
 
 
