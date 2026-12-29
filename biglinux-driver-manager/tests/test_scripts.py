@@ -526,14 +526,13 @@ class TestDriverDialog(unittest.TestCase):
         spec.loader.exec_module(dialog)
         argv = ["dialog", "usb", "1234", "abcd", "device-ids", "drv", "pkg", "Driver"]
         with tempfile.TemporaryDirectory() as config:
-            ignored = Path(config) / "big-driver-manager" / "ignored_devices.json"
-            ignored.parent.mkdir()
+            ignored = Path(config) / "ignored_devices.json"
             # A hand-edited list holding a non-string is refused, never fatal.
             for entries, shown in ((["1234:ABCD"], False), ([], True), ([1], True)):
                 ignored.write_text(json.dumps(entries), encoding="utf-8")
                 with (
                     self.subTest(entries=entries),
-                    patch.dict(os.environ, {"XDG_CONFIG_HOME": config}),
+                    patch.object(dialog, "_IGNORED_FILE", str(ignored)),
                     patch.object(sys, "argv", argv),
                     patch.object(dialog, "DriverDialog") as window,
                     self.assertRaises(SystemExit)

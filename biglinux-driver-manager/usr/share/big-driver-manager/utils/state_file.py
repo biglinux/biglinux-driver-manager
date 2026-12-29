@@ -1,7 +1,9 @@
 """Program state files (settings, the ignored devices), replaced whole."""
 
 import contextlib
+import json
 import os
+import sys
 import tempfile
 
 
@@ -24,3 +26,30 @@ def replace_file(path: str, text: str) -> None:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(tmp_path)
         raise
+
+
+def read_ignored(path: str) -> list[str]:
+    """What the person chose not to be told about again: a JSON list of names.
+    A file that holds anything else is reported and ignores nothing."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            entries = json.load(handle)
+        if not isinstance(entries, list) or not all(
+            isinstance(entry, str) for entry in entries
+        ):
+            raise ValueError("not a list of names")
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as error:
+        print(f"{path} not read: {error}", file=sys.stderr)
+        return []
+    return entries
+
+
+def add_ignored(path: str, name: str) -> None:
+    """Add *name* to the list; entries that cannot be read cannot be kept."""
+    entries = sorted({*read_ignored(path), name})
+    try:
+        replace_file(path, json.dumps(entries, indent=2))
+    except OSError as error:
+        print(f"{path} not saved: {error}", file=sys.stderr)

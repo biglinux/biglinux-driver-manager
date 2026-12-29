@@ -44,20 +44,11 @@ declare -A BLACKLIST_SET=()
 if [[ -f "$BLACKLIST_FILE" ]]; then
     while IFS= read -r entry; do
         [[ -n "$entry" ]] && BLACKLIST_SET["$entry"]=1
-    done < <(BLACKLIST_PATH="$BLACKLIST_FILE" "$PYTHON_BIN" -c '
-import json
-import os
+    done < <(PYTHONPATH="${BASH_SOURCE[0]%/*}" "$PYTHON_BIN" -c '
 import sys
-try:
-    with open(os.environ["BLACKLIST_PATH"], encoding="utf-8") as handle:
-        data = json.load(handle)
-    if isinstance(data, list):
-        for entry in data:
-            if isinstance(entry, str) and entry:
-                print(entry)
-except Exception:
-    sys.exit(0)
-' 2>/dev/null || true)
+from utils.state_file import read_ignored
+print(*read_ignored(sys.argv[1]), sep="\n")
+' "$BLACKLIST_FILE")
 fi
 
 # Collect present USB and PCI IDs, remembering which devices already have a

@@ -9,7 +9,6 @@ An NVIDIA problem names the driver recommended for the card and offers to
 install it, then to restart; the others open the Driver Manager's video page.
 """
 
-import json
 import os
 import subprocess
 import sys
@@ -21,6 +20,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 import core_path  # noqa: F401  # before anything from core
 from core import gpu, gpu_cli, gpu_fallback
+from core.constants import CONFIG_DIR
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import Adw, Gio, GLib, Gtk
 from ui import video_problem
@@ -28,34 +28,15 @@ from ui.base_page import PackageOperationMixin, present_message
 from ui.progress_dialog import ProgressDialog
 from utils.i18n import _
 from utils.session_launch import open_driver_manager
-from utils.state_file import replace_file
+from utils.state_file import add_ignored, read_ignored
 from utils.style_manager import StyleManager
 
 # The main window's ID, so the dock shows the Driver Manager's icon.
 _APP_ID = "br.com.biglinux.drivermanager"
 
 
-def _ignored_path() -> str:
-    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.join(config, "big-driver-manager", "ignored_video_problems.json")
-
-
-def _ignored() -> list[str]:
-    """The problems the person chose not to be shown at login again; the
-    Driver Manager's home page still shows them."""
-    try:
-        with open(_ignored_path(), encoding="utf-8") as handle:
-            data = json.load(handle)
-    except FileNotFoundError:
-        return []
-    except (OSError, ValueError) as error:
-        print(f"Ignored video problems not read: {error}", file=sys.stderr)
-        return []
-    return (
-        [entry for entry in data if isinstance(entry, str)]
-        if isinstance(data, list)
-        else []
-    )
+# The problems not shown at login again; the home page still shows them.
+_IGNORED_FILE = os.path.join(CONFIG_DIR, "ignored_video_problems.json")
 
 
 def _step_row(icon: str, title: str, subtitle: str) -> Adw.ActionRow:
@@ -351,13 +332,8 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         self._open.set_visible(False)
 
     def _on_close_request(self, _window: Gtk.Window) -> bool:
-        if self._dismiss.get_active() and self._problem not in _ignored():
-            try:
-                replace_file(
-                    _ignored_path(), json.dumps(sorted({*_ignored(), self._problem}))
-                )
-            except OSError as error:
-                print(f"Ignored video problems not saved: {error}", file=sys.stderr)
+        if self._dismiss.get_active():
+            add_ignored(_IGNORED_FILE, self._problem)
         return False
 
     def _on_open_manager(self, _button: Gtk.Button) -> None:
@@ -370,7 +346,7 @@ def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1] not in gpu_cli.PROBLEM_TEXT:
         print(f"Usage: {sys.argv[0]} PROBLEM", file=sys.stderr)
         sys.exit(1)
-    if sys.argv[1] in _ignored():
+    if sys.argv[1] in read_ignored(_IGNORED_FILE):
         return
     app = Adw.Application(application_id=_APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
     app.connect("startup", lambda _app: StyleManager.get_default().load_styles())
