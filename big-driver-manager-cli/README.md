@@ -74,13 +74,11 @@ big-drivers gpu install                 # the drivers this machine needs
 ## Usage
 
 The generic package verbs are for scripts and compatibility. They run Pamac
-as the calling user, which shows the transaction, asks and authenticates;
-`mhwd` runs as root, through pkexec when needed:
+as the calling user, which shows the transaction, asks and authenticates:
 
 ```bash
 big-driver-manager-cli install [--reinstall] -- PACKAGE...
 big-driver-manager-cli remove  [--recursive] -- PACKAGE...
-big-driver-manager-cli mhwd install|remove pci|usb CONFIG [--force]
 ```
 
 | Verb | Pamac |
@@ -105,7 +103,7 @@ with exit code `2` before running anything, as every request for Pamac does.
 Exit codes: `0` applied, `1` declined in Pamac or failed, `2` invalid
 request, `77` no root and no terminal to ask for the password in. Through
 pkexec, `126` means the password prompt was dismissed and `127` not
-authorized; `mhwd` returns its own.
+authorized.
 
 ## Mesa variants
 

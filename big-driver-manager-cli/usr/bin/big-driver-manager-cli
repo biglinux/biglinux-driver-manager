@@ -6,7 +6,7 @@ From a terminal, kernel, Mesa and graphics driver changes hand their packages
 to pamac as the calling user; a request that needs root asks for the password
 through pkexec itself. The graphical interface runs its root requests through
 pkexec, the live session and the installer directly as root. Every request is
-validated before pacman or mhwd runs.
+validated before anything runs.
 """
 
 import argparse
@@ -26,13 +26,10 @@ from core.constants import APP_NAME, APP_VERSION
 from core.i18n import _, use_for_argparse
 from core.kernel_manager import KernelManager
 from core.privileged import (
-    MHWD,
-    MHWD_BUSES,
     PrivilegedRequestError,
     cli_to_pacman,
     cli_to_pamac,
     is_root,
-    mhwd_args,
 )
 from core.subprocess_env import CommandError
 
@@ -118,13 +115,6 @@ def _parser(prog: str = "big-drivers") -> argparse.ArgumentParser:
     )
     remove.add_argument("packages", nargs="+", metavar=_("PACKAGE"))
 
-    mhwd = verbs.add_parser("mhwd", help=_("install or remove an mhwd configuration"))
-    mhwd.add_argument("action", choices=("install", "remove"))
-    mhwd.add_argument("bus", choices=MHWD_BUSES)
-    mhwd.add_argument("config")
-    mhwd.add_argument(
-        "--force", action="store_true", help=_("replace a conflicting configuration")
-    )
     return parser
 
 
@@ -158,9 +148,7 @@ def _flags(args: argparse.Namespace) -> list[str]:
 
 def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     """(True, Pamac's arguments) for a package request run as the user;
-    (False, argv) for what runs as root: mhwd, or pacman on live media."""
-    if args.verb == "mhwd":
-        return False, [MHWD, *mhwd_args(args.action, args.bus, args.config, args.force)]
+    (False, argv) for pacman, as root on live media."""
     if not is_root():
         return True, cli_to_pamac(args.verb, _flags(args), args.packages)
     # Validated first, so a bad name is reported as one even as root.
@@ -227,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
     try:
-        return _run(args, argv)
+        return _run(args)
     except PrivilegedRequestError as error:
         print(term.fail(str(error)), file=sys.stderr)
         return EXIT_USAGE
@@ -236,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
-def _run(args: argparse.Namespace, argv: list[str]) -> int:
+def _run(args: argparse.Namespace) -> int:
     if args.verb == "kernel":
         return kernel_cli.run(args)
     if args.verb == "gpu":
@@ -269,9 +257,7 @@ def _run(args: argparse.Namespace, argv: list[str]) -> int:
                 )
                 return 1
         return 0
-    if not is_root():
-        return kernel_cli.elevate(argv)
-    # mhwd's and pacman's output in plain English, for logs and the interface.
+    # pacman's output in plain English, for logs and the interface.
     env = {key: value for key, value in os.environ.items() if not key.startswith("LC_")}
     env.update(LANG="C", LC_ALL="C")
     sys.stdout.flush()

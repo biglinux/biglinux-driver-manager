@@ -20,13 +20,10 @@ CLI_BIN = (os.geteuid() != 0 and os.environ.get("BDM_CLI_BIN")) or (
 PKEXEC = "pkexec"
 PACMAN = "/usr/bin/pacman"
 PAMAC = "/usr/bin/pamac"
-MHWD = "/usr/bin/mhwd"
 
 # Package names as pacman accepts them. A leading "-" or "." is refused so a
 # name can never be read as an option.
 _PACKAGE_RE = re.compile(r"[A-Za-z0-9@_+][A-Za-z0-9@._+-]*")
-_MHWD_CONFIG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
-MHWD_BUSES = ("pci", "usb")
 
 # (verb, flags) -> Pamac arguments, run as the caller: Pamac shows the
 # transaction and asks. The package names follow. Pamac's remove takes what
@@ -82,20 +79,6 @@ def _form(
     if options is None:
         raise PrivilegedRequestError(f"unsupported request: {verb} {' '.join(flags)}")
     return options
-
-
-def mhwd_args(action: str, bus: str, config: str, force: bool = False) -> list[str]:
-    """mhwd arguments for installing or removing one configuration."""
-    if action not in ("install", "remove"):
-        raise PrivilegedRequestError(f"invalid mhwd action: {action!r}")
-    if bus not in MHWD_BUSES:
-        raise PrivilegedRequestError(f"invalid bus: {bus!r}")
-    if not _MHWD_CONFIG_RE.fullmatch(config):
-        raise PrivilegedRequestError(f"invalid mhwd configuration: {config!r}")
-    if force and action != "install":
-        raise PrivilegedRequestError("--force only applies to install")
-    args = ["-f"] if force else []
-    return [*args, "-i" if action == "install" else "-r", bus, config]
 
 
 def is_root() -> bool:

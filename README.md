@@ -134,7 +134,6 @@ positional arguments:
     mesa                switch between the Mesa variants (stable, big, tkg, amber)
     install             install packages from the repositories
     remove              remove packages
-    mhwd                install or remove an mhwd configuration
 ```
 
 ### Quick reference

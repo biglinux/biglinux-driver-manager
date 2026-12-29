@@ -12,7 +12,6 @@ from core.privileged import (
     PrivilegedRequestError,
     cli_command,
     cli_to_pamac,
-    mhwd_args,
 )
 
 # Each form of the install and remove verbs, and the Pamac arguments it runs.
@@ -90,30 +89,6 @@ class TestPamacForms(unittest.TestCase):
             cli_to_pamac("install", ["--recursive"], ["x"])
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("install", ["--overwrite-all"], ["x"])
-
-
-class TestMhwd(unittest.TestCase):
-    def test_arguments(self):
-        self.assertEqual(
-            mhwd_args("install", "pci", "video-nvidia"), ["-i", "pci", "video-nvidia"]
-        )
-        self.assertEqual(
-            mhwd_args("install", "pci", "video-nvidia", force=True),
-            ["-f", "-i", "pci", "video-nvidia"],
-        )
-        self.assertEqual(mhwd_args("remove", "usb", "x"), ["-r", "usb", "x"])
-
-    def test_invalid_requests(self):
-        for call in (
-            lambda: mhwd_args("purge", "pci", "x"),
-            lambda: mhwd_args("install", "isa", "x"),
-            lambda: mhwd_args("install", "pci", "x;reboot"),
-            lambda: mhwd_args("install", "pci", "-f"),
-            lambda: mhwd_args("install", "pci", "video-nvidia\n"),
-            lambda: mhwd_args("remove", "pci", "x", force=True),
-        ):
-            with self.assertRaises(PrivilegedRequestError):
-                call()
 
 
 class TestCommands(unittest.TestCase):

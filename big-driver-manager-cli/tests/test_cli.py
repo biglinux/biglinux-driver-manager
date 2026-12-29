@@ -186,7 +186,7 @@ class TestExecution(unittest.TestCase):
                     kernel,
                     other,
                 ]
-                manager.return_value.get_modules_for_remove.return_value = []
+                manager.return_value.installed_modules.return_value = []
                 manager.return_value.running_kernel_in.return_value = None
                 self.assertEqual(cli.main(argv), cli.EXIT_USAGE)
             confirm.assert_not_called()
@@ -293,26 +293,9 @@ class TestExecution(unittest.TestCase):
             pamac.assert_not_called()
             execve.assert_not_called()
 
-    def test_mhwd(self):
-        _, execve = self._run_as_root(
-            ["mhwd", "install", "pci", "video-nvidia", "--force"]
-        )
-        self.assertEqual(
-            execve.call_args.args[1],
-            ["/usr/bin/mhwd", "-f", "-i", "pci", "video-nvidia"],
-        )
-
     def test_invalid_request_never_executes(self):
         code, execve = self._run_as_root(["install", "--", "--root=/mnt"])
         self.assertEqual(code, cli.EXIT_USAGE)
-        execve.assert_not_called()
-
-    def test_not_root_refuses_without_executing(self):
-        with (
-            patch.object(cli, "is_root", return_value=False),
-            patch.object(cli.os, "execve") as execve,
-        ):
-            self.assertEqual(cli.main(["mhwd", "remove", "pci", "x"]), 77)
         execve.assert_not_called()
 
     def test_cascade_and_overwrite_are_gone(self):
@@ -348,7 +331,7 @@ class TestAsProcess(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, "needs an unprivileged user")
     def test_refuses_to_run_unprivileged(self):
-        result = self._run("mhwd", "remove", "pci", "x")
+        result = self._run("gpu", "enable-modeset")
         self.assertEqual(result.returncode, 77)
 
 
