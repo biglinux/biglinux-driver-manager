@@ -21,7 +21,7 @@ gi.require_version("Adw", "1")
 import core_path  # noqa: F401  # before anything from core
 from core import initramfs, nvidia_modeset, video_diagnosis
 from core.constants import CONFIG_DIR
-from core.gpu_drivers import GpuDriverManager, VideoDriver
+from core.gpu_drivers import VideoDriver
 from gi.repository import Adw, Gio, GLib, Gtk
 from ui import video_problem
 from ui.base_page import PackageOperationMixin, present_message
@@ -179,7 +179,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
             )
             return
         try:
-            driver = video_problem.repair_driver(GpuDriverManager())
+            driver = video_problem.recommended_driver()
             card = video_problem.card_name()
         except Exception as error:  # noqa: BLE001 - shown in the dialog that waits for it
             GLib.idle_add(self._show_driver, None, "", str(error))
@@ -311,12 +311,12 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         present_message(self, _("Could not restart"), error)
         return False
 
-    def _on_repair_done(self, success: bool, hint: str | None) -> None:
+    def _on_repair_done(self, success: bool, reason: str) -> None:
         self._report_operation_result(
             success,
             video_problem.success_text(self._problem),
             _("Repairing the driver failed."),
-            hint,
+            reason,
             reboot=False,
         )
         if not success:

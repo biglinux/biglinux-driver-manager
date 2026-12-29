@@ -14,6 +14,8 @@ import threading
 import gi
 
 gi.require_version("Gtk", "4.0")
+from core import secureboot
+from core.logging_config import get_logger
 from core.pacman import shared_lists
 from core.secureboot import (
     ACTIVE,
@@ -29,13 +31,15 @@ from core.secureboot import (
     SB_OFF,
     UNAVAILABLE,
     UNREPORTED,
-    SecureBootManager,
 )
+from core.subprocess_env import CommandError
 from gi.repository import GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER
 
 from ui.base_page import PackageOperationMixin, present_confirmation
+
+_logger = get_logger("SecureBootCard")
 
 
 def confirm_steps() -> str:
@@ -122,7 +126,6 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self.add_css_class("kernel-installed-card")
         self.set_margin_bottom(20)
         self.set_visible(False)
-        self.manager = SecureBootManager()
         self._state = UNAVAILABLE
 
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -168,8 +171,9 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
 
     def _read_state(self, then) -> None:
         try:
-            state = self.manager.current_state()
-        except Exception:  # noqa: BLE001 - never let the card break the kernel page
+            state = secureboot.current_state()
+        except CommandError as error:
+            _logger.warning("Secure Boot state unknown: %s", error)
             state = UNAVAILABLE
         GLib.idle_add(then or self._show_state, state)
 
@@ -246,24 +250,21 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         enabling = state in (OFF, FAILED, KEY_MISSING)
         title = _("Enabling Secure Boot") if enabling else _("Disabling Secure Boot")
         if state == OFF:
-            action = self.manager.enable
+            action = secureboot.enable
         elif enabling:
-            action = self.manager.repair
+            action = secureboot.repair
         else:
-            action = self.manager.disable
+            action = secureboot.disable
         self.start_package_operation(
-            self.manager,
-            title,
-            action,
-            functools.partial(self._on_done, enabling),
+            title, action, functools.partial(self._on_done, enabling)
         )
 
-    def _on_done(self, enabling: bool, success: bool, hint: str | None) -> None:
+    def _on_done(self, enabling: bool, success: bool, reason: str) -> None:
         shared_lists().refresh()
         if enabling and success:
             # Pamac reports success even when the install script's
             # "enable" failed: only the state says the restart is safe.
-            self.refresh(functools.partial(self._report_enabled, hint))
+            self.refresh(functools.partial(self._report_enabled, reason))
             return
         self._report_operation_result(
             success,
@@ -272,12 +273,12 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),
-            hint,
+            reason,
             reboot=False,
         )
         self.refresh()
 
-    def _report_enabled(self, hint: str | None, state: str) -> bool:
+    def _report_enabled(self, reason: str, state: str) -> bool:
         # With the key already enrolled there is no blue screen: what is left
         # is what the card says for that state. A big-secureboot that records
         # nothing cannot say whether its setup worked: no restart is promised.
@@ -296,7 +297,7 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
                 "Could not change the Secure Boot setup. Check the terminal "
                 "output for details."
             ),
-            hint,
+            reason,
             reboot=state in (PENDING, SB_OFF),
         )
         return self._show_state(state)

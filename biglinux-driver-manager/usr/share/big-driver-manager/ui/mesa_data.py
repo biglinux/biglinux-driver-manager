@@ -4,9 +4,9 @@ Mesa / Video driver data definitions and utility functions.
 Extracted from mesa_page.py to keep the UI module focused on presentation.
 """
 
-import re
 from collections.abc import Collection
 
+from core.graphics_cards import GraphicsCard, intel_generation
 from utils.i18n import _, pgettext
 
 # Human-readable names and descriptions for Mesa driver variants
@@ -360,88 +360,11 @@ def _visible_mesa_variants(
 _NVIDIA_PROPRIETARY_ONLY = frozenset({"libva-nvidia-driver", "cuda", "opencl-nvidia"})
 
 
-# lspci names of the first Core generations carry no model number
-_CORE_GENERATION_RE = re.compile(r"\b(\d)(?:st|nd|rd|th) gen(?:eration)? core\b")
-_CORE_GENERATION_TO_GPU = {2: 6, 3: 7, 4: 7, 5: 8}
-
-
-def _intel_gen_from_name(gpu_name: str) -> int:
-    """Estimate the Intel GPU generation from its lspci name.
-
-    6 = Sandy Bridge, 7 = Ivy Bridge / Haswell, 8 = Broadwell,
-    9 = Skylake / Kaby Lake / Coffee Lake, 11 = Ice Lake,
-    12 = Tiger Lake and newer, Xe and Arc. 0 when unrecognized.
-    """
-    low = gpu_name.lower()
-
-    m = _CORE_GENERATION_RE.search(low)
-    if m:
-        return _CORE_GENERATION_TO_GPU.get(int(m.group(1)), 0)
-
-    # Arc discrete GPUs and Xe branding (a word: "Xeon" is not Xe)
-    if "arc " in low or re.search(r"\bxe\b", low):
-        return 12
-
-    # UHD Graphics 7xx → Alder Lake / Raptor Lake (Gen 12)
-    m = re.search(r"uhd\s+graphics\s+(\d+)", low)
-    if m:
-        num = int(m.group(1))
-        if num >= 700:
-            return 12
-        # UHD 6xx → Coffee Lake / Comet Lake (Gen 9.5)
-        return 9
-
-    # Iris Pro 5200 is Haswell, 6200 Broadwell, 580 Skylake
-    m = re.search(r"iris pro(?: graphics)?\s+p?(\d+)", low)
-    if m:
-        num = int(m.group(1))
-        if num >= 6000:
-            return 8
-        if num >= 5000:
-            return 7
-        return 9
-
-    # Iris Plus, and an Iris Pro named without its model number
-    if "iris plus" in low or "iris pro" in low:
-        # Iris Plus G1/G4/G7 → Ice Lake (Gen 11)
-        if re.search(r"iris plus\s+g[147]", low):
-            return 11
-        # Iris Plus 6xx → Kaby Lake / Coffee Lake (Gen 9.5)
-        m2 = re.search(r"iris plus\s+(\d+)", low)
-        if m2:
-            num = int(m2.group(1))
-            if num >= 640:
-                return 9
-            return 8
-        return 9
-
-    # HD Graphics with a number
-    m = re.search(r"hd\s+graphics\s+(\d+)", low)
-    if m:
-        num = int(m.group(1))
-        if num >= 5300:
-            return 8  # Broadwell
-        if num >= 4000:
-            return 7  # Haswell / Ivy Bridge
-        if num >= 2000:
-            return 6  # Sandy Bridge
-        # 3-digit low (510, 530, 610, 630) = Skylake+ Gen 9
-        if 500 <= num <= 699:
-            return 9
-        return 6
-
-    return 0
-
-
-def _intel_generations(gpu_info: dict | None) -> frozenset[int]:
-    """The generations of the Intel GPUs detected; none when one of them is
-    unknown, as a rule for the others could hide what that one needs."""
-    gens = [
-        gpu["intel_gen"]
-        for gpu in (gpu_info or {}).get("gpus", [])
-        if "intel_gen" in gpu
-    ]
-    return frozenset() if 0 in gens else frozenset(gens)
+def _intel_generations(cards: list[GraphicsCard]) -> frozenset[int]:
+    """The generations of the Intel cards; none when one of them is unknown, as
+    a rule for the others could hide what that one needs."""
+    found = {intel_generation(c.device) for c in cards if c.vendor == "intel"}
+    return frozenset() if 0 in found else frozenset(found)
 
 
 def _package_applies(

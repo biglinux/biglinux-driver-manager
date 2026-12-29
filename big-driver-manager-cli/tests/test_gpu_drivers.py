@@ -1,12 +1,24 @@
 """core.gpu_drivers: the interface's view of video drivers, without mhwd."""
 
+import json
+import subprocess
 import unittest
+from functools import partial
 from pathlib import Path
-from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
-from core import gpu_drivers, kernel_packages, running_system
-from core.gpu_drivers import GpuDriverManager, VideoDriver, list_video_drivers
+from core import (
+    gpu_drivers,
+    kernel_packages,
+    pamac_window,
+    privileged,
+    root_command,
+    running_system,
+)
+from core.gpu_drivers import VideoDriver, list_video_drivers
 from core.nvidia_branches import NvidiaChip
+from core.operation import Operation
 from core.pci import PciDevice
 from core.subprocess_env import CommandError
 from package_fakes import installed_list
@@ -91,13 +103,30 @@ PLAN = {
 PRESENT = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime"}
 
 
+class TestCompiledModule(unittest.TestCase):
+    def test_one_kernel_without_the_module_compiles_it(self):
+        repositories = {"linux-big-nvidia-580xx", "linux612-nvidia-580xx-open"}
+        for kernels, compiled in (
+            (["linux-big"], False),
+            (["linux-big", "linux612"], True),
+        ):
+            with self.subTest(kernels=kernels):
+                self.assertIs(
+                    gpu_drivers.compiles_module("nvidia-580xx", kernels, repositories),
+                    compiled,
+                )
+
+
 class TestActions(unittest.TestCase):
     """The interface's video actions: one Pamac transaction from the command
     line's plan, then ``gpu configure`` as root."""
 
+    NVIDIA = VideoDriver(name="video-nvidia", branch="current")
+    NVIDIA_580 = VideoDriver(name="video-nvidia-580xx", branch="580xx")
+
     def _run(
         self,
-        method,
+        action,
         driver,
         plan=PLAN,
         plan_code=0,
@@ -105,25 +134,27 @@ class TestActions(unittest.TestCase):
         live=False,
         installed=PRESENT,
     ):
-        import json
-        import subprocess
-        from tempfile import TemporaryDirectory
+        """The commands *action* ran, those as root, and the operation."""
+        commands, as_root, ended = [], [], []
 
-        from core import base_manager, privileged
-
-        manager = GpuDriverManager()
-        manager._thread_launcher = manager._report_errors
-        completed = []
-        commands = []
-
-        def run(cmd, **_kwargs):
-            commands.append(cmd)
-            if "plan" in cmd:
+        def run(command, **_options):
+            commands.append(command)
+            if "plan" in command:
                 return subprocess.CompletedProcess(
-                    cmd, plan_code, json.dumps(plan), "no NVIDIA GPU in this machine\n"
+                    command,
+                    plan_code,
+                    json.dumps(plan),
+                    "no NVIDIA GPU in this machine\n",
                 )
-            return subprocess.CompletedProcess(cmd, pamac_code)
+            return subprocess.CompletedProcess(command, pamac_code)
 
+        def run_as_root(_operation, command, name):
+            as_root.append((command, name))
+            return True
+
+        operation = Operation(
+            lambda _text: None, lambda _line: None, lambda *result: ended.append(result)
+        )
         with (
             TemporaryDirectory() as t,
             patch.object(
@@ -132,17 +163,13 @@ class TestActions(unittest.TestCase):
                 Path(t) / ("livefs" if live else "none"),
             ),
             patch.object(gpu_drivers.subprocess, "run", side_effect=run),
-            patch.object(base_manager.subprocess, "run", side_effect=run),
             patch.object(
-                base_manager.shutil, "which", return_value="/usr/bin/pamac-installer"
+                pamac_window.shutil, "which", return_value="/usr/bin/pamac-installer"
             ),
             patch.object(privileged, "is_root", return_value=False),
-            patch.object(manager, "_run_command") as root_request,
-            patch.object(manager, "run_cli_command") as live_request,
+            patch.object(root_command, "run", side_effect=run_as_root),
             patch.object(
-                gpu_drivers.pacman,
-                "installed_versions",
-                side_effect=[installed],
+                gpu_drivers.pacman, "installed_versions", side_effect=[installed]
             ),
             patch.object(
                 kernel_packages, "installed_kernels", return_value=["linux-big"]
@@ -150,13 +177,12 @@ class TestActions(unittest.TestCase):
         ):
             if live:
                 (Path(t) / "livefs").touch()
-            getattr(manager, method)(driver, complete_callback=completed.append)
-        return manager, commands, root_request, live_request, completed
+            operation.run(partial(action, driver=driver))
+        return commands, as_root, ended[0]
 
     def test_install_runs_pamac_then_configure(self):
-        driver = VideoDriver(name="video-nvidia-580xx", branch="580xx")
-        _manager, commands, root_request, _live, _done = self._run(
-            "install_driver", driver
+        commands, as_root, ended = self._run(
+            gpu_drivers.install_driver, self.NVIDIA_580
         )
         self.assertEqual(
             commands[0][1:], ["gpu", "plan", "--json", "--nvidia-branch", "580xx"]
@@ -172,70 +198,64 @@ class TestActions(unittest.TestCase):
                 "linux-big-nvidia-open",
             ],
         )
-        self.assertEqual(root_request.call_args.args[0][0::2][:1], ["pkexec"])
-        self.assertEqual(root_request.call_args.args[0][2:], ["gpu", "configure"])
+        self.assertEqual(
+            as_root[0][0], ["pkexec", privileged.CLI_BIN, "gpu", "configure"]
+        )
+        self.assertEqual(ended, (True, ""))
 
     def test_unapplied_pamac_skips_configure(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
-        manager, _commands, root_request, _live, completed = self._run(
-            "install_driver", driver, pamac_code=1
+        _commands, as_root, (succeeded, failure) = self._run(
+            gpu_drivers.install_driver, self.NVIDIA, pamac_code=1
         )
-        root_request.assert_not_called()
-        self.assertEqual(completed, [False])
-        self.assertIn("Pamac", manager.last_error_hint)
+        self.assertEqual((as_root, succeeded), ([], False))
+        self.assertIn("Pamac", failure)
+
+    def test_failed_configure_says_how_to_finish(self):
+        operation = Mock()
+        with (
+            patch.object(pamac_window, "apply", return_value=True),
+            patch.object(root_command, "run", return_value=False),
+        ):
+            gpu_drivers._apply(operation, install=["nvidia-utils"], configure=True)
+        self.assertIn("gpu configure", operation.fail.call_args.args[0])
 
     def test_incomplete_driver_never_reaches_pamac(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
         plan = {**PLAN, "missing": ["linux-big-nvidia-open"]}
-        manager, commands, root_request, _live, completed = self._run(
-            "install_driver", driver, plan=plan
+        commands, as_root, (succeeded, failure) = self._run(
+            gpu_drivers.install_driver, self.NVIDIA, plan=plan
         )
-        self.assertEqual(len(commands), 1)
-        root_request.assert_not_called()
-        self.assertEqual(completed, [False])
-        self.assertIn("linux-big-nvidia-open", manager.last_error_hint)
+        self.assertEqual((len(commands), as_root, succeeded), (1, [], False))
+        self.assertIn("linux-big-nvidia-open", failure)
 
     def test_refused_plan_shows_why(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
-        manager, commands, _root, _live, completed = self._run(
-            "install_driver", driver, plan_code=2
+        commands, _as_root, (succeeded, failure) = self._run(
+            gpu_drivers.install_driver, self.NVIDIA, plan_code=2
         )
-        self.assertEqual(len(commands), 1)
-        self.assertEqual(completed, [False])
-        self.assertIn("no NVIDIA GPU", manager.last_error_hint)
+        self.assertEqual((len(commands), succeeded), (1, False))
+        self.assertIn("no NVIDIA GPU", failure)
 
-    def test_live_media_keep_the_pacman_install(self):
-        driver = VideoDriver(name="video-nvidia-580xx", branch="580xx")
-        _manager, commands, _root, live_request, _done = self._run(
-            "install_driver", driver, live=True
-        )
-        self.assertEqual(commands, [])
-        self.assertEqual(
-            live_request.call_args.args[0],
-            ["gpu", "install", "--nvidia-branch", "580xx"],
-        )
-
-    def test_live_media_keep_the_pacman_removal(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
-        _manager, commands, _root, live_request, _done = self._run(
-            "remove_driver", driver, live=True
-        )
-        self.assertEqual(commands, [])
-        self.assertEqual(live_request.call_args.args[0], ["gpu", "remove"])
-        # Named for the progress dialog, never the untranslated "Operation".
+    def test_live_media_keep_pacman(self):
         _ = gpu_drivers._
-        self.assertEqual(
-            live_request.call_args.args[4], _("Removing {}").format(_("NVIDIA driver"))
-        )
+        name = _("NVIDIA {} driver").format("580xx")
+        for action, request, said in (
+            (
+                gpu_drivers.install_driver,
+                ["install", "--nvidia-branch", "580xx"],
+                _("Installing {}").format(name),
+            ),
+            (gpu_drivers.remove_driver, ["remove"], _("Removing {}").format(name)),
+        ):
+            commands, as_root, _ended = self._run(action, self.NVIDIA_580, live=True)
+            with self.subTest(request=request):
+                self.assertEqual(commands, [])
+                command = ["pkexec", privileged.CLI_BIN, "gpu", *request]
+                self.assertEqual(as_root, [(command, said)])
 
     def test_drivers_have_names_people_read(self):
         _ = gpu_drivers._
         for driver, name in (
-            (VideoDriver(name="video-nvidia", branch="current"), _("NVIDIA driver")),
-            (
-                VideoDriver(name="video-nvidia-580xx", branch="580xx"),
-                _("NVIDIA {} driver").format("580xx"),
-            ),
+            (self.NVIDIA, _("NVIDIA driver")),
+            (self.NVIDIA_580, _("NVIDIA {} driver").format("580xx")),
             (
                 VideoDriver(name="video-virtualmachine"),
                 _("Virtual machine guest tools"),
@@ -244,10 +264,7 @@ class TestActions(unittest.TestCase):
             self.assertEqual(driver.display_name, name)
 
     def test_remove_nvidia_in_pamac_alone(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
-        _manager, commands, root_request, _live, _done = self._run(
-            "remove_driver", driver
-        )
+        commands, as_root, _ended = self._run(gpu_drivers.remove_driver, self.NVIDIA)
         self.assertEqual(
             commands,
             [
@@ -261,36 +278,37 @@ class TestActions(unittest.TestCase):
             ],
         )
         # The package hook clears the files: no second password.
-        root_request.assert_not_called()
+        self.assertEqual(as_root, [])
 
     def test_unread_packages_fail_the_removal(self):
-        driver = VideoDriver(name="video-nvidia", branch="current")
-        manager, commands, _root, _live, completed = self._run(
-            "remove_driver", driver, installed=CommandError("unread")
-        )
-        self.assertEqual((commands, completed), ([], [False]))
-        self.assertEqual(manager.last_error_hint, "unread")
+        with self.assertLogs(level="ERROR"):
+            commands, _as_root, ended = self._run(
+                gpu_drivers.remove_driver, self.NVIDIA, installed=CommandError("unread")
+            )
+        self.assertEqual((commands, ended), ([], (False, "unread")))
 
     def test_vm_tools_leave_through_pamac(self):
         vm = VideoDriver(name="video-virtualmachine", packages=("open-vm-tools",))
-        _manager, commands, root_request, _live, completed = self._run(
-            "remove_driver", vm
-        )
+        commands, as_root, ended = self._run(gpu_drivers.remove_driver, vm)
         self.assertEqual(
             commands, [["/usr/bin/pamac-installer", "--remove", "open-vm-tools"]]
         )
-        root_request.assert_not_called()
-        self.assertEqual(completed, [True])
+        self.assertEqual((as_root, ended), ([], (True, "")))
 
     def test_repair_installs_absent_reinstalls_present(self):
-        driver = VideoDriver("video-nvidia", branch="current")
         packages = ["nvidia-utils", "linux-big73-nvidia-open"]
+        plan = {"install": packages, "replace": [], "missing": []}
 
         def url(name):
             return f"https://mirror.test/{name}-1-x86_64.pkg.tar.zst"
 
-        # installed, kept nouveau fallback -> Pamac's arguments, gpu configure
-        for installed, kept, arguments, configure in (
+        def offered(names):
+            return {
+                name: gpu_drivers.pacman.PackageFile("1-1", url(name)) for name in names
+            }
+
+        # installed, kept nouveau fallback -> Pamac's packages, gpu configure
+        for installed, kept, wanted, configure in (
             (set(packages), None, [url(name) for name in packages], False),
             (set(packages), "display failed", [url(name) for name in packages], True),
             (
@@ -301,12 +319,10 @@ class TestActions(unittest.TestCase):
             ),
             ({"mesa"}, None, packages, False),
         ):
-            manager = GpuDriverManager()
-            manager._thread_launcher = lambda target, args: target(*args)
-            plan = {"install": packages, "replace": [], "missing": []}
             with (
+                self.subTest(installed=sorted(installed), kept=kept),
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
-                patch.object(manager, "_plan", return_value=plan),
+                patch.object(gpu_drivers, "_plan", return_value=plan),
                 patch.object(
                     gpu_drivers.pacman,
                     "installed_versions",
@@ -316,43 +332,17 @@ class TestActions(unittest.TestCase):
                     gpu_drivers.gpu_fallback, "persisted_reason", return_value=kept
                 ),
                 patch.object(
-                    manager,
-                    "_repository_files",
-                    side_effect=lambda names, *_: [url(name) for name in names],
+                    gpu_drivers.pacman, "repository_files", side_effect=offered
                 ) as repository_files,
-                patch.object(manager, "_pamac_transaction") as transaction,
+                patch.object(gpu_drivers, "_apply", return_value=True) as apply,
             ):
-                manager.repair_driver(driver)
-            with self.subTest(installed=sorted(installed), kept=kept):
-                self.assertEqual(transaction.call_args.args[0], arguments)
+                self.assertTrue(gpu_drivers.repair_driver(Mock(), self.NVIDIA))
+                self.assertEqual(apply.call_args.kwargs["install"], wanted)
+                self.assertEqual(apply.call_args.kwargs["configure"], configure)
                 # pacman -Sp lists nothing without a target.
                 self.assertEqual(
                     repository_files.called, not installed.isdisjoint(packages)
                 )
-                self.assertEqual(
-                    transaction.call_args.kwargs["configure_gpu"], configure
-                )
-
-    def test_unread_packages_repair_nothing(self):
-        manager = GpuDriverManager()
-        plan = {"install": ["nvidia-utils"], "replace": [], "missing": []}
-        done = []
-        with (
-            patch.object(manager, "_plan", return_value=plan),
-            patch.object(
-                gpu_drivers.pacman,
-                "installed_versions",
-                side_effect=CommandError("unread"),
-            ),
-            patch.object(manager, "_pamac_transaction") as transaction,
-        ):
-            manager._report_errors(
-                manager._repair,
-                (VideoDriver("video-nvidia"), None, None, done.append),
-            )
-        transaction.assert_not_called()
-        self.assertEqual(done, [False])
-        self.assertEqual(manager.last_error_hint, "unread")
 
     def test_unread_packages_list_no_driver(self):
         with (
@@ -363,7 +353,7 @@ class TestActions(unittest.TestCase):
             ),
             self.assertRaises(CommandError),
         ):
-            GpuDriverManager().get_video_drivers()
+            gpu_drivers.get_video_drivers()
 
     def test_repository_files_at_installed_version(self):
         cached = "/var/cache/pacman/pkg/nvidia-utils-620.70.06-2-x86_64.pkg.tar.zst"
@@ -383,43 +373,18 @@ class TestActions(unittest.TestCase):
                 if version
                 else {}
             )
+            operation = Mock()
             with (
                 patch.object(
                     gpu_drivers.pacman, "repository_files", return_value=offered
                 ),
                 self.subTest(version=version, location=location),
             ):
-                self.assertEqual(
-                    GpuDriverManager()._repository_files(
-                        ["nvidia-utils"], installed, None
-                    ),
-                    expected,
+                files = gpu_drivers._repository_files(
+                    operation, ["nvidia-utils"], installed
                 )
-
-    def test_cli_runs_through_pkexec(self):
-        manager = GpuDriverManager()
-        launched = []
-        manager._thread_launcher = lambda target, args: launched.append((target, args))
-        with patch("core.privileged.is_root", return_value=False):
-            manager.run_cli_command(["gpu", "install"], None, None, None, "Install")
-        target, args = launched[0]
-        self.assertEqual(target.__name__, "_run_command")
-        self.assertEqual(args[0][0], "pkexec")
-        self.assertEqual(args[0][2:], ["gpu", "install"])
-
-    def test_failed_root_request_reports_failure(self):
-        from core import base_manager
-
-        manager = GpuDriverManager()
-        manager._thread_launcher = lambda target, args: target(*args)
-        outputs, completed = [], []
-        failing = ["sh", "-c", "echo 'error: failed to commit transaction'; exit 1"]
-        with patch.object(base_manager, "cli_command", return_value=failing):
-            manager.run_cli_command(
-                ["gpu", "configure"], None, outputs.append, completed.append, "Setup"
-            )
-        self.assertEqual(completed, [False])
-        self.assertIn("Setup failed (exit code: 1)", outputs)
+                self.assertEqual(files, expected)
+                self.assertEqual(operation.fail.called, expected is None)
 
 
 if __name__ == "__main__":

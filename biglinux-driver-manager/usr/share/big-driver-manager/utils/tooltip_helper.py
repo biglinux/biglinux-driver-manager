@@ -17,6 +17,7 @@ gi.require_version("Gtk", "4.0")
 from core.driver_database import DriverEntry
 from gi.repository import GLib, Gtk
 
+from utils.desc_translate import translate_description
 from utils.i18n import _
 
 # ------------------------------------------------------------------
@@ -76,8 +77,6 @@ def _category_tips() -> dict[str, str]:
 
 def build_tooltip_body(item: DriverEntry, category_id: str) -> str:
     """What the tooltip of *item* says on the page of *category_id*."""
-    from utils.desc_translate import translate_description
-
     lines: list[str] = []
 
     lines.append(f"{_('Package')}: {item.package}")

@@ -32,7 +32,7 @@ from core import (
 )
 from core.constants import APP_NAME, APP_VERSION
 from core.i18n import _, use_for_argparse
-from core.kernel_manager import KernelManager
+from core.kernels import Kernels
 from core.privileged import (
     PrivilegedRequestError,
     cli_to_pacman,
@@ -210,7 +210,7 @@ def _run(args: argparse.Namespace) -> int:
         packages = args.packages
         if args.recursive:
             packages = pacman.removal_with_dependencies(packages)
-        in_use = KernelManager().running_kernel_in(packages)
+        in_use = Kernels().running_kernel_in(packages)
         if in_use:
             term.show_error(in_use.refusal)
             return term.EXIT_FAILED

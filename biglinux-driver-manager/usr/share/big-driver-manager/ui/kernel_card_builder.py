@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from core.kernels import KernelInfo
 from utils.i18n import _
 
 # ------------------------------------------------------------------
@@ -27,21 +28,17 @@ class KernelTypeInfo:
     badge_entries: list[tuple[str, str]] = field(default_factory=list)
 
 
-def shown_version(kernel: dict) -> str:
+def shown_version(kernel: KernelInfo) -> str:
     """The version a kernel's row shows: the one installed, when it is."""
-    return kernel.get("installed_version") or kernel.get("version", "")
+    return kernel.get("installed_version", kernel["version"])
 
 
-def classify_kernel(kernel: dict) -> KernelTypeInfo:
-    """Derive type flags, descriptions and badge entries from a kernel dict."""
-    name = kernel.get("name", "")
-    is_lts = kernel.get("lts", False) or "-lts" in name
-    is_rt = kernel.get("rt", False) or "-rt" in name
-    is_xanmod = kernel.get("xanmod", False) or "xanmod" in name
-    is_cachyos = kernel.get("cachyos", False) or "cachyos" in name
-    is_big = (
-        kernel.get("big", False) or re.fullmatch(r"linux-big[0-9]*", name) is not None
-    )
+def classify_kernel(kernel: KernelInfo) -> KernelTypeInfo:
+    is_lts = kernel.get("lts", False)
+    is_rt = kernel.get("rt", False)
+    is_xanmod = kernel.get("xanmod", False)
+    is_cachyos = kernel.get("cachyos", False)
+    is_big = kernel.get("big", False)
     # A release candidate (7.4.0rc2-3, 6.19-rc1): the next version, before release.
     is_testing = re.search(r"rc\d", shown_version(kernel)) is not None
 
@@ -161,8 +158,5 @@ def classify_kernel(kernel: dict) -> KernelTypeInfo:
 # ------------------------------------------------------------------
 
 
-def version_sort_key(kernel: dict) -> tuple[int, ...]:
-    """Sort key extracting numeric parts from a kernel version string."""
-    version = kernel.get("version", "0")
-    numbers = re.findall(r"\d+", version)
-    return tuple(int(n) for n in numbers[:4]) if numbers else (0,)
+def version_sort_key(kernel: KernelInfo) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", kernel["version"])[:4])

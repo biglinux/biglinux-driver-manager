@@ -8,12 +8,13 @@ import io
 import json
 import os
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import nullcontext, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 from core import gpu_cli, kernel_cli, pamac, privileged, term
-from core.kernel_manager import KernelInstallPlan, RunningKernel
+from core.kernel_install_plan import KernelInstallPlan
+from core.kernels import Kernels, RunningKernel
 from package_fakes import installed_list, package_lists
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -32,39 +33,52 @@ cli = _load_cli()
 
 
 class FakeKernels:
-    """KernelManager with a fixed machine: linux-big running, linux618
+    """Kernels with a fixed machine: linux-big running, linux618
     installed, linux66 obsolete, linux612 available."""
 
     def __init__(self, plan=None, certain=True):
         self.plan = plan
         self.certain = certain
         self.installed = [
-            {
-                "name": "linux-big",
-                "version": "7.2.11-1",
-                "installed": True,
-                "big": True,
-            },
-            {
-                "name": "linux618",
-                "version": "6.18.55-1",
-                "installed": True,
-                "lts": True,
-            },
-            {"name": "linux66", "version": "6.6.100-1", "installed": True},
+            {"name": "linux-big", "version": "7.2.11-1"},
+            {"name": "linux618", "version": "6.18.55-1"},
+            {"name": "linux66", "version": "6.6.100-1"},
+            {"name": "6.9.0-custom", "version": "6.9.0-custom", "source": "manual"},
+        ]
+        self.repository_errors = []
+        self.kernels = [
             {
                 "name": "6.9.0-custom",
                 "version": "6.9.0-custom",
                 "installed": True,
                 "source": "manual",
             },
-        ]
-        self.repository_errors = []
-        self.available = [
-            {"name": "linux-big", "version": "7.2.11-2", "repository": "community"},
-            {"name": "linux612", "version": "6.12.112-1", "repository": "core"},
-            {"name": "linux618", "version": "6.18.55-1", "repository": "core"},
-            {"name": "6.9.0-custom", "version": "6.9.0-custom", "source": "manual"},
+            {
+                "name": "linux-big",
+                "version": "7.2.11-2",
+                "repository": "community",
+                "installed": True,
+                "installed_version": "7.2.11-1",
+            },
+            {
+                "name": "linux612",
+                "version": "6.12.112-1",
+                "repository": "core",
+                "installed": False,
+            },
+            {
+                "name": "linux618",
+                "version": "6.18.55-1",
+                "repository": "core",
+                "installed": True,
+                "installed_version": "6.18.55-1",
+            },
+            {
+                "name": "linux66",
+                "version": "6.6.100-1",
+                "installed": True,
+                "obsolete": True,
+            },
         ]
 
     def get_running_kernel_package(self):
@@ -77,18 +91,8 @@ class FakeKernels:
     def get_installed_kernels(self):
         return [dict(k) for k in self.installed]
 
-    def get_available_kernels(self):
-        return [dict(k) for k in self.available]
-
-    def compute_obsolete_kernels(self, installed, available, running):
-        from core.kernel_manager import KernelManager
-
-        return KernelManager.compute_obsolete_kernels(installed, available, running)
-
-    def plan_kernel_install(self, name):
-        return self.plan or KernelInstallPlan(
-            name, [name, f"{name}-headers", f"{name}-nvidia"]
-        )
+    def get_kernels(self):
+        return [dict(k) for k in self.kernels]
 
     def installed_modules(self, name):
         return [f"{name}-headers", f"{name}-nvidia"]
@@ -99,10 +103,24 @@ def _args(**values):
     return argparse.Namespace(**{**defaults, **values})
 
 
+def _planned(manager):
+    """FakeKernels brings its own plan; real Kernels are planned for real."""
+    if not isinstance(manager, FakeKernels):
+        return nullcontext()
+
+    def plan(_kernels, name):
+        return manager.plan or KernelInstallPlan(
+            name, [name, f"{name}-headers", f"{name}-nvidia"]
+        )
+
+    return patch.object(kernel_cli, "plan_kernel_install", side_effect=plan)
+
+
 def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac_code=0):
     out, err = io.StringIO(), io.StringIO()
     with (
-        patch.object(kernel_cli, "KernelManager", return_value=manager),
+        patch.object(kernel_cli, "Kernels", return_value=manager),
+        _planned(manager),
         patch.object(
             kernel_cli.pacman,
             "installed_versions",
@@ -128,19 +146,18 @@ class TestKernelList(unittest.TestCase):
         self.assertNotIn("\033[", out)  # not a terminal: no colour
 
     def test_installed_version_and_the_newer_one(self):
-        manager = FakeKernels()
-        kernels, obsolete, running = kernel_cli.collect_kernels(manager, False)
-        big = next(k for k in kernels if k["name"] == "linux-big")
-        self.assertEqual(kernel_cli._version(big), "7.2.11-1 → 7.2.11-2")
-        self.assertEqual([k["name"] for k in obsolete], ["linux66"])
-        self.assertEqual(running, "linux-big")
+        _code, out, _err, _p, _e = _run(kernel_cli._list, _args(), FakeKernels())
+        self.assertIn("7.2.11-1 → 7.2.11-2", out)
 
-    def test_installed_only(self):
-        kernels, _obsolete, _running = kernel_cli.collect_kernels(FakeKernels(), True)
-        self.assertEqual(
-            sorted(k["name"] for k in kernels),
-            ["6.9.0-custom", "linux-big", "linux618", "linux66"],
-        )
+    def test_retired_running_kernel_asks_for_another(self):
+        kernels = FakeKernels()
+        kernels.get_running_kernel_package = lambda: "linux66"
+        for function in (kernel_cli._list, kernel_cli._obsolete):
+            with self.subTest(function=function.__name__):
+                code, out, _err, _p, _e = _run(function, _args(), kernels)
+                self.assertEqual(code, 0)
+                self.assertIn("linux66 is the running kernel", out)
+                self.assertNotIn("kernel remove linux66", out)
 
     def test_json_for_other_programs(self):
         code, out, _err, _p, _e = _run(
@@ -154,7 +171,9 @@ class TestKernelList(unittest.TestCase):
         self.assertEqual(by_name["linux-big"]["version"], "7.2.11-1")
         self.assertEqual(by_name["linux-big"]["repository_version"], "7.2.11-2")
         self.assertTrue(by_name["linux66"]["obsolete"])
-        self.assertTrue(all(k["installed"] for k in data["kernels"]))
+        self.assertEqual(
+            list(by_name), ["6.9.0-custom", "linux-big", "linux618", "linux66"]
+        )
 
 
 class TestKernelObsolete(unittest.TestCase):
@@ -166,7 +185,14 @@ class TestKernelObsolete(unittest.TestCase):
 
     def test_unread_repositories_are_an_error(self):
         manager = FakeKernels()
-        manager.available[1:] = [{**manager.installed[2], "source": "unknown"}]
+        manager.kernels = [
+            {
+                "name": "linux66",
+                "version": "6.6.100-1",
+                "installed": True,
+                "source": "unknown",
+            }
+        ]
         manager.repository_errors = ["error: core.db is damaged"]
         for json_output in (False, True):
             code, out, err, _p, _e = _run(
@@ -236,10 +262,8 @@ class TestKernelInstall(unittest.TestCase):
         pamac_run.assert_not_called()
 
     def test_big_kernel_missing_wifi_refused(self):
-        from core.kernel_manager import KernelManager
-
         offered = {"linux-big73", "linux-big73-headers"}
-        manager = KernelManager(package_lists(offered=offered))
+        manager = Kernels(package_lists(offered=offered))
         running_modules = ["linux618-headers", "linux618-broadcom-wl"]
         with (
             patch.object(
@@ -248,7 +272,7 @@ class TestKernelInstall(unittest.TestCase):
             patch.object(manager, "installed_modules", return_value=running_modules),
             patch.object(
                 manager,
-                "get_available_kernels",
+                "get_kernels",
                 return_value=[{"name": "linux-big73", "repository": "community"}],
             ),
         ):
@@ -262,10 +286,7 @@ class TestKernelInstall(unittest.TestCase):
     def _install_metapackage(self, name, repository, resolve_error=None):
         """kernel install NAME on a machine running linux618, with only the
         numbered kernels in the kernel list."""
-        from core import kernel_manager
-        from core.kernel_manager import KernelManager
-
-        manager = KernelManager(package_lists(offered=repository))
+        manager = Kernels(package_lists(offered=repository))
         available = [{"name": "linux-big73", "repository": "community"}]
         modules = ["linux618-headers", "linux618-nvidia-open", "linux618-zfs"]
         with (
@@ -274,9 +295,9 @@ class TestKernelInstall(unittest.TestCase):
             ),
             patch.object(manager, "installed_modules", return_value=modules),
             patch.object(
-                kernel_manager.pacman, "install_error", return_value=resolve_error
+                kernel_cli.pacman, "install_error", return_value=resolve_error
             ),
-            patch.object(manager, "get_available_kernels", return_value=available),
+            patch.object(manager, "get_kernels", return_value=available),
         ):
             return _run(kernel_cli._install, _args(name=name, yes=True), manager)
 
@@ -301,7 +322,7 @@ class TestKernelInstall(unittest.TestCase):
                     None,
                 ),
                 (
-                    f"linux618-nvidia-open → {name}-nvidia-open",
+                    f"{name}-nvidia-open",
                     complete - {f"{name}-nvidia-open"},
                     None,
                 ),
@@ -347,7 +368,8 @@ class TestKernelInstall(unittest.TestCase):
                 err = io.StringIO()
                 with (
                     self.subTest(function=function.__name__, said=said),
-                    patch.object(kernel_cli, "KernelManager", return_value=manager),
+                    patch.object(kernel_cli, "Kernels", return_value=manager),
+                    _planned(manager),
                     patch.object(
                         kernel_cli.pacman,
                         "installed_versions",
@@ -363,8 +385,13 @@ class TestKernelInstall(unittest.TestCase):
 
     def test_kernels_outside_repositories_refused(self):
         manager = FakeKernels()
-        manager.available.append(
-            {"name": "linux-mine", "version": "7.0.0-1", "source": "local"}
+        manager.kernels.append(
+            {
+                "name": "linux-mine",
+                "version": "7.0.0-1",
+                "installed": True,
+                "source": "local",
+            }
         )
         for name in ("6.9.0-custom", "linux-mine"):
             code, _out, _err, pamac_run, _e = _run(

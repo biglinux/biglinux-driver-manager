@@ -43,10 +43,11 @@ class FakeTagTable:
 class FakeTextBuffer:
     def __init__(self) -> None:
         self.text = ""
+        self.tagged: list[tuple[str, ...]] = []
         self._tags: dict[str, object] = {}
 
-    def create_tag(self, name: str, **_kwargs):
-        tag = SimpleNamespace(name=name)
+    def create_tag(self, name: str, **properties):
+        tag = SimpleNamespace(name=name, set_property=properties.__setitem__)
         self._tags[name] = tag
         return tag
 
@@ -62,7 +63,7 @@ class FakeTextBuffer:
         return 0
 
     def get_iter_at_line(self, line_number: int):
-        return line_number
+        return True, line_number
 
     def delete(self, start, end) -> None:
         if start != 0:
@@ -79,8 +80,9 @@ class FakeTextBuffer:
     def insert(self, _end_iter, text: str) -> None:
         self.text += text
 
-    def insert_with_tags(self, _end_iter, text: str, *_tags) -> None:
+    def insert_with_tags_by_name(self, _end_iter, text: str, *names) -> None:
         self.text += text
+        self.tagged.append((text, *names))
 
 
 class FakeWidget:
@@ -653,6 +655,9 @@ def install_fake_gi() -> None:
             "ToolbarView": type("ToolbarView", (FakeWidget,), {}),
             "HeaderBar": type("HeaderBar", (FakeWidget,), {}),
             "Banner": type("Banner", (FakeWidget,), {}),
+            "StyleManager": SimpleNamespace(
+                get_default=lambda: SimpleNamespace(get_dark=lambda: False)
+            ),
             "StatusPage": type("StatusPage", (FakeWidget,), {}),
             "AlertDialog": FakeAlertDialog,
             "Breakpoint": type(
@@ -744,10 +749,3 @@ def install_fake_gi() -> None:
     sys.modules["gi.repository.GLib"] = glib
     sys.modules["gi.repository.Pango"] = pango
     install_fake_gi._installed = True
-
-
-def reload_ui_modules() -> None:
-    """Drop already-loaded UI/style modules so imports use the fake GI."""
-    for name in list(sys.modules):
-        if name == "ui" or name.startswith("ui.") or name == "utils.style_manager":
-            sys.modules.pop(name, None)

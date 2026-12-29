@@ -1,7 +1,6 @@
-"""
-Big Driver Manager - Secure Boot (BigLinux)
+"""Secure Boot with the BigLinux key.
 
-Secure Boot with the BigLinux key comes from one package, big-secureboot
+It comes from one package, big-secureboot
 (big-comm/big-kernel). Installing it enables it: it puts Fedora's shim and a
 GRUB signed with the BigLinux key in the ESP, adds their boot entry and
 the kexec and IOMMU settings Easy Anti-Cheat checks, and schedules the key,
@@ -30,7 +29,8 @@ import os
 import stat
 from pathlib import Path
 
-from core.base_manager import BaseManager
+from core import pamac_window, root_command
+from core.operation import Operation
 from core.pacman import PackageLists, shared_lists
 from core.privileged import PKEXEC
 
@@ -188,47 +188,36 @@ def state(
     return ACTIVE if secure_boot else SB_OFF
 
 
-class SecureBootManager(BaseManager):
-    """Reads the state, installs or removes big-secureboot, and repairs it."""
+def current_state(lists: PackageLists | None = None) -> str:
+    lists = lists or shared_lists()
+    return state(
+        uefi=_EFI_DIR.is_dir(),
+        # Firmware with Secure Boot has the variable, on or off.
+        supported=_SECURE_BOOT_VAR.exists(),
+        available=PACKAGE in lists.repositories().packages,
+        installed=PACKAGE in lists.installed(),
+        secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),
+        trusts_shim=firmware_trusts_shim(_DB_VAR),
+        free=nvram_free(_EFIVARS),
+        record=read_record(_RECORD),
+        records=_RECORDING_UNIT.exists(),
+    )
 
-    def __init__(self, lists: PackageLists | None = None, **kwargs) -> None:
-        super().__init__(**kwargs)
-        self._lists = lists or shared_lists()
 
-    def current_state(self) -> str:
-        return state(
-            uefi=_EFI_DIR.is_dir(),
-            # Firmware with Secure Boot has the variable, on or off.
-            supported=_SECURE_BOOT_VAR.exists(),
-            available=PACKAGE in self._lists.repositories().packages,
-            installed=PACKAGE in self._lists.installed(),
-            secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),
-            trusts_shim=firmware_trusts_shim(_DB_VAR),
-            free=nvram_free(_EFIVARS),
-            record=read_record(_RECORD),
-            records=_RECORDING_UNIT.exists(),
-        )
+def enable(operation: Operation) -> bool:
+    """Install big-secureboot, whose install script enables it."""
+    return pamac_window.apply(operation, install=[PACKAGE])
 
-    def enable(self, **callbacks) -> None:
-        """Install big-secureboot through Pamac, which asks first; its install
-        script enables it."""
-        self.run_pamac_installer(install=[PACKAGE], **callbacks)
 
-    def repair(self, **callbacks) -> None:
-        """Run big-secureboot enable again, as root: it puts back what is
-        missing and requests the key again when it was lost."""
-        self._thread_launcher(
-            self._run_command,
-            (
-                [PKEXEC, "/usr/bin/big-secureboot", "enable"],
-                callbacks.get("status_callback"),
-                callbacks.get("output_callback"),
-                callbacks.get("complete_callback"),
-                "Secure Boot",
-            ),
-        )
+def repair(operation: Operation) -> bool:
+    """Run big-secureboot enable again, as root: it puts back what is missing
+    and requests the key again when it was lost."""
+    return root_command.run(
+        operation, [PKEXEC, "/usr/bin/big-secureboot", "enable"], "Secure Boot"
+    )
 
-    def disable(self, **callbacks) -> None:
-        """Remove big-secureboot alone through Pamac: its dependencies
-        (mokutil, efibootmgr) may serve something else."""
-        self.run_pamac_installer(remove=[PACKAGE], **callbacks)
+
+def disable(operation: Operation) -> bool:
+    """Remove big-secureboot alone: its dependencies (mokutil, efibootmgr) may
+    serve something else."""
+    return pamac_window.apply(operation, remove=[PACKAGE])

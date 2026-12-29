@@ -8,16 +8,21 @@ progress handling, dialogs, badges and loading spinner.
 import threading
 from collections.abc import Callable
 from functools import partial
+from typing import TYPE_CHECKING
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core import pamac_window
 from core.driver_database import DriverEntry, PeripheralEntry
-from core.driver_installer import DriverInstaller
+from core.operation import Operation
 from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
+
+if TYPE_CHECKING:
+    from ui.progress_dialog import ProgressDialog
 
 AUR_NOTICE = _(
     "This package is not in the official repositories. It will be built "
@@ -149,76 +154,49 @@ class PackageOperationMixin:
     operations, the only code that drives the progress dialog.
     """
 
-    progress_dialog = None
+    progress_dialog: "ProgressDialog"
     # Provided by the Gtk.Widget the mixin is combined with.
     get_root: Callable[[], Gtk.Root | None]
 
-    def set_progress_dialog(self, dialog) -> None:
+    def set_progress_dialog(self, dialog: "ProgressDialog") -> None:
         self.progress_dialog = dialog
 
     def start_package_operation(
         self,
-        manager,
         title: str,
-        run: Callable[..., None],
-        on_done: Callable[[bool, str | None], None],
+        work: Callable[[Operation], bool],
+        on_done: Callable[[bool, str], None],
     ) -> None:
-        """Present the progress dialog and start *run*.
-
-        *run* receives status/output/complete callbacks, e.g.
-        ``functools.partial(manager.run_pamac_installer, [pkg])``.
-        *on_done(success, error_hint)* runs on the GTK main loop.
-        """
-        if self.progress_dialog:
-            self.progress_dialog.show_progress(title)
-        try:
-            run(
-                status_callback=self._op_status,
-                output_callback=self._op_output,
-                complete_callback=lambda ok: GLib.idle_add(
-                    self._op_complete, manager, ok, on_done
-                ),
-            )
-        except Exception as error:  # noqa: BLE001 - shown in the open dialog
-            on_done(False, f"{type(error).__name__}: {error}")
-
-    # ProgressDialog marshals these to the main loop itself, so they are
-    # safe to call from the worker thread.
-    def _op_status(self, text: str) -> None:
-        if self.progress_dialog:
-            self.progress_dialog.set_status(text)
-
-    def _op_output(self, line: str) -> None:
-        if self.progress_dialog and line:
-            self.progress_dialog.append_terminal_output(line)
-
-    @staticmethod
-    def _op_complete(manager, ok: bool, on_done) -> bool:
-        on_done(ok, manager.last_error_hint)
-        return False
+        """Present the progress dialog and run *work* in the background, such as
+        ``functools.partial(pamac_window.apply, install=[package])``.
+        *on_done(succeeded, failure)* runs on the GTK main loop."""
+        self.progress_dialog.show_progress(title)
+        Operation(
+            self.progress_dialog.set_status,
+            self.progress_dialog.append_terminal_output,
+            partial(GLib.idle_add, on_done),
+        ).start(work)
 
     def _report_operation_result(
         self,
         success: bool,
         success_msg: str,
         failure_msg: str,
-        hint: str | None,
+        reason: str,
         *,
         reboot: bool,
     ) -> None:
-        """Show the final state, including the known cause of a failure;
+        """Show the final state, with the known *reason* of a failure;
         *reboot* when the change takes effect only on the next boot."""
         if success and reboot:
             window = self.get_root()
             if hasattr(window, "show_reboot_banner"):
                 window.show_reboot_banner()
-        if not self.progress_dialog:
-            return
         if success:
             self.progress_dialog.show_success(success_msg)
         else:
             self.progress_dialog.show_error(
-                f"{failure_msg}\n\n{hint}" if hint else failure_msg
+                f"{failure_msg}\n\n{reason}" if reason else failure_msg
             )
 
 
@@ -330,12 +308,9 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         self._refresh_handler = handler
 
     def _confirm_driver_removal(
-        self,
-        installer: DriverInstaller,
-        package: str,
-        on_done: Callable[[bool, str | None], None],
+        self, package: str, on_done: Callable[[bool, str], None]
     ) -> None:
-        """Ask before *installer* removes a driver's package."""
+        """Ask before removing a driver's package."""
         present_confirmation(
             self,
             _("Remove Driver"),
@@ -343,9 +318,8 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             _("Remove"),
             partial(
                 self.start_package_operation,
-                installer,
                 _("Removing {}").format(package),
-                partial(installer.remove_package, package),
+                partial(pamac_window.apply, remove=[package]),
                 on_done,
             ),
             destructive=True,

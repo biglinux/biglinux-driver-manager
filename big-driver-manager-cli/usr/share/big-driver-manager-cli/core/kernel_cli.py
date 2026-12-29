@@ -21,11 +21,9 @@ import sys
 
 from core import kernel_packages, pacman, pamac, privileged, term
 from core.i18n import _
-from core.kernel_manager import KernelInfo, KernelManager
-from core.privileged import (
-    PrivilegedRequestError,
-    validate_packages,
-)
+from core.kernel_install_plan import plan_kernel_install
+from core.kernels import KernelInfo, Kernels
+from core.privileged import PrivilegedRequestError, validate_packages
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -101,14 +99,6 @@ def from_mhwd_kernel(argv: list[str]) -> list[str]:
     return argv
 
 
-# --------------------------------------------------------------------------
-
-
-# --------------------------------------------------------------------------
-# list / obsolete
-# --------------------------------------------------------------------------
-
-
 def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
     tags = []
     if kernel["name"] == running:
@@ -177,7 +167,6 @@ def _json_kernels(kernels: list[KernelInfo], running: str) -> list[dict]:
             "repository_version": kernel.get("version", "")
             if kernel.get("repository")
             else "",
-            "installed": bool(kernel.get("installed")),
             "running": kernel["name"] == running,
             "obsolete": bool(kernel.get("obsolete")),
         }
@@ -185,45 +174,34 @@ def _json_kernels(kernels: list[KernelInfo], running: str) -> list[dict]:
     ]
 
 
-def collect_kernels(
-    manager: KernelManager, installed_only: bool
-) -> tuple[list[KernelInfo], list[KernelInfo], str]:
-    """(kernels to show, obsolete ones, running kernel package).
-
-    The repository list already holds the installed kernels it offers, plus
-    third-party and hand-made ones; those that left the repositories are
-    added back, marked obsolete.
-    """
-    running = manager.get_running_kernel_package()
-    installed = manager.get_installed_kernels()
-    available = manager.get_available_kernels()
-    obsolete = manager.compute_obsolete_kernels(installed, available, running)
-    versions = {k["name"]: k.get("version", "") for k in installed}
-    names = {k["name"] for k in available}
-    kernels = available + [k for k in obsolete if k["name"] not in names]
-    shown = []
-    for kernel in kernels:
-        if kernel["name"] in versions:
-            kernel = {
-                **kernel,
-                "installed": True,
-                "installed_version": versions[kernel["name"]],
-            }
-        elif installed_only:
-            continue
-        shown.append(kernel)
-    return sorted(shown, key=lambda k: k["name"]), obsolete, running
-
-
-def _print_repository_errors(manager: KernelManager) -> None:
-    for error in manager.repository_errors:
+def _show_repository_errors(kernels: Kernels) -> None:
+    for error in kernels.repository_errors:
         term.show_error(f"{_('Repository')}: {error}")
 
 
+def _show_obsolete_advice(obsolete: list[KernelInfo], running: str) -> None:
+    removable = [k["name"] for k in obsolete if k["name"] != running]
+    if removable:
+        term.show("  " + term.dim(_("They receive no updates; remove them with:")))
+        for name in removable:
+            term.show("    " + term.style(f"big-drivers kernel remove {name}", "cyan"))
+    if len(removable) < len(obsolete):
+        term.show(
+            term.warn(
+                _(
+                    "{} is the running kernel and receives no updates: install "
+                    "another one and restart the computer."
+                ).format(term.bold(running))
+            )
+        )
+
+
 def _list(args: argparse.Namespace) -> int:
-    manager = KernelManager()
-    kernels, obsolete, running = collect_kernels(manager, args.installed)
-    _print_repository_errors(manager)
+    catalog = Kernels()
+    running = catalog.get_running_kernel_package()
+    kernels = [k for k in catalog.get_kernels() if k["installed"] or not args.installed]
+    obsolete = [k for k in kernels if k.get("obsolete")]
+    _show_repository_errors(catalog)
 
     if args.json:
         term.show(
@@ -255,12 +233,7 @@ def _list(args: argparse.Namespace) -> int:
         term.show()
         names = ", ".join(term.bold(k["name"]) for k in obsolete)
         term.show(term.warn(_("No longer in the repositories: {}").format(names)))
-        term.show("  " + term.dim(_("They receive no updates; remove them with:")))
-        for kernel in obsolete:
-            term.show(
-                "    "
-                + term.style(f"big-drivers kernel remove {kernel['name']}", "cyan")
-            )
+        _show_obsolete_advice(obsolete, running)
     if not args.installed:
         term.show()
         term.show(
@@ -271,12 +244,14 @@ def _list(args: argparse.Namespace) -> int:
 
 
 def _obsolete(args: argparse.Namespace) -> int:
-    manager = KernelManager()
-    kernels, obsolete, running = collect_kernels(manager, True)
+    catalog = Kernels()
+    kernels = catalog.get_kernels()
     if any(k.get("source") == "unknown" for k in kernels):
         # "None is obsolete" would be a guess.
-        _print_repository_errors(manager)
+        _show_repository_errors(catalog)
         return term.EXIT_FAILED
+    running = catalog.get_running_kernel_package()
+    obsolete = [k for k in kernels if k.get("obsolete")]
     if args.json:
         term.show(json.dumps(_json_kernels(obsolete, running), indent=2))
         return term.EXIT_OK
@@ -290,17 +265,8 @@ def _obsolete(args: argparse.Namespace) -> int:
     term.show(term.heading(_("Kernels that left the repositories")))
     term.show(term.table(kernel_rows(obsolete, running)[1:]))
     term.show()
-    term.show("  " + term.dim(_("They receive no updates; remove them with:")))
-    for kernel in obsolete:
-        term.show(
-            "    " + term.style(f"big-drivers kernel remove {kernel['name']}", "cyan")
-        )
+    _show_obsolete_advice(obsolete, running)
     return term.EXIT_OK
-
-
-# --------------------------------------------------------------------------
-# install / remove
-# --------------------------------------------------------------------------
 
 
 def package_role(package: str, kernel: str) -> str:
@@ -337,23 +303,21 @@ def _install(args: argparse.Namespace) -> int:
     except PrivilegedRequestError as error:
         term.show_error(str(error))
         return term.EXIT_USAGE
-    manager = KernelManager()
+    catalog = Kernels()
     term.show(
         term.step(_("Looking for {} in the repositories...").format(term.bold(name))),
     )
-    available = {
-        k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
-    }
+    available = {k["name"]: k for k in catalog.get_kernels() if k.get("repository")}
     kernel = available.get(name)
     if kernel is None and name in kernel_packages.KERNEL_METAPACKAGES:
         # Not in the kernel list; the plan checks that the repositories have it.
         kernel = {"name": name}
-    if kernel is None and manager.repository_errors:
-        _print_repository_errors(manager)
+    if kernel is None and catalog.repository_errors:
+        _show_repository_errors(catalog)
         return term.EXIT_FAILED
     if kernel is None:
         term.show_error(
-            _("{} is not a kernel in the configured repositories.").format(name)
+            _("{} is not a kernel you can install from the repositories.").format(name)
         )
         term.show(
             "  "
@@ -362,7 +326,7 @@ def _install(args: argparse.Namespace) -> int:
         )
         return term.EXIT_FAILED
 
-    plan = manager.plan_kernel_install(name)
+    plan = plan_kernel_install(catalog, name)
     if not plan.allowed:
         term.show_error(_("{} cannot be installed now.").format(name))
         for line in plan.blocked_reason.splitlines():
@@ -384,7 +348,7 @@ def _install(args: argparse.Namespace) -> int:
         )
         return term.EXIT_OK
 
-    running = manager.get_running_kernel_package()
+    running = catalog.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
     if plan.warning:
         term.show(term.warn(plan.warning))
@@ -416,8 +380,8 @@ def _remove(args: argparse.Namespace) -> int:
     except PrivilegedRequestError as error:
         term.show_error(str(error))
         return term.EXIT_USAGE
-    manager = KernelManager()
-    installed = {k["name"]: k for k in manager.get_installed_kernels()}
+    catalog = Kernels()
+    installed = {k["name"]: k for k in catalog.get_installed_kernels()}
     kernel = installed.get(name)
     if kernel is None:
         term.show_error(_("{} is not installed.").format(name))
@@ -429,11 +393,11 @@ def _remove(args: argparse.Namespace) -> int:
             )
         )
         return term.EXIT_FAILED
-    running = manager.get_running_kernel_package()
-    packages = list(dict.fromkeys([name, *manager.installed_modules(name)]))
+    running = catalog.get_running_kernel_package()
+    packages = list(dict.fromkeys([name, *catalog.installed_modules(name)]))
     # By the package that owns the running image as well as by name: the
     # running kernel is never removed, as mhwd-kernel does.
-    in_use = manager.running_kernel_in(packages)
+    in_use = catalog.running_kernel_in(packages)
     if in_use:
         term.show_error(in_use.refusal)
         return term.EXIT_FAILED

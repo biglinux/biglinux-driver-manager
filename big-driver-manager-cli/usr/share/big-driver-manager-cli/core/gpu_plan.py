@@ -13,15 +13,10 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from core import kernel_packages, nvidia_branches, pacman, pci
+from core.driver_database import ASSETS, read_ids
 from core.i18n import _
 
-BROADCOM_WL_IDS = (
-    Path(__file__).resolve().parent.parent
-    / "assets"
-    / "device-ids"
-    / "broadcom-wl"
-    / "pci.ids"
-)
+_BROADCOM_WL_IDS = ASSETS / "device-ids" / "broadcom-wl" / "pci.ids"
 
 # Open drivers that claim the Broadcom cards wl drives.
 BROADCOM_OPEN_MODULES = (
@@ -104,16 +99,6 @@ VM_GUESTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 
 
-def _load_broadcom_wl_ids(path: Path = BROADCOM_WL_IDS) -> set[str]:
-    ids = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.split("#", 1)[0].strip()
-        if ":" in line:
-            vendor, device = line.split(":", 1)
-            ids.add(f"{pci.plain_id(vendor)}:{pci.plain_id(device)}")
-    return ids
-
-
 def _kernel_module_packages(
     kernels: list[str],
     module: str,
@@ -187,7 +172,6 @@ def build_plan(
     nonfree: bool = True,
     virtualization: str | None = None,
     chips: dict[str, nvidia_branches.NvidiaChip] | None = None,
-    broadcom_wl_ids: set[str] | None = None,
     installed: Collection[str] = (),
     nvidia_branch: str | None = None,
     wayland_only: bool = False,
@@ -257,17 +241,13 @@ def build_plan(
         wanted.append("switcheroo-control")
         plan.services.append("switcheroo-control.service")
 
-    if nonfree:
-        wl_ids = (
-            broadcom_wl_ids if broadcom_wl_ids is not None else _load_broadcom_wl_ids()
+    if nonfree and not read_ids(_BROADCOM_WL_IDS).isdisjoint(d.id for d in devices):
+        wanted += _kernel_module_packages(
+            kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
         )
-        if any(f"{d.vendor}:{d.device}" in wl_ids for d in devices):
-            wanted += _kernel_module_packages(
-                kernels, "broadcom-wl", "broadcom-wl-dkms", repo, plan, metas, installed
-            )
-            # As mhwd's broadcom-wl did: free the card from the open drivers.
-            plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
-            plan.load.append(["modprobe", "wl"])
+        # As mhwd's broadcom-wl did: free the card from the open drivers.
+        plan.load += [["modprobe", "-r", m] for m in BROADCOM_OPEN_MODULES]
+        plan.load.append(["modprobe", "wl"])
 
     if virtualization in VM_GUESTS:
         packages, units = VM_GUESTS[virtualization]

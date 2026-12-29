@@ -14,8 +14,8 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from core import mesa_cli, pamac, privileged, term
-from core.mesa_manager import MESA_DRIVERS, MesaManager, plan_mesa_switch
+from core import mesa_cli, mesa_variants, pamac, privileged, term
+from core.mesa_variants import plan_switch
 
 TKG = {
     "id": "tkg-stable",
@@ -37,44 +37,44 @@ BOTH = {"mesa-tkg-stable", "lib32-mesa-tkg-stable"}
 
 class TestPlan(unittest.TestCase):
     def test_the_variant_packages_go_to_pamac(self):
-        plan = plan_mesa_switch(TKG, INSTALLED, BOTH)
+        plan = plan_switch(TKG, INSTALLED, BOTH)
         self.assertEqual(plan.install, ["mesa-tkg-stable", "lib32-mesa-tkg-stable"])
         self.assertEqual(plan.skipped, [])
 
     def test_missing_lib32_is_skipped_without_32_bit_mesa(self):
-        plan = plan_mesa_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"})
+        plan = plan_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"})
         self.assertEqual(plan.install, ["mesa-tkg-stable"])
         self.assertEqual(plan.skipped, ["lib32-mesa-tkg-stable"])
 
     def test_stable_takes_back_every_big_package(self):
         # Back to Manjaro's mesa: every split package of mesa-big has a
         # namesake in the plan, which it conflicts with, so Pamac replaces all.
-        stable = next(d for d in MESA_DRIVERS if d["id"] == "stable")
-        big = next(d for d in MESA_DRIVERS if d["id"] == "big")
+        stable = mesa_variants.find("stable")
+        big = mesa_variants.find("big")
         installed = set(big["packages"]) | {"kwin", "linux-big"}
-        plan = plan_mesa_switch(stable, installed, set(stable["packages"]))
+        plan = plan_switch(stable, installed, set(stable["packages"]))
         for package in big["packages"]:
             self.assertIn(package.removesuffix("-big"), plan.install, package)
         # The kernel's meta package is no Mesa package to take back.
         self.assertNotIn("linux", plan.install)
 
     def test_tkg_replaces_big_packages_on_its_own(self):
-        tkg = next(d for d in MESA_DRIVERS if d["id"] == "tkg-stable")
-        big = next(d for d in MESA_DRIVERS if d["id"] == "big")
-        plan = plan_mesa_switch(tkg, set(big["packages"]), set(tkg["packages"]))
+        tkg = mesa_variants.find("tkg-stable")
+        big = mesa_variants.find("big")
+        plan = plan_switch(tkg, set(big["packages"]), set(tkg["packages"]))
         self.assertEqual(plan.install, tkg["packages"])
 
     def test_pamac_decides_missing_packages(self):
         # 32-bit Mesa installed: the switch keeps it in step, and Pamac
         # reports a package the repositories lack.
-        plan = plan_mesa_switch(TKG, INSTALLED, {"mesa-tkg-stable"})
+        plan = plan_switch(TKG, INSTALLED, {"mesa-tkg-stable"})
         self.assertEqual(plan.install, ["mesa-tkg-stable", "lib32-mesa-tkg-stable"])
-        plan = plan_mesa_switch(TKG, INSTALLED, set())
+        plan = plan_switch(TKG, INSTALLED, set())
         self.assertEqual(plan.install, ["mesa-tkg-stable", "lib32-mesa-tkg-stable"])
 
     def test_big_without_multilib_skips_the_32_bit_package(self):
-        big = next(d for d in MESA_DRIVERS if d["id"] == "big")
-        plan = plan_mesa_switch(big, WITHOUT_LIB32, {"mesa-big"})
+        big = mesa_variants.find("big")
+        plan = plan_switch(big, WITHOUT_LIB32, {"mesa-big"})
         # Every split package: the 64-bit ones go to Pamac, the 32-bit ones
         # are skipped on a system without 32-bit Mesa whose repositories lack them.
         self.assertEqual(
@@ -86,15 +86,25 @@ class TestPlan(unittest.TestCase):
 
 
 class TestDriversJson(unittest.TestCase):
+    def test_variant_in_use(self):
+        for installed, active in (
+            ({"mesa"}, "stable"),
+            ({"mesa-tkg-stable", "lib32-mesa-tkg-stable"}, "tkg-stable"),
+            ({"linux"}, "stable"),
+        ):
+            with self.subTest(installed=sorted(installed)):
+                marked = mesa_variants.with_active(installed)
+                self.assertEqual([d["id"] for d in marked if d["active"]], [active])
+
     def test_tkg_variants_bring_their_32_bit_package(self):
-        drivers = {d["id"]: d for d in MESA_DRIVERS}
+        drivers = {d["id"]: d for d in mesa_variants.variants()}
         for variant in ("tkg-stable", "tkg-git"):
             with self.subTest(variant=variant):
                 packages = drivers[variant]["packages"]
                 self.assertIn("lib32-mesa-" + variant, packages)
 
     def test_big_brings_every_split_package(self):
-        drivers = {d["id"]: d for d in MESA_DRIVERS}
+        drivers = {d["id"]: d for d in mesa_variants.variants()}
         # mesa-big's split packages, 64- and 32-bit, as its PKGBUILD names them.
         parts = ["mesa-big"] + [
             f"vulkan-{part}-big"
@@ -112,7 +122,7 @@ class TestDriversJson(unittest.TestCase):
         self.assertEqual(sorted(drivers["big"]["packages"]), sorted(expected))
 
     def test_every_variant_conflicts_with_the_32_bit_packages_of_the_others(self):
-        drivers = {d["id"]: d for d in MESA_DRIVERS}
+        drivers = {d["id"]: d for d in mesa_variants.variants()}
         for variant, driver in drivers.items():
             for other, other_driver in drivers.items():
                 if other == variant:
@@ -130,7 +140,7 @@ class TestDriversJson(unittest.TestCase):
     def test_tools_are_not_conflicts(self):
         # mesa-utils (glxinfo) works with every variant; removing it took
         # its dependents with it.
-        for driver in MESA_DRIVERS:
+        for driver in mesa_variants.variants():
             with self.subTest(driver=driver["id"]):
                 self.assertNotIn("mesa-utils", driver["conflicts"])
 
@@ -139,11 +149,11 @@ class TestCli(unittest.TestCase):
     def _run(self, pamac_code=0, active="tkg-stable", **kw):
         base = {"mesa_action": "apply", "variant": "tkg-stable", "yes": True}
         base.update(kw)
-        plan = plan_mesa_switch(TKG, INSTALLED, BOTH)
+        plan = plan_switch(TKG, INSTALLED, BOTH)
         out, err = io.StringIO(), io.StringIO()
         with (
-            patch.object(MesaManager, "plan_switch", return_value=plan),
-            patch.object(MesaManager, "active_driver", return_value=active),
+            patch.object(mesa_variants, "plan_switch_here", return_value=plan),
+            patch.object(mesa_variants, "active", return_value=active),
             patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
             patch.object(privileged, "elevate") as elevate,
             patch.object(privileged, "is_root", return_value=False),
@@ -186,9 +196,9 @@ class TestCli(unittest.TestCase):
     def test_plan_json(self):
         with (
             patch.object(
-                MesaManager,
-                "plan_switch",
-                return_value=plan_mesa_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"}),
+                mesa_variants,
+                "plan_switch_here",
+                return_value=plan_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"}),
             ),
             redirect_stdout(io.StringIO()) as printed,
         ):

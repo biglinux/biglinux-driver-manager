@@ -6,31 +6,20 @@ Sidebar navigation using Adw.NavigationSplitView:
 """
 
 import threading
-from collections.abc import Collection
-from types import SimpleNamespace
+from collections.abc import Callable
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core import nvidia_branches
 from core.constants import APP_NAME
-from core.driver_database import DriverDatabase
-from core.gpu_drivers import GpuDriverManager
-from core.hardware_detect import (
-    detect_all_devices,
-    detect_missing_firmware,
-    detect_network_printers,
-    detect_wired_links,
-    mark_repo_availability,
-    match_firmware,
-    match_modules,
-    match_network_printers,
-    update_peripheral_install_status,
-)
-from core.kernel_manager import KernelManager
 from core.logging_config import get_logger
-from core.mesa_manager import MesaManager
-from core.pacman import last_sync_age_days, shared_lists
+from core.network_printers import (
+    NetworkPrinter,
+    detect_network_printers,
+    match_network_printers,
+)
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from utils.i18n import _, ngettext
 from utils.ui_constants import (
@@ -40,12 +29,13 @@ from utils.ui_constants import (
     WINDOW_MIN_WIDTH,
 )
 
-from ui import video_problem
 from ui.base_page import present_message
 from ui.category_page import CategorySection
+from ui.detection import Detection, detect
 from ui.home_page import HomePage
 from ui.installed_page import InstalledPage
 from ui.kernel_page import KernelSection
+from ui.mesa_data import _get_recommendations, _intel_generations
 from ui.mesa_page import MesaSection
 from ui.progress_dialog import ProgressDialog
 
@@ -133,42 +123,6 @@ _CATEGORY_DEFS = [
     ),
 ]
 
-_MODULE_ERROR_CATEGORIES = {"wifi", "ethernet", "bluetooth", "webcam", "other"}
-_FIRMWARE_ERROR_CATEGORIES = {
-    "wifi",
-    "bluetooth",
-    "dvb",
-    "sound",
-    "webcam",
-    "touchscreen",
-    "printer3d",
-    "scanner",
-    "other",
-}
-_PERIPHERAL_ERROR_CATEGORIES = {"printer", "scanner"}
-
-
-def _future_result_or_fallback(future, fallback, logger, label: str):
-    """Return a future result or a safe fallback while logging the failure."""
-    try:
-        return future.result()
-    except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-        logger.warning("%s failed: %s", label, exc)
-        return fallback
-
-
-def _empty_database_view():
-    """Return a database-like object when asset loading fails."""
-    return SimpleNamespace(
-        modules=[],
-        firmware=[],
-        printers=[],
-        scanners=[],
-        get_modules_by_category=lambda _category: [],
-        get_firmware_by_category=lambda _category: [],
-        all_entries=list,
-    )
-
 
 class KernelManagerWindow(Adw.ApplicationWindow):
     """Main window with sidebar navigation."""
@@ -190,10 +144,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         # Packages requested from the command line (driver notifications),
         # handled in order once the category pages are populated.
         self._pending_installs: list[str] = []
-        self._categories_ready = False
-        # Pages whose detection failed, and category pages that show it.
+        # What the driver pages show, None until the first detection ends.
+        self._found: Detection | None = None
         self._failed_pages: set[str] = set()
-        self._failed_categories: set[str] = set()
         self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
         self._sidebar_syncing = False
         # A refresh rebuilds the page, focused control included.
@@ -547,22 +500,61 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     def _start_detection(self) -> bool:
         if self._detection_in_progress:
             self._refresh_pending = True
+        else:
+            self._detection_in_progress = True
+            threading.Thread(target=self._detect, daemon=True).start()
+        return GLib.SOURCE_REMOVE
+
+    def _detect(self) -> None:
+        try:
+            found = detect()
+        except Exception:
+            self._logger.exception("Hardware detection failed")
+            GLib.idle_add(self._show_detection_failed)
+        else:
+            GLib.idle_add(self._show_found, found)
+
+    def _show_found(self, found: Detection) -> bool:
+        """Home, kernel and video; the driver pages, slower to build, follow
+        once the window has drawn these."""
+        if self._fill_pages(self._fill_first_pages, found):
+            GLib.idle_add(self._show_driver_pages, found)
+        return GLib.SOURCE_REMOVE
+
+    def _show_driver_pages(self, found: Detection) -> bool:
+        if self._fill_pages(self._fill_driver_pages, found):
+            self._finish_detection(found.failed_pages)
+        return GLib.SOURCE_REMOVE
+
+    def _fill_pages(self, fill: Callable[[Detection], None], found: Detection) -> bool:
+        self._note_page_focus()
+        try:
+            fill(found)
+        except Exception:
+            self._logger.exception("Showing the detection results failed")
+            self._show_detection_failed()
             return False
-        self._detection_in_progress = True
-        threading.Thread(target=self._detect_hardware, daemon=True).start()
-        return False
+        return True
+
+    def _show_detection_failed(self) -> bool:
+        self._note_page_focus()
+        self._finish_detection(set(self._sidebar_buttons))
+        return GLib.SOURCE_REMOVE
+
+    def _finish_detection(self, failed_pages: set[str]) -> None:
+        """Put the error in place of *failed_pages*."""
+        self._failed_pages = failed_pages
+        self._show_page_state()
+        self._detection_in_progress = False
+        self._queue_page_focus()
+        if self._refresh_pending:
+            self._refresh_pending = False
+            self._start_detection()
 
     def refresh_data_async(self) -> None:
         """Queue a full data refresh, asked for by the page shown."""
         self._refocus_page = True
         GLib.idle_add(self._start_detection)
-
-    def _show_detection_failed(self) -> bool:
-        self._note_page_focus()
-        self._failed_pages = set(self._sidebar_buttons)
-        self._show_page_state()
-        self._queue_page_focus()
-        return False
 
     def _focus_in_page(self) -> bool:
         focus = self.get_focus()
@@ -610,386 +602,99 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         self._select_sidebar_page(self._stack.get_visible_child_name() or "welcome")
         self.refresh_data_async()
 
-    def _detect_hardware(self) -> None:
-        from concurrent.futures import ThreadPoolExecutor
-
-        category_errors: set[str] = set()
-        failed_pages: set[str] = set()
-        # Every page reads these lists: filled here, off the main loop.
-        packages = shared_lists()
-        packages.refresh()
-        try:
-            try:
-                db = DriverDatabase.get_default()
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.error("Driver database load failed: %s", exc)
-                db = _empty_database_view()
-                category_errors.update(
-                    {cat_id for cat_id, *_rest in _CATEGORY_DEFS if cat_id != "video"}
-                )
-                failed_pages.add("installed")
-
-            # Phase 1: run independent I/O tasks in parallel
-            with ThreadPoolExecutor(max_workers=8) as pool:
-                fut_devices = pool.submit(detect_all_devices)
-                fut_installed = pool.submit(packages.installed)
-                fut_repo = pool.submit(packages.repositories)
-                fut_links = pool.submit(detect_wired_links)
-                fut_video = pool.submit(GpuDriverManager().get_video_drivers)
-                fut_gpu = pool.submit(MesaSection._detect_gpu_info)
-                fut_problem = pool.submit(video_problem.detect)
-
-                km = KernelManager()
-                fut_kernels = pool.submit(km.get_available_kernels)
-
-                # Every page says what is installed: without that list none
-                # has an answer.
-                installed_pkgs = fut_installed.result()
-                devices = _future_result_or_fallback(
-                    fut_devices, None, self._logger, "Device detection"
-                )
-                if devices is None:
-                    devices = []
-                    category_errors.update(_MODULE_ERROR_CATEGORIES)
-                video_drivers = _future_result_or_fallback(
-                    fut_video, None, self._logger, "Video driver detection"
-                )
-                if video_drivers is None:
-                    video_drivers = []
-                    failed_pages.update({"video", "installed"})
-                gpu_info = _future_result_or_fallback(
-                    fut_gpu, None, self._logger, "GPU detection"
-                )
-                if gpu_info is None:
-                    gpu_info = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
-                    failed_pages.add("video")
-                available_kernels = _future_result_or_fallback(
-                    fut_kernels, None, self._logger, "Kernel availability scan"
-                )
-                if available_kernels is None:
-                    available_kernels = []
-                    failed_pages.add("kernel")
-                repositories = _future_result_or_fallback(
-                    fut_repo, None, self._logger, "Repository package scan"
-                )
-                # Read in part, a package missing from it says nothing.
-                offered = (
-                    repositories.packages
-                    if repositories and not repositories.errors
-                    else None
-                )
-                wired_links = _future_result_or_fallback(
-                    fut_links, [], self._logger, "Wired link detection"
-                )
-                problem = _future_result_or_fallback(
-                    fut_problem, None, self._logger, "Video problem check"
-                )
-            sync_age = last_sync_age_days()
-
-            # Phase 2: match drivers (depends on installed_pkgs)
-            try:
-                match_modules(db, devices, installed_pkgs)
-                mark_repo_availability(db, offered)
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Module matching failed: %s", exc)
-                category_errors.update(_MODULE_ERROR_CATEGORIES)
-                failed_pages.add("installed")
-            try:
-                match_firmware(db, detect_missing_firmware(), installed_pkgs)
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Firmware matching failed: %s", exc)
-                category_errors.update(_FIRMWARE_ERROR_CATEGORIES)
-                failed_pages.add("installed")
-            try:
-                update_peripheral_install_status(db, installed_pkgs)
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Peripheral status update failed: %s", exc)
-                category_errors.update(_PERIPHERAL_ERROR_CATEGORIES)
-
-            # Kernel info
-            try:
-                running_pkg = km.get_running_kernel_package()
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Running kernel detection failed: %s", exc)
-                running_pkg = ""
-                failed_pages.update({"kernel", "installed"})
-            try:
-                installed_kernels = km.get_installed_kernels()
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Installed kernel scan failed: %s", exc)
-                installed_kernels = []
-                failed_pages.update({"kernel", "installed"})
-            obsolete_kernels = KernelManager.compute_obsolete_kernels(
-                installed_kernels, available_kernels, running_pkg
+    def _fill_first_pages(self, found: Detection) -> None:
+        self._fill_home(found)
+        if "kernel" not in found.failed_pages:
+            self.kernel_section.set_preloaded_data(
+                found.kernels, found.running_kernel, found.repository_errors
             )
-            # Mesa info
-            try:
-                mesa = MesaManager()
-                mesa_drivers = mesa.get_available_drivers(installed_pkgs)
-            except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-                self._logger.warning("Mesa driver scan failed: %s", exc)
-                mesa_drivers = []
-                failed_pages.update({"video", "installed"})
+        if "video" not in found.failed_pages:
+            self.mesa_section.set_preloaded_data(
+                found.mesa_variants,
+                found.cards,
+                found.video_drivers,
+                found.installed,
+                found.offered,
+            )
 
-            def _populate_phase1() -> bool:
-                """Home, kernel, mesa — lightweight, show content fast."""
-                self._note_page_focus()
-                try:
-                    _fill_phase1()
-                except Exception:
-                    self._logger.exception("Showing the detection results failed")
-                    return self._show_detection_failed()
-                GLib.idle_add(_populate_phase2)
-                return False
+    def _fill_driver_pages(self, found: Detection) -> None:
+        self._found = found
+        entries = found.database.entries()
+        for page, section in self._category_sections.items():
+            section.set_items([entry for entry in entries if entry.category == page])
+        self._category_sections["ethernet"].set_link_status(found.wired_links)
+        self._handle_pending_install()
+        if "installed" not in found.failed_pages:
+            self._installed_page.set_installed_data(
+                entries=entries,
+                kernels=[k for k in found.kernels if k["installed"]],
+                running_kernel=found.running_kernel,
+                video_drivers=found.video_drivers,
+                mesa_variants=found.mesa_variants,
+            )
+        self._category_sections["printer"].show_network_scan()
+        threading.Thread(
+            target=self._find_network_printers, args=(found,), daemon=True
+        ).start()
 
-            def _fill_phase1() -> None:
-                self._populate_home_dashboard(
-                    gpu_info,
-                    mesa_drivers,
-                    obsolete_kernels,
-                    db,
-                    installed_pkgs=installed_pkgs,
-                    offered=offered,
-                    sync_age=sync_age,
-                    problem=problem,
-                    incomplete=bool(category_errors or failed_pages),
-                )
-                if "kernel" not in failed_pages:
-                    self.kernel_section.set_preloaded_data(
-                        available_kernels,
-                        running_pkg,
-                        obsolete_kernels,
-                        km.repository_errors,
-                    )
-                if "video" not in failed_pages:
-                    self.mesa_section.set_preloaded_data(
-                        mesa_drivers,
-                        gpu_info,
-                        video_drivers,
-                        installed_pkgs,
-                        offered,
-                    )
-
-            def _populate_phase2() -> bool:
-                """Category sections — heavier (printers/scanners)."""
-                self._note_page_focus()
-                try:
-                    _fill_phase2()
-                except Exception:
-                    self._logger.exception("Showing the detection results failed")
-                    return self._show_detection_failed()
-                self._failed_pages = failed_pages
-                self._show_page_state()
-                self._queue_page_focus()
-                return False
-
-            def _fill_phase2() -> None:
-                self._failed_categories = category_errors
-                self._populate_category_sections(db, category_errors)
-                if "ethernet" in self._category_sections:
-                    self._category_sections["ethernet"].set_link_status(wired_links)
-                self._categories_ready = True
-                self._handle_pending_install()
-                if "installed" not in failed_pages:
-                    self._installed_page.set_installed_data(
-                        modules=list(db.modules),
-                        firmware=list(db.firmware),
-                        printers=list(db.printers),
-                        scanners=list(db.scanners),
-                        kernels=installed_kernels,
-                        running_kernel=running_pkg,
-                        video_drivers=video_drivers,
-                        mesa_drivers=mesa_drivers,
-                    )
-                # Start async network printer discovery
-                cat = self._category_sections
-                if "printer" in cat and "printer" not in category_errors:
-                    cat["printer"].show_network_scan()
-                    threading.Thread(
-                        target=self._detect_network_printers,
-                        args=(db,),
-                        daemon=True,
-                    ).start()
-
-            GLib.idle_add(_populate_phase1)
-        except Exception:
-            self._logger.exception("Hardware detection failed")
-            GLib.idle_add(self._show_detection_failed)
+    def _find_network_printers(self, found: Detection) -> None:
+        printers: list[NetworkPrinter] = []
+        try:
+            printers = detect_network_printers()
         finally:
+            GLib.idle_add(self._show_network_printers, found, printers)
 
-            def _finish_detection() -> bool:
-                self._detection_in_progress = False
-                if self._refresh_pending:
-                    self._refresh_pending = False
-                    self._start_detection()
-                return False
+    def _show_network_printers(
+        self, found: Detection, printers: list[NetworkPrinter]
+    ) -> bool:
+        # A refresh may have started a search of its own meanwhile.
+        if found is self._found:
+            section = self._category_sections["printer"]
+            section.hide_network_scan()
+            if match_network_printers(found.database, printers):
+                section.set_items(found.database.printers)
+        return GLib.SOURCE_REMOVE
 
-            GLib.idle_add(_finish_detection)
-
-    def _detect_network_printers(self, db: DriverDatabase) -> None:
-        """Run network printer discovery in background and update UI."""
-        try:
-            net_printers = detect_network_printers(timeout=10)
-            newly_detected = match_network_printers(db, net_printers)
-
-            def _update_ui() -> bool:
-                cat = self._category_sections
-                if "printer" in cat:
-                    cat["printer"].hide_network_scan()
-                    if newly_detected > 0:
-                        cat["printer"].set_items(db.printers)
-                return False
-
-            GLib.idle_add(_update_ui)
-        except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
-            self._logger.warning("Network printer discovery failed: %s", exc)
-
-            def _hide_scan() -> bool:
-                cat = self._category_sections
-                if "printer" in cat:
-                    cat["printer"].hide_network_scan()
-                return False
-
-            GLib.idle_add(_hide_scan)
-
-    # ------------------------------------------------------------------
-    # Populate helpers (called from GLib.idle_add in _detect_hardware)
-    # ------------------------------------------------------------------
-
-    def _populate_category_sections(
-        self, db, category_errors: set[str] | None = None
-    ) -> None:
-        """Populate each category page with detected items."""
-        cat = self._category_sections
-        errors = category_errors or set()
-
-        def _set_or_error(category_id: str, items) -> None:
-            if category_id not in cat:
-                return
-            if category_id in errors:
-                cat[category_id].show_error(
-                    _("Hardware detection failed. Check system logs for details.")
-                )
-                return
-            cat[category_id].set_items(items)
-
-        if "wifi" in cat:
-            _set_or_error(
-                "wifi",
-                [
-                    *db.get_modules_by_category("wifi"),
-                    *db.get_firmware_by_category("wifi"),
-                ],
-            )
-        if "ethernet" in cat:
-            _set_or_error("ethernet", db.get_modules_by_category("ethernet"))
-        if "bluetooth" in cat:
-            _set_or_error(
-                "bluetooth",
-                [
-                    *db.get_modules_by_category("bluetooth"),
-                    *db.get_firmware_by_category("bluetooth"),
-                ],
-            )
-        if "dvb" in cat:
-            _set_or_error("dvb", db.get_firmware_by_category("dvb"))
-        if "sound" in cat:
-            _set_or_error("sound", db.get_firmware_by_category("sound"))
-        if "webcam" in cat:
-            _set_or_error(
-                "webcam",
-                [
-                    *db.get_modules_by_category("webcam"),
-                    *db.get_firmware_by_category("webcam"),
-                ],
-            )
-        if "touchscreen" in cat:
-            _set_or_error("touchscreen", db.get_firmware_by_category("touchscreen"))
-        if "printer" in cat:
-            _set_or_error("printer", db.printers)
-        if "printer3d" in cat:
-            _set_or_error("printer3d", db.get_firmware_by_category("printer3d"))
-        if "scanner" in cat:
-            _set_or_error(
-                "scanner",
-                [*db.scanners, *db.get_firmware_by_category("scanner")],
-            )
-        if "other" in cat:
-            pages = {cat_id for cat_id, *_rest in _CATEGORY_DEFS}
-            _set_or_error(
-                "other",
-                [
-                    *db.get_modules_by_category("other"),
-                    *db.get_firmware_by_category("other"),
-                    *(
-                        fw
-                        for fw in db.firmware
-                        if pages.isdisjoint(fw.category.split())
-                    ),
-                ],
-            )
-
-    def _populate_home_dashboard(
-        self,
-        gpu_info,
-        mesa_drivers: list[dict],
-        obsolete_kernels: list[dict],
-        db,
-        installed_pkgs: Collection[str] = (),
-        offered: Collection[str] | None = None,
-        sync_age: float | None = None,
-        problem: tuple[str, str, str] | None = None,
-        incomplete: bool = False,
-    ) -> None:
-        """Populate the home dashboard with video recs, driver suggestions, and
-        alerts; *incomplete* when part of the detection failed."""
-        from ui.mesa_data import _get_recommendations, _intel_generations
-        from ui.mesa_page import MesaSection as _Mesa
-
+    def _fill_home(self, found: Detection) -> None:
+        """This boot's problems, the drivers worth installing and the alerts."""
         home = self._home
-        home.clear_alerts()  # refresh_data_async repopulates everything
-        if incomplete:
+        home.clear_alerts()
+        if found.failed_pages:
             home.add_alert(
                 _("Hardware detection failed. Check system logs for details."),
                 action_label=_("Try Again"),
                 on_action=self._on_retry_detection,
             )
 
-        gpu_vendors = _Mesa._extract_gpu_vendors(gpu_info)
-        active_mesa_id = ""
-        for d in mesa_drivers:
-            if d.get("active"):
-                active_mesa_id = d.get("id", "")
-                break
-        has_nvidia_prop = bool(gpu_info and gpu_info.get("nvidia_pkg"))
         missing, installed = _get_recommendations(
-            gpu_vendors,
-            installed_pkgs,
-            active_mesa_id,
-            has_nvidia_prop,
-            intel_gens=_intel_generations(gpu_info),
-            offered=offered,
+            {card.vendor for card in found.cards},
+            found.installed,
+            next(v["id"] for v in found.mesa_variants if v["active"]),
+            nvidia_branches.installed_branch(found.installed) is not None,
+            intel_gens=_intel_generations(found.cards),
+            offered=found.offered,
         )
-        vendor_label = ", ".join(
-            v.upper() if v == "amd" else v.capitalize() for v in sorted(gpu_vendors)
+        home.set_video_recommendations(
+            missing,
+            installed,
+            ", ".join(sorted({card.brand for card in found.cards if card.brand})),
         )
-        home.set_video_recommendations(missing, installed, vendor_label)
-
-        detected_mods = [m for m in db.modules if m.detected and not m.installed]
-        home.set_driver_suggestions(detected_mods)
-
-        home.show_video_problem(problem)
-        for obs in obsolete_kernels or []:
-            home.add_alert(
-                _("Obsolete kernel: {} — no longer receives security updates").format(
-                    obs["name"]
-                ),
-                alert_type="warning",
-                action_label=_("Manage"),
-                action_page="kernel",
-            )
-        if sync_age is not None and sync_age >= _STALE_SYNC_DAYS:
-            days = int(sync_age)
+        home.set_driver_suggestions(
+            [m for m in found.database.modules if m.detected and not m.installed]
+        )
+        home.show_video_problem(found.video_problem)
+        for kernel in found.kernels:
+            if kernel.get("obsolete"):
+                home.add_alert(
+                    _(
+                        "Obsolete kernel: {} — no longer receives security updates"
+                    ).format(kernel["name"]),
+                    alert_type="warning",
+                    action_label=_("Manage"),
+                    action_page="kernel",
+                )
+        if found.sync_age_days is not None and found.sync_age_days >= _STALE_SYNC_DAYS:
+            days = int(found.sync_age_days)
             home.add_alert(
                 ngettext(
                     "The package database was last updated {} day ago. "
@@ -1024,7 +729,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         """
         if package not in self._pending_installs:
             self._pending_installs.append(package)
-        if self._categories_ready:
+        if self._found is not None:
             self._handle_pending_install()
             # The device may have been plugged in after the last detection.
             self.refresh_data_async()
@@ -1032,7 +737,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     def _on_visible_dialog_changed(self, *_args) -> None:
         # A confirmation closes before its response handler opens the
         # progress dialog: look again once that handler has run.
-        if self._categories_ready:
+        if self._found is not None:
             GLib.idle_add(self._handle_pending_install)
 
     def _handle_pending_install(self) -> None:
@@ -1055,7 +760,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             self,
             _("Install Driver"),
             _("Hardware detection failed. Check system logs for details.")
-            if self._failed_categories
+            if self._failed_pages
             else _("{} is not among the drivers this program offers.").format(package),
         )
 

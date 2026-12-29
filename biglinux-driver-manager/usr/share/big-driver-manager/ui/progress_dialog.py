@@ -8,18 +8,43 @@ running operation.
 """
 
 import re
-from typing import ClassVar
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.logging_config import get_logger
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
-_logger = get_logger("ProgressDialog")
+_MAX_LINES = 2000
+# How the lines of big-driver-manager-cli and, on live media, of pacman are
+# colored. A pattern takes whole words: "no errors found" is no error.
+_LINE_TAGS = [
+    (re.compile(pattern, re.IGNORECASE), tag)
+    for pattern, tag in (
+        (r"^✖|\berror:|\bfailed\b", "error"),
+        (r"^✔|\bcompleted successfully\b", "success"),
+        (r"^⚠|\bwarning:", "warning"),
+        (r"^(starting|resolving|looking|checking)\b", "info"),
+        (r"^(package\b|total\b|::)", "dim"),
+    )
+]
+
+# On the light and on the dark theme: libadwaita's colors for text.
+_TAG_COLORS = {
+    "error": ("#c30000", "#ff938c"),
+    "success": ("#007c3d", "#78e9ab"),
+    "warning": ("#905400", "#ffc252"),
+    "info": ("#0461be", "#81d0ff"),
+    "dim": ("#5e5c64", "#c0bfbc"),
+}
+
+
+def line_tag(line: str) -> str | None:
+    """The color a line of output gets, None for the text's own."""
+    line = line.strip()
+    return next((tag for pattern, tag in _LINE_TAGS if pattern.search(line)), None)
 
 
 class ProgressDialog(Adw.Dialog):
@@ -115,7 +140,6 @@ class ProgressDialog(Adw.Dialog):
             [Gtk.AccessibleProperty.LABEL], [_("Terminal output")]
         )
         self._terminal_buffer = self._terminal_view.get_buffer()
-        self._create_terminal_tags()
 
         term_scroll.set_child(self._terminal_view)
         self._terminal_expander.set_child(term_scroll)
@@ -137,31 +161,13 @@ class ProgressDialog(Adw.Dialog):
         toolbar_view.set_content(content)
         self.set_child(toolbar_view)
 
-    def _create_terminal_tags(self) -> None:
-        from gi.repository import Gdk
-
-        tag_colors = {
-            "error": "@error_color",
-            "success": "@success_color",
-            "warning": "@warning_color",
-            "info": "@accent_color",
-            "dim": "@borders",
-        }
-        fallbacks = {
-            "error": "#c01c28",
-            "success": "#26a269",
-            "warning": "#e5a50a",
-            "info": "#1c71d8",
-            "dim": "#888888",
-        }
-        for tag_name, named_color in tag_colors.items():
-            rgba = Gdk.RGBA()
-            if rgba.parse(named_color):
-                self._terminal_buffer.create_tag(tag_name, foreground_rgba=rgba)
-            else:
-                self._terminal_buffer.create_tag(
-                    tag_name, foreground=fallbacks.get(tag_name, "#888888")
-                )
+    def _color_output(self) -> None:
+        """Text tags take no theme colors: follow the theme at each opening."""
+        dark = Adw.StyleManager.get_default().get_dark()
+        table = self._terminal_buffer.get_tag_table()
+        for name, colors in _TAG_COLORS.items():
+            tag = table.lookup(name) or self._terminal_buffer.create_tag(name)
+            tag.set_property("foreground", colors[dark])
 
     # ------------------------------------------------------------------
     # Public API
@@ -177,6 +183,7 @@ class ProgressDialog(Adw.Dialog):
         self.update_property([Gtk.AccessibleProperty.LABEL], [title])
         self._status_label.set_text(initial_message or _("Please wait..."))
         self._terminal_buffer.set_text("", 0)
+        self._color_output()
         self._terminal_expander.set_expanded(False)
         self._close_btn.set_visible(False)
 
@@ -201,88 +208,28 @@ class ProgressDialog(Adw.Dialog):
             text += "\n"
         GLib.idle_add(self._append_terminal_idle, text)
 
-    # Terminal coloring: the output of big-driver-manager-cli (its term icons)
-    # and, on live media, of the pacman it runs.
-    _PREFIX_TAGS: ClassVar[list[tuple[str, str]]] = [
-        ("✖", "error"),
-        ("✔", "success"),
-        ("⚠", "warning"),
-    ]
-    # Word-boundary keyword matching. Patterns are precompiled at import time
-    # and avoid false-positives like "no errors found" being tagged as error,
-    # or "unsuccessful" matching as success.
-    _KEYWORD_TAGS_RAW: ClassVar[list[tuple[str, str]]] = [
-        (r"\berror:", "error"),
-        (r"\bfailed\b", "error"),
-        (r"\bcompleted successfully\b", "success"),
-        (r"\bwarning:", "warning"),
-    ]
-    _KEYWORD_TAGS: ClassVar = [
-        (re.compile(pat, re.IGNORECASE), tag) for pat, tag in _KEYWORD_TAGS_RAW
-    ]
-    _STARTSWITH_TAGS: ClassVar[list[tuple[tuple[str, ...], str]]] = [
-        (("Starting", "resolving", "looking", "checking"), "info"),
-        (("Package", "Total", "::"), "dim"),
-    ]
-
-    def _get_line_tag(self, line: str) -> str | None:
-        stripped = line.strip()
-        for prefix, tag in self._PREFIX_TAGS:
-            if stripped.startswith(prefix):
-                return tag
-        for pattern, tag in self._KEYWORD_TAGS:
-            if pattern.search(stripped):
-                return tag
-        for prefixes, tag in self._STARTSWITH_TAGS:
-            if stripped.startswith(prefixes):
-                return tag
-        return None
-
-    _TAG_TEXT_PREFIX: ClassVar[dict[str, str]] = {
-        "error": "[ERROR] ",
-        "success": "[OK] ",
-        "warning": "[WARNING] ",
-    }
-
     def _append_terminal_idle(self, text: str) -> bool:
-        try:
-            # Limit terminal buffer to prevent unbounded memory growth
-            line_count = self._terminal_buffer.get_line_count()
-            if line_count > 2000:
-                start = self._terminal_buffer.get_start_iter()
-                trim_end = self._terminal_buffer.get_iter_at_line(line_count - 1500)
-                self._terminal_buffer.delete(start, trim_end)
+        buffer = self._terminal_buffer
+        excess = buffer.get_line_count() - _MAX_LINES
+        if excess > 0:
+            # A quarter more than needed, so that not every line trims.
+            _found, trimmed = buffer.get_iter_at_line(excess + _MAX_LINES // 4)
+            buffer.delete(buffer.get_start_iter(), trimmed)
 
-            end_iter = self._terminal_buffer.get_end_iter()
-            tag_name = self._get_line_tag(text)
-            if tag_name:
-                tag = self._terminal_buffer.get_tag_table().lookup(tag_name)
-                prefix = self._TAG_TEXT_PREFIX.get(tag_name, "")
-                display = (
-                    prefix + text
-                    if prefix and not text.lstrip().startswith(("✖", "✔", "⚠"))
-                    else text
-                )
-                self._terminal_buffer.insert_with_tags(end_iter, display, tag)
-            else:
-                self._terminal_buffer.insert(end_iter, text)
+        tag = line_tag(text)
+        if tag:
+            buffer.insert_with_tags_by_name(buffer.get_end_iter(), text, tag)
+        else:
+            buffer.insert(buffer.get_end_iter(), text)
 
-            vadj = self._terminal_view.get_vadjustment()
-            if vadj:
-                vadj.set_value(vadj.get_upper() - vadj.get_page_size())
-        except Exception as exc:  # noqa: BLE001 - a drawing failure must not end the output
-            # Logged, so the failure is greppable in the app log.
-            _logger.debug("terminal buffer update failed: %s", exc)
-        return False
+        scroll = self._terminal_view.get_vadjustment()
+        scroll.set_value(scroll.get_upper() - scroll.get_page_size())
+        return GLib.SOURCE_REMOVE
 
-    def show_success(self, message: str | None = None) -> None:
-        if message is None:
-            message = _("Operation completed successfully!")
+    def show_success(self, message: str) -> None:
         GLib.idle_add(self._show_result_idle, True, message)
 
-    def show_error(self, message: str | None = None) -> None:
-        if message is None:
-            message = _("Operation failed. Check terminal output for details.")
+    def show_error(self, message: str) -> None:
         GLib.idle_add(self._show_result_idle, False, message)
 
     def _show_result_idle(self, success: bool, message: str) -> bool:

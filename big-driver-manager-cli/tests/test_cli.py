@@ -66,7 +66,7 @@ class TestExecution(unittest.TestCase):
                 patch.object(pamac, "run", return_value=0) as pamac_run,
                 patch.object(privileged, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
-                patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
+                patch.object(cli.Kernels, "running_kernel_in", return_value=None),
                 patch.object(
                     cli.pacman, "removal_with_dependencies", return_value=["x"]
                 ),
@@ -87,7 +87,7 @@ class TestExecution(unittest.TestCase):
                 with (
                     self.subTest(argv=argv),
                     patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
-                    patch.object(cli.KernelManager, "running_kernel_in") as kernel,
+                    patch.object(cli.Kernels, "running_kernel_in") as kernel,
                     patch.object(pamac, "run") as pamac_run,
                     patch.object(cli.pacman, "installed_versions") as still,
                 ):
@@ -100,7 +100,7 @@ class TestExecution(unittest.TestCase):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
             patch.object(cli.privileged, "is_root", return_value=False),
-            patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
+            patch.object(cli.Kernels, "running_kernel_in", return_value=None),
             patch.object(pamac, "run", return_value=0),
             patch.object(
                 cli.pacman, "installed_versions", return_value=installed_list(["mesa"])
@@ -135,11 +135,9 @@ class TestExecution(unittest.TestCase):
                 return_value=["linux-big", "linux-big72"],
             ),
             patch.object(
-                cli.KernelManager, "running_kernel_owner", return_value="linux-big72"
+                cli.Kernels, "running_kernel_owner", return_value="linux-big72"
             ),
-            patch.object(
-                cli.KernelManager, "get_running_kernel_package", return_value=""
-            ),
+            patch.object(cli.Kernels, "get_running_kernel_package", return_value=""),
             patch.object(pamac, "run") as pamac_run,
         ):
             self.assertEqual(cli.main(["remove", "--recursive", "linux-big"]), 1)
@@ -150,7 +148,7 @@ class TestExecution(unittest.TestCase):
             with (
                 self.subTest(argv=argv),
                 patch.object(cli.privileged, "is_root", return_value=False),
-                patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
+                patch.object(cli.Kernels, "running_kernel_in", return_value=None),
                 patch.object(pamac, "run", return_value=1),
             ):
                 self.assertEqual(cli.main(argv), 1)
@@ -174,9 +172,8 @@ class TestExecution(unittest.TestCase):
                 patch.object(cli.privileged, "is_root", return_value=True),
                 patch.object(term, "confirm") as confirm,
                 patch.object(cli.kernel_cli, "_summary"),
-                patch.object(cli.kernel_cli, "KernelManager") as manager,
-                patch.object(cli.mesa_cli, "MesaManager"),
-                patch.object(cli.mesa_cli, "_driver", return_value={"id": "stable"}),
+                patch.object(cli.kernel_cli, "Kernels") as manager,
+                patch.object(cli.mesa_cli.mesa_variants, "plan_switch_here"),
                 patch.object(cli.mesa_cli, "_describe"),
             ):
                 kernel = {"name": "linux-big72", "source": "repo"}
@@ -213,7 +210,7 @@ class TestExecution(unittest.TestCase):
     def test_unreadable_inventory_fails_removal(self):
         with (
             patch.object(cli.privileged, "is_root", return_value=False),
-            patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
+            patch.object(cli.Kernels, "running_kernel_in", return_value=None),
             patch.object(pamac, "run", return_value=0),
             patch.object(
                 cli.pacman, "installed_versions", side_effect=cli.CommandError("unread")
@@ -240,9 +237,7 @@ class TestExecution(unittest.TestCase):
                 with (
                     self.subTest(argv=argv),
                     patch.object(running_system, "LIVE_MARKER", marker),
-                    patch.object(
-                        cli.KernelManager, "running_kernel_in", return_value=None
-                    ),
+                    patch.object(cli.Kernels, "running_kernel_in", return_value=None),
                     patch.object(
                         cli.pacman, "removal_with_dependencies", return_value=["x"]
                     ),
@@ -268,16 +263,14 @@ class TestExecution(unittest.TestCase):
         execve.assert_not_called()
 
     def test_remove_refuses_the_running_kernel(self):
-        from core.kernel_manager import RunningKernel
+        from core.kernels import RunningKernel
 
         for certain in (True, False):
             running, errors = RunningKernel("linux72", certain), io.StringIO()
             with (
                 self.subTest(certain=certain),
                 patch.object(cli.privileged, "is_root", return_value=False),
-                patch.object(
-                    cli.KernelManager, "running_kernel_in", return_value=running
-                ),
+                patch.object(cli.Kernels, "running_kernel_in", return_value=running),
                 patch.object(pamac, "run") as pamac_run,
                 patch.object(cli.os, "execve") as execve,
                 redirect_stderr(errors),

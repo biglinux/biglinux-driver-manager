@@ -13,7 +13,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_installer import DriverInstaller
+from core import pamac_window
 from gi.repository import GLib, Gtk
 from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
@@ -42,7 +42,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         self._alerts: list[dict] = []
         self._video_missing_pkgs: list[dict] = []
-        self._installer = DriverInstaller()
 
         self._build_ui()
 
@@ -277,7 +276,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         conflicts. Those drivers stay reachable via "Show all drivers".
         """
         for m in modules:
-            if m.device_has_driver:
+            if m.device_driver:
                 continue
             device_name = m.detected_device_name or m.name
             self.add_alert(
@@ -286,7 +285,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
                 ).format(device_name, m.package),
                 alert_type="warning",
                 action_label=_("Go to drivers"),
-                action_page=m.category or "other",
+                action_page=m.category,
             )
 
     def set_video_recommendations(
@@ -459,9 +458,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             partial(self._on_repair_video_done, self._problem_name),
         )
 
-    def _on_repair_video_done(
-        self, problem: str, success: bool, hint: str | None
-    ) -> None:
+    def _on_repair_video_done(self, problem: str, success: bool, reason: str) -> None:
         """*problem* is the one the repair started for: a refresh meanwhile
         may show another."""
         self._problem_button.set_sensitive(True)
@@ -469,7 +466,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             success,
             video_problem.success_text(problem),
             _("Repairing the driver failed."),
-            hint,
+            reason,
             reboot=True,
         )
         if success:
@@ -584,15 +581,14 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         # Recommendations are pre-filtered to repo packages: no AUR build
         # wanted for lib32-*.
         self.start_package_operation(
-            self._installer,
             ngettext(
                 "Installing {} package", "Installing {} packages", len(names)
             ).format(len(names)),
-            partial(self._installer.run_pamac_installer, names),
+            partial(pamac_window.apply, install=names),
             self._on_rec_install_done,
         )
 
-    def _on_rec_install_done(self, success: bool, hint: str | None) -> None:
+    def _on_rec_install_done(self, success: bool, reason: str) -> None:
         if success:
             self._video_missing_pkgs = []
             self._rec_card.set_visible(False)
@@ -601,7 +597,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             success,
             _("All recommended packages installed successfully!"),
             _("Package installation failed."),
-            hint,
+            reason,
             reboot=False,
         )
         self._on_refresh()
@@ -615,15 +611,14 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             _("Install"),
             partial(
                 self.start_package_operation,
-                self._installer,
                 _("Installing {}").format(pkg_name),
-                partial(self._installer.run_pamac_installer, [pkg_name]),
+                partial(pamac_window.apply, install=[pkg_name]),
                 partial(self._on_single_install_done, pkg_name, btn),
             ),
         )
 
     def _on_single_install_done(
-        self, pkg_name: str, btn: Gtk.Button, success: bool, hint: str | None
+        self, pkg_name: str, btn: Gtk.Button, success: bool, reason: str
     ) -> None:
         if success:
             btn.set_label(_("Installed"))
@@ -635,7 +630,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
             success,
             _("{} installed successfully!").format(pkg_name),
             _("Installation of {} failed.").format(pkg_name),
-            hint,
+            reason,
             reboot=False,
         )
         self._on_refresh()

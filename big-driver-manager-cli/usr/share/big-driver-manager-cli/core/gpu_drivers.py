@@ -1,18 +1,16 @@
-"""Video drivers for the interface, decided by core.gpu instead of mhwd.
+"""The video drivers the interface offers, and their installation.
 
-The video page lists them (get_video_drivers) and acts on them
-(install/switch/remove_driver). The packages change in one Pamac
-transaction, from ``big-driver-manager-cli gpu plan --json``; after an
-install ``gpu configure`` sets up the system files as root, through pkexec,
-and loads the module. Live media keep ``gpu install`` and ``gpu remove``,
-which use pacman.
+The packages change in one Pamac transaction, from ``big-driver-manager-cli gpu
+plan --json``; after an install ``gpu configure`` sets up the system files as
+root, through pkexec, and loads the module. Live media keep ``gpu install`` and
+``gpu remove``, which use pacman.
 """
 
 from __future__ import annotations
 
 import json
 import subprocess
-from collections.abc import Callable, Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,16 +20,18 @@ from core import (
     kernel_packages,
     nvidia_branches,
     pacman,
+    pamac_window,
     pci,
+    root_command,
     running_system,
 )
-from core.base_manager import PACKAGE_FILE_RE, BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
-from core.privileged import CLI_BIN
+from core.operation import Operation
+from core.privileged import CLI_BIN, cli_command
 from core.subprocess_env import CommandError
 
-_logger = get_logger("GpuDriverManager")
+_logger = get_logger("GpuDrivers")
 
 VM_DRIVER = "video-virtualmachine"
 _PRIORITY = {"current": 3, "580xx": 2, "470xx": 1}
@@ -131,258 +131,176 @@ def compiles_module(module: str, kernels: list[str], repo: Collection[str]) -> b
     return any(f"{kernel}-{module}" not in repo for kernel in kernels)
 
 
-class GpuDriverManager(BaseManager):
-    """Lists and changes video drivers through big-driver-manager-cli."""
+def get_video_drivers() -> list[VideoDriver]:
+    """Raises CommandError when pacman cannot list what is installed."""
+    lists = pacman.shared_lists()
+    installed = lists.installed()
+    try:
+        offered = lists.repositories().packages
+    except CommandError as error:  # the drivers are listed without a version
+        _logger.warning("%s", error)
+        offered = {}
+    utils = [branch.utils[0] for branch in nvidia_branches.BRANCHES.values()]
+    return list_video_drivers(
+        pci.scan_pci(),
+        nvidia_branches.load_supported_gpus(),
+        installed,
+        running_system.detect_virtualization(),
+        {
+            name: offered[name].version.rsplit("-", 1)[0]
+            for name in utils
+            if name in offered
+        },
+    )
 
-    def __init__(self) -> None:
-        super().__init__()
-        self._logger = _logger
 
-    def get_video_drivers(self) -> list[VideoDriver]:
-        """Raises CommandError when pacman cannot list what is installed."""
-        lists = pacman.shared_lists()
-        installed = lists.installed()
-        try:
-            offered = lists.repositories().packages
-        except CommandError as error:  # the drivers are listed without a version
-            _logger.warning("%s", error)
-            offered = {}
-        utils = [branch.utils[0] for branch in nvidia_branches.BRANCHES.values()]
-        return list_video_drivers(
-            pci.scan_pci(),
-            nvidia_branches.load_supported_gpus(),
-            installed,
-            running_system.detect_virtualization(),
-            {
-                name: offered[name].version.rsplit("-", 1)[0]
-                for name in utils
-                if name in offered
-            },
+def _branch_option(driver: VideoDriver) -> list[str]:
+    return ["--nvidia-branch", driver.branch] if driver.branch else []
+
+
+def install_driver(operation: Operation, driver: VideoDriver) -> bool:
+    if running_system.LIVE_MARKER.exists():
+        return root_command.run(
+            operation,
+            cli_command(["gpu", "install", *_branch_option(driver)]),
+            _("Installing {}").format(driver.display_name),
         )
+    plan = _plan(operation, driver)
+    return plan is not None and _apply_plan(operation, plan, configure=True)
 
-    def install_driver(
-        self,
-        driver: VideoDriver,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        branch = ["--nvidia-branch", driver.branch] if driver.branch else []
-        if running_system.LIVE_MARKER.exists():
-            self.run_cli_command(
-                ["gpu", "install", *branch],
-                status_callback,
-                output_callback,
-                complete_callback,
-                _("Installing {}").format(driver.display_name),
+
+def repair_driver(operation: Operation, driver: VideoDriver) -> bool:
+    """install_driver for a driver that does not start. The packages it
+    needs that are installed already are written again, which restores the
+    files a broken update lost."""
+    if running_system.LIVE_MARKER.exists():
+        return install_driver(operation, driver)
+    plan = _plan(operation, driver)
+    if plan is None:
+        return False
+    # The restart that ends a repair loads the driver, and the package hook
+    # sets a new branch up inside Pamac's transaction: gpu configure, a second
+    # password, is only needed to clear a nouveau fallback kept for every
+    # boot, which would block the repaired driver.
+    configure = gpu_fallback.persisted_reason(Path("/")) is not None
+    if plan["missing"] or plan["replace"]:
+        return _apply_plan(operation, plan, configure=configure)
+    # The installed packages are written again from the repositories' files,
+    # in the same reviewed transaction that installs the absent ones by name:
+    # a system an update left half done must show what changes before anything
+    # does.
+    installed = pacman.installed_versions()
+    present = [name for name in plan["install"] if name in installed]
+    absent = [name for name in plan["install"] if name not in installed]
+    files = _repository_files(operation, present, installed) if present else []
+    return files is not None and _apply(
+        operation, install=absent + files, configure=configure
+    )
+
+
+def remove_driver(operation: Operation, driver: VideoDriver) -> bool:
+    if not driver.branch:
+        return pamac_window.apply(operation, remove=driver.packages)
+    if running_system.LIVE_MARKER.exists():
+        return root_command.run(
+            operation,
+            cli_command(["gpu", "remove"]),
+            _("Removing {}").format(driver.display_name),
+        )
+    # The package hook clears the driver's files inside the transaction.
+    return pamac_window.apply(
+        operation,
+        remove=nvidia_branches.nvidia_removal(
+            pacman.installed_versions(), kernel_packages.installed_kernels()
+        ),
+    )
+
+
+def _plan(operation: Operation, driver: VideoDriver) -> dict | None:
+    """``gpu plan --json`` of the command line, run as the user."""
+    result = subprocess.run(
+        [CLI_BIN, "gpu", "plan", "--json", *_branch_option(driver)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    if result.returncode != 0:
+        operation.fail(result.stderr.strip())
+        return None
+    return json.loads(result.stdout)
+
+
+def _apply_plan(operation: Operation, plan: dict, *, configure: bool) -> bool:
+    if plan["missing"]:
+        return operation.fail(
+            _("NVIDIA driver packages missing from the repositories: {}").format(
+                " ".join(plan["missing"])
             )
-            return
-        self._thread_launcher(
-            self._install_with_pamac,
-            (branch, status_callback, output_callback, complete_callback),
         )
+    return _apply(
+        operation,
+        install=plan["install"],
+        remove=plan["replace"],
+        configure=configure,
+    )
 
-    def _install_with_pamac(
-        self,
-        branch: list[str],
-        status_callback: Callable | None,
-        output_callback: Callable | None,
-        complete_callback: Callable | None,
-    ) -> None:
-        self._apply_plan(
-            self._plan(branch, output_callback),
-            status_callback,
-            output_callback,
-            complete_callback,
-        )
 
-    def repair_driver(
-        self,
-        driver: VideoDriver,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        """install_driver for a driver that does not start. The packages it
-        needs that are installed already are written again, which restores
-        the files a broken update lost."""
-        if running_system.LIVE_MARKER.exists():
-            self.install_driver(
-                driver, status_callback, output_callback, complete_callback
-            )
-            return
-        self._thread_launcher(
-            self._repair, (driver, status_callback, output_callback, complete_callback)
+def _apply(
+    operation: Operation,
+    *,
+    install: Sequence[str],
+    remove: Sequence[str] = (),
+    configure: bool,
+) -> bool:
+    """The packages in one Pamac transaction, none when there is nothing to
+    change, then, with *configure*, ``gpu configure`` as root."""
+    if (install or remove) and not pamac_window.apply(
+        operation, install=install, remove=remove
+    ):
+        return False
+    if not configure:
+        return True
+    if root_command.run(
+        operation, cli_command(["gpu", "configure"]), _("Graphics driver setup")
+    ):
+        return True
+    return operation.fail(
+        _(
+            "Setting up the graphics driver failed: run "
+            "'big-drivers gpu configure' as administrator to finish."
         )
+    )
 
-    def _repair(
-        self,
-        driver: VideoDriver,
-        status_callback: Callable | None,
-        output_callback: Callable | None,
-        complete_callback: Callable | None,
-    ) -> None:
-        branch = ["--nvidia-branch", driver.branch] if driver.branch else []
-        plan = self._plan(branch, output_callback)
-        # The restart that ends a repair loads the driver, and the package
-        # hook sets a new branch up inside Pamac's transaction: gpu configure,
-        # a second password, is only needed to clear a nouveau fallback kept
-        # for every boot, which would block the repaired driver.
-        configure = gpu_fallback.persisted_reason(Path("/")) is not None
-        if plan is None or plan["missing"] or plan["replace"]:
-            self._apply_plan(
-                plan, status_callback, output_callback, complete_callback, configure
-            )
-            return
-        # The installed packages are written again from the repositories'
-        # files, in the same reviewed transaction that installs the absent
-        # ones by name: a system an update left half done must show what
-        # changes before anything does.
-        installed = pacman.installed_versions()
-        present = [name for name in plan["install"] if name in installed]
-        absent = [name for name in plan["install"] if name not in installed]
-        files = (
-            self._repository_files(present, installed, output_callback)
-            if present
-            else []
-        )
-        if files is None:
-            if complete_callback:
-                complete_callback(False)
-            return
-        self._pamac_transaction(
-            absent + files,
-            [],
-            [],
-            status_callback,
-            output_callback,
-            complete_callback,
-            configure_gpu=configure,
-        )
 
-    def _repository_files(
-        self,
-        packages: list[str],
-        installed: dict[str, str],
-        output_callback: Callable | None,
-    ) -> list[str] | None:
-        """The files of *packages* at the version installed: given names,
-        pamac-installer skips what is installed; given these, it writes them
-        again. None when a repository has another version, which written alone
-        would be a partial upgrade."""
-        offered = pacman.repository_files(packages)
-        newer = [
-            name
-            for name, file in offered.items()
-            if name in packages and file.version != installed[name]
-        ]
-        files = [
-            offered[name].location
-            for name in packages
-            if name in offered and PACKAGE_FILE_RE.fullmatch(offered[name].location)
-        ]
-        if newer:
-            self.last_error_hint = _(
+def _repository_files(
+    operation: Operation, packages: list[str], installed: dict[str, str]
+) -> list[str] | None:
+    """The files of *packages* at the version installed: given names,
+    pamac-installer skips what is installed; given these, it writes them
+    again. None when a repository has another version, which written alone
+    would be a partial upgrade."""
+    offered = pacman.repository_files(packages)
+    newer = [
+        name
+        for name, file in offered.items()
+        if name in packages and file.version != installed[name]
+    ]
+    if newer:
+        operation.fail(
+            _(
                 "The repositories have newer versions of {}: update the system "
                 "first, then repair the driver."
             ).format(" ".join(newer))
-        elif len(files) < len(packages):
-            self.last_error_hint = _(
-                "The repositories did not list the driver's packages."
-            )
-        else:
-            return files
-        self._output(output_callback, self.last_error_hint)
+        )
         return None
-
-    def _apply_plan(
-        self,
-        plan: dict | None,
-        status_callback: Callable | None,
-        output_callback: Callable | None,
-        complete_callback: Callable | None,
-        configure_gpu: bool = True,
-    ) -> None:
-        """The plan's packages in one Pamac transaction, then, with
-        *configure_gpu*, gpu configure as root."""
-        if plan is None or plan["missing"]:
-            if plan is not None:
-                self.last_error_hint = _(
-                    "NVIDIA driver packages missing from the repositories: {}"
-                ).format(" ".join(plan["missing"]))
-            if complete_callback:
-                complete_callback(False)
-            return
-        self._pamac_transaction(
-            plan["install"],
-            plan["replace"],
-            [],
-            status_callback,
-            output_callback,
-            complete_callback,
-            configure_gpu=configure_gpu,
-        )
-
-    def _plan(self, branch: list[str], output_callback: Callable | None) -> dict | None:
-        """``gpu plan --json`` of the command line, run as the user."""
-        self.last_error_hint = None
-        cmd = [CLI_BIN, "gpu", "plan", "--json", *branch]
-        try:
-            result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=120, check=False
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            self._output(output_callback, _("Error: {}").format(error))
-            return None
-        if result.returncode != 0:
-            self.last_error_hint = result.stderr.strip()
-            self._output(output_callback, self.last_error_hint)
-            return None
-        try:
-            return json.loads(result.stdout)
-        except json.JSONDecodeError as error:
-            self._output(output_callback, _("Error: {}").format(error))
-            return None
-
-    def remove_driver(
-        self,
-        driver: VideoDriver,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        if not driver.branch:
-            self.run_pamac_installer(
-                remove=driver.packages,
-                status_callback=status_callback,
-                output_callback=output_callback,
-                complete_callback=complete_callback,
-            )
-            return
-        if running_system.LIVE_MARKER.exists():
-            # Live media stay on pacman: the root command line removes it.
-            self.run_cli_command(
-                ["gpu", "remove"],
-                status_callback,
-                output_callback,
-                complete_callback,
-                _("Removing {}").format(driver.display_name),
-            )
-            return
-        self._thread_launcher(
-            self._remove_nvidia, (status_callback, output_callback, complete_callback)
-        )
-
-    def _remove_nvidia(
-        self,
-        status_callback: Callable | None,
-        output_callback: Callable | None,
-        complete_callback: Callable | None,
-    ) -> None:
-        packages = nvidia_branches.nvidia_removal(
-            pacman.installed_versions(), kernel_packages.installed_kernels()
-        )
-        # The package hook clears the driver's files inside the transaction.
-        self._pamac_transaction(
-            [], packages, [], status_callback, output_callback, complete_callback
-        )
+    files = [
+        offered[name].location
+        for name in packages
+        if name in offered
+        and pamac_window.PACKAGE_FILE_RE.fullmatch(offered[name].location)
+    ]
+    if len(files) < len(packages):
+        operation.fail(_("The repositories did not list the driver's packages."))
+        return None
+    return files

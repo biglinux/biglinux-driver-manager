@@ -1,0 +1,107 @@
+"""What every page shows, asked from the system in one go."""
+
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass
+
+from core import (
+    devices,
+    driver_database,
+    driver_matching,
+    mesa_variants,
+    pacman,
+)
+from core.driver_database import DriverDatabase
+from core.gpu_drivers import VideoDriver, get_video_drivers
+from core.graphics_cards import GraphicsCard, graphics_cards
+from core.kernels import KernelInfo, Kernels
+from core.logging_config import get_logger
+
+from ui import video_problem
+
+_logger = get_logger("Detection")
+
+
+@dataclass
+class Detection:
+    database: DriverDatabase
+    installed: dict[str, str]
+    # What the repositories have, None when they were not read whole.
+    offered: dict[str, pacman.RepositoryPackage] | None
+    sync_age_days: float | None
+    wired_links: list[devices.WiredLink]
+    cards: list[GraphicsCard]
+    video_drivers: list[VideoDriver]
+    mesa_variants: list[dict]
+    # The problem, its title and its explanation.
+    video_problem: tuple[str, str, str] | None
+    kernels: list[KernelInfo]
+    running_kernel: str
+    # Why the kernels offered are not all there are.
+    repository_errors: list[str]
+    # The sidebar pages that did not get their answer.
+    failed_pages: set[str]
+
+
+def _kernels() -> tuple[list[KernelInfo], str, list[str]]:
+    kernels = Kernels()
+    found = kernels.get_kernels()
+    return found, kernels.get_running_kernel_package(), kernels.repository_errors
+
+
+def detect() -> Detection:
+    """Takes seconds: call it off the main loop. Raises when the driver lists or
+    the installed packages cannot be read, as no page has an answer then."""
+    packages = pacman.shared_lists()
+    packages.refresh()
+    failed_pages: set[str] = set()
+
+    def answer[T](future: Future[T], otherwise: T, pages: set[str]) -> T:
+        try:
+            return future.result()
+        except Exception:
+            _logger.exception("A detection step failed")
+            failed_pages.update(pages)
+            return otherwise
+
+    with ThreadPoolExecutor() as pool:
+        asked_database = pool.submit(driver_database.load)
+        asked_installed = pool.submit(packages.installed)
+        asked_repositories = pool.submit(packages.repositories)
+        asked_devices = pool.submit(devices.scan_devices)
+        asked_firmware = pool.submit(devices.missing_firmware)
+        asked_cards = pool.submit(graphics_cards)
+        asked_drivers = pool.submit(get_video_drivers)
+        asked_problem = pool.submit(video_problem.detect)
+        asked_kernels = pool.submit(_kernels)
+
+        database = asked_database.result()
+        installed = asked_installed.result()
+        repositories = answer(asked_repositories, None, set())
+        offered = (
+            repositories.packages if repositories and not repositories.errors else None
+        )
+        driver_matching.mark_entries(
+            database,
+            asked_devices.result(),
+            asked_firmware.result(),
+            installed,
+            offered,
+        )
+        kernels, running_kernel, repository_errors = answer(
+            asked_kernels, ([], "", []), {"kernel", "installed"}
+        )
+        return Detection(
+            database=database,
+            installed=installed,
+            offered=offered,
+            sync_age_days=pacman.last_sync_age_days(),
+            wired_links=devices.wired_links(),
+            cards=answer(asked_cards, [], {"video"}),
+            video_drivers=answer(asked_drivers, [], {"video", "installed"}),
+            mesa_variants=mesa_variants.with_active(installed),
+            video_problem=answer(asked_problem, None, set()),
+            kernels=kernels,
+            running_kernel=running_kernel,
+            repository_errors=repository_errors,
+            failed_pages=failed_pages,
+        )

@@ -10,7 +10,6 @@ List-based layout with:
 """
 
 import re
-from collections.abc import Sequence
 from functools import partial
 from typing import ClassVar
 
@@ -18,7 +17,9 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
+from core import pamac_window
+from core.kernel_install_plan import KernelInstallPlan, plan_kernel_install
+from core.kernels import KernelInfo, Kernels, RunningKernel
 from gi.repository import Adw, GLib, Gtk
 from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
@@ -53,10 +54,9 @@ class KernelSection(BaseSection):
 
     def __init__(self) -> None:
         super().__init__()
-        self.kernel_manager = KernelManager()
-        self._running_kernel_package = ""
-        self._all_kernels: list = []
-        self._obsolete_kernels: list[dict] = []
+        self._kernels = Kernels()
+        self._running = ""
+        self._all_kernels: list[KernelInfo] = []
         self._repository_errors: list[str] = []
         self._build_page()
         self._show_loading()
@@ -67,15 +67,18 @@ class KernelSection(BaseSection):
 
     def set_preloaded_data(
         self,
-        kernels: list,
-        running_pkg: str,
-        obsolete: list[dict],
-        repository_errors: Sequence[str] = (),
+        kernels: list[KernelInfo],
+        running: str,
+        repository_errors: list[str],
     ) -> None:
-        """Receive pre-computed data from window (skip redundant queries).
-        *repository_errors* say why the kernels offered are incomplete."""
-        self._repository_errors = list(repository_errors)
-        self._update_kernel_list(kernels, running_pkg, obsolete)
+        """Show what the detection found: *running* names the running kernel's
+        package and *repository_errors* say why the kernels offered are not
+        all there are."""
+        self._hide_loading()
+        self._all_kernels = kernels
+        self._running = running
+        self._repository_errors = repository_errors
+        self._rebuild_ui()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -156,71 +159,28 @@ class KernelSection(BaseSection):
         self.append(self._available_container)
 
     # ------------------------------------------------------------------
-    # Data loading
-    # ------------------------------------------------------------------
-
-    def _update_kernel_list(
-        self,
-        kernels: list[dict],
-        running_kernel_package: str = "",
-        obsolete: list[dict] | None = None,
-    ) -> bool:
-        self._hide_loading()
-        self._running_kernel_package = running_kernel_package
-        self._all_kernels = kernels
-        self._obsolete_kernels = obsolete or []
-        self._rebuild_ui()
-        return False
-
-    # ------------------------------------------------------------------
     # UI rebuild
     # ------------------------------------------------------------------
 
     def _rebuild_ui(self) -> None:
-        installed = sorted(
-            [k for k in self._all_kernels if k.get("installed")],
-            key=version_sort_key,
-            reverse=True,
-        )
-        available = sorted(
-            [
-                k
-                for k in self._all_kernels
-                if not k.get("installed") and not k.get("cachyos")
-            ],
-            key=version_sort_key,
-            reverse=True,
-        )
-
-        running = None
-        other_installed = []
-        for k in installed:
-            if k["name"] == self._running_kernel_package:
-                running = k
-            else:
-                other_installed.append(k)
-
-        # Running kernel card
+        kernels = sorted(self._all_kernels, key=version_sort_key, reverse=True)
+        running = next((k for k in kernels if k["name"] == self._running), None)
         self._build_running_card(running)
         self._secureboot_card.refresh()
 
-        # Obsolete alerts
-        self._build_obsolete_alerts()
+        others = [k for k in kernels if k["installed"] and k is not running]
+        self._build_obsolete_alerts([k for k in others if k.get("obsolete")])
 
-        # Installed list (excluding running)
         clear_box(self._installed_list)
-        has_installed = len(other_installed) > 0
-        self._installed_card.set_visible(has_installed)
-        self._installed_list.set_visible(has_installed)
-
         last_backup = len(self._backup_kernels()) == 1
-        for k in other_installed:
-            row = self._build_installed_row(k, last_backup)
-            self._installed_list.append(row)
+        maintained = [k for k in others if not k.get("obsolete")]
+        for kernel in maintained:
+            self._installed_list.append(self._build_installed_row(kernel, last_backup))
+        self._installed_card.set_visible(bool(maintained))
+        self._installed_list.set_visible(bool(maintained))
 
-        # Available kernels — grouped
         self._build_incomplete_notice()
-        self._build_available_groups(available)
+        self._build_available_groups([k for k in kernels if not k["installed"]])
 
     def _build_incomplete_notice(self) -> None:
         """Say that the kernels offered are not all there are, and why."""
@@ -270,7 +230,7 @@ class KernelSection(BaseSection):
         button.set_child(Adw.Spinner())
         self._request_refresh()
 
-    def _build_running_card(self, running: dict | None) -> None:
+    def _build_running_card(self, running: KernelInfo | None) -> None:
         """Build the prominent running kernel card with gradient style."""
         clear_box(self._running_box)
         if not running:
@@ -314,7 +274,7 @@ class KernelSection(BaseSection):
             spacer.set_hexpand(True)
             title_row.append(spacer)
             in_use.set_hexpand(False)
-            title_row.append(self._build_info_button(running, mm))
+            title_row.append(self._build_info_button(mm))
 
         title_row.append(in_use)
 
@@ -349,20 +309,24 @@ class KernelSection(BaseSection):
         full.set_margin_top(4)
         inner.append(full)
 
+        if running.get("obsolete"):
+            notice = Gtk.Label(label=_("No longer receives security updates"))
+            notice.set_halign(Gtk.Align.START)
+            notice.set_wrap(True)
+            notice.add_css_class("warning")
+            notice.set_margin_top(4)
+            inner.append(notice)
+
         self._running_box.append(inner)
 
-    def _build_obsolete_alerts(self) -> None:
-        """Build alert cards for obsolete kernels."""
+    def _build_obsolete_alerts(self, obsolete: list[KernelInfo]) -> None:
         clear_box(self._obsolete_box)
-        obsolete = self._obsolete_kernels
-        has_obsolete = len(obsolete) > 0
-        self._obsolete_box.set_visible(has_obsolete)
+        self._obsolete_kernels = obsolete
+        self._obsolete_box.set_visible(bool(obsolete))
         self._bulk_remove_btn.set_visible(len(obsolete) > 1)
-
-        if not has_obsolete:
+        if not obsolete:
             return
 
-        # Section heading
         heading = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
         heading.set_markup(
             "<b>"
@@ -412,7 +376,7 @@ class KernelSection(BaseSection):
 
             self._obsolete_box.append(card)
 
-    def _build_kernel_row(self, kernel: dict, ktype: KernelTypeInfo) -> Gtk.Box:
+    def _build_kernel_row(self, kernel: KernelInfo, ktype: KernelTypeInfo) -> Gtk.Box:
         """What the rows of installed and available kernels share."""
         title = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         title.append(Gtk.Label(label=kernel["name"], xalign=0))
@@ -425,10 +389,10 @@ class KernelSection(BaseSection):
 
         row = package_row(self._row_type_icon(ktype), title, " · ".join(subtitle))
         if mm := self._kernel_major_minor(kernel):
-            row.append(self._build_info_button(kernel, mm))
+            row.append(self._build_info_button(mm))
         return row
 
-    def _build_installed_row(self, kernel: dict, last_backup: bool) -> Gtk.Box:
+    def _build_installed_row(self, kernel: KernelInfo, last_backup: bool) -> Gtk.Box:
         """Build a card-style row for an installed (non-running) kernel."""
         row = self._build_kernel_row(kernel, classify_kernel(kernel))
 
@@ -504,7 +468,7 @@ class KernelSection(BaseSection):
         "kernel-group-testing": "icon_kernel_standard.svg",
     }
 
-    def _build_available_groups(self, available: list[dict]) -> None:
+    def _build_available_groups(self, available: list[KernelInfo]) -> None:
         """Build available kernels grouped by type, each in a styled card."""
         clear_box(self._available_container)
         if not available:
@@ -514,7 +478,7 @@ class KernelSection(BaseSection):
         self._available_container.set_visible(True)
 
         # Classify kernels by type
-        buckets: dict[str, list[dict]] = {
+        buckets: dict[str, list[KernelInfo]] = {
             "kernel-group-big": [],
             "kernel-group-lts": [],
             "kernel-group-standard": [],
@@ -553,7 +517,7 @@ class KernelSection(BaseSection):
                 self._available_container.append(card)
 
     def _build_group_card(
-        self, group_title: str, kernels: list[dict], css_class: str
+        self, group_title: str, kernels: list[KernelInfo], css_class: str
     ) -> Gtk.Box:
         """Build a single group card with header, description, and kernel rows."""
         group_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -656,7 +620,7 @@ class KernelSection(BaseSection):
         parent.append(toggle_btn)
         parent.append(revealer)
 
-    def _build_available_row(self, kernel: dict) -> Gtk.Box:
+    def _build_available_row(self, kernel: KernelInfo) -> Gtk.Box:
         """Build a card-style row for an available kernel."""
         ktype = classify_kernel(kernel)
         row = self._build_kernel_row(kernel, ktype)
@@ -675,11 +639,11 @@ class KernelSection(BaseSection):
     # Actions: install
     # ------------------------------------------------------------------
 
-    def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
+    def _on_install_clicked(self, button: Gtk.Button, kernel: KernelInfo) -> None:
         self._plan_in_background(
             button,
-            partial(self.kernel_manager.plan_kernel_install, kernel["name"]),
-            partial(self._confirm_kernel_install, kernel),
+            partial(plan_kernel_install, self._kernels, kernel["name"]),
+            self._confirm_kernel_install,
             partial(self._kernel_plan_failed, kernel["name"]),
         )
 
@@ -690,8 +654,8 @@ class KernelSection(BaseSection):
             str(error),
         )
 
-    def _confirm_kernel_install(self, kernel: dict, plan: KernelInstallPlan) -> None:
-        kernel_name = kernel["name"]
+    def _confirm_kernel_install(self, plan: KernelInstallPlan) -> None:
+        kernel_name = plan.kernel
         if not plan.allowed:
             present_message(
                 self,
@@ -711,35 +675,32 @@ class KernelSection(BaseSection):
             _("Install"),
             partial(
                 self.start_package_operation,
-                self.kernel_manager,
                 _("Installing {}").format(kernel_name),
-                partial(
-                    self.kernel_manager.install_kernel, kernel, packages=plan.packages
-                ),
+                partial(pamac_window.apply, install=plan.packages),
                 self._install_complete,
             ),
             extra_child=self._package_list(plan.packages),
         )
 
-    def _install_complete(self, success: bool, hint: str | None) -> None:
+    def _install_complete(self, success: bool, reason: str) -> None:
         self._finish(
             success,
             _("Kernel installed successfully.\nYou may need to reboot to use it."),
             _("Kernel installation failed.\nCheck the terminal output for details."),
-            hint,
+            reason,
         )
 
     # ------------------------------------------------------------------
     # Actions: remove
     # ------------------------------------------------------------------
 
-    def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:
+    def _on_remove_clicked(self, button: Gtk.Button, kernel: KernelInfo) -> None:
         self._plan_removal(button, [kernel])
 
     def _on_bulk_remove_obsolete(self, button: Gtk.Button) -> None:
         self._plan_removal(button, self._obsolete_kernels)
 
-    def _plan_removal(self, button: Gtk.Button, kernels: list[dict]) -> None:
+    def _plan_removal(self, button: Gtk.Button, kernels: list[KernelInfo]) -> None:
         self._plan_in_background(
             button,
             partial(self._removal_plan, kernels),
@@ -748,7 +709,7 @@ class KernelSection(BaseSection):
         )
 
     def _removal_plan(
-        self, kernels: list[dict]
+        self, kernels: list[KernelInfo]
     ) -> tuple[list[str], RunningKernel | None]:
         """The packages removing *kernels* takes, and the running kernel's
         package among them. Both ask pacman."""
@@ -757,13 +718,13 @@ class KernelSection(BaseSection):
             for kernel in kernels
             for package in (
                 kernel["name"],
-                *self.kernel_manager.installed_modules(kernel["name"]),
+                *self._kernels.installed_modules(kernel["name"]),
             )
         ]
         packages = list(dict.fromkeys(packages))
-        return packages, self.kernel_manager.running_kernel_in(packages)
+        return packages, self._kernels.running_kernel_in(packages)
 
-    def _removal_plan_failed(self, kernels: list[dict], error: Exception) -> None:
+    def _removal_plan_failed(self, kernels: list[KernelInfo], error: Exception) -> None:
         present_message(
             self,
             _("{} can't be removed").format(", ".join(k["name"] for k in kernels)),
@@ -773,12 +734,11 @@ class KernelSection(BaseSection):
     def _backup_kernels(self) -> set[str]:
         """The installed kernels that can start the computer if the running
         one fails. An obsolete one is listed apart but still starts it."""
-        installed = {k["name"] for k in self._all_kernels if k.get("installed")}
-        installed.update(k["name"] for k in self._obsolete_kernels)
-        return installed - {self._running_kernel_package}
+        installed = {k["name"] for k in self._all_kernels if k["installed"]}
+        return installed - {self._running}
 
     def _confirm_removal(
-        self, kernels: list[dict], plan: tuple[list[str], RunningKernel | None]
+        self, kernels: list[KernelInfo], plan: tuple[list[str], RunningKernel | None]
     ) -> None:
         packages, running = plan
         if running is not None and not running.certain:
@@ -825,7 +785,7 @@ class KernelSection(BaseSection):
             extra_child=self._package_list(packages),
         )
 
-    def _remove_kernels(self, kernels: list[dict], packages: list[str]) -> None:
+    def _remove_kernels(self, kernels: list[KernelInfo], packages: list[str]) -> None:
         if len(kernels) == 1:
             title = _("Removing {}").format(kernels[0]["name"])
             removed = _("Kernel removed successfully.")
@@ -833,20 +793,19 @@ class KernelSection(BaseSection):
             title = _("Remove Obsolete Kernels")
             removed = _("All obsolete kernels removed successfully.")
         self.start_package_operation(
-            self.kernel_manager,
             title,
-            partial(self.kernel_manager.remove_kernels, kernels, packages=packages),
+            partial(self._kernels.remove, packages=packages),
             partial(self._remove_complete, removed),
         )
 
     def _remove_complete(
-        self, success_message: str, success: bool, hint: str | None
+        self, success_message: str, success: bool, reason: str
     ) -> None:
         self._finish(
             success,
             success_message,
             _("Kernel removal failed.\nCheck the terminal output for details."),
-            hint,
+            reason,
         )
 
     def _finish(
@@ -854,11 +813,11 @@ class KernelSection(BaseSection):
         success: bool,
         success_message: str,
         failure_message: str,
-        hint: str | None,
+        reason: str,
     ) -> None:
         """The result of a kernel operation; every page refreshes."""
         self._report_operation_result(
-            success, success_message, failure_message, hint, reboot=True
+            success, success_message, failure_message, reason, reboot=True
         )
         self._request_refresh()
 
@@ -875,14 +834,12 @@ class KernelSection(BaseSection):
         return label
 
     @staticmethod
-    def _kernel_major_minor(kernel: dict) -> str | None:
-        """Extract major.minor version from kernel version string."""
-        version = kernel.get("version", "")
-        m = re.match(r"(\d+)\.(\d+)", version)
+    def _kernel_major_minor(kernel: KernelInfo) -> str | None:
+        m = re.match(r"(\d+)\.(\d+)", kernel["version"])
         return f"{m.group(1)}.{m.group(2)}" if m else None
 
     @staticmethod
-    def _build_info_button(kernel: dict, major_minor: str) -> Gtk.Button:
+    def _build_info_button(major_minor: str) -> Gtk.Button:
         """Build a circular info button that opens kernelnewbies."""
         url = f"https://kernelnewbies.org/Linux_{major_minor}"
         btn = Gtk.Button()

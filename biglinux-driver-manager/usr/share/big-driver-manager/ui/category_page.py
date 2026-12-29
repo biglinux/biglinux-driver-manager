@@ -13,9 +13,9 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
+from core.devices import WiredLink
 from core.driver_database import DriverEntry, DriverModule
-from core.driver_installer import DriverInstaller
-from core.hardware_detect import WiredLink
+from core.driver_installer import install_package
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
 from utils.gtk_helpers import clear_box
@@ -48,7 +48,7 @@ def _covered_by_kernel(item: DriverEntry) -> TypeGuard[DriverModule]:
     Third-party drivers for such devices are not suggested: they only show
     up with "Show all drivers" enabled.
     """
-    return isinstance(item, DriverModule) and item.detected and item.device_has_driver
+    return isinstance(item, DriverModule) and bool(item.device_driver)
 
 
 def _is_suggested(item: DriverEntry) -> bool:
@@ -132,7 +132,6 @@ class CategorySection(BaseSection):
         self._description = description
         self._icon_name = icon_name
         self._category_id = category_id
-        self._installer = DriverInstaller()
         self._items: list[DriverEntry] = []
         self._show_all = False
         self._is_grouped = False
@@ -145,8 +144,6 @@ class CategorySection(BaseSection):
             ]
         ] = []
         self._search_timeout_id: int = 0
-        # Detection for this page failed; its error stays until new items.
-        self._failed = False
         self._tooltip = TooltipHelper()
         self._create_content()
         self._show_loading()
@@ -264,16 +261,11 @@ class CategorySection(BaseSection):
         self._empty_show_all_btn = Gtk.Button(
             label=_("Show drivers without detected compatibility")
         )
-        self._empty_retry_btn = Gtk.Button(label=_("Try Again"))
-        self._empty_retry_btn.connect("clicked", self._on_retry_clicked)
-        empty_actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        empty_actions.set_halign(Gtk.Align.CENTER)
-        for btn in (self._empty_show_all_btn, self._empty_retry_btn):
-            btn.add_css_class("suggested-action")
-            btn.add_css_class("pill")
-            empty_actions.append(btn)
+        self._empty_show_all_btn.set_halign(Gtk.Align.CENTER)
+        self._empty_show_all_btn.add_css_class("suggested-action")
+        self._empty_show_all_btn.add_css_class("pill")
         self._empty_show_all_btn.connect("clicked", self._on_show_all_request)
-        self._empty_status.set_child(empty_actions)
+        self._empty_status.set_child(self._empty_show_all_btn)
 
         self.append(self._empty_status)
 
@@ -284,7 +276,6 @@ class CategorySection(BaseSection):
     def set_items(self, items: Sequence[DriverEntry]) -> None:
         """Set the items to display. Called after detection completes."""
         self._hide_loading()
-        self._failed = False
         self._items = list(items)
         self._rebuild_list()
 
@@ -350,36 +341,13 @@ class CategorySection(BaseSection):
         if self._show_all == show_all:
             return
         self._show_all = show_all
-        if not self._failed:
-            self._apply_visibility()
+        self._apply_visibility()
 
     def _on_show_all_request(self, _btn: Gtk.Button) -> None:
         """Handle click on 'Show all' button inside the empty state."""
         root = self.get_root()
         if hasattr(root, "_show_all_switch"):
             root._show_all_switch.set_active(True)
-
-    def show_error(self, message: str) -> None:
-        """Display an error message, and a retry, in place of the items list."""
-        self._hide_loading()
-        self._failed = True
-        if self._search_timeout_id:
-            # A search typed just before would replace the error and its retry.
-            GLib.source_remove(self._search_timeout_id)
-            self._search_timeout_id = 0
-        self._show_empty(
-            "dialog-error-symbolic",
-            _("Detection Error"),
-            message,
-            offer_show_all=False,
-            offer_retry=True,
-        )
-        self._search_entry.set_visible(False)
-
-    def _on_retry_clicked(self, _btn: Gtk.Button) -> None:
-        self._empty_status.set_visible(False)
-        self._show_loading()
-        self._request_refresh()
 
     def _show_empty(
         self,
@@ -388,14 +356,12 @@ class CategorySection(BaseSection):
         description: str,
         *,
         offer_show_all: bool,
-        offer_retry: bool = False,
     ) -> None:
         """Replace the list with a status page."""
         self._empty_status.set_icon_name(icon_name)
         self._empty_status.set_title(title)
         self._empty_status.set_description(description)
         self._empty_show_all_btn.set_visible(offer_show_all)
-        self._empty_retry_btn.set_visible(offer_retry)
         self._empty_status.set_visible(True)
         self._list_box.set_visible(False)
         self._status_label.set_visible(False)
@@ -545,7 +511,7 @@ class CategorySection(BaseSection):
         if covered:
             status_parts[:] = [
                 _("Not needed: device already works with built-in driver {}").format(
-                    item.device_driver or _("unknown")
+                    item.device_driver
                 )
             ]
 
@@ -705,23 +671,20 @@ class CategorySection(BaseSection):
             _("Install"),
             partial(
                 self.start_package_operation,
-                self._installer,
                 _("Installing {}").format(pkg),
-                partial(self._installer.install_package, pkg),
+                partial(install_package, package=pkg),
                 partial(self._on_complete, item),
             ),
         )
 
     def _on_remove_clicked(self, _btn: Gtk.Button, item: DriverEntry) -> None:
-        self._confirm_driver_removal(
-            self._installer, item.package, partial(self._on_complete, item)
-        )
+        self._confirm_driver_removal(item.package, partial(self._on_complete, item))
 
     def _on_complete(
         self,
         item: DriverEntry,
         success: bool,
-        hint: str | None,
+        reason: str,
     ) -> None:
         # A failed transaction may have installed or removed packages.
         self._request_refresh()
@@ -729,6 +692,6 @@ class CategorySection(BaseSection):
             success,
             _("Operation completed successfully."),
             _("Operation failed. Check logs for details."),
-            hint,
+            reason,
             reboot=needs_reboot(item),
         )

@@ -1,16 +1,10 @@
-"""
-Driver Installer — installs and removes driver/firmware/peripheral packages.
+"""Installs a driver package, from the repositories or from the AUR."""
 
-Every change opens pamac-installer: repository packages directly, AUR
-packages with --build, together with the build prerequisites DKMS modules
-need.
-"""
+from collections.abc import Collection
 
-from collections.abc import Callable, Collection
-
-from core import pacman
-from core.base_manager import BaseManager
+from core import pacman, pamac_window
 from core.logging_config import get_logger
+from core.operation import Operation
 from core.subprocess_env import CommandError
 
 _logger = get_logger("DriverInstaller")
@@ -52,50 +46,16 @@ def missing_dkms_prerequisites(
     return [pkg for pkg in needed if pkg in available]
 
 
-class DriverInstaller(BaseManager):
-    """Install/remove driver packages through Pamac."""
-
-    def install_package(
-        self,
-        package: str,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        """Install a driver package: from the repositories, or built from the
-        AUR together with what a DKMS module needs to build, in one Pamac
-        transaction."""
-        _logger.info("Installing package: %s", package)
-        if _is_in_repo(package):
-            install, build = [package], []
-        else:
-            _logger.info("Package %s not in repos, building it from the AUR", package)
-            install, build = [], [package]
-            if "dkms" in package:
-                lists = pacman.shared_lists()
-                install = missing_dkms_prerequisites(
-                    lists.installed(), lists.repositories().packages
-                )
-        self.run_pamac_installer(
-            install,
-            build=build,
-            status_callback=status_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
+def install_package(operation: Operation, package: str) -> bool:
+    """*package* from the repositories, or built from the AUR together with
+    what a DKMS module needs to build, in one Pamac transaction."""
+    if _is_in_repo(package):
+        return pamac_window.apply(operation, install=[package])
+    _logger.info("%s is not in the repositories: building it from the AUR", package)
+    prerequisites = []
+    if "dkms" in package:
+        lists = pacman.shared_lists()
+        prerequisites = missing_dkms_prerequisites(
+            lists.installed(), lists.repositories().packages
         )
-
-    def remove_package(
-        self,
-        package: str,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        """Remove a driver package through Pamac."""
-        _logger.info("Removing package: %s", package)
-        self.run_pamac_installer(
-            remove=[package],
-            status_callback=status_callback,
-            output_callback=output_callback,
-            complete_callback=complete_callback,
-        )
+    return pamac_window.apply(operation, install=prerequisites, build=[package])

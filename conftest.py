@@ -119,10 +119,8 @@ def _fresh_process_state():
     """What the program keeps for the life of its process, new for each test."""
     from core import pacman
     from core.constants import APP_NAME
-    from core.driver_database import DriverDatabase
 
     pacman.shared_lists.cache_clear()
-    DriverDatabase.reset_cache()
     logger = logging.getLogger(APP_NAME)
     logger.handlers.clear()
     logger.propagate = True

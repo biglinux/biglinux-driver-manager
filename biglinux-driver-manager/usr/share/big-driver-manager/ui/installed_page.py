@@ -5,20 +5,16 @@ Groups installed items by category (Video, Wi-Fi, Kernel, etc.) so
 the user can see at a glance everything that is currently active.
 """
 
+from dataclasses import dataclass
 from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_database import (
-    DriverEntry,
-    DriverModule,
-    FirmwareEntry,
-    PeripheralEntry,
-)
-from core.driver_installer import DriverInstaller
+from core.driver_database import DriverEntry
 from core.gpu_drivers import VideoDriver
+from core.kernels import KernelInfo
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
 from utils.gtk_helpers import clear_box
@@ -26,6 +22,8 @@ from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
 from ui.base_page import BaseSection, needs_reboot
+from ui.kernel_card_builder import shown_version
+from ui.mesa_data import _MESA_HUMAN_NAMES, _init_mesa_names
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -45,14 +43,19 @@ _INSTALLED_CATEGORIES = [
 ]
 
 
+@dataclass
+class _Row:
+    name: str
+    details: str
+    # What this page can remove; the kernel and video pages remove the others.
+    entry: DriverEntry | None = None
+
+
 class InstalledPage(BaseSection):
     """Consolidated page showing every installed driver grouped by category."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._installer = DriverInstaller()
-        self._groups: dict[str, list] = {}
-        self._row_data: list[tuple[Adw.ActionRow, DriverEntry]] = []
         self._create_content()
         self._show_loading()
 
@@ -118,130 +121,64 @@ class InstalledPage(BaseSection):
     def set_installed_data(
         self,
         *,
-        modules: list[DriverModule],
-        firmware: list[FirmwareEntry],
-        printers: list[PeripheralEntry],
-        scanners: list[PeripheralEntry],
-        kernels: list[dict],
+        entries: list[DriverEntry],
+        kernels: list[KernelInfo],
         running_kernel: str,
         video_drivers: list[VideoDriver],
-        mesa_drivers: list[dict],
+        mesa_variants: list[dict],
     ) -> None:
-        """Receive all data and rebuild the view with only installed items."""
         self._hide_loading()
-        self._groups.clear()
-        self._row_data.clear()
-
-        # Kernel group
-        kernel_items = []
-        for k in kernels:
-            kernel_items.append(
-                {
-                    "name": k["name"],
-                    "description": k.get("version", ""),
-                    "running": k["name"] == running_kernel,
-                    "kind": "kernel",
-                }
-            )
-        if kernel_items:
-            self._groups["kernel"] = kernel_items
-
-        # Video drivers (installed)
-        driver_items = []
-        for drv in video_drivers:
-            if drv.installed:
-                driver_items.append(
-                    {
-                        "name": drv.name,
-                        "label": drv.display_name,
-                        "description": drv.info,
-                        "kind": "video_driver",
-                    }
+        groups = {category: [] for category, *_rest in _INSTALLED_CATEGORIES}
+        for kernel in kernels:
+            version = shown_version(kernel)
+            if kernel["name"] == running_kernel:
+                version = f"{_('Running')} · {version}"
+            groups["kernel"].append(_Row(kernel["name"], version))
+        for driver in video_drivers:
+            if driver.installed:
+                groups["video"].append(_Row(driver.display_name, driver.info))
+        _init_mesa_names()
+        for variant in mesa_variants:
+            if variant["active"]:
+                title = _MESA_HUMAN_NAMES[variant["id"]]["title"]
+                groups["video"].append(_Row(variant["detect_package"], title))
+        for entry in entries:
+            if entry.installed:
+                details = entry.detected_device_name or translate_description(
+                    entry.description
                 )
-        # Mesa installed drivers
-        mesa_items = []
-        for d in mesa_drivers:
-            if d.get("installed"):
-                mesa_items.append(
-                    {
-                        "name": d.get("id", d.get("name", "")),
-                        "description": d.get("name", ""),
-                        "active": d.get("active", False),
-                        "kind": "mesa",
-                    }
-                )
-        video_items = driver_items + mesa_items
-        if video_items:
-            self._groups["video"] = video_items
-
-        # Modules by category
-        for mod in modules:
-            if mod.installed:
-                cat = mod.category or "other"
-                self._groups.setdefault(cat, []).append(mod)
-
-        # Firmware by category
-        known = {cat_id for cat_id, *_rest in _INSTALLED_CATEGORIES}
-        for fw in firmware:
-            if fw.installed:
-                # Firmware may list several categories ("wifi bluetooth");
-                # group under the first one the page knows about.
-                cat = next((c for c in fw.category.split() if c in known), "other")
-                self._groups.setdefault(cat, []).append(fw)
-
-        # Printers
-        installed_printers = [p for p in printers if p.installed]
-        if installed_printers:
-            self._groups.setdefault("printer", []).extend(installed_printers)
-
-        # Scanners
-        installed_scanners = [s for s in scanners if s.installed]
-        if installed_scanners:
-            self._groups.setdefault("scanner", []).extend(installed_scanners)
-
-        self._rebuild_ui()
+                if entry.detected:
+                    details = f"{_('Detected')} · {details}"
+                groups[entry.category].append(_Row(entry.name, details, entry))
+        self._show_groups(groups)
 
     # ------------------------------------------------------------------
     # UI rebuild
     # ------------------------------------------------------------------
 
-    def _rebuild_ui(self) -> None:
-        """Rebuild the categorized list from self._groups."""
+    def _show_groups(self, groups: "dict[str, list[_Row]]") -> None:
         clear_box(self._list_box)
-        self._row_data.clear()
-
-        total_installed = 0
-
-        for cat_id, icon_name, cat_label in _INSTALLED_CATEGORIES:
-            items = self._groups.get(cat_id)
-            if not items:
-                continue
-
-            total_installed += len(items)
-            self._list_box.append(
-                self._build_category_group(cat_label, icon_name, items)
-            )
-
-        if total_installed == 0:
-            self._empty_status.set_visible(True)
-            self._list_box.set_visible(False)
-            self._summary_label.set_visible(False)
-        else:
-            self._empty_status.set_visible(False)
-            self._list_box.set_visible(True)
-            n_cats = len([c for c in _INSTALLED_CATEGORIES if c[0] in self._groups])
-            drivers = ngettext(
-                "{} installed driver", "{} installed drivers", total_installed
-            ).format(total_installed)
-            categories = ngettext("{} category", "{} categories", n_cats).format(n_cats)
-            self._summary_label.set_text(f"{drivers} · {categories}")
-            self._summary_label.set_visible(True)
+        for category, icon_name, label in _INSTALLED_CATEGORIES:
+            if groups[category]:
+                self._list_box.append(
+                    self._build_category_group(label, icon_name, groups[category])
+                )
+        total = sum(map(len, groups.values()))
+        self._empty_status.set_visible(total == 0)
+        self._list_box.set_visible(total > 0)
+        self._summary_label.set_visible(total > 0)
+        used = sum(1 for rows in groups.values() if rows)
+        self._summary_label.set_text(
+            ngettext("{} installed driver", "{} installed drivers", total).format(total)
+            + " · "
+            + ngettext("{} category", "{} categories", used).format(used)
+        )
 
     def _build_category_group(
         self,
         cat_label: str,
         icon_name: str,
-        items: list,
+        items: list[_Row],
     ) -> Adw.PreferencesGroup:
         """Build an Adw.PreferencesGroup for a single category.
 
@@ -266,64 +203,19 @@ class InstalledPage(BaseSection):
 
         return group
 
-    def _describe_item(self, item: dict | DriverEntry) -> tuple[str, str]:
-        """Return (display_name, subtitle) for a row, regardless of item kind."""
-        if isinstance(item, dict):
-            display_name = item.get("label") or item["name"].replace("-", " ").title()
-            parts: list[str] = []
-            kind = item.get("kind", "")
-            if kind == "kernel":
-                parts.append(
-                    _("Running") + " ✓"
-                    if item.get("running")
-                    else _("Installed") + " ✓"
-                )
-            elif kind == "video_driver":
-                parts.append(_("Installed") + " ✓")
-            elif kind == "mesa":
-                parts.append(
-                    _("Active") + " ✓" if item.get("active") else _("Installed") + " ✓"
-                )
-            if item.get("description"):
-                parts.append(item["description"])
-            return display_name, " · ".join(parts)
-
-        display_name = item.name.replace("-", " ").title()
-        status = _("Installed") + " ✓"
-        if item.detected:
-            status = _("Detected") + " · " + status
-        info = item.detected_device_name or translate_description(item.description)
-        parts = [status]
-        if info:
-            parts.append(info)
-        return display_name, " · ".join(parts)
-
-    def _build_action_row(
-        self, item: dict | DriverEntry, icon_name: str
-    ) -> Adw.ActionRow:
-        """Build an Adw.ActionRow for one installed item."""
-        display_name, subtitle = self._describe_item(item)
-
-        row = Adw.ActionRow()
-        row.set_title(GLib.markup_escape_text(display_name))
-        if subtitle:
-            row.set_subtitle(GLib.markup_escape_text(subtitle))
-
+    def _build_action_row(self, item: _Row, icon_name: str) -> Adw.ActionRow:
+        row = Adw.ActionRow(use_markup=False, title=item.name, subtitle=item.details)
         icon = Gtk.Image.new_from_icon_name(icon_name)
         icon.set_pixel_size(ICON_SIZE_ITEM)
         row.add_prefix(icon)
-
-        # No remove button for kernels, Mesa and video drivers: their own pages have it.
-        if not isinstance(item, dict):
+        if item.entry is not None:
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.add_css_class("flat")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.set_tooltip_text(_("Remove {}").format(item.package))
-            btn.connect("clicked", self._on_remove_clicked, item)
+            btn.set_tooltip_text(_("Remove {}").format(item.entry.package))
+            btn.connect("clicked", self._on_remove_clicked, item.entry)
             row.add_suffix(btn)
-            self._row_data.append((row, item))
-
         return row
 
     # ------------------------------------------------------------------
@@ -331,37 +223,20 @@ class InstalledPage(BaseSection):
     # ------------------------------------------------------------------
 
     def _on_remove_clicked(self, _btn: Gtk.Button, item: DriverEntry) -> None:
-        self._confirm_driver_removal(
-            self._installer, item.package, partial(self._on_complete, item)
-        )
-
-    def _remove_item_from_groups(self, item: DriverEntry) -> None:
-        """Remove an item from the grouped view after successful uninstall."""
-        empty_categories: list[str] = []
-        for category, items in self._groups.items():
-            self._groups[category] = [
-                existing for existing in items if existing is not item
-            ]
-            if not self._groups[category]:
-                empty_categories.append(category)
-        for category in empty_categories:
-            self._groups.pop(category, None)
+        self._confirm_driver_removal(item.package, partial(self._on_complete, item))
 
     def _on_complete(
         self,
         item: DriverEntry,
         success: bool,
-        hint: str | None,
+        reason: str,
     ) -> None:
-        if success:
-            self._remove_item_from_groups(item)
-            self._rebuild_ui()
         # A failed transaction may have installed or removed packages.
         self._request_refresh()
         self._report_operation_result(
             success,
             _("Operation completed successfully."),
             _("Operation failed. Check logs for details."),
-            hint,
+            reason,
             reboot=needs_reboot(item),
         )

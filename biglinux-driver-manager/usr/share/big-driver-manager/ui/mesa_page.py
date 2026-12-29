@@ -7,20 +7,25 @@ List-based layout:
   - Video drivers (NVIDIA, virtual machine tools) by vendor and purpose
 """
 
-import re
-import subprocess
 from collections.abc import Collection
 from functools import partial
 
 import gi
 
 gi.require_version("Gtk", "4.0")
-from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
-from core.hardware_detect import list_pci
-from core.kernel_packages import installed_kernels
-from core.mesa_manager import MesaManager
+from core import (
+    gpu_drivers,
+    kernel_packages,
+    mesa_variants,
+    nvidia_branches,
+    pacman,
+    pamac_window,
+)
+from core.gpu_drivers import VideoDriver
+from core.graphics_cards import GraphicsCard
+from core.mesa_variants import MesaSwitchPlan
+from core.operation import Operation
 from core.secureboot import secure_boot_enabled
-from core.subprocess_env import subprocess_env
 from gi.repository import GLib, Gtk
 from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _
@@ -43,7 +48,6 @@ from ui.mesa_data import (
     _init_driver_notes,
     _init_mesa_names,
     _init_purpose_sections,
-    _intel_gen_from_name,
     _intel_generations,
     _section_packages,
     _visible_mesa_variants,
@@ -97,9 +101,6 @@ class MesaSection(BaseSection):
 
     def __init__(self) -> None:
         super().__init__()
-        self.mesa_manager = MesaManager()
-        # Video drivers, installed and set up by big-driver-manager-cli
-        self.video_drivers = GpuDriverManager()
         self._show_all = False
         self._all_video_drivers: list[VideoDriver] = []
         self._video_driver_rows: list[tuple[Gtk.Box, VideoDriver]] = []
@@ -117,16 +118,27 @@ class MesaSection(BaseSection):
 
     def set_preloaded_data(
         self,
-        drivers: list[dict],
-        gpu_info: dict | None,
+        variants: list[dict],
+        cards: list[GraphicsCard],
         video_drivers: list[VideoDriver],
         installed: Collection[str],
         offered: Collection[str] | None = None,
     ) -> None:
-        """Receive pre-computed data from window (skip redundant queries)."""
+        """Show what the detection found. *offered* is what the repositories
+        have, None when they were not read whole."""
+        self._hide_loading()
         self._installed = installed
         self._offered = offered
-        self._populate_all(drivers, gpu_info, video_drivers)
+        self._gpu_vendors = {card.vendor for card in cards}
+        self._intel_gens = _intel_generations(cards)
+        self._active_mesa = next(v["id"] for v in variants if v["active"])
+        self._has_nvidia_proprietary = (
+            nvidia_branches.installed_branch(installed) is not None
+        )
+        self._mesa_nvidia_note.set_visible(self._has_nvidia_proprietary)
+        self._update_gpu_card(cards, video_drivers)
+        self._update_mesa_list(variants)
+        self._build_vendor_sections(video_drivers)
 
     # ------------------------------------------------------------------
     # UI construction
@@ -242,162 +254,49 @@ class MesaSection(BaseSection):
         )
         self.append(self._vendor_container)
 
-    # ------------------------------------------------------------------
-    # GPU detection
-    # ------------------------------------------------------------------
-
-    @staticmethod
-    def _detect_gpu_info() -> dict:
-        """Detect GPU hardware and NVIDIA proprietary driver status. Raises
-        CommandError when lspci cannot list the hardware."""
-        env = subprocess_env()
-        info: dict = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
-
-        try:
-            result = subprocess.run(
-                ["lsmod"],
-                capture_output=True,
-                text=True,
-                env=env,
-                timeout=10,
-                check=False,
-            )
-            info["nvidia_loaded"] = any(
-                line.startswith("nvidia ") for line in result.stdout.splitlines()
-            )
-        except OSError:
-            pass
-
-        # pacman -T resolves provides: the legacy branches (nvidia-580xx-utils,
-        # nvidia-470xx-utils) provide nvidia-utils under another name.
-        try:
-            result = subprocess.run(
-                ["pacman", "-T", "nvidia-utils"],
-                capture_output=True,
-                text=True,
-                check=False,
-                env=env,
-                timeout=10,
-            )
-            info["nvidia_pkg"] = result.returncode == 0
-        except OSError:
-            pass
-
-        for line in list_pci().splitlines():
-            low = line.lower()
-            if "vga" in low or "3d controller" in low or "display controller" in low:
-                parts = line.split(": ", 1)
-                name = parts[1] if len(parts) > 1 else line
-                is_nvidia = "nvidia" in name.lower()
-                is_intel = "intel" in name.lower()
-                gpu_entry: dict = {"name": name, "nvidia": is_nvidia}
-                if is_intel:
-                    gpu_entry["intel_gen"] = _intel_gen_from_name(name)
-                info["gpus"].append(gpu_entry)
-
-        return info
-
     def _update_gpu_card(
-        self, gpu_info: dict, video_drivers: list[VideoDriver]
+        self, cards: list[GraphicsCard], video_drivers: list[VideoDriver]
     ) -> None:
-        """Update the GPU info label and NVIDIA description in the header."""
-        gpus = gpu_info["gpus"]
-        if not gpus:
-            self._gpu_info_label.set_visible(False)
-            self._nvidia_desc_label.set_visible(False)
-            return
-
-        nvidia_active = gpu_info["nvidia_loaded"] and gpu_info["nvidia_pkg"]
+        """Name the graphics cards and the driver each one uses."""
         self._nvidia_desc_label.set_visible(
-            not nvidia_active
-            and any(gpu["nvidia"] for gpu in gpus)
+            not any(card.driver == "nvidia" for card in cards)
             and any(d.is_nvidia and d.compatible for d in video_drivers)
         )
-
-        lines: list[str] = [
+        lines = [
             "<b>" + GLib.markup_escape_text(_("Detected graphics cards:")) + "</b>"
         ]
-        for gpu in gpus:
-            name = gpu["name"].split("[")[0].strip()
-            if gpu["nvidia"] and nvidia_active:
-                driver_desc = _("NVIDIA proprietary driver (not Mesa)")
-                lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
-                    f"{GLib.markup_escape_text(driver_desc)}"
-                )
+        for card in cards:
+            if card.driver == "nvidia":
+                driver = _("NVIDIA proprietary driver (not Mesa)")
+            elif card.driver:
+                driver = _("Mesa driver")
             else:
-                driver_desc = _("Mesa driver")
-                lines.append(
-                    f"\u2022 <b>{GLib.markup_escape_text(name)}</b> \u2014 "
-                    f"{GLib.markup_escape_text(driver_desc)}"
-                )
-
+                driver = _("No driver in use")
+            lines.append(
+                f"<b>{GLib.markup_escape_text(card.name)}</b>: "
+                f"{GLib.markup_escape_text(driver)}"
+            )
         self._gpu_info_label.set_markup("\n".join(lines))
-        self._gpu_info_label.set_visible(True)
-
-    # ------------------------------------------------------------------
-    # ------------------------------------------------------------------
-    # Data loading
-    # ------------------------------------------------------------------
-
-    def _populate_all(
-        self,
-        drivers: list[dict],
-        gpu_info: dict | None,
-        video_drivers: list[VideoDriver],
-    ) -> bool:
-        self._hide_loading()
-        self._update_gpu_card(gpu_info, video_drivers)
-        self._gpu_vendors = self._extract_gpu_vendors(gpu_info)
-        self._intel_gens = _intel_generations(gpu_info)
-        # Detect active Mesa variant for package compatibility
-        self._active_mesa = ""
-        for d in drivers:
-            if d.get("active"):
-                self._active_mesa = d.get("id", "")
-                break
-        # Check if NVIDIA proprietary is installed
-        has_nvidia_prop = bool(gpu_info and gpu_info.get("nvidia_pkg"))
-        self._has_nvidia_proprietary = has_nvidia_prop
-        # Show/hide NVIDIA note in Mesa variant card
-        self._mesa_nvidia_note.set_visible(has_nvidia_prop)
-        self._update_mesa_list(drivers)
-        self._build_vendor_sections(video_drivers)
-        return False
+        self._gpu_info_label.set_visible(bool(cards))
 
     # ------------------------------------------------------------------
     # Mesa driver list
     # ------------------------------------------------------------------
 
-    def _update_mesa_list(self, drivers: list[dict]) -> None:
+    def _update_mesa_list(self, variants: list[dict]) -> None:
         clear_box(self._mesa_rows)
-        drivers = _visible_mesa_variants(drivers, self._offered)
-        if not drivers:
-            self._mesa_card.set_visible(False)
-            return
-
+        for variant in _visible_mesa_variants(variants, self._offered):
+            self._mesa_rows.append(self._build_mesa_variant_row(variant))
         self._mesa_card.set_visible(True)
 
-        for driver in drivers:
-            row = self._build_mesa_variant_row(driver)
-            self._mesa_rows.append(row)
-
-    def _build_mesa_variant_row(self, driver: dict) -> Gtk.Box:
-        """Build a clickable row for a Mesa driver variant inside the card."""
-        driver_id = driver.get("id", driver.get("name", ""))
-        is_active = driver.get("active", False)
-        human = _MESA_HUMAN_NAMES.get(driver_id, {})
-        icon_file = _MESA_ROW_ICONS.get(driver_id, "icon_mesa_row_stable.svg")
-        pkg_name = driver.get("detect_package", driver.get("name", ""))
-        human_title = human.get("title", driver.get("name", ""))
+    def _build_mesa_variant_row(self, variant: dict) -> Gtk.Box:
+        human = _MESA_HUMAN_NAMES[variant["id"]]
         row = package_row(
-            illustration(icon_file, ICON_SIZE_ITEM),
-            f"{pkg_name} - {human_title}",
-            human.get("desc", ""),
+            illustration(_MESA_ROW_ICONS[variant["id"]], ICON_SIZE_ITEM),
+            f"{variant['detect_package']} - {human['title']}",
+            human["desc"],
         )
-
-        # Right side: active indicator or switch button
-        if is_active:
+        if variant["active"]:
             active_btn = Gtk.Button(label=_("Active"))
             active_btn.add_css_class("suggested-action")
             active_btn.add_css_class("active-status-btn")
@@ -411,8 +310,8 @@ class MesaSection(BaseSection):
             btn.set_label(_("Switch"))
             btn.add_css_class("suggested-action")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.set_tooltip_text(_("Switch to {}").format(human_title))
-            btn.connect("clicked", self._on_mesa_switch_clicked, driver)
+            btn.set_tooltip_text(_("Switch to {}").format(human["title"]))
+            btn.connect("clicked", self._on_mesa_switch_clicked, variant)
             row.append(btn)
 
         return row
@@ -421,14 +320,11 @@ class MesaSection(BaseSection):
     # Mesa actions
     # ------------------------------------------------------------------
 
-    def _on_mesa_switch_clicked(self, button: Gtk.Button, driver: dict) -> None:
-        if driver.get("active", False):
-            return
-        human = _MESA_HUMAN_NAMES.get(driver.get("id", ""), {})
-        name = human.get("title") or driver["name"]
+    def _on_mesa_switch_clicked(self, button: Gtk.Button, variant: dict) -> None:
+        name = _MESA_HUMAN_NAMES[variant["id"]]["title"]
         self._plan_in_background(
             button,
-            partial(self.mesa_manager.plan_switch, driver),
+            partial(mesa_variants.plan_switch_here, variant),
             partial(self._present_mesa_dialog, name),
             partial(self._mesa_plan_failed, name),
         )
@@ -440,7 +336,7 @@ class MesaSection(BaseSection):
             _("{} cannot be applied now:").format(name) + "\n\n" + str(error),
         )
 
-    def _present_mesa_dialog(self, name: str, plan) -> None:
+    def _present_mesa_dialog(self, name: str, plan: MesaSwitchPlan) -> None:
         packages = ", ".join(GLib.markup_escape_text(p) for p in plan.install)
         body = _("Switch to <b>{}</b>?").format(GLib.markup_escape_text(name))
         body += "\n\n" + _("Install: {}").format(packages)
@@ -458,36 +354,26 @@ class MesaSection(BaseSection):
             _("Apply"),
             partial(
                 self.start_package_operation,
-                self.mesa_manager,
                 _("Applying {}").format(name),
-                partial(self._switch_mesa, plan, name),
+                partial(self._switch_mesa, plan=plan, name=name),
                 self._mesa_complete,
             ),
             use_markup=True,
         )
 
-    def _switch_mesa(
-        self, plan, name: str, *, status_callback, output_callback, complete_callback
-    ) -> None:
+    @staticmethod
+    def _switch_mesa(operation: Operation, plan: MesaSwitchPlan, name: str) -> bool:
         """Pamac's success counts once the plan's Mesa is the one in use, as
-        the command line checks it (on the worker thread)."""
+        the command line checks it."""
+        if not pamac_window.apply(operation, install=plan.install):
+            return False
+        if mesa_variants.active(pacman.installed_versions()) != plan.driver_id:
+            return operation.fail(
+                _("{} is not the Mesa in use after the switch.").format(name)
+            )
+        return True
 
-        def applied(success: bool) -> None:
-            if success and self.mesa_manager.active_driver() != plan.driver_id:
-                output_callback(
-                    _("{} is not the Mesa in use after the switch.").format(name)
-                )
-                success = False
-            complete_callback(success)
-
-        self.mesa_manager.run_pamac_installer(
-            plan.install,
-            status_callback=status_callback,
-            output_callback=output_callback,
-            complete_callback=applied,
-        )
-
-    def _mesa_complete(self, success: bool, hint: str | None) -> None:
+    def _mesa_complete(self, success: bool, reason: str) -> None:
         self._report_operation_result(
             success,
             _(
@@ -495,7 +381,7 @@ class MesaSection(BaseSection):
                 "You must reboot your system for the new driver to become active."
             ),
             _("Driver change failed.\nCheck the terminal output for details."),
-            hint,
+            reason,
             reboot=True,
         )
         self._show_loading()
@@ -704,20 +590,6 @@ class MesaSection(BaseSection):
         content.append(rows_box)
         self._vendor_container.append(card)
 
-    @staticmethod
-    def _extract_gpu_vendors(gpu_info: dict) -> set[str]:
-        """Return a set of vendor keys ('amd', 'intel', 'nvidia')."""
-        vendors: set[str] = set()
-        for gpu in gpu_info.get("gpus", []):
-            name_low = gpu.get("name", "").lower()
-            if "nvidia" in name_low:
-                vendors.add("nvidia")
-            if "amd" in name_low or "radeon" in name_low:
-                vendors.add("amd")
-            if "intel" in name_low:
-                vendors.add("intel")
-        return vendors
-
     def set_show_all(self, show_all: bool) -> None:
         if self._show_all == show_all:
             return
@@ -749,15 +621,8 @@ class MesaSection(BaseSection):
             self._nvidia_one_version_lbl.set_visible(visible_nvidia_count > 1)
 
     def _build_video_driver_row(self, driver: VideoDriver) -> Gtk.Box:
-        """Build a card-style row for a video driver."""
-        # Only show the version when it looks like a real semver-ish package
-        # version (the repository version of the NVIDIA userspace, see
-        # core.gpu_drivers); never a date-like value such as 2025.09.29. We
-        # restrict the major to 1–3 digits so a four-digit year is rejected.
         subtitle_parts: list[str] = []
-        if driver.version and re.match(
-            r"^\d{1,3}\.\d+(\.\d+)?([-.]\w+)?$", driver.version
-        ):
+        if driver.version:
             subtitle_parts.append(f"v{driver.version}")
         if driver.compatible:
             subtitle_parts.append(_("Compatible"))
@@ -831,7 +696,9 @@ class MesaSection(BaseSection):
             driver.module
             and self._offered
             and secure_boot_enabled()
-            and compiles_module(driver.module, installed_kernels(), self._offered)
+            and gpu_drivers.compiles_module(
+                driver.module, kernel_packages.installed_kernels(), self._offered
+            )
         ):
             return "\n\n" + GLib.markup_escape_text(SECURE_BOOT_NOTICE)
         return ""
@@ -854,9 +721,8 @@ class MesaSection(BaseSection):
             _("Install"),
             partial(
                 self.start_package_operation,
-                self.video_drivers,
                 _("Installing {}").format(driver.display_name),
-                partial(self.video_drivers.install_driver, driver),
+                partial(gpu_drivers.install_driver, driver=driver),
                 partial(self._video_driver_complete, driver.display_name, "install"),
             ),
             use_markup=True,
@@ -883,9 +749,8 @@ class MesaSection(BaseSection):
             _("Switch"),
             partial(
                 self.start_package_operation,
-                self.video_drivers,
                 _("Switching to {}").format(driver.display_name),
-                partial(self.video_drivers.install_driver, driver),
+                partial(gpu_drivers.install_driver, driver=driver),
                 partial(self._video_driver_complete, driver.display_name, "switch"),
             ),
             use_markup=True,
@@ -903,9 +768,8 @@ class MesaSection(BaseSection):
             _("Remove"),
             partial(
                 self.start_package_operation,
-                self.video_drivers,
                 _("Removing {}").format(driver.display_name),
-                partial(self.video_drivers.remove_driver, driver),
+                partial(gpu_drivers.remove_driver, driver=driver),
                 partial(self._video_driver_complete, driver.display_name, "remove"),
             ),
             destructive=True,
@@ -913,7 +777,7 @@ class MesaSection(BaseSection):
         )
 
     def _video_driver_complete(
-        self, name: str, action: str, success: bool, hint: str | None
+        self, name: str, action: str, success: bool, reason: str
     ) -> None:
         if action == "switch":
             verb = _("activated")
@@ -927,7 +791,7 @@ class MesaSection(BaseSection):
                 name, verb
             ),
             _("Driver operation failed.\nCheck the terminal output for details."),
-            hint,
+            reason,
             reboot=True,
         )
         self._show_loading()
@@ -947,9 +811,8 @@ class MesaSection(BaseSection):
             _("Install"),
             partial(
                 self.start_package_operation,
-                self.video_drivers,
                 _("Installing {}").format(name),
-                partial(self.video_drivers.run_pamac_installer, [name]),
+                partial(pamac_window.apply, install=[name]),
                 partial(self._gpu_pkg_complete, name, "install"),
             ),
             use_markup=True,
@@ -981,9 +844,8 @@ class MesaSection(BaseSection):
             _("Remove"),
             partial(
                 self.start_package_operation,
-                self.video_drivers,
                 _("Removing {}").format(name),
-                partial(self.video_drivers.run_pamac_installer, remove=[name]),
+                partial(pamac_window.apply, remove=[name]),
                 partial(self._gpu_pkg_complete, name, "remove"),
             ),
             destructive=True,
@@ -991,14 +853,14 @@ class MesaSection(BaseSection):
         )
 
     def _gpu_pkg_complete(
-        self, name: str, action: str, success: bool, hint: str | None
+        self, name: str, action: str, success: bool, reason: str
     ) -> None:
         verb = _("installed") if action == "install" else _("removed")
         self._report_operation_result(
             success,
             _("{} was {} successfully!").format(name, verb),
             _("Package operation failed."),
-            hint,
+            reason,
             reboot=False,
         )
         self._request_refresh()

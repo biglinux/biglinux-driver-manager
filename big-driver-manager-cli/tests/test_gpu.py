@@ -89,7 +89,6 @@ def repo(*extra):
 
 def plan_for(devices, **kwargs):
     kwargs.setdefault("chips", CHIPS)
-    kwargs.setdefault("broadcom_wl_ids", {"14e4:43b1"})
     return build_plan(
         devices, kwargs.pop("kernels", KERNELS), kwargs.pop("repo", repo()), **kwargs
     )

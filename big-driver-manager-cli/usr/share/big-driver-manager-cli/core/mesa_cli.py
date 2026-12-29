@@ -5,7 +5,7 @@ plan   the packages switching to a variant hands to Pamac
 apply  switch to a variant: ``pamac install`` with those packages
 
 Pamac decides what the new variant replaces, shows it and asks in the
-terminal before anything changes (see ``core.mesa_manager``).
+terminal before anything changes (see ``core.mesa_variants``).
 """
 
 from __future__ import annotations
@@ -13,9 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 
-from core import pacman, pamac, privileged, term
+from core import mesa_variants, pacman, pamac, privileged, term
 from core.i18n import _
-from core.mesa_manager import MesaManager, MesaSwitchPlan
+from core.mesa_variants import MesaSwitchPlan
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -51,12 +51,8 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     )
 
 
-# --------------------------------------------------------------------------
-
-
 def _list(args: argparse.Namespace) -> int:
-    manager = MesaManager()
-    drivers = manager.get_available_drivers(pacman.installed_versions())
+    drivers = mesa_variants.with_active(pacman.installed_versions())
     if getattr(args, "json", False):
         term.show(json.dumps(drivers, indent=2))
         return term.EXIT_OK
@@ -69,12 +65,12 @@ def _list(args: argparse.Namespace) -> int:
         ]
     ]
     for driver in drivers:
-        active = driver.get("active")
+        active = driver["active"]
         rows.append(
             [
                 term.bullet_on() if active else term.bullet_off(),
                 term.style(driver["id"], "bold", "green") if active else driver["id"],
-                term.dim(driver.get("detect_package", driver["packages"][0])),
+                term.dim(driver["detect_package"]),
                 term.style(_("in use"), "bold", "green") if active else "",
             ]
         )
@@ -101,8 +97,8 @@ def _describe(plan: MesaSwitchPlan) -> None:
     term.show()
 
 
-def _driver(manager: MesaManager, variant: str) -> dict | None:
-    driver = manager.find_driver(variant)
+def _find(variant: str) -> dict | None:
+    driver = mesa_variants.find(variant)
     if driver is None:
         term.show_error(_("Driver not found: {}").format(variant))
         term.show(
@@ -114,11 +110,10 @@ def _driver(manager: MesaManager, variant: str) -> dict | None:
 
 
 def _plan(args: argparse.Namespace) -> int:
-    manager = MesaManager()
-    driver = _driver(manager, args.variant)
+    driver = _find(args.variant)
     if driver is None:
         return term.EXIT_USAGE
-    plan = manager.plan_switch(driver)
+    plan = mesa_variants.plan_switch_here(driver)
     if args.json:
         term.show(json.dumps(plan.to_dict(), indent=2))
     else:
@@ -127,12 +122,11 @@ def _plan(args: argparse.Namespace) -> int:
 
 
 def _apply(args: argparse.Namespace) -> int:
-    manager = MesaManager()
-    driver = _driver(manager, args.variant)
+    driver = _find(args.variant)
     if driver is None:
         return term.EXIT_USAGE
 
-    plan = manager.plan_switch(driver)
+    plan = mesa_variants.plan_switch_here(driver)
     _describe(plan)
     privileged.refuse_root()
     if not term.confirm(_("Switch Mesa?"), True, args):
@@ -148,7 +142,7 @@ def _apply(args: argparse.Namespace) -> int:
             )
         )
         return term.EXIT_FAILED
-    if manager.active_driver(pacman.installed_versions()) != plan.driver_id:
+    if mesa_variants.active(pacman.installed_versions()) != plan.driver_id:
         term.show_error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )

@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from core import secureboot
 from core.secureboot import (
@@ -23,7 +23,6 @@ from core.secureboot import (
     SB_OFF,
     UNAVAILABLE,
     UNREPORTED,
-    SecureBootManager,
     firmware_trusts_shim,
     nvram_free,
     read_record,
@@ -259,33 +258,29 @@ class TestFirmware(unittest.TestCase):
         self.assertIsNone(nvram_free(self.dir / "missing"))
 
 
-class TestManager(unittest.TestCase):
-    def manager(self, installed=(), repo=(PACKAGE,)):
-        calls = []
-        manager = SecureBootManager(
-            package_lists(installed, repo),
-            thread_launcher=lambda target, args: calls.append(args[:2]),
-        )
-        return manager, calls
-
+class TestThisMachine(unittest.TestCase):
     def test_enable_installs_and_disable_removes_only_the_package(self):
         # One Pamac transaction each, which shows it and asks.
-        manager, calls = self.manager()
-        manager.enable()
-        manager.disable()
-        self.assertEqual(calls, [([PACKAGE], []), ([], [PACKAGE])])
+        operation = Mock()
+        with patch.object(secureboot.pamac_window, "apply") as apply:
+            secureboot.enable(operation)
+            secureboot.disable(operation)
+        self.assertEqual(
+            apply.call_args_list,
+            [call(operation, install=[PACKAGE]), call(operation, remove=[PACKAGE])],
+        )
 
     def test_not_offered_where_the_firmware_has_no_secure_boot(self):
-        manager, _calls = self.manager()
+        lists = package_lists(offered=[PACKAGE])
         root = _temporary_dir(self)
         with (
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", root / "SecureBoot"),
         ):
-            self.assertEqual(manager.current_state(), UNAVAILABLE)
+            self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
 
     def test_current_state_reads_the_machine(self):
-        manager, _calls = self.manager(installed={PACKAGE})
+        lists = package_lists({PACKAGE}, [PACKAGE])
         root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
@@ -305,17 +300,17 @@ class TestManager(unittest.TestCase):
             patch.object(secureboot, "_RECORD", record),
             patch.object(secureboot, "_RECORDING_UNIT", unit),
         ):
-            self.assertEqual(manager.current_state(), ACTIVE)
+            self.assertEqual(secureboot.current_state(lists), ACTIVE)
             variable.write_bytes(b"\x06\x00\x00\x00\x00")
-            self.assertEqual(manager.current_state(), SB_OFF)
+            self.assertEqual(secureboot.current_state(lists), SB_OFF)
             record.write_text("not json", encoding="utf-8")
-            self.assertEqual(manager.current_state(), FAILED)
+            self.assertEqual(secureboot.current_state(lists), FAILED)
             record.write_text('["not", "a", "record"]', encoding="utf-8")
-            self.assertEqual(manager.current_state(), FAILED)
+            self.assertEqual(secureboot.current_state(lists), FAILED)
             unit.unlink()
-            self.assertEqual(manager.current_state(), UNREPORTED)
+            self.assertEqual(secureboot.current_state(lists), UNREPORTED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
-            self.assertEqual(manager.current_state(), UNAVAILABLE)
+            self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
 
 
 if __name__ == "__main__":

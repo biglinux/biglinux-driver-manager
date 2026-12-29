@@ -11,3 +11,8 @@ _translation = gettext.translation("biglinux-driver-manager", LOCALE_DIR, fallba
 _ = _translation.gettext
 ngettext = _translation.ngettext
 pgettext = _translation.pgettext
+
+
+def N_(text: str) -> str:
+    """Mark *text* for the catalogs; it is translated where it is shown."""
+    return text
