@@ -39,7 +39,7 @@ def refresh() -> None:
         return
     try:
         series = _fetch()
-    except (OSError, ValueError, LookupError, TypeError) as error:
+    except (OSError, ValueError) as error:
         _logger.warning("kernel.org gave no LTS list: %s", error)
         return
     try:
@@ -51,15 +51,19 @@ def refresh() -> None:
 def _fetch() -> list[str]:
     # The network stack costs more to import than the rest of this program,
     # and the boot service imports it all.
+    from http.client import HTTPException
     from urllib.request import urlopen
 
-    with urlopen(_RELEASES_URL, timeout=5) as response:
-        releases = json.loads(response.read(_MAX_BYTES))["releases"]
-    series = [
-        "".join(release["version"].split(".")[:2])
-        for release in releases
-        if release["moniker"] == "longterm" and not release["iseol"]
-    ]
+    try:
+        with urlopen(_RELEASES_URL, timeout=5) as response:
+            releases = json.loads(response.read(_MAX_BYTES))["releases"]
+        series = [
+            "".join(release["version"].split(".")[:2])
+            for release in releases
+            if release["moniker"] == "longterm" and not release["iseol"]
+        ]
+    except (HTTPException, LookupError, TypeError, AttributeError) as error:
+        raise ValueError(f"{_RELEASES_URL} gave another answer: {error!r}") from error
     if not series:
         raise ValueError(f"no longterm release in {_RELEASES_URL}")
     return series

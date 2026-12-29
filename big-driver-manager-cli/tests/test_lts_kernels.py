@@ -5,6 +5,7 @@ import json
 import os
 import time
 import unittest
+from http.client import BadStatusLine
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -76,7 +77,9 @@ class TestLtsSeries(unittest.TestCase):
             b"<html>Sign in to the hotel network</html>",
             b"[]",
             b'{"releases": [{"moniker": "longterm"}]}',
+            b'{"releases": [{"moniker": "longterm", "version": null, "iseol": false}]}',
             b'{"releases": []}',
+            BadStatusLine("a portal that is not HTTP"),
         ):
             with self.subTest(answer=answer):
                 self.assertEqual(self.ask(answer)[0], ["618", "612", "66", "61"])
