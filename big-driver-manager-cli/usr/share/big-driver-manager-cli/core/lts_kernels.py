@@ -6,6 +6,7 @@ from pathlib import Path
 
 from core.constants import xdg_directory
 from core.logging_config import get_logger
+from core.system_files import write_atomically
 
 _logger = get_logger("LtsKernels")
 
@@ -42,8 +43,7 @@ def refresh() -> None:
         _logger.warning("kernel.org gave no LTS list: %s", error)
         return
     try:
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(series), encoding="utf-8")
+        write_atomically(cache, json.dumps(series), 0o600)
     except OSError as error:
         _logger.debug("The LTS list was not kept: %s", error)
 

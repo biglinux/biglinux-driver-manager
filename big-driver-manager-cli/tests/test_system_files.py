@@ -39,6 +39,13 @@ class TestWrite(unittest.TestCase):
             for directory in (target.parent, target.parent.parent):
                 self.assertEqual(os.stat(directory).st_mode & 0o777, 0o755)
 
+    def test_private_file_gets_a_private_directory(self):
+        with TemporaryDirectory() as t:
+            target = Path(t) / "big-driver-manager/settings.json"
+            system_files.write_atomically(target, "{}", 0o600)
+            self.assertEqual(os.stat(target).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(target.parent).st_mode & 0o777, 0o700)
+
     def test_write_files_is_idempotent(self):
         with TemporaryDirectory() as t:
             root = Path(t)

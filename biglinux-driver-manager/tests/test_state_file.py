@@ -1,4 +1,4 @@
-"""The files the program keeps for the person: settings and ignored devices."""
+"""What the person chose not to be told about again."""
 
 import io
 import os
@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from ui.state_file import add_ignored, read_ignored, replace_file
+from core import system_files
+from ui.state_file import add_ignored, read_ignored
 
 
 class TestStateFile(unittest.TestCase):
@@ -39,8 +40,12 @@ class TestStateFile(unittest.TestCase):
 
     def test_failed_write_keeps_previous_file(self):
         """Guards: persisted data: whole, and with no temporary file behind."""
-        replace_file(str(self.path), "before")
-        with self.assertRaises(UnicodeEncodeError):
-            replace_file(str(self.path), "\ud800")
-        self.assertEqual(self.path.read_text(encoding="utf-8"), "before")
+        add_ignored(str(self.path), "0BDA:8153")
+        with (
+            patch.object(system_files.os, "replace", side_effect=OSError(28, "full")),
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            add_ignored(str(self.path), "1234:5678")
+        self.assertIn("not saved", stderr.getvalue())
+        self.assertEqual(read_ignored(str(self.path)), ["0BDA:8153"])
         self.assertEqual(os.listdir(self.path.parent), [self.path.name])

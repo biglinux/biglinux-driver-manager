@@ -1,5 +1,5 @@
-"""Files this program writes under /etc, /run and /var/lib, here or in the
-root of another system."""
+"""Files this program writes: the system's under /etc, /run and /var/lib, here
+or in the root of another system, and the person's settings and cache."""
 
 import os
 from pathlib import Path
@@ -10,15 +10,15 @@ def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
     one; without fsync a power cut may leave the new one empty. The readers of
     modprobe.d and its like skip the staging name, which starts with a dot and
     does not end in .conf. A symbolic link at ``target`` is replaced, not
-    followed. Files take *mode* and new directories 0755, whatever the caller's
-    umask: accounts other than root read them."""
+    followed. Whatever the caller's umask, the file takes *mode*, and who may
+    read it may enter the directories made for it."""
     missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
     for directory in reversed(missing):
         try:
             directory.mkdir()
         except FileExistsError:
             continue  # another writer made it meanwhile, with its own mode
-        os.chmod(directory, 0o755)
+        os.chmod(directory, mode | 0o700 | (mode & 0o444) >> 2)
     staged = target.with_name(f".{target.name}.{os.getpid()}")
     staged.unlink(missing_ok=True)
     # A writer killed between write and replace left its staging file.
@@ -44,7 +44,7 @@ def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
         with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as staging:
             os.fchmod(staging.fileno(), mode)  # whatever the umask
             staging.write(content)
-        os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
+        os.replace(staged, target)  # noqa: TID251 - the owner of the replaces
     except OSError:
         staged.unlink(missing_ok=True)
         raise

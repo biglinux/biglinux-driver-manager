@@ -17,10 +17,10 @@ from core.constants import (
     SETTINGS_FILE,
 )
 from core.logging_config import get_logger, init_app_logging
+from core.system_files import write_atomically
 from gi.repository import Adw, Gio, GLib, Gtk
 
 from ui.i18n import _
-from ui.state_file import replace_file
 from ui.styles import load_styles
 from ui.window import MainWindow
 
@@ -111,7 +111,7 @@ class Application(Adw.Application):
             settings["window_width"] = window.get_width()
             settings["window_height"] = window.get_height()
         try:
-            replace_file(SETTINGS_FILE, json.dumps(settings, indent=2))
+            write_atomically(Path(SETTINGS_FILE), json.dumps(settings, indent=2), 0o600)
         except OSError as error:
             _logger.error("Settings not saved: %s", error)
         return False

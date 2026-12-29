@@ -84,9 +84,7 @@ def fallback_commands(cmdline: list[str]) -> list[list[str]]:
 
 def record(reason: str, marker: Path | None = None) -> None:
     """Leave the reason where the interface (and support) can find it."""
-    marker = marker or MARKER
-    marker.parent.mkdir(parents=True, exist_ok=True)
-    marker.write_text(reason + "\n", encoding="utf-8")
+    write_atomically(marker or MARKER, reason + "\n")
 
 
 def recorded(marker: Path | None = None) -> str | None:
