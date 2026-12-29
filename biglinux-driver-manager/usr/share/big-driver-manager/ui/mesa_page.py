@@ -7,12 +7,10 @@ List-based layout:
   - Video drivers (NVIDIA, virtual machine tools) by vendor and purpose
 """
 
-import os
 import re
 import subprocess
 from collections.abc import Collection
 from functools import partial
-from pathlib import Path
 
 import gi
 
@@ -24,7 +22,7 @@ from core.mesa_manager import MesaManager
 from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env
 from gi.repository import GLib, Gtk
-from utils.gtk_helpers import clear_box
+from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -37,7 +35,6 @@ from ui.base_page import (
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
     _DRIVER_NOTES,
-    _ICONS_DIR,
     _MESA_BUNDLED,
     _MESA_HUMAN_NAMES,
     _MESA_ROW_ICONS,
@@ -109,10 +106,7 @@ class MesaSection(BaseSection):
         title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         title_row.set_valign(Gtk.Align.CENTER)
 
-        svg = Gtk.Image.new_from_file(
-            str(self._assets_path("illustrations/banner_mesa.svg"))
-        )
-        svg.set_pixel_size(48)
+        svg = illustration("banner_mesa.svg", 48)
         svg.set_valign(Gtk.Align.CENTER)
         title_row.append(svg)
 
@@ -387,9 +381,7 @@ class MesaSection(BaseSection):
 
         # Icon per variant (illustration-style SVG)
         icon_file = _MESA_ROW_ICONS.get(driver_id, "icon_mesa_row_stable.svg")
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
+        row.append(illustration(icon_file, ICON_SIZE_ITEM))
 
         # Text column
         text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -432,10 +424,6 @@ class MesaSection(BaseSection):
             row.append(btn)
 
         return row
-
-    @staticmethod
-    def _assets_path(filename: str) -> Path:
-        return Path(__file__).resolve().parent.parent / "assets" / filename
 
     # ------------------------------------------------------------------
     # Mesa actions
@@ -745,9 +733,7 @@ class MesaSection(BaseSection):
 
         # Icon (illustration-style SVG per category)
         icon_file = _CAT_ROW_ICONS.get(pkg.get("cat", ""), "icon_row_gpu_detect.svg")
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
+        row.append(illustration(icon_file, ICON_SIZE_ITEM))
 
         # Text column
         text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -900,9 +886,7 @@ class MesaSection(BaseSection):
         row.add_css_class("purpose-pkg-row")
 
         # Icon
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, "icon_row_nvidia.svg"))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
+        row.append(illustration("icon_row_nvidia.svg", ICON_SIZE_ITEM))
 
         # Text column
         text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)

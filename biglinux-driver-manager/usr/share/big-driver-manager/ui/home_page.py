@@ -5,7 +5,6 @@ System health dashboard that answers "Is everything OK?"
 without requiring the user to click anything.
 """
 
-import os
 from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
@@ -17,7 +16,7 @@ gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
 from gi.repository import GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.gtk_helpers import clear_box
+from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -68,7 +67,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         # -- Kernel card --
         kernel_card = self._build_intro_card(
-            illustration="banner_kernel.svg",
+            image="banner_kernel.svg",
             title=_("What is Kernel?"),
             text=_(
                 "The kernel is the heart of your operating system. "
@@ -81,7 +80,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         # -- Drivers card --
         drivers_card = self._build_intro_card(
-            illustration="banner_drivers.svg",
+            image="banner_drivers.svg",
             title=_("What are Drivers?"),
             text=_(
                 "Drivers allow each device — like your video card, "
@@ -204,12 +203,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
         rec_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         rec_hdr.set_valign(Gtk.Align.CENTER)
-        _base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        rec_icon = Gtk.Image.new_from_file(
-            os.path.join(_base, "assets", "illustrations", "icon_recommended.svg")
-        )
-        rec_icon.set_pixel_size(ICON_SIZE_HEADER)
-        rec_hdr.append(rec_icon)
+        rec_hdr.append(illustration("icon_recommended.svg", ICON_SIZE_HEADER))
         rec_title = Gtk.Label(
             accessible_role=Gtk.AccessibleRole.HEADING,
             label=_("Recommended for your hardware"),
@@ -358,14 +352,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _build_missing_row(self, pkg: dict) -> Gtk.Box:
         """Build a single row for a missing recommended package."""
-        from ui.mesa_data import _CAT_ROW_ICONS, _ICONS_DIR
+        from ui.mesa_data import _CAT_ROW_ICONS
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         row.add_css_class("purpose-pkg-row")
         icon_file = _CAT_ROW_ICONS.get(pkg.get("cat", ""), "icon_row_gpu_detect.svg")
-        icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-        icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
+        row.append(illustration(icon_file, ICON_SIZE_ITEM))
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
         text_box.set_hexpand(True)
@@ -542,22 +534,16 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     @staticmethod
     def _build_intro_card(
-        illustration: str, title: str, text: str, css_variant: str = ""
+        image: str, title: str, text: str, css_variant: str
     ) -> Gtk.Box:
         """Build a compact intro card with inline icon + title."""
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         card.add_css_class("card")
         card.add_css_class("intro-card")
-        if css_variant:
-            card.add_css_class(css_variant)
+        card.add_css_class(css_variant)
 
         # Header: icon left, title centered (same line)
-        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        svg_path = os.path.join(base, "assets", "illustrations", illustration)
-        img = Gtk.Image.new_from_file(svg_path)
-        img.set_pixel_size(40)
-
         lbl_title = Gtk.Label(
             accessible_role=Gtk.AccessibleRole.HEADING,
             label=title,
@@ -568,7 +554,7 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         lbl_title.add_css_class("title-3")
 
         header = Gtk.CenterBox()
-        header.set_start_widget(img)
+        header.set_start_widget(illustration(image, 40))
         header.set_center_widget(lbl_title)
         header.set_margin_top(14)
         header.set_margin_start(24)

@@ -4,7 +4,6 @@ Mesa / Video driver data definitions and utility functions.
 Extracted from mesa_page.py to keep the UI module focused on presentation.
 """
 
-import os
 import re
 from collections.abc import Collection
 
@@ -316,13 +315,6 @@ def _init_mesa_names() -> None:
         }
     )
 
-
-# Illustration-style SVG icons directory
-_ICONS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets",
-    "illustrations",
-)
 
 # Row-level SVG icons for Mesa variants
 _MESA_ROW_ICONS: dict[str, str] = {

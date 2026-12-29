@@ -9,7 +9,6 @@ List-based layout with:
   - Available kernels grouped by type (LTS / Standard / Performance)
 """
 
-import os
 import re
 from collections.abc import Sequence
 from functools import partial
@@ -22,7 +21,7 @@ gi.require_version("Adw", "1")
 from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
 from gi.repository import Adw, GLib, Gtk
 from utils.accessibility import animations_enabled
-from utils.gtk_helpers import clear_box
+from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
@@ -34,12 +33,6 @@ from ui.kernel_card_builder import (
     version_sort_key,
 )
 from ui.secureboot_card import SecureBootCard
-
-_ICONS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets",
-    "illustrations",
-)
 
 # Row-level icons per kernel type (simpler versions of the header icons).
 _ROW_ICONS = {
@@ -116,10 +109,7 @@ class KernelSection(BaseSection):
         self._installed_card.append(installed_inner)
 
         installed_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        installed_icon = Gtk.Image.new_from_file(
-            os.path.join(_ICONS_DIR, "icon_kernel_installed.svg")
-        )
-        installed_icon.set_pixel_size(ICON_SIZE_HEADER)
+        installed_icon = illustration("icon_kernel_installed.svg", ICON_SIZE_HEADER)
         installed_icon.set_valign(Gtk.Align.CENTER)
         installed_hdr.append(installed_icon)
 
@@ -294,10 +284,7 @@ class KernelSection(BaseSection):
 
         # Title row with icon and in-use pill
         title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        icon = Gtk.Image.new_from_file(
-            os.path.join(_ICONS_DIR, "icon_kernel_running.svg")
-        )
-        icon.set_pixel_size(ICON_SIZE_HEADER)
+        icon = illustration("icon_kernel_running.svg", ICON_SIZE_HEADER)
         icon.set_valign(Gtk.Align.CENTER)
         title_row.append(icon)
 
@@ -599,8 +586,7 @@ class KernelSection(BaseSection):
         group_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         icon_file = self._GROUP_ICONS.get(css_class)
         if icon_file:
-            grp_icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-            grp_icon.set_pixel_size(ICON_SIZE_HEADER)
+            grp_icon = illustration(icon_file, ICON_SIZE_HEADER)
             grp_icon.set_valign(Gtk.Align.CENTER)
             group_hdr.append(grp_icon)
 
@@ -984,6 +970,4 @@ class KernelSection(BaseSection):
             key = "rt"
         else:
             key = "standard"
-        img = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, _ROW_ICONS[key]))
-        img.set_pixel_size(ICON_SIZE_ITEM)
-        return img
+        return illustration(_ROW_ICONS[key], ICON_SIZE_ITEM)
