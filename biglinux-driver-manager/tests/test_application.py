@@ -33,6 +33,7 @@ class TestApplication(unittest.TestCase):
             patch.object(application, "init_app_logging"),
             patch.object(window, "detect", return_value=found),
             patch.object(window, "detect_network_printers", return_value=[]),
+            patch.object(window.lts_kernels, "refresh"),
             patch.object(
                 secureboot, "current_state", return_value=secureboot.UNAVAILABLE
             ),
@@ -135,6 +136,27 @@ class TestApplication(unittest.TestCase):
             self.assertEqual(app.get_windows(), [first])
 
         self.run_program(launch_again)
+
+    def test_quitting_waits_for_the_operation(self):
+        """Guards: data: leaving in the middle of a transaction would hide how
+        it ends."""
+
+        def quit_during_operation(app):
+            window = app.get_active_window()
+            window.progress_dialog.show_progress("Installing")
+            settle()
+            app.activate_action("quit")
+            settle()
+            self.assertIs(app.get_active_window(), window)
+            window.progress_dialog.show_success("Installed")
+            window.progress_dialog.force_close()
+            settle()
+            app.activate_action("quit")
+            settle()
+            self.assertIsNone(app.get_active_window())
+
+        self.run_program(quit_during_operation)
+        self.assertTrue(self.settings.exists())
 
     def test_about_opens(self):
         def about(app):

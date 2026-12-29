@@ -65,13 +65,17 @@ class Application(Adw.Application):
     def _on_startup(self, _app: Adw.Application) -> None:
         load_styles()
         for name, run, key in (
-            ("quit", self.quit, "<Control>q"),
+            ("quit", self._close_window, "<Control>q"),
             ("about", self._show_about, "F1"),
         ):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda _action, _none, run=run: run())
             self.add_action(action)
             self.set_accels_for_action(f"app.{name}", [key])
+
+    def _close_window(self) -> None:
+        """An operation in progress refuses it, and the window's size is kept."""
+        self.get_active_window().close()
 
     def _on_activate(self, _app: Adw.Application) -> None:
         # A second launch reuses the running instance: only raise its window.
