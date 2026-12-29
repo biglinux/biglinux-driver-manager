@@ -33,7 +33,13 @@ def _untrusted(path: Path) -> str | None:
 # Paths of a target system whose owner decides what runs inside it: pacman
 # --root runs install scriptlets and hooks chrooted there, as root.
 _ROOT_SKELETON = ("", "etc", "usr", "usr/bin", "usr/lib")
-_ROOT_HOOK_DIRS = ("usr/share/libalpm/hooks", "etc/pacman.d/hooks")
+_ROOT_HOOK_DIRS = (
+    "usr/share",
+    "usr/share/libalpm",
+    "usr/share/libalpm/hooks",
+    "etc/pacman.d",
+    "etc/pacman.d/hooks",
+)
 
 
 def _untrusted_ancestor(path: Path) -> str | None:

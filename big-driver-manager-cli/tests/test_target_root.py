@@ -65,6 +65,13 @@ class TestRefusal(unittest.TestCase):
                 {f"{TARGET}/etc/pacman.d/hooks": WRITABLE},
                 "pacman.d/hooks is writable",
             ),
+            ("root", TARGET, {f"{TARGET}/usr/share": WRITABLE}, "share is writable"),
+            (
+                "root",
+                TARGET,
+                {f"{TARGET}/usr/share/libalpm": LINK},
+                "libalpm is a symbolic link",
+            ),
             ("root", TARGET, {"/run/media/user": USER_OWNED}, "/user is not owned by"),
             ("root", TARGET, {"/run/media": WRITABLE}, "/run/media is writable"),
             ("pmconfig", CONFIG, {"/opt": USER_OWNED}, "/opt is not owned by"),
