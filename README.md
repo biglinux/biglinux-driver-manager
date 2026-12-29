@@ -32,9 +32,10 @@ own does not.
 
 ## Use
 
-Open **Hardware Management** from the applications menu. The first page shows what the
-hardware of the computer still needs. The others hold the kernels, the graphics drivers
-with the Mesa variants, and the drivers of each kind of device.
+Open **Hardware Management** in BigLinux's Control Center or, without it, in the
+applications menu. The first page shows what the hardware of the computer still needs.
+The others hold the kernels, the graphics drivers with the Mesa variants, and the
+drivers of each kind of device.
 
 ![Kernel page with the kernel in use, Secure Boot and the installed kernels](docs/screenshots/kernel.png)
 
