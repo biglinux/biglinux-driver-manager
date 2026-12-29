@@ -1,1025 +1,393 @@
-"""
-Big Driver Manager - Kernel Management Page
+"""The kernel page: the kernel in use, Secure Boot, the other kernels installed
+and those that can be."""
 
-List-based layout with:
-  - Running kernel card at top
-  - Secure Boot card (BigLinux, UEFI only)
-  - Obsolete kernel alerts
-  - Installed kernels in boxed-list
-  - Available kernels grouped by type (LTS / Standard / Performance)
-"""
-
-import os
 import re
-from collections.abc import Sequence
 from functools import partial
-from typing import ClassVar
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
+from core import pamac_window
+from core.kernel_install_plan import KernelInstallPlan, plan_kernel_install
+from core.kernels import KernelInfo, Kernels, RunningKernel
 from gi.repository import Adw, GLib, Gtk
-from utils.accessibility import animations_enabled
-from utils.i18n import _, ngettext
-from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, present_message
-from ui.kernel_card_builder import (
-    KernelTypeInfo,
-    classify_kernel,
+from ui.base_page import BasePage
+from ui.dialogs import present_confirmation, present_message
+from ui.i18n import _, ngettext
+from ui.kernel_types import (
+    GROUPS,
+    REAL_TIME_GROUP,
+    TESTING,
+    KernelGroup,
+    kernel_group,
+    kernel_kinds,
     shown_version,
-    version_sort_key,
+    version_order,
 )
+from ui.progress_dialog import ProgressDialog
 from ui.secureboot_card import SecureBootCard
-
-_ICONS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "assets",
-    "illustrations",
+from ui.widgets import (
+    DESTRUCTIVE,
+    ICON_SIZE_HEADER,
+    ICON_SIZE_ROW,
+    SUGGESTED,
+    action_button,
+    alert_card,
+    badge,
+    clear_box,
+    heading,
+    illustration,
+    note,
+    package_row,
+    section_card,
 )
 
-# Row-level icons per kernel type (simpler versions of the header icons).
-_ROW_ICONS = {
-    "lts": "icon_kernel_row_lts.svg",
-    "standard": "icon_kernel_row_standard.svg",
-    "xanmod": "icon_kernel_row_xanmod.svg",
-    "rt": "icon_kernel_row_rt.svg",
-}
+
+def _news_button(kernel: KernelInfo) -> Gtk.Button | None:
+    """What this series of the kernel brought, on kernelnewbies.org."""
+    series = re.match(r"\d+\.\d+", kernel["version"])
+    if series is None:
+        return None
+    text = _("What's new in Linux {}").format(series[0])
+    button = Gtk.Button(
+        icon_name="help-about-symbolic",
+        tooltip_text=text,
+        valign=Gtk.Align.CENTER,
+        css_classes=("flat", "circular"),
+    )
+    button.update_property([Gtk.AccessibleProperty.LABEL], [text])
+    launcher = Gtk.UriLauncher(uri=f"https://kernelnewbies.org/Linux_{series[0]}")
+    button.connect(
+        "clicked", lambda _button: launcher.launch(button.get_root(), None, None)
+    )
+    return button
 
 
-class KernelSection(BaseSection):
-    """Kernel management page — list-based, grouped by type."""
+def _kernel_row(kernel: KernelInfo) -> Gtk.Box:
+    """What the rows of installed and available kernels share."""
+    kinds = kernel_kinds(kernel)
+    title = Adw.WrapBox(child_spacing=6, line_spacing=4)
+    title.append(Gtk.Label(label=kernel["name"], xalign=0))
+    for kind in kinds:
+        title.append(badge(kind.badge, kind.badge_style))
+    summaries = [kind.summary for kind in kinds] or [_("Latest features & drivers")]
+    icon = next(
+        (kind.row_icon for kind in reversed(kinds) if kind.row_icon),
+        "icon_kernel_row_standard.svg",
+    )
+    row = package_row(
+        illustration(icon, ICON_SIZE_ROW),
+        title,
+        " · ".join((shown_version(kernel), *summaries)),
+    )
+    if news := _news_button(kernel):
+        row.append(news)
+    return row
 
-    def __init__(self) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        self.kernel_manager = KernelManager()
-        self._running_kernel_package = ""
-        self._all_kernels: list = []
-        self._obsolete_kernels: list[dict] = []
-        self._repository_errors: list[str] = []
-        self._build_page()
-        self._show_loading()
 
-    def set_progress_dialog(self, dialog) -> None:
-        super().set_progress_dialog(dialog)
-        self._secureboot_card.set_progress_dialog(dialog)
+def _row_note(text: str, tooltip: str) -> Gtk.Label:
+    label = badge(text, "dim-label")
+    label.set_tooltip_text(tooltip)
+    return label
 
-    def set_preloaded_data(
-        self,
-        kernels: list,
-        running_pkg: str,
-        obsolete: list[dict],
-        repository_errors: Sequence[str] = (),
+
+class KernelPage(BasePage):
+    def __init__(self, progress_dialog: ProgressDialog) -> None:
+        super().__init__(progress_dialog, spacing=20)
+        self._pacman = Kernels()
+        self._running = ""
+        self._kernels: list[KernelInfo] = []
+        self._secureboot_card = SecureBootCard(progress_dialog)
+
+    def show_found(
+        self, kernels: list[KernelInfo], running: str, repository_errors: list[str]
     ) -> None:
-        """Receive pre-computed data from window (skip redundant queries).
-        *repository_errors* say why the kernels offered are incomplete."""
-        self._repository_errors = list(repository_errors)
-        self._update_kernel_list(kernels, running_pkg, obsolete)
-
-    # ------------------------------------------------------------------
-    # UI construction
-    # ------------------------------------------------------------------
-
-    def _build_page(self) -> None:
-        # Running kernel card (prominent)
-        self._running_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        self._running_box.add_css_class("kernel-running-card")
-        self._running_box.set_margin_bottom(20)
-        self._running_box.set_visible(False)
-        self.append(self._running_box)
-
-        # Secure Boot and the anti-cheat boot entry (hidden where unavailable)
-        self._secureboot_card = SecureBootCard()
+        """*running* names the running kernel's package, and
+        *repository_errors* say why the kernels offered are not all there are."""
+        self._kernels = sorted(kernels, key=version_order, reverse=True)
+        self._running = running
+        clear_box(self)
+        for kernel in self._kernels:
+            if kernel["name"] == running:
+                self.append(self._running_card(kernel))
         self.append(self._secureboot_card)
-
-        # Obsolete alerts container
-        self._obsolete_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._obsolete_box.set_margin_bottom(20)
-        self._obsolete_box.set_visible(False)
-        self.append(self._obsolete_box)
-
-        # Installed kernels section — wrapped in styled card
-        self._installed_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self._installed_card.add_css_class("kernel-installed-card")
-        self._installed_card.set_margin_bottom(20)
-        self._installed_card.set_visible(False)
-        self.append(self._installed_card)
-
-        installed_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        installed_inner.set_margin_start(16)
-        installed_inner.set_margin_end(16)
-        installed_inner.set_margin_top(14)
-        installed_inner.set_margin_bottom(14)
-        self._installed_card.append(installed_inner)
-
-        installed_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        installed_icon = Gtk.Image.new_from_file(
-            os.path.join(_ICONS_DIR, "icon_kernel_installed.svg")
-        )
-        installed_icon.set_pixel_size(ICON_SIZE_HEADER)
-        installed_icon.set_valign(Gtk.Align.CENTER)
-        installed_hdr.append(installed_icon)
-
-        self._installed_label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
-        self._installed_label.set_markup(
-            "<b>" + GLib.markup_escape_text(_("Installed Kernels")) + "</b>"
-        )
-        self._installed_label.set_halign(Gtk.Align.START)
-        self._installed_label.add_css_class("kernel-group-header")
-        installed_hdr.append(self._installed_label)
-        installed_inner.append(installed_hdr)
-
-        self._installed_list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        self._installed_list.set_visible(False)
-        installed_inner.append(self._installed_list)
-
-        # Bulk remove button (for obsolete kernels)
-        self._bulk_remove_btn = Gtk.Button(label=_("Remove all obsolete kernels"))
-        self._bulk_remove_btn.add_css_class("destructive-action")
-        self._bulk_remove_btn.add_css_class("pill")
-        self._bulk_remove_btn.set_halign(Gtk.Align.CENTER)
-        self._bulk_remove_btn.set_margin_top(4)
-        self._bulk_remove_btn.set_margin_bottom(10)
-        self._bulk_remove_btn.set_visible(False)
-        self._bulk_remove_btn.connect("clicked", self._on_bulk_remove_obsolete)
-        self.append(self._bulk_remove_btn)
-
-        # Repositories read only in part (filled with the kernel list)
-        self._incomplete_box = Gtk.Box()
-        self._incomplete_box.set_margin_bottom(20)
-        self._incomplete_box.set_visible(False)
-        self.append(self._incomplete_box)
-
-        # Available kernels — grouped
-        self._available_container = Gtk.Box(
-            orientation=Gtk.Orientation.VERTICAL, spacing=20
-        )
-        self._available_container.set_visible(False)
-        self.append(self._available_container)
-
-    # ------------------------------------------------------------------
-    # Data loading
-    # ------------------------------------------------------------------
-
-    def _update_kernel_list(
-        self,
-        kernels: list[dict],
-        running_kernel_package: str = "",
-        obsolete: list[dict] | None = None,
-    ) -> bool:
-        self._hide_loading()
-        self._running_kernel_package = running_kernel_package
-        self._all_kernels = kernels
-        self._obsolete_kernels = obsolete or []
-        self._rebuild_ui()
-        return False
-
-    # ------------------------------------------------------------------
-    # UI rebuild
-    # ------------------------------------------------------------------
-
-    def _rebuild_ui(self) -> None:
-        installed = sorted(
-            [k for k in self._all_kernels if k.get("installed")],
-            key=version_sort_key,
-            reverse=True,
-        )
-        available = sorted(
-            [
-                k
-                for k in self._all_kernels
-                if not k.get("installed") and not k.get("cachyos")
-            ],
-            key=version_sort_key,
-            reverse=True,
-        )
-
-        running = None
-        other_installed = []
-        for k in installed:
-            if k["name"] == self._running_kernel_package:
-                running = k
-            else:
-                other_installed.append(k)
-
-        # Running kernel card
-        self._build_running_card(running)
         self._secureboot_card.refresh()
 
-        # Obsolete alerts
-        self._build_obsolete_alerts()
-
-        # Installed list (excluding running)
-        self._clear_box(self._installed_list)
-        has_installed = len(other_installed) > 0
-        self._installed_card.set_visible(has_installed)
-        self._installed_list.set_visible(has_installed)
-
-        last_backup = len(self._backup_kernels()) == 1
-        for k in other_installed:
-            row = self._build_installed_row(k, last_backup)
-            self._installed_list.append(row)
-
-        # Available kernels — grouped
-        self._build_incomplete_notice()
-        self._build_available_groups(available)
-
-    def _build_incomplete_notice(self) -> None:
-        """Say that the kernels offered are not all there are, and why."""
-        self._clear_box(self._incomplete_box)
-        self._incomplete_box.set_visible(bool(self._repository_errors))
-        if not self._repository_errors:
-            return
-        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        card.add_css_class("alert-card")
-        card.set_hexpand(True)
-        icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
-        icon.set_pixel_size(24)
-        icon.set_valign(Gtk.Align.CENTER)
-        icon.update_property([Gtk.AccessibleProperty.LABEL], [_("Warning")])
-        card.append(icon)
-
-        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        info.set_hexpand(True)
-        message = Gtk.Label(
-            label=_(
-                "The kernel list is incomplete: the package repositories could "
-                "not be read."
-            ),
-            wrap=True,
-            xalign=0,
-        )
-        info.append(message)
-        details = Gtk.Label(
-            label="\n".join(self._repository_errors),
-            wrap=True,
-            xalign=0,
-            selectable=True,
-        )
-        details.add_css_class("dim-label")
-        details.add_css_class("caption")
-        info.append(details)
-        card.append(info)
-
-        retry = Gtk.Button(label=_("Try Again"))
-        retry.set_valign(Gtk.Align.CENTER)
-        retry.connect("clicked", self._on_retry_repositories)
-        card.append(retry)
-        self._incomplete_box.append(card)
-
-    def _on_retry_repositories(self, button: Gtk.Button) -> None:
-        # The refresh replaces the notice, button included.
-        button.set_child(Adw.Spinner())
-        self._request_refresh()
-
-    def _build_running_card(self, running: dict | None) -> None:
-        """Build the prominent running kernel card with gradient style."""
-        self._clear_box(self._running_box)
-        if not running:
-            self._running_box.set_visible(False)
-            return
-
-        self._running_box.set_visible(True)
-        ktype = classify_kernel(running)
-
-        # Inner padding
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        inner.set_margin_start(20)
-        inner.set_margin_end(20)
-        inner.set_margin_top(18)
-        inner.set_margin_bottom(18)
-
-        # Title row with icon and in-use pill
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        icon = Gtk.Image.new_from_file(
-            os.path.join(_ICONS_DIR, "icon_kernel_running.svg")
-        )
-        icon.set_pixel_size(ICON_SIZE_HEADER)
-        icon.set_valign(Gtk.Align.CENTER)
-        title_row.append(icon)
-
-        title = Gtk.Label()
-        title.set_markup("<b>" + GLib.markup_escape_text(_("Kernel in use")) + "</b>")
-        title.set_halign(Gtk.Align.START)
-        title.add_css_class("title-4")
-        title_row.append(title)
-
-        # In-use pill badge
-        in_use = Gtk.Label(label=_("In Use"))
-        in_use.add_css_class("in-use-pill")
-        in_use.set_halign(Gtk.Align.END)
-        in_use.set_valign(Gtk.Align.CENTER)
-        in_use.set_hexpand(True)
-
-        # Info button before the pill
-        mm = self._kernel_major_minor(running)
-        if mm:
-            # Spacer to push info+pill to the right
-            spacer = Gtk.Box()
-            spacer.set_hexpand(True)
-            title_row.append(spacer)
-            in_use.set_hexpand(False)
-            title_row.append(self._build_info_button(running, mm))
-
-        title_row.append(in_use)
-
-        inner.append(title_row)
-
-        # Kernel name and version
-        name_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        name_row.set_margin_top(8)
-        name_lbl = Gtk.Label()
-        name_lbl.set_markup(
-            f"<big><b>{GLib.markup_escape_text(running['name'])}</b></big>  "
-            f"<small>{GLib.markup_escape_text(shown_version(running))}</small>"
-        )
-        name_lbl.set_halign(Gtk.Align.START)
-        name_row.append(name_lbl)
-
-        inner.append(name_row)
-
-        # Type description
-        desc = Gtk.Label(label=ktype.type_desc)
-        desc.set_halign(Gtk.Align.START)
-        desc.set_wrap(True)
-        desc.add_css_class("dim-label")
-        inner.append(desc)
-
-        # Full description
-        full = Gtk.Label(label=ktype.full_desc)
-        full.set_halign(Gtk.Align.START)
-        full.set_wrap(True)
-        full.add_css_class("dim-label")
-        full.add_css_class("caption")
-        full.set_margin_top(4)
-        inner.append(full)
-
-        self._running_box.append(inner)
-
-    def _build_obsolete_alerts(self) -> None:
-        """Build alert cards for obsolete kernels."""
-        self._clear_box(self._obsolete_box)
-        obsolete = self._obsolete_kernels
-        has_obsolete = len(obsolete) > 0
-        self._obsolete_box.set_visible(has_obsolete)
-        self._bulk_remove_btn.set_visible(len(obsolete) > 1)
-
-        if not has_obsolete:
-            return
-
-        # Section heading
-        heading = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
-        heading.set_markup(
-            "<b>"
-            + GLib.markup_escape_text(_("Obsolete Kernels — Removal Recommended"))
-            + "</b>"
-        )
-        heading.set_halign(Gtk.Align.START)
-        heading.set_margin_start(4)
-        self._obsolete_box.append(heading)
-
-        for k in obsolete:
-            card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-            card.add_css_class("alert-card")
-            card.add_css_class("warning")
-
-            icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
-            icon.set_pixel_size(24)
-            icon.set_valign(Gtk.Align.CENTER)
-            icon.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [_("Warning")],
+        others = [k for k in self._kernels if k["installed"] and k["name"] != running]
+        obsolete = [k for k in others if k.get("obsolete")]
+        maintained = [k for k in others if not k.get("obsolete")]
+        if obsolete:
+            self._append_obsolete(obsolete)
+        if maintained:
+            card, content = section_card(
+                illustration("icon_kernel_installed.svg", ICON_SIZE_HEADER),
+                _("Installed Kernels"),
+                edge="edge-green",
             )
-            card.append(icon)
-
-            info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            info.set_hexpand(True)
-            name_lbl = Gtk.Label()
-            name_lbl.set_markup(
-                f"<b>{GLib.markup_escape_text(k['name'])}</b>  <small>{GLib.markup_escape_text(k['version'])}</small>"
+            for kernel in maintained:
+                content.append(self._installed_row(kernel))
+            self.append(card)
+        if repository_errors:
+            self.append(
+                alert_card(
+                    _(
+                        "The kernel list is incomplete: the package repositories "
+                        "could not be read."
+                    ),
+                    "\n".join(repository_errors),
+                    Gtk.Button(
+                        label=_("Try Again"),
+                        action_name="win.detect-again",
+                        css_classes=("pill", SUGGESTED),
+                    ),
+                )
             )
-            name_lbl.set_halign(Gtk.Align.START)
-            info.append(name_lbl)
+        available = [k for k in self._kernels if not k["installed"]]
+        for group in GROUPS:
+            if offered := [k for k in available if kernel_group(k) is group]:
+                self.append(self._group_card(group, offered))
 
-            desc = Gtk.Label(label=_("No longer receives security updates"))
-            desc.set_halign(Gtk.Align.START)
-            desc.add_css_class("dim-label")
-            desc.add_css_class("caption")
-            info.append(desc)
-            card.append(info)
-
-            btn = Gtk.Button(label=_("Remove"))
-            btn.add_css_class("destructive-action")
-            btn.set_valign(Gtk.Align.CENTER)
-            btn.set_tooltip_text(_("Remove kernel {}").format(k["name"]))
-            btn.connect("clicked", self._on_remove_clicked, k)
-            card.append(btn)
-
-            self._obsolete_box.append(card)
-
-    def _build_installed_row(self, kernel: dict, last_backup: bool) -> Gtk.Box:
-        """Build a card-style row for an installed (non-running) kernel."""
-        ktype = classify_kernel(kernel)
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Type icon (xanmod takes priority over lts)
-        row.append(self._row_type_icon(ktype))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        # Title row: kernel name + badges
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        title_lbl = Gtk.Label(label=kernel["name"])
-        title_lbl.set_xalign(0)
-        title_row.append(title_lbl)
-        for badge_text, badge_style in ktype.badge_entries:
-            title_row.append(self._create_badge(badge_text, badge_style))
-        text_col.append(title_row)
-
-        subtitle_parts = [shown_version(kernel)]
-        if ktype.type_desc:
-            subtitle_parts.append(ktype.type_desc)
-        sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
-
-        # Info button for kernelnewbies (before action button)
-        mm = self._kernel_major_minor(kernel)
-        if mm:
-            row.append(self._build_info_button(kernel, mm))
-
-        if last_backup:
-            safe_lbl = Gtk.Label(label=_("Last backup"))
-            safe_lbl.add_css_class("dim-label")
-            safe_lbl.add_css_class("caption")
-            safe_lbl.set_tooltip_text(
-                _("At least one backup kernel must remain installed")
+    def _running_card(self, kernel: KernelInfo) -> Gtk.Box:
+        in_use = badge(_("In Use"), "success")
+        card, content = section_card(
+            illustration("icon_kernel_running.svg", ICON_SIZE_HEADER),
+            _("Kernel in use"),
+            status=in_use,
+        )
+        card.add_css_class("hero-card")
+        card.add_css_class("hero-blue")
+        name = heading("", "title-3")
+        name.set_markup(
+            f"{GLib.markup_escape_text(kernel['name'])}  "
+            f"<small>{GLib.markup_escape_text(shown_version(kernel))}</small>"
+        )
+        name.set_hexpand(True)
+        title = Gtk.Box(spacing=8)
+        title.append(name)
+        if news := _news_button(kernel):
+            title.append(news)
+        content.append(title)
+        kinds = kernel_kinds(kernel)
+        content.append(
+            note(
+                " · ".join(kind.summary for kind in kinds)
+                or _("Latest features & drivers")
             )
-            safe_lbl.set_valign(Gtk.Align.CENTER)
-            row.append(safe_lbl)
+        )
+        content.append(
+            note(
+                " ".join(kind.description for kind in kinds)
+                or _(
+                    "Always up to date with the newest features and hardware support."
+                ),
+                "caption",
+            )
+        )
+        if kernel.get("obsolete"):
+            content.append(note(_("No longer receives security updates"), "warning"))
+        return card
 
+    def _append_obsolete(self, kernels: list[KernelInfo]) -> None:
+        self.append(heading(_("Obsolete Kernels: Removal Recommended"), "title-4"))
+        for kernel in kernels:
+            self.append(
+                alert_card(
+                    f"{kernel['name']} {kernel['version']}",
+                    _("No longer receives security updates"),
+                    self._removal_button([kernel]),
+                )
+            )
+        if len(kernels) > 1:
+            button = Gtk.Button(
+                label=_("Remove all obsolete kernels"),
+                halign=Gtk.Align.CENTER,
+                css_classes=("pill", DESTRUCTIVE),
+            )
+            button.connect("clicked", self._on_remove, kernels)
+            self.append(button)
+
+    def _removal_button(self, kernels: list[KernelInfo]) -> Gtk.Button:
+        return action_button(
+            _("Remove"),
+            _("Remove kernel {}").format(kernels[0]["name"]),
+            self._on_remove,
+            kernels,
+            style=DESTRUCTIVE,
+        )
+
+    def _installed_row(self, kernel: KernelInfo) -> Gtk.Box:
+        row = _kernel_row(kernel)
+        if len(self._backup_kernels()) == 1:
+            row.append(
+                _row_note(
+                    _("Last backup"),
+                    _("At least one backup kernel must remain installed"),
+                )
+            )
         if kernel.get("source") == "manual":
-            # pacman can't remove what it didn't install
-            manual_lbl = Gtk.Label(label=_("Not removable here"))
-            manual_lbl.add_css_class("dim-label")
-            manual_lbl.add_css_class("caption")
-            manual_lbl.set_tooltip_text(
-                _(
-                    "Installed outside the package manager. Remove its files "
-                    "from /boot and /usr/lib/modules the same way it was installed."
+            row.append(
+                _row_note(
+                    _("Not removable here"),
+                    _(
+                        "Installed outside the package manager. Remove its files "
+                        "from /boot and /usr/lib/modules the same way it was "
+                        "installed."
+                    ),
                 )
             )
-            manual_lbl.set_valign(Gtk.Align.CENTER)
-            row.append(manual_lbl)
-            return row
-
-        btn = Gtk.Button(label=_("Remove"))
-        btn.add_css_class("destructive-action")
-        btn.set_valign(Gtk.Align.CENTER)
-        btn.set_tooltip_text(_("Remove kernel {}").format(kernel["name"]))
-        btn.connect("clicked", self._on_remove_clicked, kernel)
-        row.append(btn)
-
+        else:
+            row.append(self._removal_button([kernel]))
         return row
 
-    _GROUP_DESCRIPTIONS: ClassVar = {
-        "kernel-group-big": _(
-            "The BigLinux kernel (big-kernel), optimized for gaming and general "
-            "use (BORE, Clang ThinLTO, Intel fixes). It is installed alongside "
-            "your current kernel."
-        ),
-        "kernel-group-lts": _(
-            "Recommended for most users. These kernels receive "
-            "security updates for years and are thoroughly tested."
-        ),
-        "kernel-group-standard": _(
-            "Always up to date with the latest features and hardware support. "
-            "Good if you need the newest drivers."
-        ),
-        "kernel-group-xanmod": _(
-            "Tuned for gaming and desktop responsiveness. "
-            "A good option for daily use with extra performance."
-        ),
-        "kernel-group-rt": _(
-            "Built for audio/video production needing precise timing. "
-            "May be incompatible with some drivers (e.g. NVIDIA). "
-            "Only for advanced users."
-        ),
-        "kernel-group-testing": _(
-            "Previews of the next kernel version, for testing. "
-            "Not recommended for daily use."
-        ),
-    }
-
-    _GROUP_ICONS: ClassVar = {
-        "kernel-group-big": "icon_kernel_xanmod.svg",
-        "kernel-group-lts": "icon_kernel_lts.svg",
-        "kernel-group-standard": "icon_kernel_standard.svg",
-        "kernel-group-xanmod": "icon_kernel_xanmod.svg",
-        "kernel-group-rt": "icon_kernel_rt.svg",
-        "kernel-group-testing": "icon_kernel_standard.svg",
-    }
-
-    def _build_available_groups(self, available: list[dict]) -> None:
-        """Build available kernels grouped by type, each in a styled card."""
-        self._clear_box(self._available_container)
-        if not available:
-            self._available_container.set_visible(False)
-            return
-
-        self._available_container.set_visible(True)
-
-        # Classify kernels by type
-        buckets: dict[str, list[dict]] = {
-            "kernel-group-big": [],
-            "kernel-group-lts": [],
-            "kernel-group-standard": [],
-            "kernel-group-xanmod": [],
-            "kernel-group-rt": [],
-            "kernel-group-testing": [],
-        }
-        for k in available:
-            ktype = classify_kernel(k)
-            if ktype.is_testing:
-                buckets["kernel-group-testing"].append(k)
-            elif ktype.is_big:
-                buckets["kernel-group-big"].append(k)
-            elif ktype.is_rt:
-                buckets["kernel-group-rt"].append(k)
-            elif ktype.is_xanmod:
-                buckets["kernel-group-xanmod"].append(k)
-            elif ktype.is_lts:
-                buckets["kernel-group-lts"].append(k)
-            else:
-                buckets["kernel-group-standard"].append(k)
-
-        groups = [
-            ("BigLinux", "kernel-group-big"),
-            (_("LTS — Long Term Support (Recommended)"), "kernel-group-lts"),
-            (_("Standard"), "kernel-group-standard"),
-            (_("Xanmod (Performance)"), "kernel-group-xanmod"),
-            (_("Real-Time (Advanced)"), "kernel-group-rt"),
-            (_("Testing (Release Candidates)"), "kernel-group-testing"),
-        ]
-
-        for group_title, css_class in groups:
-            kernels = buckets[css_class]
-            if kernels:
-                card = self._build_group_card(group_title, kernels, css_class)
-                self._available_container.append(card)
-
-    def _build_group_card(
-        self, group_title: str, kernels: list[dict], css_class: str
-    ) -> Gtk.Box:
-        """Build a single group card with header, description, and kernel rows."""
-        group_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        group_card.add_css_class(css_class)
-
-        group_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        group_inner.set_margin_start(16)
-        group_inner.set_margin_end(16)
-        group_inner.set_margin_top(14)
-        group_inner.set_margin_bottom(14)
-        group_card.append(group_inner)
-
-        # Header
-        group_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        icon_file = self._GROUP_ICONS.get(css_class)
-        if icon_file:
-            grp_icon = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, icon_file))
-            grp_icon.set_pixel_size(ICON_SIZE_HEADER)
-            grp_icon.set_valign(Gtk.Align.CENTER)
-            group_hdr.append(grp_icon)
-
-        label = Gtk.Label(accessible_role=Gtk.AccessibleRole.HEADING)
-        label.set_markup(f"<b>{GLib.markup_escape_text(group_title)}</b>")
-        label.set_halign(Gtk.Align.START)
-        label.add_css_class("kernel-group-header")
-        group_hdr.append(label)
-        group_inner.append(group_hdr)
-
-        # Description
-        desc_text = self._GROUP_DESCRIPTIONS.get(css_class, "")
-        if desc_text:
-            desc_lbl = Gtk.Label(label=desc_text)
-            desc_lbl.set_halign(Gtk.Align.START)
-            desc_lbl.set_wrap(True)
-            desc_lbl.add_css_class("dim-label")
-            desc_lbl.add_css_class("caption")
-            desc_lbl.set_margin_bottom(4)
-            group_inner.append(desc_lbl)
-
-        # Kernel rows
-        rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        for k in kernels:
-            rows_box.append(self._build_available_row(k))
-
-        # RT kernels are hidden by default behind a toggle
-        if css_class == "kernel-group-rt":
-            self._build_rt_toggle(group_inner, rows_box, len(kernels))
-        else:
-            group_inner.append(rows_box)
-
-        return group_card
-
-    def _build_rt_toggle(self, parent: Gtk.Box, rows_box: Gtk.Box, count: int) -> None:
-        """Build the RT kernel toggle button with revealer."""
-        toggle_btn = Gtk.Button()
-        toggle_btn.add_css_class("flat")
-        toggle_btn.set_halign(Gtk.Align.START)
-        toggle_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        toggle_icon = Gtk.Image.new_from_icon_name("pan-end-symbolic")
-        toggle_lbl = Gtk.Label(
-            label=ngettext(
-                "Show {} available kernel", "Show {} available kernels", count
-            ).format(count)
+    def _group_card(self, group: KernelGroup, kernels: list[KernelInfo]) -> Gtk.Box:
+        card, content = section_card(
+            illustration(group.icon, ICON_SIZE_HEADER),
+            group.title,
+            group.description,
+            group.edge,
         )
-        toggle_box.append(toggle_icon)
-        toggle_box.append(toggle_lbl)
-        toggle_btn.set_child(toggle_box)
-        toggle_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [toggle_lbl.get_label()],
-        )
-
-        revealer = Gtk.Revealer()
-        if animations_enabled():
-            revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
-        else:
-            revealer.set_transition_type(Gtk.RevealerTransitionType.NONE)
-        revealer.set_reveal_child(False)
-        revealer.set_child(rows_box)
-
-        def _on_rt_toggle(
-            btn,
-            rev=revealer,
-            cnt=count,
-            ico=toggle_icon,
-            lbl=toggle_lbl,
-        ):
-            revealed = rev.get_reveal_child()
-            rev.set_reveal_child(not revealed)
-            if revealed:
-                ico.set_from_icon_name("pan-end-symbolic")
-                lbl.set_label(
-                    ngettext(
-                        "Show {} available kernel", "Show {} available kernels", cnt
-                    ).format(cnt)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for kernel in kernels:
+            row = _kernel_row(kernel)
+            row.append(
+                action_button(
+                    _("Install"),
+                    _("Install kernel {}").format(kernel["name"]),
+                    self._on_install,
+                    kernel["name"],
+                    style="" if TESTING in kernel_kinds(kernel) else SUGGESTED,
                 )
-            else:
-                ico.set_from_icon_name("pan-down-symbolic")
-                lbl.set_label(_("Hide available kernels"))
-            btn.update_property(
-                [Gtk.AccessibleProperty.LABEL],
-                [lbl.get_label()],
             )
+            rows.append(row)
+        if group is REAL_TIME_GROUP:
+            # Few people need them, and they are many.
+            count = len(kernels)
+            content.append(
+                Gtk.Expander(
+                    label=ngettext(
+                        "Show {} available kernel", "Show {} available kernels", count
+                    ).format(count),
+                    child=rows,
+                )
+            )
+        else:
+            content.append(rows)
+        return card
 
-        toggle_btn.connect("clicked", _on_rt_toggle)
-        parent.append(toggle_btn)
-        parent.append(revealer)
-
-    def _build_available_row(self, kernel: dict) -> Gtk.Box:
-        """Build a card-style row for an available kernel."""
-        ktype = classify_kernel(kernel)
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        row.append(self._row_type_icon(ktype))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        # Title row: kernel name + badges
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        title_lbl = Gtk.Label(label=kernel["name"])
-        title_lbl.set_xalign(0)
-        title_row.append(title_lbl)
-        for badge_text, badge_style in ktype.badge_entries:
-            title_row.append(self._create_badge(badge_text, badge_style))
-        text_col.append(title_row)
-
-        subtitle_parts = [kernel["version"]]
-        if ktype.type_desc:
-            subtitle_parts.append(ktype.type_desc)
-        sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
-
-        # Info button for kernelnewbies (before install button)
-        mm = self._kernel_major_minor(kernel)
-        if mm:
-            row.append(self._build_info_button(kernel, mm))
-
-        btn = Gtk.Button(label=_("Install"))
-        if not ktype.is_testing:
-            btn.add_css_class("suggested-action")
-        btn.set_valign(Gtk.Align.CENTER)
-        btn.set_tooltip_text(_("Install kernel {}").format(kernel["name"]))
-        btn.connect("clicked", self._on_install_clicked, kernel)
-        row.append(btn)
-
-        return row
-
-    # ------------------------------------------------------------------
-    # Actions: install
-    # ------------------------------------------------------------------
-
-    def _on_install_clicked(self, button: Gtk.Button, kernel: dict) -> None:
-        self._plan_in_background(
+    def _on_install(self, button: Gtk.Button, name: str) -> None:
+        self.plan_in_background(
             button,
-            partial(self.kernel_manager.plan_kernel_install, kernel["name"]),
-            partial(self._confirm_kernel_install, kernel),
-            partial(self._kernel_plan_failed, kernel["name"]),
+            partial(plan_kernel_install, self._pacman, name),
+            self._ask_install,
+            lambda error: self._refuse_install(name, str(error)),
         )
 
-    def _kernel_plan_failed(self, kernel_name: str, error: Exception) -> None:
-        present_message(
-            self.get_root(),
-            _("{} can't be installed yet").format(kernel_name),
-            str(error),
-        )
+    def _refuse_install(self, name: str, reason: str) -> None:
+        present_message(self, _("{} can't be installed yet").format(name), reason)
 
-    def _confirm_kernel_install(self, kernel: dict, plan: KernelInstallPlan) -> None:
-        kernel_name = kernel["name"]
+    def _ask_install(self, plan: KernelInstallPlan) -> None:
         if not plan.allowed:
-            present_message(
-                self.get_root(),
-                _("{} can't be installed yet").format(kernel_name),
-                plan.blocked_reason,
-            )
+            self._refuse_install(plan.kernel, plan.blocked_reason)
             return
-        packages = plan.packages
-
-        pkg_list = "\n".join(f"  • {p}" for p in packages)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install {}").format(kernel_name))
-        body = _(
-            "Your current kernel stays installed; you can choose between "
-            "them in the boot menu (GRUB).\n\n"
-            "The following packages will be installed:"
-        )
-        dialog.set_body(f"⚠ {plan.warning}\n\n{body}" if plan.warning else body)
-
-        pkg_label = Gtk.Label(label=pkg_list)
-        pkg_label.set_halign(Gtk.Align.START)
-        pkg_label.set_margin_start(12)
-        dialog.set_extra_child(pkg_label)
-
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_install_response, kernel, packages)
-        dialog.present(self.get_root())
-
-    def _on_install_response(
-        self,
-        _dialog: Adw.AlertDialog,
-        response: str,
-        kernel: dict,
-        packages: list[str],
-    ) -> None:
-        if response != "install":
-            return
-        self.start_package_operation(
-            self.kernel_manager,
-            _("Installing {}").format(kernel["name"]),
-            partial(self.kernel_manager.install_kernel, kernel, packages=packages),
-            self._install_complete,
+        present_confirmation(
+            self,
+            _("Install {}").format(plan.kernel),
+            "\n\n".join(
+                filter(
+                    None,
+                    (
+                        plan.warning,
+                        _(
+                            "Your current kernel stays installed; you can choose "
+                            "between them in the boot menu (GRUB)."
+                        ),
+                        _("The following packages will be installed:"),
+                    ),
+                )
+            ),
+            _("Install"),
+            partial(
+                self.change_packages,
+                _("Installing {}").format(plan.kernel),
+                partial(pamac_window.apply, install=plan.packages),
+                _("{} was installed.").format(plan.kernel),
+                _("{} was not installed.").format(plan.kernel),
+                restart=True,
+            ),
+            packages=plan.packages,
         )
 
-    def _install_complete(self, success: bool, hint: str | None) -> None:
-        self._finish(
-            success,
-            _("Kernel installed successfully.\nYou may need to reboot to use it."),
-            _("Kernel installation failed.\nCheck the terminal output for details."),
-            hint,
-        )
-
-    # ------------------------------------------------------------------
-    # Actions: remove
-    # ------------------------------------------------------------------
-
-    def _on_remove_clicked(self, button: Gtk.Button, kernel: dict) -> None:
-        self._plan_removal(button, [kernel])
-
-    def _on_bulk_remove_obsolete(self, button: Gtk.Button) -> None:
-        self._plan_removal(button, self._obsolete_kernels)
-
-    def _plan_removal(self, button: Gtk.Button, kernels: list[dict]) -> None:
-        self._plan_in_background(
+    def _on_remove(self, button: Gtk.Button, kernels: list[KernelInfo]) -> None:
+        names = [kernel["name"] for kernel in kernels]
+        self.plan_in_background(
             button,
-            partial(self._removal_plan, kernels),
-            partial(self._confirm_removal, kernels),
-            partial(self._removal_plan_failed, kernels),
+            partial(self._removal_plan, names),
+            partial(self._ask_kernel_removal, names),
+            lambda error: self._refuse_removal(", ".join(names), str(error)),
         )
 
-    def _removal_plan(
-        self, kernels: list[dict]
-    ) -> tuple[list[str], RunningKernel | None]:
-        """The packages removing *kernels* takes, and the running kernel's
-        package among them. Both ask pacman."""
-        packages = [
-            package
-            for kernel in kernels
-            for package in (
-                kernel["name"],
-                *self.kernel_manager.get_modules_for_remove(kernel["name"]),
-            )
-        ]
-        packages = list(dict.fromkeys(packages))
-        return packages, self.kernel_manager.running_kernel_in(packages)
+    def _removal_plan(self, names: list[str]) -> tuple[list[str], RunningKernel | None]:
+        """The packages that go with the kernels, and the running kernel's
+        among them."""
+        packages: dict[str, None] = {}
+        for name in names:
+            packages |= dict.fromkeys((name, *self._pacman.installed_modules(name)))
+        return list(packages), self._pacman.running_kernel_in(list(packages))
 
-    def _removal_plan_failed(self, kernels: list[dict], error: Exception) -> None:
-        present_message(
-            self.get_root(),
-            _("{} can't be removed").format(", ".join(k["name"] for k in kernels)),
-            str(error),
-        )
+    def _refuse_removal(self, names: str, reason: str) -> None:
+        present_message(self, _("{} can't be removed").format(names), reason)
 
     def _backup_kernels(self) -> set[str]:
         """The installed kernels that can start the computer if the running
         one fails. An obsolete one is listed apart but still starts it."""
-        installed = {k["name"] for k in self._all_kernels if k.get("installed")}
-        installed.update(k["name"] for k in self._obsolete_kernels)
-        return installed - {self._running_kernel_package}
+        installed = {k["name"] for k in self._kernels if k["installed"]}
+        return installed - {self._running}
 
-    def _confirm_removal(
-        self, kernels: list[dict], plan: tuple[list[str], RunningKernel | None]
+    def _ask_kernel_removal(
+        self, names: list[str], plan: tuple[list[str], RunningKernel | None]
     ) -> None:
         packages, running = plan
-        if running is not None and not running.certain:
-            present_message(
-                self.get_root(),
-                _("{} can't be removed").format(running.package),
-                running.refusal,
-            )
-            return
         if running is not None:
-            present_message(
-                self.get_root(),
-                _("Cannot Remove Running Kernel"),
-                _(
-                    "This kernel is currently in use. Boot into a different kernel first."
+            self._refuse_removal(running.package, running.refusal)
+            return
+        body = [_("The following packages will be removed:")]
+        if not self._backup_kernels() - set(packages):
+            body.insert(
+                0,
+                ngettext(
+                    "This is your last backup kernel. "
+                    "If the running kernel fails, you will have no fallback.",
+                    "These are your last backup kernels. "
+                    "If the running kernel fails, you will have no fallback.",
+                    len(names),
                 ),
             )
-            return
-
-        single = len(kernels) == 1
-        dialog = Adw.AlertDialog()
-        if single:
-            dialog.set_heading(_("Remove {}").format(kernels[0]["name"]))
+        [name, *others] = names
+        if others:
+            heading_text, action = _("Remove Obsolete Kernels"), _("Remove All")
+            progress = heading_text
+            done = _("The obsolete kernels were removed.")
+            failed = _("The obsolete kernels were not removed.")
         else:
-            dialog.set_heading(_("Remove Obsolete Kernels"))
-
-        if self._backup_kernels() - set(packages):
-            dialog.set_body(_("The following packages will be removed:"))
-        elif single:
-            dialog.set_body(
-                _(
-                    "⚠ This is your last backup kernel. "
-                    "If the running kernel fails, you will have no fallback.\n\n"
-                    "The following packages will be removed:"
-                )
-            )
-        else:
-            dialog.set_body(
-                _(
-                    "⚠ These are your last backup kernels. "
-                    "If the running kernel fails, you will have no fallback.\n\n"
-                    "The following packages will be removed:"
-                )
-            )
-
-        pkg_label = Gtk.Label(label="\n".join(f"  • {p}" for p in packages))
-        pkg_label.set_halign(Gtk.Align.START)
-        pkg_label.set_margin_start(12)
-        dialog.set_extra_child(pkg_label)
-
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove") if single else _("Remove All"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_remove_response, kernels, packages)
-        dialog.present(self.get_root())
-
-    def _on_remove_response(
-        self,
-        _dialog: Adw.AlertDialog,
-        response: str,
-        kernels: list[dict],
-        packages: list[str],
-    ) -> None:
-        if response != "remove":
-            return
-        if len(kernels) == 1:
-            title = _("Removing {}").format(kernels[0]["name"])
-            removed = _("Kernel removed successfully.")
-        else:
-            title = _("Remove Obsolete Kernels")
-            removed = _("All obsolete kernels removed successfully.")
-        self.start_package_operation(
-            self.kernel_manager,
-            title,
-            partial(self.kernel_manager.remove_kernels, kernels, packages=packages),
-            partial(self._remove_complete, removed),
-        )
-
-    def _remove_complete(
-        self, success_message: str, success: bool, hint: str | None
-    ) -> None:
-        self._finish(
-            success,
-            success_message,
-            _("Kernel removal failed.\nCheck the terminal output for details."),
-            hint,
-        )
-
-    def _finish(
-        self,
-        success: bool,
-        success_message: str,
-        failure_message: str,
-        hint: str | None,
-    ) -> None:
-        """The result of a kernel operation; every page refreshes."""
-        self._report_operation_result(
-            success, success_message, failure_message, hint, reboot=True
-        )
-        self._request_refresh()
-
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
-
-    @staticmethod
-    def _kernel_major_minor(kernel: dict) -> str | None:
-        """Extract major.minor version from kernel version string."""
-        version = kernel.get("version", "")
-        m = re.match(r"(\d+)\.(\d+)", version)
-        return f"{m.group(1)}.{m.group(2)}" if m else None
-
-    @staticmethod
-    def _build_info_button(kernel: dict, major_minor: str) -> Gtk.Button:
-        """Build a circular info button that opens kernelnewbies."""
-        url = f"https://kernelnewbies.org/Linux_{major_minor}"
-        btn = Gtk.Button()
-        btn.set_icon_name("help-about-symbolic")
-        btn.add_css_class("flat")
-        btn.add_css_class("circular")
-        btn.set_valign(Gtk.Align.CENTER)
-        btn.set_tooltip_text(_("What's new in Linux {}").format(major_minor))
-        btn.update_property(
-            [Gtk.AccessibleProperty.LABEL],
-            [_("What's new in Linux {}").format(major_minor)],
-        )
-        btn.connect(
-            "clicked",
-            lambda _b, u=url: Gtk.UriLauncher(uri=u).launch(
-                _b.get_root(), None, None, None
+            heading_text, action = _("Remove {}").format(name), _("Remove")
+            progress = _("Removing {}").format(name)
+            done = _("{} was removed.").format(name)
+            failed = _("{} was not removed.").format(name)
+        present_confirmation(
+            self,
+            heading_text,
+            "\n\n".join(body),
+            action,
+            partial(
+                self.change_packages,
+                progress,
+                partial(self._pacman.remove, packages=packages),
+                done,
+                failed,
+                restart=False,
             ),
+            destructive=True,
+            packages=packages,
         )
-        return btn
-
-    @staticmethod
-    def _row_type_icon(ktype: KernelTypeInfo) -> Gtk.Image:
-        """Return an SVG icon matching the kernel type."""
-        if ktype.is_xanmod or ktype.is_cachyos or ktype.is_big:
-            key = "xanmod"
-        elif ktype.is_lts:
-            key = "lts"
-        elif ktype.is_rt:
-            key = "rt"
-        else:
-            key = "standard"
-        img = Gtk.Image.new_from_file(os.path.join(_ICONS_DIR, _ROW_ICONS[key]))
-        img.set_pixel_size(ICON_SIZE_ITEM)
-        return img
-
-    @staticmethod
-    def _clear_box(box: Gtk.Box) -> None:
-        from utils.gtk_helpers import clear_box
-
-        clear_box(box)

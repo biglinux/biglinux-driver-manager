@@ -1,0 +1,17 @@
+[Unit]
+Description=Offer the driver of the USB device %i
+# People at a desktop: never a login screen's accounts (GDM's says so).
+ConditionUser=!@system
+ConditionEnvironment=!XDG_SESSION_CLASS=greeter
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+# A device that keeps reconnecting is told about once.
+StartLimitIntervalSec=5min
+StartLimitBurst=1
+
+[Service]
+# With several people logged in, only who is using the screen.
+ExecCondition=/bin/sh -c '[ "$(loginctl show-user %U --property=State --value)" = active ]'
+# The kernel takes a moment to give the device its driver.
+ExecStartPre=/usr/bin/sleep 5
+ExecStart=/usr/bin/python3 /usr/share/big-driver-manager/driver-notice.py %i
