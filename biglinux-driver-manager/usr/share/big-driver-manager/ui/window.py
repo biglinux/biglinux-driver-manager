@@ -1118,7 +1118,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             website=APP_WEBSITE,
             issue_url="https://github.com/biglinux/biglinux-driver-manager/issues",
             copyright="© 2024-2025 BigLinux Team",
-            license_type=Gtk.License.MIT_X11,
+            license_type=Gtk.License.GPL_3_0,
             developers=[APP_AUTHOR],
             artists=[APP_AUTHOR],
         )
