@@ -12,6 +12,10 @@ SCRIPT = (
 )
 SAFE_VIDEO = "# Written by big-driver-manager-cli: test\nLIBGL_ALWAYS_SOFTWARE=1\n"
 SDDM = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
+SANDBOX = (
+    *("bwrap", "--unshare-all", "--die-with-parent"),
+    *("--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"),
+)
 
 
 def _install(local: Path, name: str, version: str) -> None:
@@ -33,8 +37,7 @@ def _install(local: Path, name: str, version: str) -> None:
 def _can_sandbox() -> bool:
     # A build container may hold bwrap and still refuse it a namespace.
     return bool(shutil.which("bwrap")) and not subprocess.call(
-        ["bwrap", "--ro-bind", "/", "/", "--unshare-all", "true"],
-        stderr=subprocess.DEVNULL,
+        [*SANDBOX, "true"], stderr=subprocess.DEVNULL
     )
 
 
@@ -61,12 +64,11 @@ class TestSafeVideoVersions(unittest.TestCase):
     def _call(self, action):
         subprocess.run(
             [
-                "bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                *SANDBOX,
                 "--tmpfs", "/var/lib", "--dir", "/var/lib/pacman",
                 "--bind", self.packages, "/var/lib/pacman/local",
                 "--bind", self.state, "/var/lib/big-driver-manager",
                 "--tmpfs", "/run", "--bind", self.run_dir, "/run/big-driver-manager",
-                "--unshare-all", "--die-with-parent",
                 # The real pacman, on the sandbox's database.
                 "--setenv", "PATH", "/usr/bin",
                 "bash", SCRIPT, action,
@@ -130,7 +132,3 @@ class TestSafeVideoVersions(unittest.TestCase):
         settings.write_text("GSK_RENDERER=gl\n")
         self.assertIsNone(self._boot())
         self.assertEqual(list(self.state.iterdir()), [])
-
-
-if __name__ == "__main__":
-    unittest.main()
