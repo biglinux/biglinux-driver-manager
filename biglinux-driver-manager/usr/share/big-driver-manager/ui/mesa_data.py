@@ -16,9 +16,6 @@ _MESA_HUMAN_NAMES: dict[str, dict[str, str]] = {}
 # Short notes for specific video drivers (shown in subtitle)
 _DRIVER_NOTES: dict[str, str] = {}
 
-# GPU-specific optional packages grouped by vendor
-_GPU_PACKAGES: dict[str, list[dict[str, str]]] = {}
-
 # Packages grouped by *purpose* (not vendor).
 _PURPOSE_SECTIONS: list[dict] = []
 
@@ -29,46 +26,9 @@ def _init_driver_notes() -> None:
         return
     _DRIVER_NOTES.update(
         {
-            # NVIDIA standalone drivers
             "video-nvidia": _(
                 "Latest NVIDIA driver — best performance and newest features"
             ),
-            "video-nvidia-575xx": _(
-                "NVIDIA 575 series — use if the latest driver causes issues"
-            ),
-            "video-nvidia-570xx": _(
-                "NVIDIA 570 series — use if the latest driver causes issues"
-            ),
-            # Hybrid (laptop with two GPUs: Intel + NVIDIA)
-            "video-hybrid-intel-nvidia-prime": _(
-                "For Intel + NVIDIA laptops — switches between GPUs to save battery"
-            ),
-            "video-hybrid-intel-nvidia-575xx-prime": _(
-                "For Intel + NVIDIA laptops — NVIDIA 575 series"
-            ),
-            "video-hybrid-intel-nvidia-570xx-prime": _(
-                "For Intel + NVIDIA laptops — NVIDIA 570 series"
-            ),
-            "video-hybrid-intel-nvidia-470xx-prime": _(
-                "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-            ),
-            "video-hybrid-intel-nvidia-390xx-bumblebee": _(
-                "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
-            ),
-            # Hybrid (laptop with two GPUs: AMD + NVIDIA)
-            "video-hybrid-amd-nvidia-prime": _(
-                "For AMD + NVIDIA laptops — switches between GPUs to save battery"
-            ),
-            "video-hybrid-amd-nvidia-575xx-prime": _(
-                "For AMD + NVIDIA laptops — NVIDIA 575 series"
-            ),
-            "video-hybrid-amd-nvidia-570xx-prime": _(
-                "For AMD + NVIDIA laptops — NVIDIA 570 series"
-            ),
-            "video-hybrid-amd-nvidia-470xx-prime": _(
-                "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-            ),
-            # Virtual machine
             "video-virtualmachine": _(
                 "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
             ),

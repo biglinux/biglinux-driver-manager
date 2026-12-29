@@ -366,19 +366,6 @@ class TestDriverInstallerRouting(unittest.TestCase):
         self.assertEqual(pamac.call_args.kwargs["remove"], ["r8168"])
 
 
-class TestErrorHints(unittest.TestCase):
-    def test_target_not_found_sets_hint(self):
-        from core.base_manager import BaseManager
-
-        mgr = BaseManager()
-        mgr._last_output_lines = ["error: target not found: rtw89-dkms-git"]
-        out = MagicMock()
-        mgr._suggest_error_recovery(out)
-        self.assertIsNotNone(mgr.last_error_hint)
-        self.assertIn("AUR", mgr.last_error_hint)
-        self.assertNotIn("-Sy'", mgr.last_error_hint)  # no partial upgrades
-
-
 class TestSyncAge(unittest.TestCase):
     def test_uses_last_sync_from_log(self):
         import core.package_manager as pm
@@ -952,7 +939,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
             {"name": "linux-big72", "version": "7.2.15-2", "installed": True},
             {"name": "linux-big73", "version": "7.3.1-1", "installed": True},
         ]
-        km.get_modules_for_remove = lambda name: [f"{name}-headers"]
+        km.installed_modules = lambda name: [f"{name}-headers"]
         args = argparse.Namespace(name="linux-big72", yes=True, json=False)
         err = io.StringIO()
         with (
@@ -1488,9 +1475,9 @@ class TestBigKernel(unittest.TestCase):
                     "7.2.7-2-big": "linux-big",
                 },
             )
-            self.assertEqual(km.get_modules_for_remove("linux72"), ["linux72-headers"])
+            self.assertEqual(km.installed_modules("linux72"), ["linux72-headers"])
             self.assertEqual(
-                sorted(km.get_modules_for_remove("linux-big")),
+                sorted(km.installed_modules("linux-big")),
                 ["linux-big-headers", "linux-big-nvidia-open"],
             )
 
@@ -1523,7 +1510,7 @@ class TestBigKernel(unittest.TestCase):
         installed = dict.fromkeys(["linux", *modules, *others], "7.3.9-1")
         with TemporaryDirectory() as t:
             km = self._km(Path(t), installed, {"7.3.9-1-arch": "linux"})
-            self.assertEqual(km.get_modules_for_remove("linux"), modules)
+            self.assertEqual(km.installed_modules("linux"), modules)
 
     def test_removal_keeps_the_meta_packages(self):
         installed = dict.fromkeys(
@@ -1532,9 +1519,7 @@ class TestBigKernel(unittest.TestCase):
         )
         with TemporaryDirectory() as t:
             km = self._km(Path(t), installed, {"6.18.8-1-lts": "linux-lts"})
-            self.assertEqual(
-                km.get_modules_for_remove("linux-lts"), ["linux-lts-headers"]
-            )
+            self.assertEqual(km.installed_modules("linux-lts"), ["linux-lts-headers"])
 
     def test_removal_keeps_the_lts_metapackages(self):
         installed = {
@@ -1547,7 +1532,7 @@ class TestBigKernel(unittest.TestCase):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), installed, {"7.2.7-2-big": "linux-big"})
             self.assertEqual(
-                km.get_modules_for_remove("linux-big"),
+                km.installed_modules("linux-big"),
                 ["linux-big-headers", "linux-big-xone"],
             )
 

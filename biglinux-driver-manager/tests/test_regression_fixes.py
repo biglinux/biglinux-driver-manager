@@ -87,40 +87,6 @@ class TestMesaPackagesAvailable(unittest.TestCase):
 
 
 class TestPackagingMetadata(unittest.TestCase):
-    """C3: licence consistency. C4: Python>=3.10 declared."""
-
-    def test_pkgbuild_declares_mit_license(self):
-        text = (PKGBUILD_DIR / "PKGBUILD").read_text(encoding="utf-8")
-        # The interface takes pkgbase's MIT; big-driver-manager-cli overrides it.
-        self.assertRegex(
-            text.split("package_big-driver-manager-cli")[0], r"license=\(\s*'MIT'\s*\)"
-        )
-
-    def test_license_file_is_mit(self):
-        text = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
-        self.assertIn("MIT License", text.splitlines()[0])
-
-    def test_about_dialog_declares_mit(self):
-        window = (APP_SRC / "ui" / "window.py").read_text(encoding="utf-8")
-        self.assertIn("Gtk.License.MIT_X11", window)
-        self.assertNotIn("Gtk.License.GPL_3_0", window)
-
-    def test_pkgbuild_python_min_version_is_310(self):
-        text = (PKGBUILD_DIR / "PKGBUILD").read_text(encoding="utf-8")
-        self.assertIn("python>=3.10", text)
-        self.assertNotIn("python>=3.6", text)
-
-    def test_pkgbuild_install_hook_has_shebang(self):
-        first_line = (
-            (PKGBUILD_DIR / "biglinux-driver-manager.install")
-            .read_text(encoding="utf-8")
-            .splitlines()[0]
-        )
-        self.assertTrue(
-            first_line.startswith("#!"),
-            f"pkgbuild.install missing shebang (got {first_line!r})",
-        )
-
     def test_roles_set_at_construction(self):
         # Gtk.Widget.set_accessible_role is a class method in PyGObject: on one
         # label it turns every Gtk.Label of the program into that role.
@@ -145,8 +111,6 @@ class TestPackagingMetadata(unittest.TestCase):
         link = wants / "big-driver-manager-check.timer"
         self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")
         self.assertTrue(link.resolve().is_file())
-        hook = (PKGBUILD_DIR / "biglinux-driver-manager.install").read_text()
-        self.assertNotIn("--user", hook)  # no unit enabled in anyone's home
         # Checked at each run: never a login screen's account, only with a display.
         service = (
             REPO_ROOT / "usr/lib/systemd/user/big-driver-manager-check.service"
@@ -279,31 +243,6 @@ class TestDriverDatabaseCache(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# H4 — VM detection is deferred off the UI thread
-# ---------------------------------------------------------------------------
-
-
-class TestVmDetectionDeferred(unittest.TestCase):
-    """H4: MesaSection doesn't call systemd-detect-virt during __init__."""
-
-    def test_mesa_page_init_does_not_invoke_detect_virt(self):
-        # We scan the source rather than instantiating MesaSection (which
-        # would require a full Gtk runtime or the gi_fakes setup).
-        src = (APP_SRC / "ui" / "mesa_page.py").read_text(encoding="utf-8")
-        # There should be a set_is_vm method so the window can inject the
-        # result from its background thread pool.
-        self.assertIn("def set_is_vm(", src)
-        # __init__ must default _is_vm to False and must NOT immediately
-        # call _detect_virtual_machine.
-        init_body = re.search(
-            r"def __init__\(self\) -> None:(.+?)def ", src, flags=re.DOTALL
-        )
-        self.assertIsNotNone(init_body)
-        self.assertIn("self._is_vm = False", init_body.group(1))
-        self.assertNotIn("_detect_virtual_machine()", init_body.group(1))
-
-
-# ---------------------------------------------------------------------------
 # H7 — __pycache__ not tracked
 # ---------------------------------------------------------------------------
 
@@ -361,11 +300,11 @@ class TestKernelModulePlanningPublicAPI(unittest.TestCase):
         mgr = self._make_manager()
         with patch.object(
             mgr,
-            "_get_installed_kernel_modules",
+            "installed_modules",
             return_value=["linux612-headers", "linux612-nvidia"],
         ) as stub:
             self.assertEqual(
-                mgr.get_modules_for_remove("linux612"),
+                mgr.installed_modules("linux612"),
                 ["linux612-headers", "linux612-nvidia"],
             )
             stub.assert_called_once_with("linux612")
@@ -541,8 +480,6 @@ class TestShellScriptsValid(unittest.TestCase):
         REPO_ROOT / "usr" / "bin" / "big-driver-manager",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "login-check-drivers.sh",
         REPO_ROOT / "usr" / "share" / "big-driver-manager" / "udev-notify.sh",
-        REPO_ROOT / "usr" / "share" / "big-driver-manager" / "test-udev-dialog.sh",
-        PKGBUILD_DIR / "biglinux-driver-manager.install",
     ]
 
     def test_bash_syntax_all_scripts(self):

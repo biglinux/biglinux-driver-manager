@@ -50,7 +50,7 @@ class KernelInfo(TypedDict, total=False):
     lts: bool
     xanmod: bool
     cachyos: bool
-    x64v: int
+    opt_level: str
     obsolete: bool
     # "local": package not in the enabled repos (third-party/self-built);
     # "manual": kernel installed outside pacman (no package at all);
@@ -597,15 +597,7 @@ class KernelManager(BaseManager):
         # Optimized build flags
         match = re.search(r"-x64v(\d)", kernel_name)
         if match:
-            kernel["optimized"] = True
             kernel["opt_level"] = match.group(1)
-
-    def get_modules_for_remove(self, kernel_name: str) -> list[str]:
-        """Public entry point: list installed module packages of *kernel_name*.
-
-        Equivalent to :meth:`_get_installed_kernel_modules`.
-        """
-        return self._get_installed_kernel_modules(kernel_name)
 
     def _get_kernel_modules(self, kernel_name: str) -> list[str]:
         """
@@ -634,7 +626,7 @@ class KernelManager(BaseManager):
         # Installed module packages of the running kernel
         # (e.g. linux618-headers, linux618-nvidia-550xx)
         modules = []
-        for pkg_name in self._kernel_module_packages(running_kernel):
+        for pkg_name in self.installed_modules(running_kernel):
             suffix = pkg_name[len(running_kernel) :]  # "-headers", "-nvidia-550xx"
             target_module = f"{kernel_name}{suffix}"
             modules.append(target_module)
@@ -757,17 +749,7 @@ class KernelManager(BaseManager):
             complete_callback=complete_callback,
         )
 
-    def _get_installed_kernel_modules(self, kernel_name: str) -> list[str]:
-        """Return modules of *kernel_name* that are currently installed.
-
-        Unlike ``_get_kernel_modules`` this does NOT verify packages against
-        the repos (``pacman -Si``).  It simply lists installed packages whose
-        name starts with ``<kernel_name>-``.  This is much faster and is the
-        right approach for *remove* operations.
-        """
-        return self._kernel_module_packages(kernel_name)
-
-    def _kernel_module_packages(self, kernel_name: str) -> list[str]:
+    def installed_modules(self, kernel_name: str) -> list[str]:
         """Installed packages that are modules of *kernel_name*.
 
         A plain ``<kernel>-`` prefix match also catches *other kernels* that
@@ -846,7 +828,7 @@ class KernelManager(BaseManager):
         present = installed.union(packages)
         builds = f"{kernel_name}-headers" in present
         missing = []
-        for module in self._kernel_module_packages(running):
+        for module in self.installed_modules(running):
             suffix = module[len(running) :]
             if not re.fullmatch(REQUIRED_MODULE_SUFFIX_RE, suffix):
                 continue
@@ -882,7 +864,7 @@ class KernelManager(BaseManager):
         missing: list[str] = []
         running = self.get_running_kernel_package()
         if running and running != kernel_name:
-            for module in self._kernel_module_packages(running):
+            for module in self.installed_modules(running):
                 suffix = module[len(running) :]
                 if suffix == "-headers":
                     continue
@@ -991,7 +973,7 @@ class KernelManager(BaseManager):
                 for kernel in kernels
                 for package in (
                     kernel["name"],
-                    *self._get_installed_kernel_modules(kernel["name"]),
+                    *self.installed_modules(kernel["name"]),
                 )
             ]
 

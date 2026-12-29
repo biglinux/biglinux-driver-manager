@@ -248,7 +248,7 @@ class TestHooks(unittest.TestCase):
 
     def test_mhwd_compat_teaches_linux_big_and_xanmod(self):
         text = COMPAT.read_text()
-        self.assertIn("^linux-big$", text)
+        self.assertIn("^linux-big[0-9]*$", text)
         self.assertIn("^linux-xanmod$|^linux-xanmod-lts$", text)
         subprocess.run(["bash", "-n", str(COMPAT)], check=True)
 

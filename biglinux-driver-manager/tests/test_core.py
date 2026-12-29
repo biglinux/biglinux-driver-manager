@@ -237,7 +237,6 @@ class TestAddKernelFlags(unittest.TestCase):
         mgr = self._make_manager()
         kernel = {"name": "linux-xanmod-x64v3", "version": "6.12.10-1"}
         mgr._add_kernel_flags(kernel)
-        self.assertTrue(kernel.get("optimized"))
         self.assertEqual(kernel.get("opt_level"), "3")
 
     def test_xanmod_not_flagged_as_lts(self):

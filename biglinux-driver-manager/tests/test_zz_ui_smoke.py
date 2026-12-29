@@ -539,10 +539,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         mesa_mod = importlib.import_module("ui.mesa_page")
         from core.gpu_drivers import VideoDriver
 
-        with patch.object(
-            mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
-        ):
-            mesa = mesa_mod.MesaSection()
+        mesa = mesa_mod.MesaSection()
         mesa.pkg_manager = MagicMock()
         mesa.pkg_manager.is_package_installed.side_effect = lambda name: (
             name in {"lib32-mesa"}
@@ -601,12 +598,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
 
         window_mod = importlib.import_module("ui.window")
         app = SimpleNamespace(add_action=MagicMock())
-        with (
-            patch.object(window_mod.GLib, "idle_add", return_value=1),
-            patch.object(
-                window_mod.MesaSection, "_detect_virtual_machine", return_value=False
-            ),
-        ):
+        with patch.object(window_mod.GLib, "idle_add", return_value=1):
             win = window_mod.KernelManagerWindow(application=app)
 
         db = SimpleNamespace(
@@ -711,12 +703,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
 def build_window(window_mod):
     """The main window with detection deferred, as the smoke test builds it."""
     app = SimpleNamespace(add_action=MagicMock())
-    with (
-        patch.object(window_mod.GLib, "idle_add", return_value=1),
-        patch.object(
-            window_mod.MesaSection, "_detect_virtual_machine", return_value=False
-        ),
-    ):
+    with patch.object(window_mod.GLib, "idle_add", return_value=1):
         return window_mod.KernelManagerWindow(application=app)
 
 
@@ -875,10 +862,7 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
 
     def test_video_operations_request_refresh(self):
         mesa_mod = importlib.import_module("ui.mesa_page")
-        with patch.object(
-            mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
-        ):
-            mesa = mesa_mod.MesaSection()
+        mesa = mesa_mod.MesaSection()
         mesa.progress_dialog = ProgressSpy()
         mesa.get_root = lambda: RebootRoot()
         mesa.pkg_manager = MagicMock()
@@ -1001,7 +985,7 @@ class TestRebootBanner(unittest.TestCase):
             title="Other", description="", icon_name="printer", category_id="other"
         )
         section.progress_dialog = ProgressSpy()
-        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa = importlib.import_module("ui.mesa_page").MesaSection()
         mesa.pkg_manager = MagicMock()
         mesa.progress_dialog = ProgressSpy()
         printer = PeripheralEntry(name="brlaser", description="", package="brlaser")
@@ -1060,11 +1044,6 @@ def detect_without_system(win, window_mod, **failures):
         )
         stack.enter_context(
             patch.object(window_mod.MesaSection, "_detect_gpu_info", return_value=gpu)
-        )
-        stack.enter_context(
-            patch.object(
-                window_mod.MesaSection, "_detect_virtual_machine", return_value=False
-            )
         )
         stack.enter_context(
             patch.object(
@@ -1506,13 +1485,6 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
         self.assert_described(action_buttons(page, "Remove"), "bt-firmware")
 
 
-def build_mesa(mesa_mod):
-    with patch.object(
-        mesa_mod.MesaSection, "_detect_virtual_machine", return_value=False
-    ):
-        return mesa_mod.MesaSection()
-
-
 class TestVideoSectionStatus(unittest.TestCase):
     def setUp(self):
         reload_ui_modules()
@@ -1525,7 +1497,7 @@ class TestVideoSectionStatus(unittest.TestCase):
 
         _init_purpose_sections()
         gaming = next(s for s in _PURPOSE_SECTIONS if s["id"] == "gaming")
-        mesa = build_mesa(mesa_mod)
+        mesa = mesa_mod.MesaSection()
         mesa._gpu_vendors = {"nvidia"}
         mesa._has_nvidia_proprietary = True
         mesa._active_mesa = "stable"
@@ -1619,7 +1591,7 @@ class TestMainLoopWork(unittest.TestCase):
         gtk = importlib.import_module("gi.repository.Gtk")
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
-        section.kernel_manager.get_modules_for_remove.return_value = ["linux66-headers"]
+        section.kernel_manager.installed_modules.return_value = ["linux66-headers"]
         section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         button = gtk.Button(label="Remove")
@@ -1628,7 +1600,7 @@ class TestMainLoopWork(unittest.TestCase):
             patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
         ):
             section._on_remove_clicked(button, {"name": "linux66"})
-            section.kernel_manager.get_modules_for_remove.assert_not_called()
+            section.kernel_manager.installed_modules.assert_not_called()
             section.kernel_manager.running_kernel_in.assert_not_called()
             self.assertFalse(button._sensitive)
             thread.call_args.kwargs["target"]()
@@ -1643,7 +1615,7 @@ class TestMainLoopWork(unittest.TestCase):
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
         section.kernel_manager = manager = MagicMock()
-        manager.get_modules_for_remove.side_effect = lambda name: [
+        manager.installed_modules.side_effect = lambda name: [
             f"{name}-headers",
             "shared-module",
         ]
@@ -1745,7 +1717,7 @@ class TestMainLoopWork(unittest.TestCase):
         adw = importlib.import_module("gi.repository.Adw")
         section = kernel_mod.KernelSection()
         section.kernel_manager = MagicMock()
-        section.kernel_manager.get_modules_for_remove.return_value = []
+        section.kernel_manager.installed_modules.return_value = []
         section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         window = adw.ApplicationWindow()
@@ -1768,7 +1740,7 @@ class TestMainLoopWork(unittest.TestCase):
     def test_video_show_all_runs_no_pacman(self):
         from core import package_manager
 
-        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa = importlib.import_module("ui.mesa_page").MesaSection()
         packages = package_manager.PackageManager()
         listing = MagicMock(returncode=0, stdout="mesa 25.2-1\nvulkan-radeon 25.2-1\n")
         with patch.object(package_manager.subprocess, "run", return_value=listing):
@@ -1811,7 +1783,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
     def test_second_click_waits_for_the_plan(self):
         # Planning takes seconds; a second click must not stack a second
         # confirmation dialog, and the button shows the wait.
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         with patch("threading.Thread") as thread:
             mesa._on_mesa_switch_clicked(self.button, self.driver)
             mesa._on_mesa_switch_clicked(self.button, self.driver)
@@ -1819,7 +1791,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         self.assertFalse(self.button._sensitive)
 
     def test_failed_plan_is_reported(self):
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         mesa.mesa_manager = MagicMock()
         mesa.mesa_manager.plan_switch.side_effect = OSError("pacman not found")
         with (
@@ -1836,7 +1808,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
     def test_switch_installs_only_the_variant(self):
         from core.mesa_manager import MesaSwitchPlan
 
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         mesa.mesa_manager = MagicMock()
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big", "lib32-mesa-big"])
@@ -1849,7 +1821,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
     def test_nvidia_switch_names_both_drivers(self):
         from core.gpu_drivers import VideoDriver
 
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         installed = VideoDriver(name="video-nvidia", branch="current", installed=True)
         wanted = VideoDriver(name="video-nvidia-580xx", branch="580xx")
         mesa._nvidia_installed = installed
@@ -1863,7 +1835,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
     def test_nvidia_compiled_here_warns_under_secure_boot(self):
         from core.gpu_drivers import VideoDriver
 
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         mesa._repo_set = {"linux-big-nvidia"}
         mesa._nvidia_installed = None
         driver = VideoDriver(name="video-nvidia", branch="current", module="nvidia")
@@ -1893,7 +1865,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
     def test_switch_counts_only_with_the_variant_in_use(self):
         from core.mesa_manager import MesaSwitchPlan
 
-        mesa = build_mesa(self.mesa_mod)
+        mesa = self.mesa_mod.MesaSection()
         mesa.mesa_manager = MagicMock()
         mesa.mesa_manager.last_error_hint = None
         mesa.progress_dialog = ProgressSpy()
@@ -1924,7 +1896,7 @@ class TestNvidiaBranchRows(unittest.TestCase):
     def rows(self, installed: str | None) -> dict:
         from core.gpu_drivers import VideoDriver
 
-        mesa = build_mesa(importlib.import_module("ui.mesa_page"))
+        mesa = importlib.import_module("ui.mesa_page").MesaSection()
         mesa.pkg_manager = MagicMock()
         mesa._show_all = True
         drivers = [
@@ -1968,7 +1940,7 @@ class TestNvidiaBranchRows(unittest.TestCase):
         )
         for name, compatible in cards:
             with self.subTest(name):
-                mesa = build_mesa(mesa_mod)
+                mesa = mesa_mod.MesaSection()
                 mesa.pkg_manager = MagicMock()
                 gpu = {"nvidia_loaded": False, "nvidia_pkg": False}
                 gpu["gpus"] = [{"name": name, "nvidia": True}]

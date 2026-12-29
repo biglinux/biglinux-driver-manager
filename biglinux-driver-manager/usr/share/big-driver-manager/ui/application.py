@@ -20,7 +20,7 @@ from core.constants import (
 )
 from core.logging_config import get_logger, init_app_logging
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
-from utils import _
+from utils.i18n import _
 from utils.state_file import replace_file
 from utils.style_manager import StyleManager
 from utils.ui_constants import (

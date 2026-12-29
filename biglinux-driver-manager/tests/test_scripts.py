@@ -17,7 +17,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 UDEV_SCRIPT = REPO_ROOT / "usr/share/big-driver-manager/udev-notify.sh"
 LOGIN_SCRIPT = REPO_ROOT / "usr/share/big-driver-manager/login-check-drivers.sh"
-TEST_DIALOG_SCRIPT = REPO_ROOT / "usr/share/big-driver-manager/test-udev-dialog.sh"
 
 
 class ScriptTestCase(unittest.TestCase):
@@ -489,68 +488,6 @@ class TestLoginCheckScript(ScriptTestCase):
         lines = self.dialog_log.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 1)
         self.assertTrue(self.shown_file.exists())
-
-
-class TestDialogTestScript(ScriptTestCase):
-    """Tests for test-udev-dialog.sh device simulation helper."""
-
-    def setUp(self):
-        super().setUp()
-        self.dialog_script = self._write_dialog_script()
-        self.assets_dir = self.base / "assets"
-        driver_dir = self.assets_dir / "device-ids" / "test-usb-driver"
-        driver_dir.mkdir(parents=True)
-        (driver_dir / "usb.ids").write_text("1234:5678\n", encoding="utf-8")
-        (driver_dir / "pkg").write_text("test-package\n", encoding="utf-8")
-        (driver_dir / "description").write_text("Test USB Driver\n", encoding="utf-8")
-        firmware_dir = self.assets_dir / "firmware" / "test-firmware-package"
-        firmware_dir.mkdir(parents=True)
-        (firmware_dir / "description").write_text(
-            "Test Firmware Package\n", encoding="utf-8"
-        )
-
-    def test_resolves_device_from_assets_and_launches_dialog(self):
-        env = self._script_env(
-            BDM_ASSETS_DIR=str(self.assets_dir),
-            BDM_CACHE_FILE=str(self.base / "missing-cache.txt"),
-            BDM_DIALOG_SCRIPT=str(self.dialog_script),
-            BDM_PYTHON_BIN=sys.executable,
-        )
-
-        subprocess.run(
-            ["bash", str(TEST_DIALOG_SCRIPT), "usb", "0x1234", "0x5678"],
-            check=True,
-            env=env,
-            cwd=REPO_ROOT,
-        )
-
-        logged = self.dialog_log.read_text(encoding="utf-8").strip()
-        self.assertEqual(
-            logged,
-            "usb 1234 5678 device-ids test-usb-driver test-package Test USB Driver",
-        )
-
-    def test_resolves_firmware_package_from_assets_and_launches_dialog(self):
-        env = self._script_env(
-            BDM_ASSETS_DIR=str(self.assets_dir),
-            BDM_CACHE_FILE=str(self.base / "missing-cache.txt"),
-            BDM_FW_CACHE_FILE=str(self.base / "missing-firmware-cache.txt"),
-            BDM_DIALOG_SCRIPT=str(self.dialog_script),
-            BDM_PYTHON_BIN=sys.executable,
-        )
-
-        subprocess.run(
-            ["bash", str(TEST_DIALOG_SCRIPT), "firmware", "test-firmware-package"],
-            check=True,
-            env=env,
-            cwd=REPO_ROOT,
-        )
-
-        logged = self.dialog_log.read_text(encoding="utf-8").strip()
-        self.assertEqual(
-            logged,
-            "firmware 0000 0000 firmware test-firmware-package test-firmware-package Test Firmware Package",
-        )
 
 
 class TestDriverDialog(unittest.TestCase):

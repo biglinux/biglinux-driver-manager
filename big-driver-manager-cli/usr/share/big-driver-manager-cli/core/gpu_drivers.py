@@ -41,13 +41,10 @@ class VideoDriver:
     name: str
     version: str = ""
     free_driver: bool = False
-    bus_type: str = "PCI"
     info: str = ""
     priority: int = 0
-    conflicts: str = ""
     installed: bool = False
     compatible: bool = False
-    category: str = "video"
     recommended: bool = False
     branch: str | None = None  # NVIDIA branch, None for the VM guest tools
     packages: tuple[str, ...] = ()
@@ -325,17 +322,6 @@ class GpuDriverManager(BaseManager):
         except json.JSONDecodeError as error:
             self._output(output_callback, _("Error: {}").format(error))
             return None
-
-    def switch_driver(
-        self,
-        driver: VideoDriver,
-        status_callback: Callable | None = None,
-        output_callback: Callable | None = None,
-        complete_callback: Callable | None = None,
-    ) -> None:
-        """Another NVIDIA branch: the plan replaces the installed one in the
-        same Pamac transaction."""
-        self.install_driver(driver, status_callback, output_callback, complete_callback)
 
     def remove_driver(
         self,

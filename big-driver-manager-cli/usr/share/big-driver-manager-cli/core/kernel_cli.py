@@ -526,7 +526,7 @@ def _remove(args: argparse.Namespace) -> int:
         )
         return EXIT_FAILED
     running = manager.get_running_kernel_package()
-    packages = list(dict.fromkeys([name, *manager.get_modules_for_remove(name)]))
+    packages = list(dict.fromkeys([name, *manager.installed_modules(name)]))
     # By the package that owns the running image as well as by name: the
     # running kernel is never removed, as mhwd-kernel does.
     in_use = manager.running_kernel_in(packages)

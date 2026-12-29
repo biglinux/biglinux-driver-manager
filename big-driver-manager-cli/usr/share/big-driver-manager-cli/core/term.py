@@ -37,7 +37,6 @@ def enabled(stream=None) -> bool:
 _CODES = {
     "bold": "1",
     "dim": "2",
-    "italic": "3",
     "underline": "4",
     "red": "31",
     "green": "32",

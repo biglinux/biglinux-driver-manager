@@ -88,7 +88,7 @@ class FakeKernels:
             name, [name, f"{name}-headers", f"{name}-nvidia"]
         )
 
-    def get_modules_for_remove(self, name):
+    def installed_modules(self, name):
         return [f"{name}-headers", f"{name}-nvidia"]
 
 
@@ -244,9 +244,7 @@ class TestKernelInstall(unittest.TestCase):
             patch.object(
                 manager, "get_running_kernel_package", return_value="linux618"
             ),
-            patch.object(
-                manager, "_kernel_module_packages", return_value=running_modules
-            ),
+            patch.object(manager, "installed_modules", return_value=running_modules),
             patch.object(manager, "_pacman_resolve_error", return_value=None),
             patch.object(
                 manager,
@@ -277,7 +275,7 @@ class TestKernelInstall(unittest.TestCase):
             patch.object(
                 manager, "get_running_kernel_package", return_value="linux618"
             ),
-            patch.object(manager, "_kernel_module_packages", return_value=modules),
+            patch.object(manager, "installed_modules", return_value=modules),
             patch.object(manager, "_pacman_resolve_error", return_value=resolve_error),
             patch.object(manager, "get_available_kernels", return_value=available),
         ):

@@ -845,7 +845,7 @@ class KernelSection(BaseSection):
             for kernel in kernels
             for package in (
                 kernel["name"],
-                *self.kernel_manager.get_modules_for_remove(kernel["name"]),
+                *self.kernel_manager.installed_modules(kernel["name"]),
             )
         ]
         packages = list(dict.fromkeys(packages))

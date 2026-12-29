@@ -154,30 +154,25 @@ class TestActions(unittest.TestCase):
 
     def test_install_runs_pamac_then_configure(self):
         driver = VideoDriver(name="video-nvidia-580xx", branch="580xx")
-        for method in ("install_driver", "switch_driver"):
-            with self.subTest(method=method):
-                _manager, commands, root_request, _live, _done = self._run(
-                    method, driver
-                )
-                self.assertEqual(
-                    commands[0][1:],
-                    ["gpu", "plan", "--json", "--nvidia-branch", "580xx"],
-                )
-                self.assertEqual(
-                    commands[1],
-                    [
-                        "/usr/bin/pamac-installer",
-                        "nvidia-580xx-utils",
-                        "linux-big-nvidia-580xx",
-                        "--remove",
-                        "nvidia-utils",
-                        "linux-big-nvidia-open",
-                    ],
-                )
-                self.assertEqual(root_request.call_args.args[0][0::2][:1], ["pkexec"])
-                self.assertEqual(
-                    root_request.call_args.args[0][2:], ["gpu", "configure"]
-                )
+        _manager, commands, root_request, _live, _done = self._run(
+            "install_driver", driver
+        )
+        self.assertEqual(
+            commands[0][1:], ["gpu", "plan", "--json", "--nvidia-branch", "580xx"]
+        )
+        self.assertEqual(
+            commands[1],
+            [
+                "/usr/bin/pamac-installer",
+                "nvidia-580xx-utils",
+                "linux-big-nvidia-580xx",
+                "--remove",
+                "nvidia-utils",
+                "linux-big-nvidia-open",
+            ],
+        )
+        self.assertEqual(root_request.call_args.args[0][0::2][:1], ["pkexec"])
+        self.assertEqual(root_request.call_args.args[0][2:], ["gpu", "configure"])
 
     def test_unapplied_pamac_skips_configure(self):
         driver = VideoDriver(name="video-nvidia", branch="current")

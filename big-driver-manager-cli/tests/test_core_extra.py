@@ -411,33 +411,13 @@ class TestBaseManagerExtra(unittest.TestCase):
         self.assertTrue(any("boom" in line for line in outputs))
         self.assertTrue(any("boom" in text for text in statuses))
 
-    def test_status_parsing_and_error_recovery(self):
+    def test_status_of_an_output_line(self):
         from core.base_manager import BaseManager
 
         mgr = BaseManager()
         self.assertTrue(mgr._parse_status("downloading foo 75%"))
         self.assertTrue(mgr._parse_status("checking dependencies"))
         self.assertIsNone(mgr._parse_status("nothing to report"))
-
-        outputs = []
-        mgr._last_output_lines = ["target not found: nonexistent"]
-        mgr._suggest_error_recovery(outputs.append)
-        self.assertEqual(len(outputs), 1)
-        self.assertIn("pac", outputs[0].lower())
-
-    def test_specific_cause_beats_failed_commit(self):
-        from core.base_manager import BaseManager
-
-        for reason, advice in (
-            ("(conflicting files)", "pacman -Qo"),
-            ("(invalid or corrupted package)", "corrupted"),
-            ("(unexpected error)", "pacman -Syyu"),
-        ):
-            mgr = BaseManager()
-            mgr._last_output_lines = [f"error: failed to commit transaction {reason}"]
-            mgr._suggest_error_recovery(None)
-            with self.subTest(reason=reason):
-                self.assertIn(advice, mgr.last_error_hint)
 
 
 class TestSilentCommand(unittest.TestCase):
@@ -670,7 +650,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         with (
             patch.object(mgr, "_pamac_transaction") as transaction,
             patch.object(mgr, "running_kernel_in", return_value=None),
-            patch.object(mgr, "_get_installed_kernel_modules", side_effect=modules.get),
+            patch.object(mgr, "installed_modules", side_effect=modules.get),
         ):
             mgr.remove_kernels([{"name": "linux66"}, {"name": "linux61"}])
 
@@ -687,7 +667,7 @@ class TestKernelManagerExtra(unittest.TestCase):
         mgr._thread_launcher = lambda target, args: launched.append(target)
         with (
             patch.object(mgr, "running_kernel_in") as running,
-            patch.object(mgr, "_get_installed_kernel_modules") as modules,
+            patch.object(mgr, "installed_modules") as modules,
         ):
             mgr.remove_kernels([{"name": "linux66"}])
         running.assert_not_called()

@@ -17,7 +17,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.gpu import detect_virtualization, installed_kernels
+from core.gpu import installed_kernels
 from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
 from core.hardware_detect import list_pci
 from core.mesa_manager import MesaManager
@@ -63,29 +63,12 @@ class MesaSection(BaseSection):
         self._active_mesa: str = ""
         self._has_nvidia_proprietary: bool = False
         self._intel_gens: frozenset[int] = frozenset()
-        # VM detection is deferred to the background detection phase to keep
-        # the UI construction blocking-free. Pessimistic default is False
-        # (hides video-virtualmachine until detection confirms otherwise).
-        self._is_vm = False
         # Packages available in the enabled repos; None = unknown
         self._repo_set: set[str] | None = None
         _init_mesa_names()
         _init_driver_notes()
         self._build_page()
         self._show_loading()
-
-    @staticmethod
-    def _detect_virtual_machine() -> bool:
-        """Return True if running inside a virtual machine."""
-        return detect_virtualization() is not None
-
-    def set_is_vm(self, is_vm: bool) -> None:
-        """Inform this section whether the host is a VM.
-
-        Called from the background detection phase so we never block the
-        UI thread on ``systemd-detect-virt``.
-        """
-        self._is_vm = bool(is_vm)
 
     def set_preloaded_data(
         self,
@@ -555,19 +538,6 @@ class MesaSection(BaseSection):
     # Per-vendor sections: video drivers and GPU packages
     # ------------------------------------------------------------------
 
-    _HIDDEN_VIDEO_DRIVERS = frozenset(
-        {
-            "video-nvidia-390xx",
-            "video-rendition",
-            "video-s3",
-            "video-sisusb",
-            "video-voodoo",
-            "video-modesetting",
-            "video-vesa",
-            "video-linux",
-        }
-    )
-
     def _build_vendor_sections(self, video_drivers: list[VideoDriver]) -> None:
         """Build sections by purpose (gaming, video, compute) + NVIDIA proprietary."""
         _init_purpose_sections()
@@ -580,10 +550,6 @@ class MesaSection(BaseSection):
         nvidia_drv: list[VideoDriver] = []
         other_drv: list[VideoDriver] = []
         for d in video_drivers:
-            if d.name in self._HIDDEN_VIDEO_DRIVERS:
-                continue
-            if d.name == "video-virtualmachine" and not self._is_vm:
-                continue
             if d.is_nvidia:
                 nvidia_drv.append(d)
                 if d.installed:
@@ -1121,7 +1087,7 @@ class MesaSection(BaseSection):
         self.start_package_operation(
             self.video_drivers,
             _("Switching to {}").format(driver.display_name),
-            partial(self.video_drivers.switch_driver, driver),
+            partial(self.video_drivers.install_driver, driver),
             partial(self._video_driver_complete, driver.display_name, "switch"),
         )
 

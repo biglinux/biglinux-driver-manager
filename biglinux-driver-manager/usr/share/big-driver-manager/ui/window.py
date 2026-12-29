@@ -539,12 +539,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
     def _navigate_to(self, page_name: str) -> None:
         """Navigate to a page (used by home page action rows)."""
-        if page_name in self._sidebar_buttons:
-            self._select_sidebar_page(page_name)
-            self._sidebar_buttons[page_name].grab_focus()
-            return
-        # Page not in sidebar (shouldn't happen) — direct fallback
-        self._stack.set_visible_child_name(page_name)
+        self._select_sidebar_page(page_name)
+        self._sidebar_buttons[page_name].grab_focus()
 
     def _on_key_pressed(self, _ctrl, keyval, _keycode, _state) -> bool:
         if keyval == Gdk.KEY_Escape:
@@ -651,7 +647,6 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 fut_links = pool.submit(detect_wired_links)
                 fut_video = pool.submit(GpuDriverManager().get_video_drivers)
                 fut_gpu = pool.submit(MesaSection._detect_gpu_info)
-                fut_vm = pool.submit(MesaSection._detect_virtual_machine)
                 fut_problem = pool.submit(video_problem.detect)
 
                 km = KernelManager()
@@ -678,9 +673,6 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 if gpu_info is None:
                     gpu_info = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
                     failed_pages.add("video")
-                is_vm = _future_result_or_fallback(
-                    fut_vm, False, self._logger, "VM detection"
-                )
                 available_kernels = _future_result_or_fallback(
                     fut_kernels, None, self._logger, "Kernel availability scan"
                 )
@@ -774,7 +766,6 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                         km.repository_errors,
                     )
                 if "video" not in failed_pages:
-                    self.mesa_section.set_is_vm(is_vm)
                     self.mesa_section.set_preloaded_data(
                         mesa_drivers,
                         gpu_info,

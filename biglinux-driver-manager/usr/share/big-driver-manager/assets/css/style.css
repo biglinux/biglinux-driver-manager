@@ -144,13 +144,6 @@ button.sidebar-nav-btn:checked image {
     font-weight: 600;
 }
 
-/* --- Active pill -------------------------------------------------- */
-.active-pill {
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, alpha(#2ec27e, 0.16), alpha(#2ec27e, 0.06));
-}
-
 /* --- Active button (green suggested-action override) -------------- */
 .active-status-btn {
     --accent-bg-color: var(--success-bg-color);
@@ -195,12 +188,6 @@ button.sidebar-nav-btn:checked image {
     padding: 0;
     background: @card_bg_color;
         border-left: 3px solid alpha(#3584e4, 0.35);
-}
-
-.purpose-card-suggest {
-    padding: 0;
-    background: @card_bg_color;
-        border-left: 3px solid alpha(#3584e4, 0.25);
 }
 
 /* --- Kernel page -------------------------------------------------- */
