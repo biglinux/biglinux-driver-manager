@@ -172,7 +172,7 @@ def _show_plan(args: argparse.Namespace) -> int:
 def _show_problem() -> int:
     """One line each, for the login notice: the answer, title, explanation."""
     problem = video_diagnosis.video_problem(
-        pci.scan_pci(), cmdline=running_system.cmdline_args()
+        pci.scan_pci(), running_system.cmdline_args()
     )
     if problem:
         term.show("\n".join((problem, *video_diagnosis.problem_text(problem))))

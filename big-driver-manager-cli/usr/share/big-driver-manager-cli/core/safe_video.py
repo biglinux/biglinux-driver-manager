@@ -95,13 +95,13 @@ def sddm_greeter_config(root: Path = Path("/")) -> str | None:
     return "[General]\nGreeterEnvironment=" + ",".join(kept + software) + "\n"
 
 
-def enable(reason: str, path: Path | None = None, sddm: str | None = None) -> None:
+def enable(reason: str, sddm: str | None = None) -> None:
     """Write this boot's software settings; ``sddm`` is SDDM's file, when SDDM
     is the display manager. The settings themselves come last: they mark the
     boot's one attempt."""
-    path = path or SETTINGS
     if sddm is not None:
-        write_atomically(path.parent / SDDM_SETTINGS.name, sddm)
+        write_atomically(SDDM_SETTINGS, sddm)
     write_atomically(
-        path, "# Written by big-driver-manager-cli: " + reason + "\n" + SETTINGS_TEXT
+        SETTINGS,
+        "# Written by big-driver-manager-cli: " + reason + "\n" + SETTINGS_TEXT,
     )

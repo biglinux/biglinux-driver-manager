@@ -1,5 +1,6 @@
 """core.video_diagnosis: why the screen has no driver."""
 
+import os
 import platform
 import subprocess
 import unittest
@@ -7,12 +8,30 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu_fallback, nvidia_modeset, video_diagnosis
+from core import gpu_fallback, nvidia_modeset, safe_video, video_diagnosis
 from core.pci import PciDevice
 from gpu_fakes import VGA
 
 
 class TestVideoProblem(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        # Nothing is wrong with the video until a test writes it.
+        for owner, name, value in (
+            (gpu_fallback, "MARKER", self.root / "fallback"),
+            (gpu_fallback, "persisted_reason", lambda _root: None),
+            (safe_video, "SETTINGS", self.root / "safe-video.env"),
+            (nvidia_modeset, "PARAMETER", self.root / "modeset"),
+            (nvidia_modeset, "MODPROBE_DIRS", ()),
+            (nvidia_modeset, "MODPROBE_PACKAGE_DIRS", ()),
+            (video_diagnosis, "DRM_CARDS", self.root / "drm"),
+        ):
+            patcher = patch.object(owner, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_video_problem_names_the_cause(self):
         nvidia = [PciDevice("0000:01:00.0", "10de", "2182", VGA, driver="nouveau")]
         intel = [PciDevice("0000:00:02.0", "8086", "a7a0", VGA, driver="i915")]
@@ -31,29 +50,24 @@ class TestVideoProblem(unittest.TestCase):
             (intel, (None, "620.70.06"), False, False, False, None),
         )
         for devices, versions, fallback, safe, firmware, expected in cases:
-            # A modinfo that cannot tell names no problem with the module.
-            failed = patch.object(
-                gpu_fallback.subprocess,
-                "run",
-                side_effect=subprocess.TimeoutExpired("modinfo", 10),
-            )
-            with TemporaryDirectory() as t, failed:
-                marker, safe_video = Path(t) / "fallback", Path(t) / "safe-video.env"
-                if fallback:
-                    marker.write_text("GSP failed\n")
-                if safe:
-                    safe_video.write_text("LIBGL_ALWAYS_SOFTWARE=1\n")
-                problem = video_diagnosis.video_problem(
-                    devices,
-                    None if versions is OSError else versions,
-                    marker,
-                    safe_video,
-                    Path(t) / "drm",
-                    firmware,
-                    root=Path(t),
-                )
-            with self.subTest(versions=versions, fallback=fallback, firmware=firmware):
-                self.assertEqual(problem, expected)
+            for path, present in (
+                (gpu_fallback.MARKER, fallback),
+                (safe_video.SETTINGS, safe),
+            ):
+                path.unlink(missing_ok=True)
+                if present:
+                    path.write_text("GSP failed\n")
+            with (
+                self.subTest(versions=versions, fallback=fallback, firmware=firmware),
+                # A modinfo that cannot tell names no problem with the module.
+                patch.object(
+                    video_diagnosis, "nvidia_versions", side_effect=[versions]
+                ),
+                patch.object(
+                    video_diagnosis, "nvidia_firmware_missing", return_value=firmware
+                ),
+            ):
+                self.assertEqual(video_diagnosis.video_problem(devices, []), expected)
 
     def test_modeset_off_on_screen_card_only(self):
         screen = PciDevice("0000:01:00.0", "10de", "2182", VGA, True, "nvidia")
@@ -72,30 +86,23 @@ class TestVideoProblem(unittest.TestCase):
             ([screen], None, True, off, "nvidia-modeset-off"),
             ([screen], None, True, [], None),
         ):
+            nvidia_modeset.PARAMETER.unlink(missing_ok=True)
+            if value is not None:
+                nvidia_modeset.PARAMETER.write_text(value + "\n")
+            display = "wayland-0" if wayland else ""
             with (
-                TemporaryDirectory() as t,
-                patch.object(nvidia_modeset, "MODPROBE_DIRS", ()),
-                patch.object(nvidia_modeset, "MODPROBE_PACKAGE_DIRS", ()),
+                self.subTest(
+                    hybrid=len(devices) > 1,
+                    modeset=value,
+                    wayland=wayland,
+                    cmdline=cmdline,
+                ),
+                patch.dict(os.environ, {"WAYLAND_DISPLAY": display}),
+                patch.object(video_diagnosis, "nvidia_versions", return_value=same),
             ):
-                modeset = Path(t) / "modeset"
-                if value is not None:
-                    modeset.write_text(value + "\n")
-                problem = video_diagnosis.video_problem(
-                    devices,
-                    same,
-                    Path(t) / "fallback",
-                    Path(t) / "safe-video.env",
-                    Path(t) / "drm",
-                    False,
-                    modeset,
-                    wayland,
-                    Path(t),
-                    cmdline,
+                self.assertEqual(
+                    video_diagnosis.video_problem(devices, cmdline), expected
                 )
-            with self.subTest(
-                hybrid=len(devices) > 1, modeset=value, wayland=wayland, cmdline=cmdline
-            ):
-                self.assertEqual(problem, expected)
 
     def test_firmware_framebuffer_only_is_no_driver(self):
         for drivers, expected in (
@@ -103,8 +110,10 @@ class TestVideoProblem(unittest.TestCase):
             (["simple-framebuffer", "nouveau"], False),
             ([], False),
         ):
-            with TemporaryDirectory() as t:
-                drm = Path(t) / "drm"
+            with (
+                TemporaryDirectory() as t,
+                patch.object(video_diagnosis, "DRM_CARDS", Path(t, "drm")) as drm,
+            ):
                 for index, driver in enumerate(drivers):
                     (Path(t) / driver).mkdir()
                     (drm / f"card{index}" / "device").mkdir(parents=True)
@@ -113,7 +122,7 @@ class TestVideoProblem(unittest.TestCase):
                     )
                     (drm / f"card{index}-HDMI-A-1").mkdir()
                 with self.subTest(drivers=drivers):
-                    self.assertEqual(video_diagnosis.firmware_only(drm), expected)
+                    self.assertEqual(video_diagnosis.firmware_only(), expected)
 
     def test_nvidia_versions_from_module_and_library(self):
         modinfo = subprocess.CompletedProcess([], 0, stdout="620.70.06\n")

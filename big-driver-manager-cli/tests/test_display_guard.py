@@ -113,7 +113,9 @@ class TestDisplayFailed(unittest.TestCase):
                     "DISPLAY_MANAGER",
                     Path(t) / "display-manager.service",
                 ),
-                patch.object(safe_video, "SETTINGS", safe),
+                patch.multiple(
+                    safe_video, SETTINGS=safe, SDDM_SETTINGS=Path(t) / "sddm.conf"
+                ),
                 patch.object(
                     display_guard,
                     "_logind_sessions",

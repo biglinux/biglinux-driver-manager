@@ -42,7 +42,7 @@ def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
     problem = video_diagnosis.video_problem(
-        pci.scan_pci(), cmdline=running_system.cmdline_args()
+        pci.scan_pci(), running_system.cmdline_args()
     )
     return (problem, *video_diagnosis.problem_text(problem)) if problem else None
 

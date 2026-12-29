@@ -34,11 +34,7 @@ MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 PCI_DEVICES = Path("/sys/bus/pci/devices")
 
 
-def undriven_nvidia(
-    devices: list[PciDevice],
-    pci_devices: Path | None = None,
-    modeset: Path | None = None,
-) -> list[PciDevice]:
+def undriven_nvidia(devices: list[PciDevice]) -> list[PciDevice]:
     """NVIDIA display controllers no driver drives: none bound at all, or
     nvidia bound without the DRM device nvidia_drm creates with modesetting
     on. The module then started without the GPU, typically because the GPU
@@ -47,11 +43,10 @@ def undriven_nvidia(
     A card on nouveau is not a failure: the proprietary driver was installed
     on a running system and takes over at the next boot.
     """
-    pci_devices = pci_devices or PCI_DEVICES
     try:
-        modesetting = (modeset or nvidia_modeset.PARAMETER).read_text(
-            encoding="ascii"
-        ).strip() == "Y"
+        modesetting = (
+            nvidia_modeset.PARAMETER.read_text(encoding="ascii").strip() == "Y"
+        )
     except OSError:
         modesetting = False
     return [
@@ -61,7 +56,7 @@ def undriven_nvidia(
         or (
             d.driver == "nvidia"
             and modesetting
-            and not any((pci_devices / d.slot / "drm").glob("card*"))
+            and not any((PCI_DEVICES / d.slot / "drm").glob("card*"))
         )
     ]
 
@@ -82,15 +77,14 @@ def fallback_commands(cmdline: list[str]) -> list[list[str]]:
     return commands
 
 
-def record(reason: str, marker: Path | None = None) -> None:
+def record(reason: str) -> None:
     """Leave the reason where the interface (and support) can find it."""
-    write_atomically(marker or MARKER, reason + "\n")
+    write_atomically(MARKER, reason + "\n")
 
 
-def recorded(marker: Path | None = None) -> str | None:
-    marker = marker or MARKER
+def recorded() -> str | None:
     try:
-        return marker.read_text(encoding="utf-8").strip() or None
+        return MARKER.read_text(encoding="utf-8").strip() or None
     except OSError:
         return None
 
@@ -122,26 +116,23 @@ NVIDIA_VULKAN_ENV = Path("/run/big-driver-manager/nvidia-vulkan.env")
 NVIDIA_ICD = Path("/usr/share/vulkan/icd.d/nvidia_icd.json")
 
 
-def hide_unused_nvidia_vulkan(
-    devices: list[PciDevice], env: Path | None = None, icd: Path | None = None
-) -> None:
+def hide_unused_nvidia_vulkan(devices: list[PciDevice]) -> None:
     """Hide NVIDIA's Vulkan driver from this boot's sessions when no NVIDIA
     card is on the nvidia module (nouveau took it, the module did not load).
     Without its module that driver opens the X display; on nouveau, whose
     OpenGL is zink on Vulkan, Xwayland then waits on itself while starting,
     and every program that draws waits on Xwayland. Never fatal: the display
     manager starts without the setting too."""
-    env = env or NVIDIA_VULKAN_ENV
-    hide = (icd or NVIDIA_ICD).exists() and not nvidia_in_use(devices)
+    hide = NVIDIA_ICD.exists() and not nvidia_in_use(devices)
     try:
         if hide:
             write_atomically(
-                env,
+                NVIDIA_VULKAN_ENV,
                 "# Written by big-driver-manager-cli: no GPU on the nvidia module\n"
                 "VK_LOADER_DRIVERS_DISABLE=nvidia_icd.json\n",
             )
         else:
-            env.unlink(missing_ok=True)
+            NVIDIA_VULKAN_ENV.unlink(missing_ok=True)
     except OSError as error:
         term.show_error(str(error))
 

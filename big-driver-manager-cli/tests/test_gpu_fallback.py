@@ -13,6 +13,7 @@ from core import (
     gpu_plan,
     kernel_packages,
     nvidia_branches,
+    nvidia_modeset,
     pacman,
     pci,
     running_system,
@@ -45,8 +46,11 @@ class TestFallback(unittest.TestCase):
             PciDevice("e", "10de", "22be", 0x040300, driver=None),  # HDMI audio
             PciDevice("f", "10de", "2182", VGA, driver="nvidia"),  # no DRM device
         ]
-        with TemporaryDirectory() as t:
-            pci_run, modeset = Path(t) / "pci", Path(t) / "modeset"
+        with (
+            TemporaryDirectory() as t,
+            patch.object(gpu_fallback, "PCI_DEVICES", Path(t, "pci")) as pci_run,
+            patch.object(nvidia_modeset, "PARAMETER", Path(t, "modeset")) as modeset,
+        ):
             (pci_run / "c" / "drm" / "card1").mkdir(parents=True)
             (pci_run / "f").mkdir()
             # Without modesetting nvidia_drm registers its device even for a
@@ -54,7 +58,7 @@ class TestFallback(unittest.TestCase):
             # with modesetting on.
             for value, expected in (("Y", ["a", "f"]), ("N", ["a"])):
                 modeset.write_text(value + "\n")
-                found = gpu_fallback.undriven_nvidia(cards, pci_run, modeset)
+                found = gpu_fallback.undriven_nvidia(cards)
                 with self.subTest(modeset=value):
                     self.assertEqual([d.slot for d in found], expected)
 
@@ -67,12 +71,15 @@ class TestFallback(unittest.TestCase):
             (on_nvidia, True, False),
             (on_nouveau, False, False),
         ):
-            with TemporaryDirectory() as t:
-                env, icd = Path(t) / "nvidia-vulkan.env", Path(t) / "nvidia_icd.json"
+            with (
+                TemporaryDirectory() as t,
+                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", Path(t, "env")) as env,
+                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t, "icd")) as icd,
+            ):
                 env.write_text("left from an earlier boot\n")
                 if installed:
                     icd.touch()
-                gpu_fallback.hide_unused_nvidia_vulkan(devices, env, icd)
+                gpu_fallback.hide_unused_nvidia_vulkan(devices)
                 with self.subTest(driver=devices[0].driver, installed=installed):
                     self.assertEqual(env.exists(), hidden)
                     if hidden:
@@ -92,18 +99,16 @@ class TestFallback(unittest.TestCase):
         )
 
     def test_fall_back_records_its_reason(self):
-        with TemporaryDirectory() as t:
-            marker = Path(t) / "nvidia-fallback"
-            with (
-                patch.object(running_system, "cmdline_args", return_value=["quiet"]),
-                patch.object(gpu_fallback, "MARKER", marker),
-                patch.object(subprocess, "run") as run,
-            ):
-                run.return_value.returncode = 0
-                self.assertTrue(gpu_fallback.fall_back("GSP failed"))
-            commands = [c.args[0] for c in run.call_args_list]
-            self.assertIn(["modprobe", "nouveau"], commands)
-            self.assertEqual(gpu_fallback.recorded(marker), "GSP failed")
+        with (
+            TemporaryDirectory() as t,
+            patch.object(running_system, "cmdline_args", return_value=["quiet"]),
+            patch.object(gpu_fallback, "MARKER", Path(t, "nvidia-fallback")),
+            patch.object(subprocess, "run") as run,
+        ):
+            run.return_value.returncode = 0
+            self.assertTrue(gpu_fallback.fall_back("GSP failed"))
+            self.assertEqual(gpu_fallback.recorded(), "GSP failed")
+        self.assertIn(["modprobe", "nouveau"], [c.args[0] for c in run.call_args_list])
 
     def test_fall_back_refuses_forbidden_nouveau(self):
         with (
