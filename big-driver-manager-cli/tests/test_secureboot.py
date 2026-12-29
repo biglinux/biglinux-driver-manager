@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from core import secureboot
 from core.secureboot import (
@@ -23,13 +23,14 @@ from core.secureboot import (
     SB_OFF,
     UNAVAILABLE,
     UNREPORTED,
-    SecureBootManager,
     firmware_trusts_shim,
     nvram_free,
     read_record,
     secure_boot_enabled,
     state,
 )
+from core.subprocess_env import CommandError
+from package_fakes import package_lists
 
 # What big-secureboot records once it set itself up, with the key requested.
 SET_UP = {
@@ -50,15 +51,15 @@ class TestState(unittest.TestCase):
     def test_hidden_without_uefi(self):
         self.assertEqual(_state(uefi=False, installed=True), UNAVAILABLE)
 
-    def test_hidden_where_the_package_does_not_exist(self):
+    def test_hidden_without_the_package(self):
         self.assertEqual(_state(available=False), UNAVAILABLE)
 
-    def test_installed_counts_even_if_no_repository_has_it(self):
+    def test_installed_counts_outside_the_repositories(self):
         self.assertEqual(
             _state(available=False, installed=True, record=SET_UP), PENDING
         )
 
-    def test_the_way_to_the_anti_cheat_boot(self):
+    def test_steps_to_anti_cheat_boot(self):
         enrolled = {**SET_UP, "key": "enrolled"}
         self.assertEqual(_state(), OFF)
         self.assertEqual(_state(installed=True, record=SET_UP), PENDING)
@@ -67,9 +68,9 @@ class TestState(unittest.TestCase):
             _state(installed=True, record=enrolled, secure_boot=True), ACTIVE
         )
 
-    def test_a_blocker_is_named_before_a_broken_setup(self):
-        """Guards: regression: enable stopped by a missing signed kernel offered
-        to set it up again, which stops the same way."""
+    def test_blocker_named_before_broken_setup(self):
+        """Guards: regression: setting it up again stops at the same missing
+        signed kernel."""
         stopped = {**SET_UP, "loaders": "no", "boot_entry": "no"}
         self.assertEqual(
             _state(installed=True, record={**stopped, "signed_kernel": "no"}),
@@ -110,7 +111,7 @@ class TestState(unittest.TestCase):
         with patch.object(secureboot, "_RECORD_OWNER", os.getuid() + 1):
             self.assertIsNone(read_record(record))  # owned by someone else
 
-    def test_record_not_a_small_file_is_refused(self):
+    def test_record_must_be_small_file(self):
         """Guards: security refusal: a FIFO would hang the card's refresh and
         a link or a huge file would be read in its place. Each holds a record
         that would be accepted in a small regular file."""
@@ -136,21 +137,21 @@ class TestState(unittest.TestCase):
                 with self.subTest(name):
                     self.assertIsNone(read_record(root / name))
 
-    def test_late_record_with_secure_boot_on_is_active(self):
-        """Guards: regression: a working setup opened before its status
-        service ran was told it would not start."""
+    def test_late_record_with_secure_boot_active(self):
+        """Guards: regression: before the status service runs, the firmware's
+        word is enough for a working setup."""
         self.assertEqual(_state(installed=True, secure_boot=True), ACTIVE)
 
-    def test_old_helper_without_record_is_not_failed(self):
-        """Guards: regression: a working setup by big-secureboot 1.2.0, which
-        writes no record, offered to set it up again."""
+    def test_old_helper_state_is_unreported(self):
+        """Guards: regression: big-secureboot 1.2.0 writes no record, also for
+        a setup that works."""
         self.assertEqual(_state(installed=True, records=False), UNREPORTED)
         # A record a newer big-secureboot left before a downgrade is stale.
         self.assertEqual(
             _state(installed=True, records=False, record=SET_UP), UNREPORTED
         )
 
-    def test_a_setup_that_did_not_finish_is_not_shown_as_pending(self):
+    def test_unfinished_setup_shown_as_failed(self):
         # Secure Boot turned on now would not start: the card must say so.
         self.assertEqual(_state(installed=True), FAILED)
         self.assertEqual(
@@ -164,8 +165,8 @@ class TestState(unittest.TestCase):
         )
 
     def test_fallback_starts_without_a_boot_entry(self):
-        """Guards: regression: firmware that refuses the boot entry kept the
-        card offering a set up that could not change it."""
+        """Guards: regression: setting it up again cannot give a boot entry to
+        firmware that refuses one."""
         fallback = {**SET_UP, "boot_entry": "no", "fallback": "yes"}
         enrolled = {**fallback, "key": "enrolled"}
         self.assertEqual(
@@ -191,12 +192,12 @@ class TestState(unittest.TestCase):
         # Enable stopped before writing its record: the firmware says why.
         self.assertEqual(_state(installed=True, trusts_shim=False), CA_LOST)
 
-    def test_a_key_skipped_on_the_blue_screen_is_missing(self):
+    def test_skipped_key_is_missing(self):
         self.assertEqual(
             _state(installed=True, record={**SET_UP, "key": "missing"}), KEY_MISSING
         )
 
-    def test_firmware_that_would_refuse_shim_blocks_enabling(self):
+    def test_firmware_refusing_shim_blocks_enabling(self):
         self.assertEqual(_state(trusts_shim=False), NO_CA)
         self.assertEqual(_state(free=NVRAM_NEEDED - 1), NO_SPACE)
         self.assertEqual(_state(free=NVRAM_NEEDED), OFF)
@@ -207,7 +208,7 @@ class TestState(unittest.TestCase):
             _state(installed=True, trusts_shim=False, free=0, record=SET_UP), PENDING
         )
 
-    def test_secure_boot_alone_is_not_ours(self):
+    def test_secure_boot_alone_is_foreign(self):
         # Secure Boot on with another distribution's chain: still to enable.
         self.assertEqual(_state(secure_boot=True), OFF)
 
@@ -250,50 +251,39 @@ class TestFirmware(unittest.TestCase):
         db.write_bytes(b"Microsoft Windows Production PCA 2011 Windows UEFI CA 2023")
         self.assertFalse(firmware_trusts_shim(db))
 
-    def test_no_db_does_not_block(self):
+    def test_missing_db_allows_enabling(self):
         self.assertTrue(firmware_trusts_shim(self.dir / "missing"))
 
-    def test_free_space_of_a_real_file_system_and_of_none(self):
+    def test_free_space_read_or_unknown(self):
         self.assertIsInstance(nvram_free(self.dir), int)
         self.assertIsNone(nvram_free(self.dir / "missing"))
 
 
-class _Installed:
-    def __init__(self, names):
-        self.names = names
-
-    def is_package_installed(self, name):
-        return name in self.names
-
-
-class TestManager(unittest.TestCase):
-    def manager(self, installed=(), repo=(PACKAGE,)):
-        calls = []
-        manager = SecureBootManager(
-            _Installed(set(installed)),
-            lambda: set(repo),
-            thread_launcher=lambda target, args: calls.append(args[:2]),
-        )
-        return manager, calls
-
-    def test_enable_installs_and_disable_removes_only_the_package(self):
+class TestThisMachine(unittest.TestCase):
+    def test_enable_and_disable_change_one_package(self):
         # One Pamac transaction each, which shows it and asks.
-        manager, calls = self.manager()
-        manager.enable()
-        manager.disable()
-        self.assertEqual(calls, [([PACKAGE], []), ([], [PACKAGE])])
+        operation = Mock()
+        with patch.object(secureboot.pamac_window, "apply") as apply:
+            secureboot.enable(operation)
+            secureboot.disable(operation)
+        self.assertEqual(
+            apply.call_args_list,
+            [call(operation, install=[PACKAGE]), call(operation, remove=[PACKAGE])],
+        )
 
-    def test_not_offered_where_the_firmware_has_no_secure_boot(self):
-        manager, _calls = self.manager()
+    def test_hidden_without_firmware_secure_boot(self):
+        lists = package_lists(offered=[PACKAGE])
         root = _temporary_dir(self)
         with (
             patch.object(secureboot, "_EFI_DIR", root),
             patch.object(secureboot, "_SECURE_BOOT_VAR", root / "SecureBoot"),
         ):
-            self.assertEqual(manager.current_state(), UNAVAILABLE)
+            self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
 
     def test_current_state_reads_the_machine(self):
-        manager, _calls = self.manager(installed={PACKAGE})
+        # Installed: the repositories, unread here, have no say.
+        lists = package_lists({PACKAGE})
+        lists.repositories = Mock(side_effect=CommandError("unread"))
         root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
@@ -313,18 +303,14 @@ class TestManager(unittest.TestCase):
             patch.object(secureboot, "_RECORD", record),
             patch.object(secureboot, "_RECORDING_UNIT", unit),
         ):
-            self.assertEqual(manager.current_state(), ACTIVE)
+            self.assertEqual(secureboot.current_state(lists), ACTIVE)
             variable.write_bytes(b"\x06\x00\x00\x00\x00")
-            self.assertEqual(manager.current_state(), SB_OFF)
+            self.assertEqual(secureboot.current_state(lists), SB_OFF)
             record.write_text("not json", encoding="utf-8")
-            self.assertEqual(manager.current_state(), FAILED)
+            self.assertEqual(secureboot.current_state(lists), FAILED)
             record.write_text('["not", "a", "record"]', encoding="utf-8")
-            self.assertEqual(manager.current_state(), FAILED)
+            self.assertEqual(secureboot.current_state(lists), FAILED)
             unit.unlink()
-            self.assertEqual(manager.current_state(), UNREPORTED)
+            self.assertEqual(secureboot.current_state(lists), UNREPORTED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
-            self.assertEqual(manager.current_state(), UNAVAILABLE)
-
-
-if __name__ == "__main__":
-    unittest.main()
+            self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
