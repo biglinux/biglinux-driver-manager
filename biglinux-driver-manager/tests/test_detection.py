@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 from core import devices, driver_database, driver_matching, pacman
 from core.devices import Device
-from core.driver_database import DriverDatabase, DriverModule
+from core.driver_database import DriverDatabase, DriverModule, FirmwareEntry
 from core.subprocess_env import CommandError
 from package_fakes import package_lists
 from screen import AMD, make_item, make_kernel
@@ -17,8 +17,9 @@ def detect(packages=None, **steps):
     """Detection on a computer with one Wi-Fi adapter. *steps* give what a
     step of ui.detection answers, or the error it raises."""
     module = make_item("rtl8821cu", DriverModule, ids={"usb": frozenset({"0bda:c811"})})
+    firmware = make_item("bt-firmware", FirmwareEntry, category="bluetooth")
     found = {
-        "load": DriverDatabase(modules=[module]),
+        "load": DriverDatabase(modules=[module], firmware=[firmware]),
         "scan_devices": [Device("usb", "0bda:c811")],
         "missing_firmware": set(),
         "graphics_cards": [AMD],
@@ -71,6 +72,9 @@ class TestDetection(unittest.TestCase):
             ("_kernels", {"kernel", "installed"}),
             ("graphics_cards", {"video"}),
             ("get_video_drivers", {"video", "installed"}),
+            ("missing_firmware", {"bluetooth"}),
+            ("wired_links", {"ethernet"}),
+            ("last_sync_age_days", set()),
             ("detect", set()),
         ):
             with self.subTest(step), self.assertLogs(level="ERROR"):

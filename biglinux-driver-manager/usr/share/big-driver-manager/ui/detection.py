@@ -53,8 +53,9 @@ def _kernels() -> tuple[list[KernelInfo], str, list[str]]:
 
 
 def detect() -> Detection:
-    """Takes seconds: call it off the main loop. Raises when the driver lists or
-    the installed packages cannot be read, as no page has an answer then."""
+    """Takes seconds: call it off the main loop. Raises when the driver lists,
+    the devices or the installed packages cannot be read, as no page has an
+    answer then."""
     packages = pacman.shared_lists()
     packages.refresh()
     failed_pages: set[str] = set()
@@ -73,6 +74,8 @@ def detect() -> Detection:
         asked_repositories = pool.submit(packages.repositories)
         asked_devices = pool.submit(devices.scan_devices)
         asked_firmware = pool.submit(devices.missing_firmware)
+        asked_links = pool.submit(devices.wired_links)
+        asked_sync_age = pool.submit(pacman.last_sync_age_days)
         asked_cards = pool.submit(graphics_cards)
         asked_drivers = pool.submit(get_video_drivers)
         asked_problem = pool.submit(video_problem.detect)
@@ -85,7 +88,9 @@ def detect() -> Detection:
             repositories.packages if repositories and not repositories.errors else None
         )
         connected = asked_devices.result()
-        missing_firmware = asked_firmware.result()
+        missing_firmware = answer(
+            asked_firmware, set(), {entry.category for entry in database.firmware}
+        )
         driver_matching.mark_entries(
             database, connected, missing_firmware, installed, offered
         )
@@ -99,8 +104,8 @@ def detect() -> Detection:
             ),
             installed=installed,
             offered=offered,
-            sync_age_days=pacman.last_sync_age_days(),
-            wired_links=devices.wired_links(),
+            sync_age_days=answer(asked_sync_age, None, set()),
+            wired_links=answer(asked_links, [], {"ethernet"}),
             cards=answer(asked_cards, [], {"video"}),
             video_drivers=answer(asked_drivers, [], {"video", "installed"}),
             mesa_variant=mesa_variants.find(mesa_variants.active(installed)),
