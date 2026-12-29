@@ -6,7 +6,7 @@ from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk
+from gi.repository import Gtk, Pango
 
 from ui.i18n import _
 
@@ -16,6 +16,9 @@ ICON_SIZE_ALERT = 24
 
 SUGGESTED = "suggested-action"
 DESTRUCTIVE = "destructive-action"
+
+# With large text, one Dutch or Hungarian word is wider than half the window.
+_LONG_WORDS = Pango.WrapMode.WORD_CHAR
 
 _ILLUSTRATIONS = Path(__file__).resolve().parent.parent / "assets" / "illustrations"
 
@@ -60,6 +63,7 @@ def heading(text: str, *css_classes: str) -> Gtk.Label:
         label=text,
         xalign=0,
         wrap=True,
+        wrap_mode=_LONG_WORDS,
         css_classes=css_classes,
         accessible_role=Gtk.AccessibleRole.HEADING,
     )
@@ -68,7 +72,11 @@ def heading(text: str, *css_classes: str) -> Gtk.Label:
 def note(text: str, *css_classes: str) -> Gtk.Label:
     """Secondary text, in as many lines as it takes."""
     return Gtk.Label(
-        label=text, xalign=0, wrap=True, css_classes=("dim-label", *css_classes)
+        label=text,
+        xalign=0,
+        wrap=True,
+        wrap_mode=_LONG_WORDS,
+        css_classes=("dim-label", *css_classes),
     )
 
 
