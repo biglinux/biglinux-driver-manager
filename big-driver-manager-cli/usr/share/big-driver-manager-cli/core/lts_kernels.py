@@ -24,24 +24,28 @@ def _cache_path() -> Path:
 
 
 def lts_series() -> list[str]:
-    """The maintained longterm series as package names write them: "618" for
-    linux618. From a list up to a week old, else from kernel.org, else from
-    the last list known."""
+    """The maintained longterm series as package names write them, "618" for
+    linux618: the last list kept."""
+    return _read_cache(_cache_path())[0] or _SHIPPED.copy()
+
+
+def refresh() -> None:
+    """Keep kernel.org's list when the one kept is over a week old. A network
+    that drops the connection holds this for seconds."""
     cache = _cache_path()
     known, age = _read_cache(cache)
     if known and 0 <= age < _FRESH_SECONDS:
-        return known
+        return
     try:
         series = _fetch()
     except (OSError, ValueError, LookupError, TypeError) as error:
         _logger.warning("kernel.org gave no LTS list: %s", error)
-        return known or _SHIPPED.copy()
+        return
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(series), encoding="utf-8")
     except OSError as error:
         _logger.debug("The LTS list was not kept: %s", error)
-    return series
 
 
 def _fetch() -> list[str]:

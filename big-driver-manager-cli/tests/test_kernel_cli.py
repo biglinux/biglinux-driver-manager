@@ -482,7 +482,7 @@ class TestRemove(unittest.TestCase):
             )
             with self.subTest(name=name):
                 self.assertEqual(code, 1)
-                self.assertIn(name, err)
+                self.assertIn(f"{name} is not a kernel", err)
                 pamac_run.assert_not_called()
 
     def test_never_the_only_kernel(self):

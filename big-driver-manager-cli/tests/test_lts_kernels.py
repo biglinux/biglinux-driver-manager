@@ -46,6 +46,9 @@ class TestLtsSeries(unittest.TestCase):
         if isinstance(answer, bytes):
             served = {"return_value": io.BytesIO(answer)}
         with patch("urllib.request.urlopen", **served) as urlopen:
+            lts_kernels.lts_series()
+            self.assertFalse(urlopen.called, "a list on screen waits for nothing")
+            lts_kernels.refresh()
             return lts_kernels.lts_series(), urlopen.called
 
     def keep(self, text, days_old=0):

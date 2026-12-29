@@ -19,7 +19,7 @@ import json
 import platform
 import sys
 
-from core import kernel_packages, pacman, pamac, privileged, term
+from core import kernel_packages, lts_kernels, pacman, pamac, privileged, term
 from core.i18n import _
 from core.kernel_install_plan import plan_kernel_install
 from core.kernels import KernelInfo, Kernels
@@ -195,6 +195,7 @@ def _show_obsolete_advice(obsolete: list[KernelInfo], running: str) -> None:
 
 
 def _list(args: argparse.Namespace) -> int:
+    lts_kernels.refresh()
     catalog = Kernels()
     running = catalog.get_running_kernel_package()
     kernels = [k for k in catalog.get_kernels() if k["installed"] or not args.installed]
@@ -373,6 +374,14 @@ def _remove(args: argparse.Namespace) -> int:
     catalog = Kernels()
     installed = {k["name"]: k for k in catalog.get_installed_kernels()}
     kernel = installed.get(name)
+    if kernel is None and name in kernel_packages.KERNEL_METAPACKAGES:
+        term.show_error(
+            _(
+                "{} is not a kernel: it only brings in the newest one. "
+                "'big-drivers kernel list' shows those you can remove."
+            ).format(name)
+        )
+        return term.EXIT_FAILED
     if kernel is None:
         term.show_error(_("{} is not installed.").format(name))
         return term.EXIT_FAILED
