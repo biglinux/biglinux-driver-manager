@@ -22,8 +22,3 @@ _("one of the arguments %s is required")
 _("expected one argument")
 _("ambiguous option: %(option)s could match %(matches)s")
 _("%(prog)s: error: %(message)s\n")
-
-# polkit (usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy),
-# written into the policy by scripts/update-translations.sh
-_("Set up graphics drivers and hardware configurations")
-_("Authentication is required to set up graphics drivers")

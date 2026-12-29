@@ -6,7 +6,7 @@
 #   biglinux-driver-manager/  the graphical interface, which imports that core
 pkgbase=biglinux-driver-manager
 pkgname=(big-driver-manager-cli biglinux-driver-manager)
-pkgdesc="Application to manage kernel and mesa drivers for BigLinux"
+pkgdesc="Installs drivers, kernels and Mesa versions for the hardware in the computer"
 # Exported: makepkg reads this file again under fakeroot, minutes later.
 export BIG_PKGSTAMP=${BIG_PKGSTAMP:-$(date +%y.%m.%d-%H%M)}
 pkgver=${BIG_PKGSTAMP%-*}
@@ -19,7 +19,8 @@ url="https://github.com/biglinux/${pkgbase}"
 # checkout: BIGLINUX_GIT_URL=file:///path/to/checkout.
 source=("${pkgbase}::git+${BIGLINUX_GIT_URL:-${url}.git}#branch=${BIGLINUX_GIT_BRANCH:-main}")
 md5sums=('SKIP')
-makedepends=('git')
+# appstream and polkit ship the rules msgfmt translates their files by.
+makedepends=('git' 'gettext' 'appstream' 'polkit')
 checkdepends=('python-pytest' 'pciutils' 'usbutils')
 
 check() {
@@ -36,8 +37,21 @@ _install_tree() {
         cp -a etc "${pkgdir}/"
     fi
 
+    basename -as .po locale/*.po >locale/LINGUAS
+    local language
+    while read -r language; do
+        install -d "${pkgdir}/usr/share/locale/${language}/LC_MESSAGES"
+        msgfmt -o "${pkgdir}/usr/share/locale/${language}/LC_MESSAGES/${pkgname}.mo" \
+            "locale/${language}.po"
+    done <locale/LINGUAS
+
     install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE*
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}
+
+# _translate FORMAT FILE: writes the catalogs' texts into an installed file.
+_translate() {
+    msgfmt "--$1" --template="$2" -d locale -o "${pkgdir}/$2"
 }
 
 package_big-driver-manager-cli() {
@@ -59,6 +73,10 @@ package_big-driver-manager-cli() {
     install=big-driver-manager-cli.install
 
     _install_tree
+    local policy=usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+    _translate xml "$policy"
+    # msgfmt writes pt-BR and zh-Hant-TW; polkitd looks for pt_BR and zh_TW.
+    sed -Ei 's/xml:lang="([a-z]+)-(.*-)?([A-Z]+)"/xml:lang="\1_\3"/' "${pkgdir}/${policy}"
     local constants="${pkgdir}/usr/share/big-driver-manager-cli/core/constants.py"
     sed -i "s/^APP_VERSION = .*/APP_VERSION = \"${pkgver}-${pkgrel}\"/" "${constants}"
     grep -qx "APP_VERSION = \"${pkgver}-${pkgrel}\"" "${constants}"
@@ -82,4 +100,6 @@ package_biglinux-driver-manager() {
     install=biglinux-driver-manager.install
 
     _install_tree
+    _translate desktop usr/share/applications/br.com.biglinux.drivermanager.desktop
+    _translate xml usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 }

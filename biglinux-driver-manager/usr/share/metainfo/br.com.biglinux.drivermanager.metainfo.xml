@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>br.com.biglinux.drivermanager</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Hardware Management</name>
+  <summary>Install drivers, kernels and Mesa versions</summary>
+  <description>
+    <p>Finds the hardware in the computer and offers the driver packages it needs: graphics cards, Wi-Fi, Bluetooth, printers, scanners, TV tuners and more.</p>
+    <p>What it does:</p>
+    <ul>
+      <li>Installs the NVIDIA driver the card supports, and chooses which card a laptop with two of them uses</li>
+      <li>Installs a kernel together with the driver modules the computer needs, and removes old kernels</li>
+      <li>Changes the Mesa version used by AMD, Intel and open source NVIDIA graphics</li>
+      <li>Shows a login screen drawn in software when a graphics driver fails to start</li>
+    </ul>
+    <p>Pamac shows every package change and asks before applying it.</p>
+  </description>
+  <launchable type="desktop-id">br.com.biglinux.drivermanager.desktop</launchable>
+  <icon type="stock">big-driver-manager</icon>
+  <categories>
+    <category>System</category>
+  </categories>
+  <developer id="br.com.biglinux">
+    <name translate="no">BigLinux Team</name>
+  </developer>
+  <url type="homepage">https://github.com/biglinux/biglinux-driver-manager</url>
+  <url type="bugtracker">https://github.com/biglinux/biglinux-driver-manager/issues</url>
+  <url type="vcs-browser">https://github.com/biglinux/biglinux-driver-manager</url>
+  <provides>
+    <binary>big-driver-manager</binary>
+  </provides>
+  <translation type="gettext">biglinux-driver-manager</translation>
+  <content_rating type="oars-1.1"/>
+</component>
