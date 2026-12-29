@@ -213,7 +213,7 @@ class TestDisplayFailed(unittest.TestCase):
                 sddm = display_manager == "sddm.service"
                 self.assertEqual(self.sddm, SDDM_SETTINGS if sddm else None)
 
-    def test_other_display_managers_blame_nvidia_alone(self):
+    def test_lightdm_blames_nvidia_alone(self):
         for scans, blamed in ((ON_NVIDIA, True), (ON_NOUVEAU, False)):
             with (
                 self.subTest(scans[0].driver),
@@ -294,7 +294,7 @@ class TestDisplayFailed(unittest.TestCase):
 
 
 class TestNouveauFallback(unittest.TestCase):
-    """LightDM and the display managers that do not read the software settings."""
+    """LightDM, which does not read the software settings."""
 
     def _run(
         self,
@@ -471,6 +471,34 @@ class TestNouveauFallback(unittest.TestCase):
 
 
 class TestDisplayCheck(unittest.TestCase):
+    def setUp(self):
+        self._use_display_manager("plasmalogin.service")
+
+    def _use_display_manager(self, unit):
+        replaced = patch.object(display_guard, "DISPLAY_MANAGER", Path("/units", unit))
+        replaced.start()
+        self.addCleanup(replaced.stop)
+
+    def test_login_screen_without_session_is_unwatched(self):
+        """LXDM and SLiM show their login screen without a logind session: a
+        person away from the computer is no black screen."""
+        for unit, watched in (
+            ("lxdm.service", False),
+            ("slim.service", False),
+            ("lightdm.service", True),
+        ):
+            self._use_display_manager(unit)
+            with (
+                self.subTest(unit),
+                patch.object(display_guard, "_logind_sessions", return_value=[]),
+                patch.object(display_guard, "_drm_holders", return_value={}),
+                patch.object(display_guard, "DISPLAY_TIMEOUT", 0.02),
+                patch.object(display_guard, "DISPLAY_POLL", 0.01),
+                patch.object(display_guard, "display_failed", return_value=0) as failed,
+            ):
+                self.assertEqual(display_guard.display_check(), 0)
+                self.assertEqual(failed.called, watched)
+
     def test_failed_logind_query_never_acts(self):
         with (
             patch.object(display_guard, "_logind_sessions", return_value=None),

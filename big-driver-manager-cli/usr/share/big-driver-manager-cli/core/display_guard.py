@@ -2,7 +2,7 @@
 again drawn in software, or with nouveau.
 
 Where the display manager reads the software settings (SAFE_VIDEO_DISPLAY_MANAGERS)
-the login screen starts again in software, whatever the GPU. Under the others the
+the login screen starts again in software, whatever the GPU. Under LightDM the
 NVIDIA driver alone is blamed and nouveau takes the card, for this boot and the
 next ones. An NVIDIA driver without Wayland support where no X11 session is
 installed gets nouveau first under the former too; only when nouveau does not
@@ -183,9 +183,22 @@ def _wait_for_display() -> str | None:
     return f"no login screen or session appeared within {DISPLAY_TIMEOUT} s"
 
 
+# Display managers whose login screen reads the software settings: Plasma
+# Login and GDM through their accounts' user managers, SDDM through
+# GreeterEnvironment, greetd through the login shell it starts the greeter in.
+SAFE_VIDEO_DISPLAY_MANAGERS = frozenset(
+    {"plasmalogin.service", "gdm.service", "sddm.service", "greetd.service"}
+)
+# Those whose login screen is a logind session. LXDM and SLiM open none until
+# someone logs in: theirs cannot be told from a black screen.
+WATCHED_DISPLAY_MANAGERS = SAFE_VIDEO_DISPLAY_MANAGERS | {"lightdm.service"}
+
+
 def display_check() -> int:
     """After the display manager starts: when no login screen nor session
     shows up, treat it as the black screen it is."""
+    if DISPLAY_MANAGER.resolve().name not in WATCHED_DISPLAY_MANAGERS:
+        return term.EXIT_OK
     cause = _wait_for_display()
     return term.EXIT_OK if cause is None else display_failed(cause)
 
@@ -212,21 +225,13 @@ def display_failed(cause: str = "the display manager failed") -> int:
     """The display did not come up, once per boot: where the display manager
     reads the software settings, start its login screen again drawn in
     software, the same for every GPU, with the driver left installed and
-    loaded (NVIDIA's console keeps its modules in use); elsewhere the NVIDIA
-    driver is blamed and nouveau takes the card."""
+    loaded (NVIDIA's console keeps its modules in use); under LightDM the
+    NVIDIA driver is blamed and nouveau takes the card."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     # display-check and display-failed may both fire: one at a time.
     with LOCK.open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         return _display_failed_locked(cause)
-
-
-# Display managers whose login screen reads the software settings: Plasma
-# Login and GDM through their accounts' user managers, SDDM through
-# GreeterEnvironment, greetd through the login shell it starts the greeter in.
-SAFE_VIDEO_DISPLAY_MANAGERS = frozenset(
-    {"plasmalogin.service", "gdm.service", "sddm.service", "greetd.service"}
-)
 
 
 def _display_failed_locked(cause: str) -> int:
@@ -246,8 +251,8 @@ def _display_failed_locked(cause: str) -> int:
         if _nouveau_first(cause):
             return term.EXIT_OK
         return _safe_video(cause)
-    # Other display managers do not read the software settings: there the
-    # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
+    # LightDM does not read the software settings: the NVIDIA driver alone is
+    # blamed there, and nouveau takes over once per boot.
     if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(pci.scan_pci()):
         return term.EXIT_OK
     return _nouveau_fallback(cause)
