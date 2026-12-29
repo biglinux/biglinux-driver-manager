@@ -139,12 +139,15 @@ class TestList(CategoryTest):
 class TestBrands(CategoryTest):
     """A long list is grouped by brand."""
 
-    def expanded(self) -> dict[str, bool]:
+    def brands(self) -> dict[str, Gtk.Expander]:
         return {
-            texts(widget.get_label_widget())[0].split()[0]: widget.get_expanded()
+            texts(widget.get_label_widget())[0].split()[0]: widget
             for widget in shown(self.page())
             if isinstance(widget, Gtk.Expander)
         }
+
+    def expanded(self) -> dict[str, bool]:
+        return {name: group.get_expanded() for name, group in self.brands().items()}
 
     def test_brand_with_suggestion_leads_and_opens(self):
         brother, epson = printers("brother", 15), printers("epson", 10)
@@ -157,9 +160,7 @@ class TestBrands(CategoryTest):
     def test_closed_brand_filled_when_opened(self):
         self.open_with(*printers("brother", 15), *printers("epson", 10), show_all=True)
         self.assertEqual(self.listed(), [])
-        [brother, _epson] = [
-            w for w in shown(self.page()) if isinstance(w, Gtk.Expander)
-        ]
+        brother = self.brands()["Brother"]
         self.assertIsNone(brother.get_child())
         brother.set_expanded(True)
         settle()
@@ -171,6 +172,42 @@ class TestBrands(CategoryTest):
         self.search("brother")
         self.assertEqual(len(self.listed()), 45)
         self.assertEqual(self.listed(), sorted(self.listed()))
+
+    def test_brand_closed_while_it_fills(self):
+        self.open_with(*printers("brother", 45), *printers("epson", 10), show_all=True)
+        brother = self.brands()["Brother"]
+        brother.set_expanded(True)
+        brother.set_expanded(False)
+        settle()
+        brother.set_expanded(True)
+        settle()
+        self.assertEqual(len(self.listed()), 45)
+
+    def test_new_list_keeps_brands_opened(self):
+        """The printers found on the network arrive while someone looks."""
+        self.open_with(*printers("brother", 15), *printers("epson", 10), show_all=True)
+        self.brands()["Epson"].set_expanded(True)
+        settle()
+        self.win._categories["printer"].show_found(self.found.database.printers)
+        settle()
+        self.assertEqual(self.expanded(), {"Brother": False, "Epson": True})
+
+    def test_rows_to_come_leave_the_place(self):
+        """GTK draws between the batches, while the list is still short."""
+        self.open_with(*printers("brother", 100), *printers("epson", 10), show_all=True)
+        self.brands()["Brother"].set_expanded(True)
+        settle()
+        button = buttons(self.page(), "Install")[80]
+        button.grab_focus()
+        settle()
+        view = button.get_ancestor(Gtk.ScrolledWindow).get_vadjustment()
+        place = view.get_value()
+        self.win._categories["printer"].show_found(self.found.database.printers)
+        self.win.get_frame_clock().emit("layout")
+        self.assertGreater(place, 0)
+        self.assertEqual(view.get_value(), place)
+        # GTK gives a removed control's focus to the first one of the page.
+        self.assertIsNone(self.win.get_focus())
 
     def test_a_brand_hides_its_unrelated_drivers(self):
         brother = printers("brother", 15)

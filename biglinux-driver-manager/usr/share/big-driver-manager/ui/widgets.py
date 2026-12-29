@@ -24,6 +24,11 @@ _ILLUSTRATIONS = Path(__file__).resolve().parent.parent / "assets" / "illustrati
 
 
 def clear_box(box: Gtk.Box) -> None:
+    root = box.get_root()
+    focus = root.get_focus() if root else None
+    if focus is not None and focus.is_ancestor(box):
+        # GTK would hand it to the page's first control and scroll there.
+        root.set_focus(None)
     while child := box.get_first_child():
         box.remove(child)
 

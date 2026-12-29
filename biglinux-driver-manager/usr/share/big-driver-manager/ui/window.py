@@ -1,12 +1,13 @@
 """The main window: the sidebar, the pages and the detection that fills them."""
 
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+from core import lts_kernels
 from core.constants import APP_NAME
 from core.logging_config import get_logger
 from core.network_printers import (
@@ -39,6 +40,17 @@ HOME = "home"
 _DRIVER_PAGES = {"video", *(category.id for category in CATEGORIES)}
 
 _logger = get_logger("Window")
+
+
+def _controls(widget: Gtk.Widget) -> Iterator[Gtk.Widget]:
+    """What the keyboard reaches in *widget*, each before what it holds."""
+    child = widget.get_first_child()
+    while child is not None:
+        if child.get_mapped() and child.is_sensitive():
+            if child.get_focusable() and not isinstance(child, Gtk.ScrolledWindow):
+                yield child
+            yield from _controls(child)
+        child = child.get_next_sibling()
 
 
 class MainWindow(Adw.ApplicationWindow):
@@ -349,6 +361,8 @@ class MainWindow(Adw.ApplicationWindow):
             GLib.idle_add(self._finish_detection, set(self._sidebar_buttons))
         else:
             GLib.idle_add(self._fill_first_pages, found)
+            # For the next detection: no page waits for the network.
+            lts_kernels.refresh()
 
     def _fill_first_pages(self, found: Detection) -> bool:
         """Home, kernel and video; the driver pages, slower to build, follow
@@ -445,7 +459,9 @@ class MainWindow(Adw.ApplicationWindow):
             page = self._categories["printer"]
             page.set_searching_network(False)
             if match_network_printers(found.database, printers):
+                self._note_page_focus()
                 page.show_found(found.database.printers)
+                self._queue_page_focus()
         return GLib.SOURCE_REMOVE
 
     # Keyboard focus across a refresh
@@ -469,13 +485,21 @@ class MainWindow(Adw.ApplicationWindow):
             self._refocus_page = True
 
     def _queue_page_focus(self, *_args) -> None:
+        def on_frame(*_args) -> bool:
+            GLib.idle_add(self._restore_page_focus)
+            return GLib.SOURCE_REMOVE
+
+        def wait_for_layout() -> bool:
+            self.add_tick_callback(on_frame)
+            return GLib.SOURCE_REMOVE
+
         if self._refocus_page:
-            # After the layout: the page's new controls have no place before it.
-            GLib.idle_add(self._restore_page_focus, priority=GLib.PRIORITY_LOW)
+            # After the last batch of rows and the layout that gives them a place.
+            GLib.idle_add(wait_for_layout, priority=GLib.PRIORITY_LOW)
 
     def _restore_page_focus(self) -> bool:
-        """Put the focus a refresh took from the page back in it, once no
-        dialog holds it: a closed one does until its animation ends."""
+        """Put the focus a refresh took from the page on a control in view,
+        once no dialog holds it: a closed one does until its animation ends."""
         focus = self.get_focus()
         in_dialog = self.get_visible_dialog() is not None or (
             focus is not None and focus.get_ancestor(Adw.Dialog) is not None
@@ -483,11 +507,14 @@ class MainWindow(Adw.ApplicationWindow):
         if not self._refocus_page or self._detecting or in_dialog:
             return GLib.SOURCE_REMOVE
         self._refocus_page = False
-        if self.focus_lost() and not self._page_state.child_focus(
-            Gtk.DirectionType.TAB_FORWARD
-        ):
+        if self.focus_lost():
             page = self._pages.get_visible_child_name()
-            self._sidebar_buttons[page].grab_focus()
+            control = self._sidebar_buttons[page]
+            for control in _controls(self._page_state):
+                _placed, bounds = control.compute_bounds(self._page_state)
+                if bounds.get_y() >= 0:
+                    break
+            control.grab_focus()
         return GLib.SOURCE_REMOVE
 
     # Installations asked for on the command line

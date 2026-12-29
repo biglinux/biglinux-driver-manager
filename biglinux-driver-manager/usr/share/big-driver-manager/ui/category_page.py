@@ -133,6 +133,10 @@ class CategoryPage(BasePage):
         self._category = category
         self._items: list[DriverEntry] = []
         self._show_all = False
+        # The brands someone opened or closed, which a new list keeps.
+        self._opened: dict[str, bool] = {}
+        # Counts the lists shown: rows still to come stop with theirs.
+        self._list_number = 0
 
         self.append(heading(category.title, "title-2"))
         self.append(note(f"{category.description} {category.advice}".strip()))
@@ -240,6 +244,11 @@ class CategoryPage(BasePage):
         ]
 
     def _rebuild(self) -> None:
+        self._list_number += 1
+        # As tall as it was until the last batch of rows, after which this runs:
+        # shorter in between, the page would lose the place it was read at.
+        self._list.set_size_request(-1, self._list.get_height())
+        GLib.idle_add(self._list.set_size_request, -1, -1, priority=GLib.PRIORITY_LOW)
         clear_box(self._list)
         shown = self._selected()
         searching = bool(self._search.get_visible() and self._search.get_text().strip())
@@ -320,9 +329,13 @@ class CategoryPage(BasePage):
                 group.set_child(self._rows(items))
 
         group.connect("notify::expanded", fill)
-        group.set_expanded(
-            searching or any(_is_suggested(i) or i.installed for i in items)
-        )
+        needed = any(_is_suggested(i) or i.installed for i in items)
+        group.set_expanded(searching or self._opened.get(brand, needed))
+        if not searching:
+            group.connect(
+                "notify::expanded",
+                lambda *_args: self._opened.update({brand: group.get_expanded()}),
+            )
         return group
 
     def _rows(self, items: list[DriverEntry]) -> Gtk.Box:
@@ -330,13 +343,13 @@ class CategoryPage(BasePage):
         a search of the printers can find hundreds."""
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         batches = batched(items, _ROWS_AT_ONCE)
+        shown_with = self._list_number
 
         def append_batch() -> bool:
             batch = next(batches, ())
             for item in batch:
                 rows.append(self._row(item))
-            # Without a root, another list took the place of this one.
-            return bool(batch) and rows.get_root() is not None
+            return bool(batch) and shown_with == self._list_number
 
         append_batch()
         GLib.idle_add(append_batch)

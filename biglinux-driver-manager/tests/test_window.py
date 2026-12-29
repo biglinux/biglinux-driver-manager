@@ -17,6 +17,7 @@ from screen import (
     press,
     press_key,
     settle,
+    shown,
     texts,
     until,
 )
@@ -176,6 +177,42 @@ class TestFocus(WindowTest):
             with self.subTest(type(found).__name__):
                 self.assertTrue(focus.is_ancestor(self.page()))
                 self.assertNotIsInstance(focus, Gtk.ScrolledWindow)
+
+    def test_refresh_keeps_the_place_read(self):
+        database = make_database(
+            *(make_item(f"driver{number}") for number in range(100)),
+            *(
+                make_item(f"{brand}-{number}", PeripheralEntry)
+                for brand in ("epson", "brother")
+                for number in range(100)
+            ),
+        )
+        for page in ("wifi", "printer"):
+            self.open(page, database=database)
+            self.win.activate_action("win.show-all")
+            settle()
+            if page == "printer":
+                next(w for w in shown(self.page()) if isinstance(w, Gtk.Expander)).emit(
+                    "activate"
+                )
+                settle()
+            view = self.win._pages.get_visible_child().get_vadjustment()
+            for focused in (page, "sidebar"):
+                buttons(self.page(), "Install")[60].grab_focus()
+                settle()
+                place = view.get_value()
+                if focused == "sidebar":
+                    self.win._sidebar_buttons[page].grab_focus()
+                self.win._refocus_page = False
+                detections = self.detections
+                self.win._start_detection()
+                self.detected(detections + 1)
+                with self.subTest(page, focused=focused):
+                    self.assertGreater(place, 0)
+                    self.assertEqual(view.get_value(), place)
+                    self.assertEqual(
+                        self.win.get_focus().is_ancestor(self.page()), focused == page
+                    )
 
     def test_refresh_respects_a_moved_focus(self):
         self.open("kernel", kernels=[make_kernel("linux612"), self.OFFERED])

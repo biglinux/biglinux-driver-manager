@@ -171,6 +171,7 @@ class WindowTest(unittest.TestCase):
         for stub in (
             patch.object(window, "detect", self._detect),
             patch.object(window, "detect_network_printers", return_value=[]),
+            patch.object(window.lts_kernels, "refresh"),
             patch.object(pamac_window, "apply", self._apply),
             patch.object(
                 secureboot, "current_state", return_value=secureboot.UNAVAILABLE
