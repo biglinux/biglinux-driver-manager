@@ -20,7 +20,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.kernel_manager import KernelInstallPlan, KernelManager, RunningKernel
 from gi.repository import Adw, GLib, Gtk
-from utils.accessibility import animations_enabled
 from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
@@ -627,11 +626,6 @@ class KernelSection(BaseSection):
         )
 
         revealer = Gtk.Revealer()
-        if animations_enabled():
-            revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
-        else:
-            revealer.set_transition_type(Gtk.RevealerTransitionType.NONE)
-        revealer.set_reveal_child(False)
         revealer.set_child(rows_box)
 
         def _on_rt_toggle(

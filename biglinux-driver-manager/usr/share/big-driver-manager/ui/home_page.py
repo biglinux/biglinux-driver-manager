@@ -15,7 +15,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
 from gi.repository import GLib, Gtk
-from utils.accessibility import animations_enabled
 from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
@@ -241,13 +240,6 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         self._rec_inner.append(self._rec_toggle_btn)
 
         self._rec_revealer = Gtk.Revealer()
-        if animations_enabled():
-            self._rec_revealer.set_transition_type(
-                Gtk.RevealerTransitionType.SLIDE_DOWN
-            )
-        else:
-            self._rec_revealer.set_transition_type(Gtk.RevealerTransitionType.NONE)
-        self._rec_revealer.set_reveal_child(False)
         self._rec_installed_box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL, spacing=4
         )
