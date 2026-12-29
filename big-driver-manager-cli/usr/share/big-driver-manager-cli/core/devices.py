@@ -1,6 +1,7 @@
 """The devices of this computer as sysfs lists them, with the driver each one
 uses, its wired links and the firmware the kernel asked for in vain."""
 
+import functools
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -104,6 +105,7 @@ def _sdio_devices(bus: Path) -> Iterator[Device]:
         yield Device("sdio", f"{vendor}:{product}", _bound_driver(folder), folder.name)
 
 
+@functools.cache  # A command for each, and many packages can be for one device.
 def device_name(device: Device) -> str:
     """The product, as lspci or lsusb names it; "" for an SDIO device, which
     has no such list."""

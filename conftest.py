@@ -117,10 +117,11 @@ def _install_stubs(directory: Path) -> None:
 @pytest.fixture(autouse=True)
 def _fresh_process_state():
     """What the program keeps for the life of its process, new for each test."""
-    from core import pacman
+    from core import devices, pacman
     from core.constants import APP_NAME
 
     pacman.shared_lists.cache_clear()
+    devices.device_name.cache_clear()
     logger = logging.getLogger(APP_NAME)
     logger.handlers.clear()
     logger.propagate = True

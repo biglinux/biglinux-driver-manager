@@ -150,6 +150,7 @@ class TestCommands(unittest.TestCase):
                 self.subTest(output),
                 patch.object(devices, "optional_output", return_value=output),
             ):
+                devices.device_name.cache_clear()
                 self.assertEqual(devices.device_name(device), name)
 
     def test_a_tool_that_fails_answers_nothing(self):

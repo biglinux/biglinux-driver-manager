@@ -46,9 +46,7 @@ class TestList(unittest.TestCase):
             sorted(drivers),
             ["video-nvidia", "video-nvidia-470xx", "video-nvidia-580xx"],
         )
-        self.assertTrue(
-            all(d.is_nvidia and not d.free_driver for d in drivers.values())
-        )
+        self.assertTrue(all(d.is_nvidia for d in drivers.values()))
 
     def test_recommended_and_compatible_follow_nvidia_data(self):
         ada = by_name(list_video_drivers([INTEL, ADA], CHIPS, set(), None))
@@ -87,7 +85,7 @@ class TestList(unittest.TestCase):
         )
         [vm] = drivers
         self.assertEqual(vm.name, gpu_drivers.VM_DRIVER)
-        self.assertTrue(vm.installed and vm.free_driver and not vm.is_nvidia)
+        self.assertTrue(vm.installed and not vm.is_nvidia)
         self.assertEqual(vm.packages, ("virtualbox-guest-utils",))
 
 

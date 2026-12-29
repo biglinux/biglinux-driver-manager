@@ -34,7 +34,6 @@ from core.subprocess_env import CommandError
 _logger = get_logger("GpuDrivers")
 
 VM_DRIVER = "video-virtualmachine"
-_PRIORITY = {"current": 3, "580xx": 2, "470xx": 1}
 
 
 def driver_name(branch: str) -> str:
@@ -48,9 +47,6 @@ class VideoDriver:
 
     name: str
     version: str = ""
-    free_driver: bool = False
-    info: str = ""
-    priority: int = 0
     installed: bool = False
     compatible: bool = False
     recommended: bool = False
@@ -90,15 +86,10 @@ def list_video_drivers(
         versions = versions or {}
         for branch_name, branch in nvidia_branches.BRANCHES.items():
             utils = branch.utils[0]
-            info = _("NVIDIA proprietary driver")
-            if not branch.wayland:
-                info = _("NVIDIA proprietary driver, X11 only")
             drivers.append(
                 VideoDriver(
                     name=driver_name(branch_name),
                     version=versions.get(utils, ""),
-                    info=info,
-                    priority=_PRIORITY[branch_name],
                     installed=utils in installed,
                     compatible=branch_name in choice.compatible,
                     recommended=branch_name == choice.branch,
@@ -114,8 +105,6 @@ def list_video_drivers(
         drivers.append(
             VideoDriver(
                 name=VM_DRIVER,
-                free_driver=True,
-                info=_("Virtual machine guest tools"),
                 installed=all(p in installed for p in packages),
                 compatible=True,
                 recommended=True,

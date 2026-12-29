@@ -145,14 +145,24 @@ def module(name: str, *usb_ids: str) -> DriverModule:
     )
 
 
-def peripheral(name: str, *, ids=(), vendors=()) -> PeripheralEntry:
+def peripheral(name: str, *, ids=(), vendors=(), category="printer") -> PeripheralEntry:
     return PeripheralEntry(
         name=name,
-        category="printer",
+        category=category,
         description="",
         package=name,
         usb_ids=frozenset(ids),
         usb_vendors=frozenset(vendors),
+    )
+
+
+def firmware(name: str) -> FirmwareEntry:
+    return FirmwareEntry(
+        name=name,
+        category="wifi",
+        description="",
+        package=name,
+        files=frozenset({f"/usr/lib/firmware/{name}.fw"}),
     )
 
 
@@ -209,18 +219,8 @@ class TestMatching(unittest.TestCase):
                 self.assertEqual(entry.detected_device_name, name)
 
     def test_firmware_is_found_by_the_file_the_kernel_missed(self):
-        firmware = [
-            FirmwareEntry(
-                name=name,
-                category="wifi",
-                description="",
-                package=name,
-                files=frozenset({f"/usr/lib/firmware/{name}.fw"}),
-            )
-            for name in ("a", "b")
-        ]
         database = mark(
-            DriverDatabase(firmware=firmware),
+            DriverDatabase(firmware=[firmware("a"), firmware("b")]),
             missing_firmware={"/usr/lib/firmware/a.fw"},
         )
         self.assertEqual([f.detected for f in database.firmware], [True, False])
@@ -245,3 +245,58 @@ class TestMatching(unittest.TestCase):
                     [(p.detected, p.detected_device_name) for p in database.printers],
                     [brand, model],
                 )
+
+
+class TestSuggestions(unittest.TestCase):
+    IDLE = Device("usb", "0bda:c811")
+    DATABASE = DriverDatabase(
+        modules=[module("exact", "0bda:c811"), module("generic", "0bda:c811")],
+        firmware=[firmware("b43")],
+        printers=[peripheral("print", ids=["04f9:2"], vendors=["04f9"])],
+        scanners=[peripheral("scan", ids=["04f9:2"], category="scanner")],
+    )
+
+    def suggested(self, *devices, missing_firmware=(), installed=()):
+        with patch.object(driver_matching, "device_name", lambda d: f"name of {d.id}"):
+            found = driver_matching.suggestions(
+                self.DATABASE, list(devices), set(missing_firmware), installed
+            )
+        return [(s.key, s.device_name, s.entry.package) for s in found]
+
+    def test_one_package_for_a_device(self):
+        # Two of the same adapter need it once.
+        self.assertEqual(
+            self.suggested(self.IDLE, Device("usb", "0bda:c811", slot="2-1")),
+            [("0BDA:C811", "name of 0bda:c811", "exact")],
+        )
+
+    def test_none_for_what_works_or_was_served(self):
+        for name, device, installed in (
+            ("driven by the kernel", Device("usb", "0bda:c811", "rtw88"), ()),
+            ("served by another package", self.IDLE, {"generic"}),
+            ("on another bus", Device("pci", "0bda:c811"), ()),
+            ("of the brand alone", Device("usb", "04f9:3"), ()),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.suggested(device, installed=installed), [])
+
+    def test_an_all_in_one_needs_a_driver_for_each_use(self):
+        # The kernel's usblp drives the printer's port, not the printer.
+        device = Device("usb", "04f9:2", "usblp")
+        name = "name of 04f9:2"
+        self.assertEqual(
+            self.suggested(device),
+            [("04F9:2", name, "print"), ("04F9:2", name, "scan")],
+        )
+        self.assertEqual(
+            self.suggested(device, installed={"print"}), [("04F9:2", name, "scan")]
+        )
+
+    def test_missing_firmware(self):
+        missing = {"/usr/lib/firmware/b43.fw"}
+        self.assertEqual(
+            self.suggested(missing_firmware=missing), [("fw:b43", "", "b43")]
+        )
+        self.assertEqual(
+            self.suggested(missing_firmware=missing, installed={"b43"}), []
+        )
