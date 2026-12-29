@@ -17,9 +17,8 @@ def notice(problem: list[str], live: bool = False, dialog: bool = False) -> str:
         bin_dir, shown = Path(t) / "bin", Path(t) / "shown"
         bin_dir.mkdir()
         record = f'#!/bin/sh\nprintf "%s\\n" "$@" >> {shown}\n'
-        for name in ("notify-send", "python3"):
-            (bin_dir / name).write_text(record)
-            (bin_dir / name).chmod(0o755)
+        (bin_dir / "notify-send").write_text(record)
+        (bin_dir / "notify-send").chmod(0o755)
         cli = bin_dir / "big-driver-manager-cli"
         cli.write_text("#!/bin/sh\n" + "".join(f"echo '{line}'\n" for line in problem))
         cli.chmod(0o755)
@@ -28,7 +27,9 @@ def notice(problem: list[str], live: bool = False, dialog: bool = False) -> str:
             (Path(t) / "nvidia-fallback").write_text("reason\n")
         dialog_path = Path(t) / "video-problem-dialog.py"
         if dialog:
-            dialog_path.touch()
+            dialog_path.write_text(
+                f"import pathlib, sys; pathlib.Path({str(shown)!r}).write_text(sys.argv[1])"
+            )
         env = os.environ | {
             "PATH": f"{bin_dir}:/usr/bin",
             "BIG_DRIVER_MANAGER_LIVE": str(Path(t) / "livefs-pkgs.txt"),
@@ -55,8 +56,7 @@ class TestVideoNotice(unittest.TestCase):
         self.assertIn("NVIDIA driver did not start\nVersions differ.", shown)
 
     def test_dialog_explains_when_installed(self):
-        shown = notice(MISMATCH, dialog=True).splitlines()
-        self.assertEqual(shown[-1], "nvidia-version-mismatch")
+        self.assertEqual(notice(MISMATCH, dialog=True), "nvidia-version-mismatch")
 
     def test_working_video_says_nothing(self):
         self.assertEqual(notice([]), "")
