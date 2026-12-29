@@ -5,123 +5,55 @@ This module defines the main application class for the Big Driver Manager.
 """
 
 import json
-import os
-from typing import ClassVar
+from pathlib import Path
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.constants import (
-    APP_ID,
-    APP_NAME,
-    CONFIG_DIR,
-    SETTINGS_FILE,
-)
+from core.constants import APP_ID, APP_NAME, SETTINGS_FILE
 from core.logging_config import get_logger, init_app_logging
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 from utils.i18n import _
 from utils.state_file import replace_file
-from utils.style_manager import StyleManager
-from utils.ui_constants import (
-    WINDOW_DEFAULT_HEIGHT,
-    WINDOW_DEFAULT_WIDTH,
-    WINDOW_MIN_HEIGHT,
-    WINDOW_MIN_WIDTH,
-)
+from utils.style_manager import load_styles
+from utils.ui_constants import WINDOW_DEFAULT_HEIGHT, WINDOW_DEFAULT_WIDTH
 
 from ui.window import KernelManagerWindow
 
 
 class SettingsManager:
-    """Settings manager for the Big Driver Manager application."""
+    """The window's size and state, kept from one launch to the next."""
 
-    _INT_SETTINGS: ClassVar = {
-        "window_width": (WINDOW_MIN_WIDTH, 7680),
-        "window_height": (WINDOW_MIN_HEIGHT, 4320),
-    }
-    _BOOL_SETTINGS: ClassVar = {"window_maximized"}
-
-    def __init__(self):
-        """Initialize the settings manager."""
-        self.settings_file = SETTINGS_FILE
+    def __init__(self) -> None:
         self._logger = get_logger("SettingsManager")
-        os.makedirs(CONFIG_DIR, exist_ok=True)
         self._settings = self._load_settings()
 
-    def _sanitize_settings(self, data: object) -> dict:
-        """Return validated known settings while preserving unknown keys."""
-        if not isinstance(data, dict):
-            self._logger.warning(
-                "Ignoring invalid settings payload of type %s", type(data)
-            )
-            return {}
-
-        sanitized = {
-            key: value
-            for key, value in data.items()
-            if key not in self._INT_SETTINGS and key not in self._BOOL_SETTINGS
-        }
-        for key, (minimum, maximum) in self._INT_SETTINGS.items():
-            if key not in data:
-                continue
-            value = data[key]
-            if type(value) is not int:
-                self._logger.warning("Ignoring non-integer setting %s=%r", key, value)
-                continue
-            if not minimum <= value <= maximum:
-                self._logger.warning(
-                    "Ignoring out-of-range setting %s=%r (expected %d-%d)",
-                    key,
-                    value,
-                    minimum,
-                    maximum,
-                )
-                continue
-            sanitized[key] = value
-
-        for key in self._BOOL_SETTINGS:
-            if key not in data:
-                continue
-            value = data[key]
-            if isinstance(value, bool):
-                sanitized[key] = value
-            else:
-                self._logger.warning("Ignoring non-boolean setting %s=%r", key, value)
-
-        return sanitized
-
     def _load_settings(self) -> dict:
-        """Load settings from file."""
-        if os.path.exists(self.settings_file):
-            try:
-                with open(self.settings_file, "r", encoding="utf-8") as f:
-                    return self._sanitize_settings(json.load(f))
-            except (OSError, ValueError, TypeError) as e:
-                self._logger.error("Error loading settings: %s", e)
-        return {}
-
-    def _save_settings(self) -> bool:
-        """Replace the settings file; False when it could not be written."""
-        sanitized = self._sanitize_settings(self._settings)
-        self._settings = sanitized
         try:
-            replace_file(
-                self.settings_file, json.dumps(sanitized, indent=2, ensure_ascii=False)
-            )
-            return True
-        except (OSError, ValueError, TypeError) as e:
-            self._logger.error("Error saving settings: %s", e)
-            return False
+            with open(SETTINGS_FILE, encoding="utf-8") as handle:
+                settings = json.load(handle)
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError) as error:
+            self._logger.error("Settings not read: %s", error)
+            return {}
+        if not isinstance(settings, dict):
+            self._logger.error("Settings not read: %s holds no object", SETTINGS_FILE)
+            return {}
+        return settings
 
     def get(self, key: str, default=None):
         """Get a setting value."""
         return self._settings.get(key, default)
 
-    def update(self, **values) -> bool:
+    def update(self, **values) -> None:
         """Store *values* and save them in one write."""
         self._settings.update(values)
-        return self._save_settings()
+        try:
+            replace_file(SETTINGS_FILE, json.dumps(self._settings, indent=2))
+        except OSError as error:
+            self._logger.error("Settings not saved: %s", error)
 
 
 class KernelManagerApplication(Adw.Application):
@@ -132,6 +64,7 @@ class KernelManagerApplication(Adw.Application):
         super().__init__(
             application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE
         )
+        self.connect("startup", self._on_startup)
         self.connect("activate", self.on_activate)
         self.connect("command-line", self._on_command_line)
         self.add_main_option(
@@ -158,18 +91,12 @@ class KernelManagerApplication(Adw.Application):
         # Initialize settings manager
         self.settings_manager = SettingsManager()
 
-        # Load custom CSS via singleton StyleManager
-        style_mgr = StyleManager.get_default()
-        if not style_mgr.load_styles():
-            self._logger.warning("Failed to load application CSS")
-
-        # Register custom icon search path
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        icons_path = os.path.join(base_dir, "assets", "icons")
-        display = Gdk.Display.get_default()
-        if display:
-            icon_theme = Gtk.IconTheme.get_for_display(display)
-            icon_theme.add_search_path(icons_path)
+    def _on_startup(self, _app) -> None:
+        load_styles()
+        icons = Path(__file__).resolve().parent.parent / "assets" / "icons"
+        Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(
+            str(icons)
+        )
 
     def on_activate(self, app) -> None:
         """

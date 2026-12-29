@@ -29,7 +29,7 @@ from ui.progress_dialog import ProgressDialog
 from utils.i18n import _
 from utils.session_launch import open_driver_manager
 from utils.state_file import add_ignored, read_ignored
-from utils.style_manager import StyleManager
+from utils.style_manager import load_styles
 
 # The main window's ID, so the dock shows the Driver Manager's icon.
 _APP_ID = "br.com.biglinux.drivermanager"
@@ -349,7 +349,7 @@ def main() -> None:
     if sys.argv[1] in read_ignored(_IGNORED_FILE):
         return
     app = Adw.Application(application_id=_APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
-    app.connect("startup", lambda _app: StyleManager.get_default().load_styles())
+    app.connect("startup", lambda _app: load_styles())
     app.connect("activate", lambda a: VideoProblemWindow(a, sys.argv[1]).present())
     app.run([])
 

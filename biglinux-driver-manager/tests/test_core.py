@@ -28,6 +28,8 @@ from gi_fakes import install_fake_gi
 # The dialog tests build ProgressDialog without GTK, as the whole suite does.
 install_fake_gi()
 
+from core.constants import APP_NAME
+
 
 class TestGetActiveDriver(unittest.TestCase):
     def test_variant_in_use(self):
@@ -305,14 +307,9 @@ class TestSettingsManager(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self._tmpdir = tmp.name
         self._settings_file = os.path.join(self._tmpdir, "settings.json")
-        self._patch_dir = patch("ui.application.CONFIG_DIR", self._tmpdir)
-        self._patch_file = patch("ui.application.SETTINGS_FILE", self._settings_file)
-        self._patch_dir.start()
-        self._patch_file.start()
-
-    def tearDown(self):
-        self._patch_file.stop()
-        self._patch_dir.stop()
+        settings_file = patch("ui.application.SETTINGS_FILE", self._settings_file)
+        settings_file.start()
+        self.addCleanup(settings_file.stop)
 
     def _make_manager(self):
         from ui.application import SettingsManager
@@ -320,9 +317,7 @@ class TestSettingsManager(unittest.TestCase):
         return SettingsManager()
 
     def test_save_and_load(self):
-        mgr = self._make_manager()
-        mgr._settings["show_warning"] = False
-        mgr._save_settings()
+        self._make_manager().update(show_warning=False)
 
         mgr2 = self._make_manager()
         self.assertFalse(mgr2.get("show_warning"))
@@ -340,8 +335,7 @@ class TestSettingsManager(unittest.TestCase):
 
     def test_set_persists(self):
         mgr = self._make_manager()
-        result = mgr.update(theme="dark")
-        self.assertTrue(result)
+        mgr.update(theme="dark")
 
         mgr2 = self._make_manager()
         self.assertEqual(mgr2.get("theme"), "dark")
@@ -356,12 +350,10 @@ class TestSettingsManager(unittest.TestCase):
             patch("os.replace", wraps=os.replace) as replace,  # noqa: TID251 - observes the owner's replace
             patch("os.fsync", side_effect=AssertionError("fsync")),
         ):
-            self.assertTrue(
-                mgr.update(
-                    window_width=WINDOW_MIN_WIDTH,
-                    window_height=WINDOW_MIN_HEIGHT,
-                    window_maximized=False,
-                )
+            mgr.update(
+                window_width=WINDOW_MIN_WIDTH,
+                window_height=WINDOW_MIN_HEIGHT,
+                window_maximized=False,
             )
         replace.assert_called_once()
         restored = self._make_manager()
@@ -369,30 +361,34 @@ class TestSettingsManager(unittest.TestCase):
         self.assertEqual(restored.get("window_height"), WINDOW_MIN_HEIGHT)
 
     def test_load_corrupted_file(self):
-        with open(self._settings_file, "w") as f:
-            f.write("{invalid json")
+        for damaged in ("{invalid json", '["window_width"]', ""):
+            with self.subTest(damaged=damaged):
+                with open(self._settings_file, "w", encoding="utf-8") as f:
+                    f.write(damaged)
+                with self.assertLogs(APP_NAME, "ERROR") as log:
+                    mgr = self._make_manager()
+                self.assertIn("not read", log.output[0])
+                self.assertEqual(mgr.get("window_width", 1280), 1280)
 
-        mgr = self._make_manager()
-        self.assertEqual(mgr._settings, {})
-
-    def test_load_invalid_values_is_sanitized(self):
-        with open(self._settings_file, "w", encoding="utf-8") as f:
-            f.write(
-                '{"window_width": "wide", "window_height": 999999, "window_maximized": "yes"}'
-            )
-
-        mgr = self._make_manager()
-        self.assertEqual(mgr._settings, {})
+    def test_unwritable_directory_costs_only_the_saving(self):
+        """Guards: recovery: the program did not open when its settings
+        directory could not be created."""
+        with open(self._settings_file, "w", encoding="utf-8"):
+            pass
+        with patch(
+            "ui.application.SETTINGS_FILE", f"{self._settings_file}/new/settings.json"
+        ):
+            with self.assertLogs(APP_NAME, "ERROR"):
+                mgr = self._make_manager()
+            with self.assertLogs(APP_NAME, "ERROR") as log:
+                mgr.update(window_width=900)
+        self.assertIn("not saved", log.output[0])
+        self.assertEqual(mgr.get("window_width"), 900)
 
     def test_save_uses_atomic_replace_without_leftover_temp_files(self):
         mgr = self._make_manager()
-        mgr._settings = {
-            "window_width": 1200,
-            "window_height": 800,
-            "window_maximized": True,
-        }
+        mgr.update(window_width=1200, window_height=800, window_maximized=True)
 
-        self.assertTrue(mgr._save_settings())
         temp_files = [
             name
             for name in os.listdir(self._tmpdir)

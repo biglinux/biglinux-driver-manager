@@ -92,17 +92,11 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
 
     def test_style_manager_base_section_and_progress_dialog(self):
         style_mod = importlib.import_module("utils.style_manager")
-        style_mod.StyleManager._instance = None
-        style_mod.StyleManager._provider = None
-
-        manager = style_mod.StyleManager.get_default()
-        self.assertTrue(manager.load_styles())
-        self.assertTrue(manager.reload_styles())
-        manager.unload_styles()
-        self.assertIsNone(style_mod.StyleManager._provider)
-
-        with patch.object(style_mod.Gdk.Display, "get_default", return_value=None):
-            self.assertFalse(manager.load_styles())
+        with patch.object(
+            style_mod.Gtk.StyleContext, "add_provider_for_display"
+        ) as applied:
+            style_mod.load_styles()
+        self.assertTrue(Path(applied.call_args.args[1]._loaded_path).is_file())
 
         base_page = importlib.import_module("ui.base_page")
         section = base_page.BaseSection()
@@ -645,42 +639,25 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         app_mod = importlib.import_module("ui.application")
         with (
             tempfile.TemporaryDirectory() as tmpdir,
-            patch.object(app_mod, "CONFIG_DIR", tmpdir),
             patch.object(
                 app_mod, "SETTINGS_FILE", os.path.join(tmpdir, "settings.json")
             ),
         ):
-            settings = app_mod.SettingsManager()
-            self.assertEqual(
-                settings._sanitize_settings(
-                    {
-                        "window_width": 1200,
-                        "window_height": 800,
-                        "window_maximized": True,
-                        "custom": "x",
-                        "bad_int": "oops",
-                    }
-                )["custom"],
-                "x",
-            )
-            self.assertTrue(settings.update(window_width=1280))
+            app_mod.SettingsManager().update(window_width=1280)
             self.assertEqual(app_mod.SettingsManager().get("window_width"), 1280)
 
-        fake_style = SimpleNamespace(load_styles=lambda: True)
         fake_window = MagicMock()
         fake_window.is_maximized.return_value = False
         fake_window.get_width.return_value = 1024
         fake_window.get_height.return_value = 768
         with (
-            patch.object(app_mod.StyleManager, "get_default", return_value=fake_style),
-            patch.object(
-                app_mod.Gdk.Display,
-                "get_default",
-                return_value=app_mod.Gdk.Display.get_default(),
-            ),
+            patch.object(app_mod, "load_styles") as load_styles,
             patch.object(app_mod, "KernelManagerWindow", return_value=fake_window),
         ):
             app_instance = app_mod.KernelManagerApplication()
+            load_styles.assert_not_called()  # a second launch never needs them
+            app_instance._emit("startup")
+            load_styles.assert_called_once()
             app_instance.settings_manager = MagicMock()
             app_instance.settings_manager.get.side_effect = lambda key, default=None: {
                 "window_width": 900,
