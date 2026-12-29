@@ -329,14 +329,10 @@ class TestAsProcess(unittest.TestCase):
     """The installed script, run the way pkexec runs it."""
 
     def _run(self, *args):
-        env = dict(
-            os.environ, BDM_CLI_DIR=str(REPO_ROOT / "usr/share/big-driver-manager-cli")
-        )
         return subprocess.run(
             [sys.executable, "-I", str(CLI), *args],
             capture_output=True,
             text=True,
-            env=env,
             check=False,
         )
 

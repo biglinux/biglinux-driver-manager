@@ -20,11 +20,9 @@ sys.path.insert(
     os.path.join(os.path.dirname(__file__), "..", "usr", "share", "big-driver-manager"),
 )
 
-# The driver data moved to big-driver-manager-cli (installed, the sibling
-# clone, or $BDM_CLI_DIR); conftest put core_path on the path.
 import core_path
 
-_ASSETS = core_path.core_dir() / "assets"
+_ASSETS = core_path.CORE_DIR / "assets"
 _APP_DIR = Path(__file__).resolve().parent.parent / "usr/share/big-driver-manager"
 assert (_ASSETS / "device-ids").is_dir(), _ASSETS
 

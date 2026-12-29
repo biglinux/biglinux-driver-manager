@@ -23,7 +23,6 @@ check() { if eval "$1"; then ok "$2"; else bad "$2"; fi; touch /tmp/.mark; }
 touch /tmp/.mark
 
 pacman -Syu --noconfirm --needed python pciutils usbutils fakeroot >/dev/null 2>&1 || { echo "deps failed"; exit 2; }
-export BDM_CLI_DIR=/src/usr/share/big-driver-manager-cli
 export BDM_SUPPORTED_GPUS=/nvda/supported-gpus.json
 # ast-grep-ignore: shell-predictable-tmp-path - a throwaway container, no other user can plant files there
 export BDM_SYS_ROOT=/tmp/sys BDM_TEST=1

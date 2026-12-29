@@ -249,13 +249,6 @@ class TestEnvironmentAsRoot(unittest.TestCase):
         text = (SHARE / "core/gpu.py").read_text()
         self.assertIn('_TESTING = os.environ.get("BDM_TEST") == "1"', text)
 
-    def test_code_and_locale_overrides_are_not_honoured_as_root(self):
-        cli = (SHARE.parent.parent / "bin/big-driver-manager-cli").read_text()
-        self.assertIn(
-            'os.environ.get("BDM_CLI_DIR") if os.geteuid() != 0 else None', cli
-        )
-        self.assertIn("if os.geteuid() != 0:", (SHARE / "core/i18n.py").read_text())
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,19 +16,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-_HERE = Path(__file__).resolve().parent
-# BDM_CLI_DIR picks the code this program runs: never honoured as root, where
-# a kept environment (sudo -E) would make it run someone else's code.
-for _candidate in (
-    os.environ.get("BDM_CLI_DIR") if os.geteuid() != 0 else None,
-    "/usr/share/big-driver-manager-cli",
-    str(_HERE.parent / "share" / "big-driver-manager-cli"),
-):
-    if _candidate and (Path(_candidate) / "core").is_dir():
-        sys.path.insert(0, _candidate)
-        break
-else:
-    sys.exit("big-driver-manager-cli: installation directory not found")
+# The core of this same tree: a checkout never runs the installed one.
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "share/big-driver-manager-cli")
+)
 
 from core import gpu_cli, kernel_cli, mesa_cli, term
 from core.constants import APP_NAME, APP_VERSION

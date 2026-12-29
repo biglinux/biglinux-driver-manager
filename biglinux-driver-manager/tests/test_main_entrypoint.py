@@ -36,19 +36,12 @@ class TestMainEntrypoint(unittest.TestCase):
 
 
 class TestCorePath(unittest.TestCase):
-    def test_root_ignores_the_core_override(self):
-        """Guards: security refusal: a kept environment (sudo -E) must not
-        make root import a user's code."""
+    def test_checkout_runs_its_own_core(self):
         import core_path
 
-        with patch.dict(os.environ, {"BDM_CLI_DIR": "/home/user/core"}):
-            for uid, read in ((1000, True), (0, False)):
-                with (
-                    self.subTest(uid=uid),
-                    patch.object(core_path.os, "geteuid", return_value=uid),
-                ):
-                    found = Path("/home/user/core") in core_path._candidates()
-                    self.assertEqual(found, read)
+        checkout = Path(__file__).resolve().parents[2]
+        self.assertTrue((core_path.CORE_DIR / "core").is_dir())
+        self.assertTrue(core_path.CORE_DIR.is_relative_to(checkout))
 
 
 if __name__ == "__main__":

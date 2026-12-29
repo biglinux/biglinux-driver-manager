@@ -27,15 +27,6 @@ import pytest
 # from the environment when the core is imported.
 os.environ["LANGUAGE"] = "C"
 
-# The programs prefer $BDM_CLI_DIR to the installed core.
-os.environ.setdefault(
-    "BDM_CLI_DIR",
-    str(
-        Path(__file__).resolve().parent
-        / "big-driver-manager-cli/usr/share/big-driver-manager-cli"
-    ),
-)
-
 _BLOCKED = frozenset(
     {
         "pkexec",
