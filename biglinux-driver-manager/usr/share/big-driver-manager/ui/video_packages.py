@@ -109,7 +109,7 @@ PURPOSES = (
             ),
             VideoPackage(
                 "libva-intel-driver",
-                _("VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"),
+                _("VAAPI for older Intel (up to Haswell / Gen 7)"),
                 _INTEL,
                 _VIDEO,
             ),
@@ -118,16 +118,6 @@ PURPOSES = (
                 _("VAAPI for AMD and NVIDIA open-source (Nouveau)"),
                 _AMD | _NVIDIA,
                 _VIDEO,
-            ),
-            VideoPackage(
-                "mesa-vdpau",
-                _(
-                    "VDPAU for AMD/NVIDIA open-source: legacy API being "
-                    "replaced by VAAPI and Vulkan. Probably not needed."
-                ),
-                _AMD | _NVIDIA,
-                _VIDEO,
-                recommended=False,
             ),
         ),
     ),
@@ -201,7 +191,6 @@ _TKG_PACKAGES = frozenset(
         "vulkan-radeon",
         "vulkan-nouveau",
         "libva-mesa-driver",
-        "mesa-vdpau",
         "opencl-mesa",
         "vulkan-swrast",
     }
@@ -280,7 +269,7 @@ class VideoSetup:
             return self.nvidia_driver
         if name == "vulkan-nouveau":
             return not self.nvidia_driver
-        if name in ("mesa-vdpau", "libva-mesa-driver"):
+        if name == "libva-mesa-driver":
             return "amd" in self.vendors or not self.nvidia_driver
         if intel and name == "intel-media-driver":
             return max(intel) >= 8
@@ -364,7 +353,7 @@ VARIANT_ICONS = {
 
 def visible_variants(setup: VideoSetup) -> list[dict]:
     """The Mesa variants worth offering: the one in use, and those the
-    repositories have (mesa-big, for one, is only in BigCommunity's)."""
+    repositories have."""
     return [
         variant
         for variant in mesa_variants.variants()

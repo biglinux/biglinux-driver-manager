@@ -93,7 +93,7 @@ class VideoPage(BasePage):
         self.append(self._mesa_card(setup))
         nvidia = [driver for driver in self._drivers if driver.is_nvidia]
         if nvidia:
-            self.append(self._nvidia_card(nvidia))
+            self.append(self._nvidia_card(nvidia, setup))
         for purpose in PURPOSES:
             packages = [
                 package
@@ -104,7 +104,7 @@ class VideoPage(BasePage):
                 self.append(self._purpose_card(purpose, packages, setup))
         others = [driver for driver in self._drivers if not driver.is_nvidia]
         if others:
-            self.append(self._other_drivers_card(others))
+            self.append(self._other_drivers_card(others, setup))
 
     def _cards_card(self, setup: VideoSetup) -> Gtk.Box:
         """The graphics cards and the driver each one uses."""
@@ -236,7 +236,7 @@ class VideoPage(BasePage):
             packages=plan.install,
         )
 
-    def _nvidia_card(self, drivers: list[VideoDriver]) -> Gtk.Box:
+    def _nvidia_card(self, drivers: list[VideoDriver], setup: VideoSetup) -> Gtk.Box:
         """The branch NVIDIA recommends for the card and the one installed, or
         with Show all every branch."""
         card, content = section_card(
@@ -259,10 +259,12 @@ class VideoPage(BasePage):
             content.append(note(_("Only one version can be active at a time.")))
         installed = next((driver for driver in drivers if driver.installed), None)
         for driver in sorted(shown, key=lambda driver: not driver.compatible):
-            content.append(self._driver_row(driver, installed))
+            content.append(self._driver_row(driver, installed, setup))
         return card
 
-    def _other_drivers_card(self, drivers: list[VideoDriver]) -> Gtk.Box:
+    def _other_drivers_card(
+        self, drivers: list[VideoDriver], setup: VideoSetup
+    ) -> Gtk.Box:
         card, content = section_card(
             theme_icon("bkm-gpu-detect", ICON_SIZE_HEADER),
             _("Other Drivers"),
@@ -272,10 +274,12 @@ class VideoPage(BasePage):
             ),
         )
         for driver in drivers:
-            content.append(self._driver_row(driver, None))
+            content.append(self._driver_row(driver, None, setup))
         return card
 
-    def _driver_row(self, driver: VideoDriver, replaced: VideoDriver | None) -> Gtk.Box:
+    def _driver_row(
+        self, driver: VideoDriver, replaced: VideoDriver | None, setup: VideoSetup
+    ) -> Gtk.Box:
         """*replaced* is the NVIDIA driver that installing this one takes out."""
         name = driver.display_name
         facts = [
@@ -318,6 +322,10 @@ class VideoPage(BasePage):
             # The core refuses a branch that does not drive this card.
             button.set_sensitive(False)
             button.set_tooltip_text(_("Not compatible with your graphics card"))
+        elif not driver.installed and not all(map(setup.offers, driver.packages)):
+            button.set_label(_("Unavailable"))
+            button.set_sensitive(False)
+            button.set_tooltip_text(_("Not available in the enabled repositories."))
         row.append(button)
         return row
 

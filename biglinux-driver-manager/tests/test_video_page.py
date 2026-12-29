@@ -166,6 +166,7 @@ def nvidia_drivers(installed: str | None = None) -> list[VideoDriver]:
             compatible=branch != "470xx",
             recommended=branch == "current",
             installed=name == installed,
+            packages=(f"nvidia-{branch}-utils".replace("-current", ""),),
         )
         for name, branch in (
             ("video-nvidia", "current"),
@@ -219,6 +220,22 @@ class TestNvidiaDrivers(VideoTest):
                 )
                 self.assertEqual(self.offers(), offers)
                 self.assert_shown(self.ONE_VERSION)
+
+    def test_branch_without_repository_is_unavailable(self):
+        self.open_with(
+            cards=[NVIDIA],
+            video_drivers=nvidia_drivers(),
+            offered=dict.fromkeys(["nvidia-utils"]),
+            show_all=True,
+        )
+        self.assertEqual(
+            [label for label, _tooltip, _sensitive in self.offers()],
+            ["Install", "Unavailable", "Install"],
+        )
+        self.assertEqual(
+            [sensitive for _label, _tooltip, sensitive in self.offers()],
+            [True, False, False],
+        )
 
     def test_recommended_branch_shown_first(self):
         self.open_with(cards=[NVIDIA], video_drivers=nvidia_drivers())
@@ -294,7 +311,7 @@ class TestNvidiaDrivers(VideoTest):
                     self.open_with(
                         cards=[NVIDIA],
                         video_drivers=drivers,
-                        offered={"linux-big-nvidia"},
+                        offered={"linux-big-nvidia", *drivers[0].packages},
                     )
                     label = "Switch" if installed else "Install"
                     [button] = buttons(self.card(self.TITLE), label)
