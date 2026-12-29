@@ -9,8 +9,12 @@ set -euo pipefail
 
 readonly CACHE_FILE="${BDM_CACHE_FILE:-/var/cache/big-driver-manager/ids_cache.txt}"
 readonly DIALOG_SCRIPT="${BDM_DIALOG_SCRIPT:-/usr/share/big-driver-manager/udev-driver-dialog.py}"
-readonly BLACKLIST_FILE="${BDM_BLACKLIST_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/ignored_devices.json}"
-readonly SHOWN_FILE="${BDM_SHOWN_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/big-driver-manager/login_check_shown}"
+# As core.constants: the XDG specification has a relative path ignored.
+CONFIG_DIR="${XDG_CONFIG_HOME:-}"
+[[ "$CONFIG_DIR" == /* ]] || CONFIG_DIR="$HOME/.config"
+readonly CONFIG_DIR+=/big-driver-manager
+readonly BLACKLIST_FILE="${BDM_BLACKLIST_FILE:-$CONFIG_DIR/ignored_devices.json}"
+readonly SHOWN_FILE="${BDM_SHOWN_FILE:-$CONFIG_DIR/login_check_shown}"
 readonly MAX_DIALOGS="${BDM_MAX_DIALOGS:-3}" # Don't overwhelm the user
 # Between two dialogs, so that they do not open on top of each other.
 readonly DIALOG_DELAY="${BDM_DIALOG_DELAY:-2}"

@@ -374,6 +374,31 @@ class TestLoginCheckScript(ScriptTestCase):
         self.assertEqual(self._check(), [])
         self.assertFalse(self.shown_file.exists())
 
+    def test_reads_the_directory_the_program_writes(self):
+        home = str(self.base / "home")
+        ask = "import core_path, core.constants as c; print(c.CONFIG_DIR, end='')"
+        self.shown_file = ""  # the script's own default
+        for config, expected in (
+            (str(self.base / "config"), self.base / "config"),
+            ("relative", self.base / "home/.config"),
+            ("", self.base / "home/.config"),
+        ):
+            with self.subTest(XDG_CONFIG_HOME=config):
+                env = {"HOME": home, "XDG_CONFIG_HOME": config}
+                program = subprocess.run(
+                    [sys.executable, "-c", ask],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    env=os.environ | env,
+                    cwd=LOGIN_SCRIPT.parent,
+                ).stdout
+                self.assertEqual(program, str(expected / "big-driver-manager"))
+                self.assertTrue(self._check(**env))
+                shown = Path(program) / "login_check_shown"
+                self.assertTrue(shown.exists())
+                shown.unlink()
+
     def test_no_more_dialogs_than_the_limit(self):
         self._write_fake_bin(
             "lspci",

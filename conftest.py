@@ -12,6 +12,7 @@ depends on it is no result. Blocked attempts are also written to
 ``$BDM_BLOCKED_LOG``, for a test whose code swallows the error.
 """
 
+import atexit
 import logging
 import os
 import shlex
@@ -26,6 +27,14 @@ import pytest
 # Tests compare the program's English messages; gettext reads the language
 # from the environment when the core is imported.
 os.environ["LANGUAGE"] = "C"
+
+# The core reads these when it is imported, too: the developer's own settings,
+# logs and caches stay out of the tests.
+_HOME = tempfile.mkdtemp(prefix="bdm-test-home-")
+atexit.register(shutil.rmtree, _HOME, ignore_errors=True)
+os.environ["XDG_CACHE_HOME"] = os.path.join(_HOME, "cache")
+os.environ["XDG_CONFIG_HOME"] = os.path.join(_HOME, "config")
+os.environ["XDG_DATA_HOME"] = os.path.join(_HOME, "data")
 
 _BLOCKED = frozenset(
     {
@@ -127,9 +136,6 @@ def _block_system_commands():
     old_path = os.environ.get("PATH", "")
     os.environ["PATH"] = f"{stub_dir}{os.pathsep}{old_path}"
     os.environ.setdefault("BDM_BLOCKED_LOG", str(stub_dir / "blocked.log"))
-    # The developer's own ~/.cache stays out of the tests.
-    old_cache = os.environ.get("XDG_CACHE_HOME")
-    os.environ["XDG_CACHE_HOME"] = str(stub_dir / "cache")
 
     originals = {
         "Popen_init": subprocess.Popen.__init__,
@@ -153,10 +159,6 @@ def _block_system_commands():
         subprocess.Popen.__init__ = originals["Popen_init"]
         os.system = originals["system"]
         os.environ["PATH"] = old_path
-        if old_cache is None:
-            os.environ.pop("XDG_CACHE_HOME", None)
-        else:
-            os.environ["XDG_CACHE_HOME"] = old_cache
         # Kept only when it holds blocked attempts to audit.
         blocked = stub_dir / "blocked.log"
         if blocked.exists() and blocked.stat().st_size:
