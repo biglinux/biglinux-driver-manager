@@ -3,6 +3,7 @@ them."""
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import NamedTuple
 
 from core.pacman import RepositoryPackage
 
@@ -11,11 +12,15 @@ from core.pacman import RepositoryPackage
 MODULES_DIR = Path("/usr/lib/modules")
 
 
-def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]:
-    """The release ("kver") and package ("pkgbase", None without one) of every
-    kernel in *base*. A directory without a ``vmlinuz`` is a leftover, such as
-    an old ``build`` link."""
-    kernels: list[dict[str, str | None]] = []
+class ModulesDirectory(NamedTuple):
+    release: str
+    package: str | None  # None for a kernel installed outside pacman
+
+
+def scan_module_kernels(base: Path = MODULES_DIR) -> list[ModulesDirectory]:
+    """Every kernel in *base*. A directory without a ``vmlinuz`` is a leftover,
+    such as an old ``build`` link."""
+    kernels: list[ModulesDirectory] = []
     try:
         entries = sorted(base.iterdir())
     except OSError:
@@ -24,10 +29,10 @@ def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]
         if not (entry / "vmlinuz").exists():
             continue
         try:
-            pkgbase = (entry / "pkgbase").read_text(encoding="utf-8").strip() or None
+            package = (entry / "pkgbase").read_text(encoding="utf-8").strip() or None
         except OSError:
-            pkgbase = None
-        kernels.append({"kver": entry.name, "pkgbase": pkgbase})
+            package = None
+        kernels.append(ModulesDirectory(entry.name, package))
     return kernels
 
 
@@ -35,8 +40,8 @@ def installed_kernels(root: Path = Path("/")) -> list[str]:
     """The package of every installed kernel: ["linux-big73", "linux618"]."""
     names = []
     for kernel in scan_module_kernels(root / "usr" / "lib" / "modules"):
-        if kernel["pkgbase"] and kernel["pkgbase"] not in names:
-            names.append(kernel["pkgbase"])
+        if kernel.package and kernel.package not in names:
+            names.append(kernel.package)
     return names
 
 

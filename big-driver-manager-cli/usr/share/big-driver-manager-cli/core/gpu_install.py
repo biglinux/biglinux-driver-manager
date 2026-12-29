@@ -182,7 +182,7 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
         term.show_error(str(error))
         return term.EXIT_USAGE
     gpu_report.describe_plan(plan)
-    nvidia = bool(plan.nvidia and plan.nvidia.branch)
+    nvidia = plan.branch is not None
 
     if _driver_incomplete(plan):
         if running:
@@ -204,8 +204,7 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
     replaced, blocked = gpu_plan.packages_to_replace(
         plan, installed, kernels, pacman_root
     )
-    declined = plan.nvidia.declined if plan.nvidia else None
-    if _removal_refused(blocked, declined):
+    if _removal_refused(blocked, plan.declined):
         return term.EXIT_FAILED
     if replaced:
         term.show(term.step(_("Replacing: {}").format(" ".join(replaced))))
@@ -300,11 +299,10 @@ def install_with_pamac(args: argparse.Namespace) -> int:
     if _driver_incomplete(plan):
         return term.EXIT_FAILED
     replaced, blocked = gpu_plan.packages_to_replace(plan, installed, kernels)
-    declined = plan.nvidia.declined if plan.nvidia else None
-    if _removal_refused(blocked, declined):
+    if _removal_refused(blocked, plan.declined):
         return term.EXIT_FAILED
     request = []
-    if declined and replaced:
+    if plan.declined and replaced:
         # nouveau instead of the driver: no dependency left unused goes with
         # it, whatever Pamac's settings say (a kernel installed as one).
         request = ["remove", "--no-orphans", *replaced]

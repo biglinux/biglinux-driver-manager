@@ -94,9 +94,7 @@ def list_video_drivers(
                     compatible=branch_name in choice.compatible,
                     recommended=branch_name == choice.branch,
                     branch=branch_name,
-                    module=branch.open_module
-                    if choice.open_capable and branch.open_module
-                    else branch.module,
+                    module=branch.flavor(choice.open_capable)[0],
                 )
             )
     guests = gpu_plan.VM_GUESTS.get(virtualization or "")

@@ -82,6 +82,18 @@ class GpuPlan:
     kept: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
+    @property
+    def branch(self) -> nvidia_branches.DriverBranch | None:
+        """The NVIDIA branch it installs; None when no card gets one."""
+        if self.nvidia is None or self.nvidia.branch is None:
+            return None
+        return nvidia_branches.BRANCHES[self.nvidia.branch]
+
+    @property
+    def declined(self) -> str | None:
+        """The NVIDIA branch it leaves out for nouveau (NvidiaChoice)."""
+        return self.nvidia.declined if self.nvidia else None
+
     def to_dict(self) -> dict:
         return asdict(self)
 
@@ -146,10 +158,13 @@ def _choose_branch(
 ) -> nvidia_branches.NvidiaChoice:
     """The NVIDIA branch the plan installs; why nouveau stays goes to its notes."""
     choice = nvidia_branches.choose_nvidia(devices, chips)
-    branch = nvidia_branches.BRANCHES.get(choice.branch)
     if forced:
         nvidia_branches.force_branch(choice, forced)
-    elif branch and wayland_only and not branch.wayland:
+    elif (
+        choice.branch
+        and wayland_only
+        and not nvidia_branches.BRANCHES[choice.branch].wayland
+    ):
         plan.notes.append(
             _(
                 "NVIDIA {} has no Wayland support and no X11 session is "
@@ -207,17 +222,13 @@ def build_plan(
     if nvidia and nonfree:
         choice = _choose_branch(devices, chips or {}, nvidia_branch, wayland_only, plan)
         plan.nvidia = choice
-        if choice.branch:
-            branch = nvidia_branches.BRANCHES[choice.branch]
+        if branch := plan.branch:
             wanted += branch.utils
             # With multilib, or already installed (multilib since disabled):
             # never dropped from under Steam and other 32-bit programs.
             if all(name in repo or name in installed for name in branch.lib32):
                 wanted += branch.lib32
-            if choice.open_module:
-                module, dkms = branch.open_module, branch.open_dkms
-            else:
-                module, dkms = branch.module, branch.dkms
+            module, dkms = branch.flavor(choice.open_module)
             wanted += _kernel_module_packages(
                 kernels, module, dkms, repo, plan, metas, installed
             )
@@ -236,7 +247,7 @@ def build_plan(
                 if choice.runtime_pm:
                     plan.files[NVIDIA_POWER_UDEV] = NVIDIA_POWER_UDEV_RULES
                     plan.files[NVIDIA_POWER_MODPROBE] = NVIDIA_POWER_MODPROBE_TEXT
-    if plan.hybrid and not (plan.nvidia and plan.nvidia.branch):
+    if plan.hybrid and not plan.branch:
         # Two GPUs on free drivers: still offer "launch on the other GPU".
         wanted.append("switcheroo-control")
         plan.services.append("switcheroo-control.service")
@@ -304,8 +315,8 @@ def packages_to_replace(
     With them, the installed packages outside them that removing them would
     break (CUDA), which stop the switch. Only the switch to nouveau leaves
     nothing in their place, so only it asks pacman."""
-    if not (plan.nvidia and plan.nvidia.declined):
-        if not (plan.nvidia and plan.nvidia.branch):
+    if not plan.declined:
+        if not plan.branch:
             return [], set()
         # What the plan wants, installed already or not (a lib32 package whose
         # multilib repository is gone is wanted, not something to remove).
@@ -317,9 +328,7 @@ def packages_to_replace(
         return [], set()
     # The branch's own dependents (opencl-nvidia-470xx) go with it.
     broken = pacman.removal_breaks(packages, pacman_root)
-    while broken and (
-        dependents := sorted(n for n in broken if plan.nvidia.declined in n)
-    ):
+    while broken and (dependents := sorted(n for n in broken if plan.declined in n)):
         packages = packages + dependents
         broken = pacman.removal_breaks(packages, pacman_root)
     return packages, broken
@@ -328,9 +337,9 @@ def packages_to_replace(
 def essential_missing(plan: GpuPlan) -> list[str]:
     """NVIDIA packages the repositories lack and the driver cannot work
     without: its userspace, and a module (or DKMS and headers) per kernel."""
-    if not (plan.nvidia and plan.nvidia.branch):
+    branch = plan.branch
+    if not branch:
         return []
-    branch = nvidia_branches.BRANCHES[plan.nvidia.branch]
     essential = {branch.utils[0], branch.dkms, branch.open_dkms}
     return [
         name
@@ -345,11 +354,14 @@ def kernel_packages_missing(plan: GpuPlan, installed: Collection[str]) -> list[s
     headers), those the repositories lack too included. A card that runs the
     open module takes either flavor of the branch's; an older one only the
     proprietary."""
-    branch = nvidia_branches.BRANCHES[plan.nvidia.branch]
-    modules, dkms = {branch.module}, {branch.dkms}
-    if plan.nvidia.open_capable and branch.open_module:
-        modules.add(branch.open_module)
-        dkms.add(branch.open_dkms)
+    if not (plan.nvidia and plan.branch):
+        return []
+    flavors = {
+        plan.branch.flavor(open_module)
+        for open_module in (False, plan.nvidia.open_capable)
+    }
+    modules = {module for module, _dkms in flavors}
+    dkms = {dkms for _module, dkms in flavors}
     has_dkms = any(name in installed for name in dkms)
     lacking = [
         kernel

@@ -59,7 +59,7 @@ def detect() -> Detection:
     packages.refresh()
     failed_pages: set[str] = set()
 
-    def answer[T](future: Future[T], otherwise: T, pages: set[str]) -> T:
+    def answer[T, D](future: Future[T], otherwise: D, pages: set[str]) -> T | D:
         try:
             return future.result()
         except Exception:

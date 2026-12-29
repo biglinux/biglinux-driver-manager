@@ -50,6 +50,13 @@ class DriverBranch:
     open_dkms: str | None
     wayland: bool
 
+    def flavor(self, open_module: bool) -> tuple[str, str]:
+        """The kernel module's package suffix and its DKMS package: of the open
+        module when asked and the branch has one, else of the proprietary."""
+        if open_module and self.open_module and self.open_dkms:
+            return self.open_module, self.open_dkms
+        return self.module, self.dkms
+
 
 # Oldest last: when chips disagree, the oldest branch any of them needs wins,
 # because a newer driver dropped those chips while the older one still drives

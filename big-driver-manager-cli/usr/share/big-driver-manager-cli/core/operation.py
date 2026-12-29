@@ -23,7 +23,7 @@ class Operation:
         self,
         status: Callable[[str], None],
         output: Callable[[str], None],
-        done: Callable[[bool, str], None],
+        done: Callable[[bool, str], object],
     ) -> None:
         self.status = status
         self.output = output

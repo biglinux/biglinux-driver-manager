@@ -113,8 +113,8 @@ def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
         tags.append(term.style("XanMod", "blue"))
     if kernel.get("cachyos"):
         tags.append(term.style("CachyOS", "blue"))
-    if kernel.get("opt_level"):
-        tags.append(term.style(f"x86-64-v{kernel['opt_level']}", "blue"))
+    if opt_level := kernel.get("opt_level"):
+        tags.append(term.style(f"x86-64-v{opt_level}", "blue"))
     if kernel.get("obsolete"):
         tags.append(term.style(_("left the repositories"), "bold", "red"))
     if kernel.get("source") == "local":
@@ -127,7 +127,7 @@ def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
 def _version(kernel: KernelInfo) -> str:
     """The installed version, and the repository's when it is newer."""
     installed = kernel.get("installed_version")
-    available = kernel.get("version", "")
+    available = kernel["version"]
     if installed and available and installed != available:
         return f"{installed} {term.style('→ ' + available, 'yellow')}"
     return installed or available
@@ -143,12 +143,12 @@ def kernel_rows(kernels: list[KernelInfo], running: str) -> list[list[str]]:
         name = kernel["name"]
         if name == running:
             shown = term.style(name, "bold", "green")
-        elif kernel.get("installed"):
+        elif kernel["installed"]:
             shown = term.bold(name)
         else:
             shown = name
         row = [
-            term.bullet_on() if kernel.get("installed") else term.bullet_off(),
+            term.bullet_on() if kernel["installed"] else term.bullet_off(),
             shown,
             _version(kernel),
         ]
@@ -163,10 +163,8 @@ def _json_kernels(kernels: list[KernelInfo], running: str) -> list[dict]:
     return [
         {
             **kernel,
-            "version": kernel.get("installed_version") or kernel.get("version", ""),
-            "repository_version": kernel.get("version", "")
-            if kernel.get("repository")
-            else "",
+            "version": kernel.get("installed_version") or kernel["version"],
+            "repository_version": kernel["version"] if kernel.get("repository") else "",
             "running": kernel["name"] == running,
             "obsolete": bool(kernel.get("obsolete")),
         }
@@ -280,10 +278,10 @@ def package_role(package: str, kernel: str) -> str:
 def _summary(title: str, kernel: KernelInfo, packages: list[str], running: str) -> None:
     term.show(term.heading(title))
     term.show(term.label(_("Kernel"), term.style(kernel["name"], "bold", "cyan")))
-    if kernel.get("version"):
+    if kernel["version"]:
         term.show(term.label(_("Version"), kernel["version"]))
-    if kernel.get("repository"):
-        term.show(term.label(_("Repository"), kernel["repository"]))
+    if repository := kernel.get("repository"):
+        term.show(term.label(_("Repository"), repository))
     if running:
         term.show(term.label(_("Running"), running))
     term.show()
@@ -311,7 +309,7 @@ def _install(args: argparse.Namespace) -> int:
     kernel = available.get(name)
     if kernel is None and name in kernel_packages.KERNEL_METAPACKAGES:
         # Not in the kernel list; the plan checks that the repositories have it.
-        kernel = {"name": name}
+        kernel = KernelInfo(name=name, version="", installed=False)
     if kernel is None and catalog.repository_errors:
         _show_repository_errors(catalog)
         return term.EXIT_FAILED

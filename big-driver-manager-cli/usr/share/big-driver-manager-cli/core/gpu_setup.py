@@ -50,8 +50,8 @@ def set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
     # next boot loads it.
     if load and root == Path("/") and not _integrated_mode(root):
         commands = plan.load
-        nvidia = bool(plan.nvidia and plan.nvidia.branch)
-        if nvidia and gpu_fallback.nouveau_drives(pci.scan_pci()):
+        branch = plan.branch
+        if branch and gpu_fallback.nouveau_drives(pci.scan_pci()):
             # The session draws on nouveau, which keeps the card until then.
             term.show(
                 term.info(
@@ -64,12 +64,12 @@ def set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
             commands = [
                 c for c in commands if c[-1] not in nvidia_branches.KERNEL_MODULES
             ]
-            nvidia = False
+            branch = None
         _load_modules(commands)
-        if nvidia:
-            gpu_fallback.verify_nvidia(plan.nvidia.branch)
-        elif plan.nvidia and plan.nvidia.declined:
-            rebuilt = _hand_to_nouveau(plan.nvidia.declined) and rebuilt
+        if branch:
+            gpu_fallback.verify_nvidia(branch.name)
+        elif plan.declined:
+            rebuilt = _hand_to_nouveau(plan.declined) and rebuilt
     _enable_services(plan, root)
     # The package hook too, which loads nothing: the next login reads it. A
     # chroot's sessions are not this system's.

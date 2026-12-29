@@ -58,7 +58,7 @@ def describe_plan(plan: gpu_plan.GpuPlan) -> None:
     term.show(term.label(_("Kernels"), ", ".join(plan.kernels) or _("none")))
     if plan.virtualization:
         term.show(term.label(_("Virtual machine"), plan.virtualization))
-    if plan.nvidia and plan.nvidia.branch:
+    if plan.nvidia and plan.branch:
         flavor = (
             _("open kernel module")
             if plan.nvidia.open_module
@@ -67,7 +67,7 @@ def describe_plan(plan: gpu_plan.GpuPlan) -> None:
         term.show(
             term.label(
                 _("NVIDIA driver"),
-                f"{term.style(plan.nvidia.branch, 'bold', 'green')} ({flavor})",
+                f"{term.style(plan.branch.name, 'bold', 'green')} ({flavor})",
             )
         )
     term.show(term.label(_("Hybrid"), _yes_no(plan.hybrid)))

@@ -57,7 +57,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
         with TemporaryDirectory() as t:
             tmp = Path(t)
             self._real_system(tmp)
-            kvers = [e["kver"] for e in scan_module_kernels(tmp)]
+            kvers = [e.release for e in scan_module_kernels(tmp)]
         self.assertNotIn("6.18.12-1-MANJARO", kvers)
         self.assertEqual(len(kvers), 3)
 
@@ -849,5 +849,7 @@ class TestNames(unittest.TestCase):
             ("linux-big73", {"big"}),
         ):
             with self.subTest(name=name):
-                kernel = kernels._kernel(name, "1-1")
-                self.assertEqual(kernel.keys() - {"name", "version"}, flags)
+                kernel = kernels._kernel(name, "1-1", installed=False)
+                self.assertEqual(
+                    kernel.keys() - {"name", "version", "installed"}, flags
+                )

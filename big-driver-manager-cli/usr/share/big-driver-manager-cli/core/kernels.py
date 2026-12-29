@@ -8,7 +8,7 @@ import subprocess
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict
+from typing import Required, TypedDict
 
 from core import kernel_names, kernel_packages, lts_kernels, pacman, pamac_window
 from core.i18n import _
@@ -20,9 +20,9 @@ _logger = get_logger("Kernels")
 
 
 class KernelInfo(TypedDict, total=False):
-    name: str
-    version: str
-    installed: bool
+    name: Required[str]
+    version: Required[str]
+    installed: Required[bool]
     repository: str
     rt: bool
     lts: bool
@@ -136,8 +136,8 @@ class Kernels:
         itself for a kernel installed outside pacman, None without one."""
         running_version = self.get_running_kernel()
         for entry in kernel_packages.scan_module_kernels(self._modules_dir):
-            if entry["kver"] == running_version:
-                return entry["pkgbase"] or running_version
+            if entry.release == running_version:
+                return entry.package or running_version
         return None
 
     def get_running_kernel_package(self) -> str:
@@ -201,9 +201,13 @@ class Kernels:
             or (not named and not _is_older(kernel["version"], running_version))
         }
 
-    def _kernel(self, name: str, version: str, **facts) -> KernelInfo:
-        """What is known of a kernel, its name's facts added to *facts*."""
-        kernel: KernelInfo = {"name": name, "version": version, **facts}
+    def _kernel(self, name: str, version: str, installed: bool) -> KernelInfo:
+        """A kernel with what its name says of it."""
+        kernel: KernelInfo = {
+            "name": name,
+            "version": version,
+            "installed": installed,
+        }
         if "-rt" in name:
             kernel["rt"] = True
         # linux618 says nothing of its support: kernel.org does.
@@ -232,11 +236,12 @@ class Kernels:
             if kernel_names.is_kernel(name)
         }
         for entry in kernel_packages.scan_module_kernels(self._modules_dir):
-            package, release = entry["pkgbase"], entry["kver"]
+            release, package = entry
             if not package:
-                kernels[release] = self._kernel(
-                    release, release, installed=True, source="manual", kver=release
-                )
+                kernel = self._kernel(release, release, installed=True)
+                kernel["source"] = "manual"
+                kernel["kver"] = release
+                kernels[release] = kernel
             # The pkgbase of a removed package, left behind, is not a kernel.
             elif package not in kernels and package in versions:
                 kernels[package] = self._kernel(
@@ -263,12 +268,8 @@ class Kernels:
         for name, package in offered.items():
             if not kernel_names.is_kernel(name):
                 continue
-            kernel = self._kernel(
-                name,
-                package.version,
-                repository=package.repository,
-                installed=name in kernels,
-            )
+            kernel = self._kernel(name, package.version, installed=name in kernels)
+            kernel["repository"] = package.repository
             if name in kernels:
                 kernel["installed_version"] = kernels[name]["version"]
             elif kernel.get("cachyos"):

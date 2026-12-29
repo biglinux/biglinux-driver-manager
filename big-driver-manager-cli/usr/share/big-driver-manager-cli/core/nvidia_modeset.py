@@ -113,7 +113,7 @@ def turn_on(sources: list[ModesetSource]) -> list[Path]:
     editable or a file that changed since it was read."""
     by_file: dict[Path, list[ModesetSource]] = {}
     for source in sources:
-        if not editable(source):
+        if source.path is None or not editable(source):
             raise ValueError(
                 f"{source.path or source.text} is not the administrator's file"
             )
