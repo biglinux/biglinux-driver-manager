@@ -1,35 +1,16 @@
-"""big-drivers: the kernel commands, terminal styling and the command line
-around them (color options, mhwd-kernel options, pkexec elevation)."""
+"""core.kernel_cli: big-drivers kernel."""
 
 import argparse
-import importlib.machinery
-import importlib.util
 import io
 import json
-import os
 import unittest
 from contextlib import nullcontext, redirect_stderr, redirect_stdout
-from pathlib import Path
 from unittest.mock import patch
 
-from core import gpu_cli, kernel_cli, pamac, privileged, term
+from core import kernel_cli, pamac, privileged
 from core.kernel_install_plan import KernelInstallPlan
 from core.kernels import Kernels, RunningKernel
 from package_fakes import installed_list, package_lists
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-CLI = REPO_ROOT / "usr" / "bin" / "big-driver-manager-cli"
-
-
-def _load_cli():
-    loader = importlib.machinery.SourceFileLoader("bdm_cli_drivers", str(CLI))
-    spec = importlib.util.spec_from_loader("bdm_cli_drivers", loader)
-    module = importlib.util.module_from_spec(spec)
-    loader.exec_module(module)
-    return module
-
-
-cli = _load_cli()
 
 
 class FakeKernels:
@@ -136,7 +117,7 @@ def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac_
     return code, out.getvalue(), err.getvalue(), pamac_run, elevate
 
 
-class TestKernelList(unittest.TestCase):
+class TestList(unittest.TestCase):
     def test_lists_repository_installed_and_obsolete_kernels(self):
         code, out, _err, _p, _e = _run(kernel_cli._list, _args(), FakeKernels())
         self.assertEqual(code, 0)
@@ -176,7 +157,7 @@ class TestKernelList(unittest.TestCase):
         )
 
 
-class TestKernelObsolete(unittest.TestCase):
+class TestObsolete(unittest.TestCase):
     def test_kernels_that_left_the_repositories(self):
         code, out, _err, _p, _e = _run(kernel_cli._obsolete, _args(), FakeKernels())
         self.assertEqual(code, 0)
@@ -203,7 +184,7 @@ class TestKernelObsolete(unittest.TestCase):
                 self.assertIn("core.db is damaged", err)
 
 
-class TestKernelInstall(unittest.TestCase):
+class TestInstall(unittest.TestCase):
     def test_installs_kernel_headers_and_modules(self):
         code, out, _err, pamac_run, _e = _run(
             kernel_cli._install, _args(name="linux612", yes=True), FakeKernels()
@@ -471,7 +452,7 @@ class TestKernelInstall(unittest.TestCase):
         pamac_run.assert_called_once()
 
 
-class TestKernelRemove(unittest.TestCase):
+class TestRemove(unittest.TestCase):
     def test_removes_kernel_and_modules(self):
         code, _out, _err, pamac_run, _e = _run(
             kernel_cli._remove, _args(name="linux618", yes=True), FakeKernels()
@@ -572,124 +553,3 @@ class TestKernelRemove(unittest.TestCase):
             )
         self.assertEqual(code, 1)
         pamac_run.assert_not_called()
-
-
-class TestCommandLine(unittest.TestCase):
-    def test_mhwd_kernel_options(self):
-        self.assertEqual(
-            kernel_cli.from_mhwd_kernel(["-li"]), ["kernel", "list", "--installed"]
-        )
-        self.assertEqual(kernel_cli.from_mhwd_kernel(["-l"]), ["kernel", "list"])
-        with redirect_stderr(io.StringIO()):
-            self.assertEqual(
-                kernel_cli.from_mhwd_kernel(["-i", "linux612", "rmc"]),
-                ["kernel", "install", "linux612"],
-            )
-        self.assertEqual(
-            kernel_cli.from_mhwd_kernel(["-r", "linux66"]),
-            ["kernel", "remove", "linux66"],
-        )
-        self.assertEqual(kernel_cli.from_mhwd_kernel(["gpu"]), ["gpu"])
-
-    def test_color_options_anywhere_before_double_dash(self):
-        self.assertEqual(
-            cli.color_option(["kernel", "list", "--no-color"]),
-            ("never", ["kernel", "list"]),
-        )
-        self.assertEqual(
-            cli.color_option(["--color=always", "gpu"]), ("always", ["gpu"])
-        )
-        self.assertEqual(
-            cli.color_option(["install", "--", "--no-color"]),
-            ("auto", ["install", "--", "--no-color"]),
-        )
-
-    def test_kernel_and_gpu_parse(self):
-        parser = cli._parser()
-        args = parser.parse_args(["kernel", "install", "linux612", "-y"])
-        self.assertEqual(
-            (args.verb, args.kernel_action, args.yes), ("kernel", "install", True)
-        )
-        args = parser.parse_args(["gpu"])
-        self.assertIsNone(args.gpu_action)
-
-    def test_elevate_needs_a_terminal(self):
-        with (
-            patch.object(kernel_cli.sys.stdin, "isatty", return_value=False),
-            patch.object(privileged.os, "execvp") as execvp,
-            redirect_stderr(io.StringIO()),
-        ):
-            self.assertEqual(privileged.elevate(["gpu", "install"]), 77)
-        execvp.assert_not_called()
-
-    def test_elevate_runs_the_cli_through_pkexec(self):
-        with (
-            patch.object(kernel_cli.sys.stdin, "isatty", return_value=True),
-            patch.object(privileged.os, "execvp") as execvp,
-            redirect_stdout(io.StringIO()),
-        ):
-            privileged.elevate(["gpu", "install"])
-        program, argv = execvp.call_args.args
-        self.assertEqual(program, "pkexec")
-        self.assertEqual(argv[1], privileged.CLI_BIN)
-        self.assertEqual(argv[3:], ["gpu", "install"])
-        self.assertTrue(argv[2].startswith("--color="))
-
-    def test_gpu_actions_that_change_the_system_elevate(self):
-        args = argparse.Namespace(
-            gpu_action="configure", argv=["gpu", "configure"], root=None, pmconfig=None
-        )
-        with (
-            patch.object(privileged, "is_root", return_value=False),
-            patch.object(privileged, "elevate", return_value=77) as elevate,
-        ):
-            self.assertEqual(gpu_cli.run(args), 77)
-        elevate.assert_called_once_with(["gpu", "configure"])
-
-
-class TestTerm(unittest.TestCase):
-    def test_work_goes_on_when_the_reader_is_gone(self):
-        """Guards: recovery: an interface that closed must not stop a set-up
-        halfway through its system files."""
-        read_end, write_end = os.pipe()
-        os.close(read_end)
-        with open(write_end, "w", encoding="utf-8") as output, redirect_stdout(output):
-            term.show("Wrote /etc/modprobe.d/x.conf")
-            term.show("Wrote /etc/modprobe.d/y.conf")
-
-    def tearDown(self):
-        term.set_mode("auto")
-
-    def test_plain_unless_asked(self):
-        term.set_mode("never")
-        self.assertEqual(term.style("x", "bold"), "x")
-        term.set_mode("always")
-        self.assertEqual(term.style("x", "bold", "red"), "\033[1;31mx\033[0m")
-
-    def test_no_color_environment(self):
-        stream = io.StringIO()
-        stream.isatty = lambda: True
-        with patch.dict(term.os.environ, {"NO_COLOR": "1"}):
-            self.assertFalse(term.enabled(stream))
-        with patch.dict(term.os.environ, {"NO_COLOR": "", "TERM": "xterm"}):
-            self.assertTrue(term.enabled(stream))
-
-    def test_width_ignores_escapes_and_counts_wide_characters(self):
-        term.set_mode("always")
-        self.assertEqual(term.width(term.bold("abc")), 3)
-        self.assertEqual(term.width("内核"), 4)
-
-    def test_table_aligns_styled_and_wide_cells(self):
-        term.set_mode("always")
-        first, second = term.table([[term.bold("a"), "x"], ["内核", "y"]]).splitlines()
-        self.assertEqual(
-            term.width(first[: first.index("x")]),
-            term.width(second[: second.index("y")]),
-        )
-
-
-class TestProgramName(unittest.TestCase):
-    def test_big_drivers_is_the_same_program(self):
-        link = REPO_ROOT / "usr" / "bin" / "big-drivers"
-        self.assertTrue(link.is_symlink())
-        self.assertEqual(link.readlink(), Path("big-driver-manager-cli"))

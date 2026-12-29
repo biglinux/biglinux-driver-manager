@@ -1,10 +1,7 @@
-"""Mesa variant switch: Pamac installs the variant and decides the rest.
+"""core.mesa_variants and core.mesa_cli: Pamac installs the variant's packages.
 
-On 2026-10-24 switching to mesa-tkg removed the whole Plasma desktop: the
-old flow ran ``pacman -Rnc --noconfirm mesa ...`` and -c is --cascade, which
-removes every package that depends on mesa (363 on a Plasma install). The
-switch now asks Pamac to install the variant's packages and never asks for a
-removal: Pamac shows what they replace and asks before anything changes.
+A removal is never asked for. ``pacman -Rnc mesa``, --cascade, takes every
+package that depends on mesa: the whole Plasma desktop on its install.
 """
 
 import argparse

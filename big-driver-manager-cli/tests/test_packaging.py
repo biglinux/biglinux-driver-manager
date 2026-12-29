@@ -5,8 +5,9 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 
-from core import display_guard, safe_video
+from core import display_guard, gpu_fallback, safe_video
 
 ROOT = Path(__file__).resolve().parent.parent
 UNITS = ROOT / "usr/lib/systemd/system"
@@ -79,7 +80,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("gpu display-failed", failed)
 
     def test_remembered_safe_video_before_each_login_screen(self):
-
         for unit in display_guard.SAFE_VIDEO_DISPLAY_MANAGERS:
             with self.subTest(unit):
                 drop_in = (UNITS / f"{unit}.d/big-driver-manager.conf").read_text()
@@ -89,8 +89,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
                 )
 
     def test_user_sessions_read_the_safe_video_settings(self):
-        from core import gpu_fallback
-
         generator = (
             ROOT
             / "usr/lib/systemd/user-environment-generators/90-big-driver-manager-safe-video"
@@ -112,7 +110,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
         self.assertIn("big-driver-manager-cli gpu problem", script)
 
     def test_sddm_reads_the_safe_video_settings(self):
-
         link = ROOT / "etc/sddm.conf.d" / safe_video.SDDM_LINK
         self.assertEqual(link.readlink(), safe_video.SDDM_SETTINGS)
         # Xorg takes SDDM's own environment, and GNOME Shell its unit's.
@@ -128,8 +125,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
     def test_restarted_login_screens_hide_the_nvidia_vulkan_driver(self):
         """nouveau can take the card after the greeter's user manager started,
         which then never runs the environment generator again."""
-        from core import gpu_fallback
-
         user = ROOT / "usr/lib/systemd/user"
         for drop_in in (
             UNITS / "sddm.service.d",
@@ -145,7 +140,6 @@ class TestDisplayGuardUnits(unittest.TestCase):
                 )
 
     def test_seat_login_shells_read_the_safe_video_settings(self):
-
         script = (ROOT / "etc/profile.d/big-driver-manager-safe-video.sh").read_text()
         with TemporaryDirectory() as t:
             settings = Path(t) / "safe-video.env"
@@ -208,8 +202,6 @@ class TestNvidiaHook(unittest.TestCase):
 
 class TestPolkit(unittest.TestCase):
     def test_every_request_needs_an_administrator(self):
-        from xml.etree import ElementTree
-
         policy = (
             ROOT / "usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy"
         )
@@ -322,3 +314,27 @@ class TestMhwdCompat(unittest.TestCase):
     def test_nothing_happens_without_mhwd(self):
         self._run_hook()
         self.assertEqual(list(self.root.iterdir()), [])
+
+
+class TestOldGpuManagerCommand(unittest.TestCase):
+    def test_mode_is_applied_only_when_the_status_was_read(self):
+        script = Path(__file__).parents[1] / "usr/bin/biglinux-gpu-manager"
+        for status, code, applied in (
+            ('echo \'{"mode": "nvidia"}\'', 0, "gpu mode nvidia\n"),
+            ("echo '{\"mode\": null}'", 0, "gpu mode hybrid\n"),
+            ("exit 1", 1, ""),
+        ):
+            with self.subTest(status=status), TemporaryDirectory() as tmp:
+                cli, log = Path(tmp) / "cli", Path(tmp) / "log"
+                log.touch()
+                cli.write_text(
+                    f'[ "$2" = status ] && {{ {status}; exit; }}\necho "$*" >{log}\n'
+                )
+                text = script.read_text(encoding="utf-8").replace(
+                    "/usr/bin/big-driver-manager-cli", f"/bin/sh {cli}"
+                )
+                copy = Path(tmp) / "manager"
+                copy.write_text(text)
+                result = subprocess.run(["bash", str(copy)], check=False)
+                self.assertEqual(result.returncode, code)
+                self.assertEqual(log.read_text(), applied)

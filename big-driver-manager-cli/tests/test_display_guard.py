@@ -1,8 +1,6 @@
-"""The black screen guard: nouveau when the display never comes up."""
+"""core.display_guard: the login screen that never comes up."""
 
-import argparse
 import contextlib
-import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,11 +9,7 @@ from unittest.mock import patch
 from core import (
     display_guard,
     gpu_fallback,
-    gpu_install,
-    gpu_plan,
     initramfs,
-    kernel_packages,
-    nvidia_branches,
     pacman,
     pci,
     running_system,
@@ -23,99 +17,21 @@ from core import (
     term,
 )
 from core.pci import PciDevice
+from gpu_fakes import INTEL, ON_NOUVEAU, ON_NVIDIA, VGA
 from package_fakes import installed_list
 
-VGA = 0x030000
-ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
 SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
-ON_NOUVEAU = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")]
+
 # NVIDIA unloaded and nouveau never bound (a failed probe).
 UNBOUND = [PciDevice("0000:01:00.0", "10de", "28a0", VGA)]
-INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, driver="i915")
 
 
-def _leave_fallback_state(root: Path) -> None:
-    """The files an earlier nouveau fallback and the safe-video memory leave."""
-    for relative in (
-        gpu_fallback.PERSIST_MODPROBE,
-        gpu_fallback.PERSIST_MODULES_LOAD,
-        gpu_fallback.PERSIST_REASON,
-        *safe_video.REMEMBERED,
-    ):
-        (root / relative).parent.mkdir(parents=True, exist_ok=True)
-        (root / relative).write_text("earlier\n")
-
-
-class TestHelpers(unittest.TestCase):
+class TestVisibleSession(unittest.TestCase):
     def test_remote_sessions_are_no_screen(self):
         ssh = {"Type": "x11", "Class": "user", "State": "active", "Remote": "yes"}
         closing = {"Type": "x11", "Class": "user", "State": "closing", "Remote": "no"}
         self.assertFalse(display_guard.visible_session([ssh, closing]))
         self.assertFalse(display_guard.visible_session([]))
-
-    def test_sddm_keeps_its_greeter_environment(self):
-        # SDDM's order: /usr/lib/sddm/sddm.conf.d, then /etc/sddm.conf.d, each
-        # sorted, then /etc/sddm.conf; the last GreeterEnvironment wins.
-        with TemporaryDirectory() as t:
-            root = Path(t)
-            for relative, text in (
-                ("usr/lib/sddm/sddm.conf.d/a.conf", "GreeterEnvironment=OLD=1\n"),
-                (
-                    "usr/lib/sddm/sddm.conf.d/b.conf",
-                    (
-                        "[General]\n"
-                        "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell, "
-                        "LIBGL_ALWAYS_SOFTWARE=0 # comment\n"
-                        "[Wayland]\nGreeterEnvironment=WRONG=1\n"
-                    ),
-                ),
-                (
-                    "etc/sddm.conf.d/10-wayland.conf",
-                    "[Theme]\n# coment\xe1rio\nCurrent=x\n",
-                ),
-                ("etc/sddm.conf.d/.hidden.conf", "GreeterEnvironment=HIDDEN=1\n"),
-                # BigLinux's autologin, sorted before the link.
-                ("etc/sddm.conf.d/zz-biglinux-autologin.conf", "[Autologin]\nUser=a\n"),
-            ):
-                (root / relative).parent.mkdir(parents=True, exist_ok=True)
-                (root / relative).write_bytes(text.encode("latin-1"))
-            (root / "etc/sddm.conf.d" / safe_video.SDDM_LINK).write_text(
-                "GreeterEnvironment=STALE=1\n"
-            )
-            config = safe_video.sddm_greeter_config(root)
-            # Read after the link, sddm.conf's GreeterEnvironment would win.
-            (root / "etc/sddm.conf").write_text("GreeterEnvironment=MINE=1\n")
-            self.assertIsNone(safe_video.sddm_greeter_config(root))
-        self.assertEqual(
-            config.splitlines(),
-            [
-                "[General]",
-                "GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell,"
-                + ",".join(safe_video.SETTINGS_TEXT.splitlines()),
-            ],
-        )
-
-    def test_empty_sddm_value_clears_earlier(self):
-        with TemporaryDirectory() as t:
-            root = Path(t)
-            for relative, text in (
-                (
-                    "usr/lib/sddm/sddm.conf.d/a.conf",
-                    "GreeterEnvironment=QT_SCALE_FACTOR=2\n",
-                ),
-                ("etc/sddm.conf.d/10-reset.conf", "[General]\nGreeterEnvironment=\n"),
-            ):
-                (root / relative).parent.mkdir(parents=True, exist_ok=True)
-                (root / relative).write_text(text)
-            config = safe_video.sddm_greeter_config(root)
-        self.assertNotIn("QT_SCALE_FACTOR", config)
-
-    def test_late_sddm_file_wins(self):
-        with TemporaryDirectory() as t:
-            late = Path(t) / "etc/sddm.conf.d/zzzz.conf"
-            late.parent.mkdir(parents=True)
-            late.write_text("[General]\nGreeterEnvironment=MINE=1\n")
-            self.assertIsNone(safe_video.sddm_greeter_config(Path(t)))
 
     def test_session_counts_while_its_compositor_draws(self):
         def session(kind, role):
@@ -150,19 +66,6 @@ class TestHelpers(unittest.TestCase):
                 )
                 if asked:
                     self.assertEqual(asked, ["949"])
-
-    def test_nvidia_in_use(self):
-        self.assertTrue(gpu_fallback.nvidia_in_use(ON_NVIDIA))
-        self.assertFalse(gpu_fallback.nvidia_in_use(ON_NOUVEAU))
-
-    def test_clear_gives_the_driver_its_chance_again(self):
-        with TemporaryDirectory() as t:
-            root = Path(t)
-            _leave_fallback_state(root)
-            self.assertEqual(gpu_fallback.persisted_reason(root), "earlier")
-            self.assertEqual(len(gpu_fallback.clear_persisted(root)), 6)
-            self.assertIsNone(gpu_fallback.persisted_reason(root))
-            self.assertEqual(gpu_fallback.clear_persisted(root), [])
 
 
 class TestDisplayFailed(unittest.TestCase):
@@ -657,14 +560,6 @@ class TestDisplayCheck(unittest.TestCase):
                     display_guard._drm_holders(), {"949": {1336}, "1000": {2100}}
                 )
 
-    def test_latin1_cmdline_is_read(self):
-        with TemporaryDirectory() as t:
-            cmdline = Path(t) / "cmdline"
-            cmdline.write_bytes(b"quiet module_blacklist=nvidia title=\xe9t\xe9\n")
-            self.assertIn(
-                "module_blacklist=nvidia", running_system.cmdline_args(cmdline)
-            )
-
     def test_greeter_without_its_compositor_fails_after_the_grace(self):
         greeter = {
             "Type": "wayland",
@@ -724,31 +619,3 @@ class TestDisplayCheck(unittest.TestCase):
         ):
             display_guard.display_check()
         self.assertIn("no login screen", failed.call_args.args[0])
-
-
-class TestInstallClearsTheFallback(unittest.TestCase):
-    def test_installing_nvidia_again_clears_the_persisted_fallback(self):
-
-        plan = gpu_plan.GpuPlan(
-            install=["nvidia-utils"],
-            nvidia=nvidia_branches.NvidiaChoice(branch="current"),
-        )
-        with TemporaryDirectory() as t:
-            root = Path(t)
-            for relative in ("etc", "usr", "usr/bin", "usr/lib"):
-                (root / relative).mkdir(parents=True, exist_ok=True)
-            _leave_fallback_state(root)
-            args = argparse.Namespace(root=root, pmconfig=None)
-            with (
-                patch.object(gpu_install, "plan_from_options", return_value=plan),
-                patch.object(
-                    pacman,
-                    "installed_versions",
-                    return_value=installed_list({"mesa"}),
-                ),
-                patch.object(kernel_packages, "installed_kernels", return_value=[]),
-                patch.object(subprocess, "run") as run,
-            ):
-                run.return_value.returncode = 0
-                self.assertEqual(gpu_install.install_with_pacman(args), 0)
-            self.assertIsNone(gpu_fallback.persisted_reason(root))

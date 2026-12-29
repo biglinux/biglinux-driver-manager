@@ -1,4 +1,4 @@
-"""usr/bin/big-driver-manager-cli: parsing, validation and what it executes."""
+"""The command line: options, validation and what each verb runs."""
 
 import importlib.machinery
 import importlib.util
@@ -7,15 +7,17 @@ import os
 import subprocess
 import sys
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import kernel_packages, pamac, privileged, running_system, term
+from core import kernel_cli, kernel_packages, pamac, privileged, running_system, term
+from core.kernels import RunningKernel
 from package_fakes import installed_list
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
 CLI = REPO_ROOT / "usr" / "bin" / "big-driver-manager-cli"
 
 
@@ -30,7 +32,7 @@ def _load_cli():
 cli = _load_cli()
 
 
-class TestExecution(unittest.TestCase):
+class TestPackageVerbs(unittest.TestCase):
     def test_loads_checkout_core(self):
         core = REPO_ROOT / "usr/share/big-driver-manager-cli"
         self.assertTrue(Path(cli.gpu_cli.__file__).resolve().is_relative_to(core))
@@ -263,8 +265,6 @@ class TestExecution(unittest.TestCase):
         execve.assert_not_called()
 
     def test_remove_refuses_the_running_kernel(self):
-        from core.kernels import RunningKernel
-
         for certain in (True, False):
             running, errors = RunningKernel("linux72", certain), io.StringIO()
             with (
@@ -321,15 +321,69 @@ class TestAsProcess(unittest.TestCase):
         result = self._run("gpu", "enable-modeset")
         self.assertEqual(result.returncode, 77)
 
+    def test_big_drivers_is_the_same_program(self):
+        link = REPO_ROOT / "usr" / "bin" / "big-drivers"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(link.readlink(), Path("big-driver-manager-cli"))
 
-class TestPolkitPolicy(unittest.TestCase):
-    def test_policy_points_at_the_installed_cli(self):
-        policy = (
-            REPO_ROOT
-            / "usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy"
-        ).read_text(encoding="utf-8")
-        self.assertIn(
-            '<annotate key="org.freedesktop.policykit.exec.path">'
-            "/usr/bin/big-driver-manager-cli</annotate>",
-            policy,
+
+class TestOptions(unittest.TestCase):
+    def test_mhwd_kernel_options(self):
+        self.assertEqual(
+            kernel_cli.from_mhwd_kernel(["-li"]), ["kernel", "list", "--installed"]
         )
+        self.assertEqual(kernel_cli.from_mhwd_kernel(["-l"]), ["kernel", "list"])
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(
+                kernel_cli.from_mhwd_kernel(["-i", "linux612", "rmc"]),
+                ["kernel", "install", "linux612"],
+            )
+        self.assertEqual(
+            kernel_cli.from_mhwd_kernel(["-r", "linux66"]),
+            ["kernel", "remove", "linux66"],
+        )
+        self.assertEqual(kernel_cli.from_mhwd_kernel(["gpu"]), ["gpu"])
+
+    def test_color_options_anywhere_before_double_dash(self):
+        self.assertEqual(
+            cli.color_option(["kernel", "list", "--no-color"]),
+            ("never", ["kernel", "list"]),
+        )
+        self.assertEqual(
+            cli.color_option(["--color=always", "gpu"]), ("always", ["gpu"])
+        )
+        self.assertEqual(
+            cli.color_option(["install", "--", "--no-color"]),
+            ("auto", ["install", "--", "--no-color"]),
+        )
+
+    def test_kernel_and_gpu_parse(self):
+        parser = cli._parser()
+        args = parser.parse_args(["kernel", "install", "linux612", "-y"])
+        self.assertEqual(
+            (args.verb, args.kernel_action, args.yes), ("kernel", "install", True)
+        )
+        args = parser.parse_args(["gpu"])
+        self.assertIsNone(args.gpu_action)
+
+    def test_elevate_needs_a_terminal(self):
+        with (
+            patch.object(kernel_cli.sys.stdin, "isatty", return_value=False),
+            patch.object(privileged.os, "execvp") as execvp,
+            redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(privileged.elevate(["gpu", "install"]), 77)
+        execvp.assert_not_called()
+
+    def test_elevate_runs_the_cli_through_pkexec(self):
+        with (
+            patch.object(kernel_cli.sys.stdin, "isatty", return_value=True),
+            patch.object(privileged.os, "execvp") as execvp,
+            redirect_stdout(io.StringIO()),
+        ):
+            privileged.elevate(["gpu", "install"])
+        program, argv = execvp.call_args.args
+        self.assertEqual(program, "pkexec")
+        self.assertEqual(argv[1], privileged.CLI_BIN)
+        self.assertEqual(argv[3:], ["gpu", "install"])
+        self.assertTrue(argv[2].startswith("--color="))
