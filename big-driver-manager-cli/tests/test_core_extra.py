@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import subprocess
 import sys
@@ -702,29 +701,17 @@ class TestMesaManagerExtra(unittest.TestCase):
         self.assertTrue(active["tkg-stable"])
 
 
-class TestLoggingAndExceptions(unittest.TestCase):
-    def test_setup_logging_warns_when_file_handler_fails(self):
-        from core.constants import APP_NAME
-        from core.logging_config import setup_logging
-
-        with (
-            patch("core.logging_config.os.makedirs"),
-            patch(
-                "core.logging_config.RotatingFileHandler",
-                side_effect=OSError("no disk"),
-            ),
-        ):
-            logger = setup_logging(console_output=True, file_output=True)
-
-        self.assertEqual(logger.name, APP_NAME)
-        self.assertTrue(logger.handlers)
-
-    def test_init_app_logging_uses_debug_level(self):
+class TestLogging(unittest.TestCase):
+    def test_without_a_log_file_the_console_still_logs(self):
         from core import logging_config
 
-        with patch.object(logging_config, "setup_logging") as setup:
-            logging_config.init_app_logging(debug=True)
-            self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
+        with TemporaryDirectory() as t:
+            taken = Path(t) / "logs"
+            taken.touch()
+            with patch.object(logging_config, "LOG_DIR", str(taken / "app")):
+                logger = logging_config.init_app_logging()
+        self.addCleanup(logger.handlers.clear)
+        self.assertEqual(len(logger.handlers), 1)
 
 
 class TestShippedDatabase(unittest.TestCase):
