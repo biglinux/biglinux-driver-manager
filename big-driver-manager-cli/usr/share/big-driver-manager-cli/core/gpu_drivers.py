@@ -16,7 +16,7 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from core import gpu, gpu_cli, gpu_fallback, pacman
+from core import gpu, gpu_cli, gpu_fallback, pacman, running_system
 from core.base_manager import PACKAGE_FILE_RE, BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
@@ -160,7 +160,7 @@ class GpuDriverManager(BaseManager):
         complete_callback: Callable | None = None,
     ) -> None:
         branch = ["--nvidia-branch", driver.branch] if driver.branch else []
-        if gpu_cli.LIVE_MARKER.exists():
+        if running_system.LIVE_MARKER.exists():
             self.run_cli_command(
                 ["gpu", "install", *branch],
                 status_callback,
@@ -198,7 +198,7 @@ class GpuDriverManager(BaseManager):
         """install_driver for a driver that does not start. The packages it
         needs that are installed already are written again, which restores
         the files a broken update lost."""
-        if gpu_cli.LIVE_MARKER.exists():
+        if running_system.LIVE_MARKER.exists():
             self.install_driver(
                 driver, status_callback, output_callback, complete_callback
             )
@@ -351,7 +351,7 @@ class GpuDriverManager(BaseManager):
                 complete_callback=complete_callback,
             )
             return
-        if gpu_cli.LIVE_MARKER.exists():
+        if running_system.LIVE_MARKER.exists():
             # Live media stay on pacman: the root command line removes it.
             self.run_cli_command(
                 ["gpu", "remove"],

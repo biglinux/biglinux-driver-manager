@@ -16,7 +16,7 @@ import threading
 from collections.abc import Callable
 from functools import partial
 
-from core import gpu, gpu_cli, gpu_fallback
+from core import gpu, gpu_cli, gpu_fallback, running_system
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import GLib
 from utils.i18n import _
@@ -38,7 +38,9 @@ MODESET_OFF = "nvidia-modeset-off"
 def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
-    problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=gpu_cli.cmdline_args())
+    problem = gpu_fallback.video_problem(
+        gpu.scan_pci(), cmdline=running_system.cmdline_args()
+    )
     return (problem, *gpu_cli.problem_text(problem)) if problem else None
 
 
@@ -66,7 +68,7 @@ def card_name() -> str:
 def modeset_sources() -> list[gpu_fallback.ModesetSource]:
     """The settings that turn NVIDIA mode setting off, which the repair
     comments out. Reads modprobe.d: call it off the main loop."""
-    return gpu_fallback.modeset_off_sources(gpu_cli.cmdline_args())
+    return gpu_fallback.modeset_off_sources(running_system.cmdline_args())
 
 
 def _repaired() -> bool:

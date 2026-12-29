@@ -20,7 +20,16 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "share/big-driver-manager-cli")
 )
 
-from core import gpu_cli, kernel_cli, mesa_cli, pacman, pamac, privileged, term
+from core import (
+    gpu_cli,
+    kernel_cli,
+    mesa_cli,
+    pacman,
+    pamac,
+    privileged,
+    running_system,
+    term,
+)
 from core.constants import APP_NAME, APP_VERSION
 from core.i18n import _, use_for_argparse
 from core.kernel_manager import KernelManager
@@ -151,7 +160,7 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     command = cli_to_pacman(args.verb, _flags(args), args.packages)
     # Pamac never runs as root: refuse_root raises here, before the running
     # kernel is looked up.
-    if not gpu_cli.LIVE_MARKER.exists():
+    if not running_system.LIVE_MARKER.exists():
         privileged.refuse_root()
     # Live media, as root: nobody there to answer Pamac's questions.
     return False, command

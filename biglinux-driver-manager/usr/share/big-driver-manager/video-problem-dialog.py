@@ -20,7 +20,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 import core_path  # noqa: F401  # before anything from core
-from core import gpu, gpu_cli, gpu_fallback
+from core import gpu_cli, gpu_fallback, initramfs
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import Adw, Gio, GLib, Gtk
 from ui import video_problem
@@ -194,7 +194,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
             GLib.idle_add(
                 self._show_sources,
                 video_problem.modeset_sources(),
-                gpu.INITRAMFS_REBUILD_OWED.exists(),
+                initramfs.REBUILD_OWED.exists(),
             )
             return
         try:

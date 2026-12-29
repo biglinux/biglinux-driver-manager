@@ -11,7 +11,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu, gpu_cli, gpu_mode, pamac, privileged, term
+from core import (
+    gpu,
+    gpu_cli,
+    gpu_mode,
+    initramfs,
+    pamac,
+    privileged,
+    running_system,
+    system_files,
+    target_root,
+    term,
+)
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
 from package_fakes import installed_list, repository_list
 
@@ -134,20 +145,20 @@ class TestInstallSafety(unittest.TestCase):
         )
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
-            patch.object(gpu_cli, "_refuse_redirection", return_value=None),
+            patch.object(target_root, "refusal", return_value=None),
             patch.object(
                 gpu_cli.pacman,
                 "installed_versions",
                 return_value=installed_list({"mesa"}),
             ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
-            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(system_files, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback"),
             patch.object(gpu_cli, "_integrated_mode", return_value=False),
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli, "_module_exists", return_value=True),
-            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
+            patch.object(running_system, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in results]
@@ -193,7 +204,7 @@ class TestInstallSafety(unittest.TestCase):
                     return_value=installed_list({"mesa"}),
                 ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-                patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),
                 patch.object(gpu_cli, "_verify_nvidia") as verify,
                 patch.object(gpu_cli.subprocess, "run") as run,
@@ -296,7 +307,7 @@ class TestRootRedirection(unittest.TestCase):
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os.path, "lexists", return_value=hooks),
         ):
-            return gpu_cli._refuse_redirection(args)
+            return target_root.refusal(args)
 
     def test_a_user_owned_directory_above_the_target_is_refused(self):
         reason = self._refusal({}, owners={"/run/media/user": 1000})
@@ -351,7 +362,7 @@ class TestRootRedirection(unittest.TestCase):
                 mounts(),
                 patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             ):
-                reason = gpu_cli._refuse_redirection(args)
+                reason = target_root.refusal(args)
                 self.assertIn("/opt/mhwd is writable", reason)
 
     def test_self_cancelling_dotdot_refused(self):
@@ -370,7 +381,7 @@ class TestRootRedirection(unittest.TestCase):
                 ),
             ):
                 with self.subTest(args=args):
-                    reason = gpu_cli._refuse_redirection(args)
+                    reason = target_root.refusal(args)
                     self.assertRegex(reason, "resolves to|contains [.][.]|only /opt")
 
     def test_removable_media_target_refused(self):
@@ -379,7 +390,7 @@ class TestRootRedirection(unittest.TestCase):
             args = argparse.Namespace(
                 root=Path(f"{stick}/root"), pmconfig=None, no_load=False
             )
-            self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
+            self.assertIn("nosuid mount", target_root.refusal(args))
 
     def test_only_offline_repository_config_accepted(self):
         for path in (
@@ -391,7 +402,7 @@ class TestRootRedirection(unittest.TestCase):
         ):
             with self.subTest(path=path), mounts():
                 args = argparse.Namespace(root=None, pmconfig=Path(path), no_load=False)
-                reason = gpu_cli._refuse_redirection(args)
+                reason = target_root.refusal(args)
                 self.assertIn("only /opt/mhwd/pacman-mhwd.conf", reason)
 
 
@@ -467,7 +478,7 @@ class TestPamacSteps(unittest.TestCase):
             ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(gpu_cli.gpu, "build_plan", return_value=plan),
-            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(system_files, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback", return_value=True),
             patch.object(gpu_cli, "_integrated_mode", return_value=False),
             patch.object(gpu_cli, "_enable_services"),
@@ -485,7 +496,7 @@ class TestPamacSteps(unittest.TestCase):
             marker = Path(t) / "livefs-pkgs.txt"
             marker.touch()
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", marker),
+                patch.object(running_system, "LIVE_MARKER", marker),
                 patch.object(gpu_cli, "is_root", return_value=True),
                 patch.object(
                     gpu_cli.pacman,
@@ -571,7 +582,7 @@ class TestPamacSteps(unittest.TestCase):
             ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(gpu_cli.gpu, "build_plan", return_value=plan),
-            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+            patch.object(system_files, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback", return_value=False),
             patch.object(gpu_cli, "_enable_services"),
         ):
@@ -650,13 +661,13 @@ class TestPamacSteps(unittest.TestCase):
                 TemporaryDirectory() as t,
                 patch.dict(gpu_cli.os.environ, clear=False) as env,
                 patch.object(gpu_cli, "is_root", return_value=True),
-                patch.object(gpu_cli.gpu, "in_chroot", return_value=chroot),
-                patch.object(gpu_cli, "HOST_LIVE_MARKER", Path(t) / "livefs"),
+                patch.object(running_system, "in_chroot", return_value=chroot),
+                patch.object(running_system, "HOST_LIVE_MARKER", Path(t) / "livefs"),
                 patch.object(gpu_cli, "_configure", return_value=0) as configure,
             ):
                 env.pop(gpu_cli.SETUP_FOLLOWS, None)
                 if live_host:
-                    gpu_cli.HOST_LIVE_MARKER.touch()
+                    running_system.HOST_LIVE_MARKER.touch()
                 self.assertEqual(gpu_cli.run(args), 0)
             self.assertEqual(configure.called, configured)
 
@@ -667,7 +678,7 @@ class TestPamacSteps(unittest.TestCase):
                 self.subTest(code=code),
                 patch.object(gpu.subprocess, "run", return_value=done) as run,
             ):
-                self.assertEqual(gpu.in_chroot(), expected)
+                self.assertEqual(running_system.in_chroot(), expected)
             self.assertEqual(run.call_args.args[0], ["systemd-detect-virt", "--chroot"])
 
     def test_ctrl_c_lets_pamac_answer(self):
@@ -761,7 +772,7 @@ class TestPamacSteps(unittest.TestCase):
                 ),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[ADA]),
                 patch.object(gpu_cli.gpu, "build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),
                 patch.object(gpu_cli, "_integrated_mode", return_value=False),
                 patch.object(gpu_cli, "_verify_nvidia"),
@@ -795,7 +806,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli, "cmdline_args", return_value=["driver=free"]),
+            patch.object(running_system, "cmdline_args", return_value=["driver=free"]),
             patch.object(pamac, "run", return_value=0),
             patch.object(privileged, "elevate", return_value=0) as elevate,
         ):
@@ -832,10 +843,10 @@ class TestPamacSteps(unittest.TestCase):
                     "clear_persisted",
                     return_value=[gpu_cli.gpu_fallback.PERSIST_MODPROBE],
                 ),
-                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
-                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(running_system, "LIVE_MARKER", root / "none"),
+                patch.object(initramfs, "REBUILD_OWED", owed),
                 # The running system's own files stay untouched.
-                patch.object(gpu_cli.gpu, "remove_files", return_value=[]),
+                patch.object(system_files, "remove_files", return_value=[]),
                 patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
                 patch.object(
                     gpu_cli.gpu_mode,
@@ -858,8 +869,8 @@ class TestPamacSteps(unittest.TestCase):
             owed.touch()
             with (
                 patch.object(gpu_cli.gpu_fallback, "clear_persisted", return_value=[]),
-                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
-                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(running_system, "LIVE_MARKER", root / "none"),
+                patch.object(initramfs, "REBUILD_OWED", owed),
                 patch.object(term, "run_shown", return_value=True) as run,
             ):
                 self.assertTrue(gpu_cli._clear_persisted_fallback(Path("/")))
@@ -893,8 +904,8 @@ class TestPamacSteps(unittest.TestCase):
                     patch.object(
                         gpu_cli.gpu_fallback, "clear_persisted", return_value=[]
                     ),
-                    patch.object(gpu, "INITRAMFS_REBUILD_OWED", owed),
-                    patch.object(gpu_cli, "LIVE_MARKER", marker),
+                    patch.object(initramfs, "REBUILD_OWED", owed),
+                    patch.object(running_system, "LIVE_MARKER", marker),
                     patch.object(Path, "rmdir"),
                     patch.object(subprocess, "run") as run,
                     self.assertRaises(SystemExit) as exit_,
@@ -920,7 +931,7 @@ class TestAtomicWriteLeftovers(unittest.TestCase):
             other = Path(t) / ".y.conf.999999999"
             for path in (dead, alive, other):
                 path.write_text("partial")
-            gpu.write_atomically(target, "new\n")
+            system_files.write_atomically(target, "new\n")
             self.assertEqual(target.read_text(), "new\n")
             self.assertFalse(dead.exists())
             self.assertTrue(alive.exists())

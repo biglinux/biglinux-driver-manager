@@ -21,18 +21,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from core.gpu import (
-    VENDOR_AMD,
-    VENDOR_INTEL,
-    VENDOR_NVIDIA,
-    PciDevice,
-    display_devices,
-    in_root,
-    is_written,
-    remove_files,
-    write_atomically,
-)
+from core.gpu import VENDOR_AMD, VENDOR_INTEL, VENDOR_NVIDIA, PciDevice, display_devices
 from core.i18n import _
+from core.system_files import in_root, is_written, remove_files, write_atomically
 
 MODES = ("hybrid", "nvidia", "integrated")
 

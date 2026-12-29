@@ -33,14 +33,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 from core import pacman
-from core.gpu import (
-    VENDOR_NVIDIA,
-    PciDevice,
-    display_devices,
-    remove_files,
-    write_atomically,
-)
+from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices
 from core.subprocess_env import CommandError
+from core.system_files import remove_files, write_atomically
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")

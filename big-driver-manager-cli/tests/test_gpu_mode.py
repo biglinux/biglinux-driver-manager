@@ -10,7 +10,16 @@ from tempfile import TemporaryDirectory
 from typing import ClassVar
 from unittest.mock import patch
 
-from core import gpu_cli, gpu_mode, pamac, term
+from core import (
+    gpu_cli,
+    gpu_mode,
+    initramfs,
+    pamac,
+    running_system,
+    system_files,
+    target_root,
+    term,
+)
 from core.gpu import PciDevice
 from core.subprocess_env import CommandError
 from package_fakes import installed_list, repository_list
@@ -214,7 +223,7 @@ class TestCli(unittest.TestCase):
                 ),
             ):
                 with self.subTest(args=args):
-                    self.assertIsNotNone(gpu_cli._refuse_redirection(args))
+                    self.assertIsNotNone(target_root.refusal(args))
 
     def test_redirection_to_root_owned_paths_is_accepted(self):
         def lstat(path):
@@ -232,11 +241,11 @@ class TestCli(unittest.TestCase):
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os, "statvfs", side_effect=statvfs),
         ):
-            self.assertIsNone(gpu_cli._refuse_redirection(args))
+            self.assertIsNone(target_root.refusal(args))
 
     def test_linked_or_foreign_parents_are_refused(self):
         """Guards: security refusal: each path passes every other check."""
-        config = gpu_cli.OFFLINE_PACMAN_CONFIG
+        config = target_root.OFFLINE_PACMAN_CONFIG
         # options, path, its mode and owner
         for options, path, mode, owner in (
             ({"root": Path("/mnt")}, "/mnt/etc", stat.S_IFLNK | 0o755, 0),
@@ -253,14 +262,14 @@ class TestCli(unittest.TestCase):
             with (
                 self.subTest(path=path, mode=oct(mode), owner=owner),
                 patch.object(gpu_cli.os, "lstat", side_effect=lstat),
-                patch.object(gpu_cli, "_unresolved", return_value=None),
-                patch.object(gpu_cli, "_untrusted_mount", return_value=None),
+                patch.object(target_root, "_unresolved", return_value=None),
+                patch.object(target_root, "_untrusted_mount", return_value=None),
             ):
-                self.assertIn(path, gpu_cli._refuse_redirection(args) or "")
+                self.assertIn(path, target_root.refusal(args) or "")
 
     def test_linked_or_nosuid_configuration_is_refused(self):
         """Guards: security refusal: each path passes every other check."""
-        config = gpu_cli.OFFLINE_PACMAN_CONFIG
+        config = target_root.OFFLINE_PACMAN_CONFIG
         directory = os.stat_result((stat.S_IFDIR | 0o755, 0, 0, 0, 0, 0, 0, 0, 0, 0))
         args = argparse.Namespace(root=None, pmconfig=config, no_load=False)
         for real, flags, reason in (
@@ -275,7 +284,7 @@ class TestCli(unittest.TestCase):
                 patch.object(gpu_cli.os, "statvfs", return_value=mount),
                 patch.object(gpu_cli.os.path, "realpath", return_value=real),
             ):
-                refusal = gpu_cli._refuse_redirection(args)
+                refusal = target_root.refusal(args)
                 if reason is None:
                     self.assertIsNone(refusal)
                 else:
@@ -305,14 +314,14 @@ class TestCli(unittest.TestCase):
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
             patch.object(gpu_cli.os, "statvfs", return_value=mount),
         ):
-            reason = gpu_cli._refuse_redirection(args)
+            reason = target_root.refusal(args)
         self.assertIn("/mnt/etc", reason)
 
     def test_free_from_cmdline(self):
         args = argparse.Namespace(free=False, from_cmdline=True)
-        with patch.object(gpu_cli, "cmdline_args", return_value=["driver=free"]):
+        with patch.object(running_system, "cmdline_args", return_value=["driver=free"]):
             self.assertFalse(gpu_cli._nonfree(args))
-        with patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]):
+        with patch.object(running_system, "cmdline_args", return_value=["quiet"]):
             self.assertTrue(gpu_cli._nonfree(args))
 
     def test_installer_skips_nvidia_failed_live(self):
@@ -331,7 +340,7 @@ class TestCli(unittest.TestCase):
         for root, reason, devices, expected in cases:
             args = argparse.Namespace(free=False, from_cmdline=True, root=root)
             with (
-                patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
+                patch.object(running_system, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "recorded", return_value=reason),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
                 self.subTest(root=root, reason=reason, cards=len(devices)),
@@ -537,14 +546,14 @@ class TestCli(unittest.TestCase):
             args = argparse.Namespace(root=root, pmconfig=None, no_load=False)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli, "_refuse_redirection", return_value=None),
+                patch.object(target_root, "refusal", return_value=None),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-                patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
                 run.return_value.returncode = 0
@@ -566,8 +575,8 @@ class TestCli(unittest.TestCase):
                 return_value=installed_list({"mesa"}),
             ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-            patch.object(gpu_cli.gpu, "write_files", return_value=[]),
-            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
+            patch.object(system_files, "write_files", return_value=[]),
+            patch.object(running_system, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [type("R", (), {"returncode": c})() for c in (0, 0, 1)]
@@ -728,8 +737,11 @@ class TestBranchSwitching(unittest.TestCase):
             root = Path(t)
             live = root / "livefs-pkgs.txt"
             live.touch()
-            gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
-            with patch.object(gpu_cli, "LIVE_MARKER", live), self._removal_breaks():
+            system_files.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            with (
+                patch.object(running_system, "LIVE_MARKER", live),
+                self._removal_breaks(),
+            ):
                 code, commands = self._install(
                     self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
                 )
@@ -808,7 +820,7 @@ class TestBranchSwitching(unittest.TestCase):
             )
             with (
                 TemporaryDirectory() as t,
-                patch.object(gpu_cli, "LIVE_MARKER", Path(t)),
+                patch.object(running_system, "LIVE_MARKER", Path(t)),
                 patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
                 patch.object(
                     gpu_cli.pacman,
@@ -820,7 +832,7 @@ class TestBranchSwitching(unittest.TestCase):
                     gpu_cli.gpu, "scan_pci", side_effect=[unbound, after, after]
                 ),
                 patch.object(
-                    gpu_cli, "cmdline_args", return_value=["nouveau.modeset=0"]
+                    running_system, "cmdline_args", return_value=["nouveau.modeset=0"]
                 ),
                 patch.object(gpu_cli, "_integrated_mode", return_value=False),
                 patch.object(gpu_fallback, "clear_persisted", return_value=[]),
@@ -848,7 +860,7 @@ class TestBranchSwitching(unittest.TestCase):
 
         with (
             TemporaryDirectory() as t,
-            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
             patch.object(gpu_cli, "is_root", return_value=True),
             patch.object(gpu_cli, "_install_with_pamac") as pamac_run,
             patch.object(gpu_cli, "_install", return_value=0) as pacman,
@@ -867,7 +879,7 @@ class TestBranchSwitching(unittest.TestCase):
         commands = []
         with (
             TemporaryDirectory() as t,
-            patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
             patch.object(gpu_cli, "_build_plan", return_value=self._nouveau_plan()),
             patch.object(
                 gpu_cli.pacman,
@@ -877,7 +889,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
             patch.object(gpu_cli, "_clean_up_nvidia", return_value=True) as clean_up,
             patch.object(gpu_fallback, "clear_persisted", return_value=[]),
-            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
             patch.object(term, "show"),
             patch.object(
                 term,
@@ -945,7 +957,7 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
             patch.object(gpu_cli, "_verify_nvidia", return_value=True),
             patch.object(gpu_cli, "_fall_back", return_value=True),
-            patch.object(gpu_cli.gpu, "in_chroot", return_value=True),
+            patch.object(running_system, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
             run.side_effect = [
@@ -1043,7 +1055,7 @@ class TestBranchSwitching(unittest.TestCase):
         installed = {"nvidia-utils", "linux-big-nvidia-open", "mesa"}
         with (
             TemporaryDirectory() as t,
-            patch.object(gpu_cli, "LIVE_MARKER", Path(t)),
+            patch.object(running_system, "LIVE_MARKER", Path(t)),
             patch.object(gpu_cli, "is_root", return_value=True),
             patch.object(
                 gpu_cli.pacman,
@@ -1148,7 +1160,9 @@ class TestBranchSwitching(unittest.TestCase):
             )
             with (
                 TemporaryDirectory() as t,
-                patch.object(gpu_cli, "LIVE_MARKER", Path(t) / ("x" if live else "-")),
+                patch.object(
+                    running_system, "LIVE_MARKER", Path(t) / ("x" if live else "-")
+                ),
                 patch.object(gpu_cli, "is_root", return_value=True),
                 patch.object(
                     gpu_cli, "_install_with_pamac", return_value=0
@@ -1176,9 +1190,9 @@ class TestBranchSwitching(unittest.TestCase):
                 no_load=False,
             )
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli, "is_root", return_value=True),
-                patch.object(gpu_cli, "_refuse_redirection", return_value=None),
+                patch.object(target_root, "refusal", return_value=None),
                 patch.object(
                     gpu_cli, "_install_with_pamac", return_value=0
                 ) as pamac_run,
@@ -1303,10 +1317,10 @@ class TestBranchSwitching(unittest.TestCase):
             root = Path(t)
             _with_display_managers(root, "lightdm")
             gpu_mode.apply_mode("nvidia", HYBRID, root)
-            gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            system_files.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
             with (
                 patch.object(term, "show"),
-                patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                patch.object(running_system, "LIVE_MARKER", root / "livefs-pkgs.txt"),
                 patch.object(term, "run_shown") as run,
                 patch.object(term, "show_note") as note,
                 patch.object(gpu_fallback, "clear_persisted", return_value=[]),
@@ -1330,9 +1344,9 @@ class TestBranchSwitching(unittest.TestCase):
             with (
                 TemporaryDirectory() as t,
                 patch.object(
-                    gpu_cli, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
+                    running_system, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
                 ),
-                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+                patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
                 patch.object(gpu_mode, "apply_mode", return_value=mode_file),
                 patch.object(gpu_mode, "clear_mode", return_value=mode_file),
@@ -1341,7 +1355,7 @@ class TestBranchSwitching(unittest.TestCase):
                     "clear_persisted",
                     return_value=[gpu_fallback.PERSIST_MODPROBE],
                 ),
-                patch.object(gpu_cli.gpu, "remove_files", return_value=[]),
+                patch.object(system_files, "remove_files", return_value=[]),
                 patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
                 patch.object(term, "show"),
                 patch.object(term, "run_shown", return_value=True) as run,
@@ -1363,7 +1377,7 @@ class TestBranchSwitching(unittest.TestCase):
         ]
         with (
             TemporaryDirectory() as t,
-            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
+            patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
             patch.object(gpu_mode, "apply_mode", side_effect=changes),
             patch.object(term, "show"),
@@ -1391,10 +1405,10 @@ class TestBranchSwitching(unittest.TestCase):
                 return True
 
             with (
-                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(initramfs, "REBUILD_OWED", owed),
                 patch.object(term, "run_shown", side_effect=run),
             ):
-                self.assertTrue(gpu_cli.rebuild_initramfs(True))
+                self.assertTrue(initramfs.rebuild(True))
             self.assertEqual((seen, owed.exists()), ([True], False))
 
     def test_unwritable_mark_stops_no_recovery(self):
@@ -1409,10 +1423,8 @@ class TestBranchSwitching(unittest.TestCase):
             env = root / "nvidia-vulkan.env"
             (root / "state").symlink_to(root / "missing")
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
-                patch.object(
-                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", root / "state/owed"
-                ),
+                patch.object(running_system, "LIVE_MARKER", root / "none"),
+                patch.object(initramfs, "REBUILD_OWED", root / "state/owed"),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, nouveau]),
                 patch.object(gpu_mode, "read_mode", return_value=None),
                 patch.object(gpu_mode, "apply_mode", return_value=stale),
@@ -1428,7 +1440,7 @@ class TestBranchSwitching(unittest.TestCase):
                 patch.object(term, "run_shown", return_value=True) as run,
             ):
                 with self.subTest("rebuild"):
-                    self.assertTrue(gpu_cli.rebuild_initramfs(True))
+                    self.assertTrue(initramfs.rebuild(True))
                     run.assert_called_with(["mkinitcpio", "-P"])
                     error.assert_called_once()
                 with self.subTest("NVIDIA loaded back"):
@@ -1455,10 +1467,8 @@ class TestBranchSwitching(unittest.TestCase):
         with TemporaryDirectory() as t:
             (Path(t) / "state").symlink_to(Path(t) / "missing")
             with (
-                patch.object(
-                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "state/owed"
-                ),
-                patch.object(gpu_cli, "cmdline_args", return_value=[]),
+                patch.object(initramfs, "REBUILD_OWED", Path(t) / "state/owed"),
+                patch.object(running_system, "cmdline_args", return_value=[]),
                 patch.object(gpu_fallback, "modeset_off_sources", return_value=[own]),
                 patch.object(gpu_fallback, "turn_modeset_on") as edit,
                 self.assertRaises(OSError),
@@ -1483,8 +1493,8 @@ class TestBranchSwitching(unittest.TestCase):
             if owed_before:
                 owed.touch()
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path(t) / "none"),
-                patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
+                patch.object(running_system, "LIVE_MARKER", Path(t) / "none"),
+                patch.object(initramfs, "REBUILD_OWED", owed),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
                 patch.object(
                     gpu_cli.pacman,
@@ -1526,11 +1536,15 @@ class TestBranchSwitching(unittest.TestCase):
                 )
                 with (
                     patch.object(term, "show"),
-                    patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                    patch.object(
+                        running_system, "LIVE_MARKER", root / "livefs-pkgs.txt"
+                    ),
                 ):
                     gpu_cli._clean_up_nvidia(root, {"mesa"})
                     removed_inside = not (inside / conf).exists()
-                    written = gpu.write_files({gpu.NVIDIA_MODULES_LOAD: "x\n"}, root)
+                    written = system_files.write_files(
+                        {gpu.NVIDIA_MODULES_LOAD: "x\n"}, root
+                    )
                 with self.subTest(kind):
                     self.assertEqual((Path(host) / conf).read_text(), "nvidia\n")
                     self.assertEqual(removed_inside, kind == "inside")
@@ -1555,7 +1569,7 @@ class TestBranchSwitching(unittest.TestCase):
                 if relative == gpu_mode.NVIDIA_PRIMARY_XORG:
                     gpu_mode.apply_mode("nvidia", HYBRID, root)
                 else:
-                    gpu.write_files({relative: text}, root)
+                    system_files.write_files({relative: text}, root)
                 with self.subTest(relative):
                     self.assertFalse((root / relative).is_symlink())
                     self.assertEqual((root / relative).read_text(), text)
@@ -1597,7 +1611,9 @@ class TestBranchSwitching(unittest.TestCase):
                 with (
                     patch.object(term, "show"),
                     patch.object(term, "show_note"),
-                    patch.object(gpu_cli, "LIVE_MARKER", root / "livefs-pkgs.txt"),
+                    patch.object(
+                        running_system, "LIVE_MARKER", root / "livefs-pkgs.txt"
+                    ),
                 ):
                     gpu_cli._clean_up_nvidia(root, installed)
                 modprobe = (root / "etc/modprobe.d/mhwd-gpu.conf").read_text()
@@ -1843,19 +1859,15 @@ class TestFallback(unittest.TestCase):
         ):
             with (
                 TemporaryDirectory() as t,
-                patch.object(
-                    gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"
-                ) as owed_file,
-                patch.object(gpu_cli, "cmdline_args", return_value=[]),
+                patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed") as owed_file,
+                patch.object(running_system, "cmdline_args", return_value=[]),
                 patch.object(
                     gpu_cli.gpu_fallback, "modeset_off_sources", return_value=sources
                 ),
                 patch.object(
                     gpu_cli.gpu_fallback, "turn_modeset_on", return_value=[Path("/b")]
                 ),
-                patch.object(
-                    gpu_cli, "rebuild_initramfs", return_value=True
-                ) as rebuild,
+                patch.object(initramfs, "rebuild", return_value=True) as rebuild,
             ):
                 if owed:
                     owed_file.touch()
@@ -1870,8 +1882,8 @@ class TestFallback(unittest.TestCase):
         own = gpu_fallback.ModesetSource(Path("/etc/modprobe.d/x.conf"), 1, "x")
         with (
             TemporaryDirectory() as t,
-            patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
-            patch.object(gpu_cli, "cmdline_args", return_value=[]),
+            patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
+            patch.object(running_system, "cmdline_args", return_value=[]),
             patch.object(
                 gpu_cli.gpu_fallback, "modeset_off_sources", return_value=[own]
             ),
@@ -1940,10 +1952,10 @@ class TestFallback(unittest.TestCase):
         ):
             card = [PciDevice("0000:01:00.0", "10de", "2182", VGA, driver=driver)]
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=card),
-                patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback", return_value=True),
                 patch.object(gpu_cli, "_enable_services"),
                 patch.object(gpu_cli, "_load_modules") as load,
@@ -2007,7 +2019,7 @@ class TestFallback(unittest.TestCase):
         with TemporaryDirectory() as t:
             marker = Path(t) / "nvidia-fallback"
             with (
-                patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
+                patch.object(running_system, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_fallback, "MARKER", marker),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
@@ -2020,7 +2032,9 @@ class TestFallback(unittest.TestCase):
     def test_fall_back_refuses_when_nouveau_is_forbidden(self):
         with (
             patch.object(
-                gpu_cli, "cmdline_args", return_value=["module_blacklist=nouveau"]
+                running_system,
+                "cmdline_args",
+                return_value=["module_blacklist=nouveau"],
             ),
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
@@ -2121,9 +2135,9 @@ class TestFallback(unittest.TestCase):
                         "installed_versions",
                         return_value=installed_list({"mesa"}),
                     ),
-                    patch.object(gpu_cli.gpu, "write_files", return_value=[]),
+                    patch.object(system_files, "write_files", return_value=[]),
                     patch.object(
-                        gpu_cli.gpu, "in_chroot", return_value=name == "a chroot"
+                        running_system, "in_chroot", return_value=name == "a chroot"
                     ),
                     patch.object(
                         gpu_cli, "_clear_persisted_fallback", return_value=True
@@ -2140,7 +2154,7 @@ class TestFallback(unittest.TestCase):
         with (
             patch.object(gpu_cli, "_settle"),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
-            patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
+            patch.object(running_system, "cmdline_args", return_value=["quiet"]),
             patch.object(gpu_cli, "_fall_back") as fall_back,
         ):
             self.assertFalse(gpu_cli._verify_nvidia("current"))
@@ -2172,7 +2186,7 @@ class TestFallback(unittest.TestCase):
         ):
             with (
                 self.subTest(name),
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),
@@ -2185,7 +2199,7 @@ class TestFallback(unittest.TestCase):
                 ),
                 patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=table),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
-                patch.object(gpu_cli, "cmdline_args", return_value=["quiet"]),
+                patch.object(running_system, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "hide_unused_nvidia_vulkan"),
                 patch.object(gpu_cli, "_fall_back") as fall_back,
             ):
@@ -2212,7 +2226,7 @@ class TestFallback(unittest.TestCase):
             patch.object(gpu_cli, "_settle"),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
             patch.object(
-                gpu_cli, "cmdline_args", return_value=["module_blacklist=nvidia"]
+                running_system, "cmdline_args", return_value=["module_blacklist=nvidia"]
             ),
             patch.object(gpu_cli, "_fall_back") as fall_back,
         ):
@@ -2226,7 +2240,7 @@ class TestFallback(unittest.TestCase):
         ]
         for mode, expected in (("hybrid", 1), ("integrated", 0)):
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
                 patch.object(
                     gpu_cli.pacman,
@@ -2245,7 +2259,7 @@ class TestFallback(unittest.TestCase):
         with TemporaryDirectory() as t:
             env = Path(t) / "nvidia-vulkan.env"
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[nouveau]),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
                 patch.object(gpu_cli.gpu_fallback, "NVIDIA_VULKAN_ENV", env),
@@ -2259,7 +2273,7 @@ class TestFallback(unittest.TestCase):
             with (
                 TemporaryDirectory() as t,
                 patch.object(
-                    gpu_cli, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
+                    running_system, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
                 ),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
                 patch.object(
@@ -2268,7 +2282,9 @@ class TestFallback(unittest.TestCase):
                     return_value=installed_list({"mesa"}),
                 ),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value="hybrid"),
-                patch.object(gpu_cli, "cmdline_args", return_value=["bdm.gpu=nvidia"]),
+                patch.object(
+                    running_system, "cmdline_args", return_value=["bdm.gpu=nvidia"]
+                ),
                 patch.object(gpu_cli, "_apply_mode", return_value=0) as apply_mode,
             ):
                 gpu_cli._boot()
@@ -2294,7 +2310,7 @@ class TestFallback(unittest.TestCase):
             args = parser.parse_args(["gpu", *argv])
             with (
                 self.subTest(argv=argv),
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli, "is_root", return_value=root),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
                 patch.object(
@@ -2356,7 +2372,7 @@ class TestFallback(unittest.TestCase):
                     PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=driver)
                 )
             with (
-                patch.object(gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),

@@ -6,7 +6,7 @@ import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from core import gpu
+from core import gpu, system_files
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
 from core.pacman import RepositoryPackage
 
@@ -511,14 +511,14 @@ class TestApplyHelpers(unittest.TestCase):
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"
-            gpu.write_atomically(target, "blacklist nvidia\n")
+            system_files.write_atomically(target, "blacklist nvidia\n")
             with (
                 unittest.mock.patch.object(
                     gpu.os, "replace", side_effect=OSError(28, "full")
                 ),
                 self.assertRaises(OSError),
             ):
-                gpu.write_atomically(target, "options nvidia x=1\n")
+                system_files.write_atomically(target, "options nvidia x=1\n")
             self.assertEqual(target.read_text(), "blacklist nvidia\n")
             self.assertEqual(os.listdir(target.parent), ["x.conf"])
             self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
@@ -528,8 +528,8 @@ class TestApplyHelpers(unittest.TestCase):
             target = Path(t) / "etc/xdg/autostart/x.desktop"
             previous = os.umask(0o077)
             try:
-                gpu.write_atomically(target, "[Desktop Entry]\n")
-                gpu.write_atomically(target, "[Desktop Entry]\nName=x\n")
+                system_files.write_atomically(target, "[Desktop Entry]\n")
+                system_files.write_atomically(target, "[Desktop Entry]\nName=x\n")
             finally:
                 os.umask(previous)
             self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
@@ -564,8 +564,8 @@ class TestApplyHelpers(unittest.TestCase):
         with TemporaryDirectory() as t:
             root = Path(t)
             files = {gpu.NVIDIA_MODULES_LOAD: gpu.NVIDIA_MODULES_LOAD_TEXT}
-            self.assertEqual(len(gpu.write_files(files, root)), 1)
-            self.assertEqual(gpu.write_files(files, root), [])
+            self.assertEqual(len(system_files.write_files(files, root)), 1)
+            self.assertEqual(system_files.write_files(files, root), [])
             self.assertEqual(
                 (root / gpu.NVIDIA_MODULES_LOAD).read_text(),
                 gpu.NVIDIA_MODULES_LOAD_TEXT,

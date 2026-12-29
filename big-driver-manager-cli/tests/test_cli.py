@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import pamac, privileged, term
+from core import pamac, privileged, running_system, term
 from package_fakes import installed_list
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -87,7 +87,7 @@ class TestExecution(unittest.TestCase):
             for argv in (["install", "x"], ["remove", "--recursive", "x"]):
                 with (
                     self.subTest(argv=argv),
-                    patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+                    patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
                     patch.object(cli.KernelManager, "running_kernel_in") as kernel,
                     patch.object(pamac, "run") as pamac_run,
                     patch.object(cli.pacman, "installed_versions") as still,
@@ -160,7 +160,7 @@ class TestExecution(unittest.TestCase):
         err = io.StringIO()
         with (
             TemporaryDirectory() as t,
-            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
             patch.object(cli.privileged, "is_root", return_value=True),
             redirect_stderr(err),
         ):
@@ -196,7 +196,7 @@ class TestExecution(unittest.TestCase):
         # kernel, mesa and gpu install, which reach Pamac the same way.
         with (
             TemporaryDirectory() as t,
-            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
             patch.object(cli.gpu_cli, "is_root", return_value=True),
             patch.object(cli.privileged, "is_root", return_value=True),
             patch.object(
@@ -241,7 +241,7 @@ class TestExecution(unittest.TestCase):
             for argv, expected in cases.items():
                 with (
                     self.subTest(argv=argv),
-                    patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
+                    patch.object(running_system, "LIVE_MARKER", marker),
                     patch.object(
                         cli.KernelManager, "running_kernel_in", return_value=None
                     ),
@@ -260,7 +260,7 @@ class TestExecution(unittest.TestCase):
             marker = Path(t) / "livefs-pkgs.txt"
             marker.touch()
             with (
-                patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
+                patch.object(running_system, "LIVE_MARKER", marker),
                 patch.object(cli, "is_root", return_value=False),
                 patch.object(pamac, "run", return_value=0) as pamac_run,
                 patch.object(cli.os, "execve") as execve,

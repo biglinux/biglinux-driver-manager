@@ -19,7 +19,6 @@ import argparse
 import fcntl
 import json
 import os
-import stat
 import subprocess
 import sys
 import time
@@ -30,21 +29,18 @@ from core import (
     gpu,
     gpu_fallback,
     gpu_mode,
+    initramfs,
     pacman,
     pamac,
     privileged,
+    running_system,
+    system_files,
+    target_root,
     term,
 )
 from core.i18n import _
 from core.privileged import is_root
 from core.subprocess_env import CommandError
-
-LIVE_MARKER = Path("/livefs-pkgs.txt")
-# The live medium's marker seen from a chroot it opened (the installer's
-# target, a rescue chroot), through PID 1's root: readable by root only.
-HOST_LIVE_MARKER = Path("/proc/1/root") / LIVE_MARKER.relative_to("/")
-OFFLINE_PACMAN_CONFIG = Path("/opt/mhwd/pacman-mhwd.conf")
-KERNEL_CMDLINE = Path("/proc/cmdline")
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -151,27 +147,15 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     )
 
 
-# --------------------------------------------------------------------------
-
-
-def cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
-    try:
-        return path.read_text(encoding="utf-8", errors="replace").split()
-    except OSError:
-        return []
-
-
-def _cmdline_value(key: str, args: list[str]) -> str | None:
-    values = [a.split("=", 1)[1] for a in args if a.startswith(key + "=")]
-    return values[-1] if values else None
-
-
 def _nonfree(args: argparse.Namespace) -> bool:
     if getattr(args, "free", False):
         return False
     if getattr(args, "from_cmdline", False):
         # mhwd-live's default: an absent driver= means nonfree
-        if _cmdline_value("driver", cmdline_args()) == "free":
+        if (
+            running_system.cmdline_value("driver", running_system.cmdline_args())
+            == "free"
+        ):
             return False
         # The installer on live media: the NVIDIA driver this live boot gave
         # up on would fail the installed system's first boot the same way.
@@ -194,107 +178,6 @@ def _nonfree(args: argparse.Namespace) -> bool:
     return True
 
 
-def _target_root(args: argparse.Namespace) -> Path:
-    return args.root if getattr(args, "root", None) else Path("/")
-
-
-def _untrusted(path: Path) -> str | None:
-    """Why ``path`` could be controlled by someone other than root, or None."""
-    try:
-        info = os.lstat(path)
-    except OSError as error:
-        return f"{path}: {error.strerror}"
-    if stat.S_ISLNK(info.st_mode):
-        return f"{path} is a symbolic link"
-    if info.st_uid != 0:
-        return f"{path} is not owned by root"
-    if info.st_mode & 0o022:
-        return f"{path} is writable by group or others"
-    return None
-
-
-# Paths of a target system whose owner decides what runs inside it: pacman
-# --root runs install scriptlets and hooks chrooted there, as root.
-_ROOT_SKELETON = ("", "etc", "usr", "usr/bin", "usr/lib")
-_ROOT_HOOK_DIRS = ("usr/share/libalpm/hooks", "etc/pacman.d/hooks")
-
-
-def _untrusted_ancestor(path: Path) -> str | None:
-    """A directory above ``path`` someone else could swap it out of: owned by
-    another user, or writable by others without the sticky bit (/tmp, where
-    the installer mounts its target, has it)."""
-    for parent in Path(os.path.abspath(path)).parents:
-        try:
-            info = os.lstat(parent)
-        except OSError as error:
-            return f"{parent}: {error.strerror}"
-        if info.st_uid != 0:
-            return f"{parent} is not owned by root"
-        if info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX:
-            return f"{parent} is writable by group or others"
-    return None
-
-
-def _unresolved(path: Path) -> str | None:
-    """A name the kernel resolves through a symbolic link or "..": what is
-    checked now need not be what pacman opens later."""
-    if ".." in path.parts:
-        return f"{path} contains .."
-    real = os.path.realpath(path)
-    if real != os.path.abspath(path):
-        return f"{path} resolves to {real}"
-    return None
-
-
-def _untrusted_mount(path: Path) -> str | None:
-    """A mount that ignores setuid bits holds files whose content a user
-    decides, whoever owns them: removable media (udisks), FUSE (fusermount),
-    /proc (a process's own cmdline), /sys, /dev and /run. The kernel says
-    which mount holds the path."""
-    try:
-        flags = os.statvfs(path).f_flag
-    except OSError as error:
-        return f"{path}: {error.strerror}"
-    if flags & os.ST_NOSUID:
-        return f"{path} is on a nosuid mount"
-    return None
-
-
-def _refuse_redirection(args: argparse.Namespace) -> str | None:
-    """--root and --pmconfig let pacman install, as root, from a configuration
-    and into a tree chosen by the caller. They are honoured only when both are
-    root's alone -- the installer's target, the live medium's /opt/mhwd --
-    whoever asks (pkexec reaches here too, and so does the installer, which
-    the live session starts through pkexec): named without a symbolic link or
-    "..", on a mount that honours setuid bits, owned by root up to /; and
-    --pmconfig names the live medium's offline repository."""
-    root = getattr(args, "root", None)
-    if root:
-        reason = _unresolved(root) or _untrusted_mount(root)
-        reason = reason or _untrusted_ancestor(root)
-        for relative in _ROOT_SKELETON:
-            reason = reason or _untrusted(root / relative)
-        for relative in _ROOT_HOOK_DIRS:
-            if not reason and os.path.lexists(root / relative):
-                reason = _untrusted(root / relative)
-        if reason:
-            return f"--root refused: {reason}"
-    pmconfig = getattr(args, "pmconfig", None)
-    if pmconfig:
-        # A configuration's content is what counts, and ownership cannot
-        # vouch for it (/proc/PID/cmdline is root's, its text the caller's):
-        # only the live medium's offline repository, its one user.
-        if Path(os.path.abspath(pmconfig)) != OFFLINE_PACMAN_CONFIG:
-            return f"--pmconfig refused: only {OFFLINE_PACMAN_CONFIG} is accepted"
-        reason = _unresolved(pmconfig) or _untrusted_mount(pmconfig)
-        reason = reason or _untrusted_ancestor(pmconfig)
-        for path in (pmconfig, pmconfig.parent):
-            reason = reason or _untrusted(path)
-        if reason:
-            return f"--pmconfig refused: {reason}"
-    return None
-
-
 # Set for the pacman transactions of a switch this program runs itself: the
 # package hook leaves the set-up to it, which follows the last transaction.
 # Between a removal and the install after it, the hook would clear the GPU mode.
@@ -305,16 +188,11 @@ def _run_pacman(command: list[str]) -> bool:
     return term.run_shown(command, **{SETUP_FOLLOWS: "1"})
 
 
-def _pacman_root(args: argparse.Namespace) -> Path | None:
-    root = _target_root(args)
-    return root if root != Path("/") else None
-
-
 def _build_plan(
     args: argparse.Namespace, installed: dict[str, str], kernels: list[str]
 ) -> gpu.GpuPlan:
     """Raises ValueError when --nvidia-branch does not drive the GPU."""
-    offered = pacman.repositories(_pacman_root(args), args.pmconfig).packages
+    offered = pacman.repositories(target_root.pacman_root(args), args.pmconfig).packages
     return gpu.build_plan(
         gpu.scan_pci(),
         kernels,
@@ -324,7 +202,7 @@ def _build_plan(
         chips=gpu.load_supported_gpus(),
         installed=installed,
         nvidia_branch=args.nvidia_branch,
-        wayland_only=gpu.no_x11_session(_target_root(args)),
+        wayland_only=gpu.no_x11_session(target_root.target_root(args)),
         kernel_metas=gpu.kernel_metapackages_in_step(installed, offered),
     )
 
@@ -503,8 +381,8 @@ def _pacman_remove(
     cmd = ["pacman", mode, "--noconfirm"]
     if getattr(args, "pmconfig", None):
         cmd += ["--config", str(args.pmconfig)]
-    if _pacman_root(args):
-        cmd += ["--root", str(_pacman_root(args))]
+    if target_root.pacman_root(args):
+        cmd += ["--root", str(target_root.pacman_root(args))]
     return cmd + packages
 
 
@@ -515,8 +393,8 @@ def _sync_offline_repository(args: argparse.Namespace) -> bool:
     if not getattr(args, "pmconfig", None):
         return True
     cmd = ["pacman", "-Sy", "--noconfirm", "--config", str(args.pmconfig)]
-    if _pacman_root(args):
-        cmd += ["--root", str(_pacman_root(args))]
+    if target_root.pacman_root(args):
+        cmd += ["--root", str(target_root.pacman_root(args))]
     return _run_pacman(cmd)
 
 
@@ -524,7 +402,10 @@ def _integrated_mode(root: Path) -> bool:
     """NVIDIA is meant to stay off: recorded, or asked for on a live boot."""
     if gpu_mode.read_mode(root) == "integrated":
         return True
-    return LIVE_MARKER.exists() and requested_mode(cmdline_args()) == "integrated"
+    return (
+        running_system.LIVE_MARKER.exists()
+        and requested_mode(running_system.cmdline_args()) == "integrated"
+    )
 
 
 def _fall_back_if_driverless(reason: str) -> None:
@@ -545,7 +426,7 @@ def _fall_back_if_driverless(reason: str) -> None:
 
 def _install(args: argparse.Namespace) -> int:
     # --no-load: this root is a chroot of another system, not the running one.
-    running = _pacman_root(args) is None and not args.no_load
+    running = target_root.pacman_root(args) is None and not args.no_load
     try:
         return _install_with_pacman(args, running)
     except CommandError as error:
@@ -556,8 +437,8 @@ def _install(args: argparse.Namespace) -> int:
 
 
 def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
-    root = _target_root(args)
-    pacman_root = _pacman_root(args)
+    root = target_root.target_root(args)
+    pacman_root = target_root.pacman_root(args)
     if not _sync_offline_repository(args):
         term.show_error(_("Reading the offline repository failed."))
         if running:
@@ -652,7 +533,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     """The system files, module and services of the drivers just installed;
     False when the initramfs could not be rebuilt without the fallback, or
     when nouveau, kept instead of the NVIDIA driver, did not take the card."""
-    for path in gpu.write_files(plan.files, root):
+    for path in system_files.write_files(plan.files, root):
         term.show(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
     rebuilt = _clear_persisted_fallback(root)
@@ -684,7 +565,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     _enable_services(plan, root)
     # The package hook too, which loads nothing: the next login reads it. A
     # chroot's sessions are not this system's.
-    if root == Path("/") and not gpu.in_chroot():
+    if root == Path("/") and not running_system.in_chroot():
         _hide_unused_nvidia_vulkan(gpu.scan_pci())
     return rebuilt
 
@@ -738,7 +619,7 @@ def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
     # repositories must not cost the rest of the setup.
     for unit in plan.services:
         if not term.run_shown(
-            gpu.enable_units_command([unit], root, LIVE_MARKER.exists())
+            gpu.enable_units_command([unit], root, running_system.LIVE_MARKER.exists())
         ):
             term.show_note(_("{} could not be enabled").format(unit))
 
@@ -752,7 +633,7 @@ def _settle() -> None:
 
 def _fall_back(reason: str) -> bool:
     """Give the NVIDIA card to nouveau (Mesa) instead of a black screen."""
-    cmdline = cmdline_args()
+    cmdline = running_system.cmdline_args()
     if gpu_fallback.nouveau_forbidden(cmdline):
         term.show_error(
             _(
@@ -798,7 +679,7 @@ def _verify_nvidia(branch: str) -> bool:
     back."""
     _settle()
     broken = _failed_nvidia(branch)
-    if not broken or gpu_fallback.nvidia_forbidden(cmdline_args()):
+    if not broken or gpu_fallback.nvidia_forbidden(running_system.cmdline_args()):
         return True
     slots = ", ".join(d.slot for d in broken)
     _fall_back(f"the NVIDIA driver did not take the GPU ({slots})")
@@ -828,10 +709,10 @@ def _apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
         if change.needs_initramfs:
             term.show_note(_("The initramfs is not rebuilt here"))
     elif rebuild:
-        if not rebuild_initramfs(change.needs_initramfs):
+        if not initramfs.rebuild(change.needs_initramfs):
             return term.EXIT_FAILED
     elif change.needs_initramfs:
-        _owe_initramfs_rebuild()
+        initramfs.owe_rebuild()
     for note in change.notes:
         term.show_note(note)
     term.show_done(_("GPU mode: {}").format(term.bold(change.mode)))
@@ -844,7 +725,7 @@ def _uses_pacman(args: argparse.Namespace) -> bool:
     return (
         bool(args.root or args.pmconfig)
         or getattr(args, "no_load", False)
-        or LIVE_MARKER.exists()
+        or running_system.LIVE_MARKER.exists()
     )
 
 
@@ -923,7 +804,7 @@ def _remove() -> int:
     if not packages:
         term.show(term.info(_("The NVIDIA proprietary driver is not installed")))
         return term.EXIT_OK
-    if LIVE_MARKER.exists():
+    if running_system.LIVE_MARKER.exists():
         # Live media stay on pacman, as root, like gpu install there.
         if not is_root():
             return privileged.elevate(["gpu", "remove"])
@@ -995,7 +876,7 @@ def _clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     the nouveau fallback; False when the initramfs that still holds them could
     not be rebuilt."""
     files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
-    for relative in gpu.remove_files(root, files):
+    for relative in system_files.remove_files(root, files):
         term.show(term.info(_("Removed {}").format(root / relative)))
     mhwd = gpu.clear_mhwd_nvidia(root, installed)
     for relative in mhwd:
@@ -1008,9 +889,9 @@ def _clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
         term.show(term.info(_("Removed {}").format(root / relative)))
-    if LIVE_MARKER.exists():
+    if running_system.LIVE_MARKER.exists():
         return True
-    return rebuild_initramfs(
+    return initramfs.rebuild(
         change.needs_initramfs or bool(in_initramfs) or bool(mhwd), root
     )
 
@@ -1028,45 +909,9 @@ def _clear_persisted_fallback(root: Path) -> bool:
     """The NVIDIA driver was installed again: let it try at the next boot.
     False when the initramfs that still blocks it could not be rebuilt."""
     in_initramfs = _lift_persisted_fallback(root)
-    if LIVE_MARKER.exists():
+    if running_system.LIVE_MARKER.exists():
         return True
-    return rebuild_initramfs(in_initramfs, root)
-
-
-def _owe_initramfs_rebuild() -> None:
-    """Marked before the work: a run stopped halfway leaves nothing else that
-    tells the next one the initramfs is stale. Never in the way of that work."""
-    try:
-        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
-        gpu.INITRAMFS_REBUILD_OWED.touch()
-    except OSError as error:
-        term.show_error(str(error))
-
-
-def rebuild_initramfs(
-    needed: bool, root: Path = Path("/"), failure: str | None = None
-) -> bool:
-    """mkinitcpio -P when *needed*, or still owed by an earlier failure;
-    *failure* is the error shown instead of the usual one. The initramfs of
-    another root is that system's to rebuild: mkinitcpio here would rebuild the
-    running system's, so it is named instead."""
-    if root != Path("/"):
-        if needed:
-            term.show_note(
-                _(
-                    "The initramfs of {} still holds the removed settings: "
-                    "rebuild it there (mkinitcpio -P)."
-                ).format(root)
-            )
-        return True
-    if not (needed or gpu.INITRAMFS_REBUILD_OWED.exists()):
-        return True
-    _owe_initramfs_rebuild()
-    if term.run_shown(["mkinitcpio", "-P"]):
-        gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
-        return True
-    term.show_error(failure or _("Rebuilding the initramfs failed."))
-    return False
+    return initramfs.rebuild(in_initramfs, root)
 
 
 DISPLAY_TIMEOUT = 120  # seconds for a login screen or session to appear
@@ -1302,7 +1147,7 @@ def _load_nvidia_back() -> None:
     would refuse this modprobe and leave the later boots without one too."""
     term.show_error(_("nouveau did not take the NVIDIA GPU."))
     if (Path("/") / gpu_fallback.PERSIST_MODPROBE).exists():
-        _owe_initramfs_rebuild()
+        initramfs.owe_rebuild()
     try:
         _lift_persisted_fallback(Path("/"))
     except OSError as error:
@@ -1327,11 +1172,11 @@ def _persist_nouveau(reason: str) -> bool:
 def _restart_without_nvidia(reason: str, devices: list[gpu.PciDevice]) -> None:
     """After _fall_back, with *devices* as it left them: the login screen
     starts again, and outside live media the next boots keep NVIDIA out."""
-    persisted = not LIVE_MARKER.exists() and _persist_nouveau(reason)
+    persisted = not running_system.LIVE_MARKER.exists() and _persist_nouveau(reason)
     _hide_unused_nvidia_vulkan(devices)
     _restart_display_manager()
     if persisted:
-        rebuild_initramfs(
+        initramfs.rebuild(
             True,
             failure=_(
                 "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
@@ -1367,7 +1212,7 @@ def _safe_video(cause: str) -> int:
     # The next boots with these same kernel, Mesa and NVIDIA versions start in
     # software straight away; an update of any of them tries the driver again.
     # Not from live media, whose state the installed system could inherit.
-    if not LIVE_MARKER.exists():
+    if not running_system.LIVE_MARKER.exists():
         term.run_shown([str(SAFE_VIDEO_VERSIONS), "remember"])
     term.show(term.step(_("Restarting the login screen with software rendering")))
     _restart_display_manager()
@@ -1386,7 +1231,7 @@ def _nouveau_fallback(cause: str) -> int:
             return term.EXIT_OK
         _load_nvidia_back()
         return term.EXIT_FAILED
-    if LIVE_MARKER.exists():
+    if running_system.LIVE_MARKER.exists():
         term.show_error(
             _(
                 "The NVIDIA modules could not be unloaded; restart and choose "
@@ -1405,10 +1250,10 @@ def _nouveau_fallback(cause: str) -> int:
         )
         # This boot already ran under the fallback and NVIDIA still came up.
         # Unless an owed rebuild explains it, restarting again would loop.
-        if not gpu.INITRAMFS_REBUILD_OWED.exists():
+        if not initramfs.REBUILD_OWED.exists():
             term.show_error(failure)
             return term.EXIT_FAILED
-    if not rebuild_initramfs(True, failure=failure):
+    if not initramfs.rebuild(True, failure=failure):
         return term.EXIT_FAILED
     term.show(term.step(_("Restarting once to start with nouveau")))
     term.run_shown(["systemctl", "reboot"])
@@ -1421,7 +1266,9 @@ def requested_mode(cmdline: list[str]) -> str | None:
     ``bdm.gpu=hybrid|nvidia|integrated``; the older ``bignvidia=`` of the
     BigLinux live menu is understood too (1-8 integrated primary, 9-16 NVIDIA).
     """
-    value = _cmdline_value("bdm.gpu", cmdline) or _cmdline_value("bignvidia", cmdline)
+    value = running_system.cmdline_value(
+        "bdm.gpu", cmdline
+    ) or running_system.cmdline_value("bignvidia", cmdline)
     if value in gpu_mode.MODES:
         return value
     if value and value.isdigit() and 1 <= int(value) <= 16:
@@ -1432,7 +1279,7 @@ def requested_mode(cmdline: list[str]) -> str | None:
 def _boot() -> int:
     """Before the display manager and user managers: keep hybrid machines
     in their mode."""
-    live = LIVE_MARKER.exists()
+    live = running_system.LIVE_MARKER.exists()
     devices = gpu.scan_pci()
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
@@ -1449,7 +1296,7 @@ def _boot() -> int:
             _verify_nvidia(branch)
             devices = gpu.scan_pci()
     if gpu_mode.is_hybrid(devices):
-        requested = requested_mode(cmdline_args())
+        requested = requested_mode(running_system.cmdline_args())
         if requested and live:
             status = _apply_mode(requested, Path("/"), live)
         elif gpu_mode.read_mode() is None:
@@ -1496,7 +1343,7 @@ def _enable_modeset() -> int:
     modesetting off, and rebuild the initramfs that copies them, or finish a
     rebuild an earlier run left owed; a kernel argument or a package's file
     is only named."""
-    sources = gpu_fallback.modeset_off_sources(cmdline_args())
+    sources = gpu_fallback.modeset_off_sources(running_system.cmdline_args())
     for source in sources:
         if source.path is None:
             term.show_error(
@@ -1513,14 +1360,14 @@ def _enable_modeset() -> int:
                 ).format(path=source.path, line=source.line)
             )
     editable = [s for s in sources if gpu_fallback.editable(s)]
-    if not editable and not gpu.INITRAMFS_REBUILD_OWED.exists():
+    if not editable and not initramfs.REBUILD_OWED.exists():
         term.show_error(_("No administrator setting turns NVIDIA mode setting off."))
         return term.EXIT_FAILED
     if editable:
         # Not edited without the mark: no line would be left to find after a
         # run stopped halfway.
-        gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
-        gpu.INITRAMFS_REBUILD_OWED.touch()
+        initramfs.REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
+        initramfs.REBUILD_OWED.touch()
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:
@@ -1536,7 +1383,7 @@ def _enable_modeset() -> int:
         )
     for copy in copies:
         term.show(term.info(_("Kept the previous file as {}").format(copy)))
-    if not rebuild_initramfs(bool(editable)):
+    if not initramfs.rebuild(bool(editable)):
         return term.EXIT_FAILED
     if len(editable) < len(sources):
         return term.EXIT_FAILED
@@ -1756,7 +1603,9 @@ def run(args: argparse.Namespace) -> int:
         return _check()
     if action == "problem":
         # One line each, for the login notice: the answer, title, explanation.
-        problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=cmdline_args())
+        problem = gpu_fallback.video_problem(
+            gpu.scan_pci(), cmdline=running_system.cmdline_args()
+        )
         if problem:
             term.show("\n".join((problem, *problem_text(problem))))
         return term.EXIT_OK
@@ -1773,13 +1622,13 @@ def run(args: argparse.Namespace) -> int:
     if action == "display-failed":
         return _display_failed()
 
-    refusal = _refuse_redirection(args)
+    refusal = target_root.refusal(args)
     if refusal:
         term.show_error(refusal)
         return term.EXIT_USAGE
     if action == "plan":
-        installed = pacman.installed_versions(_pacman_root(args))
-        kernels = gpu.installed_kernels(_target_root(args))
+        installed = pacman.installed_versions(target_root.pacman_root(args))
+        kernels = gpu.installed_kernels(target_root.target_root(args))
         try:
             plan = _build_plan(args, installed, kernels)
         except ValueError as error:
@@ -1787,7 +1636,7 @@ def run(args: argparse.Namespace) -> int:
             return term.EXIT_USAGE
         if args.json:
             replace, blocked = packages_to_replace(
-                plan, installed, kernels, _pacman_root(args)
+                plan, installed, kernels, target_root.pacman_root(args)
             )
             info = {
                 **plan.to_dict(),
@@ -1815,7 +1664,11 @@ def run(args: argparse.Namespace) -> int:
     if action == "configure":
         if args.no_load and os.environ.get(SETUP_FOLLOWS):
             return term.EXIT_OK
-        if args.no_load and gpu.in_chroot() and not HOST_LIVE_MARKER.exists():
+        if (
+            args.no_load
+            and running_system.in_chroot()
+            and not running_system.HOST_LIVE_MARKER.exists()
+        ):
             # The package hook in an image build: the build host's cards are
             # not the ones the target system will run on. A chroot opened from
             # live media (the installer's mhwd job) runs on the target machine.
@@ -1825,7 +1678,11 @@ def run(args: argparse.Namespace) -> int:
             return term.EXIT_OK
         return _configure(load=not args.no_load)
     if action == "mode":
-        return _apply_mode(args.mode, _target_root(args), LIVE_MARKER.exists())
+        return _apply_mode(
+            args.mode,
+            target_root.target_root(args),
+            running_system.LIVE_MARKER.exists(),
+        )
     if action == "boot":
         return _boot()
     return term.EXIT_USAGE

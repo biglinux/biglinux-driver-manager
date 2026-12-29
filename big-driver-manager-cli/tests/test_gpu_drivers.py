@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from core import gpu_drivers
+from core import gpu_drivers, running_system
 from core.gpu import NvidiaChip, PciDevice
 from core.gpu_drivers import GpuDriverManager, VideoDriver, list_video_drivers
 from core.subprocess_env import CommandError
@@ -126,7 +126,7 @@ class TestActions(unittest.TestCase):
         with (
             TemporaryDirectory() as t,
             patch.object(
-                gpu_drivers.gpu_cli,
+                running_system,
                 "LIVE_MARKER",
                 gpu.Path(t) / ("livefs" if live else "none"),
             ),
@@ -304,7 +304,7 @@ class TestActions(unittest.TestCase):
             manager._thread_launcher = lambda target, args: target(*args)
             plan = {"install": packages, "replace": [], "missing": []}
             with (
-                patch.object(gpu_drivers.gpu_cli, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(manager, "_plan", return_value=plan),
                 patch.object(
                     gpu_drivers.pacman,

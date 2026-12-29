@@ -28,6 +28,7 @@ from collections.abc import Collection, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from core import system_files
 from core.i18n import _
 from core.kernel_manager import scan_module_kernels
 from core.logging_config import get_logger
@@ -94,9 +95,6 @@ MHWD_NVIDIA_LINES = {
     "etc/modules-load.d/mhwd-gpu.conf": ("nvidia",),
 }
 _NVIDIA_USERSPACE = re.compile(r"nvidia(-\d+xx)?-utils")
-# An initramfs rebuild that failed or was cut short after its files changed:
-# kept until one succeeds, since nothing in the files tells that one is owed.
-INITRAMFS_REBUILD_OWED = Path("/var/lib/big-driver-manager/initramfs-rebuild-owed")
 
 # NVIDIA README, "PCI-Express Runtime D3 (RTD3) Power Management": let the
 # dGPU sleep when idle, and drop the USB/UCSI functions some cards expose,
@@ -215,22 +213,6 @@ def detect_virtualization() -> str | None:
         return None
     answer = result.stdout.strip()
     return answer if result.returncode == 0 and answer and answer != "none" else None
-
-
-def in_chroot() -> bool:
-    """True inside a chroot (an image build, a rescue or installer chroot),
-    where /sys and /proc describe the host, not the system being changed."""
-    try:
-        result = subprocess.run(
-            ["systemd-detect-virt", "--chroot"],
-            stderr=subprocess.DEVNULL,
-            timeout=5,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        # Unknown is taken as the running system, the hook's usual target.
-        return False
-    return result.returncode == 0
 
 
 def installed_kernels(root: Path = Path("/")) -> list[str]:
@@ -709,98 +691,6 @@ def build_plan(
 # --------------------------------------------------------------------------
 
 
-def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
-    """Replace ``target`` whole: a crash or kill leaves the old file or the new
-    one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
-    cut may leave the new one empty. The staging name starts
-    with a dot and does not end in .conf, which every reader of those
-    directories skips. A symbolic link at ``target`` is replaced, not followed.
-    Files take *mode* and new directories 0755, whatever the caller's umask:
-    sessions read the autostart entries, users run ``gpu status``."""
-    missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
-    for directory in reversed(missing):
-        try:
-            directory.mkdir()
-        except FileExistsError:
-            continue  # another writer made it meanwhile, with its own mode
-        os.chmod(directory, 0o755)
-    staged = target.with_name(f".{target.name}.{os.getpid()}")
-    staged.unlink(missing_ok=True)
-    # A writer killed between write and replace left its staging file.
-    prefix = f".{target.name}."
-    for leftover in target.parent.iterdir():
-        pid = leftover.name.removeprefix(prefix)
-        if not (
-            leftover.name.startswith(prefix)
-            and pid.isdigit()
-            and not Path("/proc", pid).exists()
-        ):
-            continue
-        try:
-            owned = leftover.lstat().st_uid == os.geteuid()
-        except FileNotFoundError:
-            continue  # another writer cleared it first
-        if owned:
-            leftover.unlink(missing_ok=True)
-    try:
-        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
-        with os.fdopen(fd, "w", encoding="utf-8") as staging:
-            os.fchmod(staging.fileno(), mode)  # whatever the umask
-            staging.write(content)
-        os.replace(staged, target)  # noqa: TID251 - the owner of system-file replaces
-    except OSError:
-        staged.unlink(missing_ok=True)
-        raise
-
-
-def in_root(root: Path, relative: str, follow: bool = False) -> Path:
-    """``root / relative`` as a chroot into ``root`` sees it: a symbolic link
-    on the way, absolute or with "..", resolves inside ``root``, never into
-    the running system. The last component is followed only with ``follow``,
-    to read it; otherwise it is replaced or removed."""
-    if root == Path("/"):
-        return root / relative
-    asked = Path(relative)
-    pending = list(asked.parts if follow else asked.parent.parts)
-    resolved: list[str] = []
-    links = 0
-    while pending:
-        part = pending.pop(0)
-        if part == "..":
-            if resolved:
-                resolved.pop()
-            continue
-        path = root.joinpath(*resolved, part)
-        if not path.is_symlink():
-            resolved.append(part)
-            continue
-        links += 1
-        if links > 40:  # the kernel's own limit (ELOOP)
-            raise OSError(f"{root / relative}: too many levels of symbolic links")
-        link = Path(os.readlink(path))
-        parts = list(link.parts)
-        if link.is_absolute():
-            # The anchor is "//" for a link starting with exactly two slashes.
-            resolved, parts = [], parts[1:]
-        pending = parts + pending
-    if follow:
-        return root.joinpath(*resolved)
-    return root.joinpath(*resolved, asked.name)
-
-
-def remove_files(root: Path, relatives: list[str]) -> list[str]:
-    """Remove those of ``relatives`` that are files or links under ``root``;
-    the ones removed, in order. A link is not followed: its target may exist
-    only inside ``root``."""
-    removed = []
-    for relative in relatives:
-        target = in_root(root, relative)
-        if target.is_symlink() or target.is_file():
-            target.unlink()
-            removed.append(relative)
-    return removed
-
-
 def clear_mhwd_nvidia(root: Path, installed: Collection[str]) -> list[str]:
     """Undo what mhwd's NVIDIA profiles set up, as their post_remove does, and
     drop their records, once no NVIDIA driver is installed: nothing while one
@@ -808,50 +698,28 @@ def clear_mhwd_nvidia(root: Path, installed: Collection[str]) -> list[str]:
     changed or removed."""
     if any(_NVIDIA_USERSPACE.fullmatch(name) for name in installed):
         return []
-    pattern = in_root(root, f"{MHWD_PROFILES}/video-*nvidia*")
+    pattern = system_files.in_root(root, f"{MHWD_PROFILES}/video-*nvidia*")
     profiles = sorted(p for p in pattern.parent.glob(pattern.name) if p.is_dir())
     if not profiles:
         return []
-    changed = remove_files(root, list(MHWD_NVIDIA_FILES))
-    link = in_root(root, MHWD_XORG_LINK)
+    changed = system_files.remove_files(root, list(MHWD_NVIDIA_FILES))
+    link = system_files.in_root(root, MHWD_XORG_LINK)
     if link.is_symlink() and os.readlink(link).endswith("/mhwd.d/nvidia.conf"):
         link.unlink()
         changed.append(MHWD_XORG_LINK)
     for relative, prefixes in MHWD_NVIDIA_LINES.items():
-        target = in_root(root, relative)
+        target = system_files.in_root(root, relative)
         if not target.is_file():
             continue
         lines = target.read_text(encoding="utf-8").splitlines(keepends=True)
         kept = [line for line in lines if not line.startswith(prefixes)]
         if kept != lines:
-            write_atomically(target, "".join(kept))
+            system_files.write_atomically(target, "".join(kept))
             changed.append(relative)
     for profile in profiles:
         shutil.rmtree(profile)
         changed.append(str(profile.relative_to(root)))
     return changed
-
-
-def is_written(target: Path, content: str) -> bool:
-    """``target`` already holds ``content`` as a file of its own: a link is
-    replaced, since in another root it would be read through the running
-    system."""
-    return (
-        not target.is_symlink()
-        and target.is_file()
-        and target.read_text(encoding="utf-8") == content
-    )
-
-
-def write_files(files: dict[str, str], root: Path = Path("/")) -> list[Path]:
-    written = []
-    for relative, content in files.items():
-        target = in_root(root, relative)
-        if is_written(target, content):
-            continue
-        write_atomically(target, content)
-        written.append(target)
-    return written
 
 
 def pacman_install_command(
