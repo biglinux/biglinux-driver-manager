@@ -243,16 +243,85 @@ class TestHooks(unittest.TestCase):
         for target in ("mhwd", "mhwd-db", "big-driver-manager-cli"):
             self.assertIn(f"Target = {target}\n", hook)
 
-    def test_mhwd_compat_teaches_linux_big_and_xanmod(self):
-        text = COMPAT.read_text()
-        self.assertIn("^linux-big[0-9]*$", text)
-        self.assertIn("^linux-xanmod$|^linux-xanmod-lts$", text)
-        subprocess.run(["bash", "-n", str(COMPAT)], check=True)
 
-    def test_mhwd_compat_does_nothing_without_mhwd(self):
-        self.assertIn(
-            "[[ -f /var/lib/mhwd/scripts/mhwd ]] || exit 0", COMPAT.read_text()
+class TestMhwdCompat(unittest.TestCase):
+    """What the hook writes into mhwd's scripts, as mhwd 0.6.6 ships them."""
+
+    MHWD = 'KERNELS=$(pacman -Qqs "^linux[0-9][0-9]?([0-9])$")\n'
+    MHWD_KERNEL = (
+        "#!/bin/bash\n"
+        'IFS=. read -r major minor _ <<< "$(uname -r)"\n'
+        'current="linux$major$minor"\n'
+        'echo "$current" "^linux[0-9][0-9]?([0-9])$"\n'
+    )
+    KERNELS = (
+        "^linux[0-9][0-9]?([0-9])$|^linux-xanmod$|^linux-xanmod-lts$|^linux-big[0-9]*$"
+    )
+
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+
+    def _install_mhwd(self):
+        mhwd = self.root / "var/lib/mhwd/scripts/mhwd"
+        mhwd_kernel = self.root / "usr/bin/mhwd-kernel"
+        for path, text in ((mhwd, self.MHWD), (mhwd_kernel, self.MHWD_KERNEL)):
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+        return mhwd, mhwd_kernel
+
+    def _run_hook(self):
+        script = COMPAT.read_text()
+        for path in ("/var/lib/mhwd", "/usr/bin/mhwd-kernel"):
+            script = script.replace(path, f"{self.root}{path}")
+        subprocess.run(["bash"], input=script, text=True, check=True, cwd=self.root)
+
+    def test_mhwd_learns_the_kernels_and_the_running_one(self):
+        mhwd, mhwd_kernel = self._install_mhwd()
+        (self.root / "bin").mkdir()
+        (self.root / "bin/uname").write_text("#!/bin/sh\necho 7.3.1-1-big\n")
+        (self.root / "bin/uname").chmod(0o755)
+        modules = self.root / "modules/7.3.1-1-big"
+        modules.mkdir(parents=True)
+
+        for _run in ("first", "again"):
+            self._run_hook()
+        self.assertEqual(mhwd.read_text(), f'KERNELS=$(pacman -Qqs "{self.KERNELS}")\n')
+        patched = mhwd_kernel.read_text().replace(
+            "/usr/lib/modules", str(self.root / "modules")
         )
+        for package, current in (("linux-big73", "linux-big73"), (None, "linux73")):
+            (modules / "pkgbase").unlink(missing_ok=True)
+            if package:
+                (modules / "pkgbase").write_text(f"{package}\n")
+            answer = subprocess.run(
+                ["bash"],
+                input=patched,
+                env={"PATH": f"{self.root / 'bin'}:{os.environ['PATH']}"},
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            self.assertEqual(answer, f"{current} {self.KERNELS}\n")
+
+    def test_line_of_an_older_hook_is_replaced(self):
+        _mhwd, mhwd_kernel = self._install_mhwd()
+        self._run_hook()
+        expected = mhwd_kernel.read_text()
+        older = (
+            'case "$(uname -r)" in *-big) current="linux-big" ;; '
+            '*) current="linux$major$minor" ;; esac'
+        )
+        mhwd_kernel.write_text(
+            self.MHWD_KERNEL.replace('current="linux$major$minor"', older)
+        )
+        self._run_hook()
+        self.assertEqual(mhwd_kernel.read_text(), expected)
+
+    def test_nothing_happens_without_mhwd(self):
+        self._run_hook()
+        self.assertEqual(list(self.root.iterdir()), [])
 
 
 if __name__ == "__main__":
