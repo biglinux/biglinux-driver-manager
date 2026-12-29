@@ -6,13 +6,14 @@ Uses Gtk.Box rows with .purpose-pkg-row for each driver, with search and status 
 
 from collections.abc import Sequence
 from functools import partial
+from typing import TypeGuard
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.driver_database import DriverEntry, DriverModule
 from core.driver_installer import DriverInstaller
 from core.hardware_detect import WiredLink
 from gi.repository import Adw, GLib, Gtk
@@ -40,20 +41,18 @@ _GROUP_THRESHOLD = 20
 _BRAND_PREFIXES: list[tuple[str, str]] = []
 
 
-def _covered_by_kernel(item) -> bool:
+def _covered_by_kernel(item: DriverEntry) -> TypeGuard[DriverModule]:
     """True when the matched device already works with a built-in driver.
 
     Third-party drivers for such devices are not suggested: they only show
     up with "Show all drivers" enabled.
     """
-    return getattr(item, "detected", False) and getattr(
-        item, "device_has_driver", False
-    )
+    return isinstance(item, DriverModule) and item.detected and item.device_has_driver
 
 
-def _is_suggested(item) -> bool:
+def _is_suggested(item: DriverEntry) -> bool:
     """Detected hardware that still needs this driver."""
-    return getattr(item, "detected", False) and not _covered_by_kernel(item)
+    return item.detected and not _covered_by_kernel(item)
 
 
 def _driver_count(n: int) -> str:
@@ -68,13 +67,13 @@ def _installed_count(n: int) -> str:
     return ngettext("{} installed", "{} installed", n).format(n)
 
 
-def _search_text(item) -> str:
+def _search_text(item: DriverEntry) -> str:
     """The lowercase text a search query is matched against."""
     parts = [
         item.name,
-        getattr(item, "description", ""),
-        getattr(item, "package", ""),
-        getattr(item, "detected_device_name", "") or "",
+        item.description,
+        item.package,
+        item.detected_device_name or "",
     ]
     return " ".join(parts).lower()
 
@@ -133,17 +132,15 @@ class CategorySection(BaseSection):
         self._icon_name = icon_name
         self._category_id = category_id
         self._installer = DriverInstaller()
-        self._items: list[DriverModule | FirmwareEntry | PeripheralEntry] = []
+        self._items: list[DriverEntry] = []
         self._show_all = False
         self._is_grouped = False
-        self._row_data: list[
-            tuple[Gtk.Box, DriverModule | FirmwareEntry | PeripheralEntry]
-        ] = []
+        self._row_data: list[tuple[Gtk.Box, DriverEntry]] = []
         self._brand_expanders: list[
             tuple[
                 Gtk.Expander,
                 str,
-                list[tuple[Gtk.Box, DriverModule | FirmwareEntry | PeripheralEntry]],
+                list[tuple[Gtk.Box, DriverEntry]],
             ]
         ] = []
         self._search_timeout_id: int = 0
@@ -283,9 +280,7 @@ class CategorySection(BaseSection):
     # Data loading
     # ------------------------------------------------------------------
 
-    def set_items(
-        self, items: Sequence[DriverModule | FirmwareEntry | PeripheralEntry]
-    ) -> None:
+    def set_items(self, items: Sequence[DriverEntry]) -> None:
         """Set the items to display. Called after detection completes."""
         self._hide_loading()
         self._failed = False
@@ -323,26 +318,20 @@ class CategorySection(BaseSection):
             self._link_box.append(package_row(icon, title, state))
         self._link_box.set_visible(bool(links))
 
-    def find_item(
-        self, package: str
-    ) -> DriverModule | FirmwareEntry | PeripheralEntry | None:
+    def find_item(self, package: str) -> DriverEntry | None:
         """Return the item of this category that installs *package*."""
         for item in self._items:
-            if getattr(item, "package", item.name) == package:
+            if item.package == package:
                 return item
         return None
 
-    def prompt_install(
-        self, item: DriverModule | FirmwareEntry | PeripheralEntry
-    ) -> None:
+    def prompt_install(self, item: DriverEntry) -> None:
         """Open the install confirmation for *item* (used by notifications)."""
-        if getattr(item, "installed", False):
+        if item.installed:
             present_message(
                 self.get_root(),
                 _("Install Driver"),
-                _("{} is already installed.").format(
-                    getattr(item, "package", item.name)
-                ),
+                _("{} is already installed.").format(item.package),
             )
             return
         self._on_install_clicked(None, item)
@@ -446,10 +435,9 @@ class CategorySection(BaseSection):
         """Flat list for small categories (WiFi, Bluetooth, etc.)."""
 
         def sort_key(
-            item: DriverModule | FirmwareEntry | PeripheralEntry,
+            item: DriverEntry,
         ) -> tuple[bool, bool, str]:
-            installed = getattr(item, "installed", False)
-            return (not _is_suggested(item), installed, item.name.lower())
+            return (not _is_suggested(item), item.installed, item.name.lower())
 
         sorted_items = sorted(self._items, key=sort_key)
 
@@ -466,17 +454,17 @@ class CategorySection(BaseSection):
         """Brand-grouped list for large categories (printers, scanners)."""
         self._is_grouped = True
 
-        groups: dict[str, list[DriverModule | FirmwareEntry | PeripheralEntry]] = {}
+        groups: dict[str, list[DriverEntry]] = {}
         for item in self._items:
             brand = _detect_brand(item.name)
             groups.setdefault(brand, []).append(item)
 
         def brand_sort_key(
-            pair: tuple[str, list[DriverModule | FirmwareEntry | PeripheralEntry]],
+            pair: tuple[str, list[DriverEntry]],
         ) -> tuple[bool, bool, int, str]:
             brand, items = pair
-            has_detected = any(getattr(i, "detected", False) for i in items)
-            has_installed = any(getattr(i, "installed", False) for i in items)
+            has_detected = any(i.detected for i in items)
+            has_installed = any(i.installed for i in items)
             return (not has_detected, not has_installed, -len(items), brand.lower())
 
         sorted_groups = sorted(groups.items(), key=brand_sort_key)
@@ -484,15 +472,15 @@ class CategorySection(BaseSection):
         for brand, items in sorted_groups:
             items.sort(
                 key=lambda i: (
-                    not getattr(i, "detected", False),
-                    not getattr(i, "detected_device_name", None),
-                    getattr(i, "installed", False),
+                    not i.detected,
+                    not i.detected_device_name,
+                    i.installed,
                     i.name.lower(),
                 )
             )
 
-            detected = sum(1 for i in items if getattr(i, "detected", False))
-            installed = sum(1 for i in items if getattr(i, "installed", False))
+            detected = sum(1 for i in items if i.detected)
+            installed = sum(1 for i in items if i.installed)
 
             # Brand header with counts
             count_parts = [_driver_count(len(items))]
@@ -534,13 +522,8 @@ class CategorySection(BaseSection):
         self._search_entry.set_visible(True)
         self._apply_visibility()
 
-    def _build_row(
-        self, item: DriverModule | FirmwareEntry | PeripheralEntry
-    ) -> Gtk.Box:
+    def _build_row(self, item: DriverEntry) -> Gtk.Box:
         """Build a Gtk.Box row for a single driver/firmware/peripheral."""
-        detected = getattr(item, "detected", False)
-        installed = getattr(item, "installed", False)
-
         icon = Gtk.Image.new_from_icon_name(self._icon_name)
         icon.set_pixel_size(ICON_SIZE_ITEM)
         display_name = item.name.replace("-", " ").title()
@@ -549,21 +532,19 @@ class CategorySection(BaseSection):
 
         # Subtitle: status + description
         status_parts: list[str] = []
-        if detected:
+        if item.detected:
             status_parts.append(_("Detected") + " ✓")
-        if installed:
+        if item.installed:
             status_parts.append(_("Installed") + " ✓")
-        elif detected:
+        elif item.detected:
             status_parts.append(_("Not installed"))
 
-        desc = getattr(item, "description", "")
-        device_name = getattr(item, "detected_device_name", None)
-        info = device_name or translate_description(desc.strip())
-        covered = _covered_by_kernel(item) and not installed
+        info = item.detected_device_name or translate_description(item.description)
+        covered = _covered_by_kernel(item) and not item.installed
         if covered:
             status_parts[:] = [
                 _("Not needed: device already works with built-in driver {}").format(
-                    getattr(item, "device_driver", "") or _("unknown")
+                    item.device_driver or _("unknown")
                 )
             ]
 
@@ -574,11 +555,11 @@ class CategorySection(BaseSection):
             subtitle_parts.append(info)
         row = package_row(icon, title, "\n".join(subtitle_parts))
 
-        if getattr(item, "in_repo", None) is False:
+        if item.in_repo is False:
             row.append(create_aur_badge())
 
         # Action button
-        if installed:
+        if item.installed:
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.connect("clicked", self._on_remove_clicked, item)
@@ -593,7 +574,7 @@ class CategorySection(BaseSection):
         # description, names the package.
         btn.set_tooltip_text(
             _("Remove {}").format(item.name)
-            if installed
+            if item.installed
             else _("Install {}").format(item.name)
         )
         row.append(btn)
@@ -610,7 +591,7 @@ class CategorySection(BaseSection):
     def _show_row(
         self,
         row: Gtk.Box,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
         query: str,
         brand_match: bool = False,
     ) -> bool:
@@ -619,11 +600,7 @@ class CategorySection(BaseSection):
         if query:
             show = brand_match or query in _search_text(item)
         else:
-            show = (
-                self._show_all
-                or _is_suggested(item)
-                or getattr(item, "installed", False)
-            )
+            show = self._show_all or _is_suggested(item) or item.installed
         row.set_visible(show)
         return show
 
@@ -644,11 +621,7 @@ class CategorySection(BaseSection):
                 ]
                 expander.set_visible(bool(group))
                 expander.set_expanded(
-                    bool(query)
-                    or any(
-                        _is_suggested(i) or getattr(i, "installed", False)
-                        for i in group
-                    )
+                    bool(query) or any(_is_suggested(i) or i.installed for i in group)
                 )
                 shown.extend(group)
         else:
@@ -657,7 +630,7 @@ class CategorySection(BaseSection):
             ]
 
         visible_count = len(shown)
-        installed_count = sum(1 for i in shown if getattr(i, "installed", False))
+        installed_count = sum(1 for i in shown if i.installed)
         detected_count = sum(1 for i in shown if _is_suggested(i))
 
         if visible_count == 0 and query:
@@ -718,16 +691,14 @@ class CategorySection(BaseSection):
     def _on_install_clicked(
         self,
         _btn: Gtk.Button,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
     ) -> None:
-        pkg = getattr(item, "package", item.name)
-        kernel_driver = (
-            getattr(item, "device_driver", "") if _covered_by_kernel(item) else ""
-        )
+        pkg = item.package
+        kernel_driver = item.device_driver if _covered_by_kernel(item) else ""
         present_confirmation(
             self.get_root(),
             _("Install Driver"),
-            install_confirm_body(pkg, getattr(item, "in_repo", None), kernel_driver),
+            install_confirm_body(pkg, item.in_repo, kernel_driver),
             _("Install"),
             partial(
                 self.start_package_operation,
@@ -741,9 +712,9 @@ class CategorySection(BaseSection):
     def _on_remove_clicked(
         self,
         _btn: Gtk.Button,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
     ) -> None:
-        pkg = getattr(item, "package", item.name)
+        pkg = item.package
         present_confirmation(
             self.get_root(),
             _("Remove Driver"),
@@ -761,7 +732,7 @@ class CategorySection(BaseSection):
 
     def _on_complete(
         self,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
         success: bool,
         hint: str | None,
     ) -> None:

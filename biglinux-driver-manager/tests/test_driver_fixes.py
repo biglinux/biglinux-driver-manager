@@ -287,8 +287,8 @@ class TestRepoAvailability(unittest.TestCase):
         from core.driver_database import DriverModule
         from core.hardware_detect import mark_repo_availability
 
-        in_repo = DriverModule("a", "wifi", "", "broadcom-wl-dkms")
-        aur = DriverModule("b", "wifi", "", "rtw89-dkms-git")
+        in_repo = DriverModule("a", "", "broadcom-wl-dkms", category="wifi")
+        aur = DriverModule("b", "", "rtw89-dkms-git", category="wifi")
         db = MagicMock()
         db.all_entries.return_value = [in_repo, aur]
 
@@ -521,11 +521,11 @@ class TestKernelCoveredDrivers(unittest.TestCase):
         from core.driver_database import DriverModule
         from ui.category_page import _covered_by_kernel, _is_suggested
 
-        working = DriverModule("r8152", "ethernet", "", "r8152-dkms")
+        working = DriverModule("r8152", "", "r8152-dkms", category="ethernet")
         working.detected, working.device_has_driver = True, True
-        missing = DriverModule("rtl8821cu", "wifi", "", "rtl8821cu-dkms-git")
+        missing = DriverModule("rtl8821cu", "", "rtl8821cu-dkms-git", category="wifi")
         missing.detected = True
-        absent = DriverModule("mt76", "wifi", "", "mt76-dkms-git")
+        absent = DriverModule("mt76", "", "mt76-dkms-git", category="wifi")
 
         self.assertTrue(_covered_by_kernel(working))
         self.assertFalse(_is_suggested(working))

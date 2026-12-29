@@ -18,53 +18,47 @@ _ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 
 
 @dataclass
-class DriverModule:
-    """A hardware driver module with device-id matching."""
+class DriverEntry:
+    """What every package of the database has, whatever it drives."""
 
     name: str
-    category: str
     description: str
     package: str
-    pci_ids: list[tuple[str, str]] = field(default_factory=list)
-    usb_ids: list[tuple[str, str]] = field(default_factory=list)
-    sdio_ids: list[tuple[str, str]] = field(default_factory=list)
     detected: bool = False
     installed: bool = False
+    # Missing firmware is found by file: its device stays unnamed.
     detected_device_name: str | None = None
-    device_has_driver: bool = False
-    # Kernel driver currently bound to the matched device (e.g. "r8152")
-    device_driver: str = ""
     # None = unknown (not checked yet), False = AUR / not in enabled repos
     in_repo: bool | None = None
 
 
-@dataclass
-class FirmwareEntry:
+@dataclass(kw_only=True)
+class DriverModule(DriverEntry):
+    """A hardware driver module with device-id matching."""
+
+    category: str
+    pci_ids: list[tuple[str, str]] = field(default_factory=list)
+    usb_ids: list[tuple[str, str]] = field(default_factory=list)
+    sdio_ids: list[tuple[str, str]] = field(default_factory=list)
+    device_has_driver: bool = False
+    # Kernel driver currently bound to the matched device (e.g. "r8152")
+    device_driver: str = ""
+
+
+@dataclass(kw_only=True)
+class FirmwareEntry(DriverEntry):
     """A firmware package entry."""
 
-    name: str
     category: str
-    description: str
-    package: str
     firmware_files: list[str] = field(default_factory=list)
-    detected: bool = False
-    installed: bool = False
-    in_repo: bool | None = None
 
 
-@dataclass
-class PeripheralEntry:
+@dataclass(kw_only=True)
+class PeripheralEntry(DriverEntry):
     """A printer or scanner package entry."""
 
-    name: str
-    description: str
-    package: str
     usb_vendor_ids: list[str] = field(default_factory=list)
     usb_ids: list[tuple[str, str]] = field(default_factory=list)
-    installed: bool = False
-    detected: bool = False
-    detected_device_name: str | None = None
-    in_repo: bool | None = None
 
 
 def _parse_ids_file(path: Path) -> list[tuple[str, str]]:
@@ -254,6 +248,6 @@ class DriverDatabase:
         """Return firmware entries whose category contains the given keyword."""
         return [fw for fw in self.firmware if category in fw.category.split()]
 
-    def all_entries(self) -> list[DriverModule | FirmwareEntry | PeripheralEntry]:
+    def all_entries(self) -> list[DriverEntry]:
         """Return every module, firmware and peripheral entry."""
         return [*self.modules, *self.firmware, *self.printers, *self.scanners]

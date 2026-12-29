@@ -21,6 +21,12 @@ APP_DIR = os.path.join(
 )
 sys.path.insert(0, APP_DIR)
 
+from core.driver_database import (
+    DriverEntry,
+    DriverModule,
+    FirmwareEntry,
+    PeripheralEntry,
+)
 from core.subprocess_env import CommandError
 from gi_fakes import install_fake_gi, reload_ui_modules, shown_alerts
 from package_fakes import package_lists
@@ -28,29 +34,12 @@ from package_fakes import package_lists
 install_fake_gi()
 
 
-def make_item(
-    name: str,
-    *,
-    package: str | None = None,
-    description: str = "",
-    category: str = "wifi",
-    detected: bool = False,
-    installed: bool = False,
-    compatible: bool = False,
-    device_has_driver: bool = True,
-    detected_device_name: str | None = None,
-):
-    return SimpleNamespace(
-        name=name,
-        package=package or name,
-        description=description,
-        category=category,
-        detected=detected,
-        installed=installed,
-        compatible=compatible,
-        device_has_driver=device_has_driver,
-        detected_device_name=detected_device_name,
-    )
+def make_item(name: str, kind: type[DriverEntry] = DriverModule, **fields):
+    """The database entry of *name*, saying only what the test cares about."""
+    defaults = {"package": name, "description": ""}
+    if kind is not PeripheralEntry:
+        defaults["category"] = "wifi"
+    return kind(name=name, **defaults | fields)
 
 
 def confirm(ask, *args):
@@ -344,7 +333,7 @@ class TestCategorySectionSmoke(unittest.TestCase):
                 grouped_items.append(
                     make_item(
                         f"{prefix}-driver-{idx}",
-                        category="printer",
+                        kind=PeripheralEntry,
                         detected=idx == 0,
                         installed=idx == 1,
                     )
@@ -385,6 +374,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         )
         firmware = make_item(
             "bt-firmware",
+            FirmwareEntry,
             description="Bluetooth firmware",
             category="bluetooth",
             installed=True,
@@ -392,7 +382,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         printer = make_item(
             "brlaser",
             description="Brother printer driver",
-            category="printer",
+            kind=PeripheralEntry,
             installed=True,
             detected=True,
             detected_device_name="Brother DCP",
@@ -603,9 +593,13 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
 
         db = SimpleNamespace(
             modules=[make_item("rtl8xxxu", category="wifi", detected=True)],
-            firmware=[make_item("bt-firmware", category="bluetooth", detected=True)],
-            printers=[make_item("brlaser", category="printer", detected=True)],
-            scanners=[make_item("sane-airscan", category="scanner", detected=False)],
+            firmware=[
+                make_item(
+                    "bt-firmware", FirmwareEntry, category="bluetooth", detected=True
+                )
+            ],
+            printers=[make_item("brlaser", kind=PeripheralEntry, detected=True)],
+            scanners=[make_item("sane-airscan", kind=PeripheralEntry, detected=False)],
             get_modules_by_category=lambda category: [
                 item
                 for item in [make_item("rtl8xxxu", category="wifi", detected=True)]
@@ -614,8 +608,18 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
             get_firmware_by_category=lambda category: [
                 item
                 for item in [
-                    make_item("bt-firmware", category="bluetooth", detected=True),
-                    make_item("scan-firmware", category="scanner", detected=False),
+                    make_item(
+                        "bt-firmware",
+                        FirmwareEntry,
+                        category="bluetooth",
+                        detected=True,
+                    ),
+                    make_item(
+                        "scan-firmware",
+                        FirmwareEntry,
+                        category="scanner",
+                        detected=False,
+                    ),
                 ]
                 if item.category == category
             ],
@@ -748,9 +752,9 @@ class TestCategoryVisibility(unittest.TestCase):
         # One installed Brother driver must not reveal every Brother driver
         # while the page shows only detected or installed ones.
         items = [
-            make_item(f"brother-model-{idx}", category="printer", installed=idx == 0)
+            make_item(f"brother-model-{idx}", kind=PeripheralEntry, installed=idx == 0)
             for idx in range(15)
-        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+        ] + [make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(10)]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._is_grouped)
         self.assertEqual(shown_names(section), {"brother-model-0"})
@@ -761,7 +765,7 @@ class TestCategoryVisibility(unittest.TestCase):
         # A page with no compatible driver hides its list; a search must still
         # show the drivers it matches, and say so when it matches none.
         items = [
-            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+            make_item(f"scanner-model-{idx}", kind=PeripheralEntry) for idx in range(8)
         ]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._empty_status.get_visible())
@@ -788,8 +792,8 @@ class TestCategoryVisibility(unittest.TestCase):
 
     def test_grouped_search_reaches_hidden_drivers(self):
         items = [
-            make_item(f"brother-model-{idx}", category="printer") for idx in range(15)
-        ] + [make_item(f"epson-model-{idx}", category="printer") for idx in range(10)]
+            make_item(f"brother-model-{idx}", kind=PeripheralEntry) for idx in range(15)
+        ] + [make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(10)]
         section = printer_section(self.category_mod, items)
         self.assertTrue(section._is_grouped)
         section._search_entry.set_text("epson-model-4")
@@ -799,7 +803,7 @@ class TestCategoryVisibility(unittest.TestCase):
 
     def test_error_keeps_retry_over_pending_search(self):
         items = [
-            make_item(f"scanner-model-{idx}", category="scanner") for idx in range(8)
+            make_item(f"scanner-model-{idx}", kind=PeripheralEntry) for idx in range(8)
         ]
         section = printer_section(self.category_mod, items)
         glib = self.category_mod.GLib
@@ -822,7 +826,7 @@ class TestCategoryVisibility(unittest.TestCase):
         self.assertTrue(section._empty_retry_btn.get_visible())
 
     def test_hidden_search_filters_nothing(self):
-        many = [make_item(f"scanner-model-{i}", category="scanner") for i in range(8)]
+        many = [make_item(f"scanner-model-{i}", kind=PeripheralEntry) for i in range(8)]
         section = printer_section(self.category_mod, many)
         section.set_show_all(True)
         section._search_entry.set_text("model-3")
@@ -975,8 +979,6 @@ class TestRebootBanner(unittest.TestCase):
         reload_ui_modules()
 
     def test_banner_only_after_boot_changes(self):
-        from core.driver_database import FirmwareEntry, PeripheralEntry
-
         category_mod = importlib.import_module("ui.category_page")
         section = category_mod.CategorySection(
             title="Other", description="", icon_name="printer", category_id="other"
@@ -1357,8 +1359,6 @@ class TestInstallRequestFeedback(unittest.TestCase):
         self.assertEqual(message.call_args.args[2], self.window_mod._(failed))
 
     def test_unlisted_firmware_under_other(self):
-        from core.driver_database import FirmwareEntry
-
         db = self.window_mod._empty_database_view()
         firmware = FirmwareEntry(
             name="aic94xx-firmware",
@@ -1465,7 +1465,9 @@ class TestActionButtonsNameTheirPackage(unittest.TestCase):
     def test_installed_rows(self):
         installed_mod = importlib.import_module("ui.installed_page")
         page = installed_mod.InstalledPage()
-        firmware = make_item("bt-firmware", category="bluetooth", installed=True)
+        firmware = make_item(
+            "bt-firmware", FirmwareEntry, category="bluetooth", installed=True
+        )
         page.set_installed_data(
             modules=[],
             firmware=[firmware],
@@ -1733,7 +1735,7 @@ class TestMainLoopWork(unittest.TestCase):
         tooltip_mod = importlib.import_module("utils.tooltip_helper")
         category_mod = importlib.import_module("ui.category_page")
         items = [
-            make_item(f"epson-model-{idx}", category="printer") for idx in range(30)
+            make_item(f"epson-model-{idx}", kind=PeripheralEntry) for idx in range(30)
         ]
         with patch.object(tooltip_mod.Gtk, "Popover") as popover:
             section = printer_section(category_mod, items)

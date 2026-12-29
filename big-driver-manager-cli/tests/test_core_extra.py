@@ -197,7 +197,9 @@ class TestUnpluggedDevices(unittest.TestCase):
         from core.driver_database import DriverModule
         from core.hardware_detect import DetectedDevice, match_modules
 
-        module = DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+        module = DriverModule(
+            "m", "", "pkg", category="wifi", usb_ids=[("0BDA", "8178")]
+        )
         database = SimpleNamespace(modules=[module])
         device = DetectedDevice(
             "usb", "0BDA", "8178", "RTL8192CU", driver_in_use="rtl8192cu"
@@ -206,7 +208,8 @@ class TestUnpluggedDevices(unittest.TestCase):
         self.assertTrue(module.detected)
         self.assertEqual(match_modules(database, [], installed=set()), [])
         self.assertEqual(
-            module, DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
+            module,
+            DriverModule("m", "", "pkg", category="wifi", usb_ids=[("0BDA", "8178")]),
         )
 
     def test_working_device_does_not_hide_one_without_driver(self):
@@ -214,7 +217,7 @@ class TestUnpluggedDevices(unittest.TestCase):
         from core.hardware_detect import DetectedDevice, match_modules
 
         ids = [("0BDA", "8178"), ("0BDA", "8179")]
-        module = DriverModule("m", "wifi", "", "pkg", usb_ids=ids)
+        module = DriverModule("m", "", "pkg", category="wifi", usb_ids=ids)
         works = DetectedDevice("usb", *ids[0], "works", driver_in_use="rtl8192cu")
         idle = DetectedDevice("usb", *ids[1], "idle")
         match_modules(SimpleNamespace(modules=[module]), [works, idle], installed=set())

@@ -736,7 +736,7 @@ class MesaSection(BaseSection):
                 if drv.is_nvidia:
                     # Default view: only the driver NVIDIA recommends for
                     # this GPU (580xx on Pascal, the current one on Turing+)
-                    show = getattr(drv, "recommended", drv.name == "video-nvidia")
+                    show = drv.recommended
                 else:
                     show = True
             else:

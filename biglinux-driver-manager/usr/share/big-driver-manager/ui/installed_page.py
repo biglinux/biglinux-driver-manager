@@ -11,8 +11,14 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.driver_database import (
+    DriverEntry,
+    DriverModule,
+    FirmwareEntry,
+    PeripheralEntry,
+)
 from core.driver_installer import DriverInstaller
+from core.gpu_drivers import VideoDriver
 from gi.repository import Adw, GLib, Gtk
 from utils.desc_translate import translate_description
 from utils.gtk_helpers import clear_box
@@ -46,7 +52,7 @@ class InstalledPage(BaseSection):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         self._installer = DriverInstaller()
         self._groups: dict[str, list] = {}
-        self._row_data: list[tuple[Adw.ActionRow, object]] = []
+        self._row_data: list[tuple[Adw.ActionRow, DriverEntry]] = []
         self._create_content()
         self._show_loading()
 
@@ -118,7 +124,7 @@ class InstalledPage(BaseSection):
         scanners: list[PeripheralEntry],
         kernels: list[dict],
         running_kernel: str,
-        video_drivers: list,
+        video_drivers: list[VideoDriver],
         mesa_drivers: list[dict],
     ) -> None:
         """Receive all data and rebuild the view with only installed items."""
@@ -143,12 +149,12 @@ class InstalledPage(BaseSection):
         # Video drivers (installed)
         driver_items = []
         for drv in video_drivers:
-            if getattr(drv, "installed", False):
+            if drv.installed:
                 driver_items.append(
                     {
                         "name": drv.name,
                         "label": drv.display_name,
-                        "description": getattr(drv, "info", ""),
+                        "description": drv.info,
                         "kind": "video_driver",
                     }
                 )
@@ -260,7 +266,7 @@ class InstalledPage(BaseSection):
 
         return group
 
-    def _describe_item(self, item: object) -> tuple[str, str]:
+    def _describe_item(self, item: dict | DriverEntry) -> tuple[str, str]:
         """Return (display_name, subtitle) for a row, regardless of item kind."""
         if isinstance(item, dict):
             display_name = item.get("label") or item["name"].replace("-", " ").title()
@@ -284,17 +290,17 @@ class InstalledPage(BaseSection):
 
         display_name = item.name.replace("-", " ").title()
         status = _("Installed") + " ✓"
-        if getattr(item, "detected", False):
+        if item.detected:
             status = _("Detected") + " · " + status
-        desc = getattr(item, "description", "")
-        device_name = getattr(item, "detected_device_name", None)
-        info = device_name or translate_description(desc.strip())
+        info = item.detected_device_name or translate_description(item.description)
         parts = [status]
         if info:
             parts.append(info)
         return display_name, " · ".join(parts)
 
-    def _build_action_row(self, item: object, icon_name: str) -> Adw.ActionRow:
+    def _build_action_row(
+        self, item: dict | DriverEntry, icon_name: str
+    ) -> Adw.ActionRow:
         """Build an Adw.ActionRow for one installed item."""
         display_name, subtitle = self._describe_item(item)
 
@@ -309,12 +315,11 @@ class InstalledPage(BaseSection):
 
         # No remove button for kernels, Mesa and video drivers: their own pages have it.
         if not isinstance(item, dict):
-            pkg = getattr(item, "package", item.name)
             btn = Gtk.Button(label=_("Remove"))
             btn.add_css_class("destructive-action")
             btn.add_css_class("flat")
             btn.set_valign(Gtk.Align.CENTER)
-            btn.set_tooltip_text(_("Remove {}").format(pkg))
+            btn.set_tooltip_text(_("Remove {}").format(item.package))
             btn.connect("clicked", self._on_remove_clicked, item)
             row.add_suffix(btn)
             self._row_data.append((row, item))
@@ -328,9 +333,9 @@ class InstalledPage(BaseSection):
     def _on_remove_clicked(
         self,
         _btn: Gtk.Button,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
     ) -> None:
-        pkg = getattr(item, "package", item.name)
+        pkg = item.package
         present_confirmation(
             self.get_root(),
             _("Remove Driver"),
@@ -346,9 +351,7 @@ class InstalledPage(BaseSection):
             destructive=True,
         )
 
-    def _remove_item_from_groups(
-        self, item: DriverModule | FirmwareEntry | PeripheralEntry
-    ) -> None:
+    def _remove_item_from_groups(self, item: DriverEntry) -> None:
         """Remove an item from the grouped view after successful uninstall."""
         empty_categories: list[str] = []
         for category, items in self._groups.items():
@@ -362,7 +365,7 @@ class InstalledPage(BaseSection):
 
     def _on_complete(
         self,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
+        item: DriverEntry,
         success: bool,
         hint: str | None,
     ) -> None:

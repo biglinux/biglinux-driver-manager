@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.driver_database import DriverModule, FirmwareEntry, PeripheralEntry
+from core.driver_database import DriverEntry, PeripheralEntry
 from core.secureboot import secure_boot_enabled
 from gi.repository import Adw, GLib, Gtk
 from utils.i18n import _
@@ -72,7 +72,7 @@ def package_row(
     return row
 
 
-def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
+def needs_reboot(item: DriverEntry) -> bool:
     """A kernel module or firmware takes effect on the next boot; a printer
     or scanner driver at once."""
     return not isinstance(item, PeripheralEntry)
