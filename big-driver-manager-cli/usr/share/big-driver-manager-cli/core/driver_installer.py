@@ -9,50 +9,45 @@ from core.subprocess_env import CommandError
 
 _logger = get_logger("DriverInstaller")
 
-# What every DKMS build needs besides the headers of each kernel.
-_DKMS_BUILD_DEPS = ("dkms", "base-devel")
+# What building a DKMS package from the AUR needs besides the kernel headers.
+_AUR_DKMS_NEEDS = ("dkms", "base-devel")
 
 
-def _is_in_repo(package: str) -> bool:
-    """Whether the enabled repositories offer *package*. With one unread the
-    name goes to Pamac as an install target, which it resolves and shows before
-    anything changes, rather than to an AUR build chosen blind."""
-    try:
-        offered, errors = pacman.shared_lists().repositories()
-    except CommandError as error:
-        _logger.warning("%s", error)
-        return True
-    return package in offered or bool(errors)
-
-
-def missing_dkms_prerequisites(
-    installed: Collection[str], available: Collection[str]
-) -> list[str]:
-    """What the repositories have of what building a DKMS module still needs,
-    the headers of every kernel included: the next boot may be of another."""
-    needed = [pkg for pkg in _DKMS_BUILD_DEPS if pkg not in installed]
-    for name in sorted(installed):
-        headers = f"{name}-headers"
-        if (
-            name.startswith("linux")
-            and not name.endswith("-headers")
-            and headers in available
-            and headers not in installed
-        ):
-            needed.append(headers)
-    return [pkg for pkg in needed if pkg in available]
+def _missing_headers(installed: Collection[str], offered: Collection[str]) -> list[str]:
+    """The headers of every kernel, which a DKMS module is built against and no
+    package depends on: the next boot may be of another one."""
+    headers = [
+        f"{name}-headers"
+        for name in sorted(installed)
+        if name.startswith("linux") and not name.endswith("-headers")
+    ]
+    return [name for name in headers if name in offered and name not in installed]
 
 
 def install_package(operation: Operation, package: str) -> bool:
-    """*package* from the repositories, or built from the AUR together with
+    """*package* from the repositories, or built from the AUR, together with
     what a DKMS module needs to build, in one Pamac transaction."""
-    if _is_in_repo(package):
-        return pamac_window.apply(operation, install=[package])
-    _logger.info("%s is not in the repositories: building it from the AUR", package)
-    prerequisites = []
+    lists = pacman.shared_lists()
+    try:
+        offered, errors = lists.repositories()
+    except CommandError as error:
+        _logger.warning("%s", error)
+        offered, errors = {}, [str(error)]
+    # With a repository unread the name goes to Pamac as an install target,
+    # which it resolves and shows before anything changes, rather than to an
+    # AUR build chosen blind.
+    from_aur = package not in offered and not errors
+    needed: list[str] = []
     if "dkms" in package:
-        lists = pacman.shared_lists()
-        prerequisites = missing_dkms_prerequisites(
-            lists.installed(), lists.repositories().packages
-        )
-    return pamac_window.apply(operation, install=prerequisites, build=[package])
+        installed = lists.installed()
+        needed = _missing_headers(installed, offered)
+        if from_aur:
+            needed += [
+                name
+                for name in _AUR_DKMS_NEEDS
+                if name in offered and name not in installed
+            ]
+    if not from_aur:
+        return pamac_window.apply(operation, install=[*needed, package])
+    _logger.info("%s is not in the repositories: building it from the AUR", package)
+    return pamac_window.apply(operation, install=needed, build=[package])

@@ -134,8 +134,8 @@ class TestRootCommand(unittest.TestCase):
 
 
 class TestDriverInstall(unittest.TestCase):
-    """Repository packages directly, AUR ones built in the same transaction as
-    their DKMS prerequisites."""
+    """Repository packages directly, AUR ones built, a DKMS module in the same
+    transaction as the headers its build needs."""
 
     def _install(self, package, packages):
         operation = Followed().operation
@@ -149,10 +149,14 @@ class TestDriverInstall(unittest.TestCase):
         return request["install"], request.get("build", [])
 
     def test_repository_package_is_installed(self):
-        packages = package_lists(offered=["broadcom-wl-dkms"])
-        self.assertEqual(
-            self._install("broadcom-wl-dkms", packages), (["broadcom-wl-dkms"], [])
+        packages = package_lists(
+            installed=["linux618"], offered=["linux618-headers", "hplip", "wl-dkms"]
         )
+        for package, needed in (("hplip", []), ("wl-dkms", ["linux618-headers"])):
+            with self.subTest(package):
+                self.assertEqual(
+                    self._install(package, packages), ([*needed, package], [])
+                )
 
     def test_aur_dkms_builds_with_prerequisites(self):
         packages = package_lists(
@@ -161,7 +165,7 @@ class TestDriverInstall(unittest.TestCase):
         )
         self.assertEqual(
             self._install("rtw89-dkms-git", packages),
-            (["dkms", "linux72-comm-headers"], ["rtw89-dkms-git"]),
+            (["linux72-comm-headers", "dkms"], ["rtw89-dkms-git"]),
         )
 
     def test_aur_non_dkms_is_only_built(self):
