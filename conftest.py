@@ -130,6 +130,25 @@ def _fresh_process_state():
     logger.propagate = True
 
 
+@pytest.fixture(autouse=True)
+def _ordinary_boot(monkeypatch):
+    """A boot of an installed system with nothing wrong, whatever this
+    computer's is, and its /run left alone."""
+    from core import gpu_fallback, running_system
+
+    state = Path(_HOME, "run")
+    for owner, name in (
+        (running_system, "LIVE_MARKER"),
+        (running_system, "HOST_LIVE_MARKER"),
+        (gpu_fallback, "MARKER"),
+        (gpu_fallback, "NVIDIA_VULKAN_ENV"),
+        (gpu_fallback, "NVIDIA_ICD"),
+    ):
+        monkeypatch.setattr(owner, name, state / name)
+    yield
+    shutil.rmtree(state, ignore_errors=True)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _block_system_commands():
     """Both layers, for the whole test session."""

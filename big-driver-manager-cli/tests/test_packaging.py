@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 UNITS = ROOT / "usr/lib/systemd/system"
 HOOKS = ROOT / "usr/share/libalpm/hooks"
 COMPAT = ROOT / "usr/share/libalpm/scripts/big-driver-manager-mhwd-compat"
+# The installed path: each test runs with another.
+VULKAN_ENV = gpu_fallback.NVIDIA_VULKAN_ENV
 
 
 class TestUnits(unittest.TestCase):
@@ -96,7 +98,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
             / "usr/lib/systemd/user-environment-generators/90-big-driver-manager-safe-video"
         ).read_text()
         self.assertIn(str(safe_video.SETTINGS), generator)
-        self.assertIn(str(gpu_fallback.NVIDIA_VULKAN_ENV), generator)
+        self.assertIn(str(VULKAN_ENV), generator)
         notice = ROOT / (
             "usr/lib/systemd/user/graphical-session.target.wants/"
             "big-driver-manager-video-notice.service"
@@ -137,7 +139,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
         ):
             with self.subTest(drop_in.name):
                 self.assertIn(
-                    f"EnvironmentFile=-{gpu_fallback.NVIDIA_VULKAN_ENV}",
+                    f"EnvironmentFile=-{VULKAN_ENV}",
                     (drop_in / "big-driver-manager.conf").read_text(),
                 )
 
