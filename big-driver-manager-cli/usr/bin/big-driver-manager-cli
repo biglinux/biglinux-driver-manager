@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
-"""big-drivers (big-driver-manager-cli) - the part of Big Driver Manager that
-changes the system.
+"""big-drivers: drivers and kernels from the terminal, and the part of Big
+Driver Manager that changes the system.
 
 From a terminal, kernel, Mesa and graphics driver changes hand their packages
 to pamac as the calling user; a request that needs root asks for the password
@@ -144,9 +144,8 @@ def color_option(argv: list[str]) -> tuple[str, list[str]]:
 
 
 def _flags(args: argparse.Namespace) -> list[str]:
-    names = ("reinstall", "recursive")
     return [
-        "--" + name.replace("_", "-") for name in names if getattr(args, name, False)
+        f"--{name}" for name in ("reinstall", "recursive") if getattr(args, name, False)
     ]
 
 

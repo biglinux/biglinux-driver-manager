@@ -9,11 +9,9 @@ _compile() {
     python -m compileall -q /usr/share/big-driver-manager-cli/core
 }
 
-# big-driver-manager-gpu: before the display manager on every boot (replaces
-# nvidia-manager-verify). big-driver-manager-live: live media only, guarded by
-# its own conditions (replaces mhwd-live). big-driver-manager-display-check:
-# when no login screen appears, draws it in software under Plasma Login, SDDM,
-# GDM and greetd (nouveau for the NVIDIA driver under the others).
+# big-driver-manager-gpu runs before the display manager on every boot,
+# big-driver-manager-live on live media only (its own conditions), and
+# big-driver-manager-display-check when no login screen appears.
 _units=(big-driver-manager-gpu.service big-driver-manager-live.service
     big-driver-manager-display-check.service)
 
