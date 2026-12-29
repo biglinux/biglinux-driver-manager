@@ -1,10 +1,10 @@
 """Which kernel series kernel.org maintains long term."""
 
 import json
-import os
 import time
 from pathlib import Path
 
+from core.constants import xdg_directory
 from core.logging_config import get_logger
 
 _logger = get_logger("LtsKernels")
@@ -19,8 +19,8 @@ _SHIPPED = ["618", "612", "66", "61"]
 
 
 def _cache_path() -> Path:
-    base = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(base) / "big-driver-manager" / "lts_versions.json"
+    cache = xdg_directory("XDG_CACHE_HOME", "~/.cache")
+    return Path(cache, "big-driver-manager", "lts_versions.json")
 
 
 def lts_series() -> list[str]:

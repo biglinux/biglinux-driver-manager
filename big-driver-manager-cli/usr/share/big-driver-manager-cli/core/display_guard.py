@@ -284,7 +284,7 @@ def _nouveau_first(cause: str) -> bool:
 
 
 def _load_nvidia_back() -> None:
-    """After _fall_back left the card without a driver: no block stays, which
+    """After ``fall_back`` left the card without a driver: no block stays, which
     would refuse this modprobe and leave the later boots without one too."""
     term.show_error(_("nouveau did not take the NVIDIA GPU."))
     if (Path("/") / gpu_fallback.PERSIST_MODPROBE).exists():
@@ -311,7 +311,7 @@ def _persist_nouveau(reason: str) -> bool:
 
 
 def _restart_without_nvidia(reason: str, devices: list[pci.PciDevice]) -> None:
-    """After _fall_back, with *devices* as it left them: the login screen
+    """After ``fall_back``, with *devices* as it left them: the login screen
     starts again, and outside live media the next boots keep NVIDIA out."""
     persisted = not running_system.LIVE_MARKER.exists() and _persist_nouveau(reason)
     gpu_fallback.hide_unused_nvidia_vulkan(devices)

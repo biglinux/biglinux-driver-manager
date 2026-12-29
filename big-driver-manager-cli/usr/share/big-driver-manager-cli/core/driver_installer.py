@@ -9,7 +9,7 @@ from core.subprocess_env import CommandError
 
 _logger = get_logger("DriverInstaller")
 
-# Packages every DKMS build needs besides the headers of each kernel
+# What every DKMS build needs besides the headers of each kernel.
 _DKMS_BUILD_DEPS = ("dkms", "base-devel")
 
 
@@ -28,11 +28,8 @@ def _is_in_repo(package: str) -> bool:
 def missing_dkms_prerequisites(
     installed: Collection[str], available: Collection[str]
 ) -> list[str]:
-    """Return the repo packages still needed to build a DKMS module.
-
-    Includes dkms, base-devel and the headers of every installed kernel,
-    so the module is built for all of them — not only the running one.
-    """
+    """What the repositories have of what building a DKMS module still needs,
+    the headers of every kernel included: the next boot may be of another."""
     needed = [pkg for pkg in _DKMS_BUILD_DEPS if pkg not in installed]
     for name in sorted(installed):
         headers = f"{name}-headers"

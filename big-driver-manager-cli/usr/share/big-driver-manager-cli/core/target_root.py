@@ -78,12 +78,12 @@ def _untrusted_mount(path: Path) -> str | None:
 
 
 def refusal(args: argparse.Namespace) -> str | None:
-    """--root and --pmconfig let pacman install, as root, from a configuration
-    and into a tree chosen by the caller. Whoever asks, pkexec included, both must be
-    root's alone, as the installer's target and the live medium's /opt/mhwd
-    are: named without a symbolic link or "..", on a mount that honors setuid
-    bits, owned by root up to /; and --pmconfig names the live medium's offline
-    repository."""
+    """Why --root or --pmconfig is not accepted, or None. They let pacman
+    install, as root, from a configuration and into a tree the caller chose, so
+    both must be root's alone, as the installer's target and the live medium's
+    /opt/mhwd are: named without a symbolic link or "..", on a mount that honors
+    setuid bits, owned by root up to /. --pmconfig names nothing but the live
+    medium's offline repository."""
     root = getattr(args, "root", None)
     if root:
         reason = _unresolved(root) or _untrusted_mount(root)

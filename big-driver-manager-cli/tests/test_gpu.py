@@ -616,7 +616,3 @@ class TestApplyHelpers(unittest.TestCase):
             gpu_plan.enable_units_command(["x.service"], Path("/"), live=True),
             ["systemctl", "start", "--no-block", "x.service"],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

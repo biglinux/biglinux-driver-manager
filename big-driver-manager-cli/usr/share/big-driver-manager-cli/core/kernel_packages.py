@@ -6,19 +6,15 @@ from pathlib import Path
 
 from core.pacman import RepositoryPackage
 
-# Every Arch/Manjaro kernel package installs /usr/lib/modules/<kver>/vmlinuz
-# plus a "pkgbase" file holding the package name — a name-independent way to
-# find kernels (e.g. linux72-comm), including self-compiled ones.
+# Every kernel package of Arch and Manjaro installs <release>/vmlinuz here, and
+# beside it a "pkgbase" file with the package's name.
 MODULES_DIR = Path("/usr/lib/modules")
 
 
 def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]:
-    """Return ``{"kver", "pkgbase"}`` for every bootable kernel in *base*.
-
-    Directories without a ``vmlinuz`` are leftovers (e.g. an old ``build``
-    link) and are skipped. ``pkgbase`` is None for kernels not installed by
-    a package.
-    """
+    """The release ("kver") and package ("pkgbase", None without one) of every
+    kernel in *base*. A directory without a ``vmlinuz`` is a leftover, such as
+    an old ``build`` link."""
     kernels: list[dict[str, str | None]] = []
     try:
         entries = sorted(base.iterdir())
@@ -36,7 +32,7 @@ def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]
 
 
 def installed_kernels(root: Path = Path("/")) -> list[str]:
-    """pkgbase of every installed kernel package, e.g. ["linux-big", "linux618"]."""
+    """The package of every installed kernel: ["linux-big73", "linux618"]."""
     names = []
     for kernel in scan_module_kernels(root / "usr" / "lib" / "modules"):
         if kernel["pkgbase"] and kernel["pkgbase"] not in names:

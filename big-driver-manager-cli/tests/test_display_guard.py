@@ -752,7 +752,3 @@ class TestInstallClearsTheFallback(unittest.TestCase):
                 run.return_value.returncode = 0
                 self.assertEqual(gpu_install.install_with_pacman(args), 0)
             self.assertIsNone(gpu_fallback.persisted_reason(root))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,13 +1,7 @@
-"""
-Big Driver Manager - Constants and Configuration
-
-This module centralizes all application constants, metadata,
-and configuration values.
-"""
+"""The program's name and version, and where it keeps the person's files."""
 
 import os
 
-# Application Metadata
 APP_NAME = "Big Driver Manager"
 APP_ID = "br.com.biglinux.drivermanager"
 # The package writes its own version here (pkgbuild/PKGBUILD).
@@ -23,7 +17,6 @@ def xdg_directory(variable: str, default: str) -> str:
     return path if os.path.isabs(path) else os.path.expanduser(default)
 
 
-# Paths
 CONFIG_DIR = os.path.join(
     xdg_directory("XDG_CONFIG_HOME", "~/.config"), "big-driver-manager"
 )

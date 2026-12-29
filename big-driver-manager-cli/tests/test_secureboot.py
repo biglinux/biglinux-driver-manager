@@ -311,7 +311,3 @@ class TestThisMachine(unittest.TestCase):
             self.assertEqual(secureboot.current_state(lists), UNREPORTED)
         with patch.object(secureboot, "_EFI_DIR", root / "missing"):
             self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -91,7 +91,7 @@ def _describe(plan: MesaSwitchPlan) -> None:
     term.show(
         "  "
         + term.dim(
-            _("Pamac shows what they replace and asks before changing anything.")
+            _("Pamac shows the packages it replaces and asks before changing anything.")
         )
     )
     term.show()
@@ -147,7 +147,7 @@ def _apply(args: argparse.Namespace) -> int:
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )
         return term.EXIT_FAILED
-    term.show(term.ok(_("{} driver applied successfully!").format(plan.name)))
+    term.show(term.ok(_("Switched to {}.").format(plan.name)))
     term.show("  " + _("Restart the computer to use it."))
     return term.EXIT_OK
 

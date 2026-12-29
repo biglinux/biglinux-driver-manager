@@ -322,7 +322,3 @@ class TestMhwdCompat(unittest.TestCase):
     def test_nothing_happens_without_mhwd(self):
         self._run_hook()
         self.assertEqual(list(self.root.iterdir()), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

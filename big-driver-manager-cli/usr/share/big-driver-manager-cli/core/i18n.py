@@ -3,8 +3,7 @@
 The command line's own messages live in its text domain
 (big-driver-manager-cli), shipped with this package. Messages the core shares
 with the graphical interface fall back to the interface's domain
-(biglinux-driver-manager), whose package installs those catalogs. Without
-either catalog -- or in a language neither has -- messages stay in English.
+(biglinux-driver-manager), whose package installs those catalogs.
 """
 
 import gettext

@@ -14,9 +14,8 @@ from core import (
     pci,
     running_system,
     term,
-    video_diagnosis,
 )
-from core.i18n import _
+from core.i18n import N_, _
 
 _VENDOR_COLORS = {"nvidia": "green", "intel": "blue", "amd": "red"}
 
@@ -86,11 +85,9 @@ def describe_plan(plan: gpu_plan.GpuPlan) -> None:
 
 
 _MODE_TEXT = {
-    "hybrid": video_diagnosis.N_(
-        "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-    ),
-    "nvidia": video_diagnosis.N_("NVIDIA draws the screen (Xorg sessions)"),
-    "integrated": video_diagnosis.N_("NVIDIA turned off"),
+    "hybrid": N_("the integrated GPU draws the screen, NVIDIA on demand (prime-run)"),
+    "nvidia": N_("NVIDIA draws the screen (Xorg sessions)"),
+    "integrated": N_("NVIDIA turned off"),
 }
 
 

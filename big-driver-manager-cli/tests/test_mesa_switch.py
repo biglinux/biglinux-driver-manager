@@ -209,7 +209,3 @@ class TestCli(unittest.TestCase):
         data = json.loads(printed.getvalue())
         self.assertEqual(data["install"], ["mesa-tkg-stable"])
         self.assertEqual(data["skipped"], ["lib32-mesa-tkg-stable"])
-
-
-if __name__ == "__main__":
-    unittest.main()

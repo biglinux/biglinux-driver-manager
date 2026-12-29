@@ -7,11 +7,11 @@ from pathlib import Path
 
 def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
     """Replace ``target`` whole: a crash or kill leaves the old file or the new
-    one, never a truncated modprobe.d or xorg.conf.d file; without fsync a power
-    cut may leave the new one empty. The staging name starts with a dot and does
-    not end in .conf, which every reader of those directories skips. A symbolic link at ``target`` is replaced, not followed.
-    Files take *mode* and new directories 0755, whatever the caller's umask:
-    sessions read the autostart entries, users run ``gpu status``."""
+    one; without fsync a power cut may leave the new one empty. The readers of
+    modprobe.d and its like skip the staging name, which starts with a dot and
+    does not end in .conf. A symbolic link at ``target`` is replaced, not
+    followed. Files take *mode* and new directories 0755, whatever the caller's
+    umask: accounts other than root read them."""
     missing = [d for d in (target.parent, *target.parent.parents) if not d.exists()]
     for directory in reversed(missing):
         try:

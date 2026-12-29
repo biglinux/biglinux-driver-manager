@@ -721,7 +721,7 @@ class TestPamacSteps(unittest.TestCase):
             stub = Path(t) / "fake-pamac"
             stub.write_text(
                 "#!/bin/bash\n"
-                "trap 'kill $!; sleep 1; echo cancelled; exit 3' INT\n"
+                "trap 'kill $!; sleep 1; echo canceled; exit 3' INT\n"
                 "echo ready\n"
                 "sleep 30 & wait\n"
             )
@@ -747,7 +747,7 @@ class TestPamacSteps(unittest.TestCase):
                 self.fail("fake Pamac never started")
             os.killpg(child.pid, signal.SIGINT)
             out, _ = child.communicate(timeout=20)
-        self.assertIn("cancelled", out)
+        self.assertIn("canceled", out)
         self.assertEqual(child.returncode, 3)
 
     def test_loads_only_modules_the_kernel_has(self):

@@ -1,6 +1,6 @@
 """What pacman knows: the installed packages and those the repositories offer.
 
-Queries only: installing and removing goes through Pamac (``base_manager``)
+Queries only: installing and removing goes through Pamac (``pamac_window``)
 or, on live media, through pacman in ``gpu_install``. A query that fails raises
 CommandError, since its empty answer would read as nothing installed or
 nothing offered.

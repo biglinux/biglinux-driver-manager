@@ -1,16 +1,13 @@
 """Secure Boot with the BigLinux key.
 
-It comes from one package, big-secureboot
-(big-comm/big-kernel). Installing it enables it: it puts Fedora's shim and a
-GRUB signed with the BigLinux key in the ESP, adds their boot entry and
-the kexec and IOMMU settings Easy Anti-Cheat checks, and schedules the key,
-which the user confirms once on the blue screen of the next boot
-(MokManager). Booted with Secure Boot, linux-big locks itself down. Removing
-the package takes all that out again. So enabling is installing and
-disabling is removing, both through the command line's usual pacman verbs.
-Repairing an incomplete setup runs "big-secureboot enable" again, as root
-through pkexec, the one call here that does not go through
-big-driver-manager-cli.
+It comes from one package, big-secureboot (big-comm/big-kernel). Installing it
+enables it: it puts Fedora's shim and a GRUB signed with the BigLinux key in the
+ESP, adds their boot entry and the kexec and IOMMU settings Easy Anti-Cheat
+checks, and schedules the key, which the person confirms once on the blue screen
+of the next boot (MokManager). Booted with Secure Boot, linux-big locks itself
+down. Removing the package takes all that out again. So enabling is installing
+and disabling is removing, both in Pamac's window. Repairing an incomplete setup
+runs "big-secureboot enable" again, as root through pkexec.
 
 The state is read without root, too:
 

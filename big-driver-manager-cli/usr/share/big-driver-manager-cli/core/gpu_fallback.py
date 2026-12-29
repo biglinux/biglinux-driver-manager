@@ -1,10 +1,9 @@
 """Fall back to nouveau, Mesa's NVIDIA driver, when the proprietary one fails.
 
-When the proprietary driver does not come up -- the package failed to
-install in the live session, or the module loads but leaves the card without
-a driver (GSP firmware failure, unsupported chip, broken build) -- the
-display manager starts on a card nobody drives: a black screen. Before the
-display manager, the NVIDIA modules are unloaded and nouveau loaded instead.
+The package may fail to install in the live session, or its module may load
+and leave the card without a driver (GSP firmware failure, unsupported chip,
+broken build). The display manager would then start on a card nobody drives, a
+black screen, so before it the NVIDIA modules are unloaded and nouveau loaded.
 Nothing is uninstalled: the failure may be this boot's only.
 
 nouveau can only come back if the kernel command line does not forbid it:

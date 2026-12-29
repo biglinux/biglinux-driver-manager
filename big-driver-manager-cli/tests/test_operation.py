@@ -179,7 +179,3 @@ class TestDriverInstall(unittest.TestCase):
             self.assertEqual(
                 self._install("broadcom-wl", packages), (["broadcom-wl"], [])
             )
-
-
-if __name__ == "__main__":
-    unittest.main()

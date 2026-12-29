@@ -100,6 +100,19 @@ def _removal_refused(blocked: set[str], branch: str | None) -> bool:
     return bool(blocked)
 
 
+def _driver_incomplete(plan: gpu_plan.GpuPlan) -> bool:
+    """Nothing is touched when the driver cannot be complete: a userspace
+    without a module, or the reverse, is a black screen."""
+    missing = gpu_plan.essential_missing(plan)
+    if missing:
+        term.show_error(
+            _("NVIDIA driver packages missing from the repositories: {}").format(
+                " ".join(missing)
+            )
+        )
+    return bool(missing)
+
+
 def _pacman_remove(
     packages: list[str], mode: str, args: argparse.Namespace
 ) -> list[str]:
@@ -171,15 +184,7 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
     gpu_report.describe_plan(plan)
     nvidia = bool(plan.nvidia and plan.nvidia.branch)
 
-    # Nothing is touched when the driver cannot be complete: a userspace
-    # without a module (or the reverse) is a black screen, not a driver.
-    missing = gpu_plan.essential_missing(plan)
-    if missing:
-        term.show_error(
-            _("NVIDIA driver packages missing from the repositories: {}").format(
-                " ".join(missing)
-            )
-        )
+    if _driver_incomplete(plan):
         if running:
             _fall_back_if_driverless("the NVIDIA driver is not in the repositories")
         return term.EXIT_FAILED
@@ -292,15 +297,7 @@ def install_with_pamac(args: argparse.Namespace) -> int:
         term.show_error(str(error))
         return term.EXIT_USAGE
     gpu_report.describe_plan(plan)
-    # Nothing is touched when the driver cannot be complete: a userspace
-    # without a module (or the reverse) is a black screen, not a driver.
-    missing = gpu_plan.essential_missing(plan)
-    if missing:
-        term.show_error(
-            _("NVIDIA driver packages missing from the repositories: {}").format(
-                " ".join(missing)
-            )
-        )
+    if _driver_incomplete(plan):
         return term.EXIT_FAILED
     replaced, blocked = gpu_plan.packages_to_replace(plan, installed, kernels)
     declined = plan.nvidia.declined if plan.nvidia else None

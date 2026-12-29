@@ -130,7 +130,3 @@ class TestEnvironment(unittest.TestCase):
                     check=True,
                 )
                 self.assertEqual(result.stdout.strip(), expected)
-
-
-if __name__ == "__main__":
-    unittest.main()

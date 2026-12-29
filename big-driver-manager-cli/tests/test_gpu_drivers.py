@@ -383,7 +383,3 @@ class TestActions(unittest.TestCase):
                 )
                 self.assertEqual(files, expected)
                 self.assertEqual(operation.fail.called, expected is None)
-
-
-if __name__ == "__main__":
-    unittest.main()

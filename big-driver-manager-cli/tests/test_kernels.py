@@ -851,7 +851,3 @@ class TestNames(unittest.TestCase):
             with self.subTest(name=name):
                 kernel = kernels._kernel(name, "1-1")
                 self.assertEqual(kernel.keys() - {"name", "version"}, flags)
-
-
-if __name__ == "__main__":
-    unittest.main()

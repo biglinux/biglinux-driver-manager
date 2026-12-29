@@ -333,7 +333,3 @@ class TestPolkitPolicy(unittest.TestCase):
             "/usr/bin/big-driver-manager-cli</annotate>",
             policy,
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

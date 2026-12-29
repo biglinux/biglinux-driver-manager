@@ -1,5 +1,5 @@
 """big-drivers: the kernel commands, terminal styling and the command line
-around them (colour options, mhwd-kernel options, pkexec elevation)."""
+around them (color options, mhwd-kernel options, pkexec elevation)."""
 
 import argparse
 import importlib.machinery
@@ -143,7 +143,7 @@ class TestKernelList(unittest.TestCase):
         for name in ("linux-big", "linux612", "linux618", "linux66", "6.9.0-custom"):
             self.assertIn(name, out)
         self.assertIn("big-drivers kernel remove linux66", out)
-        self.assertNotIn("\033[", out)  # not a terminal: no colour
+        self.assertNotIn("\033[", out)  # not a terminal: no color
 
     def test_installed_version_and_the_newer_one(self):
         _code, out, _err, _p, _e = _run(kernel_cli._list, _args(), FakeKernels())
@@ -693,7 +693,3 @@ class TestProgramName(unittest.TestCase):
         link = REPO_ROOT / "usr" / "bin" / "big-drivers"
         self.assertTrue(link.is_symlink())
         self.assertEqual(link.readlink(), Path("big-driver-manager-cli"))
-
-
-if __name__ == "__main__":
-    unittest.main()

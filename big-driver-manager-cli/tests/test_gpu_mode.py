@@ -2312,7 +2312,7 @@ class TestFallback(unittest.TestCase):
                 self.assertEqual(gpu_setup.boot(), 0)
             self.assertTrue(env.exists())
 
-    def test_boot_mode_request_honoured_only_live(self):
+    def test_boot_mode_request_honored_only_live(self):
         for live, expected in ((False, []), (True, ["nvidia"])):
             with (
                 TemporaryDirectory() as t,
@@ -2544,7 +2544,3 @@ class TestPrimeScripts(unittest.TestCase):
                 Path(t), {"50-sync.conf": "sync"}, executable=False
             )
         self.assertEqual(ran, ["prime"])
-
-
-if __name__ == "__main__":
-    unittest.main()

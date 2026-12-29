@@ -76,7 +76,7 @@ def _check(cmd) -> None:
         return
     prog = os.path.basename(argv[0])
     if prog in ("bash", "sh", "env") and len(argv) > 1:
-        # "bash -c '...'" / "env X=1 pacman ..." — inspect the inner command
+        # "bash -c ..." and "env X=1 pacman ..." run what they hold.
         inner = argv[2] if argv[1] == "-c" and len(argv) > 2 else None
         if inner is not None:
             for word in shlex.split(inner, posix=True) if inner else []:

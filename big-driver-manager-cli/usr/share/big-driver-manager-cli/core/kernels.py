@@ -43,8 +43,8 @@ class KernelInfo(TypedDict, total=False):
 
 @dataclass(frozen=True)
 class RunningKernel:
-    """The kernel package a removal must keep, and whether it is known to be
-    the running one or only may be, after an update."""
+    """The kernel package a removal must keep: ``certain`` when it is known to
+    be the running one, not when it only may be, after an update."""
 
     package: str
     certain: bool
@@ -331,6 +331,6 @@ class Kernels:
         # Checked where Pamac is opened, and not only by the callers.
         running = self.running_kernel_in(packages)
         if running:
-            _logger.warning("Refusing to remove %s", running)
+            _logger.warning("Refusing to remove %s", running.package)
             return operation.fail(running.refusal)
         return pamac_window.apply(operation, remove=packages)

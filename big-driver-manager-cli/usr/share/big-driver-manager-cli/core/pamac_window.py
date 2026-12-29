@@ -76,7 +76,7 @@ def apply(
         )
     return operation.fail(
         _(
-            "Pamac did not apply the changes: they were cancelled in its "
+            "Pamac did not apply the changes: they were canceled in its "
             "window or failed there."
         )
     )
