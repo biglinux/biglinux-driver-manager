@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Hungarian\n"
@@ -488,6 +488,7 @@ msgstr ""
 "drivers gpu remove' paranccsal."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "A zárt NVIDIA illesztőprogram nincs telepítve"
 
@@ -523,10 +524,6 @@ msgid ""
 msgstr ""
 "Újraindítás után az NVIDIA kezeli az Xorg munkameneteket; a Wayland "
 "munkamenetek képét továbbra is az integrált GPU jeleníti meg"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "az initramfs-t újra kell építeni (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -685,16 +682,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Ebben a számítógépben nincs NVIDIA GPU: nincs mit beállítani."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Nincs telepítve zárt NVIDIA illesztőprogram: a beállításai eltávolításra "
-"kerültek."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Az initramfs itt nem kerül újraépítésre"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "A telepített NVIDIA illesztőprogram nem állítható be: {}"
@@ -725,11 +712,11 @@ msgstr "Az initramfs újraépítése sikertelen."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"A(z) {} initramfs-e még tartalmazza az eltávolított beállításokat: építse "
-"újra ott (mkinitcpio -P)."
+"A(z) {} initramfs-e még a régi beállításokat tartalmazza: építse újra ott "
+"(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -956,6 +943,15 @@ msgstr "Már telepítve van, az összes moduljával együtt: {}."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "A(z) {} nem olyan kernel, amely a tárolókból telepíthető."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"A(z) {} nem kernel: csak a legújabbat telepíti. A 'big-drivers kernel list' "
+"megmutatja az eltávolítható kerneleket."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

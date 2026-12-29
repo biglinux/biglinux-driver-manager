@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Icelandic\n"
@@ -477,6 +477,7 @@ msgstr ""
 "gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Lokaði NVIDIA-rekillinn er ekki uppsettur"
 
@@ -510,10 +511,6 @@ msgid ""
 msgstr ""
 "NVIDIA stýrir Xorg-setum eftir endurræsingu; í Wayland-setum stýrir "
 "innbyggði GPU áfram skjánum"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "endurbyggja þarf initramfs (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -670,16 +667,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Enginn NVIDIA-GPU í þessari tölvu: ekkert að setja upp."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Enginn lokaður NVIDIA-rekill uppsettur: stillingar hans hafa verið "
-"fjarlægðar."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "initramfs er ekki endurbyggt hér"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Ekki er hægt að stilla uppsetta NVIDIA-rekilinn: {}"
@@ -709,11 +696,11 @@ msgstr "Endurbygging initramfs mistókst."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"initramfs kerfisins {} inniheldur enn stillingarnar sem voru fjarlægðar: "
-"endurbyggðu það þar (mkinitcpio -P)."
+"initramfs kerfisins {} inniheldur enn gömlu stillingarnar: endurbyggðu það "
+"þar (mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -938,6 +925,15 @@ msgstr "{} er þegar uppsettur, með öllum einingum sínum."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} er ekki kjarni sem hægt er að setja upp úr hugbúnaðarsöfnunum."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} er ekki kjarni: pakkinn setur aðeins upp þann nýjasta. 'big-drivers "
+"kernel list' sýnir kjarnana sem hægt er að fjarlægja."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

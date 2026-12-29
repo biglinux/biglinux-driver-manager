@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Greek\n"
@@ -488,6 +488,7 @@ msgstr ""
 "drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Ο ιδιόκτητος οδηγός NVIDIA δεν είναι εγκατεστημένος"
 
@@ -522,10 +523,6 @@ msgid ""
 msgstr ""
 "Μετά από επανεκκίνηση η NVIDIA οδηγεί τις συνεδρίες Xorg· στις συνεδρίες "
 "Wayland η ενσωματωμένη GPU συνεχίζει να σχεδιάζει την οθόνη"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "το initramfs πρέπει να αναδημιουργηθεί (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -686,16 +683,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Δεν υπάρχει GPU NVIDIA σε αυτόν τον υπολογιστή: τίποτα για ρύθμιση."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Δεν υπάρχει εγκατεστημένος ιδιόκτητος οδηγός NVIDIA: οι ρυθμίσεις του "
-"αφαιρέθηκαν."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Το initramfs δεν αναδημιουργείται εδώ"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Δεν είναι δυνατή η ρύθμιση του εγκατεστημένου οδηγού NVIDIA: {}"
@@ -725,11 +712,11 @@ msgstr "Η αναδημιουργία του initramfs απέτυχε."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"Το initramfs του {} περιέχει ακόμη τις ρυθμίσεις που αφαιρέθηκαν: "
-"αναδημιουργήστε το εκεί (mkinitcpio -P)."
+"Το initramfs του {} περιέχει ακόμη τις παλιές ρυθμίσεις: αναδημιουργήστε το "
+"εκεί (mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -958,6 +945,15 @@ msgstr "Το {} είναι ήδη εγκατεστημένο, με όλες τι
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "Το {} δεν είναι πυρήνας που μπορεί να εγκατασταθεί από τα αποθετήρια."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"Το {} δεν είναι πυρήνας: απλώς εγκαθιστά τον νεότερο. Το 'big-drivers kernel "
+"list' δείχνει τους πυρήνες που μπορείτε να αφαιρέσετε."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

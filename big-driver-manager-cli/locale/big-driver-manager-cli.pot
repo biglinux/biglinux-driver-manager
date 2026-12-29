@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 19:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -446,6 +446,7 @@ msgid ""
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr ""
 
@@ -471,10 +472,6 @@ msgstr ""
 msgid ""
 "NVIDIA drives Xorg sessions after a restart; Wayland sessions keep the "
 "integrated GPU on the screen"
-msgstr ""
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
@@ -629,14 +626,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr ""
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr ""
@@ -664,7 +653,7 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
 
@@ -880,6 +869,13 @@ msgstr ""
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
+msgstr ""
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
 msgstr ""
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py

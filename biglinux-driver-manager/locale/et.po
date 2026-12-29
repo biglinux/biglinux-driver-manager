@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Estonian\n"
@@ -1569,16 +1569,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI NVIDIA suletud lähtekoodiga draiveri jaoks"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI vanematele Inteli GPU-dele (Haswell kuni Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU AMD/NVIDIA avatud lähtekoodiga draiveritele: vananenud API, mida "
-"asendavad VAAPI ja Vulkan. Tõenäoliselt pole vaja."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI vanematele Inteli GPU-dele (kuni Haswell / Gen 7)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1710,6 +1702,10 @@ msgstr "Waylandi tugi puudub, enam ei hooldata"
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Ühtegi draiverit pole kasutusel"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Ei ole saadaval lubatud hoidlates."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2063,12 +2059,8 @@ msgid "What it does:"
 msgstr "Mida programm teeb:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Paigaldab NVIDIA draiveri, mida kaart toetab, ja valib, millist kaarti kahe "
-"kaardiga sülearvuti kasutab"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Paigaldab NVIDIA draiveri, mida kaart toetab"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

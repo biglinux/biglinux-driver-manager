@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -1487,16 +1487,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "適用於 NVIDIA 專有驅動程式的 VAAPI"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "適用於較舊 Intel（Haswell 至 Coffee Lake / Gen 4–9）的 VAAPI"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"適用於 AMD/NVIDIA 開放原始碼驅動程式的 VDPAU：舊版 API，正在被 VAAPI 和 "
-"Vulkan 取代。可能不需要。"
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "適用於較舊 Intel 的 VAAPI（Haswell/Gen 7 及更早版本）"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1618,6 +1610,10 @@ msgstr "不支援Wayland，不再維護"
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "沒有使用中的驅動程式"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "在啟用的軟體庫中不可用。"
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -1959,11 +1955,8 @@ msgid "What it does:"
 msgstr "功能："
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"安裝顯示卡支援的 NVIDIA 驅動程式，並選擇雙顯示卡筆記型電腦使用哪張顯示卡"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "安裝顯示卡支援的 NVIDIA 驅動程式"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

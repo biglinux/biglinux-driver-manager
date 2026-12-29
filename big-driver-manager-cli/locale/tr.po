@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Turkish\n"
@@ -477,6 +477,7 @@ msgstr ""
 "NVIDIA tescilli sürücüsü yüklü: önce 'big-drivers gpu remove' ile kaldırın."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIA tescilli sürücüsü yüklü değil"
 
@@ -512,10 +513,6 @@ msgid ""
 msgstr ""
 "Yeniden başlatmadan sonra Xorg oturumlarını NVIDIA yönetir; Wayland "
 "oturumlarında ekranı tümleşik GPU çizmeye devam eder"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs yeniden oluşturulmalı (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -673,14 +670,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Bu bilgisayarda NVIDIA GPU yok: yapılandırılacak bir şey yok."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "Yüklü NVIDIA tescilli sürücüsü yok: ayarları kaldırıldı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "initramfs burada yeniden oluşturulmuyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Yüklü NVIDIA sürücüsü yapılandırılamıyor: {}"
@@ -710,10 +699,10 @@ msgstr "initramfs yeniden oluşturulamadı."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"{} sisteminin initramfs dosyası kaldırılan ayarları hâlâ içeriyor: onu orada "
+"{} sisteminin initramfs dosyası eski ayarları hâlâ içeriyor: onu orada "
 "yeniden oluşturun (mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -940,6 +929,15 @@ msgstr "Tüm modülleriyle birlikte zaten yüklü: {}."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{}, depolardan yüklenebilecek bir çekirdek değil."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} bir çekirdek değil: yalnızca en yenisini yükler. 'big-drivers kernel "
+"list' kaldırabileceğiniz çekirdekleri gösterir."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

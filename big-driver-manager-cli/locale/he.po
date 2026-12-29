@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Hebrew\n"
@@ -467,6 +467,7 @@ msgstr ""
 "gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "מנהל ההתקן הקנייני של NVIDIA אינו מותקן"
 
@@ -500,10 +501,6 @@ msgid ""
 msgstr ""
 "לאחר אתחול מחדש NVIDIA מפעיל את הפעלות Xorg; בהפעלות Wayland ה-GPU המשולב "
 "נשאר על המסך"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "יש לבנות מחדש את ה-initramfs (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -659,14 +656,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "אין GPU של NVIDIA במחשב זה: אין מה להגדיר."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "לא מותקן מנהל התקן קנייני של NVIDIA: ההגדרות שלו הוסרו."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "ה-initramfs אינו נבנה מחדש כאן"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "לא ניתן להגדיר את מנהל ההתקן המותקן של NVIDIA: {}"
@@ -696,10 +685,10 @@ msgstr "בניית ה-initramfs מחדש נכשלה."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"ה-initramfs של {} עדיין מכיל את ההגדרות שהוסרו: יש לבנות אותו מחדש שם "
+"ה-initramfs של {} עדיין מכיל את ההגדרות הישנות: יש לבנות אותו מחדש שם "
 "(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -921,6 +910,15 @@ msgstr "{} כבר מותקנת, עם כל המודולים שלה."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} אינה ליבה שאפשר להתקין מהמאגרים."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} אינה ליבה: היא רק מתקינה את החדשה ביותר. 'big-drivers kernel list' מציג "
+"את הליבות שאפשר להסיר."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Dutch\n"
@@ -493,6 +493,7 @@ msgstr ""
 "met 'big-drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Het propriëtaire NVIDIA-stuurprogramma is niet geïnstalleerd"
 
@@ -527,10 +528,6 @@ msgid ""
 msgstr ""
 "NVIDIA stuurt Xorg-sessies aan na een herstart; in Wayland-sessies blijft de "
 "geïntegreerde GPU het beeld verzorgen"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "de initramfs moet opnieuw worden opgebouwd (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -689,16 +686,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Geen NVIDIA-GPU in deze computer: niets in te stellen."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Geen propriëtair NVIDIA-stuurprogramma geïnstalleerd: de instellingen ervan "
-"zijn verwijderd."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "De initramfs wordt hier niet opnieuw opgebouwd"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Het geïnstalleerde NVIDIA-stuurprogramma kan niet worden ingesteld: {}"
@@ -728,11 +715,11 @@ msgstr "Het opnieuw opbouwen van de initramfs is mislukt."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"De initramfs van {} bevat nog de verwijderde instellingen: bouw hem daar "
-"opnieuw op (mkinitcpio -P)."
+"De initramfs van {} bevat nog de oude instellingen: bouw hem daar opnieuw op "
+"(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -958,6 +945,15 @@ msgstr "{} is al geïnstalleerd, met al zijn modules."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} is geen kernel die uit de repository's kan worden geïnstalleerd."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} is geen kernel: het pakket installeert alleen de nieuwste. 'big-drivers "
+"kernel list' toont de kernels die u kunt verwijderen."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Bulgarian\n"
@@ -1578,16 +1578,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI за собственическия драйвер на NVIDIA"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI за по-стари Intel (Haswell до Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU за AMD/NVIDIA с отворен код: остарял API, който се заменя с VAAPI и "
-"Vulkan. Вероятно не е необходим."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI за по-стари Intel (до Haswell / поколение 7)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1720,6 +1712,10 @@ msgstr "Няма поддръжка за Wayland, вече не се поддъ�
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Не се използва драйвер"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Не е налично в активираните хранилища."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2079,12 +2075,8 @@ msgid "What it does:"
 msgstr "Какво прави програмата:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Инсталира драйвера на NVIDIA, който картата поддържа, и избира коя карта да "
-"използва лаптоп с две карти"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Инсталира драйвера на NVIDIA, който картата поддържа"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

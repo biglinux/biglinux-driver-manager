@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Romanian\n"
@@ -484,6 +484,7 @@ msgstr ""
 "drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Driverul proprietar NVIDIA nu este instalat"
 
@@ -517,10 +518,6 @@ msgid ""
 msgstr ""
 "NVIDIA gestionează sesiunile Xorg după o repornire; în sesiunile Wayland, "
 "GPU-ul integrat continuă să deseneze ecranul"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs trebuie reconstruit (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -678,15 +675,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Niciun GPU NVIDIA în acest calculator: nimic de configurat."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Niciun driver proprietar NVIDIA instalat: setările sale au fost eliminate."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs nu este reconstruit aici"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Driverul NVIDIA instalat nu poate fi configurat: {}"
@@ -716,11 +704,11 @@ msgstr "Reconstruirea initramfs a eșuat."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"Initramfs-ul sistemului {} conține încă setările eliminate: reconstruiți-l "
-"acolo (mkinitcpio -P)."
+"Initramfs-ul sistemului {} conține încă setările vechi: reconstruiți-l acolo "
+"(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -946,6 +934,15 @@ msgstr "{} este deja instalat, cu toate modulele sale."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} nu este un nucleu care poate fi instalat din depozite."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} nu este un nucleu: doar îl instalează pe cel mai nou. 'big-drivers kernel "
+"list' afișează nucleele pe care le puteți elimina."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Korean\n"
@@ -474,6 +474,7 @@ msgstr ""
 "거하세요."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIA 독점 드라이버가 설치되어 있지 않습니다"
 
@@ -508,10 +509,6 @@ msgid ""
 msgstr ""
 "다시 시작한 후 Xorg 세션은 NVIDIA가 담당합니다. Wayland 세션에서는 내장 GPU"
 "가 계속 화면을 그립니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs를 다시 빌드해야 합니다(mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -669,14 +666,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "이 컴퓨터에는 NVIDIA GPU가 없습니다: 설정할 것이 없습니다."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "설치된 NVIDIA 독점 드라이버가 없습니다: 해당 설정을 제거했습니다."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "여기서는 initramfs를 다시 빌드하지 않습니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "설치된 NVIDIA 드라이버를 설정할 수 없습니다: {}"
@@ -706,11 +695,11 @@ msgstr "initramfs를 다시 빌드하지 못했습니다."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"{}의 initramfs에 제거한 설정이 아직 들어 있습니다: 그 시스템에서 다시 빌드하"
-"세요(mkinitcpio -P)."
+"{}의 initramfs에 이전 설정이 아직 들어 있습니다: 그 시스템에서 다시 빌드하세"
+"요(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -931,6 +920,15 @@ msgstr "{}은(는) 모든 모듈과 함께 이미 설치되어 있습니다."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{}은(는) 저장소에서 설치할 수 있는 커널이 아닙니다."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{}은(는) 커널이 아니라 최신 커널을 설치하기만 하는 패키지입니다. 제거할 수 있"
+"는 커널은 'big-drivers kernel list'에서 볼 수 있습니다."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

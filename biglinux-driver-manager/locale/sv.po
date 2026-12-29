@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Swedish\n"
@@ -1575,16 +1575,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI för den proprietära NVIDIA-drivrutinen"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI för äldre Intel-GPU:er (Haswell till Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU för AMD/NVIDIA med öppen källkod: äldre API som ersätts av VAAPI och "
-"Vulkan. Troligen inte nödvändigt."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI för äldre Intel-GPU:er (till och med Haswell / Gen 7)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1715,6 +1707,10 @@ msgstr "Inget stöd för Wayland, underhålls inte längre"
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Ingen drivrutin används"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Inte tillgänglig i de aktiverade förråden."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2068,12 +2064,8 @@ msgid "What it does:"
 msgstr "Vad programmet gör:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Installerar den NVIDIA-drivrutin som kortet stöder, och väljer vilket kort "
-"en bärbar dator med två grafikkort använder"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Installerar den NVIDIA-drivrutin som kortet stöder"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

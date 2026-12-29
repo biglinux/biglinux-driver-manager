@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Turkish\n"
@@ -1547,16 +1547,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "NVIDIA tescilli sürücüsü için VAAPI"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "Eski Intel (Haswell - Coffee Lake / 4–9. Nesil) için VAAPI"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"Açık kaynak AMD/NVIDIA için VDPAU: yerini VAAPI ve Vulkan'a bırakan eski "
-"API. Muhtemelen gerekmez."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "Eski Intel için VAAPI (Haswell / 7. Nesle kadar)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1686,6 +1678,10 @@ msgstr "Wayland desteği yok, bakımı artık yapılmıyor"
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Kullanımda sürücü yok"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Etkin depolarda mevcut değil."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2041,12 +2037,8 @@ msgid "What it does:"
 msgstr "Neler yapar:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Kartın desteklediği NVIDIA sürücüsünü yükler ve iki kartlı bir dizüstü "
-"bilgisayarın hangi kartı kullanacağını seçer"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Kartın desteklediği NVIDIA sürücüsünü yükler"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

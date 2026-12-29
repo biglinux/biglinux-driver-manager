@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Polish\n"
@@ -485,6 +485,7 @@ msgstr ""
 "poleceniem 'big-drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Własnościowy sterownik NVIDIA nie jest zainstalowany"
 
@@ -518,10 +519,6 @@ msgid ""
 msgstr ""
 "Po ponownym uruchomieniu NVIDIA obsługuje sesje Xorg; w sesjach Wayland "
 "obraz nadal wyświetla zintegrowany GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs trzeba przebudować (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -679,16 +676,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "W tym komputerze nie ma GPU NVIDIA: nie ma czego konfigurować."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Brak zainstalowanego własnościowego sterownika NVIDIA: jego ustawienia "
-"zostały usunięte."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs nie jest tu przebudowywany"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Nie można skonfigurować zainstalowanego sterownika NVIDIA: {}"
@@ -719,10 +706,10 @@ msgstr "Przebudowa initramfs nie powiodła się."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"initramfs systemu {} nadal zawiera usunięte ustawienia: przebuduj go tam "
+"initramfs systemu {} nadal zawiera stare ustawienia: przebuduj go tam "
 "(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -947,6 +934,15 @@ msgstr "{} jest już zainstalowane wraz ze wszystkimi modułami."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} nie jest jądrem, które można zainstalować z repozytoriów."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} nie jest jądrem: pakiet tylko instaluje najnowsze. 'big-drivers kernel "
+"list' pokazuje jądra, które możesz usunąć."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

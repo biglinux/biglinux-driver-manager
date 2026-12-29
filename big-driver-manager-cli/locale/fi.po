@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Finnish\n"
@@ -486,6 +486,7 @@ msgstr ""
 "gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIAn suljettua ajuria ei ole asennettu"
 
@@ -520,10 +521,6 @@ msgid ""
 msgstr ""
 "NVIDIA ohjaa Xorg-istuntoja uudelleenkäynnistyksen jälkeen; Wayland-"
 "istunnoissa näyttöä ohjaa edelleen integroitu GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs on rakennettava uudelleen (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -682,14 +679,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "Tässä tietokoneessa ei ole NVIDIA-GPU:ta: ei mitään määritettävää."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "NVIDIAn suljettua ajuria ei ole asennettu: sen asetukset on poistettu."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs-tiedostoa ei rakenneta uudelleen tässä"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Asennettua NVIDIA-ajuria ei voi määrittää: {}"
@@ -719,10 +708,10 @@ msgstr "Initramfs-tiedoston uudelleenrakentaminen epäonnistui."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"Järjestelmän {} initramfs sisältää yhä poistetut asetukset: rakenna se "
+"Järjestelmän {} initramfs sisältää yhä vanhat asetukset: rakenna se "
 "uudelleen siellä (mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -948,6 +937,15 @@ msgstr "Jo asennettu kaikkine moduuleineen: {}."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} ei ole ydin, jonka voi asentaa repositorioista."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} ei ole ydin: se vain asentaa uusimman. 'big-drivers kernel list' näyttää "
+"ytimet, jotka voit poistaa."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

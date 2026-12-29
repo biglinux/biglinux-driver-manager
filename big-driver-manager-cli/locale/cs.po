@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Czech\n"
@@ -478,6 +478,7 @@ msgstr ""
 "'big-drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Proprietární ovladač NVIDIA není nainstalován"
 
@@ -511,10 +512,6 @@ msgid ""
 msgstr ""
 "NVIDIA po restartu vykresluje relace Xorg; v relacích Wayland zůstává "
 "obrazovka na integrovaném GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs je třeba znovu sestavit (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -672,16 +669,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "V tomto počítači není GPU NVIDIA: není co nastavovat."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Není nainstalován žádný proprietární ovladač NVIDIA: jeho nastavení byla "
-"odebrána."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs se zde znovu nesestavuje"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Nainstalovaný ovladač NVIDIA nelze nastavit: {}"
@@ -711,11 +698,11 @@ msgstr "Opětovné sestavení initramfs selhalo."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"initramfs systému {} stále obsahuje odebraná nastavení: sestavte jej tam "
-"znovu (mkinitcpio -P)."
+"initramfs systému {} stále obsahuje stará nastavení: sestavte jej tam znovu "
+"(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -937,6 +924,15 @@ msgstr "{} je již nainstalováno, se všemi moduly."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} není jádro, které lze nainstalovat z repozitářů."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} není jádro: pouze instaluje to nejnovější. 'big-drivers kernel list' "
+"zobrazí jádra, která lze odebrat."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

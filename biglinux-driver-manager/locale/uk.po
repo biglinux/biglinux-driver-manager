@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Ukrainian\n"
@@ -1622,16 +1622,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI для пропрієтарного драйвера NVIDIA"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI для старіших Intel (від Haswell до Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU для відкритих драйверів AMD/NVIDIA: застарілий API, який замінюється "
-"VAAPI та Vulkan. Ймовірно, не потрібен."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI для старіших Intel (до Haswell / Gen 7 включно)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1763,6 +1755,10 @@ msgstr "Підтримка Wayland відсутня, більше не підт�
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Драйвер не використовується"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Недоступно в увімкнених репозиторіях."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2121,12 +2117,8 @@ msgid "What it does:"
 msgstr "Що робить програма:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Встановлює драйвер NVIDIA, який підтримує карта, і вибирає, яку карту "
-"використовує ноутбук із двома картами"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Встановлює драйвер NVIDIA, який підтримує відеокарта"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

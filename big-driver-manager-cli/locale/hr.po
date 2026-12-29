@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Croatian\n"
@@ -487,6 +487,7 @@ msgstr ""
 "naredbom 'big-drivers gpu remove'."
 
 #: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Vlasnički NVIDIA upravljački program nije instaliran"
 
@@ -521,10 +522,6 @@ msgid ""
 msgstr ""
 "NVIDIA nakon ponovnog pokretanja upravlja Xorg sesijama; u Wayland sesijama "
 "zaslon ostaje na integriranom GPU-u"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs se mora ponovno izgraditi (mkinitcpio -P)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
@@ -682,16 +679,6 @@ msgid "No NVIDIA GPU in this computer: nothing to set up."
 msgstr "U ovom računalu nema NVIDIA GPU-a: nema se što postaviti."
 
 #: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Nije instaliran vlasnički NVIDIA upravljački program: njegove postavke su "
-"uklonjene."
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs se ovdje ne izgrađuje ponovno"
-
-#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
 msgid "The installed NVIDIA driver cannot be set up: {}"
 msgstr "Instalirani NVIDIA upravljački program ne može se postaviti: {}"
@@ -722,11 +709,11 @@ msgstr "Ponovna izgradnja initramfs nije uspjela."
 #: usr/share/big-driver-manager-cli/core/initramfs.py
 #, python-brace-format
 msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
+"The initramfs of {} still holds the old settings: rebuild it there "
 "(mkinitcpio -P)."
 msgstr ""
-"initramfs sustava {} još sadrži uklonjene postavke: ponovno ga izgradite "
-"ondje (mkinitcpio -P)."
+"initramfs sustava {} još sadrži stare postavke: ponovno ga izgradite ondje "
+"(mkinitcpio -P)."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
@@ -951,6 +938,15 @@ msgstr "{} je već instalirano, sa svim svojim modulima."
 #, python-brace-format
 msgid "{} is not a kernel you can install from the repositories."
 msgstr "{} nije jezgra koja se može instalirati iz repozitorija."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} nije jezgra: samo instalira najnoviju. 'big-drivers kernel list' "
+"prikazuje jezgre koje možete ukloniti."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format

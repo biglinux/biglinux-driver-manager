@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 18:30-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Icelandic\n"
@@ -1572,17 +1572,8 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr "VAAPI fyrir lokaðan NVIDIA-rekil"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr ""
-"VAAPI fyrir eldri Intel-skjákort (Haswell til Coffee Lake / kynslóðir 4–9)"
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU fyrir AMD/NVIDIA með opnum frumkóða: eldra API sem VAAPI og Vulkan eru "
-"að leysa af hólmi. Líklega óþarft."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI fyrir eldri Intel-skjákort (til og með Haswell / Gen 7)"
 
 #: usr/share/big-driver-manager/ui/video_packages.py
 msgid "Video Playback"
@@ -1711,6 +1702,10 @@ msgstr "Enginn Wayland-stuðningur, ekki lengur viðhaldið"
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
 msgstr "Enginn rekill í notkun"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Ekki í boði í virkum hugbúnaðarsöfnum."
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid ""
@@ -2061,12 +2056,8 @@ msgid "What it does:"
 msgstr "Það sem forritið gerir:"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
-msgstr ""
-"Setur upp NVIDIA-rekilinn sem kortið styður og velur hvaða kort fartölva með "
-"tvö skjákort notar"
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Setur upp NVIDIA-rekilinn sem kortið styður"
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""

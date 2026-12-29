@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 17:31-0300\n"
+"POT-Creation-Date: 2026-12-29 19:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1429,13 +1429,7 @@ msgid "VAAPI for NVIDIA proprietary driver"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/video_packages.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr ""
-
-#: usr/share/big-driver-manager/ui/video_packages.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source: legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/video_packages.py
@@ -1549,6 +1543,10 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/video_page.py
 msgid "No driver in use"
+msgstr ""
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
 msgstr ""
 
 #: usr/share/big-driver-manager/ui/video_page.py
@@ -1882,9 +1880,7 @@ msgid "What it does:"
 msgstr ""
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
-msgid ""
-"Installs the NVIDIA driver the card supports, and chooses which card a "
-"laptop with two of them uses"
+msgid "Installs the NVIDIA driver the card supports"
 msgstr ""
 
 #: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
