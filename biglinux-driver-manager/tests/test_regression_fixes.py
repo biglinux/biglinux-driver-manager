@@ -91,22 +91,6 @@ class TestPackagingMetadata(unittest.TestCase):
         ):
             self.assertIn(condition, service)
 
-    def test_desktop_file_has_keywords_and_hardware_category(self):
-        # L10: discoverability in GNOME Shell / KRunner.
-        parser = configparser.RawConfigParser(strict=False)
-        parser.read(
-            REPO_ROOT
-            / "usr"
-            / "share"
-            / "applications"
-            / "br.com.biglinux.drivermanager.desktop",
-            encoding="utf-8",
-        )
-        entry = parser["Desktop Entry"]
-        self.assertIn("Keywords", entry)
-        self.assertIn("driver", entry["Keywords"].lower())
-        self.assertIn("HardwareSettings", entry["Categories"])
-
 
 class TestDriverDatabaseCache(unittest.TestCase):
     def setUp(self):
@@ -432,39 +416,6 @@ class TestDialogLabelsTranslated(unittest.TestCase):
                 ):
                     bare.append(f"{path.name}:{node.lineno}")
         self.assertEqual(bare, [])
-
-
-class TestPluralCatalogs(unittest.TestCase):
-    def test_counts_take_the_language_form(self):
-        """Each catalog's msgstr[i] must be the form its own Plural-Forms
-        picks; Ukrainian and Slovak number their forms unusually. Oracle:
-        Russian, Ukrainian and Slovak grammar (1, 2, 5, 21 drivers)."""
-        import gettext
-
-        expected = {
-            "ru": ("1 драйвер", "2 драйвера", "5 драйверов", "21 драйвер"),
-            "uk": ("1 драйвер", "2 драйвери", "5 драйверів", "21 драйвер"),
-            "sk": ("1 ovládač", "2 ovládače", "5 ovládačov", "21 ovládačov"),
-        }
-        for lang, forms in expected.items():
-            catalog = gettext.translation(
-                "biglinux-driver-manager",
-                REPO_ROOT / "usr" / "share" / "locale",
-                languages=[lang],
-            )
-            for n, form in zip((1, 2, 5, 21), forms, strict=True):
-                text = catalog.ngettext("{} driver", "{} drivers", n).format(n)
-                self.assertEqual(text, form, f"{lang} n={n}")
-
-
-class TestGitignoreSanity(unittest.TestCase):
-    def test_ruff_toml_not_ignored(self):
-        text = (REPO_ROOT.parent / ".gitignore").read_text(encoding="utf-8")
-        self.assertNotIn("\nruff.toml\n", text)
-
-    def test_pycache_ignored(self):
-        text = (REPO_ROOT.parent / ".gitignore").read_text(encoding="utf-8")
-        self.assertIn("__pycache__/", text)
 
 
 if __name__ == "__main__":

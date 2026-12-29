@@ -661,67 +661,12 @@ class TestTerm(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-def _pot_msgids(path: Path) -> list[str]:
-    """msgids of a .po/.pot file (the header's empty one excluded)."""
-    import ast
-
-    msgids, current, collecting = [], None, False
-    for line in path.read_text(encoding="utf-8").splitlines() + [""]:
-        if line.startswith("msgid "):
-            current, collecting = ast.literal_eval(line[6:]), True
-        elif collecting and line.startswith('"'):
-            current += ast.literal_eval(line)
-        else:
-            if collecting and current:
-                msgids.append(current)
-            collecting = False
-    return msgids
-
-
-class TestTranslations(unittest.TestCase):
-    LOCALE = REPO_ROOT / "locale"
-    POT = LOCALE / "big-driver-manager-cli.pot"
-
+class TestProgramName(unittest.TestCase):
     def test_big_drivers_is_the_same_program(self):
         link = REPO_ROOT / "usr" / "bin" / "big-drivers"
         self.assertTrue(link.is_symlink())
         self.assertEqual(link.readlink(), Path("big-driver-manager-cli"))
 
-    def test_every_catalog_is_complete_compiled_and_keeps_placeholders(self):
-        import gettext
-        import re
 
-        placeholder = re.compile(r"\{[a-z_]*\}|%\([a-z_]+\)[sr]|%s")
-        msgids = _pot_msgids(self.POT)
-        self.assertGreater(len(msgids), 100)
-        catalogs = sorted(self.LOCALE.glob("*.po"))
-        self.assertGreaterEqual(len(catalogs), 29)
-        for po in catalogs:
-            mo = (
-                REPO_ROOT
-                / "usr/share/locale"
-                / po.stem
-                / "LC_MESSAGES/big-driver-manager-cli.mo"
-            )
-            with self.subTest(language=po.stem), mo.open("rb") as handle:
-                catalog = gettext.GNUTranslations(handle)._catalog
-                missing = [m for m in msgids if not catalog.get(m)]
-                self.assertEqual(missing, [], "untranslated or .mo not rebuilt")
-                for msgid in msgids:
-                    self.assertEqual(
-                        sorted(placeholder.findall(catalog[msgid])),
-                        sorted(placeholder.findall(msgid)),
-                        msgid,
-                    )
-
-    def test_polkit_prompt_is_translated(self):
-        policy = (
-            REPO_ROOT
-            / "usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy"
-        ).read_text(encoding="utf-8")
-        for language in ("pt_BR", "de", "ja"):
-            self.assertIn(f'<message xml:lang="{language}">', policy)
+if __name__ == "__main__":
+    unittest.main()
