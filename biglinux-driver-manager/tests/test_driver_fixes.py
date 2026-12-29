@@ -652,7 +652,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
 
         km = KernelManager(package_lists(installed, repo))
         km._modules_dir = base
-        km._lts_versions = ["618", "612"]
+        km.lts_series = ["618", "612"]
         return km
 
     def _real_system(self, tmp: Path, running: str = "7.2.4-1-MANJARO-COMM"):
@@ -910,7 +910,7 @@ class TestBigKernel(unittest.TestCase):
                 (d / "pkgbase").write_text(pkgbase)
         km = KernelManager(package_lists(installed, offered, errors))
         km._modules_dir = tmp
-        km._lts_versions = ["618", "612"]
+        km.lts_series = ["618", "612"]
         return km
 
     def _nvidia_machine(self, tmp: Path, offered, driver="nvidia-open"):

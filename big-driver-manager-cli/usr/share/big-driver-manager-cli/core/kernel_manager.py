@@ -5,8 +5,7 @@ This module provides functionality for managing Linux kernels
 including listing, installing, and removing kernels.
 """
 
-import json
-import os
+import functools
 import platform
 import re
 import subprocess
@@ -14,8 +13,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TypedDict
-from urllib.request import Request, urlopen
-from xml.etree import ElementTree
 
 from core import pacman
 from core.base_manager import BaseManager
@@ -23,15 +20,14 @@ from core.constants import (
     BIG_KERNEL,
     BIG_KERNEL_RELEASE_SUFFIX,
     CACHYOS_PATTERNS,
-    DEFAULT_LTS_VERSIONS,
     EXCLUDED_PATTERNS,
-    KERNEL_ORG_FEED_URL,
     KERNEL_PATTERNS,
     REQUIRED_MODULE_SUFFIX_RE,
     is_big_kernel,
 )
 from core.i18n import _
 from core.logging_config import get_logger
+from core.lts_kernels import lts_series
 from core.pacman import PackageLists, RepositoryPackage, shared_lists
 from core.subprocess_env import CommandError
 
@@ -96,12 +92,6 @@ class RunningKernel:
             )
         )
         return text.format(self.package)
-
-
-def lts_cache_path() -> Path:
-    """Where the last kernel.org LTS list is kept (respects XDG_CACHE_HOME)."""
-    base = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    return Path(base) / "big-driver-manager" / "lts_versions.json"
 
 
 # Every Arch/Manjaro kernel package installs /usr/lib/modules/<kver>/vmlinuz
@@ -179,19 +169,12 @@ class KernelManager(BaseManager):
         self.kernel_patterns = KERNEL_PATTERNS
         self.excluded_patterns = EXCLUDED_PATTERNS
         self._modules_dir = MODULES_DIR
-        self._lts_cache_file = lts_cache_path()
         # Why the last kernel or module search saw only part of the repositories.
         self.repository_errors: list[str] = []
 
-        # LTS versions - lazy loaded to avoid blocking startup
-        self._lts_versions = None
-
-    @property
-    def lts_versions(self) -> list[str]:
-        """Get LTS versions, fetching from kernel.org if not cached."""
-        if self._lts_versions is None:
-            self._lts_versions = self._get_lts_kernel_versions()
-        return list(self._lts_versions)
+    @functools.cached_property
+    def lts_series(self) -> list[str]:
+        return lts_series()
 
     def get_running_kernel(self) -> str:
         """
@@ -304,65 +287,6 @@ class KernelManager(BaseManager):
             if (named := kernel_identity(kernel["name"])[0]) == series
             or (not named and not _is_older(kernel["version"], running_version))
         }
-
-    def _get_lts_kernel_versions(self) -> list[str]:
-        """
-        Get a list of current LTS kernel versions from kernel.org.
-
-        A successful result is cached on disk, so a machine that is offline
-        (or behind a proxy/captive portal) keeps using the last known list
-        instead of the hardcoded DEFAULT_LTS_VERSIONS, which ages with every
-        new LTS release.
-
-        Returns:
-            List of LTS kernel versions as strings (e.g. "612" for 6.12).
-        """
-        lts_versions: list[str] = []
-        try:
-            req = Request(KERNEL_ORG_FEED_URL)
-            with urlopen(req, timeout=5) as response:
-                content = response.read()
-                root = ElementTree.fromstring(content)
-                for item in root.findall(".//item"):
-                    title = item.find("title")
-                    if title is not None and title.text and ": longterm" in title.text:
-                        version_match = re.match(r"(\d+\.\d+).*: longterm", title.text)
-                        if version_match:
-                            version = version_match.group(1)
-                            numeric_version = version.replace(".", "")
-                            lts_versions.append(numeric_version)
-        except (OSError, ValueError, ElementTree.ParseError) as e:
-            self._logger.warning("Failed to get LTS kernel versions: %s", e)
-
-        if lts_versions:
-            self._logger.debug(f"Fetched LTS versions: {lts_versions}")
-            self._save_lts_cache(lts_versions)
-            return lts_versions
-
-        # Feed unreachable or without longterm entries (e.g. a captive portal)
-        cached = self._load_lts_cache()
-        if cached:
-            self._logger.info("Using cached LTS versions: %s", cached)
-            return cached
-        return DEFAULT_LTS_VERSIONS.copy()
-
-    def _save_lts_cache(self, versions: list[str]) -> None:
-        try:
-            self._lts_cache_file.parent.mkdir(parents=True, exist_ok=True)
-            self._lts_cache_file.write_text(json.dumps(versions), encoding="utf-8")
-        except OSError as e:
-            self._logger.debug("Cannot write LTS cache: %s", e)
-
-    def _load_lts_cache(self) -> list[str]:
-        try:
-            data = json.loads(self._lts_cache_file.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return []
-        if isinstance(data, list) and all(
-            isinstance(v, str) and v.isdigit() for v in data
-        ):
-            return data
-        return []
 
     def get_installed_kernels(self) -> list[KernelInfo]:
         """
@@ -506,7 +430,7 @@ class KernelManager(BaseManager):
             kernel["lts"] = True
         elif "xanmod" not in kernel_name and re.match(r"^linux\d+$", kernel_name):
             version_match = re.match(r"^linux(\d+)$", kernel_name)
-            if version_match and version_match.group(1) in self.lts_versions:
+            if version_match and version_match.group(1) in self.lts_series:
                 kernel["lts"] = True
 
         # XanMod flag

@@ -445,7 +445,7 @@ class TestKernelManagerExtra(unittest.TestCase):
             from core.kernel_manager import KernelManager
 
             mgr = KernelManager()
-            mgr._lts_versions = ["66", "612"]
+            mgr.lts_series = ["66", "612"]
             return mgr
 
     def test_get_running_kernel_package_matches_and_falls_back(self):

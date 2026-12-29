@@ -5,7 +5,6 @@ Unit tests for core functionality covering:
 - the Mesa variant in use
 - Kernel package identification (_is_kernel_package)
 - Kernel flag assignment (_add_kernel_flags)
-- LTS version fetching with urllib
 """
 
 import os
@@ -13,7 +12,6 @@ import sys
 import tempfile
 import threading
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 # Add the application source to path
@@ -51,7 +49,7 @@ class TestIsKernelPackage(unittest.TestCase):
 
             mgr = KernelManager()
             # Force LTS versions to avoid network call
-            mgr._lts_versions = ["66", "612", "614"]
+            mgr.lts_series = ["66", "612", "614"]
             return mgr
 
     def test_standard_kernel(self):
@@ -104,7 +102,7 @@ class TestAddKernelFlags(unittest.TestCase):
             from core.kernel_manager import KernelManager
 
             mgr = KernelManager()
-            mgr._lts_versions = ["66", "612", "614"]
+            mgr.lts_series = ["66", "612", "614"]
             return mgr
 
     def test_rt_flag(self):
@@ -148,7 +146,7 @@ class TestAddKernelFlags(unittest.TestCase):
         mgr = self._make_manager()
         # Pretend 6.12 is a known LTS; xanmod on that version should NOT
         # inherit the LTS flag just because of the numeric version.
-        mgr._lts_versions = ["612"]
+        mgr.lts_series = ["612"]
         kernel = {"name": "linux612-xanmod", "version": "6.12.10-1"}
         mgr._add_kernel_flags(kernel)
         self.assertTrue(kernel.get("xanmod"))
@@ -170,102 +168,6 @@ class TestAddKernelFlags(unittest.TestCase):
         kernel = {"name": "linux-xanmod", "version": "6.12.10-1"}
         mgr._add_kernel_flags(kernel)
         self.assertFalse(kernel.get("lts", False))
-
-
-class TestGetLtsKernelVersions(unittest.TestCase):
-    """Tests for KernelManager._get_lts_kernel_versions with urllib."""
-
-    def _make_manager(self):
-        with patch("core.kernel_manager.get_logger"):
-            from core.kernel_manager import KernelManager
-
-            mgr = KernelManager()
-            return mgr
-
-    @patch("core.kernel_manager.urlopen")
-    def test_parses_lts_versions(self, mock_urlopen):
-        """Verify LTS versions are parsed from XML feed."""
-        xml = b"""<?xml version="1.0" encoding="UTF-8"?>
-<rss><channel>
-  <item><title>6.12.10: longterm</title></item>
-  <item><title>6.6.70: longterm</title></item>
-  <item><title>6.14.1: mainline</title></item>
-  <item><title>6.1.120: longterm</title></item>
-</channel></rss>"""
-
-        mock_response = MagicMock()
-        mock_response.read.return_value = xml
-        mock_response.__enter__ = MagicMock(return_value=mock_response)
-        mock_response.__exit__ = MagicMock(return_value=False)
-        mock_urlopen.return_value = mock_response
-
-        mgr = self._make_manager()
-        versions = mgr._get_lts_kernel_versions()
-        self.assertIn("612", versions)
-        self.assertIn("66", versions)
-        self.assertIn("61", versions)
-        self.assertNotIn("614", versions)  # mainline, not longterm
-
-    @patch("core.kernel_manager.urlopen")
-    def test_fallback_on_error(self, mock_urlopen):
-        """On network error, returns DEFAULT_LTS_VERSIONS."""
-        mock_urlopen.side_effect = OSError("Connection refused")
-        mgr = self._make_manager()
-        mgr._lts_cache_file = self._scratch("none.json")  # no cache
-        versions = mgr._get_lts_kernel_versions()
-        from core.constants import DEFAULT_LTS_VERSIONS
-
-        self.assertEqual(versions, DEFAULT_LTS_VERSIONS)
-
-    def _scratch(self, name: str) -> Path:
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        return Path(directory.name) / name
-
-    def _feed(self, mock_urlopen, xml: bytes):
-        mock_response = MagicMock()
-        mock_response.read.return_value = xml
-        mock_response.__enter__ = MagicMock(return_value=mock_response)
-        mock_response.__exit__ = MagicMock(return_value=False)
-        mock_urlopen.return_value = mock_response
-
-    @patch("core.kernel_manager.urlopen")
-    def test_offline_uses_last_fetched_list(self, mock_urlopen):
-        """A friend's machine offline showed 6.18 without the LTS badge
-        because the hardcoded fallback was stale; the cache avoids that."""
-        cache = self._scratch("lts.json")
-        self._feed(
-            mock_urlopen,
-            b"<rss><channel><item><title>6.18.53: longterm</title></item>"
-            b"<item><title>6.12.111: longterm</title></item></channel></rss>",
-        )
-        mgr = self._make_manager()
-        mgr._lts_cache_file = cache
-        self.assertEqual(mgr._get_lts_kernel_versions(), ["618", "612"])
-
-        mock_urlopen.side_effect = OSError("offline")
-        offline = self._make_manager()
-        offline._lts_cache_file = cache
-        self.assertEqual(offline._get_lts_kernel_versions(), ["618", "612"])
-
-    @patch("core.kernel_manager.urlopen")
-    def test_feed_without_longterm_entries_is_a_failure(self, mock_urlopen):
-        """A captive portal answering with unrelated XML must not wipe LTS."""
-        self._feed(
-            mock_urlopen,
-            b"<rss><channel><item><title>login</title></item></channel></rss>",
-        )
-        mgr = self._make_manager()
-        mgr._lts_cache_file = self._scratch("none.json")
-        from core.constants import DEFAULT_LTS_VERSIONS
-
-        self.assertEqual(mgr._get_lts_kernel_versions(), DEFAULT_LTS_VERSIONS)
-
-    def test_default_list_is_current(self):
-        from core.constants import DEFAULT_LTS_VERSIONS
-
-        self.assertIn("618", DEFAULT_LTS_VERSIONS)
-        self.assertNotIn("614", DEFAULT_LTS_VERSIONS)  # 6.14 was never LTS
 
 
 class TestParseStatus(unittest.TestCase):
@@ -299,7 +201,6 @@ class TestSettingsManager(unittest.TestCase):
     """Tests for SettingsManager load/save roundtrip."""
 
     def setUp(self):
-        import tempfile
 
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -680,7 +581,7 @@ class TestThreadLauncherInjection(unittest.TestCase):
         from core.kernel_manager import KernelManager
 
         kernels = KernelManager()
-        kernels._lts_versions = []  # else asked of kernel.org
+        kernels.lts_series = []  # else asked of kernel.org
         # Each operation fails at the first question it asks the system.
         operations = (
             (
