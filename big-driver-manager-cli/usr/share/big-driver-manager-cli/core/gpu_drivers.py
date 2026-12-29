@@ -165,10 +165,10 @@ def repair_driver(operation: Operation, driver: VideoDriver) -> bool:
     plan = _plan(operation, driver)
     if plan is None:
         return False
-    if plan["missing"] or plan["replace"]:
+    if plan["missing"] or not driver.installed:
         repaired = _apply_plan(operation, plan)
     else:
-        repaired = _write_again(operation, plan["install"])
+        repaired = _write_again(operation, plan)
     return repaired and _finish_set_up(operation)
 
 
@@ -231,18 +231,20 @@ def _apply_plan(operation: Operation, plan: dict) -> bool:
     )
 
 
-def _write_again(operation: Operation, packages: list[str]) -> bool:
-    """The installed ones from the repositories' files, in the same reviewed
-    transaction that installs the absent ones by name: a system an update left
-    half done must show what changes before anything does."""
+def _write_again(operation: Operation, plan: dict) -> bool:
+    """The plan's installed packages from the repositories' files, in the same
+    reviewed transaction that installs the absent ones by name: a system an
+    update left half done must show what changes before anything does."""
     installed = pacman.installed_versions()
-    present = [name for name in packages if name in installed]
-    absent = [name for name in packages if name not in installed]
+    present = [name for name in plan["install"] if name in installed]
+    absent = [name for name in plan["install"] if name not in installed]
     files = _repository_files(operation, present, installed) if present else []
     if files is None:
         return False
     request = absent + files
-    return not request or pamac_window.apply(operation, install=request)
+    if not (request or plan["replace"]):
+        return True
+    return pamac_window.apply(operation, install=request, remove=plan["replace"])
 
 
 def _repository_files(

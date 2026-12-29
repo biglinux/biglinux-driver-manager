@@ -315,7 +315,7 @@ class TestActions(unittest.TestCase):
 
     def test_repair_installs_absent_reinstalls_present(self):
         packages = ["nvidia-utils", "linux-big73-nvidia-open"]
-        plan = {"install": packages, "replace": [], "missing": []}
+        other_branch = ["opencl-nvidia-580xx"]
 
         def url(name):
             return f"https://mirror.test/{name}-1-x86_64.pkg.tar.zst"
@@ -325,20 +325,28 @@ class TestActions(unittest.TestCase):
                 name: gpu_drivers.pacman.PackageFile("1-1", url(name)) for name in names
             }
 
-        # installed, kept nouveau fallback -> Pamac's packages, gpu configure
-        for installed, kept, wanted, configure in (
-            (set(packages), None, [url(name) for name in packages], False),
-            (set(packages), "display failed", [url(name) for name in packages], True),
+        again = [url(name) for name in packages]
+        # installed, to replace, kept nouveau fallback
+        # -> Pamac's packages, gpu configure
+        for installed, replace, kept, wanted, configure in (
+            (set(packages), [], None, again, False),
+            (set(packages), [], "display failed", again, True),
+            (set(packages), other_branch, None, again, False),
             (
                 {"nvidia-utils"},
+                [],
                 None,
                 ["linux-big73-nvidia-open", url("nvidia-utils")],
                 False,
             ),
-            ({"mesa"}, None, packages, False),
+            ({"mesa"}, [], None, packages, False),
         ):
+            plan = {"install": packages, "replace": replace, "missing": []}
+            driver = VideoDriver(
+                "video-nvidia", branch="current", installed="nvidia-utils" in installed
+            )
             with (
-                self.subTest(installed=sorted(installed), kept=kept),
+                self.subTest(installed=sorted(installed), replace=replace, kept=kept),
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_drivers, "_plan", return_value=plan),
                 patch.object(
@@ -356,8 +364,10 @@ class TestActions(unittest.TestCase):
                 patch.object(pamac_window, "apply", return_value=True) as apply,
                 patch.object(root_command, "run", return_value=True) as as_root,
             ):
-                self.assertTrue(gpu_drivers.repair_driver(Mock(), self.NVIDIA))
-                self.assertEqual(apply.call_args.kwargs["install"], wanted)
+                self.assertTrue(gpu_drivers.repair_driver(Mock(), driver))
+                self.assertEqual(
+                    apply.call_args.kwargs, {"install": wanted, "remove": replace}
+                )
                 self.assertEqual(as_root.called, configure)
                 # pacman -Sp lists nothing without a target.
                 self.assertEqual(
