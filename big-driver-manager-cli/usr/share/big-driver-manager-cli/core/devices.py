@@ -38,11 +38,6 @@ class WiredLink:
     speed_mbps: int | None = None
 
 
-def _bound_driver(device: Path) -> str:
-    link = device / "driver"
-    return link.resolve().name if link.exists() else ""
-
-
 def _entries(folder: Path) -> list[Path]:
     """Sorted, none on a computer without that bus."""
     return sorted(folder.iterdir()) if folder.is_dir() else []
@@ -70,7 +65,7 @@ def _usb_devices(bus: Path) -> Iterator[Device]:
             continue  # an interface, or a device unplugged meanwhile
         # The drivers belong to the interfaces: 2-2.3 has 2-2.3:1.0 and so on.
         interfaces = sorted(folder.glob(f"{folder.name}:*"))
-        drivers = [_bound_driver(interface) for interface in interfaces]
+        drivers = [pci.bound_driver(interface) for interface in interfaces]
         kinds = {kind for interface in interfaces for kind in _kinds(interface)}
         yield Device(
             "usb",
@@ -92,7 +87,7 @@ def _kinds(interface: Path) -> set[str]:
         interface_class == "ff"
         and pci.read_attribute(interface / "bInterfaceSubClass") != "42"
         and pci.read_attribute(interface / "interface") != "MTP"
-        and _bound_driver(interface) in {"", *_USB_GENERIC_DRIVERS}
+        and pci.bound_driver(interface) in {"", *_USB_GENERIC_DRIVERS}
     ):
         return {"scanner"}
     return set()
@@ -102,7 +97,9 @@ def _sdio_devices(bus: Path) -> Iterator[Device]:
     for folder in _entries(bus):
         vendor = pci.plain_id(pci.read_attribute(folder / "vendor"))
         product = pci.plain_id(pci.read_attribute(folder / "device"))
-        yield Device("sdio", f"{vendor}:{product}", _bound_driver(folder), folder.name)
+        yield Device(
+            "sdio", f"{vendor}:{product}", pci.bound_driver(folder), folder.name
+        )
 
 
 @functools.cache  # A command for each, and many packages can be for one device.
@@ -138,7 +135,7 @@ def wired_links(sys_root: Path | None = None) -> list[WiredLink]:
         links.append(
             WiredLink(
                 interface.name,
-                _bound_driver(device),
+                pci.bound_driver(device),
                 carrier,
                 int(speed) if carrier and speed.isdecimal() else None,
             )

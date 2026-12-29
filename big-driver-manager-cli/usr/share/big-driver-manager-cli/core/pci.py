@@ -51,6 +51,14 @@ def read_attribute(path: Path) -> str:
         return ""
 
 
+def bound_driver(device: Path) -> str:
+    """The driver holding a device, "" when none does or it has just let go."""
+    try:
+        return os.path.basename(os.readlink(device / "driver"))
+    except OSError:
+        return ""
+
+
 def plain_id(value: str) -> str:
     return value.lower().removeprefix("0x")
 
@@ -71,12 +79,6 @@ def scan_pci(sys_root: Path | None = None) -> list[PciDevice]:
             pci_class = int(read_attribute(entry / "class") or "0", 16)
         except ValueError:
             continue
-        driver_link = entry / "driver"
-        driver = (
-            os.path.basename(os.readlink(driver_link))
-            if driver_link.is_symlink()
-            else None
-        )
         devices.append(
             PciDevice(
                 slot=entry.name,
@@ -84,7 +86,7 @@ def scan_pci(sys_root: Path | None = None) -> list[PciDevice]:
                 device=plain_id(read_attribute(entry / "device")),
                 pci_class=pci_class,
                 boot_vga=read_attribute(entry / "boot_vga") == "1",
-                driver=driver,
+                driver=bound_driver(entry) or None,
             )
         )
     return devices
