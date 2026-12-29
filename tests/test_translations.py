@@ -60,12 +60,12 @@ def test_counts_take_the_language_form(language, forms):
 
 
 @pytest.mark.parametrize(
-    ("package", "translated"),
+    ("package", "generated"),
     [
         (
             "big-driver-manager-cli",
             {
-                "polkit-1/actions/br.com.biglinux.drivermanager.cli.policy": (
+                "share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy": (
                     '<message xml:lang="zh_TW">'
                 ),
             },
@@ -73,22 +73,27 @@ def test_counts_take_the_language_form(language, forms):
         (
             "biglinux-driver-manager",
             {
-                "applications/br.com.biglinux.drivermanager.desktop": "Name[pt_BR]=",
-                "metainfo/br.com.biglinux.drivermanager.metainfo.xml": (
+                "share/applications/br.com.biglinux.drivermanager.desktop": (
+                    "Name[pt_BR]="
+                ),
+                "share/metainfo/br.com.biglinux.drivermanager.metainfo.xml": (
                     '<name xml:lang="de">'
                 ),
+                "lib/udev/hwdb.d/70-big-driver-manager.hwdb": ("usb:v0BDApC811*\n"),
             },
         ),
     ],
 )
-def test_package_carries_translations(tmp_path, package, translated):
+def test_package_holds_generated_files(tmp_path, package, generated):
     """Without a list of languages msgfmt translates nothing and succeeds."""
-    shutil.copytree(
-        ROOT / package,
-        tmp_path / "biglinux-driver-manager" / package,
-        symlinks=True,
-        ignore=shutil.ignore_patterns("assets", "tests", "__pycache__", "*.mo"),
-    )
+    source = tmp_path / "biglinux-driver-manager"
+    for directory in DOMAINS:
+        shutil.copytree(
+            ROOT / directory,
+            source / directory,
+            symlinks=True,
+            ignore=shutil.ignore_patterns("tests", "__pycache__", "*.mo"),
+        )
     pkgdir = tmp_path / "pkg"
     pkgdir.mkdir()
     subprocess.run(
@@ -97,7 +102,8 @@ def test_package_carries_translations(tmp_path, package, translated):
         env={"PATH": "/usr/bin", "srcdir": str(tmp_path), "pkgdir": str(pkgdir)},
         check=True,
     )
-    share = pkgdir / "usr/share"
-    for file, line in translated.items():
-        assert line in (share / file).read_text(encoding="utf-8")
-    assert (share / f"locale/pt_BR/LC_MESSAGES/{package}.mo").is_file()
+    for file, line in generated.items():
+        assert line in (pkgdir / "usr" / file).read_text(encoding="utf-8")
+    catalog = pkgdir / f"usr/share/locale/pt_BR/LC_MESSAGES/{package}.mo"
+    assert catalog.is_file()
+    assert not list(tmp_path.rglob("__pycache__"))

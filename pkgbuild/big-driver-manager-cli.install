@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 # Installation hooks for big-driver-manager-cli
 
-_build_cache() {
-    if [[ -x /usr/share/big-driver-manager-cli/build-ids-cache.sh ]]; then
-        /usr/share/big-driver-manager-cli/build-ids-cache.sh || true
-    fi
-}
-
 # A person's own runs cannot write the bytecode beside the modules and would
 # compile them again every time. Not shipped as files: the runs as root write
 # the same ones, which pacman would then refuse to overwrite.
@@ -24,7 +18,6 @@ _units=(big-driver-manager-gpu.service big-driver-manager-live.service
     big-driver-manager-display-check.service)
 
 post_install() {
-    _build_cache
     _compile
     systemctl enable "${_units[@]}" 2>/dev/null || true
 }
@@ -32,8 +25,8 @@ post_install() {
 # Units are enabled once, at install time (replacing mhwd-biglinux counts as
 # one): an upgrade must not re-enable what an administrator disabled.
 post_upgrade() {
-    _build_cache
     _compile
+    rm -rf /var/cache/big-driver-manager # of the versions that kept a device list
 }
 
 # The GPU mode and nouveau fallback files are cleared by
@@ -43,5 +36,5 @@ pre_remove() {
 }
 
 post_remove() {
-    rm -rf /var/cache/big-driver-manager /usr/share/big-driver-manager-cli
+    rm -rf /usr/share/big-driver-manager-cli
 }

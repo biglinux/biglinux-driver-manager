@@ -23,7 +23,8 @@ jobs:
         run: |
           pacman -Sy --noconfirm archlinux-keyring # newer than the pinned image's
           pacman -Su --noconfirm --needed git ruff shellcheck actionlint gettext \
-            desktop-file-utils appstream polkit python python-pytest pciutils usbutils
+            desktop-file-utils appstream polkit python python-pytest pciutils usbutils \
+            gtk4 libadwaita python-gobject
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

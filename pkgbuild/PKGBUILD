@@ -21,11 +21,12 @@ source=("${pkgbase}::git+${BIGLINUX_GIT_URL:-${url}.git}#branch=${BIGLINUX_GIT_B
 md5sums=('SKIP')
 # appstream and polkit ship the rules msgfmt translates their files by.
 makedepends=('git' 'gettext' 'appstream' 'polkit')
-checkdepends=('python-pytest' 'pciutils' 'usbutils')
+checkdepends=('python-pytest' 'pciutils' 'usbutils' 'python-gobject' 'gtk4' 'libadwaita')
 
 check() {
     cd "${srcdir}/${pkgbase}"
-    python -m pytest -q -p no:cacheprovider
+    # The packages are made of this same tree: no bytecode in it.
+    PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider
 }
 
 _install_tree() {
@@ -88,7 +89,7 @@ package_biglinux-driver-manager() {
         "big-driver-manager-cli=$epoch:$pkgver-$pkgrel"
         # The rewrite's pamac-gtk (pamac-installer with --remove and --build).
         'pamac-manager>=11.99.0'
-        'python>=3.10'
+        'python>=3.12'
         'python-gobject'
         'gtk4'
         'libadwaita'
@@ -102,4 +103,8 @@ package_biglinux-driver-manager() {
     _install_tree
     _translate desktop usr/share/applications/br.com.biglinux.drivermanager.desktop
     _translate xml usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+    install -d "${pkgdir}/usr/lib/udev/hwdb.d"
+    PYTHONPATH=../big-driver-manager-cli/usr/share/big-driver-manager-cli \
+        python -B scripts/device-hwdb.py \
+        >"${pkgdir}/usr/lib/udev/hwdb.d/70-big-driver-manager.hwdb"
 }

@@ -1,7 +1,7 @@
 [Unit]
-Description=Big Driver Manager — check for available drivers at login
-# Checked at each run, after the session imported its environment: never a
-# login screen's account (GDM's says so), and only with a display to show on.
+Description=Offer the drivers this computer lacks
+# Checked at each run, after the session gave systemd its environment. People at
+# a desktop: never a login screen's accounts (GDM's says so).
 ConditionUser=!@system
 ConditionEnvironment=!XDG_SESSION_CLASS=greeter
 ConditionEnvironment=|WAYLAND_DISPLAY
@@ -9,4 +9,4 @@ ConditionEnvironment=|DISPLAY
 
 [Service]
 Type=oneshot
-ExecStart=/usr/share/big-driver-manager/login-check-drivers.sh
+ExecStart=/usr/bin/python3 /usr/share/big-driver-manager/driver-notice.py

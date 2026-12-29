@@ -8,7 +8,7 @@ post_install() {
 }
 
 post_upgrade() {
-    rm -rf /usr/share/big-driver-manager/{,ui/,utils/}__pycache__ # of deleted modules too
+    rm -rf /usr/share/big-driver-manager/{__pycache__,ui/__pycache__,utils} # of deleted modules too
     post_install
 }
 

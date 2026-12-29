@@ -4,8 +4,14 @@ the interface's sources keep that no tool checks."""
 import ast
 import configparser
 import os
+import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from core import driver_database
 
 PACKAGE = Path(__file__).resolve().parents[1]
 UNITS = PACKAGE / "usr/lib/systemd/user"
@@ -35,9 +41,53 @@ class TestUnits(unittest.TestCase):
         ):
             self.assertIn(condition, service)
 
-    def test_plugging_in_a_hub_tells_nobody(self):
+
+class TestDeviceTable(unittest.TestCase):
+    """The table udev marks devices by, read by systemd's own tool."""
+
+    @classmethod
+    def setUpClass(cls):
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.root = Path(directory.name)
+        table = cls.root / "usr/lib/udev/hwdb.d/70-big-driver-manager.hwdb"
+        table.parent.mkdir(parents=True)
+        cls.lines = subprocess.run(
+            [sys.executable, "-B", PACKAGE / "scripts/device-hwdb.py"],
+            env={"PYTHONPATH": str(Path(driver_database.__file__).parents[1])},
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+        ).stdout
+        table.write_text(cls.lines)
+        cls.hwdb("update", "--strict", "--usr")
+
+    @classmethod
+    def hwdb(cls, *arguments: str) -> str:
+        command = ["systemd-hwdb", f"--root={cls.root}", *arguments]
+        return subprocess.run(
+            command, stdout=subprocess.PIPE, text=True, check=True
+        ).stdout
+
+    def test_marks_what_a_driver_is_for_and_nothing_else(self):
+        for device, mark in (
+            ("usb:v0BDApC811:802.11ac NIC", "BIG_DRIVER_MANAGER=1\n"),
+            ("usb:v1D6Bp0002:xHCI Host Controller", ""),
+        ):
+            with self.subTest(device):
+                self.assertEqual(self.hwdb("query", device), mark)
+
+    def test_has_every_usb_device_of_the_database(self):
+        database = driver_database.load()
+        known = {i for module in database.modules for i in module.ids["usb"]}
+        for entry in (*database.printers, *database.scanners):
+            known |= entry.usb_ids
+        listed = re.findall(r"^usb:v(\w{4})p(\w{4})\*$", self.lines, re.MULTILINE)
+        self.assertEqual({f"{v}:{p}".lower() for v, p in listed}, known)
+
+    def test_the_rule_is_valid(self):
         rule = PACKAGE / "usr/lib/udev/rules.d/99-big-driver-manager.rules"
-        self.assertIn('bDeviceClass}!="09"', rule.read_text())
+        subprocess.run(["udevadm", "verify", "--no-summary", rule], check=True)
 
 
 class TestSources(unittest.TestCase):
