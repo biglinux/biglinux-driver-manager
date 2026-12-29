@@ -108,12 +108,11 @@ def _install_stubs(directory: Path) -> None:
 @pytest.fixture(autouse=True)
 def _fresh_process_state():
     """What the program keeps for the life of its process, new for each test."""
-    from core import package_manager
+    from core import pacman
     from core.constants import APP_NAME
     from core.driver_database import DriverDatabase
 
-    package_manager.PackageManager.reset_default()
-    package_manager._repo_cache = None
+    pacman.shared_lists.cache_clear()
     DriverDatabase.reset_cache()
     logger = logging.getLogger(APP_NAME)
     logger.handlers.clear()

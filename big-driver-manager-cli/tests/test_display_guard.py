@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from core import gpu_cli, gpu_fallback
 from core.gpu import PciDevice
+from package_fakes import installed_list
 
 VGA = 0x030000
 ON_NVIDIA = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")]
@@ -206,9 +207,9 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_cli, "LOCK", Path(t) / "lock"),
                 patch.object(gpu_cli, "_uptime", return_value=uptime),
                 patch.object(
-                    gpu_cli.gpu,
-                    "installed_packages",
-                    return_value=set(installed),
+                    gpu_cli.pacman,
+                    "installed_versions",
+                    return_value=installed_list(installed),
                 ),
                 patch.object(
                     gpu_cli.gpu, "no_x11_session", return_value=no_x11_session
@@ -711,7 +712,11 @@ class TestInstallClearsTheFallback(unittest.TestCase):
             args = argparse.Namespace(root=root, pmconfig=None)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                patch.object(
+                    gpu_cli.pacman,
+                    "installed_versions",
+                    return_value=installed_list({"mesa"}),
+                ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):

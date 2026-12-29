@@ -21,7 +21,9 @@ APP_DIR = os.path.join(
 )
 sys.path.insert(0, APP_DIR)
 
+from core.subprocess_env import CommandError
 from gi_fakes import install_fake_gi, reload_ui_modules
+from package_fakes import package_lists
 
 install_fake_gi()
 
@@ -540,10 +542,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         from core.gpu_drivers import VideoDriver
 
         mesa = mesa_mod.MesaSection()
-        mesa.pkg_manager = MagicMock()
-        mesa.pkg_manager.is_package_installed.side_effect = lambda name: (
-            name in {"lib32-mesa"}
-        )
         drivers = [
             {"id": "stable", "name": "mesa", "detect_package": "mesa", "active": True},
             {
@@ -584,7 +582,7 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 packages=("qemu-guest-agent",),
             ),
         ]
-        mesa.set_preloaded_data(drivers, gpu_info, video_drivers)
+        mesa.set_preloaded_data(drivers, gpu_info, video_drivers, {"lib32-mesa"})
         self.assertTrue(mesa._mesa_card.get_visible())
         mesa.set_show_all(True)
         mesa.progress_dialog = progress
@@ -620,8 +618,6 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
                 if item.category == category
             ],
         )
-        win.mesa_section.pkg_manager = MagicMock()
-        win.mesa_section.pkg_manager.is_package_installed.return_value = False
         win._populate_category_sections(db, {"wifi"})
         win._populate_home_dashboard(
             gpu_info,
@@ -865,7 +861,6 @@ class TestOperationsRefreshEveryPage(unittest.TestCase):
         mesa = mesa_mod.MesaSection()
         mesa.progress_dialog = ProgressSpy()
         mesa.get_root = lambda: RebootRoot()
-        mesa.pkg_manager = MagicMock()
         refresh = MagicMock()
         mesa.set_refresh_handler(refresh)
         mesa._mesa_complete(True, None)
@@ -986,7 +981,6 @@ class TestRebootBanner(unittest.TestCase):
         )
         section.progress_dialog = ProgressSpy()
         mesa = importlib.import_module("ui.mesa_page").MesaSection()
-        mesa.pkg_manager = MagicMock()
         mesa.progress_dialog = ProgressSpy()
         printer = PeripheralEntry(name="brlaser", description="", package="brlaser")
         firmware = FirmwareEntry(
@@ -1020,20 +1014,18 @@ def detect_without_system(win, window_mod, **failures):
     """Run *win*'s detection on the test thread, every system probe stubbed;
     *failures* name the window's or its module's functions, or KernelManager
     members, that raise."""
-    kernels, video = MagicMock(), MagicMock()
+    kernels, video, packages = MagicMock(), MagicMock(), package_lists()
     kernels.compute_obsolete_kernels.return_value = []
     gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
     with ExitStack() as stack:
         for name, value in (
             ("detect_all_devices", list),
-            ("fetch_installed_set", set),
-            ("fetch_repo_package_set", set),
+            ("shared_lists", lambda: packages),
             ("detect_wired_links", list),
             ("last_sync_age_days", lambda: None),
             ("GpuDriverManager", video),
             ("MesaManager", MagicMock()),
             ("KernelManager", kernels),
-            ("PackageManager", MagicMock()),
             ("detect_network_printers", lambda **_: []),
             ("match_firmware", MagicMock()),
             ("update_peripheral_install_status", MagicMock()),
@@ -1054,7 +1046,9 @@ def detect_without_system(win, window_mod, **failures):
         )
         for name, error in failures.items():
             target = window_mod if hasattr(window_mod, name) else win
-            if name == "compute_obsolete_kernels":
+            if name == "installed":
+                target = packages
+            elif name == "compute_obsolete_kernels":
                 target = kernels
             elif name == "get_available_kernels":
                 target = kernels.return_value
@@ -1093,9 +1087,7 @@ class TestDetectionFailure(unittest.TestCase):
 
     def test_failed_package_list_answers_nowhere(self):
         win = build_window(self.window_mod)
-        detect_without_system(
-            win, self.window_mod, fetch_installed_set=RuntimeError("boom")
-        )
+        detect_without_system(win, self.window_mod, installed=CommandError("unread"))
         for page in win._sidebar_buttons:
             self.assertEqual(self.shown_state(win, page), "failed", page)
 
@@ -1501,10 +1493,8 @@ class TestVideoSectionStatus(unittest.TestCase):
         mesa._gpu_vendors = {"nvidia"}
         mesa._has_nvidia_proprietary = True
         mesa._active_mesa = "stable"
-        mesa.pkg_manager = MagicMock()
-        mesa.pkg_manager.is_package_installed.side_effect = lambda name: (
-            name != "vulkan-nouveau"
-        )
+        mesa._installed = {pkg["name"] for pkg in gaming["packages"]}
+        mesa._installed.discard("vulkan-nouveau")
         mesa._show_all = True
         with patch.object(mesa_mod.Gtk.Image, "new_from_icon_name") as icon:
             mesa._build_purpose_section(gaming)
@@ -1738,19 +1728,12 @@ class TestMainLoopWork(unittest.TestCase):
         self.assertFalse(section.planning())
 
     def test_video_show_all_runs_no_pacman(self):
-        from core import package_manager
-
         mesa = importlib.import_module("ui.mesa_page").MesaSection()
-        packages = package_manager.PackageManager()
-        listing = MagicMock(returncode=0, stdout="mesa 25.2-1\nvulkan-radeon 25.2-1\n")
-        with patch.object(package_manager.subprocess, "run", return_value=listing):
-            packages.get_installed_packages()
-        mesa.pkg_manager = packages
         gpu = {"nvidia_loaded": False, "nvidia_pkg": False, "gpus": []}
         gpu["gpus"].append({"name": "AMD Radeon 780M", "nvidia": False})
-        mesa.set_preloaded_data([], gpu, [])
+        mesa.set_preloaded_data([], gpu, [], {"mesa", "vulkan-radeon"})
         sections = len(mesa._vendor_container._children)
-        with patch.object(package_manager.subprocess, "run") as run:
+        with patch("subprocess.run") as run:
             mesa.set_show_all(True)
         run.assert_not_called()
         # Show all lists the packages for other GPUs too, NVIDIA or not.
@@ -1836,7 +1819,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         from core.gpu_drivers import VideoDriver
 
         mesa = self.mesa_mod.MesaSection()
-        mesa._repo_set = {"linux-big-nvidia"}
+        mesa._offered = {"linux-big-nvidia"}
         mesa._nvidia_installed = None
         driver = VideoDriver(name="video-nvidia", branch="current", module="nvidia")
         for secure_boot, kernel, warned in (
@@ -1897,7 +1880,6 @@ class TestNvidiaBranchRows(unittest.TestCase):
         from core.gpu_drivers import VideoDriver
 
         mesa = importlib.import_module("ui.mesa_page").MesaSection()
-        mesa.pkg_manager = MagicMock()
         mesa._show_all = True
         drivers = [
             VideoDriver(
@@ -1941,13 +1923,12 @@ class TestNvidiaBranchRows(unittest.TestCase):
         for name, compatible in cards:
             with self.subTest(name):
                 mesa = mesa_mod.MesaSection()
-                mesa.pkg_manager = MagicMock()
                 gpu = {"nvidia_loaded": False, "nvidia_pkg": False}
                 gpu["gpus"] = [{"name": name, "nvidia": True}]
                 driver = VideoDriver(
                     name="video-nvidia", branch="current", compatible=compatible
                 )
-                mesa.set_preloaded_data([], gpu, [driver])
+                mesa.set_preloaded_data([], gpu, [driver], set())
                 self.assertEqual(mesa._nvidia_desc_label.get_visible(), compatible)
                 shown = texts(mesa._vendor_container)
                 self.assertEqual(unsupported not in shown, compatible)

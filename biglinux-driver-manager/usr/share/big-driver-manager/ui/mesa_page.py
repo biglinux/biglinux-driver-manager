@@ -10,6 +10,7 @@ List-based layout:
 import os
 import re
 import subprocess
+from collections.abc import Collection
 from functools import partial
 from pathlib import Path
 
@@ -21,7 +22,6 @@ from core.gpu import installed_kernels
 from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
 from core.hardware_detect import list_pci
 from core.mesa_manager import MesaManager
-from core.package_manager import PackageManager
 from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env
 from gi.repository import Adw, GLib, Gtk
@@ -55,7 +55,6 @@ class MesaSection(BaseSection):
         self.mesa_manager = MesaManager()
         # Video drivers, installed and set up by big-driver-manager-cli
         self.video_drivers = GpuDriverManager()
-        self.pkg_manager = PackageManager.get_default()
         self._show_all = False
         self._all_video_drivers: list[VideoDriver] = []
         self._video_driver_rows: list[tuple[Gtk.Box, VideoDriver]] = []
@@ -63,8 +62,9 @@ class MesaSection(BaseSection):
         self._active_mesa: str = ""
         self._has_nvidia_proprietary: bool = False
         self._intel_gens: frozenset[int] = frozenset()
-        # Packages available in the enabled repos; None = unknown
-        self._repo_set: set[str] | None = None
+        self._installed: Collection[str] = ()
+        # What the enabled repositories offer; None = unknown
+        self._offered: Collection[str] | None = None
         _init_mesa_names()
         _init_driver_notes()
         self._build_page()
@@ -75,10 +75,12 @@ class MesaSection(BaseSection):
         drivers: list[dict],
         gpu_info: dict | None,
         video_drivers: list[VideoDriver],
-        repo_set: set[str] | None = None,
+        installed: Collection[str],
+        offered: Collection[str] | None = None,
     ) -> None:
         """Receive pre-computed data from window (skip redundant queries)."""
-        self._repo_set = repo_set or None
+        self._installed = installed
+        self._offered = offered
         self._populate_all(drivers, gpu_info, video_drivers)
 
     # ------------------------------------------------------------------
@@ -367,7 +369,7 @@ class MesaSection(BaseSection):
                 break
             self._mesa_card_inner.remove(child)
 
-        drivers = _visible_mesa_variants(drivers, self._repo_set)
+        drivers = _visible_mesa_variants(drivers, self._offered)
         if not drivers:
             self._mesa_card.set_visible(False)
             return
@@ -671,7 +673,7 @@ class MesaSection(BaseSection):
         bundled = _MESA_BUNDLED.get(self._active_mesa or "stable", frozenset())
         recommended = [pkg for pkg in applicable if pkg.get("recommend", True)]
         all_ok = all(
-            pkg["name"] in bundled or self.pkg_manager.is_package_installed(pkg["name"])
+            pkg["name"] in bundled or pkg["name"] in self._installed
             for pkg in recommended
         )
 
@@ -791,7 +793,7 @@ class MesaSection(BaseSection):
                 + _("Already included in your Mesa version ({})").format(active_mesa)
             )
         else:
-            installed = self.pkg_manager.is_package_installed(name)
+            installed = name in self._installed
             compat_pkg = {"name": name, "desc": pkg.get("short", "")}
             btn = Gtk.Button()
             btn.set_valign(Gtk.Align.CENTER)
@@ -1007,9 +1009,9 @@ class MesaSection(BaseSection):
         """Markup for the end of a confirmation, "" when nothing blocks the driver."""
         if (
             driver.module
-            and self._repo_set
+            and self._offered
             and secure_boot_enabled()
-            and compiles_module(driver.module, installed_kernels(), self._repo_set)
+            and compiles_module(driver.module, installed_kernels(), self._offered)
         ):
             return "\n\n" + GLib.markup_escape_text(SECURE_BOOT_NOTICE)
         return ""
@@ -1165,7 +1167,7 @@ class MesaSection(BaseSection):
 
     def _is_available(self, name: str) -> bool:
         """True when *name* can be installed from the enabled repositories."""
-        return self._repo_set is None or name in self._repo_set
+        return self._offered is None or name in self._offered
 
     @staticmethod
     def _mark_unavailable(btn: Gtk.Button) -> None:

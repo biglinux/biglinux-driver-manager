@@ -17,6 +17,7 @@ from typing import TypedDict
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
+from core import pacman
 from core.base_manager import BaseManager
 from core.constants import (
     BIG_KERNEL,
@@ -31,12 +32,8 @@ from core.constants import (
 )
 from core.i18n import _
 from core.logging_config import get_logger
-from core.package_manager import (
-    PackageManager,
-    fetch_repo_package_set,
-    repository_read_errors,
-)
-from core.subprocess_env import subprocess_env
+from core.pacman import PackageLists, RepositoryPackage, shared_lists
+from core.subprocess_env import CommandError
 
 
 class KernelInfo(TypedDict, total=False):
@@ -173,17 +170,10 @@ def _is_older(version: str, running_version: str) -> bool:
 class KernelManager(BaseManager):
     """Manager for handling Linux kernels."""
 
-    def __init__(self, package_manager: PackageManager | None = None) -> None:
-        """Initialize the kernel manager.
-
-        Args:
-            package_manager: Optional shared ``PackageManager`` instance.
-                Defaults to ``PackageManager.get_default()`` so cache hits
-                are shared across managers.
-        """
+    def __init__(self, packages: PackageLists | None = None) -> None:
         super().__init__()
         self._logger = get_logger("KernelManager")
-        self.package_manager = package_manager or PackageManager.get_default()
+        self.packages = packages or shared_lists()
 
         # Use patterns from constants
         self.kernel_patterns = KERNEL_PATTERNS
@@ -218,22 +208,10 @@ class KernelManager(BaseManager):
         /usr/lib/modules/$(uname -r)/vmlinuz is installed by exactly one
         kernel package, whatever its name (linux618, linux-big72, a
         self-built one), so this does not depend on any naming rule. "" when
-        no package owns it (a kernel installed by hand) or pacman fails.
+        no package owns it (a kernel installed by hand).
         """
         image = Path(self._modules_dir) / self.get_running_kernel() / "vmlinuz"
-        try:
-            result = subprocess.run(
-                ["pacman", "-Qqo", str(image)],
-                capture_output=True,
-                text=True,
-                check=False,
-                env=subprocess_env(),
-            )
-        except OSError:
-            return ""
-        if result.returncode != 0:
-            return ""
-        return result.stdout.strip().splitlines()[0] if result.stdout.strip() else ""
+        return pacman.file_owner(image)
 
     def running_kernel_in(self, packages: list[str]) -> RunningKernel | None:
         """The running kernel's package if *packages* would remove it.
@@ -398,21 +376,20 @@ class KernelManager(BaseManager):
         Returns:
             List of installed kernels with their information.
         """
-        installed_packages = self.package_manager.get_installed_packages()
-        versions = {p["name"]: p.get("version", "") for p in installed_packages}
+        versions = self.packages.installed()
 
         kernels: list[KernelInfo] = []
         seen: set[str] = set()
-        for package in installed_packages:
-            if self._is_kernel_package(package["name"]):
+        for name, version in versions.items():
+            if self._is_kernel_package(name):
                 kernel: KernelInfo = {
-                    "name": package["name"],
-                    "version": package["version"],
+                    "name": name,
+                    "version": version,
                     "installed": True,
                 }
                 self._add_kernel_flags(kernel)
                 kernels.append(kernel)
-                seen.add(package["name"])
+                seen.add(name)
 
         for entry in scan_module_kernels(self._modules_dir):
             pkgbase, kver = entry["pkgbase"], entry["kver"]
@@ -439,45 +416,36 @@ class KernelManager(BaseManager):
 
         return kernels
 
+    def _offered(self) -> dict[str, RepositoryPackage]:
+        """The packages the repositories offer. ``repository_errors`` then says
+        why it is not all of them."""
+        try:
+            offered, self.repository_errors = self.packages.repositories()
+        except CommandError as error:
+            offered, self.repository_errors = {}, [str(error)]
+        return offered
+
     def get_available_kernels(self) -> list[KernelInfo]:
-        """
-        Get a list of available kernels from repositories.
-
-        Returns:
-            List of available kernels with their information.
-        """
-        # Single pacman query instead of one per pattern
-        available_kernels = self._search_kernel_packages("linux")
-
-        # Get installed kernels to mark them
+        """The kernels the repositories offer, and the installed ones they do not."""
         installed_kernels = self.get_installed_kernels()
         installed_versions = {k["name"]: k["version"] for k in installed_kernels}
 
-        # Filter out duplicates and excluded patterns
-        filtered_kernels = []
-        seen_kernels = set()
-
-        for kernel in available_kernels:
-            kernel_name = kernel["name"]
-
-            if any(
-                re.search(exclude, kernel_name) for exclude in self.excluded_patterns
-            ):
+        filtered_kernels: list[KernelInfo] = []
+        for name, package in self._offered().items():
+            if not self._is_kernel_package(name):
                 continue
-
-            # The same package can come from several repos (e.g. linux-big in
-            # community-testing and community-stable). pacman -S installs from
-            # the first repo in pacman.conf, which is also the first -Ss hit,
-            # so only that one is offered.
-            if kernel_name in seen_kernels:
-                continue
-
-            seen_kernels.add(kernel_name)
-            kernel["installed"] = kernel_name in installed_versions
+            kernel: KernelInfo = {
+                "name": name,
+                "version": package.version,
+                "repository": package.repository,
+                "installed": name in installed_versions,
+            }
             if kernel["installed"]:
-                kernel["installed_version"] = installed_versions[kernel_name]
+                kernel["installed_version"] = installed_versions[name]
             self._add_kernel_flags(kernel)
             filtered_kernels.append(kernel)
+        if not filtered_kernels and not self.repository_errors:
+            self.repository_errors = [_("No kernels found.")]
 
         # Installed kernels the repos don't offer still belong on the page.
         # Official-looking names that left the repos are EOL ("obsolete",
@@ -501,47 +469,6 @@ class KernelManager(BaseManager):
                 filtered_kernels.append(kernel)
 
         return sorted(filtered_kernels, key=lambda k: (k["name"], k["version"]))
-
-    def _search_kernel_packages(self, pattern: str) -> list[KernelInfo]:
-        """
-        Search for kernel packages matching a pattern.
-
-        Args:
-            pattern: Regex pattern to search for.
-
-        Returns:
-            List of matching packages.
-        """
-        cmd = ["pacman", "-Ss", f"^{pattern}"]
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
-        )
-        self.repository_errors = repository_read_errors(result.stderr)
-        if result.returncode != 0:
-            if not self.repository_errors:
-                self.repository_errors = [_("No kernels found.")]
-            return []
-
-        packages = []
-        for line in result.stdout.strip().split("\n"):
-            if not line or line.startswith(" "):
-                continue
-
-            match = re.match(r"([^\s]+)/([^\s]+)\s+([^\s]+)", line)
-            if match:
-                package_name = match.group(2)
-                package_version = match.group(3)
-
-                if self._is_kernel_package(package_name):
-                    packages.append(
-                        {
-                            "name": package_name,
-                            "version": package_version,
-                            "repository": match.group(1),
-                        }
-                    )
-
-        return packages
 
     def _is_kernel_package(self, package_name: str) -> bool:
         """
@@ -600,88 +527,20 @@ class KernelManager(BaseManager):
             kernel["opt_level"] = match.group(1)
 
     def _get_kernel_modules(self, kernel_name: str) -> list[str]:
-        """
-        Detect modules installed on the running kernel and return equivalent
-        module packages for the target kernel.
-
-        This detects packages like nvidia, virtualbox-host-modules, headers, etc.
-        that are installed for the current running kernel and maps them to the
-        target kernel name, keeping the same version suffixes (e.g. nvidia-550xx).
-
-        Args:
-            kernel_name: Name of the target kernel (e.g. "linux619").
-
-        Returns:
-            List of module package names to install with the target kernel.
-        """
+        """The headers of *kernel_name* and the modules the running kernel has
+        (nvidia, virtualbox-host-modules...), those the repositories offer."""
+        modules = [f"{kernel_name}-headers"]
         running_kernel = self.get_running_kernel_package()
-        if not running_kernel:
-            self._logger.warning(
-                "Could not detect running kernel, falling back to headers only"
-            )
-            return [f"{kernel_name}-headers"]
-
-        self._logger.info(f"Detecting modules from running kernel: {running_kernel}")
-
-        # Installed module packages of the running kernel
-        # (e.g. linux618-headers, linux618-nvidia-550xx)
-        modules = []
-        for pkg_name in self.installed_modules(running_kernel):
-            suffix = pkg_name[len(running_kernel) :]  # "-headers", "-nvidia-550xx"
-            target_module = f"{kernel_name}{suffix}"
-            modules.append(target_module)
-            self._logger.debug(f"Detected module: {pkg_name} -> {target_module}")
-
-        # Always ensure headers are included
-        headers_pkg = f"{kernel_name}-headers"
-        if headers_pkg not in modules:
-            modules.insert(0, headers_pkg)
-
-        # Verify which modules exist in the repositories (single query)
-        verified_modules = self._filter_existing_in_repos(modules, kernel_name)
-
-        if not verified_modules:
-            # Only include headers if they actually exist in repos
-            if self._package_available_in_repos(headers_pkg):
-                verified_modules = [headers_pkg]
-            else:
-                self._logger.warning(
-                    "No modules found in repos for %s (not even headers)", kernel_name
-                )
-                verified_modules = []
-
-        self._logger.info(f"Modules to install for {kernel_name}: {verified_modules}")
-        return verified_modules
-
-    def _filter_existing_in_repos(
-        self, packages: list[str], kernel_name: str
-    ) -> list[str]:
-        """Return only packages that exist in the repositories.
-
-        Uses a single ``pacman -Ssq ^<kernel>-`` call to fetch all available
-        modules for the target kernel, then filters the requested list.
-        """
-        if not packages:
-            return []
-        cmd = ["pacman", "-Ssq", f"^{kernel_name}-"]
-        result = subprocess.run(
-            cmd, capture_output=True, text=True, env=subprocess_env(), check=False
-        )
-        self.repository_errors = repository_read_errors(result.stderr)
-        if result.returncode != 0:
-            # Kernel has no modules at all — only the base package may exist
-            return []
-        available = set(result.stdout.strip().splitlines())
-        return [p for p in packages if p in available]
-
-    def _package_available_in_repos(self, package_name: str) -> bool:
-        """Check if a single package exists in the repositories."""
-        cmd = ["pacman", "-Ssq", f"^{package_name}$"]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        return (
-            result.returncode == 0
-            and package_name in result.stdout.strip().splitlines()
-        )
+        if running_kernel:
+            # linux618-nvidia-550xx is wanted as linux619-nvidia-550xx.
+            modules += [
+                kernel_name + name.removeprefix(running_kernel)
+                for name in self.installed_modules(running_kernel)
+            ]
+        else:
+            self._logger.warning("Running kernel unknown; only the headers are added")
+        offered = self._offered()
+        return [m for m in dict.fromkeys(modules) if m in offered]
 
     @staticmethod
     def compute_obsolete_kernels(
@@ -769,9 +628,7 @@ class KernelManager(BaseManager):
         ]
         modules = [
             name
-            for name in (
-                p["name"] for p in self.package_manager.get_installed_packages()
-            )
+            for name in self.packages.installed()
             if name.startswith(prefix)
             and not name.endswith("-meta")
             and not any(name == o or name.startswith(f"{o}-") for o in others)
@@ -798,24 +655,27 @@ class KernelManager(BaseManager):
             return self._plan_big_kernel(kernel_name)
         packages = [kernel_name] + self._get_kernel_modules(kernel_name)
         missing = self._missing_drivers(kernel_name, packages)
-        if not missing:
-            warning = ""
-        elif self.repository_errors:
-            warning = "\n".join(
-                [
-                    _(
-                        "The kernel list is incomplete: the package repositories "
-                        "could not be read."
-                    ),
-                    *self.repository_errors,
-                ]
-            )
-        else:
-            warning = _(
+        warning = ""
+        if missing:
+            warning = self._incomplete_list() or _(
                 "The repositories do not have {}. Without these drivers, which "
                 "your current kernel uses, the screen or Wi-Fi may not work."
             ).format(", ".join(missing))
         return KernelInstallPlan(kernel_name, packages, warning=warning)
+
+    def _incomplete_list(self) -> str:
+        """Why the repositories were read only in part, "" when they were not."""
+        if not self.repository_errors:
+            return ""
+        return "\n".join(
+            [
+                _(
+                    "The kernel list is incomplete: the package repositories "
+                    "could not be read."
+                ),
+                *self.repository_errors,
+            ]
+        )
 
     def _missing_drivers(self, kernel_name: str, packages: list[str]) -> list[str]:
         """The driver modules the running kernel has that *kernel_name* would
@@ -824,8 +684,8 @@ class KernelManager(BaseManager):
         running = self.get_running_kernel_package()
         if not running:
             return []
-        installed = {p["name"] for p in self.package_manager.get_installed_packages()}
-        present = installed.union(packages)
+        installed = self.packages.installed().keys()
+        present = installed | set(packages)
         builds = f"{kernel_name}-headers" in present
         missing = []
         for module in self.installed_modules(running):
@@ -849,15 +709,16 @@ class KernelManager(BaseManager):
         installation is not offered. NVIDIA modules also require the exact
         installed nvidia-utils version.
         """
-        repo = fetch_repo_package_set()
+        repo = self._offered()
         headers = f"{kernel_name}-headers"
         for pkg in (kernel_name, headers):
             if pkg not in repo:
                 return KernelInstallPlan(
                     kernel_name,
-                    blocked_reason=_(
-                        "{} is not available in the configured repositories."
-                    ).format(pkg),
+                    blocked_reason=self._incomplete_list()
+                    or _("{} is not available in the configured repositories.").format(
+                        pkg
+                    ),
                 )
 
         packages = [kernel_name, headers]
@@ -893,7 +754,7 @@ class KernelManager(BaseManager):
         # Each module pins an exact kernel (and nvidia-utils) version. Right
         # after a new kernel is published its modules may lag behind, so let
         # pacman resolve the whole set without installing anything.
-        details = self._pacman_resolve_error(packages)
+        details = pacman.install_error(packages)
         if details is not None:
             reason = _(
                 "The linux-big modules for this version are still being "
@@ -903,36 +764,6 @@ class KernelManager(BaseManager):
                 reason += "\n\n" + _("pacman reported:") + "\n" + details
             return KernelInstallPlan(kernel_name, packages, reason)
         return KernelInstallPlan(kernel_name, packages)
-
-    @staticmethod
-    def _pacman_resolve_error(packages: list[str]) -> str | None:
-        """Dry-run ``pacman -Sp`` on *packages*.
-
-        Returns None when pacman can resolve the transaction, otherwise the
-        relevant lines of its error output ("" if there were none). Nothing
-        is installed and no root is needed.
-        """
-        cmd = ["pacman", "-Sp", "--print-format", "%n %v", *packages]
-        try:
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=30,
-                stdin=subprocess.DEVNULL,
-                env=subprocess_env(),
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return str(exc)
-        if result.returncode == 0:
-            return None
-        lines = [
-            line.strip()
-            for line in (result.stderr + "\n" + result.stdout).splitlines()
-            if line.strip().startswith(("error:", "::"))
-        ]
-        return "\n".join(lines[:6])
 
     def remove_kernels(
         self,

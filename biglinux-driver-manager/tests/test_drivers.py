@@ -170,7 +170,6 @@ class TestHardwareDetect(unittest.TestCase):
         queries = (
             hardware_detect.detect_pci_devices,
             hardware_detect.detect_usb_devices,
-            hardware_detect.fetch_installed_set,
         )
         with TemporaryDirectory() as bus:
             (Path(bus) / "device").mkdir()
@@ -218,18 +217,13 @@ class TestHardwareDetect(unittest.TestCase):
         self.assertIn("/usr/lib/firmware/rtl_nic/rtl8125a-3.fw", missing)
         self.assertIn("/usr/lib/firmware/iwlwifi-QuZ-a0-hr-b0-77.ucode", missing)
 
-    @patch("core.hardware_detect.check_installed_packages")
-    @patch("core.hardware_detect.detect_all_devices")
-    def test_match_modules(self, mock_devices, mock_installed):
+    def test_match_modules(self):
         from core.driver_database import DriverModule
         from core.hardware_detect import DetectedDevice, match_modules
 
-        mock_devices.return_value = [
-            DetectedDevice(
-                bus="usb", vendor_id="0BDA", device_id="8178", name="RTL8192CU"
-            )
-        ]
-        mock_installed.return_value = {"test-pkg": False}
+        device = DetectedDevice(
+            bus="usb", vendor_id="0BDA", device_id="8178", name="RTL8192CU"
+        )
 
         # Create a minimal database mock
         db = MagicMock()
@@ -242,17 +236,14 @@ class TestHardwareDetect(unittest.TestCase):
         )
         db.modules = [mod]
 
-        matched = match_modules(db, mock_devices.return_value)
+        matched = match_modules(db, [device], installed=set())
         self.assertEqual(len(matched), 1)
         self.assertTrue(matched[0].detected)
         self.assertEqual(matched[0].detected_device_name, "RTL8192CU")
 
-    @patch("core.hardware_detect.check_installed_packages")
-    def test_match_firmware(self, mock_installed):
+    def test_match_firmware(self):
         from core.driver_database import FirmwareEntry
         from core.hardware_detect import match_firmware
-
-        mock_installed.return_value = {"test-fw": True}
 
         db = MagicMock()
         fw = FirmwareEntry(
@@ -264,20 +255,10 @@ class TestHardwareDetect(unittest.TestCase):
         )
         db.firmware = [fw]
 
-        matched = match_firmware(db, {"/usr/lib/firmware/test.fw"})
+        matched = match_firmware(db, {"/usr/lib/firmware/test.fw"}, {"test-fw"})
         self.assertEqual(len(matched), 1)
         self.assertTrue(matched[0].detected)
         self.assertTrue(matched[0].installed)
-
-    @patch("core.hardware_detect._run")
-    def test_check_installed_packages(self, mock_run):
-        mock_run.return_value = "mesa\nlinux\nbase\n"
-        from core.hardware_detect import check_installed_packages
-
-        result = check_installed_packages(["mesa", "nvidia", "linux"])
-        self.assertTrue(result["mesa"])
-        self.assertFalse(result["nvidia"])
-        self.assertTrue(result["linux"])
 
     def test_detect_sdio_devices_ignores_oserror(self):
         from core.hardware_detect import detect_sdio_devices

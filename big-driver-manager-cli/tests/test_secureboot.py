@@ -30,6 +30,7 @@ from core.secureboot import (
     secure_boot_enabled,
     state,
 )
+from package_fakes import package_lists
 
 # What big-secureboot records once it set itself up, with the key requested.
 SET_UP = {
@@ -258,20 +259,11 @@ class TestFirmware(unittest.TestCase):
         self.assertIsNone(nvram_free(self.dir / "missing"))
 
 
-class _Installed:
-    def __init__(self, names):
-        self.names = names
-
-    def is_package_installed(self, name):
-        return name in self.names
-
-
 class TestManager(unittest.TestCase):
     def manager(self, installed=(), repo=(PACKAGE,)):
         calls = []
         manager = SecureBootManager(
-            _Installed(set(installed)),
-            lambda: set(repo),
+            package_lists(installed, repo),
             thread_launcher=lambda target, args: calls.append(args[:2]),
         )
         return manager, calls

@@ -6,12 +6,12 @@ packages with --build, together with the build prerequisites DKMS modules
 need.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 
+from core import pacman
 from core.base_manager import BaseManager
-from core.hardware_detect import fetch_installed_set
 from core.logging_config import get_logger
-from core.package_manager import fetch_repo_package_set
+from core.subprocess_env import CommandError
 
 _logger = get_logger("DriverInstaller")
 
@@ -20,17 +20,20 @@ _DKMS_BUILD_DEPS = ("dkms", "base-devel")
 
 
 def _is_in_repo(package: str) -> bool:
-    """Check if a package is available in the enabled pacman repositories.
+    """Whether the enabled repositories offer *package*. With one unread the
+    name goes to Pamac as an install target, which it resolves and shows before
+    anything changes, rather than to an AUR build chosen blind."""
+    try:
+        offered, errors = pacman.shared_lists().repositories()
+    except CommandError as error:
+        _logger.warning("%s", error)
+        return True
+    return package in offered or bool(errors)
 
-    An empty list means pacman could not be read: the name goes to Pamac as
-    an install target, which it resolves and shows before anything changes,
-    rather than to an AUR build this side would have chosen blind.
-    """
-    repo = fetch_repo_package_set()
-    return not repo or package in repo
 
-
-def missing_dkms_prerequisites(installed: set[str], available: set[str]) -> list[str]:
+def missing_dkms_prerequisites(
+    installed: Collection[str], available: Collection[str]
+) -> list[str]:
     """Return the repo packages still needed to build a DKMS module.
 
     Includes dkms, base-devel and the headers of every installed kernel,
@@ -69,8 +72,9 @@ class DriverInstaller(BaseManager):
             _logger.info("Package %s not in repos, building it from the AUR", package)
             install, build = [], [package]
             if "dkms" in package:
+                lists = pacman.shared_lists()
                 install = missing_dkms_prerequisites(
-                    fetch_installed_set(), fetch_repo_package_set()
+                    lists.installed(), lists.repositories().packages
                 )
         self.run_pamac_installer(
             install,

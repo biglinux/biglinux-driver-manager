@@ -22,12 +22,11 @@ from core.constants import STATUS_UPDATE_INTERVAL
 from core.i18n import _
 from core.logging_config import get_logger
 from core.privileged import (
-    PACMAN,
     PrivilegedRequestError,
     cli_command,
     validate_packages,
 )
-from core.subprocess_env import subprocess_env
+from core.subprocess_env import CommandError, subprocess_env
 
 _logger = get_logger("BaseManager")
 
@@ -36,7 +35,7 @@ PAMAC_INSTALLER = "pamac-installer"
 _PACMAN_LOCAL_DB = "/var/lib/pacman/local"
 # A package file, in a repository or in pacman's cache, as pacman -Sp finds
 # it: pamac-installer writes it again even at the version installed.
-_PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
+PACKAGE_FILE_RE = re.compile(r"(?:https?://|/)\S+\.pkg\.tar\.(?:zst|xz)")
 
 
 class BaseManager:
@@ -50,7 +49,7 @@ class BaseManager:
                 asynchronously. Defaults to launching a daemon thread.
         """
         self._last_output_lines: list[str] = []
-        # User-facing hint for the last failed operation (see _ERROR_SUGGESTIONS)
+        # Why the last operation failed, for the person.
         self.last_error_hint: str | None = None
         self._thread_launcher = thread_launcher or self._default_launcher
 
@@ -67,7 +66,11 @@ class BaseManager:
         except Exception as error:
             _logger.exception("%s failed", target.__name__)
             callbacks = inspect.signature(target).bind(*args).arguments
-            self.last_error_hint = f"{type(error).__name__}: {error}"
+            self.last_error_hint = (
+                str(error)
+                if isinstance(error, CommandError)
+                else f"{type(error).__name__}: {error}"
+            )
             self._output(
                 callbacks.get("output_callback"),
                 _("Error: {}").format(self.last_error_hint),
@@ -152,7 +155,7 @@ class BaseManager:
         output_callback: Callable | None,
     ) -> bool:
         names = [
-            *(p for p in install if not _PACKAGE_FILE_RE.fullmatch(p)),
+            *(p for p in install if not PACKAGE_FILE_RE.fullmatch(p)),
             *remove,
             *build,
         ]
@@ -211,63 +214,6 @@ class BaseManager:
             )
             return False
         return True
-
-    def _repository_files(
-        self, packages: list[str], output_callback: Callable | None
-    ) -> list[str] | None:
-        """The files of *packages* at the version installed, from pacman -Sp,
-        which needs no root: a repository URL, or a path in pacman's cache.
-        Given names, pamac-installer skips what is installed; given these, it
-        writes them again in its reviewed transaction. None when a
-        repository has another version: writing that one alone would be a
-        partial upgrade: update the system first."""
-
-        def pacman(*options: str) -> subprocess.CompletedProcess:
-            return subprocess.run(
-                [PACMAN, *options, "--", *packages],
-                capture_output=True,
-                text=True,
-                timeout=60,
-                env=subprocess_env(),
-                check=False,
-            )
-
-        try:
-            validate_packages(packages)
-            listed = pacman("-Sp", "--print-format", "%n %v %l")
-            installed = pacman("-Q")
-        except (PrivilegedRequestError, OSError, subprocess.TimeoutExpired) as error:
-            self._output(output_callback, _("Error: {}").format(error))
-            return None
-        if installed.returncode != 0:
-            self.last_error_hint = installed.stderr.strip() or _(
-                "The repositories did not list the driver's packages."
-            )
-            return None
-        versions = dict(line.split()[:2] for line in installed.stdout.splitlines())
-        files, newer = [], []
-        for line in listed.stdout.splitlines():
-            name, version, location = (line.split() + ["", "", ""])[:3]
-            location = location.removeprefix("file://")
-            if name not in versions:
-                continue
-            if versions[name] != version:
-                newer.append(name)
-            elif _PACKAGE_FILE_RE.fullmatch(location):
-                files.append(location)
-        if newer:
-            self.last_error_hint = _(
-                "The repositories have newer versions of {}: update the system "
-                "first, then repair the driver."
-            ).format(" ".join(newer))
-        elif listed.returncode != 0 or len(files) < len(packages):
-            self.last_error_hint = listed.stderr.strip() or _(
-                "The repositories did not list the driver's packages."
-            )
-        else:
-            return files
-        self._output(output_callback, self.last_error_hint)
-        return None
 
     def run_cli_command(
         self,

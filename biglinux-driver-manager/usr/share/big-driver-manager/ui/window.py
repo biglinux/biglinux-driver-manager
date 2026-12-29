@@ -6,6 +6,7 @@ Sidebar navigation using Adw.NavigationSplitView:
 """
 
 import threading
+from collections.abc import Collection
 from types import SimpleNamespace
 
 import gi
@@ -17,9 +18,9 @@ from core.driver_database import DriverDatabase
 from core.gpu_drivers import GpuDriverManager
 from core.hardware_detect import (
     detect_all_devices,
+    detect_missing_firmware,
     detect_network_printers,
     detect_wired_links,
-    fetch_installed_set,
     mark_repo_availability,
     match_firmware,
     match_modules,
@@ -29,11 +30,7 @@ from core.hardware_detect import (
 from core.kernel_manager import KernelManager
 from core.logging_config import get_logger
 from core.mesa_manager import MesaManager
-from core.package_manager import (
-    PackageManager,
-    fetch_repo_package_set,
-    last_sync_age_days,
-)
+from core.pacman import last_sync_age_days, shared_lists
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
@@ -623,10 +620,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
         category_errors: set[str] = set()
         failed_pages: set[str] = set()
-        # The video page reads the shared installed-package cache: filled
-        # here, off the main loop, so its rows spawn no pacman.
-        packages = PackageManager.get_default()
-        packages.invalidate_cache()
+        # Every page reads these lists: filled here, off the main loop.
+        packages = shared_lists()
+        packages.refresh()
         try:
             try:
                 db = DriverDatabase.get_default()
@@ -640,10 +636,9 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
             # Phase 1: run independent I/O tasks in parallel
             with ThreadPoolExecutor(max_workers=8) as pool:
-                pool.submit(packages.get_installed_packages)
                 fut_devices = pool.submit(detect_all_devices)
-                fut_installed = pool.submit(fetch_installed_set)
-                fut_repo = pool.submit(fetch_repo_package_set)
+                fut_installed = pool.submit(packages.installed)
+                fut_repo = pool.submit(packages.repositories)
                 fut_links = pool.submit(detect_wired_links)
                 fut_video = pool.submit(GpuDriverManager().get_video_drivers)
                 fut_gpu = pool.submit(MesaSection._detect_gpu_info)
@@ -679,8 +674,14 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                 if available_kernels is None:
                     available_kernels = []
                     failed_pages.add("kernel")
-                repo_pkgs = _future_result_or_fallback(
-                    fut_repo, set(), self._logger, "Repository package scan"
+                repositories = _future_result_or_fallback(
+                    fut_repo, None, self._logger, "Repository package scan"
+                )
+                # Read in part, a package missing from it says nothing.
+                offered = (
+                    repositories.packages
+                    if repositories and not repositories.errors
+                    else None
                 )
                 wired_links = _future_result_or_fallback(
                     fut_links, [], self._logger, "Wired link detection"
@@ -692,20 +693,20 @@ class KernelManagerWindow(Adw.ApplicationWindow):
 
             # Phase 2: match drivers (depends on installed_pkgs)
             try:
-                match_modules(db, devices, installed_cache=installed_pkgs)
-                mark_repo_availability(db, repo_pkgs)
+                match_modules(db, devices, installed_pkgs)
+                mark_repo_availability(db, offered)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Module matching failed: %s", exc)
                 category_errors.update(_MODULE_ERROR_CATEGORIES)
                 failed_pages.add("installed")
             try:
-                match_firmware(db, installed_cache=installed_pkgs)
+                match_firmware(db, detect_missing_firmware(), installed_pkgs)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Firmware matching failed: %s", exc)
                 category_errors.update(_FIRMWARE_ERROR_CATEGORIES)
                 failed_pages.add("installed")
             try:
-                update_peripheral_install_status(db, installed_cache=installed_pkgs)
+                update_peripheral_install_status(db, installed_pkgs)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Peripheral status update failed: %s", exc)
                 category_errors.update(_PERIPHERAL_ERROR_CATEGORIES)
@@ -729,7 +730,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             # Mesa info
             try:
                 mesa = MesaManager()
-                mesa_drivers = mesa.get_available_drivers(installed_set=installed_pkgs)
+                mesa_drivers = mesa.get_available_drivers(installed_pkgs)
             except Exception as exc:  # noqa: BLE001 - a failed detection step becomes the page's error state
                 self._logger.warning("Mesa driver scan failed: %s", exc)
                 mesa_drivers = []
@@ -753,7 +754,7 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                     obsolete_kernels,
                     db,
                     installed_pkgs=installed_pkgs,
-                    repo_pkgs=repo_pkgs,
+                    offered=offered,
                     sync_age=sync_age,
                     problem=problem,
                     incomplete=bool(category_errors or failed_pages),
@@ -770,7 +771,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
                         mesa_drivers,
                         gpu_info,
                         video_drivers,
-                        repo_set=repo_pkgs,
+                        installed_pkgs,
+                        offered,
                     )
 
             def _populate_phase2() -> bool:
@@ -938,8 +940,8 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         mesa_drivers: list[dict],
         obsolete_kernels: list[dict],
         db,
-        installed_pkgs: set[str] | None = None,
-        repo_pkgs: set[str] | None = None,
+        installed_pkgs: Collection[str] = (),
+        offered: Collection[str] | None = None,
         sync_age: float | None = None,
         problem: tuple[str, str, str] | None = None,
         incomplete: bool = False,
@@ -967,12 +969,11 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         has_nvidia_prop = bool(gpu_info and gpu_info.get("nvidia_pkg"))
         missing, installed = _get_recommendations(
             gpu_vendors,
-            self.mesa_section.pkg_manager,
+            installed_pkgs,
             active_mesa_id,
             has_nvidia_prop,
             intel_gens=_intel_generations(gpu_info),
-            installed_set=installed_pkgs,
-            available_set=repo_pkgs,
+            offered=offered,
         )
         vendor_label = ", ".join(
             v.upper() if v == "amd" else v.capitalize() for v in sorted(gpu_vendors)

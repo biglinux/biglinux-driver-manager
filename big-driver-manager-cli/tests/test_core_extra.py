@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import logging
 import os
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
+from package_fakes import package_lists
 
 sys.path.insert(
     0,
@@ -199,9 +202,9 @@ class TestUnpluggedDevices(unittest.TestCase):
         device = DetectedDevice(
             "usb", "0BDA", "8178", "RTL8192CU", driver_in_use="rtl8192cu"
         )
-        match_modules(database, [device], installed_cache=set())
+        match_modules(database, [device], installed=set())
         self.assertTrue(module.detected)
-        self.assertEqual(match_modules(database, [], installed_cache=set()), [])
+        self.assertEqual(match_modules(database, [], installed=set()), [])
         self.assertEqual(
             module, DriverModule("m", "wifi", "", "pkg", usb_ids=[("0BDA", "8178")])
         )
@@ -214,9 +217,7 @@ class TestUnpluggedDevices(unittest.TestCase):
         module = DriverModule("m", "wifi", "", "pkg", usb_ids=ids)
         works = DetectedDevice("usb", *ids[0], "works", driver_in_use="rtl8192cu")
         idle = DetectedDevice("usb", *ids[1], "idle")
-        match_modules(
-            SimpleNamespace(modules=[module]), [works, idle], installed_cache=set()
-        )
+        match_modules(SimpleNamespace(modules=[module]), [works, idle], installed=set())
         self.assertEqual(module.detected_device_name, "idle")
         self.assertFalse(module.device_has_driver)
 
@@ -422,8 +423,6 @@ class TestBaseManagerExtra(unittest.TestCase):
 
 class TestSilentCommand(unittest.TestCase):
     def test_silence_is_reported_and_every_line_arrives(self):
-        import subprocess
-
         from core import base_manager
 
         manager = base_manager.BaseManager()
@@ -474,42 +473,40 @@ class TestKernelManagerExtra(unittest.TestCase):
         ):
             self.assertEqual(mgr.get_running_kernel_package(), "linux612")
 
-    @patch("subprocess.run")
-    def test_search_kernel_packages_filters_and_parses_results(self, mock_run):
-        mock_run.return_value = MagicMock(
-            returncode=0,
-            stdout=(
-                "core/linux612 6.12.10-1\n"
-                "extra/python 3.13.0-1\n"
-                "core/linux612-headers 6.12.10-1\n"
-            ),
-        )
+    def test_only_kernels_are_listed(self):
         mgr = self._make_manager()
-        kernels = mgr._search_kernel_packages("linux")
+        mgr.packages = package_lists(
+            offered=["linux612", "python", "linux612-headers", "linux612-nvidia"]
+        )
+        with patch.object(mgr, "_modules_dir", Path("/nonexistent")):
+            kernels = mgr.get_available_kernels()
         self.assertEqual(
             kernels,
-            [{"name": "linux612", "version": "6.12.10-1", "repository": "core"}],
+            [
+                {
+                    "name": "linux612",
+                    "version": "2-1",
+                    "repository": "extra",
+                    "installed": False,
+                    "lts": True,
+                }
+            ],
         )
 
-    def test_get_kernel_modules_includes_headers_and_repo_filter(self):
+    def test_new_kernel_takes_the_modules_offered_for_it(self):
         mgr = self._make_manager()
-        mgr.package_manager = MagicMock()
-        mgr.package_manager.get_installed_packages.return_value = [
-            {"name": "linux612-headers"},
-            {"name": "linux612-nvidia-550xx"},
-            {"name": "mesa"},
-        ]
-
-        with (
-            patch.object(mgr, "get_running_kernel_package", return_value="linux612"),
-            patch.object(
-                mgr,
-                "_filter_existing_in_repos",
-                return_value=["linux619-headers", "linux619-nvidia-550xx"],
-            ),
-        ):
+        mgr.packages = package_lists(
+            installed=[
+                "linux612",
+                "linux612-headers",
+                "linux612-nvidia-550xx",
+                "linux612-zfs",
+                "mesa",
+            ],
+            offered=["linux619", "linux619-headers", "linux619-nvidia-550xx", "mesa"],
+        )
+        with patch.object(mgr, "get_running_kernel_package", return_value="linux612"):
             modules = mgr._get_kernel_modules("linux619")
-
         self.assertEqual(modules, ["linux619-headers", "linux619-nvidia-550xx"])
 
     def test_obsolete_kernels_skip_running_kernel(self):
@@ -528,27 +525,26 @@ class TestKernelManagerExtra(unittest.TestCase):
     def _read_repositories(self, returncode, stdout="", stderr="", empty=()):
         """The kernels of a machine whose pacman answered this, the obsolete
         ones among them, and the manager."""
-        from core import kernel_manager, package_manager
+        from core import pacman
 
         mgr = self._make_manager()
-        mgr.package_manager = MagicMock()
-        mgr.package_manager.get_installed_packages.return_value = [
-            {"name": "linux66", "version": "6.6.70-1"},
-            {"name": "linux-big73", "version": "7.3.9-2"},
-        ]
 
         def run(cmd, **_options):
             if cmd[0] == "pacman-conf":
-                return SimpleNamespace(returncode=0, stdout="core\nbig\n", stderr="")
-            return SimpleNamespace(returncode=returncode, stdout=stdout, stderr=stderr)
+                answer = (0, "core\nbig\n", "")
+            elif "-Q" in cmd:
+                answer = (0, "linux66 6.6.70-1\nlinux-big73 7.3.9-2\n", "")
+            else:
+                answer = (returncode, stdout, stderr)
+            return subprocess.CompletedProcess(cmd, *answer)
 
         with TemporaryDirectory() as directory:
             for name in empty:
                 (Path(directory) / f"{name}.db").touch()
             with (
                 patch.object(mgr, "_modules_dir", Path(directory) / "modules"),
-                patch.object(package_manager, "_PACMAN_SYNC_DIR", Path(directory)),
-                patch.object(kernel_manager.subprocess, "run", side_effect=run),
+                patch.object(pacman, "_SYNC_DIR", Path(directory)),
+                patch.object(pacman.subprocess, "run", side_effect=run),
             ):
                 available = mgr.get_available_kernels()
                 obsolete = mgr.compute_obsolete_kernels(
@@ -566,17 +562,17 @@ class TestKernelManagerExtra(unittest.TestCase):
         (1, "", ""),
         (
             0,
-            "big/linux-big73 7.3.11-1\n",
+            "big linux-big73 7.3.11-1\n",
             "warning: database file for 'core' does not exist (use '-Sy' to download)\n",
         ),
         (
             0,
-            "big/linux-big73 7.3.11-1\n",
+            "big linux-big73 7.3.11-1\n",
             "error: could not open file /sync/core.db: Unrecognized archive format\n",
         ),
         (
             0,
-            "big/linux-big73 7.3.11-1\n",
+            "big linux-big73 7.3.11-1\n",
             "error: could not parse package description file 'x/desc' from db 'core'\n",
         ),
     )
@@ -595,7 +591,7 @@ class TestKernelManagerExtra(unittest.TestCase):
 
     def test_empty_database_makes_no_kernel_obsolete(self):
         # pacman reads a file of zero bytes as a repository without packages.
-        answer = "big/linux-big73 7.3.11-1\n"
+        answer = "big linux-big73 7.3.11-1\n"
         _available, obsolete, mgr = self._read_repositories(0, answer, empty=["core"])
         self.assertEqual(obsolete, [])
         self.assertTrue(mgr.repository_errors)
@@ -610,7 +606,7 @@ class TestKernelManagerExtra(unittest.TestCase):
             "warning: config file /etc/pacman.conf, line 9: directive 'X' not known\n",
         ):
             available, obsolete, mgr = self._read_repositories(
-                0, "big/linux-big73 7.3.11-1\n", stderr
+                0, "big linux-big73 7.3.11-1\n", stderr
             )
             with self.subTest(stderr=stderr):
                 self.assertEqual(obsolete, ["linux66"])
@@ -700,28 +696,10 @@ class TestMesaManagerExtra(unittest.TestCase):
 
     def test_get_available_drivers_marks_active_from_installed_set(self):
         mgr = self._make_manager()
-        drivers = mgr.get_available_drivers(installed_set={"mesa-tkg-stable"})
+        drivers = mgr.get_available_drivers({"mesa-tkg-stable"})
         active = {driver["id"]: driver["active"] for driver in drivers}
         self.assertFalse(active["stable"])
         self.assertTrue(active["tkg-stable"])
-
-    def test_packages_available_parses_multiple_name_blocks(self):
-        mgr = self._make_manager()
-        fake_out = (
-            "Repository    : extra\n"
-            "Name           : mesa\n"
-            "Version        : 25.0-1\n"
-            "\n"
-            "Repository    : extra\n"
-            "Name           : vulkan-radeon\n"
-            "Version        : 25.0-1\n"
-        )
-        result = MagicMock()
-        result.stdout = fake_out
-        result.returncode = 0
-        with patch("core.mesa_manager.subprocess.run", return_value=result):
-            found = mgr._packages_available(["mesa", "vulkan-radeon", "bogus"])
-        self.assertEqual(found, {"mesa", "vulkan-radeon"})
 
 
 class TestLoggingAndExceptions(unittest.TestCase):
@@ -747,35 +725,6 @@ class TestLoggingAndExceptions(unittest.TestCase):
         with patch.object(logging_config, "setup_logging") as setup:
             logging_config.init_app_logging(debug=True)
             self.assertEqual(setup.call_args.kwargs["level"], logging.DEBUG)
-
-
-class TestRepoPackageSet(unittest.TestCase):
-    def test_failed_lookup_retried(self):
-        import subprocess
-
-        from core import package_manager
-
-        failed = subprocess.CompletedProcess([], 1, stdout="")
-        partial = subprocess.CompletedProcess(
-            [],
-            0,
-            stdout="mesa\n",
-            stderr="warning: database file for 'extra' does not exist "
-            "(use '-Sy' to download)\n",
-        )
-        listed = subprocess.CompletedProcess([], 0, stdout="mesa\nlinux\n", stderr="")
-        with (
-            patch.object(package_manager, "_repo_cache", None),
-            patch.object(package_manager, "_PACMAN_SYNC_DIR", Path("/nonexistent")),
-            patch.object(
-                package_manager.subprocess, "run", side_effect=[failed, partial, listed]
-            ),
-        ):
-            self.assertEqual(package_manager.fetch_repo_package_set(), set())
-            self.assertEqual(package_manager.fetch_repo_package_set(), {"mesa"})
-            self.assertEqual(
-                package_manager.fetch_repo_package_set(), {"mesa", "linux"}
-            )
 
 
 class TestShippedDatabase(unittest.TestCase):

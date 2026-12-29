@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from core import gpu, gpu_cli, gpu_mode
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
+from package_fakes import installed_list, repository_list
 
 VGA = 0x030000
 INTEL = PciDevice("0000:00:02.0", "8086", "a7a0", VGA, boot_vga=True)
@@ -128,11 +129,17 @@ class TestOldGpuManagerCommand(unittest.TestCase):
 
 class TestInstallSafety(unittest.TestCase):
     def _install(self, plan, results, running=True):
-        args = argparse.Namespace(root=None if running else Path("/mnt"), pmconfig=None)
+        args = argparse.Namespace(
+            root=None if running else Path("/mnt"), pmconfig=None, no_load=False
+        )
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_refuse_redirection", return_value=None),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
             patch.object(gpu_cli.gpu, "write_files", return_value=[]),
             patch.object(gpu_cli, "_clear_persisted_fallback"),
@@ -177,10 +184,14 @@ class TestInstallSafety(unittest.TestCase):
             load=[["modprobe", "nvidia_drm"]],
         )
         with patch.object(gpu_cli, "_integrated_mode", return_value=True):
-            args = argparse.Namespace(root=None, pmconfig=None)
+            args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
             with (
                 patch.object(gpu_cli, "_build_plan", return_value=plan),
-                patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+                patch.object(
+                    gpu_cli.pacman,
+                    "installed_versions",
+                    return_value=installed_list({"mesa"}),
+                ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),
@@ -279,7 +290,7 @@ class TestRootRedirection(unittest.TestCase):
             mode = modes.get(path, st.S_IFDIR | 0o755)
             return os.stat_result((mode, 0, 0, 0, owners.get(path, 0), 0, 0, 0, 0, 0))
 
-        args = argparse.Namespace(root=Path(root), pmconfig=None)
+        args = argparse.Namespace(root=Path(root), pmconfig=None, no_load=False)
         with (
             mounts(),
             patch.object(gpu_cli.os, "lstat", side_effect=lstat),
@@ -333,7 +344,7 @@ class TestRootRedirection(unittest.TestCase):
                 return os.stat_result((mode, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
             args = argparse.Namespace(
-                root=None, pmconfig=Path("/opt/mhwd/pacman-mhwd.conf")
+                root=None, pmconfig=Path("/opt/mhwd/pacman-mhwd.conf"), no_load=False
             )
             with (
                 self.subTest(mode=oct(directory)),
@@ -352,9 +363,11 @@ class TestRootRedirection(unittest.TestCase):
             link = Path(t) / "x"
             link.symlink_to("/usr")
             for args in (
-                argparse.Namespace(root=link, pmconfig=None),
-                argparse.Namespace(root=link / "..", pmconfig=None),
-                argparse.Namespace(root=None, pmconfig=link / "../etc/pacman.conf"),
+                argparse.Namespace(root=link, pmconfig=None, no_load=False),
+                argparse.Namespace(root=link / "..", pmconfig=None, no_load=False),
+                argparse.Namespace(
+                    root=None, pmconfig=link / "../etc/pacman.conf", no_load=False
+                ),
             ):
                 with self.subTest(args=args):
                     reason = gpu_cli._refuse_redirection(args)
@@ -363,7 +376,9 @@ class TestRootRedirection(unittest.TestCase):
     def test_removable_media_target_refused(self):
         stick = "/run/media/user/stick"
         with mounts(nosuid=(stick,)):
-            args = argparse.Namespace(root=Path(f"{stick}/root"), pmconfig=None)
+            args = argparse.Namespace(
+                root=Path(f"{stick}/root"), pmconfig=None, no_load=False
+            )
             self.assertIn("nosuid mount", gpu_cli._refuse_redirection(args))
 
     def test_only_offline_repository_config_accepted(self):
@@ -375,7 +390,7 @@ class TestRootRedirection(unittest.TestCase):
             "/run/media/user/stick/pacman.conf",
         ):
             with self.subTest(path=path), mounts():
-                args = argparse.Namespace(root=None, pmconfig=Path(path))
+                args = argparse.Namespace(root=None, pmconfig=Path(path), no_load=False)
                 reason = gpu_cli._refuse_redirection(args)
                 self.assertIn("only /opt/mhwd/pacman-mhwd.conf", reason)
 
@@ -386,7 +401,9 @@ class TestPrivilegedEntry(unittest.TestCase):
     ACTIONS = ("_install", "_build_plan", "_apply_mode", "_boot", "_remove")
 
     def _run(self, root_user: bool, **fields):
-        args = argparse.Namespace(json=False, argv=None, root=None, pmconfig=None)
+        args = argparse.Namespace(
+            json=False, argv=None, root=None, pmconfig=None, no_load=False
+        )
         vars(args).update(fields)
         with (
             patch.object(gpu_cli, "is_root", return_value=root_user),
@@ -444,7 +461,9 @@ class TestPamacSteps(unittest.TestCase):
         with (
             patch.object(gpu.os, "geteuid", return_value=0),
             patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
@@ -469,7 +488,9 @@ class TestPamacSteps(unittest.TestCase):
                 patch.object(gpu_cli, "LIVE_MARKER", marker),
                 patch.object(gpu_cli, "is_root", return_value=True),
                 patch.object(
-                    gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                    gpu_cli.pacman,
+                    "installed_versions",
+                    return_value=installed_list({"nvidia-utils"}),
                 ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli, "_run", return_value=True) as run,
@@ -484,7 +505,11 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=None, install=["mesa"])
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
@@ -498,7 +523,9 @@ class TestPamacSteps(unittest.TestCase):
     def test_free_install_refused_over_the_proprietary_driver(self):
         with (
             patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli.kernel_cli, "run_pamac") as pamac,
@@ -512,11 +539,16 @@ class TestPamacSteps(unittest.TestCase):
     def test_configure_without_branch_loads_no_nvidia(self):
         broadcom = PciDevice("0000:04:00.0", "14e4", "4311", 0x028000)
         with (
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA, broadcom]),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
-            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
-            patch.object(gpu_cli.gpu, "kernel_metapackages_in_step", return_value=[]),
+            patch.object(
+                gpu_cli.pacman, "repositories", return_value=repository_list(REPO)
+            ),
             patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
             patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
             patch.object(gpu_cli, "_clean_up_nvidia"),
@@ -533,7 +565,9 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=gpu.NvidiaChoice(branch="current"))
         with (
             patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
@@ -546,11 +580,16 @@ class TestPamacSteps(unittest.TestCase):
     def test_configure_reports_failed_rebuild(self):
         # The old initramfs still blacklists or loads what was cleared.
         with (
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL]),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
-            patch.object(gpu_cli.gpu, "repo_packages", return_value=REPO),
-            patch.object(gpu_cli.gpu, "kernel_metapackages_in_step", return_value=[]),
+            patch.object(
+                gpu_cli.pacman, "repositories", return_value=repository_list(REPO)
+            ),
             patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=CHIPS),
             patch.object(gpu_cli.gpu, "detect_virtualization", return_value=None),
             patch.object(gpu_cli, "_clean_up_nvidia", return_value=False),
@@ -561,7 +600,9 @@ class TestPamacSteps(unittest.TestCase):
     def test_configure_without_the_card_changes_nothing(self):
         with (
             patch.object(
-                gpu_cli.gpu, "installed_packages", return_value={"nvidia-utils"}
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL]),
             patch.object(gpu_cli, "_set_up") as set_up,
@@ -707,9 +748,13 @@ class TestPamacSteps(unittest.TestCase):
         ):
             commands = []
             with (
-                patch.object(gpu_cli.gpu, "installed_packages", return_value=installed),
+                patch.object(
+                    gpu_cli.pacman,
+                    "installed_versions",
+                    return_value=installed_list(installed),
+                ),
                 patch.object(gpu_cli.gpu, "scan_pci", return_value=[ADA]),
-                patch.object(gpu_cli, "_build_plan", return_value=plan),
+                patch.object(gpu_cli.gpu, "build_plan", return_value=plan),
                 patch.object(gpu_cli.gpu, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback"),
                 patch.object(gpu_cli, "_integrated_mode", return_value=False),
@@ -736,7 +781,11 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=None)
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
@@ -752,7 +801,11 @@ class TestPamacSteps(unittest.TestCase):
         plan = gpu.GpuPlan(nvidia=None, install=["broadcom-wl"])
         with (
             patch.object(gpu_cli, "is_root", return_value=False),
-            patch.object(gpu_cli.gpu, "installed_packages", return_value={"mesa"}),
+            patch.object(
+                gpu_cli.pacman,
+                "installed_versions",
+                return_value=installed_list({"mesa"}),
+            ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),

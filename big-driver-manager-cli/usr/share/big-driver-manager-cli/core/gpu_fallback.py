@@ -32,6 +32,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
+from core import pacman
 from core.gpu import (
     VENDOR_NVIDIA,
     PciDevice,
@@ -39,6 +40,7 @@ from core.gpu import (
     remove_files,
     write_atomically,
 )
+from core.subprocess_env import CommandError
 
 MARKER = Path("/run/big-driver-manager/nvidia-fallback")
 NVIDIA_MODULES = ("nvidia_drm", "nvidia_uvm", "nvidia_modeset", "nvidia")
@@ -408,23 +410,9 @@ def nvidia_firmware_missing(libraries: Path = LIBRARIES) -> bool:
     if not found:
         return False
     try:
-        owner = subprocess.run(
-            ["pacman", "-Qqo", str(found[-1])],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        ).stdout.strip()
-        if not owner:
-            return False
-        files = subprocess.run(
-            ["pacman", "-Qlq", owner],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        ).stdout.splitlines()
-    except (OSError, subprocess.TimeoutExpired):
+        owner = pacman.file_owner(found[-1])
+        files = pacman.package_files(owner) if owner else []
+    except CommandError:
         return False
     return any(
         "/lib/firmware/nvidia/" in f and not f.endswith("/") and not Path(f).exists()

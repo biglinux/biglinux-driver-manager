@@ -22,7 +22,7 @@ import signal
 import subprocess
 import sys
 
-from core import gpu, term
+from core import gpu, pacman, term
 from core.i18n import _
 from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
@@ -33,6 +33,7 @@ from core.privileged import (
     is_root,
     validate_packages,
 )
+from core.subprocess_env import CommandError
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -194,11 +195,15 @@ def run_pamac(arguments: list[str]) -> int:
 # --------------------------------------------------------------------------
 
 
-def pamac_failed(before: set[str], unchanged: str) -> None:
+def pamac_failed(before: dict[str, str], unchanged: str) -> None:
     """Pamac also fails when a package's own script or a hook does, with the
     packages already changed: only an untouched system says *unchanged*."""
-    after = gpu.installed_packages()
-    if after and after != before:
+    try:
+        changed = pacman.installed_versions() != before
+    except CommandError as error:
+        print_error(str(error))
+        changed = False
+    if changed:
         print_error(_("Pamac installed or removed packages, but a later step failed."))
     else:
         print_error(unchanged)
@@ -465,7 +470,7 @@ def _install(args: argparse.Namespace) -> int:
             print("  " + line)
         return EXIT_FAILED
 
-    installed = gpu.installed_packages()
+    installed = pacman.installed_versions()
     packages = [p for p in dict.fromkeys(plan.packages) if p not in installed]
     if not packages and plan.warning:
         print(term.warn(plan.warning))
@@ -549,7 +554,7 @@ def _remove(args: argparse.Namespace) -> int:
         return EXIT_FAILED
 
     # A kernel installed as a dependency of a module would go as an orphan.
-    before = gpu.installed_packages()
+    before = pacman.installed_versions()
     code = run_pamac(["remove", "--no-orphans", *packages])
     print()
     if code != 0:
