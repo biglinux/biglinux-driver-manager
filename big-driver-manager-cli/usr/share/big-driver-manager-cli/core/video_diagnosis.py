@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import os
+import platform
 import subprocess
 from pathlib import Path
 
 from core import gpu_fallback, nvidia_modeset, pacman, safe_video
 from core.i18n import N_, _
+from core.kernel_packages import MODULES_DIR
 from core.pci import PciDevice, nvidia_gpus
 from core.subprocess_env import CommandError
 
@@ -19,11 +21,16 @@ FIRMWARE_FRAMEBUFFERS = frozenset(
 )
 
 
-def nvidia_versions(libraries: Path = LIBRARIES) -> tuple[str | None, str | None]:
+def nvidia_versions(
+    libraries: Path = LIBRARIES, modules: Path = MODULES_DIR
+) -> tuple[str | None, str | None]:
     """The version of the NVIDIA kernel module modprobe would load, not the
     loaded one a package update replaces at the restart, and the NVIDIA
     userspace's, from libnvidia-glcore's name. None for one that is not
-    there. OSError or TimeoutExpired when modinfo cannot tell."""
+    there. OSError or TimeoutExpired when modinfo cannot tell, as after an
+    update that replaced the running kernel: its modules are gone until the
+    restart, whatever the next boot finds."""
+    modules.joinpath(platform.release(), "modules.dep").stat()
     result = subprocess.run(
         ["modinfo", "-F", "version", "nvidia"],
         capture_output=True,

@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import platform
 import stat
 import subprocess
 import unittest
@@ -1998,16 +1999,22 @@ class TestFallback(unittest.TestCase):
                 self.assertEqual(verify.call_count, verified)
 
     def test_nvidia_versions_from_module_and_library(self):
-
         modinfo = subprocess.CompletedProcess([], 0, stdout="620.70.06\n")
         with (
             TemporaryDirectory() as t,
-            patch("core.gpu_fallback.subprocess.run", return_value=modinfo),
+            patch("core.video_diagnosis.subprocess.run", return_value=modinfo),
         ):
-            libraries = Path(t)
+            libraries, modules = Path(t) / "lib", Path(t) / "modules"
+            libraries.mkdir()
             (libraries / "libnvidia-glcore.so.580.196.07").touch()
+            # The update that replaced the running kernel took its modules.
+            with self.assertRaises(FileNotFoundError):
+                video_diagnosis.nvidia_versions(libraries, modules)
+            index = modules / platform.release() / "modules.dep"
+            index.parent.mkdir(parents=True)
+            index.touch()
             self.assertEqual(
-                video_diagnosis.nvidia_versions(libraries),
+                video_diagnosis.nvidia_versions(libraries, modules),
                 ("620.70.06", "580.196.07"),
             )
 
