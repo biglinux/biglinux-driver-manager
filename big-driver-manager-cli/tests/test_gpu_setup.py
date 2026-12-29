@@ -516,7 +516,7 @@ class TestBoot(unittest.TestCase):
             self.assertTrue(owed.exists())
         self.assertNotIn(["mkinitcpio", "-P"], [c.args[0] for c in run.call_args_list])
 
-    def test_boot_keeps_nvidia_beside_an_unsupported_card(self):
+    def test_boot_keeps_nvidia_beside_old_card(self):
         """An old card the installed branch does not drive stays without a
         driver on every boot; only the branch's own cards count as failed."""
         chips = {
@@ -562,7 +562,7 @@ class TestBoot(unittest.TestCase):
                 gpu_setup.boot()
                 self.assertEqual(fall_back.called, falls_back)
 
-    def test_boot_checks_the_installed_driver_unless_integrated(self):
+    def test_boot_checks_driver_unless_integrated(self):
         driverless = [
             INTEL,
             PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None),
@@ -642,7 +642,7 @@ class TestBoot(unittest.TestCase):
 
 
 class TestKernelCheck(unittest.TestCase):
-    def test_check_names_only_what_a_kernel_still_lacks(self):
+    def test_check_names_what_kernel_lacks(self):
         plan = gpu_plan.GpuPlan(
             nvidia=nvidia_branches.NvidiaChoice(
                 "current", open_module=True, open_capable=True
@@ -699,7 +699,7 @@ class TestKernelCheck(unittest.TestCase):
                         gpu_plan.kernel_packages_missing(plan, installed), missing
                     )
 
-    def test_check_wants_the_module_an_older_card_runs(self):
+    def test_check_wants_older_card_module(self):
         """The open module, prebuilt or built by DKMS, does not drive Pascal."""
         pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
         chips = {
@@ -726,7 +726,7 @@ class TestKernelCheck(unittest.TestCase):
                     gpu_plan.kernel_packages_missing(plan, installed), missing
                 )
 
-    def test_check_is_silent_without_the_proprietary_driver(self):
+    def test_check_silent_without_nvidia_driver(self):
         with (
             patch.object(
                 pacman,

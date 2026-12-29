@@ -11,7 +11,7 @@ from gpu_fakes import ADA, HYBRID, with_display_managers
 
 
 class TestModes(unittest.TestCase):
-    def test_nvidia_mode_writes_xorg_and_greeter_hooks_for_installed_dms(self):
+    def test_nvidia_mode_hooks_installed_display_managers(self):
         with TemporaryDirectory() as t:
             root = Path(t)
             with_display_managers(root, "lightdm")
@@ -24,7 +24,7 @@ class TestModes(unittest.TestCase):
             self.assertTrue(change.needs_initramfs)
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
 
-    def test_display_manager_found_through_a_link_in_the_target(self):
+    def test_display_manager_link_followed_in_target(self):
         """Guards: regression: an absolute link on the way to the marker was
         followed into the running system."""
         with TemporaryDirectory() as t:
@@ -35,7 +35,7 @@ class TestModes(unittest.TestCase):
             change = gpu_mode.apply_mode("nvidia", HYBRID, root)
             self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
 
-    def test_links_resolve_inside_the_target_to_the_end(self):
+    def test_links_resolve_inside_the_target(self):
         """Guards: regression: a marker, the mode file or LightDM's folder as
         an absolute link were read through the running system."""
         with TemporaryDirectory() as t:
@@ -59,7 +59,7 @@ class TestModes(unittest.TestCase):
             (root / gpu_mode.MODE_FILE).symlink_to("/srv/mode")
             self.assertEqual(gpu_mode.read_mode(root), "hybrid")
 
-    def test_marker_in_a_link_loop_is_absent(self):
+    def test_marker_in_link_loop_is_absent(self):
         with TemporaryDirectory() as t:
             root = Path(t)
             (root / "usr/bin").mkdir(parents=True)
@@ -91,7 +91,7 @@ class TestModes(unittest.TestCase):
             gpu_mode.apply_mode("integrated", HYBRID, root)
             self.assertEqual(gpu_mode.read_mode(root), "integrated")
 
-    def test_lightdm_conf_overriding_the_mode_is_reported(self):
+    def test_lightdm_override_of_mode_is_reported(self):
         # LightDM reads lightdm.conf after lightdm.conf.d: its script wins.
         for conf, reported in (
             ("[Seat:*]\ndisplay-setup-script=/usr/bin/x\n", True),
@@ -126,7 +126,7 @@ class TestModes(unittest.TestCase):
             self.assertEqual(gpu_mode.read_mode(root), "hybrid")
             self.assertIn("switcheroo-control.service", change.services)
 
-    def test_integrated_blacklists_and_blocks_every_nvidia_module(self):
+    def test_integrated_blocks_every_nvidia_module(self):
         with TemporaryDirectory() as t:
             root = Path(t)
             change = gpu_mode.apply_mode("integrated", HYBRID, root)
@@ -149,7 +149,7 @@ class TestModes(unittest.TestCase):
         with TemporaryDirectory() as t, self.assertRaises(gpu_mode.GpuModeError):
             gpu_mode.apply_mode("turbo", HYBRID, Path(t))
 
-    def test_reads_and_replaces_biglinux_gpu_manager_mode(self):
+    def test_replaces_biglinux_gpu_manager_mode(self):
         with TemporaryDirectory() as t:
             root = Path(t)
             legacy = root / gpu_mode.LEGACY_MODE_FILE

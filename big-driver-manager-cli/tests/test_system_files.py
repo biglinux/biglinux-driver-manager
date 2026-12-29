@@ -64,7 +64,7 @@ class TestWrite(unittest.TestCase):
             self.assertTrue(alive.exists())
             self.assertTrue(other.exists())
 
-    def test_link_to_the_same_text_is_replaced(self):
+    def test_link_to_same_text_is_replaced(self):
         """Guards: regression: a link whose target in the running system held
         the same text was kept, though inside the root it reads another file."""
         cases = (

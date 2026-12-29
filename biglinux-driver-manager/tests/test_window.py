@@ -24,7 +24,7 @@ from ui import window
 
 
 class TestLayout(WindowTest):
-    def test_the_sidebar_collapses_in_a_narrow_window(self):
+    def test_sidebar_collapses_in_narrow_window(self):
         for width, collapsed in ((1280, False), (680, True), (540, True)):
             with self.subTest(width):
                 win = self.open(width=width)
@@ -60,7 +60,7 @@ class TestLayout(WindowTest):
 
 
 class TestDetectionShown(WindowTest):
-    def test_each_entry_goes_to_the_page_of_its_category(self):
+    def test_entries_reach_their_category_page(self):
         entries = {
             "wifi": make_item("rtl8xxxu", installed=True),
             "bluetooth": make_item(
@@ -83,7 +83,7 @@ class TestDetectionShown(WindowTest):
                     [f"Remove {entries[page].package}"] if page in entries else [],
                 )
 
-    def test_printers_on_the_network_are_added_later(self):
+    def test_network_printers_are_added_later(self):
         brother = make_item("brother-hl1210w", PeripheralEntry)
         searching = threading.Event()
 
@@ -99,7 +99,7 @@ class TestDetectionShown(WindowTest):
             until(lambda: buttons(self.page(), "Install"))
         self.assert_not_shown("Searching for printers on the network")
 
-    def test_a_search_a_refresh_replaced_is_dropped(self):
+    def test_replaced_search_is_dropped(self):
         self.open("printer")
         with patch.object(window, "match_network_printers") as matched:
             self.win._show_network_printers(make_detection(), [])
@@ -142,7 +142,7 @@ class TestDetectionFailure(WindowTest):
         self.detected(2)
         self.assertEqual([page for page in self.PAGES if self.failed(page)], [])
 
-    def test_a_refresh_asked_for_meanwhile_runs_after(self):
+    def test_refresh_during_detection_runs_after(self):
         self.open()
         running = threading.Event()
         detected = self._detect
@@ -163,7 +163,7 @@ class TestDetectionFailure(WindowTest):
 class TestFocus(WindowTest):
     OFFERED = make_kernel("linux619", "6.19.1-1", installed=False)
 
-    def test_a_refresh_keeps_it_on_the_page(self):
+    def test_refresh_keeps_focus_on_page(self):
         for found in (None, RuntimeError("boom")):
             self.open("kernel", kernels=[make_kernel("linux612"), self.OFFERED])
             self.button("Install").grab_focus()
@@ -177,7 +177,7 @@ class TestFocus(WindowTest):
                 self.assertTrue(focus.is_ancestor(self.page()))
                 self.assertNotIsInstance(focus, Gtk.ScrolledWindow)
 
-    def test_a_refresh_leaves_it_where_the_person_went(self):
+    def test_refresh_respects_a_moved_focus(self):
         self.open("kernel", kernels=[make_kernel("linux612"), self.OFFERED])
         self.button("Install").grab_focus()
         self.win.refresh()
@@ -185,7 +185,7 @@ class TestFocus(WindowTest):
         self.detected(2)
         self.assertIs(self.win.get_focus(), self.win._sidebar_buttons["home"])
 
-    def test_the_wait_for_a_plan_gives_it_back(self):
+    def test_wait_for_plan_returns_focus(self):
         # The wait makes the button insensitive, which takes its focus away.
         self.open("kernel", kernels=[make_kernel("linux612"), self.OFFERED])
         for moved in (False, True):
@@ -217,7 +217,7 @@ class TestInstallRequest(WindowTest):
         settle()
         return " ".join(texts(self.dialog()))
 
-    def test_waits_for_the_first_detection_in_order(self):
+    def test_requests_wait_for_first_detection(self):
         self.found = make_detection(database=self.DATABASE)
         self.build()
         for package in ("broadcom-wl", "rtl8821ce", "broadcom-wl"):
@@ -242,7 +242,7 @@ class TestInstallRequest(WindowTest):
         self.answer("Close")
         self.assertIn("Install rtl8821ce?", self.question())
 
-    def test_waits_for_a_plan_and_its_dialog(self):
+    def test_request_waits_for_open_plan(self):
         self.open("kernel", database=self.DATABASE)
         planned, page = threading.Event(), self.win._kernel
         page.plan_in_background(
@@ -259,13 +259,13 @@ class TestInstallRequest(WindowTest):
         self.answer("OK")
         self.assertIn("Install broadcom-wl?", self.question())
 
-    def test_looks_again_for_a_device_just_plugged_in(self):
+    def test_looks_again_for_new_device(self):
         self.open()
         with self.assertLogs(level="WARNING"):
             self.win.request_install("broadcom-wl")
         self.detected(2)
 
-    def test_a_package_not_found_is_named(self):
+    def test_unknown_package_is_named(self):
         for failed_pages, said in (
             (set(), "no-such-driver is not among the drivers"),
             # It may well be offered: detection did not end.
@@ -276,7 +276,7 @@ class TestInstallRequest(WindowTest):
                 self.win.request_install("no-such-driver")
                 self.assertIn(said, self.question())
 
-    def test_an_installed_driver_is_said_to_be(self):
+    def test_installed_driver_is_reported(self):
         self.open(database=make_database(make_item("broadcom-wl", installed=True)))
         self.win.request_install("broadcom-wl")
         self.assertIn("broadcom-wl is already installed.", self.question())

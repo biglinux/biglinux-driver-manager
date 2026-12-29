@@ -59,7 +59,7 @@ class TestScan(FakeSys):
     def test_absent_buses_have_no_devices(self):
         self.assertEqual(devices.scan_devices(self.sys), [])
 
-    def test_a_generic_claim_is_not_a_driver(self):
+    def test_generic_claim_counts_as_driverless(self):
         for driver in ("usbfs", "usbhid"):
             with self.subTest(driver):
                 self.usb(f"1-{driver}", "1234:5678", driver)
@@ -120,7 +120,7 @@ class TestWiredLinks(FakeSys):
 
 
 class TestCommands(unittest.TestCase):
-    def test_missing_firmware_is_named_by_its_file(self):
+    def test_missing_firmware_named_by_file(self):
         log = (
             "[    1.234] r8169 0000:01:00.0: Direct firmware load for "
             "rtl_nic/rtl8125a-3.fw failed with error -2\n"

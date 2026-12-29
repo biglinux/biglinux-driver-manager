@@ -99,7 +99,7 @@ class TestBranchSwitching(unittest.TestCase):
             ),
         )
 
-    def test_other_module_flavour_of_the_same_branch_is_replaced(self):
+    def test_other_module_flavor_is_replaced(self):
         plan = self._plan(
             "current",
             ["nvidia-utils", "linux-big-nvidia-open", "linux-xanmod-nvidia-open"],
@@ -110,7 +110,7 @@ class TestBranchSwitching(unittest.TestCase):
             (["linux-big-nvidia", "linux-xanmod-nvidia"], set()),
         )
 
-    def test_nothing_replaced_when_already_right_or_on_free_drivers(self):
+    def test_right_or_free_driver_is_kept(self):
         plan = self._plan()
         self.assertEqual(
             gpu_plan.packages_to_replace(plan, set(plan.install), self.KERNELS),
@@ -232,7 +232,7 @@ class TestBranchSwitching(unittest.TestCase):
         configure.assert_not_called()
         self.assertIn("cuda", error.call_args.args[0])
 
-    def test_live_nouveau_plan_takes_the_card_with_modesetting(self):
+    def test_live_nouveau_takes_card_with_modesetting(self):
         """A live boot with nouveau.modeset=0 (the proprietary entry) left
         nouveau loaded without a card: the plan that keeps it must bind it,
         with modesetting, before the display manager starts."""
@@ -278,7 +278,7 @@ class TestBranchSwitching(unittest.TestCase):
                 self.assertEqual(code, expected)
                 self.assertEqual(commands[-1], ["modprobe", "nouveau", "modeset=1"])
 
-    def test_no_load_changes_packages_and_files_only(self):
+    def test_no_load_changes_only_the_disk(self):
         """Inside a chroot of another system (biglinux-grub-restore), / is
         that system, while modprobe would reach the rescue system's kernel."""
         with (
@@ -392,7 +392,7 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertIn("nvidia-utils", error.call_args.args[0])
         fall_back.assert_called_once()
 
-    def test_no_swap_when_the_new_driver_is_not_available(self):
+    def test_unavailable_driver_stops_the_swap(self):
         plan = self._plan()
         plan.unavailable = ["linux-xanmod-nvidia-580xx"]
         code, commands = self._install(plan, {"nvidia-utils"}, [])

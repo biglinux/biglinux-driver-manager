@@ -66,7 +66,7 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(found.running_kernel, "linux612")
         self.assertEqual(found.mesa_variant["id"], "stable")
 
-    def test_a_failed_step_costs_only_its_pages(self):
+    def test_failed_step_costs_its_pages(self):
         for step, pages in (
             ("_kernels", {"kernel", "installed"}),
             ("graphics_cards", {"video"}),
@@ -78,7 +78,7 @@ class TestDetection(unittest.TestCase):
                 self.assertEqual(found.failed_pages, pages)
                 self.assertTrue(found.database.modules[0].detected)
 
-    def test_unread_repositories_leave_what_they_offer_unknown(self):
+    def test_unread_repositories_leave_offers_unknown(self):
         partly = package_lists(offered=["rtl8821cu"], errors=["error: extra.db"])
         unread = package_lists()
         unread.repositories = MagicMock(side_effect=CommandError("no database"))
@@ -88,7 +88,7 @@ class TestDetection(unittest.TestCase):
             self.assertIsNone(found.database.modules[0].in_repo)
             self.assertEqual(found.failed_pages, set())
 
-    def test_without_devices_or_packages_no_page_has_an_answer(self):
+    def test_no_answer_without_devices_or_packages(self):
         unread = package_lists()
         unread.installed = MagicMock(side_effect=CommandError("unread"))
         with self.assertRaises(CommandError):

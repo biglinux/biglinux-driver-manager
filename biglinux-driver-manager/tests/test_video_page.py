@@ -31,7 +31,7 @@ class VideoTest(WindowTest):
 
 
 class TestCards(VideoTest):
-    def test_each_card_names_the_driver_it_uses(self):
+    def test_cards_name_their_drivers(self):
         self.open_with(cards=[AMD, NVIDIA, UNDRIVEN])
         self.assert_shown(
             "AMD Radeon 780M: Mesa driver\n"
@@ -39,7 +39,7 @@ class TestCards(VideoTest):
             "NVIDIA RTX A2000: No driver in use"
         )
 
-    def test_nvidia_is_offered_only_to_a_supported_card(self):
+    def test_nvidia_offered_to_supported_cards(self):
         for compatible in (True, False):
             driver = VideoDriver(
                 "video-nvidia", branch="current", compatible=compatible
@@ -56,7 +56,7 @@ class TestCards(VideoTest):
                     not compatible,
                 )
 
-    def test_the_proprietary_driver_comes_with_a_note_about_mesa(self):
+    def test_proprietary_driver_explains_mesa(self):
         for installed, noted in (
             ({"nvidia-580xx-utils": "580.126.18-1"}, True),
             ({"mesa": "26.1-1"}, False),
@@ -82,7 +82,7 @@ class TestPurposes(VideoTest):
         ]
         return said[0] if said else None
 
-    def test_what_show_all_adds_is_not_missing(self):
+    def test_extra_packages_count_as_optional(self):
         # With the proprietary driver this computer does not use vulkan-nouveau.
         installed = {"nvidia-utils": "1", "lib32-mesa": "1"}
         for show_all in (False, True):
@@ -95,7 +95,7 @@ class TestPurposes(VideoTest):
                     self.state(self.GAMING), "All recommended packages installed"
                 )
 
-    def test_a_package_not_installed_shows_in_its_card(self):
+    def test_missing_package_shown_in_card(self):
         self.open_with(installed={"mesa": "1"})
         self.assertEqual(self.state(self.GAMING), "Some packages not installed")
 
@@ -115,7 +115,7 @@ class TestPurposes(VideoTest):
                 self.assertEqual(self.asked, [asked_for])
                 self.assertFalse(self.restart_recommended())
 
-    def test_what_no_repository_has_cannot_be_clicked(self):
+    def test_unavailable_variant_cannot_be_clicked(self):
         self.open_with(offered={"vulkan-radeon"})
         unavailable = buttons(self.page(), "Unavailable")
         self.assertTrue(unavailable)
@@ -125,7 +125,7 @@ class TestPurposes(VideoTest):
 class TestMesaSwitch(VideoTest):
     PLAN = MesaSwitchPlan("big", "mesa-big", install=["mesa-big", "lib32-mesa-big"])
 
-    def test_counts_once_the_variant_is_the_one_in_use(self):
+    def test_success_needs_the_variant_in_use(self):
         for installed, switched in (
             ({"mesa-big": "26.1-1"}, True),
             ({"mesa": "26.0-1"}, False),
@@ -186,7 +186,7 @@ class TestNvidiaDrivers(VideoTest):
             if isinstance(widget, Gtk.Button)
         ]
 
-    def test_each_branch_offers_what_it_can_do(self):
+    def test_branches_offer_their_actions(self):
         # The one that does not drive this card says so.
         legacy = ("Install", "Not compatible with your graphics card", False)
         for installed, offers in (
@@ -220,12 +220,12 @@ class TestNvidiaDrivers(VideoTest):
                 self.assertEqual(self.offers(), offers)
                 self.assert_shown(self.ONE_VERSION)
 
-    def test_only_the_recommended_branch_shows_at_first(self):
+    def test_recommended_branch_shown_first(self):
         self.open_with(cards=[NVIDIA], video_drivers=nvidia_drivers())
         self.assertEqual(self.offers(), [("Install", "Install NVIDIA driver", True)])
         self.assert_not_shown(self.ONE_VERSION)
 
-    def test_changes_name_the_drivers_and_go_to_the_core(self):
+    def test_changes_name_drivers_for_core(self):
         for installed, branch, label, action, question in (
             (
                 None,
@@ -273,7 +273,7 @@ class TestNvidiaDrivers(VideoTest):
                 self.assertEqual(change.call_args.kwargs["driver"].branch, branch)
                 self.assertTrue(self.restart_recommended())
 
-    def test_a_module_built_here_warns_under_secure_boot(self):
+    def test_local_module_warns_under_secure_boot(self):
         for secure_boot, kernel, warned in (
             (True, "linux-xanmod", True),
             (True, "linux-big", False),

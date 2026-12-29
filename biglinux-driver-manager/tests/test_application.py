@@ -67,7 +67,7 @@ class TestApplication(unittest.TestCase):
             raise failures[0]
         self.assertEqual(status, 0)
 
-    def test_the_window_opens_as_it_was_closed(self):
+    def test_window_opens_as_it_closed(self):
         self.settings.parent.mkdir()
         for maximized in (False, True):
             # A maximized window keeps the size to go back to.
@@ -96,7 +96,7 @@ class TestApplication(unittest.TestCase):
             {"window_width", "window_height", "window_maximized"},
         )
 
-    def test_a_damaged_file_starts_with_the_defaults(self):
+    def test_damaged_file_gives_the_defaults(self):
         self.settings.parent.mkdir()
         for damaged in ("{invalid json", '["window_width"]', ""):
             self.settings.write_text(damaged, encoding="utf-8")
@@ -104,7 +104,7 @@ class TestApplication(unittest.TestCase):
                 self.assertEqual(application._read_settings(), {})
                 self.assertIn("not read", log.output[0])
 
-    def test_a_directory_not_writable_costs_only_the_saving(self):
+    def test_unwritable_directory_only_skips_saving(self):
         """Guards: recovery: the program opens without its settings directory."""
         self.settings.parent.touch()
         with self.assertLogs(APP_NAME, "ERROR") as log:
@@ -152,7 +152,7 @@ class TestLauncher(unittest.TestCase):
         self.assertTrue((core_path.CORE_DIR / "core").is_dir())
         self.assertTrue(core_path.CORE_DIR.is_relative_to(PACKAGE.parent))
 
-    def test_it_runs_the_interface_of_its_tree(self):
+    def test_runs_the_interface_beside_it(self):
         with tempfile.TemporaryDirectory() as directory:
             launcher = Path(directory, "usr/bin/big-driver-manager")
             main = Path(directory, "usr/share/big-driver-manager/main.py")

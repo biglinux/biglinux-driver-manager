@@ -101,7 +101,7 @@ class TestRepairs(ProblemWindowTest):
         self.repair()
         self.assertEqual(self.asked, ("nvidia-failed", DRIVER))
 
-    def test_without_a_driver_it_leads_to_the_manager(self):
+    def test_missing_driver_leads_to_manager(self):
         for answer, said in (
             (None, "No NVIDIA driver supports this graphics card."),
             (OSError("no database"), "no database"),
@@ -141,7 +141,7 @@ class TestRepairs(ProblemWindowTest):
                 self.assertEqual(password in texts(self.win), button == REPAIR)
                 self.assertEqual(self.main_button(), button)
 
-    def test_a_repair_ends_with_the_offer_to_restart(self):
+    def test_repair_ends_offering_restart(self):
         self.open("nvidia-failed")
         self.repair()
         self.assertIn(
@@ -160,7 +160,7 @@ class TestRepairs(ProblemWindowTest):
         )
         self.assertTrue(buttons(self.win, "Restart now")[0].is_sensitive())
 
-    def test_a_failed_repair_can_be_tried_again(self):
+    def test_failed_repair_can_be_repeated(self):
         self.repaired = (False, "The mirrors did not answer")
         self.open("nvidia-failed")
         self.repair()
@@ -173,7 +173,7 @@ class TestRepairs(ProblemWindowTest):
 
 
 class TestWindow(ProblemWindowTest):
-    def test_what_it_cannot_repair_leads_to_the_manager(self):
+    def test_unrepairable_problem_leads_to_manager(self):
         for problem in video_diagnosis.PROBLEM_TEXT.keys() - video_problem.REPAIRABLE:
             with (
                 self.subTest(problem),
@@ -185,7 +185,7 @@ class TestWindow(ProblemWindowTest):
                 opened.assert_called_once_with(window)
                 self.assertFalse(window.get_visible())
 
-    def test_shown_until_the_person_says_not_to(self):
+    def test_shown_until_dismissed_for_good(self):
         self.open(MODESET_OFF)
         press(buttons(self.win, "Not now")[0])
         self.assertEqual(self.started(MODESET_OFF), 1)

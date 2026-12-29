@@ -35,7 +35,7 @@ class TestPrimeScripts(unittest.TestCase):
         (tmp / "providers").write_text(self.PROVIDERS)
         return bin_dir
 
-    def test_uses_provider_ids_not_names(self):
+    def test_providers_chosen_by_id(self):
         with TemporaryDirectory() as t:
             tmp = Path(t)
             env = dict(
@@ -59,7 +59,7 @@ class TestPrimeScripts(unittest.TestCase):
             subprocess.run(["sh", str(SHARE / "prime-xrandr.sh")], env=env, check=True)
             self.assertFalse((tmp / "xrandr.log").exists())
 
-    def test_lightdm_wrapper_chains_the_previous_setup_script(self):
+    def test_lightdm_wrapper_chains_previous_script(self):
         with TemporaryDirectory() as t:
             tmp = Path(t)
             conf_d = tmp / "lightdm/lightdm.conf.d"

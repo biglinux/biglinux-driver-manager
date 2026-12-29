@@ -199,7 +199,7 @@ class TestActions(unittest.TestCase):
                 for call in (plan, configured, clean_up, fall_back, shown):
                     call.assert_not_called()
 
-    def test_gpu_actions_that_change_the_system_elevate(self):
+    def test_changing_gpu_actions_elevate(self):
         args = argparse.Namespace(
             gpu_action="configure", argv=["gpu", "configure"], root=None, pmconfig=None
         )
@@ -210,7 +210,7 @@ class TestActions(unittest.TestCase):
             self.assertEqual(gpu_cli.run(args), 77)
         elevate.assert_called_once_with(["gpu", "configure"])
 
-    def test_fallback_shown_only_without_the_nvidia_driver(self):
+    def test_fallback_hidden_while_nvidia_works(self):
         info = {
             "mode": "hybrid",
             "nvidia_fallback": None,

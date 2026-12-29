@@ -10,7 +10,7 @@ from core import term
 
 
 class TestTerm(unittest.TestCase):
-    def test_work_goes_on_when_the_reader_is_gone(self):
+    def test_work_survives_a_gone_reader(self):
         """Guards: recovery: an interface that closed must not stop a set-up
         halfway through its system files."""
         read_end, write_end = os.pipe()
@@ -33,7 +33,7 @@ class TestTerm(unittest.TestCase):
         with patch.dict(term.os.environ, {"NO_COLOR": "", "TERM": "xterm"}):
             self.assertTrue(term.enabled(stream))
 
-    def test_width_ignores_escapes_and_counts_wide_characters(self):
+    def test_width_of_escapes_and_wide_characters(self):
         term.set_mode("always")
         self.assertEqual(term.width(term.bold("abc")), 3)
         self.assertEqual(term.width("内核"), 4)

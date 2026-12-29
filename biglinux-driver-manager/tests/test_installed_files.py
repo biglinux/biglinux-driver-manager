@@ -18,7 +18,7 @@ UNITS = PACKAGE / "usr/lib/systemd/user"
 
 
 class TestUnits(unittest.TestCase):
-    def test_the_check_counts_from_the_end_of_the_last(self):
+    def test_check_interval_starts_at_exit(self):
         """A run lasts as long as its dialogs: counted from its start, one left
         open for a day would be followed at once by the next."""
         timer = configparser.ConfigParser(strict=False)
@@ -28,7 +28,7 @@ class TestUnits(unittest.TestCase):
             dict(timer["Timer"]), {"OnStartupSec": "90", "OnUnitInactiveSec": "24h"}
         )
 
-    def test_the_check_runs_for_people_on_a_desktop(self):
+    def test_check_runs_in_desktop_sessions(self):
         link = UNITS / "timers.target.wants/big-driver-manager-check.timer"
         self.assertEqual(os.readlink(link), "../big-driver-manager-check.timer")
         # Never a login screen's account, only with a display.
@@ -69,7 +69,7 @@ class TestDeviceTable(unittest.TestCase):
             command, stdout=subprocess.PIPE, text=True, check=True
         ).stdout
 
-    def test_marks_what_a_driver_is_for_and_nothing_else(self):
+    def test_marks_only_devices_with_drivers(self):
         for device, mark in (
             ("usb:v0BDApC811:802.11ac NIC", "BIG_DRIVER_MANAGER=1\n"),
             ("usb:v1D6Bp0002:xHCI Host Controller", ""),
@@ -77,7 +77,7 @@ class TestDeviceTable(unittest.TestCase):
             with self.subTest(device):
                 self.assertEqual(self.hwdb("query", device), mark)
 
-    def test_has_every_usb_device_of_the_database(self):
+    def test_has_every_database_usb_device(self):
         database = driver_database.load()
         known = {i for module in database.modules for i in module.ids["usb"]}
         for entry in (*database.printers, *database.scanners):

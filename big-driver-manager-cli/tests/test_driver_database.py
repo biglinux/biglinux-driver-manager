@@ -33,14 +33,14 @@ class TestShippedDatabase(unittest.TestCase):
         for entries in vars(self.database).values():
             self.assertTrue(entries)
 
-    def test_every_entry_has_a_page_and_a_one_line_description(self):
+    def test_entries_have_page_and_short_description(self):
         for entry in self.database.entries():
             with self.subTest(entry=entry.name):
                 self.assertIn(entry.category, self.PAGES)
                 self.assertRegex(entry.description, r"^[^\t\n]+$")
                 self.assertRegex(entry.package, r"^\S+$")
 
-    def test_ids_are_written_as_the_kernel_does(self):
+    def test_ids_use_the_kernel_format(self):
         device = "[0-9a-f]{4}:[0-9a-f]{4}"
         for module in self.database.modules:
             ids = [i for on_bus in module.ids.values() for i in on_bus]
@@ -194,7 +194,7 @@ class TestMatching(unittest.TestCase):
                 self.assertEqual([m.installed for m in database.modules], [False, True])
                 self.assertEqual([m.in_repo for m in database.modules], known)
 
-    def test_a_module_is_found_by_the_ids_of_its_bus(self):
+    def test_module_found_by_bus_ids(self):
         database = mark(
             DriverDatabase(modules=[module("a", "0bda:8178"), module("b", "0bda:1")]),
             [Device("usb", "0bda:8178"), Device("pci", "0bda:1")],
@@ -205,7 +205,7 @@ class TestMatching(unittest.TestCase):
         self.assertEqual(found.device_driver, "")
         self.assertFalse(absent.detected)
 
-    def test_working_device_does_not_hide_one_without_driver(self):
+    def test_driverless_device_beside_working_one(self):
         works = Device("usb", "0bda:8153", "r8152")
         idle = Device("usb", "0bda:8179")
         for present, driver, name in (
@@ -220,14 +220,14 @@ class TestMatching(unittest.TestCase):
                 self.assertEqual(entry.device_driver, driver)
                 self.assertEqual(entry.detected_device_name, name)
 
-    def test_firmware_is_found_by_the_file_the_kernel_missed(self):
+    def test_firmware_found_by_missing_file(self):
         database = mark(
             DriverDatabase(firmware=[firmware("a"), firmware("b")]),
             missing_firmware={"/usr/lib/firmware/a.fw"},
         )
         self.assertEqual([f.detected for f in database.firmware], [True, False])
 
-    def test_a_brand_is_suggested_only_for_its_printers(self):
+    def test_brand_suggested_for_its_printers(self):
         table = {
             "printer": (frozenset({"printer"}), (True, None), (True, "name of 04f9:2")),
             "label maker": (frozenset(), (False, None), (True, "name of 04f9:2")),
@@ -272,7 +272,7 @@ class TestSuggestions(unittest.TestCase):
             [("0BDA:C811", "name of 0bda:c811", "exact")],
         )
 
-    def test_none_for_what_works_or_was_served(self):
+    def test_working_or_served_device_gets_none(self):
         for name, device, installed in (
             ("driven by the kernel", Device("usb", "0bda:c811", "rtw88"), ()),
             ("served by another package", self.IDLE, {"generic"}),
@@ -282,7 +282,7 @@ class TestSuggestions(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.suggested(device, installed=installed), [])
 
-    def test_an_all_in_one_needs_a_driver_for_each_use(self):
+    def test_all_in_one_needs_both_drivers(self):
         # The kernel's usblp drives the printer's port, not the printer.
         device = Device("usb", "04f9:2", "usblp")
         name = "name of 04f9:2"

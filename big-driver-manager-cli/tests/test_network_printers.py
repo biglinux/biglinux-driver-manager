@@ -26,7 +26,7 @@ def packages(*names: str) -> DriverDatabase:
 
 
 class TestNetworkPrinters(unittest.TestCase):
-    def test_a_printer_counts_once_by_the_answer_with_its_model(self):
+    def test_printer_counted_once_by_model(self):
         answers = {
             "_ipp._tcp": '=;eth0;IPv4;HP;_ipp._tcp;local;h.local;10.0.0.5;631;""\n',
             "_printer._tcp": "=;eth0;IPv4;HP;_printer._tcp;local;h.local;10.0.0.5;515;"
@@ -50,7 +50,7 @@ class TestNetworkPrinters(unittest.TestCase):
         match_network_printers(db, found)
         self.assertEqual(db.printers[0].detected_device_name, "HL-1210W (192.168.1.5)")
 
-    def test_only_the_driver_of_its_model_names_a_network_printer(self):
+    def test_network_printer_named_by_model_driver(self):
         db = packages("brother-mfc-l2700dw", "brother-hl1210w", "brother-hll1210")
         found = [
             NetworkPrinter("Brother", "HL-1210W series", "10.0.0.5"),

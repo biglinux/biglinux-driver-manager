@@ -102,7 +102,7 @@ PRESENT = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime"}
 
 
 class TestCompiledModule(unittest.TestCase):
-    def test_one_kernel_without_the_module_compiles_it(self):
+    def test_kernel_without_module_compiles_it(self):
         repositories = {"linux-big-nvidia-580xx", "linux612-nvidia-580xx-open"}
         for kernels, compiled in (
             (["linux-big"], False),

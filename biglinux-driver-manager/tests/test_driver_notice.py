@@ -57,7 +57,7 @@ class TestWindow(unittest.TestCase):
             self.assertIn(text, said)
         self.assertEqual(window.get_focus().get_label(), "Open Driver Manager")
 
-    def test_leads_to_the_driver_or_to_the_list(self):
+    def test_leads_to_driver_or_list(self):
         for found, arguments in (
             ((ADAPTER,), ["--install", "rtl8821cu-dkms-git"]),
             ((ADAPTER, FIRMWARE), []),
@@ -74,7 +74,7 @@ class TestWindow(unittest.TestCase):
                 self.assertEqual(command[program + 1 :], arguments)
                 self.assertFalse(window.get_visible())
 
-    def test_a_manager_that_does_not_start_is_told_to_the_journal(self):
+    def test_failed_start_reaches_the_journal(self):
         with (
             patch.object(launch.subprocess, "run", side_effect=OSError("no bus")),
             patch("sys.stderr") as journal,
@@ -82,7 +82,7 @@ class TestWindow(unittest.TestCase):
             press(buttons(self.open(ADAPTER), "Open Driver Manager")[0])
         self.assertIn("no bus", str(journal.write.call_args_list))
 
-    def test_only_who_asked_is_not_told_again(self):
+    def test_checkbox_silences_the_devices(self):
         press(buttons(self.open(ADAPTER, FIRMWARE), "Close")[0])
         self.assertEqual(read_ignored(self.ignored), [])
         window = self.open(ADAPTER, FIRMWARE)
@@ -141,7 +141,7 @@ class TestScript(unittest.TestCase):
         [_app, found, _ignored_file] = window.call_args[0]
         return [suggestion.entry.package for suggestion in found]
 
-    def test_the_whole_computer_or_the_device_plugged_in(self):
+    def test_whole_computer_or_plugged_device(self):
         # udev names a device in lowercase.
         self.assertEqual(self.offered("04f9:0216"), ["brprint", "brscan"])
         self.shown_file.unlink()
@@ -149,14 +149,14 @@ class TestScript(unittest.TestCase):
             self.offered(), ["rtl8821cu", "brprint", "brscan", "b43-firmware"]
         )
 
-    def test_silent_about_what_has_a_driver_or_was_ignored(self):
+    def test_silent_about_driven_or_ignored(self):
         self.installed = {"brprint": "1-1"}
         add_ignored(self.ignored, "0bda:C811", "fw:b43-firmware")
         self.assertEqual(self.offered("0bda:c811"), [])
         self.assertFalse(self.shown_file.exists())
         self.assertEqual(self.offered(), ["brscan"])
 
-    def test_the_check_after_a_login_does_not_repeat_within_the_hour(self):
+    def test_login_check_runs_once_an_hour(self):
         self.assertTrue(self.offered("0bda:c811"))
         self.assertEqual(self.offered(), [])
         self.assertTrue(self.offered("0bda:c811"))

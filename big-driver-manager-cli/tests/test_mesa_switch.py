@@ -38,7 +38,7 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(plan.install, ["mesa-tkg-stable", "lib32-mesa-tkg-stable"])
         self.assertEqual(plan.skipped, [])
 
-    def test_missing_lib32_is_skipped_without_32_bit_mesa(self):
+    def test_missing_lib32_skipped_without_lib32_mesa(self):
         plan = plan_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"})
         self.assertEqual(plan.install, ["mesa-tkg-stable"])
         self.assertEqual(plan.skipped, ["lib32-mesa-tkg-stable"])
@@ -55,7 +55,7 @@ class TestPlan(unittest.TestCase):
         # The kernel's meta package is no Mesa package to take back.
         self.assertNotIn("linux", plan.install)
 
-    def test_tkg_replaces_big_packages_on_its_own(self):
+    def test_tkg_replaces_big_packages(self):
         tkg = mesa_variants.find("tkg-stable")
         big = mesa_variants.find("big")
         plan = plan_switch(tkg, set(big["packages"]), set(tkg["packages"]))
@@ -69,7 +69,7 @@ class TestPlan(unittest.TestCase):
         plan = plan_switch(TKG, INSTALLED, set())
         self.assertEqual(plan.install, ["mesa-tkg-stable", "lib32-mesa-tkg-stable"])
 
-    def test_big_without_multilib_skips_the_32_bit_package(self):
+    def test_big_without_multilib_skips_lib32(self):
         big = mesa_variants.find("big")
         plan = plan_switch(big, WITHOUT_LIB32, {"mesa-big"})
         # Every split package: the 64-bit ones go to Pamac, the 32-bit ones
@@ -93,7 +93,7 @@ class TestDriversJson(unittest.TestCase):
                 marked = mesa_variants.with_active(installed)
                 self.assertEqual([d["id"] for d in marked if d["active"]], [active])
 
-    def test_tkg_variants_bring_their_32_bit_package(self):
+    def test_tkg_variants_bring_their_lib32(self):
         drivers = {d["id"]: d for d in mesa_variants.variants()}
         for variant in ("tkg-stable", "tkg-git"):
             with self.subTest(variant=variant):
@@ -118,7 +118,7 @@ class TestDriversJson(unittest.TestCase):
         expected = parts + ["lib32-" + p for p in parts]
         self.assertEqual(sorted(drivers["big"]["packages"]), sorted(expected))
 
-    def test_every_variant_conflicts_with_the_32_bit_packages_of_the_others(self):
+    def test_variants_conflict_with_other_lib32(self):
         drivers = {d["id"]: d for d in mesa_variants.variants()}
         for variant, driver in drivers.items():
             for other, other_driver in drivers.items():
@@ -134,7 +134,7 @@ class TestDriversJson(unittest.TestCase):
                         with self.subTest(variant=variant, package=package):
                             self.assertIn(package, driver["conflicts"])
 
-    def test_tools_are_not_conflicts(self):
+    def test_variants_keep_mesa_utils(self):
         # mesa-utils (glxinfo) works with every variant; removing it took
         # its dependents with it.
         for driver in mesa_variants.variants():

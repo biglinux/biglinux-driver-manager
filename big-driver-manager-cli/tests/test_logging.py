@@ -7,7 +7,7 @@ from core import logging_config
 
 
 class TestLogging(unittest.TestCase):
-    def test_without_a_log_file_the_console_still_logs(self):
+    def test_console_logs_without_a_file(self):
         with TemporaryDirectory() as directory:
             taken = Path(directory) / "logs"
             taken.touch()

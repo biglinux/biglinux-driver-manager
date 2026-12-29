@@ -292,7 +292,7 @@ class TestInstall(unittest.TestCase):
                 self.assertEqual(code, 0)
                 pamac_run.assert_called_once_with(["install", *packages])
 
-    def test_kernel_metapackages_keep_the_big_kernel_rules(self):
+    def test_metapackages_follow_big_kernel_rules(self):
         for name in ("linux-big", "linux-big-lts"):
             complete = {name, f"{name}-headers", f"{name}-nvidia-open"}
             for reason, repository, resolve_error in (
@@ -338,7 +338,7 @@ class TestInstall(unittest.TestCase):
                 self.assertIn("'core' does not exist", err)
                 self.assertNotIn("linux99", err)
 
-    def test_kernel_changed_before_a_late_failure_is_said(self):
+    def test_late_failure_tells_kernel_changed(self):
         old = {"linux-big", "linux612", "linux618"}
         for function, name, after in (
             (kernel_cli._install, "linux612", old | {"linux612-headers"}),
@@ -522,7 +522,7 @@ class TestRemove(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("exit code 1", err)
 
-    def test_not_a_manual_kernel(self):
+    def test_manual_kernel_is_refused(self):
         code, _out, _err, pamac_run, _e = _run(
             kernel_cli._remove, _args(name="6.9.0-custom", yes=True), FakeKernels()
         )

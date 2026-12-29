@@ -45,7 +45,7 @@ class TestPackageVerbs(unittest.TestCase):
             code = cli.main(argv)
         return code, execve
 
-    def test_package_verbs_ask_pamac_as_the_caller(self):
+    def test_package_verbs_run_pamac_as_caller(self):
         cases = {
             ("install", "--", "linux-big", "nvidia-utils"): [
                 "install",

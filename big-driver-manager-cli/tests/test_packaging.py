@@ -16,7 +16,7 @@ COMPAT = ROOT / "usr/share/libalpm/scripts/big-driver-manager-mhwd-compat"
 
 
 class TestUnits(unittest.TestCase):
-    def test_live_service_leaves_mhwd_media_to_mhwd_live(self):
+    def test_live_service_yields_to_mhwd_live(self):
         unit = (UNITS / "big-driver-manager-live.service").read_text()
         self.assertIn("ConditionPathExists=/livefs-pkgs.txt", unit)
         self.assertIn("ConditionPathExists=!/usr/bin/mhwd", unit)
@@ -64,7 +64,7 @@ class TestMhwdGpuStandIn(unittest.TestCase):
 
 
 class TestDisplayGuardUnits(unittest.TestCase):
-    def test_guard_does_not_hold_graphical_target_back(self):
+    def test_graphical_target_reached_before_guard(self):
         unit = (UNITS / "big-driver-manager-display-check.service").read_text()
         self.assertIn("Type=simple", unit)
         self.assertIn("After=display-manager.service", unit)
@@ -79,7 +79,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
         failed = (UNITS / "big-driver-manager-display-failed.service").read_text()
         self.assertIn("gpu display-failed", failed)
 
-    def test_remembered_safe_video_before_each_login_screen(self):
+    def test_remembered_safe_video_precedes_login_screens(self):
         for unit in display_guard.SAFE_VIDEO_DISPLAY_MANAGERS:
             with self.subTest(unit):
                 drop_in = (UNITS / f"{unit}.d/big-driver-manager.conf").read_text()
@@ -88,7 +88,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
                     drop_in,
                 )
 
-    def test_user_sessions_read_the_safe_video_settings(self):
+    def test_user_sessions_read_safe_video(self):
         generator = (
             ROOT
             / "usr/lib/systemd/user-environment-generators/90-big-driver-manager-safe-video"
@@ -122,7 +122,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
                 f"EnvironmentFile=-{safe_video.SETTINGS}", drop_in.read_text()
             )
 
-    def test_restarted_login_screens_hide_the_nvidia_vulkan_driver(self):
+    def test_restarted_login_screens_hide_nvidia_vulkan(self):
         """nouveau can take the card after the greeter's user manager started,
         which then never runs the environment generator again."""
         user = ROOT / "usr/lib/systemd/user"
@@ -139,7 +139,7 @@ class TestDisplayGuardUnits(unittest.TestCase):
                     (drop_in / "big-driver-manager.conf").read_text(),
                 )
 
-    def test_seat_login_shells_read_the_safe_video_settings(self):
+    def test_seat_login_shells_read_safe_video(self):
         script = (ROOT / "etc/profile.d/big-driver-manager-safe-video.sh").read_text()
         with TemporaryDirectory() as t:
             settings = Path(t) / "safe-video.env"
@@ -269,7 +269,7 @@ class TestMhwdCompat(unittest.TestCase):
             script = script.replace(path, f"{self.root}{path}")
         subprocess.run(["bash"], input=script, text=True, check=True, cwd=self.root)
 
-    def test_mhwd_learns_the_kernels_and_the_running_one(self):
+    def test_mhwd_learns_installed_and_running_kernels(self):
         mhwd, mhwd_kernel = self._install_mhwd()
         (self.root / "bin").mkdir()
         (self.root / "bin/uname").write_text("#!/bin/sh\necho 7.3.1-1-big\n")
@@ -297,7 +297,7 @@ class TestMhwdCompat(unittest.TestCase):
             ).stdout
             self.assertEqual(answer, f"{current} {self.KERNELS}\n")
 
-    def test_line_of_an_older_hook_is_replaced(self):
+    def test_older_hook_line_is_replaced(self):
         _mhwd, mhwd_kernel = self._install_mhwd()
         self._run_hook()
         expected = mhwd_kernel.read_text()
@@ -317,7 +317,7 @@ class TestMhwdCompat(unittest.TestCase):
 
 
 class TestOldGpuManagerCommand(unittest.TestCase):
-    def test_mode_is_applied_only_when_the_status_was_read(self):
+    def test_unread_status_leaves_mode_alone(self):
         script = Path(__file__).parents[1] / "usr/bin/biglinux-gpu-manager"
         for status, code, applied in (
             ('echo \'{"mode": "nvidia"}\'', 0, "gpu mode nvidia\n"),

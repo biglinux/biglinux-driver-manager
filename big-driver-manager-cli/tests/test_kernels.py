@@ -105,7 +105,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
             [k["name"] for k in kernels if k.get("obsolete")], ["linux510", "linux61"]
         )
 
-    def test_big_series_left_only_an_enabled_repository(self):
+    def test_series_gone_from_enabled_repository(self):
         for offered, expected in (
             (["linux-big", "linux-big73"], {"obsolete": True}),
             (["linux618"], {"source": "local"}),
@@ -133,7 +133,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
         self.assertEqual([k["name"] for k in manual], ["6.20.0-custom"])
         self.assertEqual(running, "6.20.0-custom")
 
-    def test_stale_pkgbase_of_removed_package_is_ignored(self):
+    def test_stale_pkgbase_is_ignored(self):
         with TemporaryDirectory() as t:
             tmp = Path(t)
             self._modules(tmp, "7.0.1-1-MANJARO-COMM", "linux70-comm")
@@ -156,7 +156,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
         km.running_kernel_owner = lambda: owner
         return km
 
-    def test_owner_is_asked_for_the_running_image(self):
+    def test_owner_asked_for_running_image(self):
         km = Kernels(package_lists())
         km.get_running_kernel = lambda: "7.2.15-2-big"
         with patch("core.pacman.file_owner", return_value="linux-big72") as owner:
@@ -462,7 +462,7 @@ class TestBigKernel(unittest.TestCase):
                         RunningKernel("linux73", certain=True),
                     )
 
-    def test_a_series_is_planned_with_its_own_modules(self):
+    def test_series_planned_with_its_modules(self):
         """Installing linux-big73 from linux-big72 maps the modules across."""
         offered = [
             "linux-big73",
@@ -485,7 +485,7 @@ class TestBigKernel(unittest.TestCase):
         self.assertTrue(plan.allowed)
         self.assertEqual(plan.packages, offered)
 
-    def test_kernel_before_the_series_is_never_obsolete(self):
+    def test_kernel_before_series_stays_current(self):
         with TemporaryDirectory() as t:
             km = self._km(
                 Path(t),
@@ -539,7 +539,7 @@ class TestBigKernel(unittest.TestCase):
         self.assertFalse(plan.allowed)
         self.assertIn("linux-big-nvidia-580xx", plan.blocked_reason)
 
-    def test_broadcom_and_bbswitch_follow_the_current_kernel(self):
+    def test_broadcom_and_bbswitch_follow_kernel(self):
         installed = {
             "linux71": "7.1.8-1",
             "linux71-broadcom-wl": "1",
@@ -562,7 +562,7 @@ class TestBigKernel(unittest.TestCase):
         self.assertFalse(plan.allowed)
         self.assertIn("linux-big-headers", plan.blocked_reason)
 
-    def test_other_kernel_names_the_drivers_it_lacks(self):
+    def test_other_kernel_names_missing_drivers(self):
         nvidia = {"linux71": "7.1.8-1", "linux71-nvidia-open": "1"}
         wifi = {"linux71": "7.1.8-1", "linux71-broadcom-wl": "1"}
         headers = "linux618-headers"
@@ -635,7 +635,7 @@ class TestBigKernel(unittest.TestCase):
                 ["linux-big-headers", "linux-big-nvidia-open"],
             )
 
-    def test_removal_of_plain_linux_takes_only_its_modules(self):
+    def test_plain_linux_removal_takes_its_modules(self):
         modules = [
             "linux-headers",
             "linux-nvidia",

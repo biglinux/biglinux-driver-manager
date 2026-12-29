@@ -37,7 +37,7 @@ class TestStateFile(unittest.TestCase):
                     self.assertIn("not read", stderr.getvalue())
                     self.assertEqual(read_ignored(str(self.path)), kept)
 
-    def test_a_failed_write_keeps_the_previous_file(self):
+    def test_failed_write_keeps_previous_file(self):
         """Guards: persisted data: whole, and with no temporary file behind."""
         replace_file(str(self.path), "before")
         with self.assertRaises(UnicodeEncodeError):

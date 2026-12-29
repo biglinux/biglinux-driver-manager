@@ -56,7 +56,7 @@ class TestAlerts(WindowTest):
                     self.win._pages.get_visible_child_name(), entry.category
                 )
 
-    def test_an_obsolete_kernel_leads_to_its_page(self):
+    def test_obsolete_kernel_leads_to_page(self):
         self.open(
             kernels=[make_kernel("linux612"), make_kernel("linux61", obsolete=True)]
         )
@@ -97,7 +97,7 @@ class TestVideoProblem(WindowTest):
         self.assertTrue(self.restart_recommended())
         self.assert_not_shown("NVIDIA driver did not start")
 
-    def test_a_failed_repair_can_be_tried_again(self):
+    def test_failed_repair_can_be_repeated(self):
         self.open(video_problem=FAILED)
         with patch.object(gpu_drivers, "get_video_drivers", return_value=[]):
             press(self.button("Repair driver"))
@@ -107,7 +107,7 @@ class TestVideoProblem(WindowTest):
         self.assertFalse(self.restart_recommended())
         self.assertTrue(self.button("Repair driver").is_sensitive())
 
-    def test_one_without_repair_leads_to_the_video_page(self):
+    def test_unrepairable_problem_leads_to_video(self):
         self.open(video_problem=("no-driver", "No graphics driver", "Why"))
         press(self.button("Manage"))
         self.assertEqual(self.win._pages.get_visible_child_name(), "video")
@@ -132,13 +132,13 @@ class TestInstalledAgain(WindowTest):
             press(self.button("Repair driver"))
             return self.result()[0]
 
-    def test_the_module_and_its_libraries_must_agree(self):
+    def test_module_must_match_its_libraries(self):
         for versions, firmware_missing, repaired in (
             ([("620.1", "620.1")], False, True),
             ([("620.1", "620.1")], True, False),
             ([("620.1", "580.1")], False, False),
             ([(None, "620.1")], False, False),
-            # The running kernel was replaced: its modules tell nothing.
+            # Without the running kernel on disk, its modules tell nothing.
             (FileNotFoundError, False, True),
         ):
             with self.subTest(versions=versions, firmware_missing=firmware_missing):
@@ -146,7 +146,7 @@ class TestInstalledAgain(WindowTest):
                     self.repaired(versions, firmware_missing=firmware_missing), repaired
                 )
 
-    def test_mode_setting_is_on_once_nothing_turns_it_off(self):
+    def test_modeset_repair_clears_every_source(self):
         left = nvidia_modeset.ModesetSource(None, 0, "nvidia_drm.modeset=0")
         for sources, repaired in (([], True), ([left], False)):
             self.open(video_problem=(video_problem.MODESET_OFF, "Off", "Why"))
@@ -234,7 +234,7 @@ class TestRecommendedPackages(WindowTest):
                 self.assertFalse(succeeded)
                 self.assertIn("Pamac was closed", said)
 
-    def test_the_proprietary_driver_changes_what_is_worth(self):
+    def test_proprietary_driver_changes_recommendations(self):
         self.open(cards=[NVIDIA], installed={"mesa": "1", "nvidia-utils": "1"})
         self.assert_shown("libva-nvidia-driver", "opencl-nvidia")
         self.assert_not_shown("vulkan-nouveau")

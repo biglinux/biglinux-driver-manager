@@ -37,7 +37,7 @@ class TestKernelPackages(unittest.TestCase):
                 ],
             )
 
-    def test_kernel_metapackage_only_at_the_installed_release(self):
+    def test_metapackage_needs_the_installed_release(self):
         installed = {"linux-big": "1:7.3-2", "linux-big-lts": "7.3-1"}
         offered = {
             "linux-big": RepositoryPackage("1:7.4-1", "community"),

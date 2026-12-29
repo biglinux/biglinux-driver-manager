@@ -29,7 +29,7 @@ def test_catalogs_are_complete_and_valid(domain):
     assert refused == []
 
 
-def test_templates_hold_the_texts_of_the_sources(tmp_path):
+def test_templates_match_the_sources(tmp_path):
     for directory in (*DOMAINS, "scripts"):
         shutil.copytree(
             ROOT / directory,

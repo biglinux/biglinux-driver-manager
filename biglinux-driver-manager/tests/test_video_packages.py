@@ -67,7 +67,7 @@ class TestRecommended(unittest.TestCase):
         self.assertEqual(nouveau & proprietary, set())
         self.assertIn("vulkan-nouveau", nouveau)
 
-    def test_the_cuda_toolkit_is_for_developers_only(self):
+    def test_cuda_toolkit_is_for_developers(self):
         # libcuda ships with nvidia-utils; cuda is the toolkit (pacman -Si cuda).
         self.assertNotIn("cuda", recommended([NVIDIA], NVIDIA_DRIVER))
         setup = VideoSetup.of([NVIDIA], NVIDIA_DRIVER, None)
@@ -81,7 +81,7 @@ class TestRecommended(unittest.TestCase):
             recommended([AMD], offered={"vulkan-radeon"}), {"vulkan-radeon"}
         )
 
-    def test_what_mesa_carries_is_not_missing(self):
+    def test_mesa_brings_the_vaapi_drivers(self):
         # Mesa 24.2 and later carries the VA-API drivers itself.
         self.assertNotIn("libva-mesa-driver", recommended([AMD]))
 
@@ -91,7 +91,7 @@ class TestVariants(unittest.TestCase):
         setup = VideoSetup.of([AMD], installed, offered)
         return {variant["id"] for variant in visible_variants(setup)}
 
-    def test_lists_the_one_in_use_and_those_on_offer(self):
+    def test_lists_variant_in_use_and_offers(self):
         for installed, offered, expected in (
             ({"mesa"}, {"mesa", "mesa-amber", "mesa-big"}, {"stable", "amber", "big"}),
             ({"mesa"}, {"mesa", "mesa-tkg-stable"}, {"stable", "tkg-stable"}),

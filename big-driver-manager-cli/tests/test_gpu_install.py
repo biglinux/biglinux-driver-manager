@@ -103,7 +103,7 @@ class TestOptions(unittest.TestCase):
 
 
 class TestInstallWithPacman(unittest.TestCase):
-    def test_install_runs_pacman_then_files_then_units(self):
+    def test_install_order_packages_files_units(self):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"],
             services=["switcheroo-control.service"],
@@ -146,7 +146,7 @@ class TestInstallWithPacman(unittest.TestCase):
             self.assertEqual(commands[3][:3], ["systemctl", "--root", t])
             self.assertTrue((Path(t) / gpu_plan.NVIDIA_MODULES_LOAD).is_file())
 
-    def test_install_loads_the_driver_only_on_the_running_system(self):
+    def test_install_loads_driver_on_running_system(self):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
         )
@@ -170,7 +170,7 @@ class TestInstallWithPacman(unittest.TestCase):
             with self.subTest(root=root):
                 self.assertEqual(["modprobe", "nvidia_drm"] in commands, expected)
 
-    def test_a_driver_that_does_not_load_now_is_not_a_failure(self):
+    def test_unloaded_driver_still_succeeds(self):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
         )
@@ -250,7 +250,7 @@ class TestInstallWithPacman(unittest.TestCase):
         self.assertEqual((code, commands), (term.EXIT_FAILED, []))
         fall_back.assert_called_once()
 
-    def test_a_failing_service_does_not_skip_the_driver_check(self):
+    def test_failing_service_keeps_driver_check(self):
         plan = gpu_plan.GpuPlan(
             nvidia=nvidia_branches.NvidiaChoice(branch="current"),
             install=["nvidia-utils"],
@@ -263,7 +263,7 @@ class TestInstallWithPacman(unittest.TestCase):
         verify.assert_called_once()
         self.assertEqual(commands[-1][-1], "spice-vdagentd.socket")
 
-    def test_integrated_mode_neither_loads_nor_checks_nvidia(self):
+    def test_integrated_mode_leaves_nvidia_unloaded(self):
         plan = gpu_plan.GpuPlan(
             nvidia=nvidia_branches.NvidiaChoice(branch="current"),
             install=["nvidia-utils"],
@@ -312,7 +312,7 @@ class TestInstallWithPacman(unittest.TestCase):
             self.assertEqual(gpu_install.install_with_pacman(args), term.EXIT_FAILED)
         fall_back.assert_called_once()
 
-    def test_failed_install_keeps_nvidia_beside_an_unsupported_card(self):
+    def test_failed_install_keeps_working_nvidia(self):
         chips = {
             "28a0": nvidia_branches.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
             "1004": nvidia_branches.NvidiaChip(
@@ -344,7 +344,7 @@ class TestInstallWithPacman(unittest.TestCase):
                 gpu_install._fall_back_if_driverless("the install failed")
                 self.assertEqual(fall_back.called, falls_back)
 
-    def test_unread_packages_still_leave_a_card_with_a_driver(self):
+    def test_unread_packages_still_fall_back(self):
         undriven = PciDevice("0000:01:00.0", "10de", "28a0", VGA)
         working = PciDevice("0000:02:00.0", "10de", "28a0", VGA, driver="nvidia")
         args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
@@ -390,7 +390,7 @@ class TestInstallWithPamac(unittest.TestCase):
             self.assertEqual(gpu_install.install_with_pamac(args), 0)
         elevate.assert_called_once_with(["gpu", "configure", "--no-load"])
 
-    def test_free_install_refused_over_the_proprietary_driver(self):
+    def test_free_install_refused_over_nvidia(self):
         with (
             patch.object(
                 pacman,

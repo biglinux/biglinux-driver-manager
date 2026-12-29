@@ -52,7 +52,7 @@ class TestSecureBootCard(WindowTest):
             None,
         )
 
-    def test_every_state_says_something_and_offers_one_action(self):
+    def test_every_state_offers_one_action(self):
         for state, label in (
             (secureboot.OFF, "Enable"),
             (secureboot.FAILED, "Set up again"),
@@ -73,7 +73,7 @@ class TestSecureBootCard(WindowTest):
                 button = self.shown_button()
                 self.assertEqual(button and button.get_label(), label)
 
-    def test_hidden_where_it_does_not_apply(self):
+    def test_hidden_on_unsupported_computers(self):
         self.open_in(secureboot.UNAVAILABLE)
         self.assertNotIn("Secure Boot", texts(self.page()))
         with self.assertLogs(level="WARNING"):
@@ -84,7 +84,7 @@ class TestSecureBootCard(WindowTest):
         for state in (secureboot.PENDING, secureboot.UNREPORTED):
             self.assertIn(secureboot.MOK_PASSWORD, STATE_TEXTS[state])
 
-    def test_the_state_left_decides_what_is_promised(self):
+    def test_result_state_decides_the_message(self):
         # Pamac succeeds even when the package's own setup failed.
         for after, done, restart in (
             (secureboot.PENDING, True, True),
@@ -141,7 +141,7 @@ class TestSecureBootCard(WindowTest):
             self.answer("Cancel")
         self.assertEqual(self.change.mock_calls, [])
 
-    def test_the_answer_acts_on_the_state_asked_about(self):
+    def test_answer_acts_on_asked_state(self):
         """Guards: concurrency: a refresh turning OFF into FAILED while the
         question is open must not start a privileged repair."""
         self.open_in(secureboot.OFF)

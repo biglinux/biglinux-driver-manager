@@ -8,7 +8,7 @@ from core.graphics_cards import GraphicsCard, intel_generation
 
 
 class TestGraphicsCards(unittest.TestCase):
-    def test_the_product_is_named_without_its_chip(self):
+    def test_product_named_without_its_chip(self):
         for vendor, device, name in (
             (
                 "nvidia",

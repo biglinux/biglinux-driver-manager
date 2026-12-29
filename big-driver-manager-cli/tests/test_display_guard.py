@@ -191,7 +191,7 @@ class TestDisplayFailed(unittest.TestCase):
         forget.assert_called_once_with(Path("/"))
         self.assertEqual(self.safe_video, "earlier\n")
 
-    def test_a_session_up_by_the_time_of_the_lock_is_left_alone(self):
+    def test_session_up_before_lock_is_kept(self):
         user = {"Type": "wayland", "Class": "user", "State": "active", "Remote": "no"}
         self.assertEqual(self._run(sessions=[user]), (0, []))
         self.assertIsNone(self.safe_video)
@@ -200,10 +200,10 @@ class TestDisplayFailed(unittest.TestCase):
         self.assertEqual(self._run(sessions=None), (0, []))
         self.assertIsNone(self.safe_video)
 
-    def test_a_late_failure_is_not_the_drivers_start(self):
+    def test_late_failure_leaves_driver_alone(self):
         self.assertEqual(self._run(uptime=3600), (0, []))
 
-    def test_software_for_every_display_manager_reading_it(self):
+    def test_software_rendering_per_display_manager(self):
         for display_manager in ("sddm.service", "gdm.service", "greetd.service"):
             with self.subTest(display_manager):
                 code, _ = self._run(display_manager=display_manager)
@@ -227,7 +227,7 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
 
-    def test_470xx_without_x11_session_tries_nouveau_first(self):
+    def test_470xx_on_wayland_tries_nouveau_first(self):
         """No login screen starts on 470xx without an X11 session, in software
         or not: nouveau first; anything short of nouveau driving the card goes
         on exactly as for any other driver."""
@@ -264,7 +264,7 @@ class TestDisplayFailed(unittest.TestCase):
                 # The restarted login screen reads it as it starts.
                 self.assertEqual(self.vulkan_hidden, bound)
 
-    def test_failed_initramfs_after_nouveau_first_is_owed(self):
+    def test_nouveau_first_owes_failed_initramfs(self):
         code, _calls = self._run(
             installed=frozenset({"nvidia-470xx-utils"}),
             fell_back=True,
@@ -409,7 +409,7 @@ class TestNouveauFallback(unittest.TestCase):
                 if blocked:
                     self.assertTrue(self.marked_first)
 
-    def test_unbound_nouveau_leaves_the_screen_to_another_card(self):
+    def test_unbound_nouveau_leaves_other_card(self):
         for live, rebuilds in ((False, [["mkinitcpio", "-P"]]), (True, [])):
             with self.subTest(live=live):
                 code, calls, persisted, restarted = self._run(
@@ -430,7 +430,7 @@ class TestNouveauFallback(unittest.TestCase):
         self.assertEqual(calls, [["mkinitcpio", "-P"], ["systemctl", "reboot"]])
         self.assertFalse(restarted)
 
-    def test_stuck_again_reboots_only_after_an_owed_rebuild(self):
+    def test_stuck_again_reboots_after_owed_rebuild(self):
         """Guards: recovery: an owed rebuild is why NVIDIA still came up; once
         it is done, a restart that changes nothing would loop."""
         rebuild, reboot = ["mkinitcpio", "-P"], ["systemctl", "reboot"]
@@ -455,7 +455,7 @@ class TestNouveauFallback(unittest.TestCase):
         self.assertNotIn(["systemctl", "reboot"], calls)
         self.assertTrue(self.owed)
 
-    def test_failed_initramfs_after_the_switch_is_owed(self):
+    def test_switch_owes_failed_initramfs(self):
         code, _calls, _, restarted = self._run(switched=True, rebuilt=False)
         self.assertEqual((code, restarted, self.owed), (0, True, True))
 
@@ -478,7 +478,7 @@ class TestDisplayCheck(unittest.TestCase):
         ):
             self.assertIsNone(display_guard._wait_for_display())
 
-    def test_any_gpu_waits_for_a_login_screen(self):
+    def test_any_gpu_waits_for_login_screen(self):
         greeter = {
             "Type": "wayland",
             "Class": "greeter",
@@ -497,7 +497,7 @@ class TestDisplayCheck(unittest.TestCase):
             self.assertEqual(display_guard.display_check(), 0)
         failed.assert_not_called()
 
-    def test_compositor_crash_loop_is_no_login_screen(self):
+    def test_crash_looping_compositor_shows_no_login(self):
         greeter = {
             "Type": "wayland",
             "Class": "greeter",
@@ -560,7 +560,7 @@ class TestDisplayCheck(unittest.TestCase):
                     display_guard._drm_holders(), {"949": {1336}, "1000": {2100}}
                 )
 
-    def test_greeter_without_its_compositor_fails_after_the_grace(self):
+    def test_greeter_without_compositor_fails_after_grace(self):
         greeter = {
             "Type": "wayland",
             "Class": "greeter",
@@ -579,7 +579,7 @@ class TestDisplayCheck(unittest.TestCase):
             display_guard.display_check()
         self.assertIn("compositor", failed.call_args.args[0])
 
-    def test_one_failure_without_nouveau_is_the_last(self):
+    def test_failure_without_nouveau_is_final(self):
         with (
             patch.object(
                 display_guard, "_wait_for_display", side_effect=["first", "second"]

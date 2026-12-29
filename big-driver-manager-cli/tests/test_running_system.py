@@ -79,7 +79,7 @@ class TestRunningSystem(unittest.TestCase):
                 "module_blacklist=nvidia", running_system.cmdline_args(cmdline)
             )
 
-    def test_module_blacklist_forbids_the_fallback_modprobe_blacklist_does_not(self):
+    def test_only_module_blacklist_forbids_fallback(self):
         self.assertTrue(
             running_system.module_refused(
                 "nouveau", ["module_blacklist=nouveau,nova_core"]

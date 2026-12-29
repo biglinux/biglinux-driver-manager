@@ -84,7 +84,7 @@ class TestPamacForms(unittest.TestCase):
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("remove", [], [])
 
-    def test_flag_combinations_outside_the_table_are_refused(self):
+    def test_unlisted_flag_combinations_refused(self):
         with self.assertRaises(PrivilegedRequestError):
             cli_to_pamac("install", ["--recursive"], ["x"])
         with self.assertRaises(PrivilegedRequestError):
@@ -92,7 +92,7 @@ class TestPamacForms(unittest.TestCase):
 
 
 class TestCommands(unittest.TestCase):
-    def test_unprivileged_goes_through_pkexec_and_the_cli(self):
+    def test_unprivileged_request_uses_pkexec(self):
         with patch.object(privileged, "is_root", return_value=False):
             self.assertEqual(
                 cli_command(["gpu", "install"]),

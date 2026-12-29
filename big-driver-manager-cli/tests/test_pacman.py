@@ -71,7 +71,7 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(run.call_args.args[0], ["pacman", "--root", "/mnt", "-Q"])
         self.assertEqual(run.call_args.kwargs["env"]["LC_ALL"], "C")
 
-    def test_system_without_packages_was_not_read(self):
+    def test_empty_package_list_is_an_error(self):
         with answered(0, ""), self.assertRaises(CommandError):
             pacman.installed_versions()
 
@@ -138,7 +138,7 @@ class TestQueries(unittest.TestCase):
         with answered(0, "nvidia-470xx-utils\n"):
             self.assertEqual(pacman.removal_breaks(packages), set())
 
-    def test_removal_takes_the_dependencies_only_it_needs(self):
+    def test_removal_takes_its_own_dependencies(self):
         with answered(0, "brlaser\ncups-filters\n"):
             self.assertIn("cups-filters", pacman.removal_with_dependencies(["brlaser"]))
         with answered(1, "", "error: target not found: brlaser\n"):
@@ -201,7 +201,7 @@ class TestPackageLists(unittest.TestCase):
             lists.repositories()
             self.assertEqual(repositories.call_count, 2)
 
-    def test_failed_and_partial_reads_are_asked_again(self):
+    def test_failed_reads_are_repeated(self):
         lists = pacman.PackageLists()
         whole = pacman.Repositories({"mesa": RepositoryPackage("1", "extra")}, [])
         partial = pacman.Repositories({}, ["error: extra.db"])

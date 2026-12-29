@@ -78,7 +78,7 @@ class TestList(CategoryTest):
         self.assertEqual(self.listed(), ["rtl8821cu", "rtl8852au", "b43", "aic8800"])
         self.assert_shown("Realtek RTL8821CU")
 
-    def test_a_device_the_kernel_drives_gets_no_suggestion(self):
+    def test_working_device_gets_no_suggestion(self):
         self.open_with(
             make_item("r8152", detected=True, device_driver="r8152"),
             make_item("rtl8821cu", detected=True),
@@ -90,7 +90,7 @@ class TestList(CategoryTest):
         self.assertCountEqual(self.listed(), ["r8152", "rtl8821cu", "mt76"])
         self.assert_shown("already works with built-in driver r8152")
 
-    def test_a_row_tells_where_its_package_stands(self):
+    def test_row_tells_its_package_state(self):
         for facts, said in (
             ({"detected": True, "installed": True}, "Detected · Installed"),
             ({"detected": True}, "Detected · Not installed"),
@@ -102,7 +102,7 @@ class TestList(CategoryTest):
                 self.open_with(make_item("r8101", **facts), page="wifi")
                 self.assert_shown(said)
 
-    def test_show_all_is_offered_for_what_is_hidden(self):
+    def test_show_all_offered_for_hidden_drivers(self):
         offer = "Show drivers without detected compatibility"
         detected, other = make_item("rtl8821cu", detected=True), make_item("mt76")
         for items, offered in (((detected,), False), ((detected, other), True)):
@@ -146,7 +146,7 @@ class TestBrands(CategoryTest):
             if isinstance(widget, Gtk.Expander)
         }
 
-    def test_the_brand_with_a_driver_to_look_at_leads_and_opens(self):
+    def test_brand_with_suggestion_leads_and_opens(self):
         brother, epson = printers("brother", 15), printers("epson", 10)
         epson[3].detected = True
         self.open_with(*brother, *epson, show_all=True)
@@ -154,7 +154,7 @@ class TestBrands(CategoryTest):
         self.assertEqual(len(self.listed()), 10)
         self.assertEqual(self.listed()[0], "epson-model-3")
 
-    def test_a_closed_brand_is_filled_when_it_opens(self):
+    def test_closed_brand_filled_when_opened(self):
         self.open_with(*printers("brother", 15), *printers("epson", 10), show_all=True)
         self.assertEqual(self.listed(), [])
         [brother, _epson] = [
@@ -180,7 +180,7 @@ class TestBrands(CategoryTest):
 
 
 class TestSearch(CategoryTest):
-    def test_reaches_the_drivers_not_shown(self):
+    def test_reaches_hidden_drivers(self):
         for grouped in (False, True):
             with self.subTest(grouped=grouped):
                 self.open_with(
@@ -192,7 +192,7 @@ class TestSearch(CategoryTest):
                 self.show_all()
                 self.assertEqual(self.listed(), ["epson-model-3"])
 
-    def test_a_brand_name_finds_all_its_drivers(self):
+    def test_brand_name_finds_its_drivers(self):
         self.open_with(*printers("brscan", 8), *printers("epson", 15))
         self.search("brother")
         self.assertEqual(len(self.listed()), 8)
@@ -285,7 +285,7 @@ class TestChanges(CategoryTest):
         self.assertIsNone(self.dialog())
         self.assertEqual(self.asked, [])
 
-    def test_a_failure_refreshes_and_gives_its_reason(self):
+    def test_failure_refreshes_and_says_why(self):
         self.refused = "kept by another package"
         self.open_with(make_item("r8101", installed=True), page="wifi")
         self.ask("Remove")
@@ -297,7 +297,7 @@ class TestChanges(CategoryTest):
         self.assertEqual(self.detections, 2)
         self.assertFalse(self.restart_recommended())
 
-    def test_only_what_boots_asks_for_a_restart(self):
+    def test_boot_time_driver_asks_for_restart(self):
         for kind, page, restart in (
             (PeripheralEntry, "printer", False),
             (FirmwareEntry, "wifi", True),

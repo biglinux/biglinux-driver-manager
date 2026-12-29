@@ -66,7 +66,7 @@ class TestInstalledPage(WindowTest):
         )
         self.assert_shown("6 installed drivers · 4 categories")
 
-    def test_removes_only_what_no_other_page_does(self):
+    def test_removes_what_has_no_page(self):
         self.open(
             "installed",
             database=make_database(

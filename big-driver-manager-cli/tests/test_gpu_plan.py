@@ -57,7 +57,7 @@ class TestPlan(unittest.TestCase):
         self.assertIn(gpu_plan.NVIDIA_MODULES_LOAD, plan.files)
         self.assertEqual(plan.unavailable, [])
 
-    def test_new_drivers_are_loaded_on_the_running_system(self):
+    def test_new_drivers_loaded_at_once(self):
         self.assertEqual(plan_for([INTEL, ADA]).load, [["modprobe", "nvidia_drm"]])
         self.assertEqual(plan_for([INTEL, ADA], nonfree=False).load, [])
         wl = plan_for([INTEL, BROADCOM]).load
@@ -71,7 +71,7 @@ class TestPlan(unittest.TestCase):
         self.assertIn("nvidia-580xx-utils", plan.install)
         self.assertNotIn("nvidia-utils", plan.install)
 
-    def test_desktop_nvidia_is_not_hybrid(self):
+    def test_desktop_nvidia_drives_alone(self):
         plan = plan_for([ADA])
         self.assertFalse(plan.hybrid)
         self.assertNotIn("nvidia-prime", plan.install)
@@ -126,7 +126,7 @@ class TestPlan(unittest.TestCase):
         self.assertNotIn("nvidia-utils", plan.install)
         self.assertTrue(any("nouveau" in note for note in plan.notes))
 
-    def test_kernel_without_module_package_falls_back_to_dkms(self):
+    def test_kernel_without_module_uses_dkms(self):
         plan = plan_for([ADA], kernels=["linux-big", "linux72-comm"])
         self.assertIn("linux-big-nvidia-open", plan.install)
         self.assertIn("nvidia-open-dkms", plan.install)
@@ -148,7 +148,7 @@ class TestPlan(unittest.TestCase):
         pascal = plan_for([PASCAL], kernels=["linux-xanmod-lts"], repo=offline)
         self.assertIn("linux-xanmod-lts-nvidia-580xx", pascal.install)
 
-    def test_xanmod_without_module_package_builds_with_dkms(self):
+    def test_xanmod_without_module_uses_dkms(self):
         plan = plan_for(
             [ADA], kernels=["linux-xanmod"], repo=repo("linux-xanmod-headers")
         )
@@ -165,7 +165,7 @@ class TestPlan(unittest.TestCase):
         self.assertNotIn("lib32-nvidia-utils", plan.install)
         self.assertNotIn("lib32-nvidia-utils", plan.unavailable)
 
-    def test_installed_package_outside_the_repo_is_not_unavailable(self):
+    def test_installed_package_outside_repo_counts(self):
         offline = repo() - {"switcheroo-control"}
         plan = plan_for([INTEL, ADA], repo=offline, installed={"switcheroo-control"})
         self.assertNotIn("switcheroo-control", plan.install + plan.unavailable)
@@ -183,7 +183,7 @@ class TestPlan(unittest.TestCase):
         without_meta = plan_for([ADA], kernels=["linux-big73"], repo=offline)
         self.assertNotIn("linux-big-lts-nvidia-open", without_meta.install)
 
-    def test_installed_module_metapackage_stays_with_the_repositories_ahead(self):
+    def test_module_metapackage_kept_when_repositories_lead(self):
         offline = repo("linux-big73-nvidia-open", "linux-big-lts-nvidia-open")
         plan = plan_for(
             [ADA],
@@ -223,14 +223,14 @@ class TestPlan(unittest.TestCase):
     def test_plan_is_serializable(self):
         json.dumps(plan_for([INTEL, ADA]).to_dict())
 
-    def test_a_bmc_vga_is_not_a_hybrid_machine(self):
+    def test_server_bmc_vga_is_ignored(self):
         self.assertFalse(pci.is_hybrid([ASPEED, ADA]))
         self.assertFalse(
             build_plan([ASPEED, ADA], ["linux-big"], REPO, chips=CHIPS).hybrid
         )
         self.assertTrue(pci.is_hybrid([INTEL, ADA]))
 
-    def test_installed_lib32_is_kept_when_multilib_is_gone(self):
+    def test_lib32_kept_without_multilib(self):
         plan = build_plan(
             [ADA], ["linux-big"], REPO, chips=CHIPS, installed={"lib32-nvidia-utils"}
         )

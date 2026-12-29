@@ -9,7 +9,7 @@ from ui.progress_dialog import line_tag
 
 
 class TestLineTag(unittest.TestCase):
-    def test_lines_are_colored_by_what_they_say(self):
+    def test_lines_colored_by_meaning(self):
         for line, tag in (
             ("✖ Removing the NVIDIA driver", "error"),
             ("error: target not found: x", "error"),
@@ -97,7 +97,7 @@ class TestProgressDialog(WindowTest):
         settle()
         self.assertIn("Continue in the Pamac window", texts(self.progress))
 
-    def test_the_output_is_plain_text_in_color(self):
+    def test_output_is_colored_plain_text(self):
         self.progress.append_terminal_output("\x1b[1;31merror:\x1b[0m disk full")
         self.assertEqual(self.written(), "error: disk full\n")
         [tag] = self.output().get_start_iter().get_tags()

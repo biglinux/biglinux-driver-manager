@@ -81,7 +81,7 @@ class KernelTest(WindowTest):
 
 
 class TestLists(KernelTest):
-    def test_the_running_card_shows_the_version_installed(self):
+    def test_running_card_shows_installed_version(self):
         self.open_with(
             make_kernel("linux-big", "7.4.0rc2-1", installed_version="7.3.1-1"),
             running="linux-big",
@@ -90,7 +90,7 @@ class TestLists(KernelTest):
         self.assertIn("linux-big  7.3.1-1", shown_card)
         self.assertNotIn("7.4.0rc2", shown_card)
 
-    def test_a_retired_kernel_says_so_wherever_it_is(self):
+    def test_retired_kernel_marked_everywhere(self):
         self.open_with(make_kernel("linux612", obsolete=True), make_kernel("linux66"))
         self.assertIn(RETIRED, texts(self.cards()["Kernel in use"]))
         self.assert_not_shown("Removal Recommended")
@@ -99,7 +99,7 @@ class TestLists(KernelTest):
         self.assert_shown("Removal Recommended", f"linux66 6.12.1-1\n{RETIRED}")
         self.assertNotIn("Installed Kernels", self.cards())
 
-    def test_each_kernel_is_offered_in_its_group(self):
+    def test_kernels_offered_in_their_groups(self):
         self.open_with(
             RUNNING,
             make_kernel("linux618", "6.18.1-1", installed=False, lts=True),
@@ -135,7 +135,7 @@ class TestLists(KernelTest):
             ],
         )
 
-    def test_a_kernel_installed_by_hand_cannot_be_removed(self):
+    def test_manual_kernel_has_no_remove(self):
         self.open_with(RUNNING, make_kernel("6.20.0-custom", "6.20.0", source="manual"))
         self.assertEqual(buttons(self.page(), "Remove"), [])
         self.assert_shown("Not removable here")
@@ -149,7 +149,7 @@ class TestLists(KernelTest):
                 self.open_with(RUNNING, *others)
                 self.assertEqual("Last backup" in texts(self.page()), named)
 
-    def test_an_incomplete_list_says_why_and_reads_again(self):
+    def test_incomplete_list_explains_and_retries(self):
         self.open_with(RUNNING, repository_errors=["error: extra.db"])
         self.assert_shown("The kernel list is incomplete", "error: extra.db")
         self.found.repository_errors.clear()
@@ -169,7 +169,7 @@ class TestInstall(KernelTest):
         self.assertEqual(asked.call_args.args[1], "linux619")
         return dialog
 
-    def test_confirms_every_package_and_asks_for_a_restart(self):
+    def test_confirms_packages_and_asks_restart(self):
         plan = KernelInstallPlan("linux619", ["linux619", "linux619-headers"])
         self.assertIn("linux619\nlinux619-headers", texts(self.propose(plan)))
         self.answer("Install")
@@ -233,7 +233,7 @@ class TestRemoval(KernelTest):
             stub.start()
             self.addCleanup(stub.stop)
 
-    def test_names_its_packages_and_the_last_backup(self):
+    def test_names_packages_and_last_backup(self):
         remove_all = ("Remove all obsolete kernels", "", "Remove All")
         remove_other = ("Remove", "linux618", "Remove")
         for case, kernels, (label, about, confirm), removed, warned in (
@@ -294,7 +294,7 @@ class TestPlanning(KernelTest):
         self.planned.wait()
         return KernelInstallPlan(name, [name])
 
-    def test_the_button_waits_and_a_second_click_does_nothing(self):
+    def test_second_click_is_ignored(self):
         button = self.button("Install")
         press(button)
         self.assertFalse(button.is_sensitive())
@@ -308,7 +308,7 @@ class TestPlanning(KernelTest):
         self.assertTrue(button.is_sensitive())
         self.assertEqual(button.get_label(), "Install")
 
-    def test_its_dialog_waits_for_the_one_open(self):
+    def test_dialog_waits_for_open_one(self):
         press(self.button("Install"))
         # Another operation's progress is shown when the plan ends.
         progress = self.win.progress_dialog

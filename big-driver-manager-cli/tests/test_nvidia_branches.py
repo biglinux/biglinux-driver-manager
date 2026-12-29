@@ -46,11 +46,11 @@ class TestChoice(unittest.TestCase):
         self.assertIsNone(choice.branch)
         self.assertEqual(len(choice.unsupported), 1)
 
-    def test_unknown_chip_follows_nvidia_rule_current_open(self):
+    def test_unknown_chip_gets_current_open(self):
         choice = choose_nvidia([UNKNOWN], CHIPS)
         self.assertEqual((choice.branch, choice.open_module), ("current", True))
 
-    def test_mixed_chips_take_the_oldest_branch_and_proprietary(self):
+    def test_mixed_chips_take_oldest_proprietary(self):
         second = PciDevice("0000:02:00.0", "10de", "28a0", VGA)
         choice = choose_nvidia([PASCAL, second], CHIPS)
         self.assertEqual((choice.branch, choice.open_module), ("580xx", False))
@@ -65,12 +65,12 @@ class TestChoice(unittest.TestCase):
         self.assertIsNone(choice.branch)
         self.assertIn("supported-gpus.json missing", choice.unsupported[0])
 
-    def test_chips_no_single_branch_drives_get_none(self):
+    def test_chips_without_shared_branch_get_none(self):
         choice = choose_nvidia([ADA, KEPLER], CHIPS)
         self.assertIsNone(choice.branch)
         self.assertEqual(len(choice.unsupported), 2)
 
-    def test_mixed_generations_use_the_branch_they_share(self):
+    def test_mixed_generations_use_shared_branch(self):
         choice = choose_nvidia([ADA, PASCAL], CHIPS)
         self.assertEqual((choice.branch, choice.compatible), ("580xx", ["580xx"]))
 
@@ -82,7 +82,7 @@ class TestBranches(unittest.TestCase):
         self.assertEqual(choose_nvidia([KEPLER], CHIPS).compatible, ["470xx"])
         self.assertEqual(choose_nvidia([PASCAL, ADA], CHIPS).compatible, ["580xx"])
 
-    def test_forcing_580xx_on_a_current_chip_keeps_the_open_module(self):
+    def test_forced_580xx_keeps_open_module(self):
         plan = plan_for([INTEL, ADA], nvidia_branch="580xx")
         self.assertEqual(plan.nvidia.branch, "580xx")
         self.assertIn("linux-big-nvidia-580xx-open", plan.install)
@@ -113,7 +113,7 @@ class TestBranches(unittest.TestCase):
         self.assertEqual(nvidia_branches.installed_branch(installed), "current")
         self.assertIsNone(nvidia_branches.installed_branch({"mesa"}))
 
-    def test_switch_and_removal_take_the_module_metapackage(self):
+    def test_module_metapackage_leaves_with_its_branch(self):
         installed = {
             "nvidia-utils",
             "linux-big73-nvidia-open",

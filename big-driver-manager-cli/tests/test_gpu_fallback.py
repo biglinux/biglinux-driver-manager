@@ -91,7 +91,7 @@ class TestFallback(unittest.TestCase):
             [["modprobe", "-r", "nouveau"], ["modprobe", "nouveau", "modeset=1"]],
         )
 
-    def test_fall_back_runs_the_commands_and_records_why(self):
+    def test_fall_back_records_its_reason(self):
         with TemporaryDirectory() as t:
             marker = Path(t) / "nvidia-fallback"
             with (
@@ -105,7 +105,7 @@ class TestFallback(unittest.TestCase):
             self.assertIn(["modprobe", "nouveau"], commands)
             self.assertEqual(gpu_fallback.recorded(marker), "GSP failed")
 
-    def test_fall_back_refuses_when_nouveau_is_forbidden(self):
+    def test_fall_back_refuses_forbidden_nouveau(self):
         with (
             patch.object(
                 running_system,
@@ -117,7 +117,7 @@ class TestFallback(unittest.TestCase):
             self.assertFalse(gpu_fallback.fall_back("x"))
         run.assert_not_called()
 
-    def test_driver_that_does_not_take_the_card_falls_back(self):
+    def test_driver_without_card_falls_back(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (
             patch.object(gpu_fallback, "settle"),
@@ -140,7 +140,7 @@ class TestFallback(unittest.TestCase):
                 (drm / "card0-HDMI-A-1" / "status").write_text("connected\n")
                 self.assertTrue(gpu_fallback.has_screen([card]))
 
-    def test_nvidia_blacklisted_boot_is_no_driver_failure(self):
+    def test_blacklisted_nvidia_keeps_the_boot(self):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (
             patch.object(gpu_fallback, "settle"),
@@ -157,7 +157,7 @@ class TestFallback(unittest.TestCase):
         self.assertTrue(gpu_fallback.nvidia_in_use(ON_NVIDIA))
         self.assertFalse(gpu_fallback.nvidia_in_use(ON_NOUVEAU))
 
-    def test_clear_gives_the_driver_its_chance_again(self):
+    def test_clear_gives_driver_another_chance(self):
         with TemporaryDirectory() as t:
             root = Path(t)
             _leave_fallback_state(root)
@@ -166,7 +166,7 @@ class TestFallback(unittest.TestCase):
             self.assertIsNone(gpu_fallback.persisted_reason(root))
             self.assertEqual(gpu_fallback.clear_persisted(root), [])
 
-    def test_installing_nvidia_again_clears_the_persisted_fallback(self):
+    def test_reinstalling_nvidia_clears_fallback(self):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"],
             nvidia=nvidia_branches.NvidiaChoice(branch="current"),

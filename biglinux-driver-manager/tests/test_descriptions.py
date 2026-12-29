@@ -8,7 +8,7 @@ from ui import descriptions
 
 
 class TestTranslateDescription(unittest.TestCase):
-    def test_the_phrases_are_those_of_the_driver_database(self):
+    def test_phrases_match_the_driver_database(self):
         used = set()
         for entry in driver_database.load().entries():
             found = descriptions._ANY_PHRASE.findall(entry.description)
