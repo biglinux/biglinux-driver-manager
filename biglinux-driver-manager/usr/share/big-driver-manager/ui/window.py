@@ -1,9 +1,4 @@
-"""
-Big Driver Manager - Main Window
-
-Sidebar navigation using Adw.NavigationSplitView:
-  Sidebar categories → Content pages (Stack)
-"""
+"""The main window: the sidebar, the pages and the detection that fills them."""
 
 import threading
 from collections.abc import Callable
@@ -12,7 +7,6 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core import nvidia_branches
 from core.constants import APP_NAME
 from core.logging_config import get_logger
 from core.network_printers import (
@@ -21,487 +15,325 @@ from core.network_printers import (
     match_network_printers,
 )
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
-from utils.i18n import _, ngettext
-from utils.ui_constants import (
-    WINDOW_DEFAULT_HEIGHT,
-    WINDOW_DEFAULT_WIDTH,
-    WINDOW_MIN_HEIGHT,
-    WINDOW_MIN_WIDTH,
-)
 
-from ui.base_page import present_message
-from ui.category_page import CategorySection
+from ui.categories import CATEGORIES
+from ui.category_page import CategoryPage
 from ui.detection import Detection, detect
+from ui.dialogs import present_message
 from ui.home_page import HomePage
+from ui.i18n import _
 from ui.installed_page import InstalledPage
-from ui.kernel_page import KernelSection
-from ui.mesa_data import _get_recommendations, _intel_generations
-from ui.mesa_page import MesaSection
+from ui.kernel_page import KernelPage
 from ui.progress_dialog import ProgressDialog
+from ui.video_packages import VideoSetup
+from ui.video_page import VideoPage
+from ui.widgets import SUGGESTED, note
 
 try:
     from big_gnome_center_material import attach_window_material
 except ImportError:
     attach_window_material = None
 
-# Warn before installing when the package database is older than this
-_STALE_SYNC_DAYS = 14
+HOME = "home"
+# The pages the Show all switch changes.
+_DRIVER_PAGES = {"video", *(category.id for category in CATEGORIES)}
 
-# Category definitions: (id, icon, title, description)
-_CATEGORY_DEFS = [
-    (
-        "video",
-        "video-display-symbolic",
-        _("Video / GPU"),
-        _("Mesa, NVIDIA, and GPU drivers."),
-    ),
-    (
-        "wifi",
-        "network-wireless-symbolic",
-        _("Wi-Fi"),
-        _("Wireless network adapter drivers."),
-    ),
-    (
-        "ethernet",
-        "network-wired-symbolic",
-        _("Ethernet"),
-        _("Wired network adapter drivers."),
-    ),
-    (
-        "bluetooth",
-        "bluetooth-symbolic",
-        _("Bluetooth"),
-        _("Bluetooth adapter drivers."),
-    ),
-    (
-        "dvb",
-        "tv-symbolic",
-        _("DVB / TV"),
-        _("Digital TV tuner firmware."),
-    ),
-    (
-        "sound",
-        "audio-speakers-symbolic",
-        _("Audio"),
-        _("Audio device firmware."),
-    ),
-    (
-        "webcam",
-        "camera-web-symbolic",
-        _("Webcam"),
-        _("Webcam drivers and firmware."),
-    ),
-    (
-        "touchscreen",
-        "input-touchpad-symbolic",
-        _("Touchscreen"),
-        _("Touchscreen device firmware."),
-    ),
-    (
-        "printer",
-        "printer-symbolic",
-        _("Printers"),
-        _("Printer drivers and support packages."),
-    ),
-    (
-        "printer3d",
-        "printer-symbolic",
-        _("3D Printers"),
-        _("3D printer firmware."),
-    ),
-    (
-        "scanner",
-        "scanner-symbolic",
-        _("Scanners"),
-        _("Scanner drivers and SANE backends."),
-    ),
-    (
-        "other",
-        "application-x-firmware-symbolic",
-        _("Other"),
-        _("Additional drivers and firmware."),
-    ),
-]
+_logger = get_logger("Window")
 
 
-class KernelManagerWindow(Adw.ApplicationWindow):
-    """Main window with sidebar navigation."""
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
+class MainWindow(Adw.ApplicationWindow):
+    def __init__(self, application: Adw.Application) -> None:
+        super().__init__(application=application, title=APP_NAME)
         self.add_css_class("big-driver-manager")
         if attach_window_material is not None:
             self._window_material = attach_window_material(self, "big-driver-manager")
-        self._logger = get_logger("Window")
-        self._detection_in_progress = False
-        self._refresh_pending = False
-        self.set_title(APP_NAME)
-        self.set_default_size(WINDOW_DEFAULT_WIDTH, WINDOW_DEFAULT_HEIGHT)
-        # Collapsed, the widest page needs 524 px (measured with pt_BR text).
-        self.set_size_request(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
-        self.set_resizable(True)
-        self._category_sections: dict[str, CategorySection] = {}
-        # Packages requested from the command line (driver notifications),
-        # handled in order once the category pages are populated.
-        self._pending_installs: list[str] = []
+        # Narrower, the pages do not fit their widest translation.
+        self.set_size_request(540, 480)
+
         # What the driver pages show, None until the first detection ends.
         self._found: Detection | None = None
+        self._detecting = False
+        self._detect_again = False
+        self._ready_pages: set[str] = set()
         self._failed_pages: set[str] = set()
-        self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
-        self._sidebar_syncing = False
+        # Packages asked for on the command line (driver notifications).
+        self._pending_installs: list[str] = []
         # A refresh rebuilds the page, focused control included.
         self._refocus_page = False
-        self._build_ui()
-        GLib.idle_add(self._start_detection)
 
-    # ------------------------------------------------------------------
-    # UI construction
-    # ------------------------------------------------------------------
-
-    def _build_ui(self) -> None:
-        sidebar_page = self._build_sidebar()
-        content_page = self._build_content_stack()
-
-        # === SPLIT VIEW ===
-        self._split_view = Adw.NavigationSplitView()
-        self._split_view.set_min_sidebar_width(140)
-        self._split_view.set_max_sidebar_width(220)
-        self._split_view.set_sidebar(sidebar_page)
-        self._split_view.set_content(content_page)
-
-        # Responsive breakpoints
-        all_sections = [
-            self._installed_page,
-            self.mesa_section,
-            self.kernel_section,
-        ] + list(self._category_sections.values())
-        self._setup_breakpoints(all_sections)
-
-        # Progress dialog
         self.progress_dialog = ProgressDialog(self)
+        self._home = HomePage(self.progress_dialog)
+        self._installed = InstalledPage(self.progress_dialog)
+        self._kernel = KernelPage(self.progress_dialog)
+        self._video = VideoPage(self.progress_dialog)
+        self._categories = {
+            category.id: CategoryPage(self.progress_dialog, category)
+            for category in CATEGORIES
+        }
+
+        self._page_action = self._add_actions()
+        self._sidebar_buttons: dict[str, Gtk.ToggleButton] = {}
+        self._pages = Gtk.Stack(
+            transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=150
+        )
+        self._split_view = Adw.NavigationSplitView(
+            min_sidebar_width=140,
+            max_sidebar_width=220,
+            sidebar=self._build_sidebar(),
+            content=self._build_content(),
+        )
+        self.set_content(self._split_view)
+        self._add_breakpoints()
+        self._show_page(HOME)
+
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key_pressed)
+        self.add_controller(keys)
         self.connect("notify::visible-dialog", self._on_visible_dialog_changed)
         self.connect("notify::focus-widget", self._queue_page_focus)
-        self._installed_page.set_progress_dialog(self.progress_dialog)
-        self.mesa_section.set_progress_dialog(self.progress_dialog)
-        self.kernel_section.set_progress_dialog(self.progress_dialog)
-        self._installed_page.set_refresh_handler(self.refresh_data_async)
-        self.mesa_section.set_refresh_handler(self.refresh_data_async)
-        self.kernel_section.set_refresh_handler(self.refresh_data_async)
-        for sec in self._category_sections.values():
-            sec.set_progress_dialog(self.progress_dialog)
-            sec.set_refresh_handler(self.refresh_data_async)
-        self._home.set_progress_dialog(self.progress_dialog)
+        GLib.idle_add(self._start_detection)
 
-        # Initial state — select Home
-        self._select_sidebar_page("welcome")
-
-        self.set_content(self._split_view)
-
-        # Escape key goes home
-        key_ctrl = Gtk.EventControllerKey()
-        key_ctrl.connect("key-pressed", self._on_key_pressed)
-        self.add_controller(key_ctrl)
+    def _add_actions(self) -> Gio.SimpleAction:
+        """What the pages ask of the window (ui.base_page)."""
+        for name, run in (
+            ("refresh", self.refresh),
+            ("detect-again", self._on_detect_again),
+            ("recommend-restart", lambda: self._restart_banner.set_revealed(True)),
+        ):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", lambda _action, _none, run=run: run())
+            self.add_action(action)
+        show_all = Gio.SimpleAction.new_stateful(
+            "show-all", None, GLib.Variant("b", False)
+        )
+        show_all.connect("change-state", self._on_show_all)
+        self.add_action(show_all)
+        page = Gio.SimpleAction.new_stateful(
+            "show-page", GLib.VariantType("s"), GLib.Variant("s", HOME)
+        )
+        page.connect("activate", lambda _action, name: self._show_page(name.unpack()))
+        self.add_action(page)
+        return page
 
     def _build_sidebar(self) -> Adw.NavigationPage:
-        """Build the navigation sidebar."""
-        sidebar_toolbar = Adw.ToolbarView()
-
-        sidebar_header = Adw.HeaderBar()
-        sidebar_title = Adw.WindowTitle.new(APP_NAME, "")
-        sidebar_header.set_title_widget(sidebar_title)
-        sidebar_toolbar.add_top_bar(sidebar_header)
-
-        sidebar_scroll = Gtk.ScrolledWindow()
-        sidebar_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        sidebar_scroll.set_vexpand(True)
-
-        self._sidebar_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        self._sidebar_box.add_css_class("sidebar-nav")
-        self._sidebar_box.set_margin_start(8)
-        self._sidebar_box.set_margin_end(8)
-        self._sidebar_box.set_margin_top(8)
-        self._sidebar_box.set_margin_bottom(8)
-        self._sidebar_box.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_("Categories")]
-        )
-
-        _SIDEBAR_ITEMS = [
-            ("welcome", "go-home-symbolic", _("Home")),
+        items = [
+            (HOME, "go-home-symbolic", _("Home")),
             ("installed", "emblem-default-symbolic", _("Installed")),
             ("kernel", "utilities-terminal-symbolic", _("Kernel")),
             ("video", "video-display-symbolic", _("Video")),
-        ] + [
-            (cat_id, icon, title)
-            for cat_id, icon, title, _desc in _CATEGORY_DEFS
-            if cat_id != "video"
+            *((category.id, category.icon, category.title) for category in CATEGORIES),
         ]
-
-        for page_id, icon_name, label_text in _SIDEBAR_ITEMS:
-            btn = Gtk.ToggleButton()
-            btn.set_name(page_id)
-            btn.add_css_class("flat")
-            btn.add_css_class("sidebar-nav-btn")
-            btn.set_halign(Gtk.Align.FILL)
-            btn.set_hexpand(True)
-            btn.set_tooltip_text(label_text)
-            btn.update_property([Gtk.AccessibleProperty.LABEL], [label_text])
-            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            box.set_margin_start(4)
-            box.set_margin_end(4)
-            box.set_margin_top(6)
-            box.set_margin_bottom(6)
-            icon = Gtk.Image.new_from_icon_name(icon_name)
-            icon.set_pixel_size(18)
-            box.append(icon)
-            lbl = Gtk.Label(label=label_text)
-            lbl.set_halign(Gtk.Align.START)
-            lbl.set_hexpand(True)
-            box.append(lbl)
-            btn.set_child(box)
-            btn.connect("toggled", self._on_sidebar_button_toggled, page_id)
-            self._sidebar_buttons[page_id] = btn
-            self._sidebar_box.append(btn)
-
-        sidebar_scroll.set_child(self._sidebar_box)
-        sidebar_toolbar.set_content(sidebar_scroll)
-        return Adw.NavigationPage.new(sidebar_toolbar, _("Categories"))
-
-    def _build_content_stack(self) -> Adw.NavigationPage:
-        """Build the content area with all pages in a stack."""
-        content_toolbar = Adw.ToolbarView()
-        content_toolbar.set_top_bar_style(Adw.ToolbarStyle.FLAT)
-
-        self._content_header = self._create_content_header()
-        content_toolbar.add_top_bar(self._content_header)
-
-        self._reboot_banner = Adw.Banner()
-        self._reboot_banner.set_title(
-            _("A system reboot is recommended to apply changes.")
+        sidebar = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=4,
+            margin_start=8,
+            margin_end=8,
+            margin_top=8,
+            margin_bottom=8,
         )
-        self._reboot_banner.set_button_label(_("Dismiss"))
-        self._reboot_banner.connect(
+        sidebar.update_property([Gtk.AccessibleProperty.LABEL], [_("Categories")])
+        for page, icon, title in items:
+            content = Gtk.Box(spacing=8, margin_start=4, margin_end=4)
+            content.append(Gtk.Image(icon_name=icon, pixel_size=18))
+            content.append(Gtk.Label(label=title, xalign=0))
+            button = Gtk.ToggleButton(
+                child=content,
+                tooltip_text=title,
+                action_name="win.show-page",
+                action_target=GLib.Variant("s", page),
+                css_classes=("flat", "sidebar-button"),
+            )
+            button.update_property([Gtk.AccessibleProperty.LABEL], [title])
+            self._sidebar_buttons[page] = button
+            sidebar.append(button)
+        toolbar = Adw.ToolbarView(
+            content=Gtk.ScrolledWindow(
+                hscrollbar_policy=Gtk.PolicyType.NEVER, child=sidebar
+            )
+        )
+        toolbar.add_top_bar(Adw.HeaderBar())
+        return Adw.NavigationPage(child=toolbar, title=APP_NAME)
+
+    def _build_content(self) -> Adw.NavigationPage:
+        for name, page in (
+            (HOME, self._home),
+            ("installed", self._installed),
+            ("kernel", self._kernel),
+            ("video", self._video),
+            *self._categories.items(),
+        ):
+            page.set_margin_top(16)
+            page.set_margin_bottom(24)
+            width = 900 if name == HOME else 1200
+            clamp = Adw.Clamp(
+                maximum_size=width, tightening_threshold=width * 3 // 4, child=page
+            )
+            scrolled = Gtk.ScrolledWindow(
+                hscrollbar_policy=Gtk.PolicyType.NEVER, child=clamp
+            )
+            self._pages.add_named(scrolled, name)
+
+        # Replaces each page whose detection is running or failed.
+        retry = Gtk.Button(
+            label=_("Try Again"),
+            halign=Gtk.Align.CENTER,
+            action_name="win.detect-again",
+            css_classes=("pill", SUGGESTED),
+        )
+        self._page_state = Gtk.Stack()
+        self._page_state.add_named(self._pages, "ready")
+        self._page_state.add_named(
+            Adw.StatusPage(
+                icon_name="dialog-error-symbolic",
+                title=_("Detection Error"),
+                description=_(
+                    "Hardware detection failed. Check system logs for details."
+                ),
+                child=retry,
+            ),
+            "failed",
+        )
+        waiting = Adw.StatusPage(
+            title=_("Checking your system…"),
+            description=_("Detecting hardware and installed drivers."),
+        )
+        waiting.set_paintable(Adw.SpinnerPaintable.new(waiting))
+        self._page_state.add_named(waiting, "waiting")
+
+        self._restart_banner = Adw.Banner(
+            title=_("A system reboot is recommended to apply changes."),
+            button_label=_("Dismiss"),
+        )
+        self._restart_banner.connect(
             "button-clicked", lambda banner: banner.set_revealed(False)
         )
-        self._reboot_banner.set_revealed(False)
-        content_toolbar.add_top_bar(self._reboot_banner)
+        toolbar = Adw.ToolbarView(content=self._page_state)
+        toolbar.add_top_bar(self._build_content_header())
+        toolbar.add_top_bar(self._restart_banner)
+        return Adw.NavigationPage(child=toolbar, title=_("Content"))
 
-        self._stack = Gtk.Stack()
-        self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-        self._stack.set_transition_duration(150)
-
-        self._home = HomePage(
-            on_navigate=self._navigate_to, on_refresh=self.refresh_data_async
-        )
-        self._stack.add_titled(
-            self._wrap_scroll(self._home, clamp=900), "welcome", _("Home")
-        )
-
-        self._installed_page = InstalledPage()
-        self._stack.add_titled(
-            self._wrap_scroll(self._installed_page, clamp=1200, margin=32),
-            "installed",
-            _("Installed"),
-        )
-
-        self.kernel_section = KernelSection()
-        self._stack.add_titled(
-            self._wrap_scroll(self.kernel_section, clamp=1200, margin=32),
-            "kernel",
-            _("Kernel"),
-        )
-
-        self.mesa_section = MesaSection()
-        self._stack.add_titled(
-            self._wrap_scroll(self.mesa_section, clamp=1200, margin=32),
-            "video",
-            _("Video"),
-        )
-
-        for cat_id, icon_name, cat_title, cat_desc in _CATEGORY_DEFS:
-            if cat_id == "video":
-                continue
-            section = CategorySection(
-                title=cat_title,
-                description=cat_desc,
-                icon_name=icon_name,
-                category_id=cat_id,
-            )
-            self._stack.add_titled(
-                self._wrap_scroll(section, clamp=1200, margin=32), cat_id, cat_title
-            )
-            self._category_sections[cat_id] = section
-
-        # Replaces each page whose detection failed.
-        failed_page = Adw.StatusPage()
-        failed_page.set_icon_name("dialog-error-symbolic")
-        failed_page.set_title(_("Detection Error"))
-        failed_page.set_description(
-            _("Hardware detection failed. Check system logs for details.")
-        )
-        retry_btn = Gtk.Button(label=_("Try Again"))
-        retry_btn.add_css_class("pill")
-        retry_btn.add_css_class("suggested-action")
-        retry_btn.set_halign(Gtk.Align.CENTER)
-        retry_btn.connect("clicked", self._on_retry_detection)
-        failed_page.set_child(retry_btn)
-
-        self._content_state = Gtk.Stack()
-        self._content_state.add_named(self._stack, "pages")
-        self._content_state.add_named(failed_page, "failed")
-        self._content_state.set_visible_child_name("pages")
-        content_toolbar.set_content(self._content_state)
-        return Adw.NavigationPage.new(content_toolbar, _("Content"))
-
-    def _setup_breakpoints(self, sections: list) -> None:
-        """Configure responsive breakpoints for content sections."""
-        bp1 = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 700sp"))
-        bp1.add_setter(self._split_view, "collapsed", True)
-        for sec in sections:
-            bp1.add_setter(sec, "margin-start", 16)
-            bp1.add_setter(sec, "margin-end", 16)
-        self.add_breakpoint(bp1)
-
-        # Only the last matching breakpoint applies: it repeats the collapse.
-        bp2 = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 500sp"))
-        bp2.add_setter(self._split_view, "collapsed", True)
-        for sec in sections:
-            bp2.add_setter(sec, "margin-start", 8)
-            bp2.add_setter(sec, "margin-end", 8)
-        self.add_breakpoint(bp2)
-
-    @staticmethod
-    def _wrap_scroll(
-        child: Gtk.Widget, clamp: int = 0, margin: int = 0
-    ) -> Gtk.ScrolledWindow:
-        """Wrap a widget in ScrolledWindow with optional Clamp and margins."""
-        if margin:
-            child.set_margin_start(margin)
-            child.set_margin_end(margin)
-            child.set_margin_top(16)
-            child.set_margin_bottom(24)
-
-        target = child
-        if clamp:
-            clamped = Adw.Clamp(
-                maximum_size=clamp, tightening_threshold=int(clamp * 0.75)
-            )
-            clamped.set_child(child)
-            target = clamped
-
-        scroll = Gtk.ScrolledWindow()
-        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_child(target)
-        return scroll
-
-    def _create_content_header(self) -> Adw.HeaderBar:
-        header = Adw.HeaderBar()
-        header.set_show_title(True)
-
-        # Centered title widget with description + switch
-        center_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        center_box.set_halign(Gtk.Align.FILL)
-        center_box.set_valign(Gtk.Align.CENTER)
-        center_box.set_hexpand(True)
-
-        self._show_all_label = Gtk.Label()
-        self._show_all_label.set_label(
-            _("Showing drivers detected as compatible with your computer")
-        )
-        self._show_all_label.add_css_class("dim-label")
-        self._show_all_label.add_css_class("caption")
+    def _build_content_header(self) -> Adw.HeaderBar:
+        self._show_all_label = note("", "caption")
+        self._show_all_label.set_wrap(False)
         self._show_all_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._show_all_label.set_hexpand(True)
-        center_box.append(self._show_all_label)
-
-        self._show_all_switch = Gtk.Switch()
-        self._show_all_switch.set_valign(Gtk.Align.CENTER)
-        self._show_all_switch.set_tooltip_text(_("Show all drivers"))
-        self._show_all_switch.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_("Show all drivers")]
+        switch = Gtk.Switch(
+            valign=Gtk.Align.CENTER,
+            tooltip_text=_("Show all drivers"),
+            action_name="win.show-all",
         )
-        self._show_all_switch.connect("notify::active", self._on_show_all_toggled)
-        center_box.append(self._show_all_switch)
+        switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Show all drivers")])
+        self._show_all_box = Gtk.Box(spacing=10, visible=False)
+        self._show_all_box.append(self._show_all_label)
+        self._show_all_box.append(switch)
+        self._describe_show_all(False)
 
-        self._show_all_box = center_box
-        self._show_all_box.set_visible(False)
-        header.set_title_widget(self._show_all_box)
-
-        # Menu (rightmost)
-        menu_btn = Gtk.MenuButton()
-        menu_btn.set_icon_name("open-menu-symbolic")
-        menu_btn.set_tooltip_text(_("Menu"))
-        menu_btn.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_("Application menu")]
-        )
         menu = Gio.Menu()
         menu.append(_("About"), "app.about")
-        menu_btn.set_menu_model(menu)
-        header.pack_end(menu_btn)
-
-        self._setup_actions()
+        menu_button = Gtk.MenuButton(
+            icon_name="open-menu-symbolic", tooltip_text=_("Menu"), menu_model=menu
+        )
+        menu_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_("Application menu")]
+        )
+        header = Adw.HeaderBar(title_widget=self._show_all_box)
+        header.pack_end(menu_button)
         return header
 
-    # ------------------------------------------------------------------
+    def _add_breakpoints(self) -> None:
+        """Narrow, the sidebar becomes a page of its own and the margins
+        shrink."""
+        for condition, margin in (("max-width: 700sp", 16), ("max-width: 500sp", 8)):
+            breakpoint_ = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(condition))
+            # Only the last breakpoint that matches applies.
+            breakpoint_.add_setter(self._split_view, "collapsed", True)
+            for page in self._all_pages():
+                breakpoint_.add_setter(page, "margin-start", margin)
+                breakpoint_.add_setter(page, "margin-end", margin)
+            self.add_breakpoint(breakpoint_)
+        for page in self._all_pages():
+            page.set_margin_start(32)
+            page.set_margin_end(32)
+
+    def _all_pages(self) -> list[Gtk.Widget]:
+        return [
+            self._home,
+            self._installed,
+            self._kernel,
+            self._video,
+            *self._categories.values(),
+        ]
+
     # Navigation
-    # ------------------------------------------------------------------
 
-    # Pages where the show-all toggle is relevant
-    _DRIVER_PAGES = {"video"} | {
-        cat_id for cat_id, *_ in _CATEGORY_DEFS if cat_id != "video"
-    }
+    def open_page(self, page: str) -> None:
+        """Show *page*, for ``--page PAGE``."""
+        if page in self._sidebar_buttons:
+            self._show_page(page)
+        else:
+            _logger.warning("Unknown page %s", page)
 
-    def _on_sidebar_button_toggled(
-        self, button: Gtk.ToggleButton, page_id: str
-    ) -> None:
-        if self._sidebar_syncing:
-            return
-        if not button.get_active():
-            if self._stack.get_visible_child_name() == page_id:
-                self._select_sidebar_page(page_id)
-            return
-        self._select_sidebar_page(page_id)
-
-    def _select_sidebar_page(self, page_id: str) -> None:
+    def _show_page(self, page: str) -> None:
         # The person's choice also says where the focus goes.
         self._refocus_page = False
-        self._sidebar_syncing = True
-        try:
-            for current_page, button in self._sidebar_buttons.items():
-                button.set_active(current_page == page_id)
-            self._stack.set_visible_child_name(page_id)
-            self._show_page_state()
-            # On collapsed split view, show content pane
-            self._split_view.set_show_content(True)
-        finally:
-            self._sidebar_syncing = False
+        self._page_action.set_state(GLib.Variant("s", page))
+        self._pages.set_visible_child_name(page)
+        self._show_page_state()
+        self._split_view.set_show_content(True)
+        if self._split_view.get_collapsed():
+            self._page_state.child_focus(Gtk.DirectionType.TAB_FORWARD)
+        else:
+            self._sidebar_buttons[page].grab_focus()
 
     def _show_page_state(self) -> None:
-        """The current page, or the error that replaces it."""
-        page = self._stack.get_visible_child_name()
-        failed = page in self._failed_pages
-        self._content_state.set_visible_child_name("failed" if failed else "pages")
-        self._show_all_box.set_visible(page in self._DRIVER_PAGES and not failed)
+        """The current page, or what replaces it until it has its answer."""
+        page = self._pages.get_visible_child_name()
+        if page in self._failed_pages:
+            state = "failed"
+        else:
+            state = "ready" if page in self._ready_pages else "waiting"
+        self._page_state.set_visible_child_name(state)
+        self._show_all_box.set_visible(page in _DRIVER_PAGES and state == "ready")
 
-    def _navigate_to(self, page_name: str) -> None:
-        """Navigate to a page (used by home page action rows)."""
-        self._select_sidebar_page(page_name)
-        self._sidebar_buttons[page_name].grab_focus()
-
-    def _on_key_pressed(self, _ctrl, keyval, _keycode, _state) -> bool:
-        if keyval == Gdk.KEY_Escape:
-            self._select_sidebar_page("welcome")
+    def _on_key_pressed(self, _controller, key: int, _code, _modifiers) -> bool:
+        if key == Gdk.KEY_Escape:
+            self._show_page(HOME)
             return True
         return False
 
-    # ------------------------------------------------------------------
-    # Hardware detection (background thread)
-    # ------------------------------------------------------------------
+    def _describe_show_all(self, show_all: bool) -> None:
+        self._show_all_label.set_label(
+            _("Showing all drivers, including incompatible ones")
+            if show_all
+            else _("Showing drivers detected as compatible with your computer")
+        )
+
+    def _on_show_all(self, action: Gio.SimpleAction, state: GLib.Variant) -> None:
+        action.set_state(state)
+        self._note_page_focus()
+        self._describe_show_all(state.unpack())
+        for page in (self._video, *self._categories.values()):
+            page.set_show_all(state.unpack())
+        self._queue_page_focus()
+
+    # Detection
+
+    def refresh(self) -> None:
+        """Read everything again, asked for by the page shown."""
+        self._refocus_page = True
+        GLib.idle_add(self._start_detection)
+
+    def _on_detect_again(self) -> None:
+        self._ready_pages.clear()
+        self._failed_pages.clear()
+        self._show_page_state()
+        self.refresh()
 
     def _start_detection(self) -> bool:
-        if self._detection_in_progress:
-            self._refresh_pending = True
+        if self._detecting:
+            self._detect_again = True
         else:
-            self._detection_in_progress = True
+            self._detecting = True
             threading.Thread(target=self._detect, daemon=True).start()
         return GLib.SOURCE_REMOVE
 
@@ -509,133 +341,90 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         try:
             found = detect()
         except Exception:
-            self._logger.exception("Hardware detection failed")
-            GLib.idle_add(self._show_detection_failed)
+            _logger.exception("Hardware detection failed")
+            GLib.idle_add(self._finish_detection, set(self._sidebar_buttons))
         else:
-            GLib.idle_add(self._show_found, found)
+            GLib.idle_add(self._fill_first_pages, found)
 
-    def _show_found(self, found: Detection) -> bool:
+    def _fill_first_pages(self, found: Detection) -> bool:
         """Home, kernel and video; the driver pages, slower to build, follow
         once the window has drawn these."""
-        if self._fill_pages(self._fill_first_pages, found):
-            GLib.idle_add(self._show_driver_pages, found)
-        return GLib.SOURCE_REMOVE
-
-    def _show_driver_pages(self, found: Detection) -> bool:
-        if self._fill_pages(self._fill_driver_pages, found):
-            self._finish_detection(found.failed_pages)
-        return GLib.SOURCE_REMOVE
-
-    def _fill_pages(self, fill: Callable[[Detection], None], found: Detection) -> bool:
-        self._note_page_focus()
-        try:
-            fill(found)
-        except Exception:
-            self._logger.exception("Showing the detection results failed")
-            self._show_detection_failed()
-            return False
-        return True
-
-    def _show_detection_failed(self) -> bool:
-        self._note_page_focus()
-        self._finish_detection(set(self._sidebar_buttons))
-        return GLib.SOURCE_REMOVE
-
-    def _finish_detection(self, failed_pages: set[str]) -> None:
-        """Put the error in place of *failed_pages*."""
-        self._failed_pages = failed_pages
-        self._show_page_state()
-        self._detection_in_progress = False
-        self._queue_page_focus()
-        if self._refresh_pending:
-            self._refresh_pending = False
-            self._start_detection()
-
-    def refresh_data_async(self) -> None:
-        """Queue a full data refresh, asked for by the page shown."""
-        self._refocus_page = True
-        GLib.idle_add(self._start_detection)
-
-    def _focus_in_page(self) -> bool:
-        focus = self.get_focus()
-        return focus is not None and focus.is_ancestor(self._content_state)
-
-    def focus_lost(self) -> bool:
-        """The focused control went away or insensitive: GTK then moves the
-        focus to the sidebar's first button or the page's scrolled area.
-        Anywhere else the person put it."""
-        focus = self.get_focus()
-        return (
-            focus is None
-            or focus is self._sidebar_buttons["welcome"]
-            or isinstance(focus, Gtk.ScrolledWindow)
+        setup = VideoSetup.of(found.cards, found.installed, found.offered)
+        filled = self._fill(
+            {
+                HOME: lambda: self._home.show_found(found, setup),
+                "kernel": lambda: self._kernel.show_found(
+                    found.kernels, found.running_kernel, found.repository_errors
+                ),
+                "video": lambda: self._video.show_found(
+                    found.cards, found.video_drivers, setup
+                ),
+            },
+            found.failed_pages,
         )
-
-    def _note_page_focus(self) -> None:
-        self._refocus_page = self._refocus_page or self._focus_in_page()
-
-    def _queue_page_focus(self, *_args) -> None:
-        if self._refocus_page:
-            # After the layout: the page's new controls have no place before it.
-            GLib.idle_add(self._restore_page_focus, priority=GLib.PRIORITY_LOW)
-
-    def _restore_page_focus(self) -> bool:
-        """Put the focus a refresh took from the page back in it, once no
-        dialog holds it: a closed one does until its animation ends."""
-        focus = self.get_focus()
-        in_dialog = self.get_visible_dialog() is not None or (
-            focus is not None and focus.get_ancestor(Adw.Dialog) is not None
-        )
-        if not self._refocus_page or self._detection_in_progress or in_dialog:
-            return GLib.SOURCE_REMOVE
-        self._refocus_page = False
-        if self.focus_lost() and not self._content_state.child_focus(
-            Gtk.DirectionType.TAB_FORWARD
-        ):
-            page = self._stack.get_visible_child_name()
-            self._sidebar_buttons[page].grab_focus()
+        if filled:
+            GLib.idle_add(self._fill_driver_pages, found)
         return GLib.SOURCE_REMOVE
 
-    def _on_retry_detection(self, *_args) -> None:
-        self._failed_pages = set()
-        self._home.show_checking()
-        self._select_sidebar_page(self._stack.get_visible_child_name() or "welcome")
-        self.refresh_data_async()
-
-    def _fill_first_pages(self, found: Detection) -> None:
-        self._fill_home(found)
-        if "kernel" not in found.failed_pages:
-            self.kernel_section.set_preloaded_data(
-                found.kernels, found.running_kernel, found.repository_errors
-            )
-        if "video" not in found.failed_pages:
-            self.mesa_section.set_preloaded_data(
-                found.mesa_variants,
-                found.cards,
-                found.video_drivers,
-                found.installed,
-                found.offered,
-            )
-
-    def _fill_driver_pages(self, found: Detection) -> None:
+    def _fill_driver_pages(self, found: Detection) -> bool:
         self._found = found
         entries = found.database.entries()
-        for page, section in self._category_sections.items():
-            section.set_items([entry for entry in entries if entry.category == page])
-        self._category_sections["ethernet"].set_link_status(found.wired_links)
+        filled = self._fill(
+            {
+                category: lambda page=page, category=category: page.show_found(
+                    [entry for entry in entries if entry.category == category]
+                )
+                for category, page in self._categories.items()
+            }
+            | {
+                "installed": lambda: self._installed.show_found(
+                    entries=entries,
+                    kernels=[k for k in found.kernels if k["installed"]],
+                    running_kernel=found.running_kernel,
+                    video_drivers=found.video_drivers,
+                    mesa_variant=found.mesa_variant,
+                )
+            },
+            found.failed_pages,
+        )
+        if not filled:
+            return GLib.SOURCE_REMOVE
+        self._categories["ethernet"].show_links(found.wired_links)
+        self._finish_detection(found.failed_pages)
         self._handle_pending_install()
-        if "installed" not in found.failed_pages:
-            self._installed_page.set_installed_data(
-                entries=entries,
-                kernels=[k for k in found.kernels if k["installed"]],
-                running_kernel=found.running_kernel,
-                video_drivers=found.video_drivers,
-                mesa_variants=found.mesa_variants,
-            )
-        self._category_sections["printer"].show_network_scan()
+        self._categories["printer"].set_searching_network(True)
         threading.Thread(
             target=self._find_network_printers, args=(found,), daemon=True
         ).start()
+        return GLib.SOURCE_REMOVE
+
+    def _fill(self, pages: dict[str, Callable[[], None]], failed: set[str]) -> bool:
+        """Show in each page what was found for it. An error in one ends the
+        detection as failed: what the others show can no longer be trusted."""
+        self._note_page_focus()
+        try:
+            for page, show in pages.items():
+                if page not in failed:
+                    show()
+        except Exception:
+            _logger.exception("Showing the detection results failed")
+            self._finish_detection(set(self._sidebar_buttons))
+            return False
+        self._ready_pages |= pages.keys()
+        self._show_page_state()
+        return True
+
+    def _finish_detection(self, failed_pages: set[str]) -> bool:
+        """Put the error in place of *failed_pages*."""
+        self._note_page_focus()
+        self._failed_pages = set(failed_pages)
+        self._show_page_state()
+        self._detecting = False
+        self._queue_page_focus()
+        if self._detect_again:
+            self._detect_again = False
+            self._start_detection()
+        return GLib.SOURCE_REMOVE
 
     def _find_network_printers(self, found: Detection) -> None:
         printers: list[NetworkPrinter] = []
@@ -649,90 +438,66 @@ class KernelManagerWindow(Adw.ApplicationWindow):
     ) -> bool:
         # A refresh may have started a search of its own meanwhile.
         if found is self._found:
-            section = self._category_sections["printer"]
-            section.hide_network_scan()
+            page = self._categories["printer"]
+            page.set_searching_network(False)
             if match_network_printers(found.database, printers):
-                section.set_items(found.database.printers)
+                page.show_found(found.database.printers)
         return GLib.SOURCE_REMOVE
 
-    def _fill_home(self, found: Detection) -> None:
-        """This boot's problems, the drivers worth installing and the alerts."""
-        home = self._home
-        home.clear_alerts()
-        if found.failed_pages:
-            home.add_alert(
-                _("Hardware detection failed. Check system logs for details."),
-                action_label=_("Try Again"),
-                on_action=self._on_retry_detection,
-            )
+    # Keyboard focus across a refresh
 
-        missing, installed = _get_recommendations(
-            {card.vendor for card in found.cards},
-            found.installed,
-            next(v["id"] for v in found.mesa_variants if v["active"]),
-            nvidia_branches.installed_branch(found.installed) is not None,
-            intel_gens=_intel_generations(found.cards),
-            offered=found.offered,
+    def focus_lost(self) -> bool:
+        """The focused control went away or insensitive: GTK then moves the
+        focus to the sidebar's first button or the page's scrolled area, or in
+        an inactive window, such as behind Pamac's, leaves it on the removed
+        control. Anywhere else the person put it."""
+        focus = self.get_focus()
+        return (
+            focus is None
+            or focus.get_root() is None
+            or focus is self._sidebar_buttons[HOME]
+            or isinstance(focus, Gtk.ScrolledWindow)
         )
-        home.set_video_recommendations(
-            missing,
-            installed,
-            ", ".join(sorted({card.brand for card in found.cards if card.brand})),
-        )
-        home.set_driver_suggestions(
-            [m for m in found.database.modules if m.detected and not m.installed]
-        )
-        home.show_video_problem(found.video_problem)
-        for kernel in found.kernels:
-            if kernel.get("obsolete"):
-                home.add_alert(
-                    _(
-                        "Obsolete kernel: {} — no longer receives security updates"
-                    ).format(kernel["name"]),
-                    alert_type="warning",
-                    action_label=_("Manage"),
-                    action_page="kernel",
-                )
-        if found.sync_age_days is not None and found.sync_age_days >= _STALE_SYNC_DAYS:
-            days = int(found.sync_age_days)
-            home.add_alert(
-                ngettext(
-                    "The package database was last updated {} day ago. "
-                    "Update your system before installing drivers to avoid "
-                    "download failures and missing packages.",
-                    "The package database was last updated {} days ago. "
-                    "Update your system before installing drivers to avoid "
-                    "download failures and missing packages.",
-                    days,
-                ).format(days),
-                alert_type="info",
-            )
-        home.update_banner()
 
-    # ------------------------------------------------------------------
-    # Install request from the command line (driver notifications)
-    # ------------------------------------------------------------------
+    def _note_page_focus(self) -> None:
+        focus = self.get_focus()
+        if focus is not None and focus.is_ancestor(self._page_state):
+            self._refocus_page = True
 
-    def open_page(self, page_id: str) -> None:
-        """Show the sidebar page *page_id*, for ``--page PAGE``."""
-        if page_id not in self._sidebar_buttons:
-            self._logger.warning("Unknown page %s", page_id)
-            return
-        self._navigate_to(page_id)
+    def _queue_page_focus(self, *_args) -> None:
+        if self._refocus_page:
+            # After the layout: the page's new controls have no place before it.
+            GLib.idle_add(self._restore_page_focus, priority=GLib.PRIORITY_LOW)
+
+    def _restore_page_focus(self) -> bool:
+        """Put the focus a refresh took from the page back in it, once no
+        dialog holds it: a closed one does until its animation ends."""
+        focus = self.get_focus()
+        in_dialog = self.get_visible_dialog() is not None or (
+            focus is not None and focus.get_ancestor(Adw.Dialog) is not None
+        )
+        if not self._refocus_page or self._detecting or in_dialog:
+            return GLib.SOURCE_REMOVE
+        self._refocus_page = False
+        if self.focus_lost() and not self._page_state.child_focus(
+            Gtk.DirectionType.TAB_FORWARD
+        ):
+            page = self._pages.get_visible_child_name()
+            self._sidebar_buttons[page].grab_focus()
+        return GLib.SOURCE_REMOVE
+
+    # Installations asked for on the command line
 
     def request_install(self, package: str) -> None:
-        """Open the page holding *package* and ask to install it.
-
-        Called by the application for ``--install PACKAGE``; while detection
-        runs or a dialog is open (a confirmation, an operation and its
-        result), the request waits for it behind any earlier one.
-        """
+        """Open the page holding *package* and ask to install it, for
+        ``--install PACKAGE``. While detection runs or a dialog is open the
+        request waits, behind any earlier one."""
         if package not in self._pending_installs:
             self._pending_installs.append(package)
         if self._found is not None:
             self._handle_pending_install()
             # The device may have been plugged in after the last detection.
-            self.refresh_data_async()
+            self.refresh()
 
     def _on_visible_dialog_changed(self, *_args) -> None:
         # A confirmation closes before its response handler opens the
@@ -740,22 +505,24 @@ class KernelManagerWindow(Adw.ApplicationWindow):
         if self._found is not None:
             GLib.idle_add(self._handle_pending_install)
 
-    def _handle_pending_install(self) -> None:
+    def _handle_pending_install(self) -> bool:
         # A plan ends in a dialog (its confirmation or its error), whose
         # closing brings the request back.
-        planning = self.mesa_section.planning() or self.kernel_section.planning()
-        if self.get_visible_dialog() is not None or planning:
-            return
-        if not self._pending_installs:
-            return
+        if (
+            not self._pending_installs
+            or self.get_visible_dialog() is not None
+            or self._video.planning()
+            or self._kernel.planning()
+        ):
+            return GLib.SOURCE_REMOVE
         package = self._pending_installs.pop(0)
-        for cat_id, section in self._category_sections.items():
-            item = section.find_item(package)
+        for category, page in self._categories.items():
+            item = page.find_item(package)
             if item is not None:
-                self._navigate_to(cat_id)
-                section.prompt_install(item)
-                return
-        self._logger.warning("Requested package %s not found in database", package)
+                self._show_page(category)
+                page.prompt_install(item)
+                return GLib.SOURCE_REMOVE
+        _logger.warning("Requested package %s not found in database", package)
         present_message(
             self,
             _("Install Driver"),
@@ -763,55 +530,4 @@ class KernelManagerWindow(Adw.ApplicationWindow):
             if self._failed_pages
             else _("{} is not among the drivers this program offers.").format(package),
         )
-
-    # ------------------------------------------------------------------
-    # Reboot banner
-    # ------------------------------------------------------------------
-
-    def show_reboot_banner(self) -> None:
-        """Reveal the reboot-recommended banner until it is dismissed."""
-        self._reboot_banner.set_revealed(True)
-
-    # ------------------------------------------------------------------
-    # Show-all toggle
-    # ------------------------------------------------------------------
-
-    def _on_show_all_toggled(self, switch: Gtk.Switch, _pspec: object) -> None:
-        show_all = switch.get_active()
-        if show_all:
-            self._show_all_label.set_label(
-                _("Showing all drivers, including incompatible ones")
-            )
-        else:
-            self._show_all_label.set_label(
-                _("Showing drivers detected as compatible with your computer")
-            )
-        self.mesa_section.set_show_all(show_all)
-        for sec in self._category_sections.values():
-            sec.set_show_all(show_all)
-
-    # ------------------------------------------------------------------
-    # Actions
-    # ------------------------------------------------------------------
-
-    def _setup_actions(self) -> None:
-        about_action = Gio.SimpleAction.new("about", None)
-        about_action.connect("activate", self._on_about_activated)
-        self.get_application().add_action(about_action)
-
-    def _on_about_activated(self, _action, _param) -> None:
-        from core.constants import APP_AUTHOR, APP_VERSION, APP_WEBSITE
-
-        about = Adw.AboutDialog(
-            application_name=APP_NAME,
-            application_icon="big-driver-manager",
-            version=APP_VERSION,
-            developer_name=APP_AUTHOR,
-            website=APP_WEBSITE,
-            issue_url="https://github.com/biglinux/biglinux-driver-manager/issues",
-            copyright="© 2024-2025 BigLinux Team",
-            license_type=Gtk.License.GPL_3_0,
-            developers=[APP_AUTHOR],
-            artists=[APP_AUTHOR],
-        )
-        about.present(self)
+        return GLib.SOURCE_REMOVE

@@ -7,8 +7,6 @@ would choose it: packages missing for the running kernel, of another version or
 of another branch are replaced in one Pamac transaction.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from functools import partial
 
@@ -24,9 +22,9 @@ from core import (
 from core.gpu_drivers import VideoDriver
 from core.graphics_cards import graphics_cards
 from core.operation import Operation
-from utils.i18n import _
 
-from ui.base_page import PackageOperationMixin
+from ui.base_page import PackageOperations
+from ui.i18n import _
 
 REPAIRABLE = frozenset(
     {
@@ -93,13 +91,13 @@ def _install_again(operation: Operation, driver: VideoDriver | None) -> bool:
         return operation.fail(_("No NVIDIA driver supports this video card."))
     if not gpu_drivers.repair_driver(operation, driver):
         return False
-    # The module the next boot loads and the installed userspace.
-    module, userspace = video_diagnosis.nvidia_versions()
-    if (
-        module is None
-        or module != userspace
-        or video_diagnosis.nvidia_firmware_missing()
-    ):
+    try:
+        module, userspace = video_diagnosis.nvidia_versions()
+        repaired = module is not None and module == userspace
+    except FileNotFoundError:
+        # The running kernel was replaced meanwhile: only the restart tells.
+        repaired = True
+    if not repaired or video_diagnosis.nvidia_firmware_missing():
         return operation.fail(
             _(
                 "The driver packages were installed, but the NVIDIA module and "
@@ -111,7 +109,7 @@ def _install_again(operation: Operation, driver: VideoDriver | None) -> bool:
 
 
 def start_repair(
-    page: PackageOperationMixin,
+    page: PackageOperations,
     problem: str,
     on_done: Callable[[bool, str], None],
     driver: VideoDriver | None = None,
@@ -120,11 +118,11 @@ def start_repair(
     on, or *driver*, else the recommended one, installed again. It succeeds only
     once the problem is gone from disk."""
     if problem == MODESET_OFF:
-        page.start_package_operation(
+        page.start_operation(
             _("Turning NVIDIA mode setting on"), _turn_modeset_on, on_done
         )
     else:
-        page.start_package_operation(
+        page.start_operation(
             _("Repairing the NVIDIA driver"),
             partial(_install_again, driver=driver),
             on_done,

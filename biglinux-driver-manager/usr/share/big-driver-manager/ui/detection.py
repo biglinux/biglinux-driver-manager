@@ -11,6 +11,7 @@ from core import (
     pacman,
 )
 from core.driver_database import DriverDatabase
+from core.driver_matching import Suggestion
 from core.gpu_drivers import VideoDriver, get_video_drivers
 from core.graphics_cards import GraphicsCard, graphics_cards
 from core.kernels import KernelInfo, Kernels
@@ -24,6 +25,8 @@ _logger = get_logger("Detection")
 @dataclass
 class Detection:
     database: DriverDatabase
+    # The drivers of what works without one yet.
+    suggestions: list[Suggestion]
     installed: dict[str, str]
     # What the repositories have, None when they were not read whole.
     offered: dict[str, pacman.RepositoryPackage] | None
@@ -31,7 +34,8 @@ class Detection:
     wired_links: list[devices.WiredLink]
     cards: list[GraphicsCard]
     video_drivers: list[VideoDriver]
-    mesa_variants: list[dict]
+    # The Mesa variant in use, an entry of core.mesa_variants.
+    mesa_variant: dict
     # The problem, its title and its explanation.
     video_problem: tuple[str, str, str] | None
     kernels: list[KernelInfo]
@@ -80,25 +84,26 @@ def detect() -> Detection:
         offered = (
             repositories.packages if repositories and not repositories.errors else None
         )
+        connected = asked_devices.result()
+        missing_firmware = asked_firmware.result()
         driver_matching.mark_entries(
-            database,
-            asked_devices.result(),
-            asked_firmware.result(),
-            installed,
-            offered,
+            database, connected, missing_firmware, installed, offered
         )
         kernels, running_kernel, repository_errors = answer(
             asked_kernels, ([], "", []), {"kernel", "installed"}
         )
         return Detection(
             database=database,
+            suggestions=driver_matching.suggestions(
+                database, connected, missing_firmware, installed
+            ),
             installed=installed,
             offered=offered,
             sync_age_days=pacman.last_sync_age_days(),
             wired_links=devices.wired_links(),
             cards=answer(asked_cards, [], {"video"}),
             video_drivers=answer(asked_drivers, [], {"video", "installed"}),
-            mesa_variants=mesa_variants.with_active(installed),
+            mesa_variant=mesa_variants.find(mesa_variants.active(installed)),
             video_problem=answer(asked_problem, None, set()),
             kernels=kernels,
             running_kernel=running_kernel,

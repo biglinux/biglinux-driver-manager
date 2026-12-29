@@ -4,12 +4,12 @@ import unittest
 from contextlib import ExitStack
 from unittest.mock import MagicMock, patch
 
-from core import devices, driver_database, pacman
+from core import devices, driver_database, driver_matching, pacman
 from core.devices import Device
 from core.driver_database import DriverDatabase, DriverModule
 from core.subprocess_env import CommandError
 from package_fakes import package_lists
-from page_fakes import AMD, make_item, make_kernel
+from screen import AMD, make_item, make_kernel
 from ui import detection, video_problem
 
 
@@ -39,7 +39,9 @@ def detect(packages=None, **steps):
     packages = packages or package_lists(installed=["mesa"], offered=["rtl8821cu"])
     with ExitStack() as stack:
         stack.enter_context(patch.object(pacman, "shared_lists", return_value=packages))
-        stack.enter_context(patch.object(devices, "device_name", return_value="Wi-Fi"))
+        stack.enter_context(
+            patch.object(driver_matching, "device_name", return_value="Wi-Fi")
+        )
         for name, answer in found.items():
             failed = isinstance(answer, Exception)
             stack.enter_context(
@@ -59,10 +61,10 @@ class TestDetection(unittest.TestCase):
         [module] = found.database.modules
         self.assertTrue(module.detected)
         self.assertTrue(module.in_repo)
+        self.assertEqual([s.entry for s in found.suggestions], [module])
         self.assertEqual(found.failed_pages, set())
         self.assertEqual(found.running_kernel, "linux612")
-        [active] = [v["id"] for v in found.mesa_variants if v["active"]]
-        self.assertEqual(active, "stable")
+        self.assertEqual(found.mesa_variant["id"], "stable")
 
     def test_a_failed_step_costs_only_its_pages(self):
         for step, pages in (

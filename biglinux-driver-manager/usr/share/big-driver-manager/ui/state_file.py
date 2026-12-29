@@ -46,9 +46,9 @@ def read_ignored(path: str) -> list[str]:
     return entries
 
 
-def add_ignored(path: str, name: str) -> None:
-    """Add *name* to the list; entries that cannot be read cannot be kept."""
-    entries = sorted({*read_ignored(path), name})
+def add_ignored(path: str, *names: str) -> None:
+    """Add *names* to the list; entries that cannot be read cannot be kept."""
+    entries = sorted({*read_ignored(path), *names})
     try:
         replace_file(path, json.dumps(entries, indent=2))
     except OSError as error:

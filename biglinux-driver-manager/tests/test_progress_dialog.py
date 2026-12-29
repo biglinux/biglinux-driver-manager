@@ -1,10 +1,11 @@
-"""The dialog that follows a package operation."""
+"""The dialog over a package operation."""
 
 import unittest
 
 from gi.repository import Gtk
+from screen import WindowTest, buttons, settle, shown, texts
 from ui import progress_dialog
-from ui.progress_dialog import ProgressDialog, line_tag
+from ui.progress_dialog import line_tag
 
 
 class TestLineTag(unittest.TestCase):
@@ -27,57 +28,70 @@ class TestLineTag(unittest.TestCase):
                 self.assertEqual(line_tag(line), tag)
 
 
-class TestProgressDialog(unittest.TestCase):
+class TestProgressDialog(WindowTest):
     def setUp(self):
-        self.window = Gtk.Window()
-        self.dialog = ProgressDialog(self.window)
-        self.dialog.show_progress("Installing linux612")
+        super().setUp()
+        self.open()
+        self.progress = self.win.progress_dialog
+        self.progress.show_progress("Installing linux612")
+        settle()
+
+    def output(self) -> Gtk.TextBuffer:
+        return self.progress._output.get_buffer()
+
+    def written(self) -> str:
+        settle()
+        buffer = self.output()
+        return buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+
+    def details(self) -> Gtk.Expander:
+        [found] = [w for w in shown(self.progress) if isinstance(w, Gtk.Expander)]
+        return found
 
     def test_cannot_be_closed_while_it_runs(self):
-        dialog = self.dialog
-        self.assertEqual(dialog._title_label.get_text(), "Installing linux612")
-        self.assertFalse(dialog._can_close)
-        self.assertFalse(dialog._close_btn.get_visible())
+        self.assertIn("Installing linux612", texts(self.progress))
+        self.assertEqual(buttons(self.progress, "Close"), [])
+        self.progress.close()
+        settle()
+        self.assertIs(self.dialog(), self.progress)
         # Without a focus inside, Escape reached the window behind it.
-        self.assertIs(dialog.get_focus(), dialog._terminal_expander)
+        self.assertTrue(self.win.get_focus().is_ancestor(self.progress))
 
     def test_the_result_replaces_the_progress(self):
-        for show, icon, details in (
-            (self.dialog.show_success, "success", False),
+        for show, opened in (
+            (self.progress.show_success, False),
             # A failure opens the details to show why.
-            (self.dialog.show_error, "error", True),
+            (self.progress.show_error, True),
         ):
-            dialog = self.dialog
-            with self.subTest(icon):
-                dialog.show_progress("Installing")
-                show("Result")
-                self.assertEqual(dialog._icon_stack.get_visible_child_name(), icon)
-                self.assertEqual(dialog._status_label.get_text(), "Result")
-                self.assertFalse(dialog._title_label.get_visible())
-                self.assertEqual(dialog._terminal_expander.get_expanded(), details)
-                self.assertTrue(dialog._can_close)
-                self.assertIs(dialog.get_focus(), dialog._close_btn)
-        self.dialog.show_progress("Removing")
-        self.assertTrue(self.dialog._title_label.get_visible())
-        # The dialog is named by the operation, not by the last result.
-        self.assertEqual(self.dialog._accessible[0][1], "Removing")
+            with self.subTest(opened=opened):
+                self.progress.show_progress("Installing linux612")
+                show("The result")
+                settle()
+                self.assertIn("The result", texts(self.progress))
+                self.assertNotIn("Installing linux612", texts(self.progress))
+                self.assertEqual(self.details().get_expanded(), opened)
+                [close] = buttons(self.progress, "Close")
+                self.assertIs(self.win.get_focus(), close)
+                self.answer("Close")
+                self.assertIsNone(self.dialog())
+
+    def test_the_status_changes_while_it_runs(self):
+        self.progress.set_status("Continue in the Pamac window")
+        settle()
+        self.assertIn("Continue in the Pamac window", texts(self.progress))
 
     def test_the_output_is_plain_text_in_color(self):
-        self.dialog.append_terminal_output("\x1b[1;31merror:\x1b[0m disk full")
-        buffer = self.dialog._terminal_buffer
-        self.assertEqual(buffer.text, "error: disk full\n")
-        self.assertEqual(buffer.tagged, [("error: disk full\n", "error")])
+        self.progress.append_terminal_output("\x1b[1;31merror:\x1b[0m disk full")
+        self.assertEqual(self.written(), "error: disk full\n")
+        [tag] = self.output().get_start_iter().get_tags()
+        self.assertEqual(tag.get_property("name"), "error")
 
     def test_a_long_output_keeps_its_end(self):
         lines = progress_dialog._MAX_LINES + 100
         for number in range(lines):
-            self.dialog.append_terminal_output(f"line {number}")
-        buffer = self.dialog._terminal_buffer
-        self.assertLessEqual(buffer.get_line_count(), progress_dialog._MAX_LINES + 1)
-        self.assertTrue(buffer.text.endswith(f"line {lines - 1}\n"))
-
-    def test_the_status_changes_while_it_runs(self):
-        self.dialog.set_status("Continue in the Pamac window")
-        self.assertEqual(
-            self.dialog._status_label.get_text(), "Continue in the Pamac window"
+            self.progress.append_terminal_output(f"line {number}")
+        written = self.written()
+        self.assertTrue(written.endswith(f"line {lines - 1}\n"))
+        self.assertLessEqual(
+            self.output().get_line_count(), progress_dialog._MAX_LINES + 1
         )

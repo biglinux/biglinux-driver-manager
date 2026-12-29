@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from utils.state_file import add_ignored, read_ignored, replace_file
+from ui.state_file import add_ignored, read_ignored, replace_file
 
 
 class TestStateFile(unittest.TestCase):

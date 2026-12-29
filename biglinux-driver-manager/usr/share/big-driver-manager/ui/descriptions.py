@@ -8,7 +8,7 @@ names stay as they are.
 import functools
 import re
 
-from utils.i18n import N_, _
+from ui.i18n import N_, _
 
 # Case does not matter. The longest phrase that fits is the one translated.
 _PHRASES = (

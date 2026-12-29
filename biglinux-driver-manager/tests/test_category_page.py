@@ -1,247 +1,306 @@
-"""The page of a driver category: what it lists, searches and changes."""
+"""The page of one kind of device: what it lists, finds and changes."""
 
-import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from core import pacman
 from core.devices import WiredLink
 from core.driver_database import FirmwareEntry, PeripheralEntry
-from gi_fakes import shown_alerts
+from gi.repository import Gtk
 from package_fakes import package_lists
-from page_fakes import (
-    ProgressSpy,
-    RebootRoot,
-    action_buttons,
-    confirm,
+from screen import (
+    WindowTest,
+    buttons,
+    make_database,
     make_item,
-    pamac,
-    shown_texts,
+    press,
+    settle,
+    shown,
+    texts,
 )
 from ui import category_page
-from utils import tooltip_helper
+from ui.base_page import SECURE_BOOT_NOTICE
+from ui.category_page import AUR_NOTICE
 
 
-def make_section(items, category="printer"):
-    section = category_page.CategorySection(
-        title="Printers",
-        description="Printer drivers",
-        icon_name="printer-symbolic",
-        category_id=category,
-    )
-    section.set_items(items)
-    return section
+def printers(brand: str, count: int, **facts) -> list[PeripheralEntry]:
+    return [
+        make_item(f"{brand}-model-{i}", PeripheralEntry, **facts) for i in range(count)
+    ]
 
 
-def peripherals(name: str, count: int) -> list[PeripheralEntry]:
-    return [make_item(f"{name}-model-{i}", PeripheralEntry) for i in range(count)]
+class CategoryTest(WindowTest):
+    def open_with(self, *items, page="printer", show_all=False, **facts) -> None:
+        self.open(page, database=make_database(*items), **facts)
+        if show_all:
+            self.show_all()
+
+    def show_all(self) -> None:
+        self.win.activate_action("win.show-all")
+        settle()
+
+    def listed(self) -> list[str]:
+        """The packages of the rows shown, in their order."""
+        return [
+            widget.get_tooltip_text().split()[-1]
+            for widget in shown(self.page())
+            if isinstance(widget, Gtk.Button)
+            and widget.get_label() in ("Install", "Remove")
+        ]
+
+    def search(self, query: str) -> None:
+        [entry] = [w for w in shown(self.page()) if isinstance(w, Gtk.SearchEntry)]
+        entry.set_text(query)
+        entry.emit("search-changed")
+        settle()
 
 
-def shown_names(section) -> set[str]:
-    return {item.name for row, item in section._row_data if row.get_visible()}
-
-
-def search(section, query: str) -> None:
-    section._search_entry.set_text(query)
-    section._search_entry._emit("search-changed")
-
-
-class TestList(unittest.TestCase):
-    def test_the_wait_shows_until_the_first_items(self):
-        section = category_page.CategorySection("Wi-Fi", "", "wifi", "wifi")
-        self.assertIsNotNone(section._loading_box)
-        section.set_items([])
-        self.assertIsNone(section._loading_box)
-        self.assertTrue(section._empty_status.get_visible())
-
+class TestList(CategoryTest):
     def test_counts_what_it_shows(self):
-        section = make_section([make_item("rtl8821ce", detected=True)])
-        self.assertEqual(
-            section._status_label.get_text(), "1 driver · 1 detected · 0 installed"
+        self.open_with(
+            make_item("rtl8821ce", detected=True),
+            make_item("rtl8852au", installed=True),
+            make_item("mt76"),
+            page="wifi",
         )
+        self.assert_shown("2 drivers · 1 detected · 1 installed")
+
+    def test_what_this_computer_needs_comes_first(self):
+        self.open_with(
+            make_item("aic8800", installed=True),
+            make_item("b43"),
+            make_item("rtl8852au", detected=True),
+            make_item(
+                "rtl8821cu", detected=True, detected_device_name="Realtek RTL8821CU"
+            ),
+            page="wifi",
+            show_all=True,
+        )
+        self.assertEqual(self.listed(), ["rtl8821cu", "rtl8852au", "b43", "aic8800"])
+        self.assert_shown("Realtek RTL8821CU")
 
     def test_a_device_the_kernel_drives_gets_no_suggestion(self):
-        works = make_item("r8152", detected=True, device_driver="r8152")
-        needed = make_item("rtl8821cu", detected=True)
-        section = make_section([works, needed, make_item("mt76")])
-        self.assertEqual(shown_names(section), {"rtl8821cu"})
-        section.set_show_all(True)
-        self.assertEqual(shown_names(section), {"r8152", "rtl8821cu", "mt76"})
-        self.assertIn("built-in driver r8152", " ".join(shown_texts(section)))
+        self.open_with(
+            make_item("r8152", detected=True, device_driver="r8152"),
+            make_item("rtl8821cu", detected=True),
+            make_item("mt76"),
+            page="wifi",
+        )
+        self.assertEqual(self.listed(), ["rtl8821cu"])
+        self.show_all()
+        self.assertCountEqual(self.listed(), ["r8152", "rtl8821cu", "mt76"])
+        self.assert_shown("already works with built-in driver r8152")
+
+    def test_a_row_tells_where_its_package_stands(self):
+        for facts, said in (
+            ({"detected": True, "installed": True}, "Detected · Installed"),
+            ({"detected": True}, "Detected · Not installed"),
+            ({"installed": True}, "Installed"),
+            ({"installed": True, "package": "r8101-dkms"}, "Package: r8101-dkms"),
+            ({"installed": True, "in_repo": False}, "AUR"),
+        ):
+            with self.subTest(facts):
+                self.open_with(make_item("r8101", **facts), page="wifi")
+                self.assert_shown(said)
 
     def test_show_all_is_offered_for_what_is_hidden(self):
-        section = make_section([make_item("rtl8821cu", detected=True)])
-        self.assertFalse(section._show_all_footer.get_visible())
-        section.set_items([make_item("mt76"), make_item("rtl8821cu", detected=True)])
-        self.assertTrue(section._show_all_footer.get_visible())
-        section.set_show_all(True)
-        self.assertFalse(section._show_all_footer.get_visible())
+        offer = "Show drivers without detected compatibility"
+        detected, other = make_item("rtl8821cu", detected=True), make_item("mt76")
+        for items, offered in (((detected,), False), ((detected, other), True)):
+            with self.subTest(items=len(items)):
+                self.open_with(*items, page="wifi")
+                self.assertEqual(bool(buttons(self.page(), offer)), offered)
+        press(self.button(offer))
+        self.assertCountEqual(self.listed(), ["rtl8821cu", "mt76"])
+        self.assertEqual(buttons(self.page(), offer), [])
 
-    def test_a_brand_hides_its_unrelated_drivers(self):
-        brother = peripherals("brother", 15)
-        brother[0].installed = True
-        section = make_section(brother + peripherals("epson", 10))
-        self.assertEqual(shown_names(section), {"brother-model-0"})
-        section.set_show_all(True)
-        self.assertEqual(len(shown_names(section)), 25)
-
-    def test_the_driver_of_the_model_leads_its_brand(self):
-        brother = peripherals("brother", 15)
-        brother[3].detected = brother[8].detected = True
-        brother[8].detected_device_name = "Brother DCP-1510"
-        section = make_section(brother + peripherals("epson", 10))
-        [rows] = [r for _, brand, r in section._brand_expanders if brand == "Brother"]
-        self.assertEqual(
-            [item.name for _row, item in rows[:2]],
-            ["brother-model-8", "brother-model-3"],
-        )
-
-    def test_the_name_of_each_button_is_its_package(self):
-        # GTK reads a labelled button by its label alone: the package reaches a
-        # screen reader as its description, the tooltip.
-        section = make_section(
-            [
-                make_item("rtl8821ce", installed=True),
-                make_item("rtl8852au", detected=True),
-            ]
-        )
-        for label, package in (("Remove", "rtl8821ce"), ("Install", "rtl8852au")):
-            [button] = action_buttons(section, label)
-            self.assertIn(package, button.get_tooltip_text())
-
-    def test_the_popover_is_built_when_the_pointer_rests(self):
-        with patch.object(tooltip_helper.Gtk, "Popover") as popover:
-            section = make_section(peripherals("epson", 30))
-            popover.assert_not_called()
-            row = section._row_data[0][0]
-            motion = row._controllers[-1]
-            motion._widget = row
-            motion._emit("enter", 1.0, 1.0)
-        popover.assert_called_once()
+    def test_a_page_without_suggestions_says_so(self):
+        for items, offered in (((), False), ((make_item("mt76"),), True)):
+            with self.subTest(offered=offered):
+                self.open_with(*items, page="wifi")
+                self.assert_shown("No drivers needed for this category")
+                self.assertEqual(len(buttons(self.page(), "Install")), 0)
 
     def test_wired_adapters_tell_whether_they_work(self):
-        section = make_section([], "ethernet")
-        section.set_link_status(
-            [
+        self.open(
+            "ethernet",
+            wired_links=[
                 WiredLink("enp3s0", "r8169", True, 1000),
                 WiredLink("enp4s0", "e1000e", None, None),
                 WiredLink("enp5s0", "", False, None),
-            ]
+            ],
         )
-        connected, disabled, unplugged = section._link_box._children
-        self.assertIn("Cable connected · 1000 Mb/s", " ".join(row_labels(connected)))
-        self.assertIn("Interface disabled", " ".join(row_labels(disabled)))
-        self.assertIn("no extra driver is needed", " ".join(row_labels(unplugged)))
-        section.set_link_status([])
-        self.assertFalse(section._link_box.get_visible())
+        self.assert_shown(
+            "Adapter enp3s0: working (driver r8169)\nCable connected · 1000 Mb/s",
+            "Adapter enp4s0: working (driver e1000e)\nInterface disabled",
+            "Adapter enp5s0: working (driver unknown)\nNo cable or link detected",
+        )
 
 
-def row_labels(row) -> list[str]:
-    return [label._label for label in row._children[1]._children]
+class TestBrands(CategoryTest):
+    """A long list is grouped by brand."""
+
+    def expanded(self) -> dict[str, bool]:
+        return {
+            texts(widget.get_label_widget())[0].split()[0]: widget.get_expanded()
+            for widget in shown(self.page())
+            if isinstance(widget, Gtk.Expander)
+        }
+
+    def test_the_brand_with_a_driver_to_look_at_leads_and_opens(self):
+        brother, epson = printers("brother", 15), printers("epson", 10)
+        epson[3].detected = True
+        self.open_with(*brother, *epson, show_all=True)
+        self.assertEqual(self.expanded(), {"Epson": True, "Brother": False})
+        self.assertEqual(len(self.listed()), 10)
+        self.assertEqual(self.listed()[0], "epson-model-3")
+
+    def test_a_closed_brand_is_filled_when_it_opens(self):
+        self.open_with(*printers("brother", 15), *printers("epson", 10), show_all=True)
+        self.assertEqual(self.listed(), [])
+        [brother, _epson] = [
+            w for w in shown(self.page()) if isinstance(w, Gtk.Expander)
+        ]
+        self.assertIsNone(brother.get_child())
+        brother.set_expanded(True)
+        settle()
+        self.assertEqual(len(self.listed()), 15)
+
+    def test_a_brand_hides_its_unrelated_drivers(self):
+        brother = printers("brother", 15)
+        brother[0].installed = True
+        self.open_with(*brother, *printers("epson", 10))
+        self.assertEqual(self.listed(), ["brother-model-0"])
 
 
-class TestSearch(unittest.TestCase):
+class TestSearch(CategoryTest):
     def test_reaches_the_drivers_not_shown(self):
         for grouped in (False, True):
-            section = make_section(
-                peripherals("epson", 8)
-                + (peripherals("brother", 15) if grouped else [])
-            )
             with self.subTest(grouped=grouped):
-                self.assertTrue(section._empty_status.get_visible())
-                search(section, "epson-model-3")
-                self.assertEqual(shown_names(section), {"epson-model-3"})
-                self.assertTrue(section._list_box.get_visible())
-                self.assertFalse(section._empty_status.get_visible())
-                section.set_show_all(True)
-                self.assertEqual(shown_names(section), {"epson-model-3"})
-
-    def test_no_match_says_so(self):
-        section = make_section(peripherals("epson", 8))
-        search(section, "no-such-driver")
-        self.assertEqual(section._empty_status.get_title(), "No matching drivers")
-        self.assertFalse(section._list_box.get_visible())
-        self.assertFalse(section._empty_show_all_btn.get_visible())
+                self.open_with(
+                    *printers("epson", 8), *(printers("brother", 15) if grouped else [])
+                )
+                self.assertEqual(self.listed(), [])
+                self.search("epson-model-3")
+                self.assertEqual(self.listed(), ["epson-model-3"])
+                self.show_all()
+                self.assertEqual(self.listed(), ["epson-model-3"])
 
     def test_a_brand_name_finds_all_its_drivers(self):
-        section = make_section(peripherals("epson", 8) + peripherals("brother", 15))
-        search(section, "brother")
-        self.assertEqual(len(shown_names(section)), 15)
+        self.open_with(*printers("brscan", 8), *printers("epson", 15))
+        self.search("brother")
+        self.assertEqual(len(self.listed()), 8)
 
-    def test_a_hidden_search_filters_nothing(self):
-        many = peripherals("epson", 8)
-        section = make_section(many)
-        section.set_show_all(True)
-        search(section, "model-3")
-        section.set_items(many[:3])
-        self.assertFalse(section._search_entry.get_visible())
-        self.assertEqual(len(shown_names(section)), 3)
+    def test_no_match_says_so(self):
+        self.open_with(*printers("epson", 8))
+        self.search("no-such-driver")
+        self.assert_shown("No matching drivers")
+        self.assertEqual(
+            buttons(self.page(), "Show drivers without detected compatibility"), []
+        )
 
     def test_escape_clears_it(self):
-        section = make_section(peripherals("epson", 8))
-        section._search_entry.set_text("model-3")
-        section._search_entry._emit("stop-search")
-        self.assertEqual(section._search_entry.get_text(), "")
+        self.open_with(*printers("epson", 8))
+        self.search("model-3")
+        [entry] = [w for w in shown(self.page()) if isinstance(w, Gtk.SearchEntry)]
+        entry.emit("stop-search")
+        settle()
+        self.assertEqual(entry.get_text(), "")
+
+    def test_a_short_list_has_none(self):
+        self.open_with(*printers("epson", 5), show_all=True)
+        self.assertEqual(
+            [w for w in shown(self.page()) if isinstance(w, Gtk.SearchEntry)], []
+        )
 
 
-class TestChanges(unittest.TestCase):
-    def make_section(self, item):
-        section = make_section([item])
-        section.progress_dialog = ProgressSpy()
-        section.refresh = MagicMock()
-        section.set_refresh_handler(section.refresh)
-        section.root = RebootRoot()
-        section.get_root = lambda: section.root
-        return section
+class TestChanges(CategoryTest):
+    def install(self, item) -> list[str]:
+        """Install *item*, which is detected; the notes of its question."""
+        self.open_with(item, page=item.category)
+        question = self.ask("Install", item.package)
+        said = question.get_body().split("\n\n")
+        self.assertEqual(said[0], f"Install {item.package}?")
+        self.answer("Install")
+        return said[1:]
 
-    def test_installs_and_removes_the_package(self):
-        for installed, label, asked_for in (
-            (False, "Install", {"install": ["rtl8821ce-dkms"]}),
-            (True, "Remove", {"remove": ["rtl8821ce-dkms"]}),
-        ):
-            item = make_item(
-                "rtl8821ce",
-                package="rtl8821ce-dkms",
-                detected=True,
-                installed=installed,
+    def test_installs_the_package(self):
+        offered = package_lists(offered=["rtl8821ce-dkms"])
+        with patch.object(pacman, "shared_lists", return_value=offered):
+            self.install(
+                make_item("rtl8821ce", package="rtl8821ce-dkms", detected=True)
             )
-            section = self.make_section(item)
-            [button] = action_buttons(section, label)
-            offered = package_lists(offered=["rtl8821ce-dkms"])
+            self.assertTrue(self.result()[0])
+        self.assertEqual(self.asked, [{"install": ["rtl8821ce-dkms"]}])
+        self.assertEqual(self.detections, 2)
+
+    def test_the_question_says_what_to_weigh(self):
+        built_in = "already works with the built-in driver r8152"
+        for facts, secure_boot, notes in (
+            ({"package": "brlaser"}, True, []),
+            ({"package": "r8125-dkms"}, True, [SECURE_BOOT_NOTICE]),
+            ({"package": "r8125-dkms"}, False, []),
+            ({"package": "mt76-git", "in_repo": False}, True, [AUR_NOTICE]),
+            ({"package": "r8152", "device_driver": "r8152"}, False, [built_in]),
+        ):
+            item = make_item("driver", detected=True, **facts)
             with (
-                self.subTest(label),
-                patch.object(pacman, "shared_lists", return_value=offered),
-                pamac() as asked,
+                self.subTest(facts, secure_boot=secure_boot),
+                patch.object(
+                    category_page, "secure_boot_enabled", return_value=secure_boot
+                ),
             ):
-                confirm(button._emit, "clicked")
-                self.assertEqual(asked, [asked_for])
-                self.assertEqual(len(section.progress_dialog.success), 1)
-                section.refresh.assert_called_once()
+                self.open_with(item, page="wifi", show_all=True)
+                question, *said = (
+                    self.ask("Install", item.package).get_body().split("\n\n")
+                )
+                self.assertEqual(question, f"Install {item.package}?")
+                self.assertEqual(len(said), len(notes))
+                for text, expected in zip(said, notes):
+                    self.assertIn(expected, text)
+
+    def test_removes_the_package(self):
+        self.open_with(
+            make_item("rtl8821ce", package="rtl8821ce-dkms", installed=True),
+            page="wifi",
+        )
+        self.ask("Remove", "rtl8821ce-dkms")
+        self.answer("Remove")
+        self.assertTrue(self.result()[0])
+        self.assertEqual(self.asked, [{"remove": ["rtl8821ce-dkms"]}])
+
+    def test_a_no_changes_nothing(self):
+        self.open_with(make_item("r8101", installed=True), page="wifi")
+        question = self.ask("Remove")
+        # Enter and Escape mean no, too.
+        self.assertEqual(question.get_default_response(), "cancel")
+        self.assertEqual(question.get_close_response(), "cancel")
+        self.answer("Cancel")
+        self.assertIsNone(self.dialog())
+        self.assertEqual(self.asked, [])
 
     def test_a_failure_refreshes_and_gives_its_reason(self):
-        section = self.make_section(make_item("r8101", installed=True))
-        [button] = action_buttons(section, "Remove")
-        with pamac(refused="kept by another package"):
-            confirm(button._emit, "clicked")
-        section.refresh.assert_called_once()
-        [error] = section.progress_dialog.errors
-        self.assertIn("kept by another package", error)
-        self.assertFalse(section.root.reboot_shown)
+        self.refused = "kept by another package"
+        self.open_with(make_item("r8101", installed=True), page="wifi")
+        self.ask("Remove")
+        self.answer("Remove")
+        succeeded, said = self.result()
+        self.assertFalse(succeeded)
+        self.assertIn("r8101 was not removed.", said)
+        self.assertIn("kept by another package", said)
+        self.assertEqual(self.detections, 2)
+        self.assertFalse(self.restart_recommended())
 
     def test_only_what_boots_asks_for_a_restart(self):
-        for kind, restart in ((PeripheralEntry, False), (FirmwareEntry, True)):
-            section = self.make_section(make_item("driver", kind, installed=True))
-            [button] = action_buttons(section, "Remove")
-            with self.subTest(kind=kind), pamac():
-                confirm(button._emit, "clicked")
-                self.assertEqual(section.root.reboot_shown, restart)
-
-    def test_a_request_for_an_installed_driver_is_answered(self):
-        item = make_item("broadcom-wl", installed=True)
-        section = self.make_section(item)
-        self.assertIs(section.find_item("broadcom-wl"), item)
-        self.assertIsNone(section.find_item("b43"))
-        with shown_alerts() as alerts:
-            section.prompt_install(item)
-        [message] = alerts
-        self.assertIn("broadcom-wl", message.get_body())
-        self.assertEqual(list(message.responses), ["ok"])
+        for kind, page, restart in (
+            (PeripheralEntry, "printer", False),
+            (FirmwareEntry, "wifi", True),
+        ):
+            with self.subTest(page):
+                self.open_with(
+                    make_item("driver", kind, category=page, installed=True), page=page
+                )
+                self.ask("Remove")
+                self.answer("Remove")
+                _succeeded, said = self.result()
+                self.assertEqual("once the computer restarts" in said, restart)
+                self.assertEqual(self.restart_recommended(), restart)

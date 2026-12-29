@@ -1,60 +1,56 @@
 """The Secure Boot card of the kernel page."""
 
-import unittest
 from unittest.mock import MagicMock, patch
 
 from core import secureboot
 from core.subprocess_env import CommandError
-from gi_fakes import shown_alerts
+from gi.repository import Gtk
 from package_fakes import package_lists
-from page_fakes import ProgressSpy, RebootRoot, pamac
+from screen import WindowTest, press, settle, shown, texts, until
 from ui import secureboot_card
+from ui.secureboot_card import STATE_TEXTS
+
+LABELS = ("Enable", "Set up again", "Disable")
 
 
-class TestSecureBootCard(unittest.TestCase):
+class TestSecureBootCard(WindowTest):
     def setUp(self):
-        self.card = secureboot_card.SecureBootCard()
-        self.card.progress_dialog = self.progress = ProgressSpy()
-        self.root = RebootRoot()
-        self.card.get_root = lambda: self.root
-        lists = patch.object(
-            secureboot_card, "shared_lists", return_value=package_lists()
-        )
-        lists.start()
-        self.addCleanup(lists.stop)
-        self.leave(secureboot.UNAVAILABLE)
-
-    def leave(self, state: str) -> None:
-        """The state the card reads from now on."""
-
-        def refresh(then=None):
-            (then or self.card._show_state)(state)
-
-        self.card.refresh = refresh
-
-    def press(self, state: str, *, answer="confirm", succeeded=True) -> MagicMock:
-        """Press the card's button in *state*; gives the core's three changes."""
-        self.card._show_state(state)
-        change = MagicMock()
-        for name in ("enable", "repair", "disable"):
-            getattr(change, name).return_value = succeeded
-        with (
-            patch.multiple(
-                secureboot,
-                enable=change.enable,
-                repair=change.repair,
-                disable=change.disable,
-            ),
-            pamac(),
-            shown_alerts() as alerts,
+        super().setUp()
+        self.state: str | Exception = secureboot.UNAVAILABLE
+        self.change = MagicMock()
+        for stub in (
+            patch.object(secureboot_card, "shared_lists", return_value=package_lists()),
+            patch.object(secureboot, "current_state", self.current_state),
+            patch.object(secureboot, "enable", self.change.enable),
+            patch.object(secureboot, "repair", self.change.repair),
+            patch.object(secureboot, "disable", self.change.disable),
         ):
-            self.card._button._emit("clicked")
-            for alert in alerts:
-                alert.answer(answer)
-        # Setting up again only completes what the person already confirmed.
-        repairs = state in (secureboot.FAILED, secureboot.KEY_MISSING)
-        self.assertEqual(len(alerts), 0 if repairs else 1)
-        return change
+            stub.start()
+            self.addCleanup(stub.stop)
+        self.reads = 0
+
+    def current_state(self) -> str:
+        self.reads += 1
+        if isinstance(self.state, Exception):
+            raise self.state
+        return self.state
+
+    def open_in(self, state: str | Exception) -> None:
+        self.state = state
+        reads = self.reads
+        self.open("kernel")
+        until(lambda: self.reads > reads)
+        settle()
+
+    def shown_button(self) -> Gtk.Button | None:
+        return next(
+            (
+                widget
+                for widget in shown(self.win._kernel._secureboot_card)
+                if isinstance(widget, Gtk.Button) and widget.get_label() in LABELS
+            ),
+            None,
+        )
 
     def test_every_state_says_something_and_offers_one_action(self):
         for state, label in (
@@ -72,18 +68,21 @@ class TestSecureBootCard(unittest.TestCase):
             (secureboot.NO_SPACE, None),
         ):
             with self.subTest(state):
-                self.card._show_state(state)
-                self.assertTrue(self.card.get_visible())
-                self.assertTrue(secureboot_card.state_text(state))
-                self.assertEqual(self.card._button.get_visible(), label is not None)
-                if label:
-                    self.assertEqual(self.card._button.get_label(), label)
-        self.card._show_state(secureboot.UNAVAILABLE)
-        self.assertFalse(self.card.get_visible())
+                self.open_in(state)
+                self.assert_shown(STATE_TEXTS[state])
+                button = self.shown_button()
+                self.assertEqual(button and button.get_label(), label)
+
+    def test_hidden_where_it_does_not_apply(self):
+        self.open_in(secureboot.UNAVAILABLE)
+        self.assertNotIn("Secure Boot", texts(self.page()))
+        with self.assertLogs(level="WARNING"):
+            self.open_in(CommandError("pacman failed"))
+        self.assertNotIn("Secure Boot", texts(self.page()))
 
     def test_the_steps_give_the_password(self):
         for state in (secureboot.PENDING, secureboot.UNREPORTED):
-            self.assertIn(secureboot.MOK_PASSWORD, secureboot_card.state_text(state))
+            self.assertIn(secureboot.MOK_PASSWORD, STATE_TEXTS[state])
 
     def test_the_state_left_decides_what_is_promised(self):
         # Pamac succeeds even when the package's own setup failed.
@@ -98,57 +97,59 @@ class TestSecureBootCard(unittest.TestCase):
             (secureboot.OFF, False, False),
         ):
             with self.subTest(after):
-                self.setUp()
-                self.leave(after)
-                self.press(secureboot.OFF).enable.assert_called_once()
-                self.assertEqual(self.progress.shown, ["Enabling Secure Boot"])
-                self.assertEqual(bool(self.progress.success), done)
-                self.assertEqual(bool(self.progress.errors), not done)
-                self.assertEqual(self.root.reboot_shown, restart)
-                self.assertEqual(self.card._state, after)
+                self.open_in(secureboot.OFF)
+                press(self.shown_button())
+                until(self.dialog)
+                settle()
+                self.state = after
+                self.answer("Enable")
+                succeeded, said = self.result()
+                self.assertEqual(succeeded, done)
+                self.assertEqual(self.restart_recommended(), restart)
+                if after in (secureboot.SB_OFF, secureboot.ACTIVE):
+                    # The key is enrolled: no blue screen is announced.
+                    self.assertEqual(said, STATE_TEXTS[after])
 
-    def test_an_enrolled_key_promises_no_blue_screen(self):
-        for after in (secureboot.SB_OFF, secureboot.ACTIVE):
-            with self.subTest(after):
-                self.progress.success.clear()
-                self.leave(after)
-                self.press(secureboot.FAILED).repair.assert_called_once()
-                self.assertEqual(
-                    self.progress.success, [secureboot_card.state_text(after)]
-                )
+    def test_setting_up_again_asks_nothing(self):
+        # It only completes what the person already confirmed.
+        for state in (secureboot.FAILED, secureboot.KEY_MISSING):
+            with self.subTest(state):
+                self.change.reset_mock()
+                self.open_in(state)
+                self.state = secureboot.ACTIVE
+                press(self.shown_button())
+                self.assertTrue(self.result()[0])
+                self.change.repair.assert_called_once()
 
     def test_disabling_reports_how_it_ended(self):
         for succeeded in (True, False):
             with self.subTest(succeeded=succeeded):
-                self.setUp()
-                change = self.press(secureboot.ACTIVE, succeeded=succeeded)
-                change.disable.assert_called_once()
-                self.assertEqual(self.progress.shown, ["Disabling Secure Boot"])
-                self.assertEqual(bool(self.progress.success), succeeded)
+                self.change.disable.return_value = succeeded
+                self.open_in(secureboot.ACTIVE)
+                press(self.shown_button())
+                until(self.dialog)
+                settle()
+                self.answer("Disable")
+                self.assertEqual(self.result()[0], succeeded)
 
     def test_a_no_changes_nothing(self):
         for state in (secureboot.OFF, secureboot.ACTIVE):
-            change = self.press(state, answer="cancel")
-            self.assertEqual(change.mock_calls, [])
+            self.open_in(state)
+            press(self.shown_button())
+            until(self.dialog)
+            settle()
+            self.answer("Cancel")
+        self.assertEqual(self.change.mock_calls, [])
 
     def test_the_answer_acts_on_the_state_asked_about(self):
         """Guards: concurrency: a refresh turning OFF into FAILED while the
         question is open must not start a privileged repair."""
-        self.card._show_state(secureboot.OFF)
-        with (
-            shown_alerts() as alerts,
-            patch.object(self.card, "start_package_operation") as start,
-        ):
-            self.card._button._emit("clicked")
-            self.card._show_state(secureboot.FAILED)
-            alerts[0].answer("confirm")
-        self.assertIs(start.call_args.args[1], secureboot.enable)
-
-    def test_an_unknown_state_hides_the_card(self):
-        self.card._show_state(secureboot.OFF)
-        with (
-            patch.object(secureboot, "current_state", side_effect=CommandError("x")),
-            self.assertLogs(level="WARNING"),
-        ):
-            self.card._read_state(None)
-        self.assertFalse(self.card.get_visible())
+        self.open_in(secureboot.OFF)
+        press(self.shown_button())
+        until(self.dialog)
+        self.win._kernel._secureboot_card._show_state(secureboot.FAILED)
+        settle()
+        self.answer("Enable")
+        self.result()
+        self.change.enable.assert_called_once()
+        self.change.repair.assert_not_called()

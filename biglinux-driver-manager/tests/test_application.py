@@ -1,147 +1,158 @@
-"""The program's start, its window's state between launches and its launcher."""
+"""The program's start, what it remembers of its window and its launcher."""
 
+import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
-import types
 import unittest
+from collections.abc import Callable
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import core_path
+from core import secureboot
 from core.constants import APP_NAME
-from ui import application
-from utils import style_manager
-from utils.ui_constants import WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH
+from gi.repository import Adw, Gio, GLib
+from screen import make_database, make_detection, make_item, settle, texts, until
+from ui import application, window
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
 
-class TestSettings(unittest.TestCase):
+class TestApplication(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.file = Path(directory.name) / "settings.json"
-        settings_file = patch.object(application, "SETTINGS_FILE", str(self.file))
-        settings_file.start()
-        self.addCleanup(settings_file.stop)
-
-    def test_the_window_is_restored_from_one_write(self):
-        """Guards: persisted format: the smallest window the interface allows is
-        restored, and its geometry costs one atomic write, no fsync."""
-        geometry = {
-            "window_width": WINDOW_MIN_WIDTH,
-            "window_height": WINDOW_MIN_HEIGHT,
-            "window_maximized": False,
-        }
-        with (
-            patch("os.replace", wraps=os.replace) as replace,  # noqa: TID251 - observes the owner's replace
-            patch("os.fsync", side_effect=AssertionError("fsync")),
-        ):
-            application.SettingsManager().update(**geometry)
-        replace.assert_called_once()
-        restored = application.SettingsManager()
-        self.assertEqual({key: restored.get(key) for key in geometry}, geometry)
-        self.assertEqual(restored.get("unknown", "default"), "default")
-        self.assertEqual(os.listdir(self.file.parent), [self.file.name])
-
-    def test_a_damaged_file_starts_with_the_defaults(self):
-        for damaged in ("{invalid json", '["window_width"]', ""):
-            self.file.write_text(damaged, encoding="utf-8")
-            with self.subTest(damaged), self.assertLogs(APP_NAME, "ERROR") as log:
-                settings = application.SettingsManager()
-                self.assertIn("not read", log.output[0])
-                self.assertEqual(settings.get("window_width", 1280), 1280)
-
-    def test_a_directory_not_writable_costs_only_the_saving(self):
-        """Guards: recovery: the program opens without its settings directory."""
-        self.file.touch()
-        unreachable = f"{self.file}/new/settings.json"
-        with patch.object(application, "SETTINGS_FILE", unreachable):
-            with self.assertLogs(APP_NAME, "ERROR"):
-                settings = application.SettingsManager()
-            with self.assertLogs(APP_NAME, "ERROR") as log:
-                settings.update(window_width=900)
-        self.assertIn("not saved", log.output[0])
-        self.assertEqual(settings.get("window_width"), 900)
-
-
-class TestApplication(unittest.TestCase):
-    def setUp(self):
-        self.window = MagicMock()
-        self.window.is_maximized.return_value = False
-        self.window.get_width.return_value = 1024
-        self.window.get_height.return_value = 768
+        self.settings = Path(directory.name) / "new" / "settings.json"
+        found = make_detection(
+            database=make_database(make_item("broadcom-wl", detected=True))
+        )
         for stub in (
+            patch.object(application, "SETTINGS_FILE", str(self.settings)),
             patch.object(application, "init_app_logging"),
-            patch.object(application, "SettingsManager"),
-            patch.object(application, "KernelManagerWindow", return_value=self.window),
+            patch.object(window, "detect", return_value=found),
+            patch.object(window, "detect_network_printers", return_value=[]),
+            patch.object(
+                secureboot, "current_state", return_value=secureboot.UNAVAILABLE
+            ),
         ):
             stub.start()
             self.addCleanup(stub.stop)
-        self.app = application.KernelManagerApplication()
+
+    def run_program(
+        self, use: Callable[[application.Application], None], *arguments: str
+    ) -> None:
+        """Start the program with *arguments*, *use* it and close it."""
+        app = application.Application()
+        app.set_flags(app.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
+        failures = []
+
+        def steps() -> bool:
+            try:
+                settle()
+                use(app)
+            except BaseException as failure:  # noqa: BLE001 - raised again below
+                failures.append(failure)
+            window = app.get_active_window()
+            while window is not None:
+                window.close()
+                settle()
+                window = app.get_active_window()
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(steps)
+        status = app.run(["big-driver-manager", *arguments])
+        if failures:
+            raise failures[0]
+        self.assertEqual(status, 0)
+
+    def test_the_window_opens_as_it_was_closed(self):
+        self.settings.parent.mkdir()
+        for maximized in (False, True):
+            # A maximized window keeps the size to go back to.
+            saved = {"window_width": 900, "window_height": 650}
+            saved["window_maximized"] = maximized
+            self.settings.write_text(json.dumps(saved), encoding="utf-8")
+            shown = []
+
+            def look(app, shown=shown):
+                window = app.get_active_window()
+                shown.append((*window.get_default_size(), window.is_maximized()))
+
+            with (
+                self.subTest(maximized=maximized),
+                patch("os.fsync", side_effect=AssertionError("fsync")),
+            ):
+                self.run_program(look)
+                self.assertEqual(shown, [(900, 650, maximized)])
+                self.assertEqual(json.loads(self.settings.read_text()), saved)
+        self.assertEqual(os.listdir(self.settings.parent), [self.settings.name])
+
+    def test_the_first_window_leaves_its_size(self):
+        self.run_program(lambda app: None)
+        self.assertEqual(
+            json.loads(self.settings.read_text()).keys(),
+            {"window_width", "window_height", "window_maximized"},
+        )
+
+    def test_a_damaged_file_starts_with_the_defaults(self):
+        self.settings.parent.mkdir()
+        for damaged in ("{invalid json", '["window_width"]', ""):
+            self.settings.write_text(damaged, encoding="utf-8")
+            with self.subTest(damaged), self.assertLogs(APP_NAME, "ERROR") as log:
+                self.assertEqual(application._read_settings(), {})
+                self.assertIn("not read", log.output[0])
+
+    def test_a_directory_not_writable_costs_only_the_saving(self):
+        """Guards: recovery: the program opens without its settings directory."""
+        self.settings.parent.touch()
+        with self.assertLogs(APP_NAME, "ERROR") as log:
+            self.run_program(lambda app: None)
+        self.assertIn("not saved", log.output[-1])
+
+    def test_a_page_can_be_asked_for(self):
+        def look(app):
+            page = app.get_active_window()._pages.get_visible_child_name()
+            self.assertEqual(page, "video")
+
+        self.run_program(look, "--page", "video")
+
+    def test_a_driver_can_be_asked_for(self):
+        def look(app):
+            window = app.get_active_window()
+            until(window.get_visible_dialog)
+            settle()
+            self.assertIn("Install broadcom-wl?", texts(window.get_visible_dialog()))
+            window.get_visible_dialog().force_close()
+
+        self.run_program(look, "--install=broadcom-wl")
 
     def test_a_second_launch_raises_the_window(self):
-        saved = {"window_width": 900, "window_height": 700, "window_maximized": True}
-        self.app.settings_manager.get.side_effect = lambda key, _default: saved[key]
-        self.app.on_activate(self.app)
-        self.window.set_default_size.assert_called_once_with(900, 700)
-        self.window.maximize.assert_called_once()
-        self.app._active_window = self.window
-        self.app.on_activate(self.app)
-        application.KernelManagerWindow.assert_called_once()
-        self.assertEqual(self.window.present.call_count, 2)
+        def launch_again(app):
+            first = app.get_active_window()
+            app.activate()
+            self.assertEqual(app.get_windows(), [first])
 
-    def test_closing_saves_the_geometry(self):
-        self.assertFalse(self.app._on_window_close(self.window))
-        self.app.settings_manager.update.assert_called_once_with(
-            window_maximized=False, window_width=1024, window_height=768
-        )
-        # The size of a maximized window is not the one to go back to.
-        self.window.is_maximized.return_value = True
-        self.app._on_window_close(self.window)
-        self.app.settings_manager.update.assert_called_with(window_maximized=True)
+        self.run_program(launch_again)
 
-    def test_options_reach_the_window(self):
-        self.app._active_window = self.window
-        self.app.activate = MagicMock()
-        launch = MagicMock()
-        options = launch.get_options_dict.return_value.end.return_value
-        options.unpack.return_value = {"page": "wifi", "install": "broadcom-wl"}
-        self.assertEqual(self.app._on_command_line(self.app, launch), 0)
-        self.window.open_page.assert_called_once_with("wifi")
-        self.window.request_install.assert_called_once_with("broadcom-wl")
+    def test_about_opens(self):
+        def about(app):
+            app.activate_action("about")
+            settle()
+            dialog = app.get_active_window().get_visible_dialog()
+            self.assertIsInstance(dialog, Adw.AboutDialog)
+            dialog.force_close()
 
-    def test_styles_load_when_gtk_starts(self):
-        with patch.object(
-            style_manager.Gtk.StyleContext, "add_provider_for_display"
-        ) as applied:
-            self.app._emit("startup")
-        self.assertTrue(Path(applied.call_args.args[1]._loaded_path).is_file())
+        self.run_program(about)
 
 
-class TestStart(unittest.TestCase):
-    def test_main_returns_the_status_of_the_application(self):
-        module = types.ModuleType("ui.application")
-        module.KernelManagerApplication = MagicMock()
-        module.KernelManagerApplication.return_value.run.return_value = 7
-        with (
-            patch.dict(sys.modules, {"ui.application": module}),
-            patch("signal.signal") as signals,
-        ):
-            sys.modules.pop("main", None)
-            import main
-
-            self.assertEqual(main.main(), 7)
-        self.assertEqual(signals.call_count, 2)
-
+class TestLauncher(unittest.TestCase):
     def test_a_checkout_runs_its_own_core(self):
         self.assertTrue((core_path.CORE_DIR / "core").is_dir())
         self.assertTrue(core_path.CORE_DIR.is_relative_to(PACKAGE.parent))
 
-    def test_the_launcher_runs_the_interface_of_its_tree(self):
+    def test_it_runs_the_interface_of_its_tree(self):
         with tempfile.TemporaryDirectory() as directory:
             launcher = Path(directory, "usr/bin/big-driver-manager")
             main = Path(directory, "usr/share/big-driver-manager/main.py")
