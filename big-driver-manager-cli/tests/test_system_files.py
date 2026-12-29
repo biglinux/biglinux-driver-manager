@@ -84,8 +84,8 @@ class TestWrite(unittest.TestCase):
             self.assertTrue(left.exists())
 
     def test_link_to_same_text_is_replaced(self):
-        """Guards: regression: a link whose target in the running system held
-        the same text was kept, though inside the root it reads another file."""
+        """Guards: regression: its target in the running system can hold the
+        same text while inside the root it is another file."""
         cases = (
             (gpu_mode.NVIDIA_PRIMARY_XORG, gpu_mode.NVIDIA_PRIMARY_XORG_TEXT),
             (gpu_plan.NVIDIA_MODULES_LOAD, gpu_plan.NVIDIA_MODULES_LOAD_TEXT),

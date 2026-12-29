@@ -26,8 +26,8 @@ class TestModes(unittest.TestCase):
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
 
     def test_display_manager_link_followed_in_target(self):
-        """Guards: regression: an absolute link on the way to the marker was
-        followed into the running system."""
+        """Guards: regression: an absolute link on the way to the marker starts
+        at the target's root."""
         with TemporaryDirectory() as t:
             root = Path(t)
             (root / "target-usr/bin").mkdir(parents=True)
@@ -37,8 +37,8 @@ class TestModes(unittest.TestCase):
             self.assertIn(gpu_mode.SDDM_DROPIN, change.written)
 
     def test_links_resolve_inside_the_target(self):
-        """Guards: regression: a marker, the mode file or LightDM's folder as
-        an absolute link were read through the running system."""
+        """Guards: regression: so do the marker, the mode file and LightDM's
+        folder when they are absolute links."""
         with TemporaryDirectory() as t:
             root = Path(t)
             (root / "usr/bin").mkdir(parents=True)
@@ -70,8 +70,8 @@ class TestModes(unittest.TestCase):
             self.assertEqual(gpu_mode.read_mode(root), "nvidia")
 
     def test_linked_mode_file_is_removed(self):
-        """Guards: regression: a managed link whose target exists only inside
-        the root was left, keeping the NVIDIA blacklist of integrated mode."""
+        """Guards: regression: seen from the running system the link is broken,
+        and it holds integrated mode's NVIDIA blacklist."""
         with TemporaryDirectory() as t:
             root = Path(t)
             (root / "target-only.conf").write_text("blacklist nvidia\n")
@@ -83,8 +83,8 @@ class TestModes(unittest.TestCase):
             self.assertTrue(change.needs_initramfs)
 
     def test_mode_read_where_it_was_written(self):
-        """Guards: regression: under a linked folder of another root the mode
-        was read from the running system."""
+        """Guards: regression: a linked folder of another root leads inside it
+        to read the mode as to write it."""
         with TemporaryDirectory() as t:
             root = Path(t)
             (root / "target-etc").mkdir()

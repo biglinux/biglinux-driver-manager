@@ -69,8 +69,8 @@ class TestState(unittest.TestCase):
         )
 
     def test_blocker_named_before_broken_setup(self):
-        """Guards: regression: enable stopped by a missing signed kernel offered
-        to set it up again, which stops the same way."""
+        """Guards: regression: setting it up again stops at the same missing
+        signed kernel."""
         stopped = {**SET_UP, "loaders": "no", "boot_entry": "no"}
         self.assertEqual(
             _state(installed=True, record={**stopped, "signed_kernel": "no"}),
@@ -138,13 +138,13 @@ class TestState(unittest.TestCase):
                     self.assertIsNone(read_record(root / name))
 
     def test_late_record_with_secure_boot_active(self):
-        """Guards: regression: a working setup opened before its status
-        service ran was told it would not start."""
+        """Guards: regression: before the status service runs, the firmware's
+        word is enough for a working setup."""
         self.assertEqual(_state(installed=True, secure_boot=True), ACTIVE)
 
     def test_old_helper_state_is_unreported(self):
-        """Guards: regression: a working setup by big-secureboot 1.2.0, which
-        writes no record, offered to set it up again."""
+        """Guards: regression: big-secureboot 1.2.0 writes no record, also for
+        a setup that works."""
         self.assertEqual(_state(installed=True, records=False), UNREPORTED)
         # A record a newer big-secureboot left before a downgrade is stale.
         self.assertEqual(
@@ -165,8 +165,8 @@ class TestState(unittest.TestCase):
         )
 
     def test_fallback_starts_without_a_boot_entry(self):
-        """Guards: regression: firmware that refuses the boot entry kept the
-        card offering a set up that could not change it."""
+        """Guards: regression: setting it up again cannot give a boot entry to
+        firmware that refuses one."""
         fallback = {**SET_UP, "boot_entry": "no", "fallback": "yes"}
         enrolled = {**fallback, "key": "enrolled"}
         self.assertEqual(
