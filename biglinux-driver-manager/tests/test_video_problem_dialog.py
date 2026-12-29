@@ -19,6 +19,7 @@ MODESET_OFF = "nvidia-modeset-off"
 DRIVER = VideoDriver(name="nvidia-580xx", version="580.1", branch="580xx")
 MANAGER = "Open Driver Manager"
 REPAIR = "Repair driver"
+TITLE, EXPLANATION = video_diagnosis.problem_text("nvidia-failed")
 
 
 class ProblemWindowTest(unittest.TestCase):
@@ -92,7 +93,8 @@ class TestRepairs(ProblemWindowTest):
         self.open("nvidia-failed")
         self.assertEqual(self.main_button(), REPAIR)
         self.assert_shown(
-            video_diagnosis.problem_text("nvidia-failed")[0],
+            TITLE,
+            EXPLANATION,
             "Installs the NVIDIA 580xx driver 580.1",
             "Recommended for GeForce GTX 1050",
             "Asks for the administrator password",
@@ -113,10 +115,13 @@ class TestRepairs(ProblemWindowTest):
                 self.assertEqual(self.main_button(), MANAGER)
                 self.assertEqual(buttons(self.win, REPAIR), [])
                 self.assertEqual(len(buttons(self.win, MANAGER)), 1)
+                self.assertNotIn(EXPLANATION, texts(self.win))
 
     def test_the_settings_it_edits(self):
         path = Path("/etc/modprobe.d/a.conf")
-        edited = ModesetSource(path, 3, "options nvidia_drm modeset=0")
+        # The comment as read from a Latin-1 file, which GTK refuses.
+        setting = "options nvidia_drm modeset=0 # antiga configura\udce7ao"
+        edited = ModesetSource(path, 3, setting)
         packaged = ModesetSource(Path("/usr/lib/modprobe.d/b.conf"), 7, "options")
         boot = ModesetSource(None, 0, "nvidia_drm.modeset=0")
         edit = f"Comments out line 3 of {path}"

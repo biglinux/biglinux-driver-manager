@@ -176,20 +176,25 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             card = video_problem.card_name()
         except Exception as error:  # noqa: BLE001 - shown in place of the driver
             GLib.idle_add(
-                self._show_no_repair,
+                self._show_no_driver,
                 _("Could not check the recommended driver"),
                 str(error),
             )
             return
         if driver is None:
             GLib.idle_add(
-                self._show_no_repair, _("No NVIDIA driver supports this graphics card.")
+                self._show_no_driver, _("No NVIDIA driver supports this graphics card.")
             )
         else:
             GLib.idle_add(self._show_driver_repair, driver, card)
 
-    def _show_no_repair(self, title: str, reason: str = "") -> None:
-        self._show_steps("", _step("dialog-error-symbolic", title, reason))
+    def _show_no_driver(self, title: str, reason: str = "") -> None:
+        self._show_no_repair(_step("dialog-error-symbolic", title, reason))
+
+    def _show_no_repair(self, *steps: Adw.ActionRow) -> None:
+        # The explanation promises the repair.
+        self._body.set_visible(False)
+        self._show_steps("", *steps)
         self._offer_manager()
 
     def _show_driver_repair(self, driver: VideoDriver, card: str) -> None:
@@ -220,7 +225,8 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
                 _("Comments out line {line} of {path}").format(
                     line=source.line, path=source.path
                 ),
-                source.text,
+                # A comment on the line may not be UTF-8.
+                source.text.encode(errors="replace").decode(),
             )
             for source in edited
         ]
@@ -246,8 +252,7 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             self._show_steps(_("What the repair does"), *steps)
             self._offer_repair()
         else:
-            self._show_steps("", *steps)
-            self._offer_manager()
+            self._show_no_repair(*steps)
 
     @staticmethod
     def _last_steps(password_reason: str) -> list[Adw.ActionRow]:
