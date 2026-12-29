@@ -30,8 +30,16 @@ def _install(local: Path, name: str, version: str) -> None:
     )
 
 
+def _can_sandbox() -> bool:
+    # A build container may hold bwrap and still refuse it a namespace.
+    return bool(shutil.which("bwrap")) and not subprocess.call(
+        ["bwrap", "--ro-bind", "/", "/", "--unshare-all", "true"],
+        stderr=subprocess.DEVNULL,
+    )
+
+
 @unittest.skipUnless(
-    shutil.which("bwrap") and Path("/usr/share/glvnd/egl_vendor.d").is_dir(),
+    Path("/usr/share/glvnd/egl_vendor.d").is_dir() and _can_sandbox(),
     "needs bwrap and libglvnd",
 )
 class TestSafeVideoVersions(unittest.TestCase):

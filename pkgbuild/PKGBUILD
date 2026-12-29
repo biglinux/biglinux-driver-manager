@@ -7,16 +7,25 @@
 pkgbase=biglinux-driver-manager
 pkgname=(big-driver-manager-cli biglinux-driver-manager)
 pkgdesc="Application to manage kernel and mesa drivers for BigLinux"
-pkgver=$(date +%y.%m.%d)
-pkgrel=$(date +%H%M)
+# Exported: makepkg reads this file again under fakeroot, minutes later.
+export BIG_PKGSTAMP=${BIG_PKGSTAMP:-$(date +%y.%m.%d-%H%M)}
+pkgver=${BIG_PKGSTAMP%-*}
+pkgrel=${BIG_PKGSTAMP#*-}
 epoch=1
 arch=('any')
 license=('MIT')
 url="https://github.com/biglinux/${pkgbase}"
-# The build-package workflow exports the branch it builds (dev-* for testing).
-source=("git+${url}.git#branch=${BIGLINUX_GIT_BRANCH:-main}")
+# build-package exports the branch it builds; a local build also names its
+# checkout: BIGLINUX_GIT_URL=file:///path/to/checkout.
+source=("${pkgbase}::git+${BIGLINUX_GIT_URL:-${url}.git}#branch=${BIGLINUX_GIT_BRANCH:-main}")
 md5sums=('SKIP')
 makedepends=('git')
+checkdepends=('python-pytest' 'pciutils' 'usbutils')
+
+check() {
+    cd "${srcdir}/${pkgbase}"
+    python -m pytest -q -p no:cacheprovider
+}
 
 _install_tree() {
     cd "${srcdir}/${pkgbase}/${pkgname}"
