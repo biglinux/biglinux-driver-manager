@@ -3,6 +3,7 @@ first."""
 
 from collections.abc import Sequence
 from functools import partial
+from itertools import batched
 from typing import TypeGuard
 
 import gi
@@ -43,6 +44,7 @@ AUR_NOTICE = _(
 # From this many drivers on, the list is grouped by brand and can be searched.
 _LONG_LIST = 20
 _SEARCHABLE_LIST = 5
+_ROWS_AT_ONCE = 20
 
 # The brand of a package, by how its name starts.
 _BRANDS = {
@@ -139,7 +141,7 @@ class CategoryPage(BasePage):
 
         # Escape reaches the entry, not the window: it clears the search.
         self._search = Gtk.SearchEntry(
-            placeholder_text=_("Search drivers"), search_delay=300, visible=False
+            placeholder_text=_("Search drivers"), visible=False
         )
         self._search.update_property(
             [Gtk.AccessibleProperty.LABEL], [_("Search drivers")]
@@ -253,8 +255,7 @@ class CategoryPage(BasePage):
             for brand, items in sorted(brands.items(), key=_brand_order):
                 self._list.append(self._brand_group(brand, items, searching))
         else:
-            for item in shown:
-                self._list.append(self._row(item))
+            self._list.append(self._rows(shown))
         if not searching and len(shown) < len(self._items):
             self._list.append(self._show_all_offer())
 
@@ -316,16 +317,30 @@ class CategoryPage(BasePage):
 
         def fill(*_args) -> None:
             if group.get_expanded() and group.get_child() is None:
-                rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-                for item in items:
-                    rows.append(self._row(item))
-                group.set_child(rows)
+                group.set_child(self._rows(items))
 
         group.connect("notify::expanded", fill)
         group.set_expanded(
             searching or any(_is_suggested(i) or i.installed for i in items)
         )
         return group
+
+    def _rows(self, items: list[DriverEntry]) -> Gtk.Box:
+        """The first rows at once; the others follow while the window answers:
+        a search of the printers can find hundreds."""
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        batches = batched(items, _ROWS_AT_ONCE)
+
+        def append_batch() -> bool:
+            batch = next(batches, ())
+            for item in batch:
+                rows.append(self._row(item))
+            # Without a root, another list took the place of this one.
+            return bool(batch) and rows.get_root() is not None
+
+        append_batch()
+        GLib.idle_add(append_batch)
+        return rows
 
     def _row(self, item: DriverEntry) -> Gtk.Box:
         works_already = _works_already(item) and not item.installed

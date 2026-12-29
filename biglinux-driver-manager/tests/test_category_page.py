@@ -165,6 +165,13 @@ class TestBrands(CategoryTest):
         settle()
         self.assertEqual(len(self.listed()), 15)
 
+    def test_a_long_brand_arrives_whole(self):
+        # More rows than one batch, one of them short.
+        self.open_with(*printers("brother", 45), *printers("epson", 10), show_all=True)
+        self.search("brother")
+        self.assertEqual(len(self.listed()), 45)
+        self.assertEqual(self.listed(), sorted(self.listed()))
+
     def test_a_brand_hides_its_unrelated_drivers(self):
         brother = printers("brother", 15)
         brother[0].installed = True
