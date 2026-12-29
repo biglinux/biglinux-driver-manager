@@ -6,9 +6,18 @@ import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from core import gpu
-from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
+from core import (
+    gpu_plan,
+    kernel_packages,
+    nvidia_branches,
+    pci,
+    running_system,
+    system_files,
+)
+from core.gpu_plan import build_plan
+from core.nvidia_branches import NvidiaChip, choose_nvidia
 from core.pacman import RepositoryPackage
+from core.pci import PciDevice
 
 VGA = 0x030000
 THREE_D = 0x030200
@@ -152,13 +161,15 @@ class TestBranchChoice(unittest.TestCase):
             "linux-firmware-nvidia",
             "linux-big-nvidia-580xx",
         }
-        current = gpu.BRANCHES["current"]
+        current = nvidia_branches.BRANCHES["current"]
         self.assertEqual(
-            gpu.branch_packages(current, installed, ["linux-big", "linux-xanmod-lts"]),
+            nvidia_branches.branch_packages(
+                current, installed, ["linux-big", "linux-xanmod-lts"]
+            ),
             ["linux-big-nvidia-open", "linux-xanmod-lts-nvidia", "nvidia-utils"],
         )
-        self.assertEqual(gpu.installed_branch(installed), "current")
-        self.assertIsNone(gpu.installed_branch({"mesa"}))
+        self.assertEqual(nvidia_branches.installed_branch(installed), "current")
+        self.assertIsNone(nvidia_branches.installed_branch({"mesa"}))
 
 
 class TestPlan(unittest.TestCase):
@@ -178,9 +189,9 @@ class TestPlan(unittest.TestCase):
             ],
         )
         self.assertIn("switcheroo-control.service", plan.services)
-        self.assertIn(gpu.NVIDIA_POWER_UDEV, plan.files)
-        self.assertIn(gpu.NVIDIA_POWER_MODPROBE, plan.files)
-        self.assertIn(gpu.NVIDIA_MODULES_LOAD, plan.files)
+        self.assertIn(gpu_plan.NVIDIA_POWER_UDEV, plan.files)
+        self.assertIn(gpu_plan.NVIDIA_POWER_MODPROBE, plan.files)
+        self.assertIn(gpu_plan.NVIDIA_MODULES_LOAD, plan.files)
         self.assertEqual(plan.unavailable, [])
 
     def test_new_drivers_are_loaded_on_the_running_system(self):
@@ -201,15 +212,15 @@ class TestPlan(unittest.TestCase):
         plan = plan_for([ADA])
         self.assertFalse(plan.hybrid)
         self.assertNotIn("nvidia-prime", plan.install)
-        self.assertNotIn(gpu.NVIDIA_POWER_UDEV, plan.files)
-        self.assertIn(gpu.NVIDIA_MODULES_LOAD, plan.files)
+        self.assertNotIn(gpu_plan.NVIDIA_POWER_UDEV, plan.files)
+        self.assertIn(gpu_plan.NVIDIA_MODULES_LOAD, plan.files)
 
     def test_no_runtime_pm_no_power_files(self):
         chips = dict(
             CHIPS, **{"28a0": NvidiaChip("28a0", "x", None, frozenset({"kernelopen"}))}
         )
         plan = plan_for([INTEL, ADA], chips=chips)
-        self.assertNotIn(gpu.NVIDIA_POWER_UDEV, plan.files)
+        self.assertNotIn(gpu_plan.NVIDIA_POWER_UDEV, plan.files)
 
     def test_kepler_notes_no_wayland(self):
         plan = plan_for([KEPLER])
@@ -229,7 +240,9 @@ class TestPlan(unittest.TestCase):
                 self.assertEqual(plan.nvidia.branch, expected)
                 nvidia = [p for p in plan.install if "nvidia" in p]
                 self.assertEqual(bool(nvidia), expected is not None)
-                self.assertEqual(gpu.NVIDIA_MODULES_LOAD in plan.files, bool(expected))
+                self.assertEqual(
+                    gpu_plan.NVIDIA_MODULES_LOAD in plan.files, bool(expected)
+                )
                 self.assertEqual(plan.nvidia.declined, None if expected else "470xx")
                 if not expected:
                     self.assertTrue(any("nouveau" in note for note in plan.notes))
@@ -280,7 +293,7 @@ class TestPlan(unittest.TestCase):
                         path.symlink_to(Path(t) / "nonexistent.desktop")
                     else:
                         path.write_text("[Desktop Entry]\n")
-                self.assertEqual(gpu.no_x11_session(Path(t)), expected)
+                self.assertEqual(running_system.no_x11_session(Path(t)), expected)
 
     def test_fermi_keeps_nouveau(self):
         plan = plan_for([INTEL, FERMI])
@@ -362,9 +375,10 @@ class TestPlan(unittest.TestCase):
             "linux-big-lts": RepositoryPackage("7.3-1", "community"),
         }
         self.assertEqual(
-            gpu.kernel_metapackages_in_step(installed, offered), ["linux-big-lts"]
+            kernel_packages.kernel_metapackages_in_step(installed, offered),
+            ["linux-big-lts"],
         )
-        self.assertEqual(gpu.kernel_metapackages_in_step({}, offered), [])
+        self.assertEqual(kernel_packages.kernel_metapackages_in_step({}, offered), [])
 
     def test_switch_and_removal_take_the_module_metapackage(self):
         installed = {
@@ -373,7 +387,9 @@ class TestPlan(unittest.TestCase):
             "linux-big-lts-nvidia-open",
             "linux-big-lts",
         }
-        names = gpu.branch_packages(gpu.BRANCHES["current"], installed, ["linux-big73"])
+        names = nvidia_branches.branch_packages(
+            nvidia_branches.BRANCHES["current"], installed, ["linux-big73"]
+        )
         self.assertIn("linux-big73-nvidia-open", names)
         self.assertIn("linux-big-lts-nvidia-open", names)
         self.assertNotIn("linux-big-lts", names)
@@ -432,8 +448,8 @@ class TestDetection(unittest.TestCase):
             self._device(base, "0000:00:02.0", "8086", "A7A0", VGA, True, "i915")
             self._device(base, "0000:01:00.0", "10DE", "28A0", THREE_D, False, "nvidia")
             self._device(base, "0000:00:1f.3", "8086", "51c8", 0x040380)
-            devices = gpu.scan_pci(base)
-        display = gpu.display_devices(devices)
+            devices = pci.scan_pci(base)
+        display = pci.display_devices(devices)
         self.assertEqual([d.vendor_name for d in display], ["intel", "nvidia"])
         self.assertEqual(display[1].device, "28a0")
         self.assertEqual((display[0].boot_vga, display[0].driver), (True, "i915"))
@@ -462,7 +478,7 @@ class TestDetection(unittest.TestCase):
                 if pkgbase:
                     (modules / kver / "pkgbase").write_text(pkgbase + "\n")
             self.assertEqual(
-                sorted(gpu.installed_kernels(Path(t))),
+                sorted(kernel_packages.installed_kernels(Path(t))),
                 [
                     "linux-big",
                     "linux-xanmod",
@@ -482,16 +498,17 @@ class TestDetection(unittest.TestCase):
                 '{"devid": "0x1C03", "name": "B", "legacybranch": "580.xx", "features": []}'
                 "]}"
             )
-            chips = gpu.load_supported_gpus(path)
+            chips = nvidia_branches.load_supported_gpus(path)
         self.assertEqual(chips["28a0"].name, "A")  # first entry per device ID
         self.assertEqual(chips["1c03"].legacy_branch, "580.xx")
-        self.assertEqual(gpu.load_supported_gpus(Path("/nonexistent")), {})
+        self.assertEqual(nvidia_branches.load_supported_gpus(Path("/nonexistent")), {})
 
     @unittest.skipUnless(
-        gpu.SUPPORTED_GPUS_JSON.exists(), "nvidia-driver-assistant not installed"
+        nvidia_branches.SUPPORTED_GPUS_JSON.exists(),
+        "nvidia-driver-assistant not installed",
     )
     def test_real_nvidia_table(self):
-        chips = gpu.load_supported_gpus()
+        chips = nvidia_branches.load_supported_gpus()
         # GTX 1060 6GB (Pascal) -> 580.xx; GTX 780 (Kepler) -> 470.xx;
         # GTX 560 Ti (Fermi) -> none; RTX 4090 (Ada) -> current open
         self.assertEqual(
@@ -511,14 +528,14 @@ class TestApplyHelpers(unittest.TestCase):
     def test_failed_write_keeps_old_file(self):
         with TemporaryDirectory() as t:
             target = Path(t) / "etc/modprobe.d/x.conf"
-            gpu.write_atomically(target, "blacklist nvidia\n")
+            system_files.write_atomically(target, "blacklist nvidia\n")
             with (
                 unittest.mock.patch.object(
-                    gpu.os, "replace", side_effect=OSError(28, "full")
+                    system_files.os, "replace", side_effect=OSError(28, "full")
                 ),
                 self.assertRaises(OSError),
             ):
-                gpu.write_atomically(target, "options nvidia x=1\n")
+                system_files.write_atomically(target, "options nvidia x=1\n")
             self.assertEqual(target.read_text(), "blacklist nvidia\n")
             self.assertEqual(os.listdir(target.parent), ["x.conf"])
             self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
@@ -528,8 +545,8 @@ class TestApplyHelpers(unittest.TestCase):
             target = Path(t) / "etc/xdg/autostart/x.desktop"
             previous = os.umask(0o077)
             try:
-                gpu.write_atomically(target, "[Desktop Entry]\n")
-                gpu.write_atomically(target, "[Desktop Entry]\nName=x\n")
+                system_files.write_atomically(target, "[Desktop Entry]\n")
+                system_files.write_atomically(target, "[Desktop Entry]\nName=x\n")
             finally:
                 os.umask(previous)
             self.assertEqual(os.stat(target).st_mode & 0o777, 0o644)
@@ -547,7 +564,7 @@ class TestApplyHelpers(unittest.TestCase):
             root = Path(t)
             gpu_mode.apply_mode("hybrid", hybrid, root)
             with unittest.mock.patch.object(
-                gpu.os, "replace", side_effect=OSError(28, "full")
+                system_files.os, "replace", side_effect=OSError(28, "full")
             ):
                 for write in (
                     lambda: gpu_mode.apply_mode("integrated", hybrid, root),
@@ -563,17 +580,17 @@ class TestApplyHelpers(unittest.TestCase):
     def test_write_files_is_idempotent(self):
         with TemporaryDirectory() as t:
             root = Path(t)
-            files = {gpu.NVIDIA_MODULES_LOAD: gpu.NVIDIA_MODULES_LOAD_TEXT}
-            self.assertEqual(len(gpu.write_files(files, root)), 1)
-            self.assertEqual(gpu.write_files(files, root), [])
+            files = {gpu_plan.NVIDIA_MODULES_LOAD: gpu_plan.NVIDIA_MODULES_LOAD_TEXT}
+            self.assertEqual(len(system_files.write_files(files, root)), 1)
+            self.assertEqual(system_files.write_files(files, root), [])
             self.assertEqual(
-                (root / gpu.NVIDIA_MODULES_LOAD).read_text(),
-                gpu.NVIDIA_MODULES_LOAD_TEXT,
+                (root / gpu_plan.NVIDIA_MODULES_LOAD).read_text(),
+                gpu_plan.NVIDIA_MODULES_LOAD_TEXT,
             )
 
     def test_commands(self):
         self.assertEqual(
-            gpu.pacman_install_command(
+            gpu_plan.pacman_install_command(
                 ["a"], Path("/opt/mhwd/pacman-mhwd.conf"), Path("/mnt")
             ),
             [
@@ -589,15 +606,15 @@ class TestApplyHelpers(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            gpu.enable_units_command(["x.service"]),
+            gpu_plan.enable_units_command(["x.service"]),
             ["systemctl", "enable", "--now", "--no-block", "x.service"],
         )
         self.assertEqual(
-            gpu.enable_units_command(["x.service"], Path("/mnt")),
+            gpu_plan.enable_units_command(["x.service"], Path("/mnt")),
             ["systemctl", "--root", "/mnt", "enable", "x.service"],
         )
         self.assertEqual(
-            gpu.enable_units_command(["x.service"], Path("/"), live=True),
+            gpu_plan.enable_units_command(["x.service"], Path("/"), live=True),
             ["systemctl", "start", "--no-block", "x.service"],
         )
 

@@ -199,22 +199,6 @@ class TestNoPycacheTracked(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# H10 — DEFAULT_LTS_VERSIONS kept current
-# ---------------------------------------------------------------------------
-
-
-class TestDefaultLtsList(unittest.TestCase):
-    def test_includes_linux_61(self):
-        from core.constants import DEFAULT_LTS_VERSIONS
-
-        # 6.1 is a long-term kernel and historically absent from the list.
-        self.assertIn("61", DEFAULT_LTS_VERSIONS)
-        # Keep the list sorted ascending for readability.
-        as_ints = [int(v) for v in DEFAULT_LTS_VERSIONS]
-        self.assertEqual(as_ints, sorted(as_ints))
-
-
-# ---------------------------------------------------------------------------
 # M7 — Dedup obsolete kernel calculation via pure helper
 # ---------------------------------------------------------------------------
 

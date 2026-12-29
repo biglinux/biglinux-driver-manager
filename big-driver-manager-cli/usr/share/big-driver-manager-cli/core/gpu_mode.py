@@ -2,7 +2,7 @@
 
 hybrid      (default) the integrated GPU drives the screen; NVIDIA renders on
             demand (prime-run, switcheroo "launch on discrete GPU") and sleeps
-            otherwise (RTD3, see core.gpu).
+            otherwise (RTD3, see core.gpu_plan).
 nvidia      NVIDIA stays awake and is the Xorg primary GPU. On a laptop the
             panel is wired to the integrated GPU, so its outputs must be told
             to show what NVIDIA renders (xrandr --setprovideroutputsource):
@@ -21,24 +21,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from core.gpu import (
-    VENDOR_AMD,
-    VENDOR_INTEL,
-    VENDOR_NVIDIA,
-    PciDevice,
-    display_devices,
-    in_root,
-    is_written,
-    remove_files,
-    write_atomically,
-)
+from core import nvidia_branches, pci, running_system
 from core.i18n import _
+from core.pci import PciDevice
+from core.system_files import in_root, is_written, remove_files, write_atomically
 
 MODES = ("hybrid", "nvidia", "integrated")
 
 MODE_FILE = "etc/big-driver-manager/gpu-mode"
 LEGACY_MODE_FILE = "etc/biglinux-gpu-mode"  # biglinux-gpu-manager
-# zz-: sorts after the power options in core.gpu, so this one wins the merge
+# zz-: sorts after the power options in core.gpu_plan, so this one wins the merge
 MODE_MODPROBE = "etc/modprobe.d/zz-big-driver-manager-gpu-mode.conf"
 NVIDIA_PRIMARY_XORG = "etc/X11/xorg.conf.d/99-big-driver-manager-nvidia-primary.conf"
 LIGHTDM_DROPIN = "etc/lightdm/lightdm.conf.d/zz-big-driver-manager-prime.conf"
@@ -59,9 +51,8 @@ NVIDIA_MODE_MODPROBE_TEXT = (
     _HEADER.format(mode="nvidia")
     + 'options nvidia "NVreg_DynamicPowerManagement=0x00"\n'
 )
-INTEGRATED_MODE_MODPROBE_TEXT = _HEADER.format(mode="integrated") + "".join(
-    f"blacklist {m}\ninstall {m} /bin/false\n"
-    for m in ("nvidia", "nvidia_drm", "nvidia_modeset", "nvidia_uvm")
+INTEGRATED_MODE_MODPROBE_TEXT = (
+    _HEADER.format(mode="integrated") + nvidia_branches.MODULES_BLOCKED
 )
 NVIDIA_PRIMARY_XORG_TEXT = (
     _HEADER.format(mode="nvidia")
@@ -134,14 +125,6 @@ class ModeChange:
         return any(path in _INITRAMFS_FILES for path in self.written + self.removed)
 
 
-def is_hybrid(devices: list[PciDevice]) -> bool:
-    """An NVIDIA GPU next to an Intel or AMD one (not a server's BMC VGA)."""
-    display = display_devices(devices)
-    return any(d.vendor == VENDOR_NVIDIA for d in display) and any(
-        d.vendor in (VENDOR_INTEL, VENDOR_AMD) for d in display
-    )
-
-
 def read_mode(root: Path = Path("/")) -> str | None:
     """The recorded mode, or None. Understands biglinux-gpu-manager's file."""
     for relative in (MODE_FILE, LEGACY_MODE_FILE):
@@ -168,7 +151,7 @@ def apply_mode(
                 mode=mode, modes=", ".join(MODES)
             )
         )
-    if not is_hybrid(devices):
+    if not pci.is_hybrid(devices):
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]
@@ -246,3 +229,18 @@ def clear_mode(root: Path = Path("/")) -> ModeChange:
         root, sorted(_ALL_FILES | {MODE_FILE, LEGACY_MODE_FILE})
     )
     return change
+
+
+def requested_mode(cmdline: list[str]) -> str | None:
+    """GPU mode asked for on the kernel command line of a live boot.
+
+    ``bdm.gpu=hybrid|nvidia|integrated``; the older ``bignvidia=`` of the
+    BigLinux live menu is understood too (1-8 integrated primary, 9-16 NVIDIA).
+    """
+    asked = running_system.cmdline_value
+    value = asked("bdm.gpu", cmdline) or asked("bignvidia", cmdline)
+    if value in MODES:
+        return value
+    if value and value.isdigit() and 1 <= int(value) <= 16:
+        return "nvidia" if int(value) >= 9 else "hybrid"
+    return None

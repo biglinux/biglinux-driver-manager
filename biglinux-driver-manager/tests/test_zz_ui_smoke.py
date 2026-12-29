@@ -21,6 +21,7 @@ APP_DIR = os.path.join(
 )
 sys.path.insert(0, APP_DIR)
 
+from core import nvidia_modeset
 from core.driver_database import (
     DriverEntry,
     DriverModule,
@@ -928,7 +929,7 @@ class TestVideoProblemDialog(unittest.TestCase):
         self.assertTrue(window._primary.get_sensitive())
 
     def test_mode_setting_steps_in_order(self):
-        source = self.module.gpu_fallback.ModesetSource
+        source = nvidia_modeset.ModesetSource
         edited = source(Path("/etc/modprobe.d/a.conf"), 3, "options")
         boot = source(None, 0, "nvidia_drm.modeset=0")
         last = ["dialog-password", "system-reboot"]
@@ -941,9 +942,7 @@ class TestVideoProblemDialog(unittest.TestCase):
         for name, sources, owed, expected in cases:
             with (
                 self.subTest(name),
-                patch.object(
-                    self.module.gpu_fallback, "editable", lambda s: s is edited
-                ),
+                patch.object(nvidia_modeset, "editable", lambda s: s is edited),
             ):
                 window = self.open("nvidia-modeset-off")
                 window._show_sources(sources, owed)

@@ -96,15 +96,5 @@ EXCLUDED_PATTERNS = [
     r"-rtl8723bu",
 ]
 
-# LTS Kernel Feed URL
-KERNEL_ORG_FEED_URL = "https://www.kernel.org/feeds/kdist.xml"
-
-# Default LTS kernel versions (fallback when kernel.org feed is unreachable
-# and no previous feed result is cached — see KernelManager.lts_versions).
-# Encoded as "majorminor" (e.g. "612" = Linux 6.12) to match the package naming
-# scheme used by Manjaro/BigLinux (linux612, linux66, etc.). Keep this list in
-# sync with https://www.kernel.org/category/releases.html.
-DEFAULT_LTS_VERSIONS = ["61", "66", "510", "515", "612", "618"]
-
 # Seconds without output before a command is reported as still working
 STATUS_UPDATE_INTERVAL = 5.0

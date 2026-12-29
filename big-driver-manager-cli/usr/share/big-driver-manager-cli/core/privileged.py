@@ -11,6 +11,10 @@ run; ``cli_to_pamac`` turns a verb into Pamac arguments after validating it.
 
 import os
 import re
+import sys
+
+from core import term
+from core.i18n import _
 
 # Another command line only for a development run: root would run whatever
 # path a kept environment (sudo -E) names.
@@ -91,3 +95,35 @@ def cli_command(args: list[str]) -> list[str]:
     if is_root():
         return [CLI_BIN, *args]
     return [PKEXEC, CLI_BIN, *args]
+
+
+def elevate(argv: list[str]) -> int:
+    """Run the same request as root through pkexec: polkit asks for the
+    password in the terminal. Without a terminal there is nobody to ask."""
+    if not sys.stdin.isatty():
+        term.show_error(
+            _("This needs administrator rights: run it with sudo or pkexec.")
+        )
+        return term.EXIT_NOT_ROOT
+    color = "always" if term.enabled() else "never"
+    term.show(
+        term.step(_("Administrator rights are needed; asking for the password..."))
+    )
+    try:
+        os.execvp(PKEXEC, [PKEXEC, CLI_BIN, f"--color={color}", *argv])
+    except OSError as error:
+        term.show_error(str(error))
+    return term.EXIT_NOT_ROOT
+
+
+def refuse_root() -> None:
+    """Pamac never runs as root: root came through sudo or a kept polkit
+    authorization, and Pamac would take its answers from whoever started the
+    request."""
+    if is_root():
+        raise PrivilegedRequestError(
+            _(
+                "Pamac runs as your own user: run this without sudo or pkexec, and "
+                "Pamac asks for the password itself."
+            )
+        )

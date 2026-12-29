@@ -13,13 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 
-from core import kernel_cli, pacman, term
+from core import pacman, pamac, privileged, term
 from core.i18n import _
 from core.mesa_manager import MesaManager, MesaSwitchPlan
-
-EXIT_OK = 0
-EXIT_FAILED = 1
-EXIT_USAGE = 2
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -62,8 +58,8 @@ def _list(args: argparse.Namespace) -> int:
     manager = MesaManager()
     drivers = manager.get_available_drivers(pacman.installed_versions())
     if getattr(args, "json", False):
-        print(json.dumps(drivers, indent=2))
-        return EXIT_OK
+        term.show(json.dumps(drivers, indent=2))
+        return term.EXIT_OK
     rows = [
         [
             "",
@@ -82,34 +78,34 @@ def _list(args: argparse.Namespace) -> int:
                 term.style(_("in use"), "bold", "green") if active else "",
             ]
         )
-    print(term.table(rows))
-    return EXIT_OK
+    term.show(term.table(rows))
+    return term.EXIT_OK
 
 
 def _describe(plan: MesaSwitchPlan) -> None:
-    print(term.heading(_("Switch Mesa to {}").format(term.bold(plan.name))))
+    term.show(term.heading(_("Switch Mesa to {}").format(term.bold(plan.name))))
     sections = (
         (_("Install"), plan.install, "green"),
         (_("Skipped (no 32-bit Mesa installed)"), plan.skipped, "dim"),
     )
     for title, packages, color in sections:
         if packages:
-            print("  " + term.bold(title + ":"))
-            print("    " + " ".join(term.style(p, color) for p in packages))
-    print(
+            term.show("  " + term.bold(title + ":"))
+            term.show("    " + " ".join(term.style(p, color) for p in packages))
+    term.show(
         "  "
         + term.dim(
             _("Pamac shows what they replace and asks before changing anything.")
         )
     )
-    print()
+    term.show()
 
 
 def _driver(manager: MesaManager, variant: str) -> dict | None:
     driver = manager.find_driver(variant)
     if driver is None:
-        kernel_cli.print_error(_("Driver not found: {}").format(variant))
-        print(
+        term.show_error(_("Driver not found: {}").format(variant))
+        term.show(
             "  "
             + term.dim(_("See the variants with: "))
             + term.style("big-drivers mesa list", "cyan")
@@ -121,45 +117,45 @@ def _plan(args: argparse.Namespace) -> int:
     manager = MesaManager()
     driver = _driver(manager, args.variant)
     if driver is None:
-        return EXIT_USAGE
+        return term.EXIT_USAGE
     plan = manager.plan_switch(driver)
     if args.json:
-        print(json.dumps(plan.to_dict(), indent=2))
+        term.show(json.dumps(plan.to_dict(), indent=2))
     else:
         _describe(plan)
-    return EXIT_OK
+    return term.EXIT_OK
 
 
 def _apply(args: argparse.Namespace) -> int:
     manager = MesaManager()
     driver = _driver(manager, args.variant)
     if driver is None:
-        return EXIT_USAGE
+        return term.EXIT_USAGE
 
     plan = manager.plan_switch(driver)
     _describe(plan)
-    kernel_cli.refuse_root()
-    if not kernel_cli.confirm(_("Switch Mesa?"), True, args):
-        print(term.info(_("Nothing was changed.")))
-        return EXIT_FAILED
+    privileged.refuse_root()
+    if not term.confirm(_("Switch Mesa?"), True, args):
+        term.show(term.info(_("Nothing was changed.")))
+        return term.EXIT_FAILED
 
-    code = kernel_cli.run_pamac(["install", *plan.install])
-    print()
+    code = pamac.run(["install", *plan.install])
+    term.show()
     if code != 0:
-        kernel_cli.print_error(
+        term.show_error(
             _("Switching to {name} failed (Pamac exit code {code}).").format(
                 name=plan.name, code=code
             )
         )
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if manager.active_driver(pacman.installed_versions()) != plan.driver_id:
-        kernel_cli.print_error(
+        term.show_error(
             _("{} is not the Mesa in use after the switch.").format(plan.name)
         )
-        return EXIT_FAILED
-    print(term.ok(_("{} driver applied successfully!").format(plan.name)))
-    print("  " + _("Restart the computer to use it."))
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show(term.ok(_("{} driver applied successfully!").format(plan.name)))
+    term.show("  " + _("Restart the computer to use it."))
+    return term.EXIT_OK
 
 
 def run(args: argparse.Namespace) -> int:
@@ -170,4 +166,4 @@ def run(args: argparse.Namespace) -> int:
         return _plan(args)
     if action == "apply":
         return _apply(args)
-    return EXIT_USAGE
+    return term.EXIT_USAGE

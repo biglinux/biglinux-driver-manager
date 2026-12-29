@@ -20,6 +20,11 @@ _ = _translation.gettext
 ngettext = _translation.ngettext
 
 
+def N_(text: str) -> str:
+    """Marks a text for the catalog; it is translated where it is shown."""
+    return text
+
+
 def use_for_argparse() -> None:
     """argparse translates "usage:", "options" and its errors through the
     global domain: point it at the command line's catalog."""

@@ -20,6 +20,7 @@ sys.path.insert(
 )
 
 import core_path
+from core import pamac
 from core.subprocess_env import CommandError
 from package_fakes import package_lists
 
@@ -328,11 +329,11 @@ class TestDriverInstallerRouting(unittest.TestCase):
         inst = driver_installer.DriverInstaller()
         with (
             patch.object(driver_installer.pacman, "shared_lists", lambda: packages),
-            patch.object(inst, "run_pamac_installer") as pamac,
+            patch.object(inst, "run_pamac_installer") as pamac_run,
         ):
             inst.install_package(package)
-        pamac.assert_called_once()
-        return pamac.call_args.args[0], pamac.call_args.kwargs["build"]
+        pamac_run.assert_called_once()
+        return pamac_run.call_args.args[0], pamac_run.call_args.kwargs["build"]
 
     def test_repo_package_is_installed(self):
         packages = package_lists(offered=["broadcom-wl-dkms"])
@@ -369,9 +370,9 @@ class TestDriverInstallerRouting(unittest.TestCase):
         from core.driver_installer import DriverInstaller
 
         inst = DriverInstaller()
-        with patch.object(inst, "run_pamac_installer") as pamac:
+        with patch.object(inst, "run_pamac_installer") as pamac_run:
             inst.remove_package("r8168")
-        self.assertEqual(pamac.call_args.kwargs["remove"], ["r8168"])
+        self.assertEqual(pamac_run.call_args.kwargs["remove"], ["r8168"])
 
 
 class TestRecommendationsAvailability(unittest.TestCase):
@@ -671,7 +672,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
 
         km = KernelManager(package_lists(installed, repo))
         km._modules_dir = base
-        km._lts_versions = ["618", "612"]
+        km.lts_series = ["618", "612"]
         return km
 
     def _real_system(self, tmp: Path, running: str = "7.2.4-1-MANJARO-COMM"):
@@ -689,7 +690,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
         return km
 
     def test_scan_skips_leftover_dirs(self):
-        from core.kernel_manager import scan_module_kernels
+        from core.kernel_packages import scan_module_kernels
 
         with TemporaryDirectory() as t:
             tmp = Path(t)
@@ -897,13 +898,13 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
         err = io.StringIO()
         with (
             patch.object(kernel_cli, "KernelManager", return_value=km),
-            patch.object(kernel_cli, "run_pamac") as pamac,
+            patch.object(pamac, "run") as pamac_run,
             redirect_stdout(io.StringIO()),
             redirect_stderr(err),
         ):
             code = kernel_cli._remove(args)
         self.assertNotEqual(code, 0)
-        pamac.assert_not_called()
+        pamac_run.assert_not_called()
         self.assertIn("running kernel", err.getvalue())
 
 
@@ -929,7 +930,7 @@ class TestBigKernel(unittest.TestCase):
                 (d / "pkgbase").write_text(pkgbase)
         km = KernelManager(package_lists(installed, offered, errors))
         km._modules_dir = tmp
-        km._lts_versions = ["618", "612"]
+        km.lts_series = ["618", "612"]
         return km
 
     def _nvidia_machine(self, tmp: Path, offered, driver="nvidia-open"):
@@ -1312,12 +1313,14 @@ class TestBigKernel(unittest.TestCase):
     def test_install_command_keeps_current_kernel(self):
         with TemporaryDirectory() as t:
             km = self._km(Path(t), {}, {})
-            with patch.object(km, "run_pamac_installer") as pamac:
+            with patch.object(km, "run_pamac_installer") as pamac_run:
                 km.install_kernel(
                     {"name": "linux-big"}, packages=["linux-big", "linux-big-headers"]
                 )
-        self.assertEqual(pamac.call_args.args[0], ["linux-big", "linux-big-headers"])
-        self.assertNotIn("remove", pamac.call_args.kwargs)
+        self.assertEqual(
+            pamac_run.call_args.args[0], ["linux-big", "linux-big-headers"]
+        )
+        self.assertNotIn("remove", pamac_run.call_args.kwargs)
 
     def test_removal_never_takes_another_kernel(self):
         """Removing linux72 must not take linux72-comm (maybe the running one)."""

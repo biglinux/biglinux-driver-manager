@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from core import kernel_packages, pamac, privileged, running_system, term
 from package_fakes import installed_list
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -36,8 +37,7 @@ class TestExecution(unittest.TestCase):
 
     def _run_as_root(self, argv):
         with (
-            patch.object(cli, "is_root", return_value=True),
-            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            patch.object(cli.privileged, "is_root", return_value=True),
             patch.object(cli.os, "execve") as execve,
         ):
             code = cli.main(argv)
@@ -62,9 +62,9 @@ class TestExecution(unittest.TestCase):
         for argv, expected in cases.items():
             with (
                 self.subTest(argv=argv),
-                patch.object(cli, "is_root", return_value=False),
-                patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
-                patch.object(cli.kernel_cli, "elevate") as elevate,
+                patch.object(cli.privileged, "is_root", return_value=False),
+                patch.object(pamac, "run", return_value=0) as pamac_run,
+                patch.object(privileged, "elevate") as elevate,
                 patch.object(cli.os, "execve") as execve,
                 patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
                 patch.object(
@@ -75,7 +75,7 @@ class TestExecution(unittest.TestCase):
                 ),
             ):
                 self.assertEqual(cli.main(list(argv)), 0)
-            pamac.assert_called_once_with(expected)
+            pamac_run.assert_called_once_with(expected)
             elevate.assert_not_called()
             execve.assert_not_called()
 
@@ -86,22 +86,22 @@ class TestExecution(unittest.TestCase):
             for argv in (["install", "x"], ["remove", "--recursive", "x"]):
                 with (
                     self.subTest(argv=argv),
-                    patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
+                    patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
                     patch.object(cli.KernelManager, "running_kernel_in") as kernel,
-                    patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                    patch.object(pamac, "run") as pamac_run,
                     patch.object(cli.pacman, "installed_versions") as still,
                 ):
                     code, execve = self._run_as_root(argv)
-                self.assertEqual(code, cli.EXIT_USAGE)
-                for never_run in (kernel, pamac, still, execve):
+                self.assertEqual(code, cli.term.EXIT_USAGE)
+                for never_run in (kernel, pamac_run, still, execve):
                     never_run.assert_not_called()
 
     def test_remove_kept_by_pamac_fails(self):
         # Pamac's --unneeded leaves a package others need and still exits 0.
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
-            patch.object(cli.kernel_cli, "run_pamac", return_value=0),
+            patch.object(pamac, "run", return_value=0),
             patch.object(
                 cli.pacman, "installed_versions", return_value=installed_list(["mesa"])
             ),
@@ -118,17 +118,17 @@ class TestExecution(unittest.TestCase):
             with (
                 self.subTest(argv=argv),
                 patch("subprocess.run", return_value=refused),
-                patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                patch.object(pamac, "run") as pamac_run,
                 redirect_stderr(errors),
             ):
                 self.assertEqual(cli.main(argv), 1)
             self.assertIn("could not open database", errors.getvalue())
-            pamac.assert_not_called()
+            pamac_run.assert_not_called()
 
     def test_recursive_removal_keeps_running_kernel(self):
         # The meta package frees the running kernel it depends on.
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(
                 cli.pacman,
                 "removal_with_dependencies",
@@ -140,18 +140,18 @@ class TestExecution(unittest.TestCase):
             patch.object(
                 cli.KernelManager, "get_running_kernel_package", return_value=""
             ),
-            patch.object(cli.kernel_cli, "run_pamac") as pamac,
+            patch.object(pamac, "run") as pamac_run,
         ):
             self.assertEqual(cli.main(["remove", "--recursive", "linux-big"]), 1)
-        pamac.assert_not_called()
+        pamac_run.assert_not_called()
 
     def test_failed_or_declined_pamac_fails(self):
         for argv in (["install", "x"], ["remove", "x"]):
             with (
                 self.subTest(argv=argv),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
-                patch.object(cli.kernel_cli, "run_pamac", return_value=1),
+                patch.object(pamac, "run", return_value=1),
             ):
                 self.assertEqual(cli.main(argv), 1)
 
@@ -159,20 +159,20 @@ class TestExecution(unittest.TestCase):
         err = io.StringIO()
         with (
             TemporaryDirectory() as t,
-            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
-            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(cli.privileged, "is_root", return_value=True),
             redirect_stderr(err),
         ):
             code, _execve = self._run_as_root(["install", "--", "-x"])
-        self.assertEqual(code, cli.EXIT_USAGE)
+        self.assertEqual(code, cli.term.EXIT_USAGE)
         self.assertIn("invalid package name", err.getvalue())
 
     def test_root_refused_before_asking(self):
         for argv in (["kernel", "remove", "linux-big72"], ["mesa", "apply", "stable"]):
             with (
                 self.subTest(argv=argv),
-                patch.object(cli.kernel_cli, "is_root", return_value=True),
-                patch.object(cli.kernel_cli, "confirm") as confirm,
+                patch.object(cli.privileged, "is_root", return_value=True),
+                patch.object(term, "confirm") as confirm,
                 patch.object(cli.kernel_cli, "_summary"),
                 patch.object(cli.kernel_cli, "KernelManager") as manager,
                 patch.object(cli.mesa_cli, "MesaManager"),
@@ -187,7 +187,7 @@ class TestExecution(unittest.TestCase):
                 ]
                 manager.return_value.installed_modules.return_value = []
                 manager.return_value.running_kernel_in.return_value = None
-                self.assertEqual(cli.main(argv), cli.EXIT_USAGE)
+                self.assertEqual(cli.main(argv), cli.term.EXIT_USAGE)
             confirm.assert_not_called()
 
     def test_pamac_never_runs_as_root(self):
@@ -195,27 +195,26 @@ class TestExecution(unittest.TestCase):
         # kernel, mesa and gpu install, which reach Pamac the same way.
         with (
             TemporaryDirectory() as t,
-            patch.object(cli.gpu_cli, "LIVE_MARKER", Path(t) / "absent"),
-            patch.object(cli.gpu_cli, "is_root", return_value=True),
-            patch.object(cli.kernel_cli, "is_root", return_value=True),
+            patch.object(running_system, "LIVE_MARKER", Path(t) / "absent"),
+            patch.object(cli.privileged, "is_root", return_value=True),
             patch.object(
-                cli.gpu_cli.pacman,
+                cli.pacman,
                 "installed_versions",
                 return_value=installed_list({"nvidia-utils"}),
             ),
-            patch.object(cli.gpu_cli.gpu, "installed_kernels", return_value=[]),
-            patch.object(cli.kernel_cli.subprocess, "Popen") as popen,
+            patch.object(kernel_packages, "installed_kernels", return_value=[]),
+            patch.object(cli.pamac.subprocess, "Popen") as popen,
         ):
-            self.assertEqual(cli.main(["gpu", "remove"]), cli.EXIT_USAGE)
+            self.assertEqual(cli.main(["gpu", "remove"]), cli.term.EXIT_USAGE)
             with self.assertRaises(cli.PrivilegedRequestError):
-                cli.kernel_cli.run_pamac(["install", "linux-big"])
+                pamac.run(["install", "linux-big"])
         popen.assert_not_called()
 
     def test_unreadable_inventory_fails_removal(self):
         with (
-            patch.object(cli, "is_root", return_value=False),
+            patch.object(cli.privileged, "is_root", return_value=False),
             patch.object(cli.KernelManager, "running_kernel_in", return_value=None),
-            patch.object(cli.kernel_cli, "run_pamac", return_value=0),
+            patch.object(pamac, "run", return_value=0),
             patch.object(
                 cli.pacman, "installed_versions", side_effect=cli.CommandError("unread")
             ),
@@ -240,17 +239,17 @@ class TestExecution(unittest.TestCase):
             for argv, expected in cases.items():
                 with (
                     self.subTest(argv=argv),
-                    patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
+                    patch.object(running_system, "LIVE_MARKER", marker),
                     patch.object(
                         cli.KernelManager, "running_kernel_in", return_value=None
                     ),
                     patch.object(
                         cli.pacman, "removal_with_dependencies", return_value=["x"]
                     ),
-                    patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                    patch.object(pamac, "run") as pamac_run,
                 ):
                     _code, execve = self._run_as_root(list(argv))
-                pamac.assert_not_called()
+                pamac_run.assert_not_called()
                 self.assertEqual(execve.call_args.args[1], expected)
 
     def test_live_user_requests_stay_on_pamac(self):
@@ -259,13 +258,13 @@ class TestExecution(unittest.TestCase):
             marker = Path(t) / "livefs-pkgs.txt"
             marker.touch()
             with (
-                patch.object(cli.gpu_cli, "LIVE_MARKER", marker),
-                patch.object(cli, "is_root", return_value=False),
-                patch.object(cli.kernel_cli, "run_pamac", return_value=0) as pamac,
+                patch.object(running_system, "LIVE_MARKER", marker),
+                patch.object(cli.privileged, "is_root", return_value=False),
+                patch.object(pamac, "run", return_value=0) as pamac_run,
                 patch.object(cli.os, "execve") as execve,
             ):
                 self.assertEqual(cli.main(["install", "x"]), 0)
-        pamac.assert_called_once_with(["install", "x"])
+        pamac_run.assert_called_once_with(["install", "x"])
         execve.assert_not_called()
 
     def test_remove_refuses_the_running_kernel(self):
@@ -275,22 +274,22 @@ class TestExecution(unittest.TestCase):
             running, errors = RunningKernel("linux72", certain), io.StringIO()
             with (
                 self.subTest(certain=certain),
-                patch.object(cli, "is_root", return_value=False),
+                patch.object(cli.privileged, "is_root", return_value=False),
                 patch.object(
                     cli.KernelManager, "running_kernel_in", return_value=running
                 ),
-                patch.object(cli.kernel_cli, "run_pamac") as pamac,
+                patch.object(pamac, "run") as pamac_run,
                 patch.object(cli.os, "execve") as execve,
                 redirect_stderr(errors),
             ):
                 self.assertEqual(cli.main(["remove", "linux72"]), 1)
                 self.assertIn(running.refusal, errors.getvalue())
-            pamac.assert_not_called()
+            pamac_run.assert_not_called()
             execve.assert_not_called()
 
     def test_invalid_request_never_executes(self):
         code, execve = self._run_as_root(["install", "--", "--root=/mnt"])
-        self.assertEqual(code, cli.EXIT_USAGE)
+        self.assertEqual(code, cli.term.EXIT_USAGE)
         execve.assert_not_called()
 
     def test_cascade_and_overwrite_are_gone(self):
@@ -321,7 +320,7 @@ class TestAsProcess(unittest.TestCase):
 
     def test_validation_happens_before_the_root_check(self):
         result = self._run("install", "--", "-x")
-        self.assertEqual(result.returncode, cli.EXIT_USAGE)
+        self.assertEqual(result.returncode, cli.term.EXIT_USAGE)
         self.assertIn("invalid package name", result.stderr)
 
     @unittest.skipIf(os.geteuid() == 0, "needs an unprivileged user")

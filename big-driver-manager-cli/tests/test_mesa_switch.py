@@ -14,7 +14,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from core import mesa_cli
+from core import mesa_cli, pamac, privileged, term
 from core.mesa_manager import MESA_DRIVERS, MesaManager, plan_mesa_switch
 
 TKG = {
@@ -144,45 +144,43 @@ class TestCli(unittest.TestCase):
         with (
             patch.object(MesaManager, "plan_switch", return_value=plan),
             patch.object(MesaManager, "active_driver", return_value=active),
-            patch.object(
-                mesa_cli.kernel_cli, "run_pamac", return_value=pamac_code
-            ) as pamac,
-            patch.object(mesa_cli.kernel_cli, "elevate") as elevate,
-            patch.object(mesa_cli.kernel_cli, "is_root", return_value=False),
+            patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
+            patch.object(privileged, "elevate") as elevate,
+            patch.object(privileged, "is_root", return_value=False),
             patch.object(mesa_cli.pacman, "installed_versions", return_value={}),
             redirect_stdout(out),
             redirect_stderr(err),
         ):
             code = mesa_cli.run(argparse.Namespace(**base))
         elevate.assert_not_called()
-        return code, pamac, out.getvalue() + err.getvalue()
+        return code, pamac_run, out.getvalue() + err.getvalue()
 
     def test_apply_installs_only_the_variant(self):
-        code, pamac, _output = self._run()
-        self.assertEqual(code, mesa_cli.EXIT_OK)
-        pamac.assert_called_once_with(
+        code, pamac_run, _output = self._run()
+        self.assertEqual(code, term.EXIT_OK)
+        pamac_run.assert_called_once_with(
             ["install", "mesa-tkg-stable", "lib32-mesa-tkg-stable"]
         )
 
     def test_pamac_failure_is_reported(self):
         code, _pamac, output = self._run(pamac_code=1)
-        self.assertEqual(code, mesa_cli.EXIT_FAILED)
+        self.assertEqual(code, term.EXIT_FAILED)
         self.assertIn("exit code 1", output)
 
     def test_other_variant_afterwards_fails(self):
         code, _pamac, _output = self._run(active="stable")
-        self.assertEqual(code, mesa_cli.EXIT_FAILED)
+        self.assertEqual(code, term.EXIT_FAILED)
 
     def test_without_terminal_or_yes_nothing_runs(self):
         with patch("sys.stdin.isatty", return_value=False):
-            code, pamac, _output = self._run(yes=False)
-        self.assertEqual(code, mesa_cli.EXIT_FAILED)
-        pamac.assert_not_called()
+            code, pamac_run, _output = self._run(yes=False)
+        self.assertEqual(code, term.EXIT_FAILED)
+        pamac_run.assert_not_called()
 
     def test_unknown_variant_is_a_usage_error(self):
-        code, pamac, output = self._run(variant="nope")
-        self.assertEqual(code, mesa_cli.EXIT_USAGE)
-        pamac.assert_not_called()
+        code, pamac_run, output = self._run(variant="nope")
+        self.assertEqual(code, term.EXIT_USAGE)
+        pamac_run.assert_not_called()
         self.assertIn("nope", output)
 
     def test_plan_json(self):
@@ -192,13 +190,13 @@ class TestCli(unittest.TestCase):
                 "plan_switch",
                 return_value=plan_mesa_switch(TKG, WITHOUT_LIB32, {"mesa-tkg-stable"}),
             ),
-            patch("builtins.print") as printed,
+            redirect_stdout(io.StringIO()) as printed,
         ):
             code = mesa_cli.run(
                 argparse.Namespace(mesa_action="plan", variant="tkg-stable", json=True)
             )
-        self.assertEqual(code, mesa_cli.EXIT_OK)
-        data = json.loads(printed.call_args.args[0])
+        self.assertEqual(code, term.EXIT_OK)
+        data = json.loads(printed.getvalue())
         self.assertEqual(data["install"], ["mesa-tkg-stable"])
         self.assertEqual(data["skipped"], ["lib32-mesa-tkg-stable"])
 

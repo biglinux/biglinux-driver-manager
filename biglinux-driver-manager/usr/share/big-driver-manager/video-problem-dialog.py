@@ -19,7 +19,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 import core_path  # noqa: F401  # before anything from core
-from core import gpu, gpu_cli, gpu_fallback
+from core import initramfs, nvidia_modeset, video_diagnosis
 from core.constants import CONFIG_DIR
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import Adw, Gio, GLib, Gtk
@@ -67,7 +67,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         page.set_margin_bottom(24)
         page.set_margin_start(32)
         page.set_margin_end(32)
-        page.append(self._build_hero(*gpu_cli.problem_text(problem)))
+        page.append(self._build_hero(*video_diagnosis.problem_text(problem)))
         page.append(self._build_steps())
         page.append(self._build_actions())
         self._dismiss = Gtk.CheckButton(label=_("Don't show this at login again"))
@@ -175,7 +175,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
             GLib.idle_add(
                 self._show_sources,
                 video_problem.modeset_sources(),
-                gpu.INITRAMFS_REBUILD_OWED.exists(),
+                initramfs.REBUILD_OWED.exists(),
             )
             return
         try:
@@ -194,7 +194,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
         self._steps.remove(self._driver_row)
         for row in self._last_steps:
             self._steps.remove(row)
-        editable = [s for s in sources if gpu_fallback.editable(s)]
+        editable = [s for s in sources if nvidia_modeset.editable(s)]
         for source in editable:
             self._steps.add(
                 _step_row(
@@ -343,7 +343,7 @@ class VideoProblemWindow(PackageOperationMixin, Adw.ApplicationWindow):
 
 
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1] not in gpu_cli.PROBLEM_TEXT:
+    if len(sys.argv) != 2 or sys.argv[1] not in video_diagnosis.PROBLEM_TEXT:
         print(f"Usage: {sys.argv[0]} PROBLEM", file=sys.stderr)
         sys.exit(1)
     if sys.argv[1] in read_ignored(_IGNORED_FILE):
