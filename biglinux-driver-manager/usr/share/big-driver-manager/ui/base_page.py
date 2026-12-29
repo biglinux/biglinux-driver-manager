@@ -46,6 +46,32 @@ def create_aur_badge() -> Gtk.Box:
     return box
 
 
+def package_row(
+    icon: Gtk.Image,
+    title: str | Gtk.Widget,
+    subtitle: str = "",
+    *,
+    compact: bool = False,
+) -> Gtk.Box:
+    """A row naming a package or device beside its icon; the caller appends
+    the badges and buttons that end it."""
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8 if compact else 10)
+    row.set_valign(Gtk.Align.CENTER)
+    row.add_css_class("purpose-pkg-row")
+    row.append(icon)
+
+    text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1 if compact else 2)
+    text.set_hexpand(True)
+    text.append(Gtk.Label(label=title, xalign=0) if isinstance(title, str) else title)
+    if subtitle:
+        label = Gtk.Label(label=subtitle, xalign=0, wrap=True)
+        label.add_css_class("dim-label")
+        label.add_css_class("caption")
+        text.append(label)
+    row.append(text)
+    return row
+
+
 def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
     """A kernel module or firmware takes effect on the next boot; a printer
     or scanner driver at once."""

@@ -29,6 +29,7 @@ from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 from ui.base_page import (
     SECURE_BOOT_NOTICE,
     BaseSection,
+    package_row,
     present_confirmation,
     present_message,
 )
@@ -373,36 +374,14 @@ class MesaSection(BaseSection):
         driver_id = driver.get("id", driver.get("name", ""))
         is_active = driver.get("active", False)
         human = _MESA_HUMAN_NAMES.get(driver_id, {})
-        desc_text = human.get("desc", "")
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Icon per variant (illustration-style SVG)
         icon_file = _MESA_ROW_ICONS.get(driver_id, "icon_mesa_row_stable.svg")
-        row.append(illustration(icon_file, ICON_SIZE_ITEM))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        # Title: package_name - human_name
         pkg_name = driver.get("detect_package", driver.get("name", ""))
         human_title = human.get("title", driver.get("name", ""))
-        title_lbl = Gtk.Label(label=f"{pkg_name} - {human_title}")
-        title_lbl.set_xalign(0)
-        text_col.append(title_lbl)
-
-        # Description
-        sub_lbl = Gtk.Label(label=desc_text)
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
+        row = package_row(
+            illustration(icon_file, ICON_SIZE_ITEM),
+            f"{pkg_name} - {human_title}",
+            human.get("desc", ""),
+        )
 
         # Right side: active indicator or switch button
         if is_active:
@@ -725,44 +704,22 @@ class MesaSection(BaseSection):
         """Build a package row inside a purpose card."""
         name = pkg["name"]
         active_mesa = self._active_mesa or "stable"
-        bundled = _MESA_BUNDLED.get(active_mesa, frozenset())
+        bundled = name in _MESA_BUNDLED.get(active_mesa, frozenset())
+        subtitle = pkg.get("short", "")
+        if bundled:
+            subtitle += " · " + _("Already included in your Mesa version ({})").format(
+                active_mesa
+            )
 
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Icon (illustration-style SVG per category)
         icon_file = _CAT_ROW_ICONS.get(pkg.get("cat", ""), "icon_row_gpu_detect.svg")
-        row.append(illustration(icon_file, ICON_SIZE_ITEM))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        title_lbl = Gtk.Label(label=name)
-        title_lbl.set_xalign(0)
-        text_col.append(title_lbl)
-
-        sub_lbl = Gtk.Label(label=pkg.get("short", ""))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
+        row = package_row(illustration(icon_file, ICON_SIZE_ITEM), name, subtitle)
 
         # Action
-        if name in bundled:
+        if bundled:
             lbl = Gtk.Label(label=_("Included"))
             lbl.add_css_class("dim-label")
             lbl.set_valign(Gtk.Align.CENTER)
             row.append(lbl)
-            sub_lbl.set_text(
-                pkg.get("short", "")
-                + " · "
-                + _("Already included in your Mesa version ({})").format(active_mesa)
-            )
         else:
             installed = name in self._installed
             compat_pkg = {"name": name, "desc": pkg.get("short", "")}
@@ -881,21 +838,6 @@ class MesaSection(BaseSection):
 
     def _build_video_driver_row(self, driver: VideoDriver) -> Gtk.Box:
         """Build a card-style row for a video driver."""
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Icon
-        row.append(illustration("icon_row_nvidia.svg", ICON_SIZE_ITEM))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        title_lbl = Gtk.Label(label=driver.display_name)
-        title_lbl.set_xalign(0)
-        text_col.append(title_lbl)
-
         # Only show the version when it looks like a real semver-ish package
         # version (the repository version of the NVIDIA userspace, see
         # core.gpu_drivers); never a date-like value such as 2025.09.29. We
@@ -920,14 +862,11 @@ class MesaSection(BaseSection):
         elif note:
             subtitle_parts.append(note)
 
-        sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
+        row = package_row(
+            illustration("icon_row_nvidia.svg", ICON_SIZE_ITEM),
+            driver.display_name,
+            " · ".join(subtitle_parts),
+        )
 
         # Action button
         if driver.installed:

@@ -21,7 +21,8 @@ from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui import video_problem
-from ui.base_page import PackageOperationMixin, present_confirmation
+from ui.base_page import PackageOperationMixin, package_row, present_confirmation
+from ui.mesa_data import _CAT_ROW_ICONS
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
@@ -352,25 +353,13 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _build_missing_row(self, pkg: dict) -> Gtk.Box:
         """Build a single row for a missing recommended package."""
-        from ui.mesa_data import _CAT_ROW_ICONS
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        row.add_css_class("purpose-pkg-row")
         icon_file = _CAT_ROW_ICONS.get(pkg.get("cat", ""), "icon_row_gpu_detect.svg")
-        row.append(illustration(icon_file, ICON_SIZE_ITEM))
-
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        text_box.set_hexpand(True)
-        name_lbl = Gtk.Label(label=pkg["name"])
-        name_lbl.set_xalign(0)
-        text_box.append(name_lbl)
-        desc_lbl = Gtk.Label(label=pkg.get("short", ""))
-        desc_lbl.set_xalign(0)
-        desc_lbl.set_wrap(True)
-        desc_lbl.add_css_class("dim-label")
-        desc_lbl.add_css_class("caption")
-        text_box.append(desc_lbl)
-        row.append(text_box)
+        row = package_row(
+            illustration(icon_file, ICON_SIZE_ITEM),
+            pkg["name"],
+            pkg.get("short", ""),
+            compact=True,
+        )
 
         pkg_btn = Gtk.Button(label=_("Install"))
         pkg_btn.add_css_class("suggested-action")
@@ -413,27 +402,12 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _build_installed_row(self, pkg: dict) -> Gtk.Box:
         """Build a single row for an already-installed recommended package."""
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        row.add_css_class("purpose-pkg-row")
-        row.set_opacity(0.7)
         chk = Gtk.Image.new_from_icon_name("object-select-symbolic")
         chk.set_pixel_size(16)
         chk.set_opacity(0.6)
         chk.update_property([Gtk.AccessibleProperty.LABEL], [_("Installed")])
-        row.append(chk)
-
-        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        text_box.set_hexpand(True)
-        name_lbl = Gtk.Label(label=pkg["name"])
-        name_lbl.set_xalign(0)
-        text_box.append(name_lbl)
-        desc_lbl = Gtk.Label(label=pkg.get("short", ""))
-        desc_lbl.set_xalign(0)
-        desc_lbl.set_wrap(True)
-        desc_lbl.add_css_class("dim-label")
-        desc_lbl.add_css_class("caption")
-        text_box.append(desc_lbl)
-        row.append(text_box)
+        row = package_row(chk, pkg["name"], pkg.get("short", ""), compact=True)
+        row.set_opacity(0.7)
 
         badge = Gtk.Label(label=_("Installed"))
         badge.add_css_class("dim-label")

@@ -27,6 +27,7 @@ from ui.base_page import (
     create_aur_badge,
     install_confirm_body,
     needs_reboot,
+    package_row,
     present_confirmation,
     present_message,
 )
@@ -299,22 +300,15 @@ class CategorySection(BaseSection):
         """
         clear_box(self._link_box)
         for link in links:
-            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            row.add_css_class("purpose-pkg-row")
             icon = Gtk.Image.new_from_icon_name("network-wired-symbolic")
             icon.set_pixel_size(ICON_SIZE_ITEM)
-            row.append(icon)
-
-            text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            text_col.set_hexpand(True)
-            title = _("Adapter {} — working (driver {})").format(
-                link.interface, link.driver or _("unknown")
+            title = Gtk.Label(
+                label=_("Adapter {} — working (driver {})").format(
+                    link.interface, link.driver or _("unknown")
+                ),
+                xalign=0,
+                wrap=True,
             )
-            title_lbl = Gtk.Label(label=title)
-            title_lbl.set_xalign(0)
-            title_lbl.set_wrap(True)
-            text_col.append(title_lbl)
-
             if link.carrier:
                 state = _("Cable connected")
                 if link.speed_mbps:
@@ -326,14 +320,7 @@ class CategorySection(BaseSection):
                     "No cable or link detected. Check the cable and the "
                     "router/switch port — no extra driver is needed."
                 )
-            state_lbl = Gtk.Label(label=state)
-            state_lbl.set_xalign(0)
-            state_lbl.set_wrap(True)
-            state_lbl.add_css_class("dim-label")
-            state_lbl.add_css_class("caption")
-            text_col.append(state_lbl)
-            row.append(text_col)
-            self._link_box.append(row)
+            self._link_box.append(package_row(icon, title, state))
         self._link_box.set_visible(bool(links))
 
     def find_item(
@@ -554,24 +541,11 @@ class CategorySection(BaseSection):
         detected = getattr(item, "detected", False)
         installed = getattr(item, "installed", False)
 
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Category icon
         icon = Gtk.Image.new_from_icon_name(self._icon_name)
         icon.set_pixel_size(ICON_SIZE_ITEM)
-        row.append(icon)
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
         display_name = item.name.replace("-", " ").title()
-        title_lbl = Gtk.Label(label=display_name)
-        title_lbl.set_xalign(0)
-        title_lbl.add_css_class("heading")
-        text_col.append(title_lbl)
+        title = Gtk.Label(label=display_name, xalign=0)
+        title.add_css_class("heading")
 
         # Subtitle: status + description
         status_parts: list[str] = []
@@ -598,15 +572,7 @@ class CategorySection(BaseSection):
             subtitle_parts.append(" · ".join(status_parts))
         if info:
             subtitle_parts.append(info)
-        if subtitle_parts:
-            sub_lbl = Gtk.Label(label="\n".join(subtitle_parts))
-            sub_lbl.set_xalign(0)
-            sub_lbl.set_wrap(True)
-            sub_lbl.add_css_class("dim-label")
-            sub_lbl.add_css_class("caption")
-            text_col.append(sub_lbl)
-
-        row.append(text_col)
+        row = package_row(icon, title, "\n".join(subtitle_parts))
 
         if getattr(item, "in_repo", None) is False:
             row.append(create_aur_badge())

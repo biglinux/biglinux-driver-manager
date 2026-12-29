@@ -25,7 +25,13 @@ from utils.gtk_helpers import clear_box, illustration
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, present_confirmation, present_message
+from ui.base_page import (
+    BaseSection,
+    create_badge,
+    package_row,
+    present_confirmation,
+    present_message,
+)
 from ui.kernel_card_builder import (
     KernelTypeInfo,
     classify_kernel,
@@ -407,46 +413,25 @@ class KernelSection(BaseSection):
 
             self._obsolete_box.append(card)
 
+    def _build_kernel_row(self, kernel: dict, ktype: KernelTypeInfo) -> Gtk.Box:
+        """What the rows of installed and available kernels share."""
+        title = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        title.append(Gtk.Label(label=kernel["name"], xalign=0))
+        for badge_text, badge_style in ktype.badge_entries:
+            title.append(create_badge(badge_text, badge_style))
+
+        subtitle = [shown_version(kernel)]
+        if ktype.type_desc:
+            subtitle.append(ktype.type_desc)
+
+        row = package_row(self._row_type_icon(ktype), title, " · ".join(subtitle))
+        if mm := self._kernel_major_minor(kernel):
+            row.append(self._build_info_button(kernel, mm))
+        return row
+
     def _build_installed_row(self, kernel: dict, last_backup: bool) -> Gtk.Box:
         """Build a card-style row for an installed (non-running) kernel."""
-        ktype = classify_kernel(kernel)
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        # Type icon (xanmod takes priority over lts)
-        row.append(self._row_type_icon(ktype))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        # Title row: kernel name + badges
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        title_lbl = Gtk.Label(label=kernel["name"])
-        title_lbl.set_xalign(0)
-        title_row.append(title_lbl)
-        for badge_text, badge_style in ktype.badge_entries:
-            title_row.append(self._create_badge(badge_text, badge_style))
-        text_col.append(title_row)
-
-        subtitle_parts = [shown_version(kernel)]
-        if ktype.type_desc:
-            subtitle_parts.append(ktype.type_desc)
-        sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
-
-        # Info button for kernelnewbies (before action button)
-        mm = self._kernel_major_minor(kernel)
-        if mm:
-            row.append(self._build_info_button(kernel, mm))
+        row = self._build_kernel_row(kernel, classify_kernel(kernel))
 
         if last_backup:
             safe_lbl = Gtk.Label(label=_("Last backup"))
@@ -680,42 +665,7 @@ class KernelSection(BaseSection):
     def _build_available_row(self, kernel: dict) -> Gtk.Box:
         """Build a card-style row for an available kernel."""
         ktype = classify_kernel(kernel)
-
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.set_valign(Gtk.Align.CENTER)
-        row.add_css_class("purpose-pkg-row")
-
-        row.append(self._row_type_icon(ktype))
-
-        # Text column
-        text_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        text_col.set_hexpand(True)
-
-        # Title row: kernel name + badges
-        title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        title_lbl = Gtk.Label(label=kernel["name"])
-        title_lbl.set_xalign(0)
-        title_row.append(title_lbl)
-        for badge_text, badge_style in ktype.badge_entries:
-            title_row.append(self._create_badge(badge_text, badge_style))
-        text_col.append(title_row)
-
-        subtitle_parts = [kernel["version"]]
-        if ktype.type_desc:
-            subtitle_parts.append(ktype.type_desc)
-        sub_lbl = Gtk.Label(label=" · ".join(subtitle_parts))
-        sub_lbl.set_xalign(0)
-        sub_lbl.set_wrap(True)
-        sub_lbl.add_css_class("dim-label")
-        sub_lbl.add_css_class("caption")
-        text_col.append(sub_lbl)
-
-        row.append(text_col)
-
-        # Info button for kernelnewbies (before install button)
-        mm = self._kernel_major_minor(kernel)
-        if mm:
-            row.append(self._build_info_button(kernel, mm))
+        row = self._build_kernel_row(kernel, ktype)
 
         btn = Gtk.Button(label=_("Install"))
         if not ktype.is_testing:
