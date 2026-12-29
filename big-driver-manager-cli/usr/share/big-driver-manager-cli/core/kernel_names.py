@@ -13,13 +13,10 @@ _KERNEL_RE = re.compile(
     r")"
 )
 
-# BigLinux kernels (the big-kernel project) come one package per series, as
-# Manjaro's linuxNN: linux-big72, linux-big73, with modules named
-# linux-big73-<module> and ``uname -r`` ending in "-big" (7.3.1-1-big).
-# "linux-big" is a metapackage that depends on the current series; before the
-# series were split it was the 7.2 kernel itself, and a machine not yet updated
-# may still have it as one.
+# The metapackage of the current BigLinux series (linux-big73). A machine not
+# updated since the series were split has the 7.2 kernel itself under this name.
 BIG_KERNEL = "linux-big"
+# How ``uname -r`` of these kernels ends (7.3.1-1-big).
 BIG_KERNEL_RELEASE_SUFFIX = "-big"
 
 # Modules a computer cannot work without when the running kernel uses them

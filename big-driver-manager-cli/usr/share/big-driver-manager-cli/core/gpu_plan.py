@@ -179,6 +179,39 @@ def _choose_branch(
     return choice
 
 
+def _nvidia_packages(
+    plan: GpuPlan, repo: Collection[str], metas: list[str], installed: Collection[str]
+) -> list[str]:
+    """The packages of the branch chosen; its files, units and notes go to the
+    plan."""
+    choice, branch = plan.nvidia, plan.branch
+    packages = list(branch.utils)
+    # With multilib, or already installed (multilib since disabled): never
+    # dropped from under Steam and other 32-bit programs.
+    if all(name in repo or name in installed for name in branch.lib32):
+        packages += branch.lib32
+    module, dkms = branch.flavor(choice.open_module)
+    packages += _kernel_module_packages(
+        plan.kernels, module, dkms, repo, plan, metas, installed
+    )
+    plan.files[NVIDIA_MODULES_LOAD] = NVIDIA_MODULES_LOAD_TEXT
+    # nvidia_drm pulls nvidia and nvidia_modeset in.
+    plan.load.append(["modprobe", "nvidia_drm"])
+    if not branch.wayland:
+        plan.notes.append(
+            _("NVIDIA {} has no Wayland support: use an X11 session").format(
+                branch.name
+            )
+        )
+    if plan.hybrid:
+        packages += ["nvidia-prime", "switcheroo-control"]
+        plan.services.append("switcheroo-control.service")
+        if choice.runtime_pm:
+            plan.files[NVIDIA_POWER_UDEV] = NVIDIA_POWER_UDEV_RULES
+            plan.files[NVIDIA_POWER_MODPROBE] = NVIDIA_POWER_MODPROBE_TEXT
+    return packages
+
+
 def build_plan(
     devices: list[pci.PciDevice],
     kernels: list[str],
@@ -220,33 +253,11 @@ def build_plan(
         raise ValueError(_("no NVIDIA GPU in this machine"))
 
     if nvidia and nonfree:
-        choice = _choose_branch(devices, chips or {}, nvidia_branch, wayland_only, plan)
-        plan.nvidia = choice
-        if branch := plan.branch:
-            wanted += branch.utils
-            # With multilib, or already installed (multilib since disabled):
-            # never dropped from under Steam and other 32-bit programs.
-            if all(name in repo or name in installed for name in branch.lib32):
-                wanted += branch.lib32
-            module, dkms = branch.flavor(choice.open_module)
-            wanted += _kernel_module_packages(
-                kernels, module, dkms, repo, plan, metas, installed
-            )
-            plan.files[NVIDIA_MODULES_LOAD] = NVIDIA_MODULES_LOAD_TEXT
-            # nvidia_drm pulls nvidia and nvidia_modeset in.
-            plan.load.append(["modprobe", "nvidia_drm"])
-            if not branch.wayland:
-                plan.notes.append(
-                    _("NVIDIA {} has no Wayland support: use an X11 session").format(
-                        branch.name
-                    )
-                )
-            if plan.hybrid:
-                wanted += ["nvidia-prime", "switcheroo-control"]
-                plan.services.append("switcheroo-control.service")
-                if choice.runtime_pm:
-                    plan.files[NVIDIA_POWER_UDEV] = NVIDIA_POWER_UDEV_RULES
-                    plan.files[NVIDIA_POWER_MODPROBE] = NVIDIA_POWER_MODPROBE_TEXT
+        plan.nvidia = _choose_branch(
+            devices, chips or {}, nvidia_branch, wayland_only, plan
+        )
+        if plan.branch:
+            wanted += _nvidia_packages(plan, repo, metas, installed)
     if plan.hybrid and not plan.branch:
         # Two GPUs on free drivers: still offer "launch on the other GPU".
         wanted.append("switcheroo-control")

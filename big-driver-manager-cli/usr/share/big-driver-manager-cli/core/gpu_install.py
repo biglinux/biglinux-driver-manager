@@ -221,22 +221,8 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
     ):
         term.show_error(_("Installing the drivers failed."))
         if replaced:
-            term.show(
-                term.step(
-                    _("Restoring the previous NVIDIA driver from the package cache")
-                )
-            )
-            restore = gpu_plan.pacman_install_command(
-                replaced, args.pmconfig, pacman_root
-            )
-            if not _run_pacman(restore):
-                term.show_error(
-                    _(
-                        "Could not put back: {}. Install them again with pacman -S."
-                    ).format(" ".join(replaced))
-                )
-                if running:
-                    _fall_back_if_driverless("the NVIDIA driver could not be put back")
+            if not _put_back(replaced, args) and running:
+                _fall_back_if_driverless("the NVIDIA driver could not be put back")
         elif running and nvidia:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
         return term.EXIT_FAILED
@@ -254,6 +240,24 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
         return term.EXIT_FAILED
     term.show_done(_("Graphics drivers ready."))
     return term.EXIT_OK
+
+
+def _put_back(packages: list[str], args: argparse.Namespace) -> bool:
+    term.show(
+        term.step(_("Restoring the previous NVIDIA driver from the package cache"))
+    )
+    if _run_pacman(
+        gpu_plan.pacman_install_command(
+            packages, args.pmconfig, target_root.pacman_root(args)
+        )
+    ):
+        return True
+    term.show_error(
+        _("Could not put back: {}. Install them again with pacman -S.").format(
+            " ".join(packages)
+        )
+    )
+    return False
 
 
 def uses_pacman(args: argparse.Namespace) -> bool:

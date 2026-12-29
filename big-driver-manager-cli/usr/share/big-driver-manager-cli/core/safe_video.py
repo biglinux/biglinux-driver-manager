@@ -57,8 +57,8 @@ def _sddm_greeter_environment(path: Path) -> list[str] | None:
     SDDM reads its files as UTF-8, replacing what does not decode."""
     found = None
     section = "General"
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.split("#", 1)[0].strip()
+    for text in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = text.split("#", 1)[0].strip()
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1]
             continue
