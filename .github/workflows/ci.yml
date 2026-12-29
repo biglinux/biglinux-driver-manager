@@ -43,7 +43,9 @@ jobs:
             msgfmt --check --output-file=/dev/null "$catalog"
           done
       - name: Tests
-        run: python -m pytest -q
+        run: | # as makepkg does, never as root
+          useradd tester
+          runuser -u tester -- python -m pytest -q -p no:cacheprovider
 
   gpu-flow:
     runs-on: ubuntu-latest
