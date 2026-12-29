@@ -110,7 +110,7 @@ class TestStyleAndProgressSmoke(unittest.TestCase):
             section._loading_label.get_text(),
             _("This is taking longer than usual…"),
         )
-        badge = section._create_badge("LTS", "success")
+        badge = base_page.create_badge("LTS", "success")
         self.assertIsNotNone(badge)
         section._hide_loading()
         self.assertIsNone(section._loading_box)

@@ -52,7 +52,7 @@ class KernelSection(BaseSection):
     """Kernel management page — list-based, grouped by type."""
 
     def __init__(self) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        super().__init__()
         self.kernel_manager = KernelManager()
         self._running_kernel_package = ""
         self._all_kernels: list = []

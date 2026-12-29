@@ -39,13 +39,6 @@ def create_badge(text: str, style_class: str) -> Gtk.Box:
     return box
 
 
-def create_aur_badge() -> Gtk.Box:
-    """Badge marking a package that is built from the AUR."""
-    box = create_badge("AUR", "warning")
-    box.set_tooltip_text(AUR_NOTICE)
-    return box
-
-
 def package_row(
     icon: Gtk.Image,
     title: str | Gtk.Widget,
@@ -230,10 +223,11 @@ class PackageOperationMixin:
 class BaseSection(PackageOperationMixin, Gtk.Box):
     """Base class for management sections with shared UI functionality."""
 
-    def __init__(self, orientation=Gtk.Orientation.VERTICAL, spacing=12):
-        super().__init__(orientation=orientation, spacing=spacing)
+    def __init__(self) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
         # No margins — the parent Clamp + content box handles them
         self._loading_box = None
+        self._loading_timeout_id = 0
         self._refresh_handler = None
         self._planning_button: Gtk.Button | None = None
 
@@ -261,16 +255,14 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         self._loading_timeout_id = GLib.timeout_add(30000, self._on_loading_timeout)
 
     def _on_loading_timeout(self) -> bool:
-        self._loading_timeout_id = None
-        if self._loading_box is not None and self._loading_label is not None:
-            self._loading_label.set_text(_("This is taking longer than usual…"))
-        return False
+        self._loading_timeout_id = 0
+        self._loading_label.set_text(_("This is taking longer than usual…"))
+        return GLib.SOURCE_REMOVE
 
     def _hide_loading(self) -> None:
-        if hasattr(self, "_loading_timeout_id") and self._loading_timeout_id:
+        if self._loading_timeout_id:
             GLib.source_remove(self._loading_timeout_id)
-            self._loading_timeout_id = None
-        self._loading_label = None
+            self._loading_timeout_id = 0
         if self._loading_box is not None:
             self.remove(self._loading_box)
             self._loading_box = None
@@ -338,7 +330,3 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
     def _request_refresh(self) -> None:
         if callable(self._refresh_handler):
             self._refresh_handler()
-
-    def _create_badge(self, text: str, style_class: str) -> Gtk.Box:
-        """Create a colored pill badge (badge-box + color class)."""
-        return create_badge(text, style_class)

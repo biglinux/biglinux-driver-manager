@@ -24,8 +24,9 @@ from utils.tooltip_helper import TooltipHelper, build_tooltip_body
 from utils.ui_constants import ICON_SIZE_ITEM
 
 from ui.base_page import (
+    AUR_NOTICE,
     BaseSection,
-    create_aur_badge,
+    create_badge,
     install_confirm_body,
     needs_reboot,
     package_row,
@@ -126,7 +127,7 @@ class CategorySection(BaseSection):
         icon_name: str,
         category_id: str,
     ) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        super().__init__()
         self._title = title
         self._description = description
         self._icon_name = icon_name
@@ -556,7 +557,9 @@ class CategorySection(BaseSection):
         row = package_row(icon, title, "\n".join(subtitle_parts))
 
         if item.in_repo is False:
-            row.append(create_aur_badge())
+            badge = create_badge("AUR", "warning")
+            badge.set_tooltip_text(AUR_NOTICE)
+            row.append(badge)
 
         # Action button
         if item.installed:

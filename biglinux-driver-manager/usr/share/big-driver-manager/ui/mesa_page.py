@@ -96,7 +96,7 @@ class MesaSection(BaseSection):
     """Video driver management page — list-based layout."""
 
     def __init__(self) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        super().__init__()
         self.mesa_manager = MesaManager()
         # Video drivers, installed and set up by big-driver-manager-cli
         self.video_drivers = GpuDriverManager()

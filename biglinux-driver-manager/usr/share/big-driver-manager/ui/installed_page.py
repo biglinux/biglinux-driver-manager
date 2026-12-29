@@ -49,7 +49,7 @@ class InstalledPage(BaseSection):
     """Consolidated page showing every installed driver grouped by category."""
 
     def __init__(self) -> None:
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        super().__init__()
         self._installer = DriverInstaller()
         self._groups: dict[str, list] = {}
         self._row_data: list[tuple[Adw.ActionRow, DriverEntry]] = []

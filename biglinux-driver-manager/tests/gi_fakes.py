@@ -517,10 +517,6 @@ class FakeStyleContext(FakeWidget):
     def add_provider_for_display(_display, _provider, _priority) -> None:
         return None
 
-    @staticmethod
-    def remove_provider_for_display(_display, _provider) -> None:
-        return None
-
 
 class FakeRGBA(FakeWidget):
     def parse(self, _text: str) -> bool:

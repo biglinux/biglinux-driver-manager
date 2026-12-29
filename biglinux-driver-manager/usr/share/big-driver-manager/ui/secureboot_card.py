@@ -126,8 +126,8 @@ class SecureBootCard(PackageOperationMixin, Gtk.Box):
         self._state = UNAVAILABLE
 
         inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        for side in ("start", "end"):
-            getattr(inner, f"set_margin_{side}")(16)
+        inner.set_margin_start(16)
+        inner.set_margin_end(16)
         inner.set_margin_top(14)
         inner.set_margin_bottom(14)
         self.append(inner)
