@@ -16,7 +16,6 @@ from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
 from core.gpu import installed_kernels
 from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
 from core.hardware_detect import list_pci
@@ -24,11 +23,16 @@ from core.mesa_manager import MesaManager
 from core.package_manager import PackageManager
 from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import GLib, Gtk
 from utils.i18n import _
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import SECURE_BOOT_NOTICE, BaseSection, present_message
+from ui.base_page import (
+    SECURE_BOOT_NOTICE,
+    BaseSection,
+    present_confirmation,
+    present_message,
+)
 from ui.mesa_data import (
     _CAT_ROW_ICONS,
     _DRIVER_NOTES,
@@ -475,28 +479,19 @@ class MesaSection(BaseSection):
             "A system reboot will be required for the change to take effect."
         )
 
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Change Video Driver"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(body)
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("apply", _("Apply"))
-        dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_mesa_confirm_response, name, plan)
-        dialog.present(self.get_root())
-
-    def _on_mesa_confirm_response(
-        self, _dialog: Adw.AlertDialog, response: str, name: str, plan
-    ) -> None:
-        if response != "apply":
-            return
-        self.start_package_operation(
-            self.mesa_manager,
-            _("Applying {}").format(name),
-            partial(self._switch_mesa, plan, name),
-            self._mesa_complete,
+        present_confirmation(
+            self.get_root(),
+            _("Change Video Driver"),
+            body,
+            _("Apply"),
+            partial(
+                self.start_package_operation,
+                self.mesa_manager,
+                _("Applying {}").format(name),
+                partial(self._switch_mesa, plan, name),
+                self._mesa_complete,
+            ),
+            use_markup=True,
         )
 
     def _switch_mesa(
@@ -1018,10 +1013,9 @@ class MesaSection(BaseSection):
         self, _button: Gtk.Button, driver: VideoDriver
     ) -> None:
         free_label = _("open-source") if driver.free_driver else _("proprietary")
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Driver"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        present_confirmation(
+            self.get_root(),
+            _("Install Driver"),
             _(
                 "Install <b>{}</b> ({} driver)?\n\n"
                 "A system reboot may be required after installation."
@@ -1029,26 +1023,16 @@ class MesaSection(BaseSection):
                 GLib.markup_escape_text(driver.display_name),
                 GLib.markup_escape_text(free_label),
             )
-            + self._secure_boot_note(driver)
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_video_driver_install_confirm, driver)
-        dialog.present(self.get_root())
-
-    def _on_video_driver_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
-    ) -> None:
-        if response != "install":
-            return
-        self.start_package_operation(
-            self.video_drivers,
-            _("Installing {}").format(driver.display_name),
-            partial(self.video_drivers.install_driver, driver),
-            partial(self._video_driver_complete, driver.display_name, "install"),
+            + self._secure_boot_note(driver),
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self.video_drivers,
+                _("Installing {}").format(driver.display_name),
+                partial(self.video_drivers.install_driver, driver),
+                partial(self._video_driver_complete, driver.display_name, "install"),
+            ),
+            use_markup=True,
         )
 
     def _on_video_driver_switch_clicked(
@@ -1056,10 +1040,9 @@ class MesaSection(BaseSection):
     ) -> None:
         installed = self._nvidia_installed
         current_name = installed.display_name if installed else ""
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Switch NVIDIA Driver"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        present_confirmation(
+            self.get_root(),
+            _("Switch NVIDIA Driver"),
             _(
                 "Switch from <b>{}</b> to <b>{}</b>?\n\n"
                 "Pamac replaces the current driver in the same transaction "
@@ -1069,57 +1052,37 @@ class MesaSection(BaseSection):
                 GLib.markup_escape_text(current_name),
                 GLib.markup_escape_text(driver.display_name),
             )
-            + self._secure_boot_note(driver)
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("switch", _("Switch"))
-        dialog.set_response_appearance("switch", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_video_driver_switch_confirm, driver)
-        dialog.present(self.get_root())
-
-    def _on_video_driver_switch_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
-    ) -> None:
-        if response != "switch":
-            return
-        self.start_package_operation(
-            self.video_drivers,
-            _("Switching to {}").format(driver.display_name),
-            partial(self.video_drivers.install_driver, driver),
-            partial(self._video_driver_complete, driver.display_name, "switch"),
+            + self._secure_boot_note(driver),
+            _("Switch"),
+            partial(
+                self.start_package_operation,
+                self.video_drivers,
+                _("Switching to {}").format(driver.display_name),
+                partial(self.video_drivers.install_driver, driver),
+                partial(self._video_driver_complete, driver.display_name, "switch"),
+            ),
+            use_markup=True,
         )
 
     def _on_video_driver_remove_clicked(
         self, _button: Gtk.Button, driver: VideoDriver
     ) -> None:
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove Driver"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        present_confirmation(
+            self.get_root(),
+            _("Remove Driver"),
             _(
                 "Remove <b>{}</b>?\n\nA system reboot may be required after removal."
-            ).format(GLib.markup_escape_text(driver.display_name))
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_video_driver_remove_confirm, driver)
-        dialog.present(self.get_root())
-
-    def _on_video_driver_remove_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, driver: VideoDriver
-    ) -> None:
-        if response != "remove":
-            return
-        self.start_package_operation(
-            self.video_drivers,
-            _("Removing {}").format(driver.display_name),
-            partial(self.video_drivers.remove_driver, driver),
-            partial(self._video_driver_complete, driver.display_name, "remove"),
+            ).format(GLib.markup_escape_text(driver.display_name)),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                self.video_drivers,
+                _("Removing {}").format(driver.display_name),
+                partial(self.video_drivers.remove_driver, driver),
+                partial(self._video_driver_complete, driver.display_name, "remove"),
+            ),
+            destructive=True,
+            use_markup=True,
         )
 
     def _video_driver_complete(
@@ -1146,22 +1109,24 @@ class MesaSection(BaseSection):
     def _on_gpu_pkg_install_clicked(
         self, _button: Gtk.Button, pkg: dict[str, str]
     ) -> None:
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Package"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        name = pkg["name"]
+        present_confirmation(
+            self.get_root(),
+            _("Install Package"),
             _("Install <b>{}</b>?\n\n{}").format(
-                GLib.markup_escape_text(pkg["name"]),
+                GLib.markup_escape_text(name),
                 GLib.markup_escape_text(pkg["desc"]),
-            )
+            ),
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self.video_drivers,
+                _("Installing {}").format(name),
+                partial(self.video_drivers.run_pamac_installer, [name]),
+                partial(self._gpu_pkg_complete, name, "install"),
+            ),
+            use_markup=True,
         )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_gpu_pkg_install_confirm, pkg)
-        dialog.present(self.get_root())
 
     def _is_available(self, name: str) -> bool:
         """True when *name* can be installed from the enabled repositories."""
@@ -1178,47 +1143,24 @@ class MesaSection(BaseSection):
             )
         )
 
-    def _on_gpu_pkg_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
-    ) -> None:
-        if response != "install":
-            return
-        name = pkg["name"]
-        self.start_package_operation(
-            self.video_drivers,
-            _("Installing {}").format(name),
-            partial(self.video_drivers.run_pamac_installer, [name]),
-            partial(self._gpu_pkg_complete, name, "install"),
-        )
-
     def _on_gpu_pkg_remove_clicked(
         self, _button: Gtk.Button, pkg: dict[str, str]
     ) -> None:
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove Package"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
-            _("Remove <b>{}</b>?").format(GLib.markup_escape_text(pkg["name"]))
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_gpu_pkg_remove_confirm, pkg)
-        dialog.present(self.get_root())
-
-    def _on_gpu_pkg_remove_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, pkg: dict[str, str]
-    ) -> None:
-        if response != "remove":
-            return
         name = pkg["name"]
-        self.start_package_operation(
-            self.video_drivers,
-            _("Removing {}").format(name),
-            partial(self.video_drivers.run_pamac_installer, remove=[name]),
-            partial(self._gpu_pkg_complete, name, "remove"),
+        present_confirmation(
+            self.get_root(),
+            _("Remove Package"),
+            _("Remove <b>{}</b>?").format(GLib.markup_escape_text(name)),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                self.video_drivers,
+                _("Removing {}").format(name),
+                partial(self.video_drivers.run_pamac_installer, remove=[name]),
+                partial(self._gpu_pkg_complete, name, "remove"),
+            ),
+            destructive=True,
+            use_markup=True,
         )
 
     def _gpu_pkg_complete(

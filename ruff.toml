@@ -10,3 +10,4 @@ extend-select = ["TID251"]
 
 [lint.flake8-tidy-imports.banned-api]
 "os.replace".msg = "Replace files through core.gpu.write_atomically (system files) or utils.state_file.replace_file (program state)"
+"gi.repository.Adw.AlertDialog".msg = "Ask and tell through ui.base_page.present_confirmation and present_message"

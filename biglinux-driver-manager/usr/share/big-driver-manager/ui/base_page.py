@@ -54,12 +54,44 @@ def needs_reboot(item: DriverModule | FirmwareEntry | PeripheralEntry) -> bool:
 
 def present_message(parent: Gtk.Widget | None, heading: str, body: str) -> None:
     """Tell the person something that needs no decision."""
-    dialog = Adw.AlertDialog()
+    dialog = Adw.AlertDialog()  # noqa: TID251 - owner
     dialog.set_heading(heading)
     dialog.set_body(body)
     dialog.add_response("ok", _("OK"))
     dialog.set_default_response("ok")
     dialog.set_close_response("ok")
+    dialog.present(parent)
+
+
+def present_confirmation(
+    parent: Gtk.Widget | None,
+    heading: str,
+    body: str,
+    action: str,
+    on_confirm: Callable[[], None],
+    *,
+    destructive: bool = False,
+    use_markup: bool = False,
+    extra_child: Gtk.Widget | None = None,
+) -> None:
+    """Ask before *action*, a button's label: *on_confirm* runs only when it is
+    chosen. Cancel is the default, and what closing the dialog means."""
+    dialog = Adw.AlertDialog()  # noqa: TID251 - owner
+    dialog.set_heading(heading)
+    dialog.set_body_use_markup(use_markup)
+    dialog.set_body(body)
+    dialog.set_extra_child(extra_child)
+    dialog.add_response("cancel", _("Cancel"))
+    dialog.add_response("confirm", action)
+    dialog.set_response_appearance(
+        "confirm",
+        Adw.ResponseAppearance.DESTRUCTIVE
+        if destructive
+        else Adw.ResponseAppearance.SUGGESTED,
+    )
+    dialog.set_default_response("cancel")
+    dialog.set_close_response("cancel")
+    dialog.connect("response::confirm", lambda *_args: on_confirm())
     dialog.present(parent)
 
 
@@ -217,14 +249,6 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
             self.remove(self._loading_box)
             self._loading_box = None
 
-    def _get_window(self) -> Gtk.Window:
-        widget = self
-        while widget:
-            if isinstance(widget, Gtk.Window):
-                return widget
-            widget = widget.get_parent()
-        return None
-
     def planning(self) -> bool:
         """A plan runs in the background; its dialog follows."""
         return self._planning_button is not None
@@ -248,7 +272,7 @@ class BaseSection(PackageOperationMixin, Gtk.Box):
         button.set_child(Adw.Spinner())
 
         def finish(callback: Callable, value) -> bool:
-            window = self._get_window()
+            window = self.get_root()
             if window is not None and window.get_visible_dialog() is not None:
                 # Another operation's dialog is open, perhaps its progress:
                 # this plan's dialog waits until no dialog is.

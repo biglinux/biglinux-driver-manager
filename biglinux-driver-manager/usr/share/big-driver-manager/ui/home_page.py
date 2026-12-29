@@ -15,13 +15,13 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.driver_installer import DriverInstaller
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import GLib, Gtk
 from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
 from ui import video_problem
-from ui.base_page import PackageOperationMixin
+from ui.base_page import PackageOperationMixin, present_confirmation
 
 if TYPE_CHECKING:
     from core.driver_database import DriverModule
@@ -625,29 +625,20 @@ class HomePage(PackageOperationMixin, Gtk.Box):
         if not self._video_missing_pkgs:
             return
         names = [p["name"] for p in self._video_missing_pkgs]
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Recommended Packages"))
-        dialog.set_body_use_markup(True)
-        dialog.set_body(
+        present_confirmation(
+            self.get_root(),
+            _("Install Recommended Packages"),
             ngettext(
                 "Install <b>{}</b> package?\n\n{}",
                 "Install <b>{}</b> packages?\n\n{}",
                 len(names),
-            ).format(len(names), GLib.markup_escape_text(", ".join(names)))
+            ).format(len(names), GLib.markup_escape_text(", ".join(names))),
+            _("Install All"),
+            partial(self._install_recommended, names),
+            use_markup=True,
         )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install All"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_rec_install_confirm, names)
-        dialog.present(self.get_root())
 
-    def _on_rec_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, names: list[str]
-    ) -> None:
-        if response != "install":
-            return
+    def _install_recommended(self, names: list[str]) -> None:
         # Recommendations are pre-filtered to repo packages: no AUR build
         # wanted for lib32-*.
         self.start_package_operation(
@@ -675,27 +666,18 @@ class HomePage(PackageOperationMixin, Gtk.Box):
 
     def _on_install_single(self, pkg_name: str, btn: Gtk.Button) -> None:
         """Confirm and install one recommended repository package."""
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Driver"))
-        dialog.set_body(_("Install {}?").format(pkg_name))
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_single_install_confirm, pkg_name, btn)
-        dialog.present(self.get_root())
-
-    def _on_single_install_confirm(
-        self, _dialog: Adw.AlertDialog, response: str, pkg_name: str, btn: Gtk.Button
-    ) -> None:
-        if response != "install":
-            return
-        self.start_package_operation(
-            self._installer,
-            _("Installing {}").format(pkg_name),
-            partial(self._installer.run_pamac_installer, [pkg_name]),
-            partial(self._on_single_install_done, pkg_name, btn),
+        present_confirmation(
+            self.get_root(),
+            _("Install Driver"),
+            _("Install {}?").format(pkg_name),
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self._installer,
+                _("Installing {}").format(pkg_name),
+                partial(self._installer.run_pamac_installer, [pkg_name]),
+                partial(self._on_single_install_done, pkg_name, btn),
+            ),
         )
 
     def _on_single_install_done(

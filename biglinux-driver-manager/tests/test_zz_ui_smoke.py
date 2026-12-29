@@ -21,7 +21,7 @@ APP_DIR = os.path.join(
 )
 sys.path.insert(0, APP_DIR)
 
-from gi_fakes import install_fake_gi, reload_ui_modules
+from gi_fakes import install_fake_gi, reload_ui_modules, shown_alerts
 
 install_fake_gi()
 
@@ -49,6 +49,15 @@ def make_item(
         device_has_driver=device_has_driver,
         detected_device_name=detected_device_name,
     )
+
+
+def confirm(ask, *args):
+    """Call *ask* and confirm the one question it shows, which is returned."""
+    with shown_alerts() as alerts:
+        ask(*args)
+    [alert] = alerts
+    alert.answer("confirm")
+    return alert
 
 
 class ProgressSpy:
@@ -249,7 +258,7 @@ class TestHomePageSmoke(unittest.TestCase):
         )
         page._installer = installer
 
-        page._on_rec_install_confirm(None, "install", ["vulkan-radeon"])
+        confirm(page._on_install_recommended, None)
         installer.run_pamac_installer.assert_called_once()
         self.assertEqual(
             installer.run_pamac_installer.call_args.args[0], ["vulkan-radeon"]
@@ -258,7 +267,7 @@ class TestHomePageSmoke(unittest.TestCase):
         self.assertFalse(page._rec_card.get_visible())
 
         button = MagicMock()
-        page._on_single_install_confirm(None, "install", "rtl8xxxu", button)
+        confirm(page._on_install_single, "rtl8xxxu", button)
         self.assertEqual(installer.run_pamac_installer.call_count, 2)
         button.set_label.assert_called()
 
@@ -267,7 +276,7 @@ class TestHomePageSmoke(unittest.TestCase):
         installer.run_pamac_installer.side_effect = (
             lambda *_a, complete_callback=None, **_k: complete_callback(False)
         )
-        page._on_single_install_confirm(None, "install", "missing-pkg", MagicMock())
+        confirm(page._on_install_single, "missing-pkg", MagicMock())
         self.assertIn("enabled repositories", progress.errors[-1])
 
 
@@ -309,9 +318,9 @@ class TestCategorySectionSmoke(unittest.TestCase):
         section.progress_dialog = progress
         section._installer = MagicMock()
 
-        section._on_install_response(None, "install", flat_items[0])
+        confirm(section._on_install_clicked, None, flat_items[0])
         section._installer.install_package.assert_called_once()
-        section._on_remove_response(None, "remove", flat_items[1])
+        confirm(section._on_remove_clicked, None, flat_items[1])
         section._installer.remove_package.assert_called_once()
 
         root = RebootRoot()
@@ -419,7 +428,7 @@ class TestInstalledAndDriversHubSmoke(unittest.TestCase):
         progress = ProgressSpy()
         page.progress_dialog = progress
         page._installer = MagicMock()
-        page._on_remove_response(None, "remove", module)
+        confirm(page._on_remove_clicked, None, module)
         page._installer.remove_package.assert_called_once()
 
         root = RebootRoot()
@@ -470,6 +479,8 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         self.assertNotIn("7.4.0rc2", shown)
 
     def test_kernel_mesa_window_settings_and_application(self):
+        from core.kernel_manager import KernelInstallPlan
+
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
         kernels = [
@@ -505,23 +516,14 @@ class TestKernelMesaWindowAndApplicationSmoke(unittest.TestCase):
         root = RebootRoot()
         section.get_root = lambda: root
 
-        section._on_install_response(
-            None,
-            "install",
-            {"name": "linux619"},
-            ["linux619", "linux619-headers"],
-        )
+        plan = KernelInstallPlan("linux619", ["linux619", "linux619-headers"])
+        confirm(section._confirm_kernel_install, {"name": "linux619"}, plan)
         section.kernel_manager.install_kernel.assert_called_once()
         section._install_complete(True, None)
         self.assertTrue(root.reboot_shown)
 
         root.reboot_shown = False
-        section._on_remove_response(
-            None,
-            "remove",
-            obsolete,
-            ["linux66"],
-        )
+        confirm(section._confirm_removal, obsolete, (["linux66"], None))
         section.kernel_manager.remove_kernels.assert_called_once()
         self.assertEqual(
             section.kernel_manager.remove_kernels.call_args.args[0], obsolete
@@ -1557,7 +1559,7 @@ class TestMainLoopWork(unittest.TestCase):
             with (
                 self.subTest(case),
                 patch("threading.Thread") as thread,
-                patch.object(win.kernel_section, "_get_window", return_value=win),
+                patch.object(win.kernel_section, "get_root", return_value=win),
                 patch.object(button, "has_focus", return_value=True),
                 patch.object(button, "get_mapped", return_value=mapped, create=True),
                 patch.object(button, "grab_focus") as grab,
@@ -1595,23 +1597,20 @@ class TestMainLoopWork(unittest.TestCase):
         section.kernel_manager.running_kernel_in.return_value = None
         section._all_kernels = [{"name": "linux66", "installed": True}]
         button = gtk.Button(label="Remove")
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
-        ):
+        section.progress_dialog = ProgressSpy()
+        with patch("threading.Thread") as thread:
             section._on_remove_clicked(button, {"name": "linux66"})
             section.kernel_manager.installed_modules.assert_not_called()
             section.kernel_manager.running_kernel_in.assert_not_called()
             self.assertFalse(button._sensitive)
-            thread.call_args.kwargs["target"]()
-        dialog.return_value.present.assert_called_once()
-        response = dialog.return_value.connect.call_args.args
-        self.assertEqual(response[-1], ["linux66", "linux66-headers"])
+            confirm(thread.call_args.kwargs["target"])
+        removal = section.kernel_manager.remove_kernels.call_args
+        self.assertEqual(removal.kwargs["packages"], ["linux66", "linux66-headers"])
         self.assertTrue(button._sensitive)
 
-    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, list, MagicMock]:
-        """Click *remove* on a page of *kernels*: the dialog's body, its
-        response's arguments and the kernel manager."""
+    def ask_removal(self, kernels, obsolete, remove) -> tuple[str, MagicMock]:
+        """Click *remove* on a page of *kernels* and confirm: the question's
+        body and the kernel manager."""
         kernel_mod = importlib.import_module("ui.kernel_page")
         section = kernel_mod.KernelSection()
         section.kernel_manager = manager = MagicMock()
@@ -1621,16 +1620,11 @@ class TestMainLoopWork(unittest.TestCase):
         ]
         manager.running_kernel_in.return_value = None
         section.set_preloaded_data(kernels, "linux612", obsolete)
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as alert,
-        ):
+        section.progress_dialog = ProgressSpy()
+        with patch("threading.Thread") as thread:
             remove(section)
-            thread.call_args.kwargs["target"]()
-        dialog = alert.return_value
-        dialog.present.assert_called_once()
-        section._on_remove_response(dialog, "remove", *dialog.connect.call_args[0][2:])
-        return dialog.set_body.call_args.args[0], manager
+            alert = confirm(thread.call_args.kwargs["target"])
+        return alert.get_body(), manager
 
     def test_removal_names_packages_and_last_backup(self):
         running = {"name": "linux612", "version": "6.12.1-1", "installed": True}
@@ -1689,12 +1683,11 @@ class TestMainLoopWork(unittest.TestCase):
         section = kernel_mod.KernelSection()
         for warning in ("no linux618-nvidia", ""):
             plan = KernelInstallPlan("linux618", ["linux618"], warning=warning)
-            with patch.object(kernel_mod.Adw, "AlertDialog") as alert:
+            with shown_alerts() as alerts:
                 section._confirm_kernel_install({"name": "linux618"}, plan)
-            body = alert.return_value.set_body.call_args.args[0]
-            self.assertEqual(body.startswith("⚠"), bool(warning))
-            self.assertIn(warning, body)
-            alert.return_value.present.assert_called_once()
+            [alert] = alerts
+            self.assertEqual(alert.get_body().startswith("⚠"), bool(warning))
+            self.assertIn(warning, alert.get_body())
 
     def test_last_backup_label_counts_obsolete_kernels(self):
         kernel_mod = importlib.import_module("ui.kernel_page")
@@ -1725,16 +1718,13 @@ class TestMainLoopWork(unittest.TestCase):
         progress = adw.Dialog()
         progress.present(window)
         button = gtk.Button(label="Remove")
-        with (
-            patch("threading.Thread") as thread,
-            patch.object(kernel_mod.Adw, "AlertDialog") as dialog,
-        ):
+        with patch("threading.Thread") as thread, shown_alerts() as alerts:
             section._on_remove_clicked(button, {"name": "linux66"})
             thread.call_args.kwargs["target"]()
-            dialog.return_value.present.assert_not_called()
+            self.assertEqual(alerts, [])
             self.assertTrue(section.planning())
             progress.close()
-        dialog.return_value.present.assert_called_once()
+        self.assertEqual(len(alerts), 1)
         self.assertFalse(section.planning())
 
     def test_video_show_all_runs_no_pacman(self):
@@ -1812,7 +1802,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa.mesa_manager = MagicMock()
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big", "lib32-mesa-big"])
-        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        confirm(mesa._present_mesa_dialog, "Big", plan)
         pamac = mesa.mesa_manager.run_pamac_installer
         pamac.assert_called_once()
         self.assertEqual(pamac.call_args.args, (["mesa-big", "lib32-mesa-big"],))
@@ -1825,9 +1815,9 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         installed = VideoDriver(name="video-nvidia", branch="current", installed=True)
         wanted = VideoDriver(name="video-nvidia-580xx", branch="580xx")
         mesa._nvidia_installed = installed
-        with patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog:
+        with shown_alerts() as alerts:
             mesa._on_video_driver_switch_clicked(None, wanted)
-        body = dialog.return_value.set_body.call_args.args[0]
+        body = alerts[0].get_body()
         self.assertIn(installed.display_name, body)
         self.assertIn(wanted.display_name, body)
         self.assertNotIn("video nvidia", body)
@@ -1844,22 +1834,22 @@ class TestMesaSwitchPlanning(unittest.TestCase):
             (True, "linux-big", False),
             (False, "linux-xanmod", False),
         ):
-            for confirm in (
+            for ask in (
                 mesa._on_video_driver_install_clicked,
                 mesa._on_video_driver_switch_clicked,
             ):
                 with (
-                    self.subTest(kernel=kernel, confirm=confirm.__name__),
+                    self.subTest(kernel=kernel, ask=ask.__name__),
                     patch.object(
                         self.mesa_mod, "secure_boot_enabled", return_value=secure_boot
                     ),
                     patch.object(
                         self.mesa_mod, "installed_kernels", return_value=[kernel]
                     ),
-                    patch.object(self.mesa_mod.Adw, "AlertDialog") as dialog,
+                    shown_alerts() as alerts,
                 ):
-                    confirm(None, driver)
-                    body = dialog.return_value.set_body.call_args.args[0]
+                    ask(None, driver)
+                    body = alerts[0].get_body()
                     self.assertEqual("Secure Boot" in body, warned)
 
     def test_switch_counts_only_with_the_variant_in_use(self):
@@ -1870,7 +1860,7 @@ class TestMesaSwitchPlanning(unittest.TestCase):
         mesa.mesa_manager.last_error_hint = None
         mesa.progress_dialog = ProgressSpy()
         plan = MesaSwitchPlan("big", "mesa-big", install=["mesa-big"])
-        mesa._on_mesa_confirm_response(None, "apply", "Big", plan)
+        confirm(mesa._present_mesa_dialog, "Big", plan)
         done = mesa.mesa_manager.run_pamac_installer.call_args.kwargs[
             "complete_callback"
         ]

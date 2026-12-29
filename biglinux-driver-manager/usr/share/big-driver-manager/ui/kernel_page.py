@@ -25,7 +25,7 @@ from utils.accessibility import animations_enabled
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_HEADER, ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, present_message
+from ui.base_page import BaseSection, present_confirmation, present_message
 from ui.kernel_card_builder import (
     KernelTypeInfo,
     classify_kernel,
@@ -768,45 +768,26 @@ class KernelSection(BaseSection):
                 plan.blocked_reason,
             )
             return
-        packages = plan.packages
-
-        pkg_list = "\n".join(f"  • {p}" for p in packages)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install {}").format(kernel_name))
         body = _(
             "Your current kernel stays installed; you can choose between "
             "them in the boot menu (GRUB).\n\n"
             "The following packages will be installed:"
         )
-        dialog.set_body(f"⚠ {plan.warning}\n\n{body}" if plan.warning else body)
-
-        pkg_label = Gtk.Label(label=pkg_list)
-        pkg_label.set_halign(Gtk.Align.START)
-        pkg_label.set_margin_start(12)
-        dialog.set_extra_child(pkg_label)
-
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_install_response, kernel, packages)
-        dialog.present(self.get_root())
-
-    def _on_install_response(
-        self,
-        _dialog: Adw.AlertDialog,
-        response: str,
-        kernel: dict,
-        packages: list[str],
-    ) -> None:
-        if response != "install":
-            return
-        self.start_package_operation(
-            self.kernel_manager,
-            _("Installing {}").format(kernel["name"]),
-            partial(self.kernel_manager.install_kernel, kernel, packages=packages),
-            self._install_complete,
+        present_confirmation(
+            self.get_root(),
+            _("Install {}").format(kernel_name),
+            f"⚠ {plan.warning}\n\n{body}" if plan.warning else body,
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self.kernel_manager,
+                _("Installing {}").format(kernel_name),
+                partial(
+                    self.kernel_manager.install_kernel, kernel, packages=plan.packages
+                ),
+                self._install_complete,
+            ),
+            extra_child=self._package_list(plan.packages),
         )
 
     def _install_complete(self, success: bool, hint: str | None) -> None:
@@ -887,53 +868,33 @@ class KernelSection(BaseSection):
             return
 
         single = len(kernels) == 1
-        dialog = Adw.AlertDialog()
-        if single:
-            dialog.set_heading(_("Remove {}").format(kernels[0]["name"]))
-        else:
-            dialog.set_heading(_("Remove Obsolete Kernels"))
-
         if self._backup_kernels() - set(packages):
-            dialog.set_body(_("The following packages will be removed:"))
+            body = _("The following packages will be removed:")
         elif single:
-            dialog.set_body(
-                _(
-                    "⚠ This is your last backup kernel. "
-                    "If the running kernel fails, you will have no fallback.\n\n"
-                    "The following packages will be removed:"
-                )
+            body = _(
+                "⚠ This is your last backup kernel. "
+                "If the running kernel fails, you will have no fallback.\n\n"
+                "The following packages will be removed:"
             )
         else:
-            dialog.set_body(
-                _(
-                    "⚠ These are your last backup kernels. "
-                    "If the running kernel fails, you will have no fallback.\n\n"
-                    "The following packages will be removed:"
-                )
+            body = _(
+                "⚠ These are your last backup kernels. "
+                "If the running kernel fails, you will have no fallback.\n\n"
+                "The following packages will be removed:"
             )
+        present_confirmation(
+            self.get_root(),
+            _("Remove {}").format(kernels[0]["name"])
+            if single
+            else _("Remove Obsolete Kernels"),
+            body,
+            _("Remove") if single else _("Remove All"),
+            partial(self._remove_kernels, kernels, packages),
+            destructive=True,
+            extra_child=self._package_list(packages),
+        )
 
-        pkg_label = Gtk.Label(label="\n".join(f"  • {p}" for p in packages))
-        pkg_label.set_halign(Gtk.Align.START)
-        pkg_label.set_margin_start(12)
-        dialog.set_extra_child(pkg_label)
-
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove") if single else _("Remove All"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_remove_response, kernels, packages)
-        dialog.present(self.get_root())
-
-    def _on_remove_response(
-        self,
-        _dialog: Adw.AlertDialog,
-        response: str,
-        kernels: list[dict],
-        packages: list[str],
-    ) -> None:
-        if response != "remove":
-            return
+    def _remove_kernels(self, kernels: list[dict], packages: list[str]) -> None:
         if len(kernels) == 1:
             title = _("Removing {}").format(kernels[0]["name"])
             removed = _("Kernel removed successfully.")
@@ -973,6 +934,14 @@ class KernelSection(BaseSection):
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _package_list(packages: list[str]) -> Gtk.Label:
+        """The packages a confirmation names, under its question."""
+        label = Gtk.Label(label="\n".join(f"  • {p}" for p in packages))
+        label.set_halign(Gtk.Align.START)
+        label.set_margin_start(12)
+        return label
 
     @staticmethod
     def _kernel_major_minor(kernel: dict) -> str | None:

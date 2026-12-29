@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import sys
 import types
+from contextlib import contextmanager
 from types import SimpleNamespace
+from unittest.mock import patch
 
 
 class EnumProxy:
@@ -443,6 +445,37 @@ class FakeDialog(FakeWindow):
     pass
 
 
+class FakeAlertDialog(FakeDialog):
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.responses: dict[str, str] = {}
+
+    def add_response(self, name: str, label: str) -> None:
+        self.responses[name] = label
+
+    def answer(self, name: str) -> None:
+        """Press the button of the response *name*."""
+        if name not in self.responses:
+            raise KeyError(name)
+        self.close()
+        self._emit("response", name)
+        self._emit(f"response::{name}", name)
+
+
+@contextmanager
+def shown_alerts():
+    """The alert dialogs presented inside the block, in order."""
+    shown: list[FakeAlertDialog] = []
+    real_present = FakeWidget.present
+
+    def present(dialog, parent=None) -> None:
+        shown.append(dialog)
+        real_present(dialog, parent)
+
+    with patch.object(FakeAlertDialog, "present", present):
+        yield shown
+
+
 class FakeApplication(FakeWidget):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -625,7 +658,7 @@ def install_fake_gi() -> None:
             "HeaderBar": type("HeaderBar", (FakeWidget,), {}),
             "Banner": type("Banner", (FakeWidget,), {}),
             "StatusPage": type("StatusPage", (FakeWidget,), {}),
-            "AlertDialog": type("AlertDialog", (FakeDialog,), {}),
+            "AlertDialog": FakeAlertDialog,
             "Breakpoint": type(
                 "Breakpoint",
                 (FakeWidget,),

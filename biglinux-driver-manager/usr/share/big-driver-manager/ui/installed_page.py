@@ -18,7 +18,7 @@ from utils.desc_translate import translate_description
 from utils.i18n import _, ngettext
 from utils.ui_constants import ICON_SIZE_ITEM
 
-from ui.base_page import BaseSection, needs_reboot
+from ui.base_page import BaseSection, needs_reboot, present_confirmation
 
 # Category display order and metadata: (id, icon, label)
 _INSTALLED_CATEGORIES = [
@@ -334,31 +334,19 @@ class InstalledPage(BaseSection):
         item: DriverModule | FirmwareEntry | PeripheralEntry,
     ) -> None:
         pkg = getattr(item, "package", item.name)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove Driver"))
-        dialog.set_body(_("Remove {}?").format(pkg))
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_remove_response, item)
-        dialog.present(self._get_window())
-
-    def _on_remove_response(
-        self,
-        dialog: Adw.AlertDialog,
-        response: str,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
-    ) -> None:
-        if response != "remove":
-            return
-        pkg = getattr(item, "package", item.name)
-        self.start_package_operation(
-            self._installer,
-            _("Removing {}").format(pkg),
-            partial(self._installer.remove_package, pkg),
-            partial(self._on_complete, item),
+        present_confirmation(
+            self.get_root(),
+            _("Remove Driver"),
+            _("Remove {}?").format(pkg),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                self._installer,
+                _("Removing {}").format(pkg),
+                partial(self._installer.remove_package, pkg),
+                partial(self._on_complete, item),
+            ),
+            destructive=True,
         )
 
     def _remove_item_from_groups(

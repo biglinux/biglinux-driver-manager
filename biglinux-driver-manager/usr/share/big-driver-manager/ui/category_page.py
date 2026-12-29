@@ -26,6 +26,7 @@ from ui.base_page import (
     create_aur_badge,
     install_confirm_body,
     needs_reboot,
+    present_confirmation,
     present_message,
 )
 
@@ -758,36 +759,21 @@ class CategorySection(BaseSection):
         item: DriverModule | FirmwareEntry | PeripheralEntry,
     ) -> None:
         pkg = getattr(item, "package", item.name)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Install Driver"))
         kernel_driver = (
             getattr(item, "device_driver", "") if _covered_by_kernel(item) else ""
         )
-        dialog.set_body(
-            install_confirm_body(pkg, getattr(item, "in_repo", None), kernel_driver)
-        )
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("install", _("Install"))
-        dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_install_response, item)
-        dialog.present(self._get_window())
-
-    def _on_install_response(
-        self,
-        dialog: Adw.AlertDialog,
-        response: str,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
-    ) -> None:
-        if response != "install":
-            return
-        pkg = getattr(item, "package", item.name)
-        self.start_package_operation(
-            self._installer,
-            _("Installing {}").format(pkg),
-            partial(self._installer.install_package, pkg),
-            partial(self._on_complete, item),
+        present_confirmation(
+            self.get_root(),
+            _("Install Driver"),
+            install_confirm_body(pkg, getattr(item, "in_repo", None), kernel_driver),
+            _("Install"),
+            partial(
+                self.start_package_operation,
+                self._installer,
+                _("Installing {}").format(pkg),
+                partial(self._installer.install_package, pkg),
+                partial(self._on_complete, item),
+            ),
         )
 
     def _on_remove_clicked(
@@ -796,31 +782,19 @@ class CategorySection(BaseSection):
         item: DriverModule | FirmwareEntry | PeripheralEntry,
     ) -> None:
         pkg = getattr(item, "package", item.name)
-        dialog = Adw.AlertDialog()
-        dialog.set_heading(_("Remove Driver"))
-        dialog.set_body(_("Remove {}?").format(pkg))
-        dialog.add_response("cancel", _("Cancel"))
-        dialog.add_response("remove", _("Remove"))
-        dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response("cancel")
-        dialog.set_close_response("cancel")
-        dialog.connect("response", self._on_remove_response, item)
-        dialog.present(self._get_window())
-
-    def _on_remove_response(
-        self,
-        dialog: Adw.AlertDialog,
-        response: str,
-        item: DriverModule | FirmwareEntry | PeripheralEntry,
-    ) -> None:
-        if response != "remove":
-            return
-        pkg = getattr(item, "package", item.name)
-        self.start_package_operation(
-            self._installer,
-            _("Removing {}").format(pkg),
-            partial(self._installer.remove_package, pkg),
-            partial(self._on_complete, item),
+        present_confirmation(
+            self.get_root(),
+            _("Remove Driver"),
+            _("Remove {}?").format(pkg),
+            _("Remove"),
+            partial(
+                self.start_package_operation,
+                self._installer,
+                _("Removing {}").format(pkg),
+                partial(self._installer.remove_package, pkg),
+                partial(self._on_complete, item),
+            ),
+            destructive=True,
         )
 
     def _on_complete(
