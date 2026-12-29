@@ -81,6 +81,8 @@ def _parser(prog: str = "big-drivers") -> argparse.ArgumentParser:
         ),
         epilog=_examples(prog),
         formatter_class=_Formatter,
+        # color_option reads --color, which --col would escape.
+        allow_abbrev=False,
         **options,
     )
     parser.add_argument(
@@ -177,8 +179,6 @@ def main(argv: list[str] | None = None) -> int:
     argv = kernel_cli.from_mhwd_kernel(argv)
     parser = _parser(_prog())
     args = parser.parse_args(argv)
-    if args.color != "auto":
-        term.set_mode(args.color)
     args.argv = argv
     if args.verb is None:
         parser.print_help()

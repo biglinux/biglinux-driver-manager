@@ -383,6 +383,8 @@ class TestOptions(unittest.TestCase):
         )
         args = parser.parse_args(["gpu"])
         self.assertIsNone(args.gpu_action)
+        with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+            parser.parse_args(["--col", "never", "gpu"])
 
     def test_elevate_needs_a_terminal(self):
         with (
