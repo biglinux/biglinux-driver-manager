@@ -187,12 +187,13 @@ def state(
 
 def current_state(lists: PackageLists | None = None) -> str:
     lists = lists or shared_lists()
+    installed = PACKAGE in lists.installed()
     return state(
         uefi=_EFI_DIR.is_dir(),
         # Firmware with Secure Boot has the variable, on or off.
         supported=_SECURE_BOOT_VAR.exists(),
-        available=PACKAGE in lists.repositories().packages,
-        installed=PACKAGE in lists.installed(),
+        available=installed or PACKAGE in lists.repositories().packages,
+        installed=installed,
         secure_boot=secure_boot_enabled(_SECURE_BOOT_VAR),
         trusts_shim=firmware_trusts_shim(_DB_VAR),
         free=nvram_free(_EFIVARS),

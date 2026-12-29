@@ -29,6 +29,7 @@ from core.secureboot import (
     secure_boot_enabled,
     state,
 )
+from core.subprocess_env import CommandError
 from package_fakes import package_lists
 
 # What big-secureboot records once it set itself up, with the key requested.
@@ -280,7 +281,9 @@ class TestThisMachine(unittest.TestCase):
             self.assertEqual(secureboot.current_state(lists), UNAVAILABLE)
 
     def test_current_state_reads_the_machine(self):
-        lists = package_lists({PACKAGE}, [PACKAGE])
+        # Installed: the repositories, unread here, have no say.
+        lists = package_lists({PACKAGE})
+        lists.repositories = Mock(side_effect=CommandError("unread"))
         root = _temporary_dir(self)
         variable = root / "SecureBoot"
         variable.write_bytes(b"\x06\x00\x00\x00\x01")
