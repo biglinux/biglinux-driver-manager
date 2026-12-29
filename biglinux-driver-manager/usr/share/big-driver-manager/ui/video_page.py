@@ -177,9 +177,10 @@ class VideoPage(BasePage):
             )
         for variant in visible_variants(setup):
             title, description = VARIANT_TEXTS[variant["id"]]
+            package = variant["detect_package"]
             row = package_row(
                 illustration(VARIANT_ICONS[variant["id"]], ICON_SIZE_ROW),
-                f"{variant['detect_package']} - {title}",
+                f"{package} - {title}",
                 description,
             )
             row.append(
@@ -187,16 +188,16 @@ class VideoPage(BasePage):
                 if variant["id"] == setup.mesa_variant
                 else action_button(
                     _("Switch"),
-                    _("Switch to {}").format(title),
+                    _("Switch to {}").format(package),
                     self._on_switch_mesa,
                     variant,
-                    title,
                 )
             )
             content.append(row)
         return card
 
-    def _on_switch_mesa(self, button: Gtk.Button, variant: dict, name: str) -> None:
+    def _on_switch_mesa(self, button: Gtk.Button, variant: dict) -> None:
+        name = variant["detect_package"]
         self.plan_in_background(
             button,
             partial(mesa_variants.plan_switch_here, variant),
@@ -219,8 +220,8 @@ class VideoPage(BasePage):
                 (
                     _("Switch to {}?").format(name),
                     _(
-                        "Pamac shows what they replace and asks before changing "
-                        "anything."
+                        "Pamac shows the packages it replaces and asks before "
+                        "changing anything."
                     ),
                     RESTART_NOTICE,
                     _("The following packages will be installed:"),

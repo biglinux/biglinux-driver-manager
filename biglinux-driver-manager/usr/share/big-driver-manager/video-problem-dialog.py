@@ -52,7 +52,7 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             application=application,
             title=_("Driver Manager"),
             default_width=720,
-            default_height=560,
+            default_height=640,
         )
         self.progress_dialog = ProgressDialog(self)
         self._problem = problem
@@ -64,11 +64,12 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
         page.append(self._build_explanation(*video_diagnosis.problem_text(problem)))
         self._steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         page.append(self._steps)
-        page.append(self._build_buttons())
         self._ignore = Gtk.CheckButton(
             label=_("Don't show this at login again"), halign=Gtk.Align.CENTER
         )
-        page.append(self._ignore)
+        actions = padded_box(spacing=12, sides=32, ends=16)
+        actions.append(self._build_buttons())
+        actions.append(self._ignore)
         self.connect("close-request", self._on_close_request)
 
         toolbar = Adw.ToolbarView(
@@ -77,6 +78,7 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             )
         )
         toolbar.add_top_bar(Adw.HeaderBar(show_title=False))
+        toolbar.add_bottom_bar(actions)
         self.set_content(toolbar)
         self.set_default_widget(self._primary)
 
@@ -277,6 +279,7 @@ class VideoProblemWindow(PackageOperations, Adw.ApplicationWindow):
             self._show_steps("")
             self._later.set_label(_("Later"))
             self._open.set_visible(False)
+            self._ignore.set_visible(False)
             self._offer(_("Restart now"), self._restart)
 
     def _restart(self) -> None:

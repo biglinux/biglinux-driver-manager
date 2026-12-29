@@ -14,7 +14,7 @@ class Category:
     title: str
     icon: str
     description: str
-    advice: str
+    advice: str = ""
 
 
 CATEGORIES = (
@@ -125,7 +125,6 @@ CATEGORIES = (
         "other",
         _("Other"),
         "application-x-firmware-symbolic",
-        _("Additional drivers and firmware."),
         _("Additional drivers and firmware for specialized hardware."),
     ),
 )

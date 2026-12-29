@@ -214,7 +214,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _build_content_header(self) -> Adw.HeaderBar:
         self._show_all_label = note("", "caption")
-        self._show_all_label.set_wrap(False)
+        self._show_all_label.set_lines(2)
         self._show_all_label.set_ellipsize(Pango.EllipsizeMode.END)
         self._show_all_label.set_hexpand(True)
         switch = Gtk.Switch(

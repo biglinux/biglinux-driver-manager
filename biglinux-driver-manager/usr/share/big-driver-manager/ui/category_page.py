@@ -133,7 +133,7 @@ class CategoryPage(BasePage):
         self._show_all = False
 
         self.append(heading(category.title, "title-2"))
-        self.append(note(f"{category.description} {category.advice}"))
+        self.append(note(f"{category.description} {category.advice}".strip()))
         self._links = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
         self.append(self._links)
 
@@ -278,8 +278,13 @@ class CategoryPage(BasePage):
         return page
 
     def _show_all_button(self) -> Gtk.Button:
-        return Gtk.Button(
+        label = Gtk.Label(
             label=_("Show drivers without detected compatibility"),
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
+        )
+        return Gtk.Button(
+            child=label,
             halign=Gtk.Align.CENTER,
             action_name="win.show-all",
             css_classes=("pill", SUGGESTED),
@@ -301,7 +306,7 @@ class CategoryPage(BasePage):
     ) -> Gtk.Expander:
         """The rows are built when the group first opens: Printers has
         hundreds."""
-        title = Gtk.Label()
+        title = Gtk.Label(wrap=True, xalign=0)
         title.set_markup(
             f"<b>{GLib.markup_escape_text(brand)}</b>  "
             f"<small>{GLib.markup_escape_text(_counts(items))}</small>"

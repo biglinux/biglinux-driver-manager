@@ -137,7 +137,7 @@ class TestMesaSwitch(VideoTest):
                 patch.object(pacman, "installed_versions", return_value=installed),
             ):
                 self.open_with()
-                question = self.ask("Switch", "Switch to BigLinux")
+                question = self.ask("Switch", "Switch to mesa-big")
                 self.assertIn("mesa-big\nlib32-mesa-big", texts(question))
                 self.answer("Switch")
                 succeeded, said = self.result()
@@ -145,14 +145,14 @@ class TestMesaSwitch(VideoTest):
                 self.assertEqual(self.asked, [{"install": self.PLAN.install}])
                 self.assertEqual(succeeded, switched)
                 self.assertEqual(self.restart_recommended(), switched)
-        self.assertIn("BigLinux is not the Mesa in use", said)
+        self.assertIn("mesa-big is not the Mesa in use", said)
 
     def test_a_failed_plan_says_why(self):
         with patch.object(
             mesa_variants, "plan_switch_here", side_effect=OSError("pacman not found")
         ):
             self.open_with()
-            message = self.ask("Switch", "Switch to BigLinux")
+            message = self.ask("Switch", "Switch to mesa-big")
         self.assertIn("pacman not found", message.get_body())
         self.answer("OK")
         self.assertEqual(self.asked, [])

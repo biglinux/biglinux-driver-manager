@@ -11,7 +11,7 @@ gi.require_version("Adw", "1")
 from core import pamac_window
 from core.kernel_install_plan import KernelInstallPlan, plan_kernel_install
 from core.kernels import KernelInfo, Kernels, RunningKernel
-from gi.repository import GLib, Gtk
+from gi.repository import Adw, GLib, Gtk
 
 from ui.base_page import BasePage
 from ui.dialogs import present_confirmation, present_message
@@ -68,7 +68,7 @@ def _news_button(kernel: KernelInfo) -> Gtk.Button | None:
 def _kernel_row(kernel: KernelInfo) -> Gtk.Box:
     """What the rows of installed and available kernels share."""
     kinds = kernel_kinds(kernel)
-    title = Gtk.Box(spacing=6)
+    title = Adw.WrapBox(child_spacing=6, line_spacing=4)
     title.append(Gtk.Label(label=kernel["name"], xalign=0))
     for kind in kinds:
         title.append(badge(kind.badge, kind.badge_style))
