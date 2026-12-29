@@ -16,7 +16,15 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from core import gpu, gpu_cli, gpu_fallback, pacman, running_system
+from core import (
+    gpu_fallback,
+    gpu_plan,
+    kernel_packages,
+    nvidia_branches,
+    pacman,
+    pci,
+    running_system,
+)
 from core.base_manager import PACKAGE_FILE_RE, BaseManager
 from core.i18n import _
 from core.logging_config import get_logger
@@ -31,7 +39,7 @@ _PRIORITY = {"current": 3, "580xx": 2, "470xx": 1}
 
 def driver_name(branch: str) -> str:
     """Config-style name the interface already knows: video-nvidia, video-nvidia-580xx."""
-    return f"video-{gpu.BRANCHES[branch].module}"
+    return f"video-{nvidia_branches.BRANCHES[branch].module}"
 
 
 @dataclass
@@ -67,20 +75,20 @@ class VideoDriver:
 
 
 def list_video_drivers(
-    devices: list[gpu.PciDevice],
-    chips: dict[str, gpu.NvidiaChip],
+    devices: list[pci.PciDevice],
+    chips: dict[str, nvidia_branches.NvidiaChip],
     installed: Collection[str],
     virtualization: str | None,
     versions: dict[str, str] | None = None,
 ) -> list[VideoDriver]:
     drivers: list[VideoDriver] = []
     has_nvidia = any(
-        d.vendor == gpu.VENDOR_NVIDIA for d in gpu.display_devices(devices)
+        d.vendor == pci.VENDOR_NVIDIA for d in pci.display_devices(devices)
     )
     if has_nvidia:
-        choice = gpu.choose_nvidia(devices, chips)
+        choice = nvidia_branches.choose_nvidia(devices, chips)
         versions = versions or {}
-        for branch_name, branch in gpu.BRANCHES.items():
+        for branch_name, branch in nvidia_branches.BRANCHES.items():
             utils = branch.utils[0]
             info = _("NVIDIA proprietary driver")
             if not branch.wayland:
@@ -100,7 +108,7 @@ def list_video_drivers(
                     else branch.module,
                 )
             )
-    guests = gpu.VM_GUESTS.get(virtualization or "")
+    guests = gpu_plan.VM_GUESTS.get(virtualization or "")
     if guests:
         packages = guests[0]
         drivers.append(
@@ -139,12 +147,12 @@ class GpuDriverManager(BaseManager):
         except CommandError as error:  # the drivers are listed without a version
             _logger.warning("%s", error)
             offered = {}
-        utils = [branch.utils[0] for branch in gpu.BRANCHES.values()]
+        utils = [branch.utils[0] for branch in nvidia_branches.BRANCHES.values()]
         return list_video_drivers(
-            gpu.scan_pci(),
-            gpu.load_supported_gpus(),
+            pci.scan_pci(),
+            nvidia_branches.load_supported_gpus(),
             installed,
-            gpu.detect_virtualization(),
+            running_system.detect_virtualization(),
             {
                 name: offered[name].version.rsplit("-", 1)[0]
                 for name in utils
@@ -371,8 +379,8 @@ class GpuDriverManager(BaseManager):
         output_callback: Callable | None,
         complete_callback: Callable | None,
     ) -> None:
-        packages = gpu_cli.nvidia_removal(
-            pacman.installed_versions(), gpu.installed_kernels()
+        packages = nvidia_branches.nvidia_removal(
+            pacman.installed_versions(), kernel_packages.installed_kernels()
         )
         # The package hook clears the driver's files inside the transaction.
         self._pamac_transaction(

@@ -13,14 +13,19 @@ from unittest.mock import patch
 from core import (
     gpu_cli,
     gpu_mode,
+    gpu_plan,
     initramfs,
+    kernel_packages,
+    mhwd_leftovers,
+    nvidia_branches,
     pamac,
+    pci,
     running_system,
     system_files,
     target_root,
     term,
 )
-from core.gpu import PciDevice
+from core.pci import PciDevice
 from core.subprocess_env import CommandError
 from package_fakes import installed_list, repository_list
 
@@ -342,16 +347,17 @@ class TestCli(unittest.TestCase):
             with (
                 patch.object(running_system, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "recorded", return_value=reason),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 self.subTest(root=root, reason=reason, cards=len(devices)),
             ):
                 self.assertEqual(gpu_cli._nonfree(args), expected)
 
     def test_check_names_only_what_a_kernel_still_lacks(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(
-            nvidia=gpu.NvidiaChoice("current", open_module=True, open_capable=True),
+        plan = gpu_plan.GpuPlan(
+            nvidia=nvidia_branches.NvidiaChoice(
+                "current", open_module=True, open_capable=True
+            ),
             kernels=["linux-big", "linux-xanmod"],
             wanted=[
                 "nvidia-utils",
@@ -364,18 +370,21 @@ class TestCli(unittest.TestCase):
         )
         installed = {"nvidia-utils", "linux-big-nvidia-open", "nvidia-prime"}
         self.assertEqual(
-            gpu_cli.kernel_packages_missing(plan, installed),
+            gpu_plan.kernel_packages_missing(plan, installed),
             ["linux-xanmod-nvidia-open", "nvidia-open-dkms", "linux-xanmod-headers"],
         )
 
     def test_check_accepts_either_module_flavor(self):
         """The card takes the open module; the proprietary one of the branch
         serves the kernel as well, prebuilt or built by DKMS."""
-        from core import gpu
 
-        chips = {"28a0": gpu.NvidiaChip("28a0", "n", None, frozenset({"kernelopen"}))}
+        chips = {
+            "28a0": nvidia_branches.NvidiaChip(
+                "28a0", "n", None, frozenset({"kernelopen"})
+            )
+        }
         for name in ("current", "580xx"):
-            branch = gpu.BRANCHES[name]
+            branch = nvidia_branches.BRANCHES[name]
             prebuilt = f"linux-big-{branch.open_module}"
             headers = "linux-big-headers"
             # repositories, installed -> packages named
@@ -389,7 +398,7 @@ class TestCli(unittest.TestCase):
                 (set(), {branch.dkms}, [headers]),
                 (set(), set(), [branch.open_dkms, headers]),
             ):
-                plan = gpu.build_plan(
+                plan = gpu_plan.build_plan(
                     [NVIDIA],
                     ["linux-big"],
                     repo | {branch.open_dkms, headers},
@@ -399,22 +408,25 @@ class TestCli(unittest.TestCase):
                 )
                 with self.subTest(branch=name, repo=repo, installed=installed):
                     self.assertEqual(
-                        gpu_cli.kernel_packages_missing(plan, installed), missing
+                        gpu_plan.kernel_packages_missing(plan, installed), missing
                     )
 
     def test_check_wants_the_module_an_older_card_runs(self):
         """The open module, prebuilt or built by DKMS, does not drive Pascal."""
-        from core import gpu
 
         pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
-        chips = {"1c03": gpu.NvidiaChip("1c03", "GTX 1060", "580.xx", frozenset())}
+        chips = {
+            "1c03": nvidia_branches.NvidiaChip(
+                "1c03", "GTX 1060", "580.xx", frozenset()
+            )
+        }
         wanted = "linux-big-nvidia-580xx"
         for installed, missing in (
             ({"linux-big-nvidia-580xx-open"}, [wanted]),
             ({"nvidia-580xx-open-dkms", "linux-big-headers"}, [wanted]),
             ({wanted}, []),
         ):
-            plan = gpu.build_plan(
+            plan = gpu_plan.build_plan(
                 [pascal],
                 ["linux-big"],
                 {wanted},
@@ -424,7 +436,7 @@ class TestCli(unittest.TestCase):
             )
             with self.subTest(installed=installed):
                 self.assertEqual(
-                    gpu_cli.kernel_packages_missing(plan, installed), missing
+                    gpu_plan.kernel_packages_missing(plan, installed), missing
                 )
 
     def test_check_is_silent_without_the_proprietary_driver(self):
@@ -434,7 +446,7 @@ class TestCli(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list({"mesa"}),
             ),
-            patch.object(gpu_cli.gpu, "build_plan") as build,
+            patch.object(gpu_plan, "build_plan") as build,
         ):
             self.assertEqual(gpu_cli._check(), 0)
         build.assert_not_called()
@@ -442,15 +454,18 @@ class TestCli(unittest.TestCase):
     def test_check_follows_the_installed_branch(self):
         """The hook warns about the installed driver's modules, not about a
         newer branch the card also takes, and never fails."""
-        from core import gpu
 
         pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
         kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         broadcom = PciDevice("0000:03:00.0", "14e4", "43b1", 0x028000)
         chips = {
-            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
-            "1c03": gpu.NvidiaChip("1c03", "GTX 1060", "580.xx", frozenset()),
-            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
+            "28a0": nvidia_branches.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1c03": nvidia_branches.NvidiaChip(
+                "1c03", "GTX 1060", "580.xx", frozenset()
+            ),
+            "1004": nvidia_branches.NvidiaChip(
+                "1004", "GTX 780", "470.xx", frozenset()
+            ),
         }
         # gpu install brings what the repositories have, and plans for every card.
         installable = {"no module"}
@@ -475,14 +490,16 @@ class TestCli(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list(installed),
                 ),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(
-                    gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]
+                    kernel_packages, "installed_kernels", return_value=["linux-big"]
                 ),
                 patch.object(
                     gpu_cli.pacman, "repositories", return_value=repository_list(repo)
                 ),
-                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=chips),
+                patch.object(
+                    nvidia_branches, "load_supported_gpus", return_value=chips
+                ),
                 patch.object(term, "show") as printed,
             ):
                 self.assertEqual(gpu_cli._check(), 0)
@@ -494,12 +511,11 @@ class TestCli(unittest.TestCase):
                 self.assertEqual("gpu install" in text, name in installable)
 
     def test_install_runs_pacman_then_files_then_units(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(
+        plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"],
             services=["switcheroo-control.service"],
-            files={gpu.NVIDIA_MODULES_LOAD: gpu.NVIDIA_MODULES_LOAD_TEXT},
+            files={gpu_plan.NVIDIA_MODULES_LOAD: gpu_plan.NVIDIA_MODULES_LOAD_TEXT},
         )
         with TemporaryDirectory() as t:
             args = argparse.Namespace(
@@ -512,7 +528,7 @@ class TestCli(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
-                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(kernel_packages, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
                 run.return_value.returncode = 0
@@ -536,12 +552,13 @@ class TestCli(unittest.TestCase):
             self.assertEqual(commands[2][:2], ["pacman", "-S"])
             self.assertIn("--root", commands[2])
             self.assertEqual(commands[3][:3], ["systemctl", "--root", t])
-            self.assertTrue((Path(t) / gpu.NVIDIA_MODULES_LOAD).is_file())
+            self.assertTrue((Path(t) / gpu_plan.NVIDIA_MODULES_LOAD).is_file())
 
     def test_install_loads_the_driver_only_on_the_running_system(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]])
+        plan = gpu_plan.GpuPlan(
+            install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
+        )
         for root, expected in ((None, True), (Path("/mnt"), False)):
             args = argparse.Namespace(root=root, pmconfig=None, no_load=False)
             with (
@@ -552,7 +569,7 @@ class TestCli(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
-                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(kernel_packages, "installed_kernels", return_value=[]),
                 patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
@@ -563,9 +580,10 @@ class TestCli(unittest.TestCase):
                 self.assertEqual(["modprobe", "nvidia_drm"] in commands, expected)
 
     def test_a_driver_that_does_not_load_now_is_not_a_failure(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]])
+        plan = gpu_plan.GpuPlan(
+            install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
+        )
         args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
         with (
             patch.object(gpu_cli, "_build_plan", return_value=plan),
@@ -574,7 +592,7 @@ class TestCli(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list({"mesa"}),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(kernel_packages, "installed_kernels", return_value=[]),
             patch.object(system_files, "write_files", return_value=[]),
             patch.object(running_system, "in_chroot", return_value=True),
             patch.object(gpu_cli.subprocess, "run") as run,
@@ -583,9 +601,10 @@ class TestCli(unittest.TestCase):
             self.assertEqual(gpu_cli._install(args), 0)
 
     def test_failed_pacman_stops_before_files(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(install=["x"], files={gpu.NVIDIA_MODULES_LOAD: "x"})
+        plan = gpu_plan.GpuPlan(
+            install=["x"], files={gpu_plan.NVIDIA_MODULES_LOAD: "x"}
+        )
         with TemporaryDirectory() as t:
             args = argparse.Namespace(root=Path(t), pmconfig=None, no_load=False)
             with (
@@ -595,22 +614,21 @@ class TestCli(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
-                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(kernel_packages, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
                 run.return_value.returncode = 1
                 self.assertEqual(gpu_cli._install(args), term.EXIT_FAILED)
-            self.assertFalse((Path(t) / gpu.NVIDIA_MODULES_LOAD).exists())
+            self.assertFalse((Path(t) / gpu_plan.NVIDIA_MODULES_LOAD).exists())
 
 
 class TestBranchSwitching(unittest.TestCase):
     KERNELS = ("linux-big", "linux-xanmod")
 
     def _plan(self, branch="580xx", install=None):
-        from core import gpu
 
-        choice = gpu.NvidiaChoice(branch=branch)
-        return gpu.GpuPlan(
+        choice = nvidia_branches.NvidiaChoice(branch=branch)
+        return gpu_plan.GpuPlan(
             nvidia=choice,
             kernels=self.KERNELS,
             install=install
@@ -634,7 +652,7 @@ class TestBranchSwitching(unittest.TestCase):
             "mesa",
         }
         self.assertEqual(
-            gpu_cli.packages_to_replace(self._plan(), installed, self.KERNELS),
+            gpu_plan.packages_to_replace(self._plan(), installed, self.KERNELS),
             (
                 [
                     "lib32-nvidia-utils",
@@ -654,20 +672,21 @@ class TestBranchSwitching(unittest.TestCase):
         )
         installed = {"nvidia-utils", "linux-big-nvidia", "linux-xanmod-nvidia"}
         self.assertEqual(
-            gpu_cli.packages_to_replace(plan, installed, self.KERNELS),
+            gpu_plan.packages_to_replace(plan, installed, self.KERNELS),
             (["linux-big-nvidia", "linux-xanmod-nvidia"], set()),
         )
 
     def test_nothing_replaced_when_already_right_or_on_free_drivers(self):
-        from core import gpu
 
         plan = self._plan()
         self.assertEqual(
-            gpu_cli.packages_to_replace(plan, set(plan.install), self.KERNELS),
+            gpu_plan.packages_to_replace(plan, set(plan.install), self.KERNELS),
             ([], set()),
         )
         self.assertEqual(
-            gpu_cli.packages_to_replace(gpu.GpuPlan(), {"nvidia-utils"}, self.KERNELS),
+            gpu_plan.packages_to_replace(
+                gpu_plan.GpuPlan(), {"nvidia-utils"}, self.KERNELS
+            ),
             ([], set()),
         )
 
@@ -689,10 +708,13 @@ class TestBranchSwitching(unittest.TestCase):
 
     def _nouveau_plan(self, install=()):
         """A 470xx-only GPU on a desktop without an X11 session."""
-        from core import gpu
 
-        choice = gpu.NvidiaChoice(branch=None, compatible=["470xx"], declined="470xx")
-        return gpu.GpuPlan(nvidia=choice, kernels=self.KERNELS, install=list(install))
+        choice = nvidia_branches.NvidiaChoice(
+            branch=None, compatible=["470xx"], declined="470xx"
+        )
+        return gpu_plan.GpuPlan(
+            nvidia=choice, kernels=self.KERNELS, install=list(install)
+        )
 
     # Who needs what, for pacman's dry run: the branch's OpenCL packages and
     # nvidia-prime; CUDA, no part of the branch, only where a test adds it.
@@ -716,7 +738,7 @@ class TestBranchSwitching(unittest.TestCase):
 
     def test_nouveau_plan_replaces_driver_and_dependents(self):
         with self._removal_breaks() as removal_breaks:
-            replaced, blocked = gpu_cli.packages_to_replace(
+            replaced, blocked = gpu_plan.packages_to_replace(
                 self._nouveau_plan(),
                 set(self.INSTALLED_470XX),
                 self.KERNELS,
@@ -730,14 +752,13 @@ class TestBranchSwitching(unittest.TestCase):
         )
 
     def test_nouveau_plan_removes_driver_and_files(self):
-        from core import gpu
 
         with TemporaryDirectory() as t:
             # The installer's target, from live media.
             root = Path(t)
             live = root / "livefs-pkgs.txt"
             live.touch()
-            system_files.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            system_files.write_files({gpu_plan.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
             with (
                 patch.object(running_system, "LIVE_MARKER", live),
                 self._removal_breaks(),
@@ -745,7 +766,7 @@ class TestBranchSwitching(unittest.TestCase):
                 code, commands = self._install(
                     self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
                 )
-            self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
+            self.assertFalse((root / gpu_plan.NVIDIA_MODULES_LOAD).exists())
         self.assertEqual(code, 0)
         # No -s: a kernel installed as a dependency of its module package
         # would go with it.
@@ -827,10 +848,8 @@ class TestBranchSwitching(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
-                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-                patch.object(
-                    gpu_cli.gpu, "scan_pci", side_effect=[unbound, after, after]
-                ),
+                patch.object(kernel_packages, "installed_kernels", return_value=[]),
+                patch.object(pci, "scan_pci", side_effect=[unbound, after, after]),
                 patch.object(
                     running_system, "cmdline_args", return_value=["nouveau.modeset=0"]
                 ),
@@ -886,7 +905,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(self.INSTALLED_470XX),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=self.KERNELS
+            ),
             patch.object(gpu_cli, "_clean_up_nvidia", return_value=True) as clean_up,
             patch.object(gpu_fallback, "clear_persisted", return_value=[]),
             patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
@@ -908,7 +929,7 @@ class TestBranchSwitching(unittest.TestCase):
     def test_plan_reads_the_target_sessions(self):
         kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         chips = {
-            "1004": gpu_cli.gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset())
+            "1004": nvidia_branches.NvidiaChip("1004", "GTX 780", "470.xx", frozenset())
         }
         for x11, expected in ((False, None), (True, "470xx")):
             with TemporaryDirectory() as t:
@@ -928,15 +949,15 @@ class TestBranchSwitching(unittest.TestCase):
                     no_load=False,
                 )
                 with (
-                    patch.object(gpu_cli.gpu, "scan_pci", return_value=[kepler]),
+                    patch.object(pci, "scan_pci", return_value=[kepler]),
                     patch.object(
                         gpu_cli.pacman, "repositories", return_value=repository_list()
                     ),
                     patch.object(
-                        gpu_cli.gpu, "detect_virtualization", return_value=None
+                        running_system, "detect_virtualization", return_value=None
                     ),
                     patch.object(
-                        gpu_cli.gpu, "load_supported_gpus", return_value=chips
+                        nvidia_branches, "load_supported_gpus", return_value=chips
                     ),
                 ):
                     plan = gpu_cli._build_plan(args, set(), ["linux-big"])
@@ -954,7 +975,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=self.KERNELS
+            ),
             patch.object(gpu_cli, "_verify_nvidia", return_value=True),
             patch.object(gpu_cli, "_fall_back", return_value=True),
             patch.object(running_system, "in_chroot", return_value=True),
@@ -1013,7 +1036,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=["linux-big"]
+            ),
             patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(term, "show"),
@@ -1062,7 +1087,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=["linux-big"]
+            ),
             patch.object(pamac, "run") as pamac_run,
             patch.object(term, "run_shown", return_value=True) as run,
             patch.object(gpu_cli, "_configure", return_value=0) as configure,
@@ -1085,7 +1112,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=self.KERNELS
+            ),
             patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
             patch.object(gpu_cli, "_configure_as_root", return_value=0) as configure,
             patch.object(gpu_cli, "_describe_plan"),
@@ -1127,7 +1156,7 @@ class TestBranchSwitching(unittest.TestCase):
                     side_effect=[installed_list(before), after],
                 ),
                 patch.object(
-                    gpu_cli.gpu, "installed_kernels", return_value=["linux-big"]
+                    kernel_packages, "installed_kernels", return_value=["linux-big"]
                 ),
                 patch.object(pamac, "run", return_value=4),
                 patch.object(term, "show_error") as error,
@@ -1221,7 +1250,9 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list({"nvidia-utils"}),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=self.KERNELS
+            ),
             redirect_stdout(out),
         ):
             self.assertEqual(gpu_cli.run(args), 0)
@@ -1271,21 +1302,22 @@ class TestBranchSwitching(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list(self.INSTALLED_470XX),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=self.KERNELS),
+            patch.object(
+                kernel_packages, "installed_kernels", return_value=self.KERNELS
+            ),
         ):
             return gpu_cli.run(args)
 
     def _configure(self, installed, plan=None):
-        from core import gpu
 
-        plan = plan or gpu.GpuPlan(services=["switcheroo-control.service"])
+        plan = plan or gpu_plan.GpuPlan(services=["switcheroo-control.service"])
         with (
             patch.object(
                 gpu_cli.pacman,
                 "installed_versions",
                 return_value=installed_list(installed),
             ),
-            patch.object(gpu_cli.gpu, "build_plan", return_value=plan) as build,
+            patch.object(gpu_plan, "build_plan", return_value=plan) as build,
             patch.object(gpu_cli, "_set_up") as set_up,
             patch.object(gpu_cli, "_clean_up_nvidia") as clean_up,
             patch.object(gpu_cli, "_enable_services") as services,
@@ -1311,13 +1343,13 @@ class TestBranchSwitching(unittest.TestCase):
         services.assert_called_once()
 
     def test_clean_up_removes_nvidia_files(self):
-        from core import gpu, gpu_fallback
+        from core import gpu_fallback
 
         with TemporaryDirectory() as t:
             root = Path(t)
             _with_display_managers(root, "lightdm")
             gpu_mode.apply_mode("nvidia", HYBRID, root)
-            system_files.write_files({gpu.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
+            system_files.write_files({gpu_plan.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
             with (
                 patch.object(term, "show"),
                 patch.object(running_system, "LIVE_MARKER", root / "livefs-pkgs.txt"),
@@ -1326,7 +1358,7 @@ class TestBranchSwitching(unittest.TestCase):
                 patch.object(gpu_fallback, "clear_persisted", return_value=[]),
             ):
                 self.assertTrue(gpu_cli._clean_up_nvidia(root, {"mesa"}))
-            self.assertFalse((root / gpu.NVIDIA_MODULES_LOAD).exists())
+            self.assertFalse((root / gpu_plan.NVIDIA_MODULES_LOAD).exists())
             self.assertIsNone(gpu_mode.read_mode(root))
         # Another root's initramfs (a rescue system's --root): mkinitcpio here
         # would rebuild the running system's, so the caller is told instead.
@@ -1347,7 +1379,7 @@ class TestBranchSwitching(unittest.TestCase):
                     running_system, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
                 ),
                 patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+                patch.object(pci, "scan_pci", return_value=HYBRID),
                 patch.object(gpu_mode, "apply_mode", return_value=mode_file),
                 patch.object(gpu_mode, "clear_mode", return_value=mode_file),
                 patch.object(
@@ -1356,7 +1388,7 @@ class TestBranchSwitching(unittest.TestCase):
                     return_value=[gpu_fallback.PERSIST_MODPROBE],
                 ),
                 patch.object(system_files, "remove_files", return_value=[]),
-                patch.object(gpu_cli.gpu, "clear_mhwd_nvidia", return_value=[]),
+                patch.object(mhwd_leftovers, "clear_nvidia", return_value=[]),
                 patch.object(term, "show"),
                 patch.object(term, "run_shown", return_value=True) as run,
             ):
@@ -1378,7 +1410,7 @@ class TestBranchSwitching(unittest.TestCase):
         with (
             TemporaryDirectory() as t,
             patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+            patch.object(pci, "scan_pci", return_value=HYBRID),
             patch.object(gpu_mode, "apply_mode", side_effect=changes),
             patch.object(term, "show"),
             patch.object(term, "show_error"),
@@ -1425,7 +1457,7 @@ class TestBranchSwitching(unittest.TestCase):
             with (
                 patch.object(running_system, "LIVE_MARKER", root / "none"),
                 patch.object(initramfs, "REBUILD_OWED", root / "state/owed"),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, nouveau]),
+                patch.object(pci, "scan_pci", return_value=[INTEL, nouveau]),
                 patch.object(gpu_mode, "read_mode", return_value=None),
                 patch.object(gpu_mode, "apply_mode", return_value=stale),
                 patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", env),
@@ -1495,7 +1527,7 @@ class TestBranchSwitching(unittest.TestCase):
             with (
                 patch.object(running_system, "LIVE_MARKER", Path(t) / "none"),
                 patch.object(initramfs, "REBUILD_OWED", owed),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+                patch.object(pci, "scan_pci", return_value=HYBRID),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
@@ -1514,7 +1546,6 @@ class TestBranchSwitching(unittest.TestCase):
     def test_clean_up_stays_inside_the_target(self):
         """Guards: security refusal: a link in another system's tree resolves
         inside it, as in a chroot, never into the running system."""
-        from core import gpu
 
         conf = "big-driver-manager-nvidia.conf"
         for kind in ("absolute", "double-slash", "dot-dot", "inside"):
@@ -1543,7 +1574,7 @@ class TestBranchSwitching(unittest.TestCase):
                     gpu_cli._clean_up_nvidia(root, {"mesa"})
                     removed_inside = not (inside / conf).exists()
                     written = system_files.write_files(
-                        {gpu.NVIDIA_MODULES_LOAD: "x\n"}, root
+                        {gpu_plan.NVIDIA_MODULES_LOAD: "x\n"}, root
                     )
                 with self.subTest(kind):
                     self.assertEqual((Path(host) / conf).read_text(), "nvidia\n")
@@ -1553,11 +1584,10 @@ class TestBranchSwitching(unittest.TestCase):
     def test_link_to_the_same_text_is_replaced(self):
         """Guards: regression: a link whose target in the running system held
         the same text was kept, though inside the root it reads another file."""
-        from core import gpu
 
         cases = (
             (gpu_mode.NVIDIA_PRIMARY_XORG, gpu_mode.NVIDIA_PRIMARY_XORG_TEXT),
-            (gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_MODULES_LOAD_TEXT),
+            (gpu_plan.NVIDIA_MODULES_LOAD, gpu_plan.NVIDIA_MODULES_LOAD_TEXT),
         )
         for relative, text in cases:
             with TemporaryDirectory() as t, TemporaryDirectory() as host:
@@ -1661,15 +1691,15 @@ class TestFallback(unittest.TestCase):
             PciDevice("f", "10de", "2182", VGA, driver="nvidia"),  # no DRM device
         ]
         with TemporaryDirectory() as t:
-            pci, modeset = Path(t) / "pci", Path(t) / "modeset"
-            (pci / "c" / "drm" / "card1").mkdir(parents=True)
-            (pci / "f").mkdir()
+            pci_run, modeset = Path(t) / "pci", Path(t) / "modeset"
+            (pci_run / "c" / "drm" / "card1").mkdir(parents=True)
+            (pci_run / "f").mkdir()
             # Without modesetting nvidia_drm registers its device even for a
             # GPU that failed to start: the missing card means something only
             # with modesetting on.
             for value, expected in (("Y", ["a", "f"]), ("N", ["a"])):
                 modeset.write_text(value + "\n")
-                found = gpu_fallback.undriven_nvidia(cards, pci, modeset)
+                found = gpu_fallback.undriven_nvidia(cards, pci_run, modeset)
                 with self.subTest(modeset=value):
                     self.assertEqual([d.slot for d in found], expected)
 
@@ -1940,10 +1970,9 @@ class TestFallback(unittest.TestCase):
                     self.assertEqual(gpu_fallback.firmware_only(drm), expected)
 
     def test_set_up_skips_nouveau_card(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(
-            nvidia=gpu.NvidiaChoice(branch="current"),
+        plan = gpu_plan.GpuPlan(
+            nvidia=nvidia_branches.NvidiaChoice(branch="current"),
             load=[["modprobe", "nvidia_drm"], ["modprobe", "wl"]],
         )
         for driver, loaded, verified in (
@@ -1954,7 +1983,7 @@ class TestFallback(unittest.TestCase):
             with (
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=card),
+                patch.object(pci, "scan_pci", return_value=card),
                 patch.object(system_files, "write_files", return_value=[]),
                 patch.object(gpu_cli, "_clear_persisted_fallback", return_value=True),
                 patch.object(gpu_cli, "_enable_services"),
@@ -2042,10 +2071,10 @@ class TestFallback(unittest.TestCase):
         run.assert_not_called()
 
     def test_failed_live_install_falls_back(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(
-            install=["nvidia-utils"], nvidia=gpu.NvidiaChoice(branch="current")
+        plan = gpu_plan.GpuPlan(
+            install=["nvidia-utils"],
+            nvidia=nvidia_branches.NvidiaChoice(branch="current"),
         )
         args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
         with (
@@ -2055,7 +2084,7 @@ class TestFallback(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list({"mesa"}),
             ),
-            patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(kernel_packages, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_cli.subprocess, "run") as run,
         ):
@@ -2064,11 +2093,12 @@ class TestFallback(unittest.TestCase):
         fall_back.assert_called_once()
 
     def test_failed_install_keeps_nvidia_beside_an_unsupported_card(self):
-        from core import gpu
 
         chips = {
-            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
-            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
+            "28a0": nvidia_branches.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1004": nvidia_branches.NvidiaChip(
+                "1004", "GTX 780", "470.xx", frozenset()
+            ),
         }
         kepler = PciDevice("0000:02:00.0", "10de", "1004", VGA)
         working = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")
@@ -2083,13 +2113,15 @@ class TestFallback(unittest.TestCase):
                 patch.object(
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
                     return_value=installed_list({"nvidia-utils"}),
                 ),
-                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=chips),
+                patch.object(
+                    nvidia_branches, "load_supported_gpus", return_value=chips
+                ),
                 patch.object(gpu_cli, "_fall_back") as fall_back,
             ):
                 gpu_cli._fall_back_if_driverless("the install failed")
@@ -2098,11 +2130,10 @@ class TestFallback(unittest.TestCase):
     def test_vulkan_setting_follows_a_driver_change(self):
         """The driver of the card changes while the system runs: the next
         login must read the setting of the driver that has it now."""
-        from core import gpu
 
         nouveau = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")
         working = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nvidia")
-        plan = gpu.GpuPlan(nvidia=gpu.NvidiaChoice(branch="current"))
+        plan = gpu_plan.GpuPlan(nvidia=nvidia_branches.NvidiaChoice(branch="current"))
 
         def set_up(load, root="/"):
             gpu_cli._set_up(plan, Path(root), load=load)
@@ -2129,7 +2160,7 @@ class TestFallback(unittest.TestCase):
                     patch.object(
                         gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                     ),
-                    patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
+                    patch.object(pci, "scan_pci", return_value=[card]),
                     patch.object(
                         gpu_cli.pacman,
                         "installed_versions",
@@ -2153,7 +2184,7 @@ class TestFallback(unittest.TestCase):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (
             patch.object(gpu_cli, "_settle"),
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
+            patch.object(pci, "scan_pci", return_value=driverless),
             patch.object(running_system, "cmdline_args", return_value=["quiet"]),
             patch.object(gpu_cli, "_fall_back") as fall_back,
         ):
@@ -2163,11 +2194,12 @@ class TestFallback(unittest.TestCase):
     def test_boot_keeps_nvidia_beside_an_unsupported_card(self):
         """An old card the installed branch does not drive stays without a
         driver on every boot; only the branch's own cards count as failed."""
-        from core import gpu
 
         chips = {
-            "28a0": gpu.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
-            "1004": gpu.NvidiaChip("1004", "GTX 780", "470.xx", frozenset()),
+            "28a0": nvidia_branches.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
+            "1004": nvidia_branches.NvidiaChip(
+                "1004", "GTX 780", "470.xx", frozenset()
+            ),
         }
 
         def cards(ada, kepler):
@@ -2191,13 +2223,15 @@ class TestFallback(unittest.TestCase):
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),
                 patch.object(gpu_cli, "_settle"),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
                     return_value=installed_list({"nvidia-utils"}),
                 ),
-                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=table),
+                patch.object(
+                    nvidia_branches, "load_supported_gpus", return_value=table
+                ),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
                 patch.object(running_system, "cmdline_args", return_value=["quiet"]),
                 patch.object(gpu_cli.gpu_fallback, "hide_unused_nvidia_vulkan"),
@@ -2224,7 +2258,7 @@ class TestFallback(unittest.TestCase):
         driverless = [PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver=None)]
         with (
             patch.object(gpu_cli, "_settle"),
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
+            patch.object(pci, "scan_pci", return_value=driverless),
             patch.object(
                 running_system, "cmdline_args", return_value=["module_blacklist=nvidia"]
             ),
@@ -2241,7 +2275,7 @@ class TestFallback(unittest.TestCase):
         for mode, expected in (("hybrid", 1), ("integrated", 0)):
             with (
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=driverless),
+                patch.object(pci, "scan_pci", return_value=driverless),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
@@ -2260,7 +2294,7 @@ class TestFallback(unittest.TestCase):
             env = Path(t) / "nvidia-vulkan.env"
             with (
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=[nouveau]),
+                patch.object(pci, "scan_pci", return_value=[nouveau]),
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value=None),
                 patch.object(gpu_cli.gpu_fallback, "NVIDIA_VULKAN_ENV", env),
                 patch.object(gpu_cli.gpu_fallback, "NVIDIA_ICD", Path(t)),
@@ -2275,7 +2309,7 @@ class TestFallback(unittest.TestCase):
                 patch.object(
                     running_system, "LIVE_MARKER", Path(t) if live else Path(t) / "-"
                 ),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=HYBRID),
+                patch.object(pci, "scan_pci", return_value=HYBRID),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
@@ -2312,7 +2346,7 @@ class TestFallback(unittest.TestCase):
                 self.subTest(argv=argv),
                 patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
                 patch.object(gpu_cli, "is_root", return_value=root),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=[card]),
+                patch.object(pci, "scan_pci", return_value=[card]),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
@@ -2324,7 +2358,7 @@ class TestFallback(unittest.TestCase):
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value="hybrid"),
                 patch.object(gpu_cli, "_hide_unused_nvidia_vulkan"),
                 patch.object(gpu_cli, "_build_plan") as plan,
-                patch.object(gpu_cli.gpu, "build_plan") as configured,
+                patch.object(gpu_plan, "build_plan") as configured,
                 patch.object(gpu_cli, "_clean_up_nvidia") as clean_up,
                 patch.object(gpu_cli, "_fall_back") as fall_back,
                 patch.object(term, "show") as shown,
@@ -2349,13 +2383,13 @@ class TestFallback(unittest.TestCase):
                 patch.object(
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(
                     gpu_cli.pacman,
                     "installed_versions",
                     side_effect=CommandError("unread"),
                 ),
-                patch.object(gpu_cli.gpu, "load_supported_gpus", return_value=[]),
+                patch.object(nvidia_branches, "load_supported_gpus", return_value=[]),
                 patch.object(gpu_cli, "_hide_unused_nvidia_vulkan"),
                 patch.object(gpu_cli, "_build_plan") as plan,
                 patch.object(gpu_cli, "_fall_back") as fall_back,
@@ -2376,7 +2410,7 @@ class TestFallback(unittest.TestCase):
                 patch.object(
                     gpu_cli.gpu_fallback, "NVIDIA_DRM_MODESET", Path("/nonexistent")
                 ),
-                patch.object(gpu_cli.gpu, "scan_pci", return_value=devices),
+                patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(gpu_cli.pacman, "installed_versions") as installed,
                 patch.object(gpu_cli.gpu_mode, "read_mode", return_value="hybrid"),
             ):

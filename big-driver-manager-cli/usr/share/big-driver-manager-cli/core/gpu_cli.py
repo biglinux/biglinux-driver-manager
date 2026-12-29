@@ -26,12 +26,16 @@ from collections.abc import Collection
 from pathlib import Path
 
 from core import (
-    gpu,
     gpu_fallback,
     gpu_mode,
+    gpu_plan,
     initramfs,
+    kernel_packages,
+    mhwd_leftovers,
+    nvidia_branches,
     pacman,
     pamac,
+    pci,
     privileged,
     running_system,
     system_files,
@@ -97,7 +101,7 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
     for sub in (plan, install):
         sub.add_argument(
             "--nvidia-branch",
-            choices=list(gpu.BRANCHES),
+            choices=list(nvidia_branches.BRANCHES),
             help=_("instead of the recommended NVIDIA driver (must drive the GPU)"),
         )
 
@@ -164,7 +168,7 @@ def _nonfree(args: argparse.Namespace) -> bool:
         if (
             getattr(args, "root", None)
             and gpu_fallback.recorded() is not None
-            and not gpu_fallback.nvidia_in_use(gpu.scan_pci())
+            and not gpu_fallback.nvidia_in_use(pci.scan_pci())
         ):
             term.show(
                 term.warn(
@@ -190,76 +194,21 @@ def _run_pacman(command: list[str]) -> bool:
 
 def _build_plan(
     args: argparse.Namespace, installed: dict[str, str], kernels: list[str]
-) -> gpu.GpuPlan:
+) -> gpu_plan.GpuPlan:
     """Raises ValueError when --nvidia-branch does not drive the GPU."""
     offered = pacman.repositories(target_root.pacman_root(args), args.pmconfig).packages
-    return gpu.build_plan(
-        gpu.scan_pci(),
+    return gpu_plan.build_plan(
+        pci.scan_pci(),
         kernels,
         offered,
         nonfree=_nonfree(args),
-        virtualization=gpu.detect_virtualization(),
-        chips=gpu.load_supported_gpus(),
+        virtualization=running_system.detect_virtualization(),
+        chips=nvidia_branches.load_supported_gpus(),
         installed=installed,
         nvidia_branch=args.nvidia_branch,
-        wayland_only=gpu.no_x11_session(target_root.target_root(args)),
-        kernel_metas=gpu.kernel_metapackages_in_step(installed, offered),
+        wayland_only=running_system.no_x11_session(target_root.target_root(args)),
+        kernel_metas=kernel_packages.kernel_metapackages_in_step(installed, offered),
     )
-
-
-def installed_nvidia_packages(
-    installed: Collection[str], kernels: list[str]
-) -> list[str]:
-    """Every installed package of any NVIDIA branch."""
-    names: set[str] = set()
-    for branch in gpu.BRANCHES.values():
-        names.update(gpu.branch_packages(branch, installed, kernels))
-    return sorted(names)
-
-
-def nvidia_removal(installed: Collection[str], kernels: list[str]) -> list[str]:
-    """What removing the NVIDIA proprietary driver takes: every package of
-    any branch, and nvidia-prime, which depends on nvidia-utils."""
-    packages = installed_nvidia_packages(installed, kernels)
-    if packages and "nvidia-prime" in installed:
-        packages.append("nvidia-prime")
-    return packages
-
-
-def packages_to_replace(
-    plan: gpu.GpuPlan,
-    installed: Collection[str],
-    kernels: list[str],
-    pacman_root: Path | None = None,
-) -> tuple[list[str], set[str]]:
-    """NVIDIA packages installed now that the plan does not keep: another
-    branch, or the other module flavour (open/proprietary) of the same one.
-    They conflict with the plan's packages, and pacman --noconfirm answers
-    no to removing a conflicting package, so they go first. A plan that
-    declines the only branch for nouveau keeps none of them.
-
-    With them, the installed packages outside them that removing them would
-    break (CUDA), which stop the switch. Only the switch to nouveau leaves
-    nothing in their place, so only it asks pacman."""
-    if not (plan.nvidia and plan.nvidia.declined):
-        if not (plan.nvidia and plan.nvidia.branch):
-            return [], set()
-        # What the plan wants, installed already or not (a lib32 package whose
-        # multilib repository is gone is wanted, not something to remove).
-        keep = set(plan.install) | set(plan.wanted)
-        installed_now = installed_nvidia_packages(installed, kernels)
-        return [p for p in installed_now if p not in keep], set()
-    packages = nvidia_removal(installed, kernels)
-    if not packages:
-        return [], set()
-    # The branch's own dependents (opencl-nvidia-470xx) go with it.
-    broken = pacman.removal_breaks(packages, pacman_root)
-    while broken and (
-        dependents := sorted(n for n in broken if plan.nvidia.declined in n)
-    ):
-        packages = packages + dependents
-        broken = pacman.removal_breaks(packages, pacman_root)
-    return packages, broken
 
 
 def _removal_refused(blocked: set[str], branch: str | None) -> bool:
@@ -276,39 +225,7 @@ def _removal_refused(blocked: set[str], branch: str | None) -> bool:
     return bool(blocked)
 
 
-def essential_missing(plan: gpu.GpuPlan) -> list[str]:
-    """NVIDIA packages the repositories lack and the driver cannot work
-    without: its userspace, and a module (or DKMS and headers) per kernel."""
-    if not (plan.nvidia and plan.nvidia.branch):
-        return []
-    branch = gpu.BRANCHES[plan.nvidia.branch]
-    essential = {branch.utils[0], branch.dkms, branch.open_dkms}
-    return [
-        name
-        for name in plan.unavailable
-        if name in essential
-        or any(name.startswith(kernel + "-") for kernel in plan.kernels)
-    ]
-
-
 _VENDOR_COLORS = {"nvidia": "green", "intel": "blue", "amd": "red"}
-
-
-def device_name(slot: str) -> str:
-    """The card's marketing name from lspci, or "" when lspci cannot tell."""
-    try:
-        output = subprocess.run(
-            ["lspci", "-mm", "-s", slot],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        ).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    fields = output.split('"')
-    # Slot "Class" "Vendor" "Device" ...: the quoted fields are 1, 3, 5
-    return fields[5].strip() if len(fields) > 5 else ""
 
 
 def _yes_no(value: bool) -> str:
@@ -319,7 +236,7 @@ def _gpu_rows(gpus: list[dict]) -> list[list[str]]:
     rows = []
     for item in gpus:
         vendor = item["vendor_name"]
-        name = device_name(item["slot"]) or f"[{item['vendor']}:{item['device']}]"
+        name = pci.device_name(item["slot"]) or f"[{item['vendor']}:{item['device']}]"
         driver = item["driver"]
         tags = []
         if item["boot_vga"]:
@@ -340,7 +257,7 @@ def _gpu_rows(gpus: list[dict]) -> list[list[str]]:
     return rows
 
 
-def _describe_plan(plan: gpu.GpuPlan) -> None:
+def _describe_plan(plan: gpu_plan.GpuPlan) -> None:
     term.show(term.heading(_("Graphics")))
     term.show(
         term.table(_gpu_rows(plan.gpus)) or "  " + term.dim(_("no display controller"))
@@ -412,16 +329,18 @@ def _fall_back_if_driverless(reason: str) -> None:
     """After a failed install on the running system: only a card left with no
     driver at all needs nouveau; a working NVIDIA driver is left alone."""
     try:
-        broken = _failed_nvidia(gpu.installed_branch(pacman.installed_versions()))
+        broken = _failed_nvidia(
+            nvidia_branches.installed_branch(pacman.installed_versions())
+        )
     except CommandError as error:
         term.show_error(str(error))
         # The branch only decides while the driver has another card.
-        devices = gpu.scan_pci()
+        devices = pci.scan_pci()
         in_use = gpu_fallback.nvidia_in_use(devices)
         broken = [] if in_use else gpu_fallback.undriven_nvidia(devices)
     if broken:
         _fall_back(reason)
-    _hide_unused_nvidia_vulkan(gpu.scan_pci())
+    _hide_unused_nvidia_vulkan(pci.scan_pci())
 
 
 def _install(args: argparse.Namespace) -> int:
@@ -445,7 +364,7 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
             _fall_back_if_driverless("the offline driver repository could not be read")
         return term.EXIT_FAILED
     installed = pacman.installed_versions(pacman_root)
-    kernels = gpu.installed_kernels(root)
+    kernels = kernel_packages.installed_kernels(root)
     try:
         plan = _build_plan(args, installed, kernels)
     except ValueError as error:
@@ -456,7 +375,7 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
 
     # Nothing is touched when the driver cannot be complete: a userspace
     # without a module (or the reverse) is a black screen, not a driver.
-    missing = essential_missing(plan)
+    missing = gpu_plan.essential_missing(plan)
     if missing:
         term.show_error(
             _("NVIDIA driver packages missing from the repositories: {}").format(
@@ -469,7 +388,9 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
 
     # Download first: the old branch only goes once the new one is at hand.
     if plan.install:
-        download = gpu.pacman_install_command(plan.install, args.pmconfig, pacman_root)
+        download = gpu_plan.pacman_install_command(
+            plan.install, args.pmconfig, pacman_root
+        )
         download[1] = "-Sw"
         if not _run_pacman(download):
             term.show_error(_("Downloading the drivers failed."))
@@ -477,7 +398,9 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
                 _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
             return term.EXIT_FAILED
 
-    replaced, blocked = packages_to_replace(plan, installed, kernels, pacman_root)
+    replaced, blocked = gpu_plan.packages_to_replace(
+        plan, installed, kernels, pacman_root
+    )
     declined = plan.nvidia.declined if plan.nvidia else None
     if _removal_refused(blocked, declined):
         return term.EXIT_FAILED
@@ -492,7 +415,7 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
             return term.EXIT_FAILED
 
     if plan.install and not _run_pacman(
-        gpu.pacman_install_command(plan.install, args.pmconfig, pacman_root)
+        gpu_plan.pacman_install_command(plan.install, args.pmconfig, pacman_root)
     ):
         term.show_error(_("Installing the drivers failed."))
         if replaced:
@@ -501,7 +424,9 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
                     _("Restoring the previous NVIDIA driver from the package cache")
                 )
             )
-            restore = gpu.pacman_install_command(replaced, args.pmconfig, pacman_root)
+            restore = gpu_plan.pacman_install_command(
+                replaced, args.pmconfig, pacman_root
+            )
             if not _run_pacman(restore):
                 term.show_error(
                     _(
@@ -529,7 +454,7 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
     return term.EXIT_OK
 
 
-def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
+def _set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
     """The system files, module and services of the drivers just installed;
     False when the initramfs could not be rebuilt without the fallback, or
     when nouveau, kept instead of the NVIDIA driver, did not take the card."""
@@ -545,7 +470,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     if load and root == Path("/") and not _integrated_mode(root):
         commands = plan.load
         nvidia = bool(plan.nvidia and plan.nvidia.branch)
-        if nvidia and gpu_fallback.nouveau_drives(gpu.scan_pci()):
+        if nvidia and gpu_fallback.nouveau_drives(pci.scan_pci()):
             # The session draws on nouveau, which keeps the card until then.
             term.show(
                 term.info(
@@ -566,7 +491,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     # The package hook too, which loads nothing: the next login reads it. A
     # chroot's sessions are not this system's.
     if root == Path("/") and not running_system.in_chroot():
-        _hide_unused_nvidia_vulkan(gpu.scan_pci())
+        _hide_unused_nvidia_vulkan(pci.scan_pci())
     return rebuilt
 
 
@@ -577,12 +502,12 @@ def _hand_to_nouveau(branch: str) -> bool:
     entry's nouveau.modeset=0 kept it off for the NVIDIA driver). False when
     it did not."""
     _settle()
-    if gpu_fallback.nouveau_drives(gpu.scan_pci()):
+    if gpu_fallback.nouveau_drives(pci.scan_pci()):
         return True
     _fall_back(
         f"NVIDIA {branch} has no Wayland support and no X11 session is installed"
     )
-    if gpu_fallback.nouveau_drives(gpu.scan_pci()):
+    if gpu_fallback.nouveau_drives(pci.scan_pci()):
         return True
     term.show_error(_("nouveau did not take the NVIDIA GPU."))
     return False
@@ -605,7 +530,7 @@ def _load_modules(commands: list[list[str]]) -> None:
     drivers would leave the card with none."""
     missing = {c[-1] for c in commands if "-r" not in c and not _module_exists(c[-1])}
     if "wl" in missing:
-        missing.update(gpu.BROADCOM_OPEN_MODULES)
+        missing.update(gpu_plan.BROADCOM_OPEN_MODULES)
     for cmd in (c for c in commands if c[-1] not in missing):
         # Unloading a module that is not loaded "fails" too: not news.
         if not term.run_shown(cmd) and "-r" not in cmd:
@@ -614,12 +539,14 @@ def _load_modules(commands: list[list[str]]) -> None:
             )
 
 
-def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
+def _enable_services(plan: gpu_plan.GpuPlan, root: Path) -> None:
     # One unit at a time, and never fatal: a service missing from the
     # repositories must not cost the rest of the setup.
     for unit in plan.services:
         if not term.run_shown(
-            gpu.enable_units_command([unit], root, running_system.LIVE_MARKER.exists())
+            gpu_plan.enable_units_command(
+                [unit], root, running_system.LIVE_MARKER.exists()
+            )
         ):
             term.show_note(_("{} could not be enabled").format(unit))
 
@@ -655,23 +582,18 @@ def _fall_back(reason: str) -> bool:
     return True
 
 
-def _supports(
-    branch: str | None, card: gpu.PciDevice, chips: dict[str, gpu.NvidiaChip]
-) -> bool:
-    """The branch drives the card; True without NVIDIA's table to tell."""
-    return not chips or branch in gpu.choose_nvidia([card], chips).compatible
-
-
-def _failed_nvidia(branch: str | None) -> list[gpu.PciDevice]:
+def _failed_nvidia(branch: str | None) -> list[pci.PciDevice]:
     """The NVIDIA cards the installed branch failed to drive. While the driver
     has another card, one the branch does not support is no failure: nouveau
     would take the working card too."""
-    devices = gpu.scan_pci()
+    devices = pci.scan_pci()
     undriven = gpu_fallback.undriven_nvidia(devices)
     if not undriven or not gpu_fallback.nvidia_in_use(devices):
         return undriven
-    chips = gpu.load_supported_gpus()
-    return [d for d in undriven if d.driver or _supports(branch, d, chips)]
+    chips = nvidia_branches.load_supported_gpus()
+    return [
+        d for d in undriven if d.driver or nvidia_branches.supports(branch, d, chips)
+    ]
 
 
 def _verify_nvidia(branch: str) -> bool:
@@ -689,7 +611,7 @@ def _verify_nvidia(branch: str) -> bool:
 def _apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
     """``rebuild=False`` only marks the initramfs rebuild as owed."""
     try:
-        change = gpu_mode.apply_mode(mode, gpu.scan_pci(), root)
+        change = gpu_mode.apply_mode(mode, pci.scan_pci(), root)
     except gpu_mode.GpuModeError as error:
         term.show_error(str(error))
         return term.EXIT_USAGE
@@ -698,7 +620,7 @@ def _apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
     for path in change.removed:
         term.show(term.info(_("Removed {}").format(f"/{path}")))
     if change.services:
-        term.run_shown(gpu.enable_units_command(change.services, root, live))
+        term.run_shown(gpu_plan.enable_units_command(change.services, root, live))
     if mode == "integrated" and root == Path("/"):
         # Already loaded this boot (the live session installs and loads the
         # driver first): unload now, the blacklist takes over from here.
@@ -742,8 +664,8 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     """The plan's packages, and the other NVIDIA branch's out, in one Pamac
     transaction as the calling user; then the system files as root."""
     installed = pacman.installed_versions()
-    kernels = gpu.installed_kernels()
-    if not _nonfree(args) and gpu.installed_branch(installed):
+    kernels = kernel_packages.installed_kernels()
+    if not _nonfree(args) and nvidia_branches.installed_branch(installed):
         # Open source drivers only cannot hold while the proprietary one stays:
         # its module loads at the next boot.
         term.show_error(
@@ -761,7 +683,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     _describe_plan(plan)
     # Nothing is touched when the driver cannot be complete: a userspace
     # without a module (or the reverse) is a black screen, not a driver.
-    missing = essential_missing(plan)
+    missing = gpu_plan.essential_missing(plan)
     if missing:
         term.show_error(
             _("NVIDIA driver packages missing from the repositories: {}").format(
@@ -769,7 +691,7 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
             )
         )
         return term.EXIT_FAILED
-    replaced, blocked = packages_to_replace(plan, installed, kernels)
+    replaced, blocked = gpu_plan.packages_to_replace(plan, installed, kernels)
     declined = plan.nvidia.declined if plan.nvidia else None
     if _removal_refused(blocked, declined):
         return term.EXIT_FAILED
@@ -800,7 +722,9 @@ def _remove() -> int:
     """The NVIDIA proprietary driver out through Pamac, as the calling user;
     the package hook clears its files inside the transaction."""
     installed = pacman.installed_versions()
-    packages = nvidia_removal(installed, gpu.installed_kernels())
+    packages = nvidia_branches.nvidia_removal(
+        installed, kernel_packages.installed_kernels()
+    )
     if not packages:
         term.show(term.info(_("The NVIDIA proprietary driver is not installed")))
         return term.EXIT_OK
@@ -829,23 +753,23 @@ def _configure(load: bool = True) -> int:
     """Make the system files match the installed packages: those of the
     installed NVIDIA branch, or none of NVIDIA's; then the plan's services."""
     installed = pacman.installed_versions()
-    branch = gpu.installed_branch(installed)
-    if branch and not gpu.nvidia_gpus(gpu.scan_pci()):
+    branch = nvidia_branches.installed_branch(installed)
+    if branch and not pci.nvidia_gpus(pci.scan_pci()):
         # The driver without its card (CUDA, an external GPU unplugged): its
         # files wait for the card, untouched.
         term.show(term.info(_("No NVIDIA GPU in this computer: nothing to set up.")))
         return term.EXIT_OK
     try:
         # No package is chosen here, so the repositories are not read.
-        plan = gpu.build_plan(
-            gpu.scan_pci(),
-            gpu.installed_kernels(),
+        plan = gpu_plan.build_plan(
+            pci.scan_pci(),
+            kernel_packages.installed_kernels(),
             repo=(),
-            virtualization=gpu.detect_virtualization(),
-            chips=gpu.load_supported_gpus(),
+            virtualization=running_system.detect_virtualization(),
+            chips=nvidia_branches.load_supported_gpus(),
             installed=installed,
             nvidia_branch=branch,
-            wayland_only=gpu.no_x11_session(),
+            wayland_only=running_system.no_x11_session(),
         )
     except ValueError as error:
         term.show_error(
@@ -875,10 +799,14 @@ def _clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     """The NVIDIA driver's own files, mhwd's NVIDIA settings, the GPU mode and
     the nouveau fallback; False when the initramfs that still holds them could
     not be rebuilt."""
-    files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
+    files = [
+        gpu_plan.NVIDIA_MODULES_LOAD,
+        gpu_plan.NVIDIA_POWER_MODPROBE,
+        gpu_plan.NVIDIA_POWER_UDEV,
+    ]
     for relative in system_files.remove_files(root, files):
         term.show(term.info(_("Removed {}").format(root / relative)))
-    mhwd = gpu.clear_mhwd_nvidia(root, installed)
+    mhwd = mhwd_leftovers.clear_nvidia(root, installed)
     for relative in mhwd:
         done = _("Wrote {}") if (root / relative).exists() else _("Removed {}")
         term.show(term.info(done.format(root / relative)))
@@ -1103,7 +1031,7 @@ def _display_failed_locked(cause: str) -> int:
         return _safe_video(cause)
     # Other display managers do not read the software settings: there the
     # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
-    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(pci.scan_pci()):
         return term.EXIT_OK
     return _nouveau_fallback(cause)
 
@@ -1114,19 +1042,23 @@ def _nouveau_first(cause: str) -> bool:
     card first, once per boot. True once it drives it and the login screen
     starts again; otherwise the NVIDIA driver is loaded back and the caller
     goes on as for any other driver."""
-    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
+    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(pci.scan_pci()):
         return False
     try:
-        branch = gpu.installed_branch(pacman.installed_versions())
+        branch = nvidia_branches.installed_branch(pacman.installed_versions())
     except CommandError as error:
         term.show_error(str(error))
         return False
-    if not branch or gpu.BRANCHES[branch].wayland or not gpu.no_x11_session():
+    if (
+        not branch
+        or nvidia_branches.BRANCHES[branch].wayland
+        or not running_system.no_x11_session()
+    ):
         return False
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return False
-    devices = gpu.scan_pci()
+    devices = pci.scan_pci()
     if not gpu_fallback.nouveau_drives(devices):
         _load_nvidia_back()
         return False
@@ -1134,7 +1066,7 @@ def _nouveau_first(cause: str) -> bool:
     return True
 
 
-def _hide_unused_nvidia_vulkan(devices: list[gpu.PciDevice]) -> None:
+def _hide_unused_nvidia_vulkan(devices: list[pci.PciDevice]) -> None:
     """Never fatal: the display manager starts without the setting too."""
     try:
         gpu_fallback.hide_unused_nvidia_vulkan(devices)
@@ -1169,7 +1101,7 @@ def _persist_nouveau(reason: str) -> bool:
     return True
 
 
-def _restart_without_nvidia(reason: str, devices: list[gpu.PciDevice]) -> None:
+def _restart_without_nvidia(reason: str, devices: list[pci.PciDevice]) -> None:
     """After _fall_back, with *devices* as it left them: the login screen
     starts again, and outside live media the next boots keep NVIDIA out."""
     persisted = not running_system.LIVE_MARKER.exists() and _persist_nouveau(reason)
@@ -1224,7 +1156,7 @@ def _nouveau_fallback(cause: str) -> int:
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
         return term.EXIT_FAILED
-    devices = gpu.scan_pci()
+    devices = pci.scan_pci()
     if not gpu_fallback.nvidia_in_use(devices):
         if gpu_fallback.nouveau_drives(devices) or gpu_fallback.has_screen(devices):
             _restart_without_nvidia(reason, devices)
@@ -1280,7 +1212,7 @@ def _boot() -> int:
     """Before the display manager and user managers: keep hybrid machines
     in their mode."""
     live = running_system.LIVE_MARKER.exists()
-    devices = gpu.scan_pci()
+    devices = pci.scan_pci()
     # The proprietary driver is installed and allowed: it must have taken the
     # card by now (modules-load.d, udev), or the display manager would start
     # on a card nobody drives. Every login waits for this unit, so pacman is
@@ -1289,13 +1221,13 @@ def _boot() -> int:
     status, unread = term.EXIT_OK, None
     if not integrated and gpu_fallback.undriven_nvidia(devices):
         try:
-            branch = gpu.installed_branch(pacman.installed_versions())
+            branch = nvidia_branches.installed_branch(pacman.installed_versions())
         except CommandError as error:
             branch, unread = None, error
         if branch:
             _verify_nvidia(branch)
-            devices = gpu.scan_pci()
-    if gpu_mode.is_hybrid(devices):
+            devices = pci.scan_pci()
+    if pci.is_hybrid(devices):
         requested = requested_mode(running_system.cmdline_args())
         if requested and live:
             status = _apply_mode(requested, Path("/"), live)
@@ -1303,7 +1235,7 @@ def _boot() -> int:
             # The unit's time limit would stop mkinitcpio halfway.
             status = _apply_mode("hybrid", Path("/"), live, rebuild=False)
         # The mode may have unloaded the NVIDIA driver.
-        devices = gpu.scan_pci()
+        devices = pci.scan_pci()
     _hide_unused_nvidia_vulkan(devices)
     if unread:
         # Whether the NVIDIA driver should have the card stays unknown: the
@@ -1311,31 +1243,6 @@ def _boot() -> int:
         term.show_error(str(unread))
         return term.EXIT_FAILED
     return status
-
-
-def kernel_packages_missing(plan: gpu.GpuPlan, installed: Collection[str]) -> list[str]:
-    """Driver packages a kernel of the plan still lacks (module, DKMS,
-    headers), those the repositories lack too included. A card that runs the
-    open module takes either flavor of the branch's; an older one only the
-    proprietary."""
-    branch = gpu.BRANCHES[plan.nvidia.branch]
-    modules, dkms = {branch.module}, {branch.dkms}
-    if plan.nvidia.open_capable and branch.open_module:
-        modules.add(branch.open_module)
-        dkms.add(branch.open_dkms)
-    has_dkms = any(name in installed for name in dkms)
-    lacking = [
-        kernel
-        for kernel in plan.kernels
-        if not any(f"{kernel}-{module}" in installed for module in modules)
-        and not (has_dkms and f"{kernel}-headers" in installed)
-    ]
-    names = {f"{kernel}-{part}" for kernel in lacking for part in (*modules, "headers")}
-    # The plan wants the headers of the kernels DKMS builds the module for.
-    built = any(f"{kernel}-headers" in plan.wanted for kernel in lacking)
-    if built and not has_dkms:
-        names |= dkms
-    return [name for name in plan.wanted if name in names and name not in installed]
 
 
 def _enable_modeset() -> int:
@@ -1404,16 +1311,18 @@ def _check() -> int:
 
 def _check_modules() -> int:
     installed = pacman.installed_versions()
-    branch = gpu.installed_branch(installed)
-    cards = gpu.nvidia_gpus(gpu.scan_pci())
+    branch = nvidia_branches.installed_branch(installed)
+    cards = pci.nvidia_gpus(pci.scan_pci())
     if not branch or not cards:
         return term.EXIT_OK
-    chips = gpu.load_supported_gpus()
-    supported = [d for d in cards if _supports(branch, d, chips)] or cards
+    chips = nvidia_branches.load_supported_gpus()
+    supported = [
+        d for d in cards if nvidia_branches.supports(branch, d, chips)
+    ] or cards
     try:
-        plan = gpu.build_plan(
+        plan = gpu_plan.build_plan(
             supported,
-            gpu.installed_kernels(),
+            kernel_packages.installed_kernels(),
             pacman.repositories().packages,
             chips=chips,
             installed=installed,
@@ -1424,7 +1333,7 @@ def _check_modules() -> int:
             _("The installed NVIDIA driver cannot be set up: {}").format(error)
         )
         return term.EXIT_OK
-    missing = kernel_packages_missing(plan, installed)
+    missing = gpu_plan.kernel_packages_missing(plan, installed)
     if missing:
         term.show_note(
             _(
@@ -1519,12 +1428,12 @@ _MODE_TEXT = {
 
 
 def _detect_info() -> dict:
-    devices = gpu.display_devices(gpu.scan_pci())
+    devices = pci.display_devices(pci.scan_pci())
     return {
         "gpus": [{**d.__dict__, "vendor_name": d.vendor_name} for d in devices],
-        "hybrid": gpu_mode.is_hybrid(devices),
-        "kernels": gpu.installed_kernels(),
-        "virtualization": gpu.detect_virtualization(),
+        "hybrid": pci.is_hybrid(devices),
+        "kernels": kernel_packages.installed_kernels(),
+        "virtualization": running_system.detect_virtualization(),
     }
 
 
@@ -1542,15 +1451,15 @@ def _show_detect(info: dict) -> None:
 
 
 def _status_info(installed: Collection[str]) -> dict:
-    devices = gpu.scan_pci()
+    devices = pci.scan_pci()
     return {
         "mode": gpu_mode.read_mode(),
         "nvidia_fallback": gpu_fallback.recorded(),
         "nvidia_fallback_persisted": gpu_fallback.persisted_reason(Path("/")),
         "nvidia_in_use": gpu_fallback.nvidia_in_use(devices),
-        "hybrid": gpu_mode.is_hybrid(devices),
-        "nvidia": bool(gpu.nvidia_gpus(devices)),
-        "nvidia_driver": gpu.installed_branch(installed),
+        "hybrid": pci.is_hybrid(devices),
+        "nvidia": bool(pci.nvidia_gpus(devices)),
+        "nvidia_driver": nvidia_branches.installed_branch(installed),
     }
 
 
@@ -1604,7 +1513,7 @@ def run(args: argparse.Namespace) -> int:
     if action == "problem":
         # One line each, for the login notice: the answer, title, explanation.
         problem = gpu_fallback.video_problem(
-            gpu.scan_pci(), cmdline=running_system.cmdline_args()
+            pci.scan_pci(), cmdline=running_system.cmdline_args()
         )
         if problem:
             term.show("\n".join((problem, *problem_text(problem))))
@@ -1628,14 +1537,14 @@ def run(args: argparse.Namespace) -> int:
         return term.EXIT_USAGE
     if action == "plan":
         installed = pacman.installed_versions(target_root.pacman_root(args))
-        kernels = gpu.installed_kernels(target_root.target_root(args))
+        kernels = kernel_packages.installed_kernels(target_root.target_root(args))
         try:
             plan = _build_plan(args, installed, kernels)
         except ValueError as error:
             term.show_error(str(error))
             return term.EXIT_USAGE
         if args.json:
-            replace, blocked = packages_to_replace(
+            replace, blocked = gpu_plan.packages_to_replace(
                 plan, installed, kernels, target_root.pacman_root(args)
             )
             info = {
@@ -1643,7 +1552,7 @@ def run(args: argparse.Namespace) -> int:
                 "replace": replace,
                 # What else removing them breaks.
                 "blocked": sorted(blocked),
-                "missing": essential_missing(plan),
+                "missing": gpu_plan.essential_missing(plan),
             }
             term.show(json.dumps(info, indent=2))
         else:

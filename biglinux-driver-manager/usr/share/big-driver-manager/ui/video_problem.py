@@ -16,7 +16,7 @@ import threading
 from collections.abc import Callable
 from functools import partial
 
-from core import gpu, gpu_cli, gpu_fallback, running_system
+from core import gpu_cli, gpu_fallback, pci, running_system
 from core.gpu_drivers import GpuDriverManager, VideoDriver
 from gi.repository import GLib
 from utils.i18n import _
@@ -39,7 +39,7 @@ def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
     problem = gpu_fallback.video_problem(
-        gpu.scan_pci(), cmdline=running_system.cmdline_args()
+        pci.scan_pci(), cmdline=running_system.cmdline_args()
     )
     return (problem, *gpu_cli.problem_text(problem)) if problem else None
 
@@ -57,9 +57,9 @@ def card_name() -> str:
     """The NVIDIA card's marketing name, "" when lspci cannot tell. Runs
     lspci: call it off the main loop."""
     cards = [
-        d for d in gpu.display_devices(gpu.scan_pci()) if d.vendor == gpu.VENDOR_NVIDIA
+        d for d in pci.display_devices(pci.scan_pci()) if d.vendor == pci.VENDOR_NVIDIA
     ]
-    name = gpu_cli.device_name(cards[0].slot) if cards else ""
+    name = pci.device_name(cards[0].slot) if cards else ""
     # lspci writes the chip, then the product: "TU116 [GeForce GTX 1660 Ti]".
     product = re.search(r"\[(.+)\]$", name)
     return product.group(1) if product else name

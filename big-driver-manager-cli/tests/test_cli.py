@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import pamac, privileged, running_system, term
+from core import kernel_packages, pamac, privileged, running_system, term
 from package_fakes import installed_list
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -204,7 +204,7 @@ class TestExecution(unittest.TestCase):
                 "installed_versions",
                 return_value=installed_list({"nvidia-utils"}),
             ),
-            patch.object(cli.gpu_cli.gpu, "installed_kernels", return_value=[]),
+            patch.object(kernel_packages, "installed_kernels", return_value=[]),
             patch.object(cli.pamac.subprocess, "Popen") as popen,
         ):
             self.assertEqual(cli.main(["gpu", "remove"]), cli.term.EXIT_USAGE)

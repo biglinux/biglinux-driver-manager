@@ -18,9 +18,9 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from core.gpu import installed_kernels
 from core.gpu_drivers import GpuDriverManager, VideoDriver, compiles_module
 from core.hardware_detect import list_pci
+from core.kernel_packages import installed_kernels
 from core.mesa_manager import MesaManager
 from core.secureboot import secure_boot_enabled
 from core.subprocess_env import subprocess_env

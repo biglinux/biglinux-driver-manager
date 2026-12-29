@@ -671,7 +671,7 @@ class TestKernelDetectionByModules(unittest.TestCase):
         return km
 
     def test_scan_skips_leftover_dirs(self):
-        from core.kernel_manager import scan_module_kernels
+        from core.kernel_packages import scan_module_kernels
 
         with TemporaryDirectory() as t:
             tmp = Path(t)

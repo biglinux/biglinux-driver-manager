@@ -21,8 +21,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from core.gpu import VENDOR_AMD, VENDOR_INTEL, VENDOR_NVIDIA, PciDevice, display_devices
+from core import pci
 from core.i18n import _
+from core.pci import PciDevice
 from core.system_files import in_root, is_written, remove_files, write_atomically
 
 MODES = ("hybrid", "nvidia", "integrated")
@@ -125,14 +126,6 @@ class ModeChange:
         return any(path in _INITRAMFS_FILES for path in self.written + self.removed)
 
 
-def is_hybrid(devices: list[PciDevice]) -> bool:
-    """An NVIDIA GPU next to an Intel or AMD one (not a server's BMC VGA)."""
-    display = display_devices(devices)
-    return any(d.vendor == VENDOR_NVIDIA for d in display) and any(
-        d.vendor in (VENDOR_INTEL, VENDOR_AMD) for d in display
-    )
-
-
 def read_mode(root: Path = Path("/")) -> str | None:
     """The recorded mode, or None. Understands biglinux-gpu-manager's file."""
     for relative in (MODE_FILE, LEGACY_MODE_FILE):
@@ -159,7 +152,7 @@ def apply_mode(
                 mode=mode, modes=", ".join(MODES)
             )
         )
-    if not is_hybrid(devices):
+    if not pci.is_hybrid(devices):
         raise GpuModeError(_("GPU modes need an integrated GPU and an NVIDIA GPU"))
     change = ModeChange(mode=mode)
     wanted = _MODE_FILES[mode]

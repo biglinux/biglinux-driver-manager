@@ -4,9 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from core import gpu_drivers, running_system
-from core.gpu import NvidiaChip, PciDevice
+from core import gpu_drivers, kernel_packages, running_system
 from core.gpu_drivers import GpuDriverManager, VideoDriver, list_video_drivers
+from core.nvidia_branches import NvidiaChip
+from core.pci import PciDevice
 from core.subprocess_env import CommandError
 from package_fakes import installed_list
 
@@ -108,7 +109,7 @@ class TestActions(unittest.TestCase):
         import subprocess
         from tempfile import TemporaryDirectory
 
-        from core import base_manager, gpu, privileged
+        from core import base_manager, privileged
 
         manager = GpuDriverManager()
         manager._thread_launcher = manager._report_errors
@@ -128,7 +129,7 @@ class TestActions(unittest.TestCase):
             patch.object(
                 running_system,
                 "LIVE_MARKER",
-                gpu.Path(t) / ("livefs" if live else "none"),
+                Path(t) / ("livefs" if live else "none"),
             ),
             patch.object(gpu_drivers.subprocess, "run", side_effect=run),
             patch.object(base_manager.subprocess, "run", side_effect=run),
@@ -144,11 +145,11 @@ class TestActions(unittest.TestCase):
                 side_effect=[installed],
             ),
             patch.object(
-                gpu_drivers.gpu, "installed_kernels", return_value=["linux-big"]
+                kernel_packages, "installed_kernels", return_value=["linux-big"]
             ),
         ):
             if live:
-                (gpu.Path(t) / "livefs").touch()
+                (Path(t) / "livefs").touch()
             getattr(manager, method)(driver, complete_callback=completed.append)
         return manager, commands, root_request, live_request, completed
 

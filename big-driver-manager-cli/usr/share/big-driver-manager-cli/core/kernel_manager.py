@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TypedDict
 
-from core import pacman
+from core import kernel_packages, pacman
 from core.base_manager import BaseManager
 from core.constants import (
     BIG_KERNEL,
@@ -94,35 +94,6 @@ class RunningKernel:
         return text.format(self.package)
 
 
-# Every Arch/Manjaro kernel package installs /usr/lib/modules/<kver>/vmlinuz
-# plus a "pkgbase" file holding the package name — a name-independent way to
-# find kernels (e.g. linux72-comm), including self-compiled ones.
-MODULES_DIR = Path("/usr/lib/modules")
-
-
-def scan_module_kernels(base: Path = MODULES_DIR) -> list[dict[str, str | None]]:
-    """Return ``{"kver", "pkgbase"}`` for every bootable kernel in *base*.
-
-    Directories without a ``vmlinuz`` are leftovers (e.g. an old ``build``
-    link) and are skipped. ``pkgbase`` is None for kernels not installed by
-    a package.
-    """
-    kernels: list[dict[str, str | None]] = []
-    try:
-        entries = sorted(base.iterdir())
-    except OSError:
-        return kernels
-    for entry in entries:
-        if not (entry / "vmlinuz").exists():
-            continue
-        try:
-            pkgbase = (entry / "pkgbase").read_text(encoding="utf-8").strip() or None
-        except OSError:
-            pkgbase = None
-        kernels.append({"kver": entry.name, "pkgbase": pkgbase})
-    return kernels
-
-
 def kernel_identity(package: str) -> tuple[str, set[str]]:
     """The series and flavor a kernel package is named for: linux618-rt is
     ("618", {"rt"}), linux-zen ("", {"zen"}), linux-big73 ("73", set())."""
@@ -168,7 +139,7 @@ class KernelManager(BaseManager):
         # Use patterns from constants
         self.kernel_patterns = KERNEL_PATTERNS
         self.excluded_patterns = EXCLUDED_PATTERNS
-        self._modules_dir = MODULES_DIR
+        self._modules_dir = kernel_packages.MODULES_DIR
         # Why the last kernel or module search saw only part of the repositories.
         self.repository_errors: list[str] = []
 
@@ -221,7 +192,7 @@ class KernelManager(BaseManager):
         """The pkgbase in the running release's own directory, the release
         itself for a kernel installed outside pacman, None without one."""
         running_version = self.get_running_kernel()
-        for entry in scan_module_kernels(self._modules_dir):
+        for entry in kernel_packages.scan_module_kernels(self._modules_dir):
             if entry["kver"] == running_version:
                 return entry["pkgbase"] or running_version
         return None
@@ -315,7 +286,7 @@ class KernelManager(BaseManager):
                 kernels.append(kernel)
                 seen.add(name)
 
-        for entry in scan_module_kernels(self._modules_dir):
+        for entry in kernel_packages.scan_module_kernels(self._modules_dir):
             pkgbase, kver = entry["pkgbase"], entry["kver"]
             if pkgbase:
                 # A stale pkgbase of a removed package is not a kernel

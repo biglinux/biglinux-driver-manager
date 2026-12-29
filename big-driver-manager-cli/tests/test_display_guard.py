@@ -7,8 +7,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu_cli, gpu_fallback, initramfs, running_system, term
-from core.gpu import PciDevice
+from core import (
+    gpu_cli,
+    gpu_fallback,
+    gpu_plan,
+    initramfs,
+    kernel_packages,
+    nvidia_branches,
+    pci,
+    running_system,
+    term,
+)
+from core.pci import PciDevice
 from package_fakes import installed_list
 
 VGA = 0x030000
@@ -214,7 +224,7 @@ class TestDisplayFailed(unittest.TestCase):
                     return_value=installed_list(installed),
                 ),
                 patch.object(
-                    gpu_cli.gpu, "no_x11_session", return_value=no_x11_session
+                    running_system, "no_x11_session", return_value=no_x11_session
                 ),
                 # A test may patch the record itself, around this call.
                 patch.object(gpu_fallback, "recorded", return_value=recorded)
@@ -226,7 +236,7 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(term, "show_error"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
                 patch.object(
-                    gpu_cli.gpu,
+                    pci,
                     "scan_pci",
                     side_effect=lambda: after if fb.called else scans,
                 ),
@@ -438,7 +448,7 @@ class TestNouveauFallback(unittest.TestCase):
                 patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back),
                 patch.object(
-                    gpu_cli.gpu,
+                    pci,
                     "scan_pci",
                     return_value=after or (ON_NOUVEAU if switched else ON_NVIDIA),
                 ),
@@ -567,7 +577,7 @@ class TestDisplayCheck(unittest.TestCase):
             "User": "949",
         }
         with (
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NOUVEAU),
+            patch.object(pci, "scan_pci", return_value=ON_NOUVEAU),
             patch.object(gpu_cli, "_logind_sessions", return_value=[greeter]),
             patch.object(gpu_cli, "_drm_holders", return_value={"949": {1336}}),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
@@ -681,7 +691,7 @@ class TestDisplayCheck(unittest.TestCase):
             "Remote": "no",
         }
         with (
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
+            patch.object(pci, "scan_pci", return_value=ON_NVIDIA),
             patch.object(gpu_cli, "_logind_sessions", return_value=[session]),
             patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "DISPLAY_POLL", 0.01),
@@ -692,7 +702,7 @@ class TestDisplayCheck(unittest.TestCase):
 
     def test_nothing_appears_in_time(self):
         with (
-            patch.object(gpu_cli.gpu, "scan_pci", return_value=ON_NVIDIA),
+            patch.object(pci, "scan_pci", return_value=ON_NVIDIA),
             patch.object(gpu_cli, "_logind_sessions", return_value=[]),
             patch.object(gpu_cli, "_drm_holders", return_value={}),
             patch.object(gpu_cli, "DISPLAY_TIMEOUT", 0.05),
@@ -706,10 +716,10 @@ class TestDisplayCheck(unittest.TestCase):
 
 class TestInstallClearsTheFallback(unittest.TestCase):
     def test_installing_nvidia_again_clears_the_persisted_fallback(self):
-        from core import gpu
 
-        plan = gpu.GpuPlan(
-            install=["nvidia-utils"], nvidia=gpu.NvidiaChoice(branch="current")
+        plan = gpu_plan.GpuPlan(
+            install=["nvidia-utils"],
+            nvidia=nvidia_branches.NvidiaChoice(branch="current"),
         )
         with TemporaryDirectory() as t:
             root = Path(t)
@@ -724,7 +734,7 @@ class TestInstallClearsTheFallback(unittest.TestCase):
                     "installed_versions",
                     return_value=installed_list({"mesa"}),
                 ),
-                patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
+                patch.object(kernel_packages, "installed_kernels", return_value=[]),
                 patch.object(gpu_cli.subprocess, "run") as run,
             ):
                 run.return_value.returncode = 0

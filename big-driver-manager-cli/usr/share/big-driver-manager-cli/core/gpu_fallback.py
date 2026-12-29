@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from core import pacman
-from core.gpu import VENDOR_NVIDIA, PciDevice, display_devices
+from core.pci import VENDOR_NVIDIA, PciDevice, display_devices
 from core.subprocess_env import CommandError
 from core.system_files import remove_files, write_atomically
 

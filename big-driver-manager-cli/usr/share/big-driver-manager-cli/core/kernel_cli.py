@@ -19,7 +19,7 @@ import json
 import platform
 import sys
 
-from core import gpu, pacman, pamac, privileged, term
+from core import kernel_packages, pacman, pamac, privileged, term
 from core.i18n import _
 from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
@@ -345,7 +345,7 @@ def _install(args: argparse.Namespace) -> int:
         k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
     }
     kernel = available.get(name)
-    if kernel is None and name in gpu.KERNEL_METAPACKAGES:
+    if kernel is None and name in kernel_packages.KERNEL_METAPACKAGES:
         # Not in the kernel list; the plan checks that the repositories have it.
         kernel = {"name": name}
     if kernel is None and manager.repository_errors:
