@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu_cli, gpu_fallback
+from core import gpu_cli, gpu_fallback, term
 from core.gpu import PciDevice
 from package_fakes import installed_list
 
@@ -221,7 +221,7 @@ class TestDisplayFailed(unittest.TestCase):
                 patch.object(gpu_fallback, "persist", return_value=[]) as persist,
                 patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", Path(t) / "owed"),
                 patch.object(gpu_cli, "_settle"),
-                patch.object(gpu_cli, "_error"),
+                patch.object(term, "show_error"),
                 patch.object(gpu_cli, "_fall_back", return_value=fell_back) as fb,
                 patch.object(
                     gpu_cli.gpu,
@@ -230,7 +230,7 @@ class TestDisplayFailed(unittest.TestCase):
                 ),
                 patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
                 patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
-                patch.object(gpu_cli, "_run", side_effect=run),
+                patch.object(term, "run_shown", side_effect=run),
             ):
                 code = gpu_cli._display_failed()
                 self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
@@ -265,7 +265,7 @@ class TestDisplayFailed(unittest.TestCase):
     def test_software_rendering_once_per_boot(self):
         with patch.object(gpu_fallback, "forget_safe_video") as forget:
             code, calls = self._run(safe_video=True)
-        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        self.assertEqual((code, calls), (term.EXIT_FAILED, []))
         # Software failed too: the next boots try the hardware driver again.
         forget.assert_called_once_with(Path("/"))
         self.assertEqual(self.safe_video, "earlier\n")
@@ -352,7 +352,7 @@ class TestDisplayFailed(unittest.TestCase):
 
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)
-        self.assertEqual((code, calls), (gpu_cli.EXIT_FAILED, []))
+        self.assertEqual((code, calls), (term.EXIT_FAILED, []))
         self.assertIsNone(self.safe_video)
 
     def test_live_media_never_remember_safe_video(self):
@@ -448,7 +448,7 @@ class TestNouveauFallback(unittest.TestCase):
                     "_restart_display_manager",
                     side_effect=restart_display_manager,
                 ) as restart,
-                patch.object(gpu_cli, "_run", side_effect=run),
+                patch.object(term, "run_shown", side_effect=run),
             ):
                 code = gpu_cli._nouveau_fallback("no login screen")
                 self.owed = gpu_cli.gpu.INITRAMFS_REBUILD_OWED.exists()
@@ -479,7 +479,7 @@ class TestNouveauFallback(unittest.TestCase):
                     blocked=blocked,
                 )
                 self.assertEqual(
-                    (code, persisted, restarted), (gpu_cli.EXIT_FAILED, False, False)
+                    (code, persisted, restarted), (term.EXIT_FAILED, False, False)
                 )
                 self.assertEqual(calls, [["lift"]] * blocked + reload_nvidia)
                 self.assertEqual(self.owed, blocked)
@@ -512,9 +512,9 @@ class TestNouveauFallback(unittest.TestCase):
         it is done, a restart that changes nothing would loop."""
         rebuild, reboot = ["mkinitcpio", "-P"], ["systemctl", "reboot"]
         for owed, initramfs, code, commands, owed_after in (
-            (False, True, gpu_cli.EXIT_FAILED, [], False),
-            (True, True, gpu_cli.EXIT_OK, [rebuild, reboot], False),
-            (True, False, gpu_cli.EXIT_FAILED, [rebuild], True),
+            (False, True, term.EXIT_FAILED, [], False),
+            (True, True, term.EXIT_OK, [rebuild, reboot], False),
+            (True, False, term.EXIT_FAILED, [rebuild], True),
         ):
             with self.subTest(owed=owed, initramfs=initramfs):
                 result, calls, _, _ = self._run(
@@ -525,7 +525,7 @@ class TestNouveauFallback(unittest.TestCase):
 
     def test_failed_initramfs_blocks_reboot(self):
         code, calls, _, _ = self._run(switched=False, initramfs=False)
-        self.assertEqual(code, gpu_cli.EXIT_FAILED)
+        self.assertEqual(code, term.EXIT_FAILED)
         self.assertNotIn(["systemctl", "reboot"], calls)
         self.assertTrue(self.owed)
 
@@ -535,12 +535,12 @@ class TestNouveauFallback(unittest.TestCase):
 
     def test_live_session_never_reboots(self):
         code, calls, persisted, _ = self._run(switched=False, live=True)
-        self.assertEqual((code, calls, persisted), (gpu_cli.EXIT_FAILED, [], False))
+        self.assertEqual((code, calls, persisted), (term.EXIT_FAILED, [], False))
 
     def test_nouveau_forbidden_stops_there(self):
         code, calls, persisted, restarted = self._run(switched=True, fell_back=False)
         self.assertEqual(
-            (code, calls, persisted, restarted), (gpu_cli.EXIT_FAILED, [], False, False)
+            (code, calls, persisted, restarted), (term.EXIT_FAILED, [], False, False)
         )
 
 

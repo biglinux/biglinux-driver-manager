@@ -26,7 +26,15 @@ import time
 from collections.abc import Collection
 from pathlib import Path
 
-from core import gpu, gpu_fallback, gpu_mode, kernel_cli, pacman, term
+from core import (
+    gpu,
+    gpu_fallback,
+    gpu_mode,
+    pacman,
+    pamac,
+    privileged,
+    term,
+)
 from core.i18n import _
 from core.privileged import is_root
 from core.subprocess_env import CommandError
@@ -37,11 +45,6 @@ LIVE_MARKER = Path("/livefs-pkgs.txt")
 HOST_LIVE_MARKER = Path("/proc/1/root") / LIVE_MARKER.relative_to("/")
 OFFLINE_PACMAN_CONFIG = Path("/opt/mhwd/pacman-mhwd.conf")
 KERNEL_CMDLINE = Path("/proc/cmdline")
-
-EXIT_OK = 0
-EXIT_FAILED = 1
-EXIT_USAGE = 2
-EXIT_NOT_ROOT = 77
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -151,22 +154,6 @@ def add_parser(verbs: argparse._SubParsersAction) -> None:
 # --------------------------------------------------------------------------
 
 
-def _print(text: str) -> None:
-    print(text, flush=True)
-
-
-def _error(text: str) -> None:
-    print(term.fail(text), file=sys.stderr, flush=True)
-
-
-def _note(text: str) -> None:
-    _print(term.warn(text))
-
-
-def _done(text: str) -> None:
-    _print(term.ok(text))
-
-
 def cmdline_args(path: Path = KERNEL_CMDLINE) -> list[str]:
     try:
         return path.read_text(encoding="utf-8", errors="replace").split()
@@ -195,14 +182,13 @@ def _nonfree(args: argparse.Namespace) -> bool:
             and gpu_fallback.recorded() is not None
             and not gpu_fallback.nvidia_in_use(gpu.scan_pci())
         ):
-            print(
+            term.show(
                 term.warn(
                     _(
                         "The NVIDIA driver failed in this live session: installing the open source drivers"
                     )
                 ),
-                file=sys.stderr,
-                flush=True,
+                sys.stderr,
             )
             return False
     return True
@@ -315,11 +301,8 @@ def _refuse_redirection(args: argparse.Namespace) -> str | None:
 SETUP_FOLLOWS = "BDM_GPU_SETUP_FOLLOWS"
 
 
-def _env() -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("LC_")}
-    env.update(LANG="C", LC_ALL="C")
-    env[SETUP_FOLLOWS] = "1"
-    return env
+def _run_pacman(command: list[str]) -> bool:
+    return term.run_shown(command, **{SETUP_FOLLOWS: "1"})
 
 
 def _pacman_root(args: argparse.Namespace) -> Path | None:
@@ -406,7 +389,7 @@ def _removal_refused(blocked: set[str], branch: str | None) -> bool:
     break them and Pamac would remove them too, so the switch to nouveau
     stops and names them."""
     if blocked:
-        _error(
+        term.show_error(
             _(
                 "These packages need the NVIDIA driver: {packages}. Remove them "
                 "first, or keep NVIDIA {branch} with --nvidia-branch {branch}."
@@ -480,47 +463,38 @@ def _gpu_rows(gpus: list[dict]) -> list[list[str]]:
 
 
 def _describe_plan(plan: gpu.GpuPlan) -> None:
-    _print(term.heading(_("Graphics")))
-    _print(
+    term.show(term.heading(_("Graphics")))
+    term.show(
         term.table(_gpu_rows(plan.gpus)) or "  " + term.dim(_("no display controller"))
     )
-    _print("")
-    _print(term.label(_("Kernels"), ", ".join(plan.kernels) or _("none")))
+    term.show("")
+    term.show(term.label(_("Kernels"), ", ".join(plan.kernels) or _("none")))
     if plan.virtualization:
-        _print(term.label(_("Virtual machine"), plan.virtualization))
+        term.show(term.label(_("Virtual machine"), plan.virtualization))
     if plan.nvidia and plan.nvidia.branch:
         flavor = (
             _("open kernel module")
             if plan.nvidia.open_module
             else _("proprietary kernel module")
         )
-        _print(
+        term.show(
             term.label(
                 _("NVIDIA driver"),
                 f"{term.style(plan.nvidia.branch, 'bold', 'green')} ({flavor})",
             )
         )
-    _print(term.label(_("Hybrid"), _yes_no(plan.hybrid)))
+    term.show(term.label(_("Hybrid"), _yes_no(plan.hybrid)))
     install = " ".join(term.bold(p) for p in plan.install)
-    _print(term.label(_("Install"), install or term.dim(_("nothing"))))
+    term.show(term.label(_("Install"), install or term.dim(_("nothing"))))
     if plan.unavailable:
-        _print(
+        term.show(
             term.label(
                 _("Not in the repositories"),
                 term.style(" ".join(plan.unavailable), "yellow"),
             )
         )
     for note in plan.notes:
-        _note(note)
-
-
-def _run(cmd: list[str]) -> bool:
-    _print(term.dim("$ " + " ".join(cmd)))
-    try:
-        return subprocess.run(cmd, env=_env(), check=False).returncode == 0
-    except OSError as error:
-        _error(str(error))
-        return False
+        term.show_note(note)
 
 
 def _pacman_remove(
@@ -543,7 +517,7 @@ def _sync_offline_repository(args: argparse.Namespace) -> bool:
     cmd = ["pacman", "-Sy", "--noconfirm", "--config", str(args.pmconfig)]
     if _pacman_root(args):
         cmd += ["--root", str(_pacman_root(args))]
-    return _run(cmd)
+    return _run_pacman(cmd)
 
 
 def _integrated_mode(root: Path) -> bool:
@@ -559,7 +533,7 @@ def _fall_back_if_driverless(reason: str) -> None:
     try:
         broken = _failed_nvidia(gpu.installed_branch(pacman.installed_versions()))
     except CommandError as error:
-        _error(str(error))
+        term.show_error(str(error))
         # The branch only decides while the driver has another card.
         devices = gpu.scan_pci()
         in_use = gpu_fallback.nvidia_in_use(devices)
@@ -575,27 +549,27 @@ def _install(args: argparse.Namespace) -> int:
     try:
         return _install_with_pacman(args, running)
     except CommandError as error:
-        _error(str(error))
+        term.show_error(str(error))
         if running:
             _fall_back_if_driverless("the package lists could not be read")
-        return EXIT_FAILED
+        return term.EXIT_FAILED
 
 
 def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
     root = _target_root(args)
     pacman_root = _pacman_root(args)
     if not _sync_offline_repository(args):
-        _error(_("Reading the offline repository failed."))
+        term.show_error(_("Reading the offline repository failed."))
         if running:
             _fall_back_if_driverless("the offline driver repository could not be read")
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     installed = pacman.installed_versions(pacman_root)
     kernels = gpu.installed_kernels(root)
     try:
         plan = _build_plan(args, installed, kernels)
     except ValueError as error:
-        _error(str(error))
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     _describe_plan(plan)
     nvidia = bool(plan.nvidia and plan.nvidia.branch)
 
@@ -603,52 +577,52 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
     # without a module (or the reverse) is a black screen, not a driver.
     missing = essential_missing(plan)
     if missing:
-        _error(
+        term.show_error(
             _("NVIDIA driver packages missing from the repositories: {}").format(
                 " ".join(missing)
             )
         )
         if running:
             _fall_back_if_driverless("the NVIDIA driver is not in the repositories")
-        return EXIT_FAILED
+        return term.EXIT_FAILED
 
     # Download first: the old branch only goes once the new one is at hand.
     if plan.install:
         download = gpu.pacman_install_command(plan.install, args.pmconfig, pacman_root)
         download[1] = "-Sw"
-        if not _run(download):
-            _error(_("Downloading the drivers failed."))
+        if not _run_pacman(download):
+            term.show_error(_("Downloading the drivers failed."))
             if running and nvidia:
                 _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
-            return EXIT_FAILED
+            return term.EXIT_FAILED
 
     replaced, blocked = packages_to_replace(plan, installed, kernels, pacman_root)
     declined = plan.nvidia.declined if plan.nvidia else None
     if _removal_refused(blocked, declined):
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if replaced:
-        _print(term.step(_("Replacing: {}").format(" ".join(replaced))))
+        term.show(term.step(_("Replacing: {}").format(" ".join(replaced))))
         # -dd: the new branch provides nvidia-utils again right after. Without
         # one (nouveau) nothing may break, and no dependency goes after it:
         # a kernel installed as one is the target's only kernel.
         mode = "-Rdd" if nvidia else "-Rn"
-        if not _run(_pacman_remove(replaced, mode, args)):
-            _error(_("Removing the installed NVIDIA driver failed."))
-            return EXIT_FAILED
+        if not _run_pacman(_pacman_remove(replaced, mode, args)):
+            term.show_error(_("Removing the installed NVIDIA driver failed."))
+            return term.EXIT_FAILED
 
-    if plan.install and not _run(
+    if plan.install and not _run_pacman(
         gpu.pacman_install_command(plan.install, args.pmconfig, pacman_root)
     ):
-        _error(_("Installing the drivers failed."))
+        term.show_error(_("Installing the drivers failed."))
         if replaced:
-            _print(
+            term.show(
                 term.step(
                     _("Restoring the previous NVIDIA driver from the package cache")
                 )
             )
             restore = gpu.pacman_install_command(replaced, args.pmconfig, pacman_root)
-            if not _run(restore):
-                _error(
+            if not _run_pacman(restore):
+                term.show_error(
                     _(
                         "Could not put back: {}. Install them again with pacman -S."
                     ).format(" ".join(replaced))
@@ -657,21 +631,21 @@ def _install_with_pacman(args: argparse.Namespace, running: bool) -> int:
                     _fall_back_if_driverless("the NVIDIA driver could not be put back")
         elif running and nvidia:
             _fall_back_if_driverless("the NVIDIA driver could not be installed")
-        return EXIT_FAILED
+        return term.EXIT_FAILED
 
     try:
         # SETUP_FOLLOWS kept the package hook from clearing the removed
         # driver's files.
         left = installed.keys() - set(replaced)
         if replaced and not nvidia and not _clean_up_nvidia(root, left):
-            return EXIT_FAILED
+            return term.EXIT_FAILED
         if not _set_up(plan, root, load=running):
-            return EXIT_FAILED
+            return term.EXIT_FAILED
     except OSError as error:
-        _error(str(error))
-        return EXIT_FAILED
-    _done(_("Graphics drivers ready."))
-    return EXIT_OK
+        term.show_error(str(error))
+        return term.EXIT_FAILED
+    term.show_done(_("Graphics drivers ready."))
+    return term.EXIT_OK
 
 
 def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
@@ -679,7 +653,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
     False when the initramfs could not be rebuilt without the fallback, or
     when nouveau, kept instead of the NVIDIA driver, did not take the card."""
     for path in gpu.write_files(plan.files, root):
-        _print(term.info(_("Wrote {}").format(path)))
+        term.show(term.info(_("Wrote {}").format(path)))
     # Any driver installed: the earlier fallbacks give it its chance again.
     rebuilt = _clear_persisted_fallback(root)
 
@@ -692,7 +666,7 @@ def _set_up(plan: gpu.GpuPlan, root: Path, load: bool = True) -> bool:
         nvidia = bool(plan.nvidia and plan.nvidia.branch)
         if nvidia and gpu_fallback.nouveau_drives(gpu.scan_pci()):
             # The session draws on nouveau, which keeps the card until then.
-            _print(
+            term.show(
                 term.info(
                     _(
                         "nouveau drives the NVIDIA GPU in this session: the "
@@ -729,7 +703,7 @@ def _hand_to_nouveau(branch: str) -> bool:
     )
     if gpu_fallback.nouveau_drives(gpu.scan_pci()):
         return True
-    _error(_("nouveau did not take the NVIDIA GPU."))
+    term.show_error(_("nouveau did not take the NVIDIA GPU."))
     return False
 
 
@@ -753,16 +727,20 @@ def _load_modules(commands: list[list[str]]) -> None:
         missing.update(gpu.BROADCOM_OPEN_MODULES)
     for cmd in (c for c in commands if c[-1] not in missing):
         # Unloading a module that is not loaded "fails" too: not news.
-        if not _run(cmd) and "-r" not in cmd:
-            _note(_("{} failed; it loads on the next boot").format(" ".join(cmd)))
+        if not term.run_shown(cmd) and "-r" not in cmd:
+            term.show_note(
+                _("{} failed; it loads on the next boot").format(" ".join(cmd))
+            )
 
 
 def _enable_services(plan: gpu.GpuPlan, root: Path) -> None:
     # One unit at a time, and never fatal: a service missing from the
     # repositories must not cost the rest of the setup.
     for unit in plan.services:
-        if not _run(gpu.enable_units_command([unit], root, LIVE_MARKER.exists())):
-            _note(_("{} could not be enabled").format(unit))
+        if not term.run_shown(
+            gpu.enable_units_command([unit], root, LIVE_MARKER.exists())
+        ):
+            term.show_note(_("{} could not be enabled").format(unit))
 
 
 def _settle() -> None:
@@ -776,18 +754,18 @@ def _fall_back(reason: str) -> bool:
     """Give the NVIDIA card to nouveau (Mesa) instead of a black screen."""
     cmdline = cmdline_args()
     if gpu_fallback.nouveau_forbidden(cmdline):
-        _error(
+        term.show_error(
             _(
                 "{}, and module_blacklist= on the kernel command line forbids "
                 "nouveau: no driver for the NVIDIA GPU this boot"
             ).format(reason)
         )
         return False
-    _error(
+    term.show_error(
         _("{}: falling back to nouveau, the open source NVIDIA driver").format(reason)
     )
     for cmd in gpu_fallback.fallback_commands(cmdline):
-        _run(cmd)
+        term.run_shown(cmd)
     _settle()
     try:
         gpu_fallback.record(reason)
@@ -832,32 +810,32 @@ def _apply_mode(mode: str, root: Path, live: bool, rebuild: bool = True) -> int:
     try:
         change = gpu_mode.apply_mode(mode, gpu.scan_pci(), root)
     except gpu_mode.GpuModeError as error:
-        _error(str(error))
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     for path in change.written:
-        _print(term.info(_("Wrote {}").format(f"/{path}")))
+        term.show(term.info(_("Wrote {}").format(f"/{path}")))
     for path in change.removed:
-        _print(term.info(_("Removed {}").format(f"/{path}")))
+        term.show(term.info(_("Removed {}").format(f"/{path}")))
     if change.services:
-        _run(gpu.enable_units_command(change.services, root, live))
+        term.run_shown(gpu.enable_units_command(change.services, root, live))
     if mode == "integrated" and root == Path("/"):
         # Already loaded this boot (the live session installs and loads the
         # driver first): unload now, the blacklist takes over from here.
-        _run(["modprobe", "-r", *gpu_fallback.NVIDIA_MODULES])
+        term.run_shown(["modprobe", "-r", *gpu_fallback.NVIDIA_MODULES])
     # The live system boots an initramfs from the medium; another root is the
     # installer's job.
     if live or root != Path("/"):
         if change.needs_initramfs:
-            _note(_("The initramfs is not rebuilt here"))
+            term.show_note(_("The initramfs is not rebuilt here"))
     elif rebuild:
         if not rebuild_initramfs(change.needs_initramfs):
-            return EXIT_FAILED
+            return term.EXIT_FAILED
     elif change.needs_initramfs:
         _owe_initramfs_rebuild()
     for note in change.notes:
-        _note(note)
-    _done(_("GPU mode: {}").format(term.bold(change.mode)))
-    return EXIT_OK
+        term.show_note(note)
+    term.show_done(_("GPU mode: {}").format(term.bold(change.mode)))
+    return term.EXIT_OK
 
 
 def _uses_pacman(args: argparse.Namespace) -> bool:
@@ -876,7 +854,7 @@ def _configure_as_root(load: bool = True) -> int:
     command = ["gpu", "configure"]
     if not load:
         command.append("--no-load")
-    return kernel_cli.elevate(command)
+    return privileged.elevate(command)
 
 
 def _install_with_pamac(args: argparse.Namespace) -> int:
@@ -887,33 +865,33 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
     if not _nonfree(args) and gpu.installed_branch(installed):
         # Open source drivers only cannot hold while the proprietary one stays:
         # its module loads at the next boot.
-        _error(
+        term.show_error(
             _(
                 "The NVIDIA proprietary driver is installed: remove it first with "
                 "'big-drivers gpu remove'."
             )
         )
-        return EXIT_USAGE
+        return term.EXIT_USAGE
     try:
         plan = _build_plan(args, installed, kernels)
     except ValueError as error:
-        _error(str(error))
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     _describe_plan(plan)
     # Nothing is touched when the driver cannot be complete: a userspace
     # without a module (or the reverse) is a black screen, not a driver.
     missing = essential_missing(plan)
     if missing:
-        _error(
+        term.show_error(
             _("NVIDIA driver packages missing from the repositories: {}").format(
                 " ".join(missing)
             )
         )
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     replaced, blocked = packages_to_replace(plan, installed, kernels)
     declined = plan.nvidia.declined if plan.nvidia else None
     if _removal_refused(blocked, declined):
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     request = []
     if declined and replaced:
         # nouveau instead of the driver: no dependency left unused goes with
@@ -926,13 +904,13 @@ def _install_with_pamac(args: argparse.Namespace) -> int:
         if replaced:
             request += ["--remove", *replaced]
     if request:
-        code = kernel_cli.run_pamac(request)
+        code = pamac.run(request)
         if code != 0:
-            kernel_cli.pamac_failed(
+            pamac.report_failure(
                 installed,
                 _("Installing the drivers failed (Pamac exit code {}).").format(code),
             )
-            return EXIT_FAILED
+            return term.EXIT_FAILED
     # An open source plan loads no NVIDIA module, even one installed before.
     return _configure_as_root(load=_nonfree(args))
 
@@ -943,27 +921,27 @@ def _remove() -> int:
     installed = pacman.installed_versions()
     packages = nvidia_removal(installed, gpu.installed_kernels())
     if not packages:
-        _print(term.info(_("The NVIDIA proprietary driver is not installed")))
-        return EXIT_OK
+        term.show(term.info(_("The NVIDIA proprietary driver is not installed")))
+        return term.EXIT_OK
     if LIVE_MARKER.exists():
         # Live media stay on pacman, as root, like gpu install there.
         if not is_root():
-            return kernel_cli.elevate(["gpu", "remove"])
+            return privileged.elevate(["gpu", "remove"])
         no_target = argparse.Namespace(root=None, pmconfig=None)
         # No -s: a kernel installed as a dependency of its module package
         # would go too.
-        if not _run(_pacman_remove(packages, "-Rn", no_target)):
-            _error(_("Removing the NVIDIA driver failed."))
-            return EXIT_FAILED
+        if not _run_pacman(_pacman_remove(packages, "-Rn", no_target)):
+            term.show_error(_("Removing the NVIDIA driver failed."))
+            return term.EXIT_FAILED
         return _configure()
-    code = kernel_cli.run_pamac(["remove", "--no-orphans", *packages])
+    code = pamac.run(["remove", "--no-orphans", *packages])
     if code != 0:
-        kernel_cli.pamac_failed(
+        pamac.report_failure(
             installed,
             _("Removing the NVIDIA driver failed (Pamac exit code {}).").format(code),
         )
-        return EXIT_FAILED
-    return EXIT_OK
+        return term.EXIT_FAILED
+    return term.EXIT_OK
 
 
 def _configure(load: bool = True) -> int:
@@ -974,8 +952,8 @@ def _configure(load: bool = True) -> int:
     if branch and not gpu.nvidia_gpus(gpu.scan_pci()):
         # The driver without its card (CUDA, an external GPU unplugged): its
         # files wait for the card, untouched.
-        _print(term.info(_("No NVIDIA GPU in this computer: nothing to set up.")))
-        return EXIT_OK
+        term.show(term.info(_("No NVIDIA GPU in this computer: nothing to set up.")))
+        return term.EXIT_OK
     try:
         # No package is chosen here, so the repositories are not read.
         plan = gpu.build_plan(
@@ -989,13 +967,15 @@ def _configure(load: bool = True) -> int:
             wayland_only=gpu.no_x11_session(),
         )
     except ValueError as error:
-        _error(_("The installed NVIDIA driver cannot be set up: {}").format(error))
-        return EXIT_FAILED
+        term.show_error(
+            _("The installed NVIDIA driver cannot be set up: {}").format(error)
+        )
+        return term.EXIT_FAILED
     if branch:
         if not _set_up(plan, Path("/"), load):
-            return EXIT_FAILED
-        _done(_("Graphics drivers ready."))
-        return EXIT_OK
+            return term.EXIT_FAILED
+        term.show_done(_("Graphics drivers ready."))
+        return term.EXIT_OK
     cleaned = _clean_up_nvidia(Path("/"), installed)
     if load:
         # The plan recommends an NVIDIA branch nobody installed: its module
@@ -1003,9 +983,11 @@ def _configure(load: bool = True) -> int:
         _load_modules([c for c in plan.load if c != ["modprobe", "nvidia_drm"]])
     _enable_services(plan, Path("/"))
     if not cleaned:
-        return EXIT_FAILED
-    _done(_("No NVIDIA proprietary driver installed: its settings are removed."))
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show_done(
+        _("No NVIDIA proprietary driver installed: its settings are removed.")
+    )
+    return term.EXIT_OK
 
 
 def _clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
@@ -1014,18 +996,18 @@ def _clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     not be rebuilt."""
     files = [gpu.NVIDIA_MODULES_LOAD, gpu.NVIDIA_POWER_MODPROBE, gpu.NVIDIA_POWER_UDEV]
     for relative in gpu.remove_files(root, files):
-        _print(term.info(_("Removed {}").format(root / relative)))
+        term.show(term.info(_("Removed {}").format(root / relative)))
     mhwd = gpu.clear_mhwd_nvidia(root, installed)
     for relative in mhwd:
         done = _("Wrote {}") if (root / relative).exists() else _("Removed {}")
-        _print(term.info(done.format(root / relative)))
+        term.show(term.info(done.format(root / relative)))
     change = gpu_mode.clear_mode(root)
     for relative in change.removed:
-        _print(term.info(_("Removed {}").format(root / relative)))
+        term.show(term.info(_("Removed {}").format(root / relative)))
     cleared = gpu_fallback.clear_persisted(root)
     in_initramfs = [r for r in cleared if r not in gpu_fallback.SAFE_VIDEO_REMEMBERED]
     for relative in cleared:
-        _print(term.info(_("Removed {}").format(root / relative)))
+        term.show(term.info(_("Removed {}").format(root / relative)))
     if LIVE_MARKER.exists():
         return True
     return rebuild_initramfs(
@@ -1037,7 +1019,7 @@ def _lift_persisted_fallback(root: Path) -> bool:
     """True when the initramfs still holds the block it removes from *root*."""
     cleared = gpu_fallback.clear_persisted(root)
     for relative in cleared:
-        _print(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
+        term.show(term.info(_("Removed {} (nouveau fallback)").format(root / relative)))
     # Only the module blacklist reaches the initramfs, not the safe-video memory.
     return any(r not in gpu_fallback.SAFE_VIDEO_REMEMBERED for r in cleared)
 
@@ -1058,7 +1040,7 @@ def _owe_initramfs_rebuild() -> None:
         gpu.INITRAMFS_REBUILD_OWED.parent.mkdir(parents=True, exist_ok=True)
         gpu.INITRAMFS_REBUILD_OWED.touch()
     except OSError as error:
-        _error(str(error))
+        term.show_error(str(error))
 
 
 def rebuild_initramfs(
@@ -1070,7 +1052,7 @@ def rebuild_initramfs(
     running system's, so it is named instead."""
     if root != Path("/"):
         if needed:
-            _note(
+            term.show_note(
                 _(
                     "The initramfs of {} still holds the removed settings: "
                     "rebuild it there (mkinitcpio -P)."
@@ -1080,10 +1062,10 @@ def rebuild_initramfs(
     if not (needed or gpu.INITRAMFS_REBUILD_OWED.exists()):
         return True
     _owe_initramfs_rebuild()
-    if _run(["mkinitcpio", "-P"]):
+    if term.run_shown(["mkinitcpio", "-P"]):
         gpu.INITRAMFS_REBUILD_OWED.unlink(missing_ok=True)
         return True
-    _error(failure or _("Rebuilding the initramfs failed."))
+    term.show_error(failure or _("Rebuilding the initramfs failed."))
     return False
 
 
@@ -1213,12 +1195,12 @@ def _display_check() -> int:
     """After the display manager starts: when no login screen nor session
     shows up, treat it as the black screen it is."""
     cause = _wait_for_display()
-    return EXIT_OK if cause is None else _display_failed(cause)
+    return term.EXIT_OK if cause is None else _display_failed(cause)
 
 
 def _restart_display_manager() -> None:
-    _run(["systemctl", "reset-failed", "display-manager.service"])
-    _run(["systemctl", "restart", "--no-block", "display-manager.service"])
+    term.run_shown(["systemctl", "reset-failed", "display-manager.service"])
+    term.run_shown(["systemctl", "restart", "--no-block", "display-manager.service"])
 
 
 # A display manager failing later than this is not a boot that never showed
@@ -1257,27 +1239,27 @@ SAFE_VIDEO_DISPLAY_MANAGERS = frozenset(
 
 def _display_failed_locked(cause: str) -> int:
     if _uptime() > DISPLAY_FAILURE_WINDOW:
-        _note(
+        term.show_note(
             _(
                 "The display manager failed long after boot, not while the driver started"
             )
         )
-        return EXIT_OK
+        return term.EXIT_OK
     # Decided before the lock, or by a unit's failure: a login screen or a
     # session may be up by now, and restarting would end that session.
     sessions = _logind_sessions()
     if sessions is None or gpu_fallback.visible_session(
         sessions, _drm_holders().__contains__
     ):
-        return EXIT_OK
+        return term.EXIT_OK
     if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS:
         if _nouveau_first(cause):
-            return EXIT_OK
+            return term.EXIT_OK
         return _safe_video(cause)
     # Other display managers do not read the software settings: there the
     # NVIDIA driver alone is blamed, and nouveau takes over once per boot.
     if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(gpu.scan_pci()):
-        return EXIT_OK
+        return term.EXIT_OK
     return _nouveau_fallback(cause)
 
 
@@ -1292,7 +1274,7 @@ def _nouveau_first(cause: str) -> bool:
     try:
         branch = gpu.installed_branch(pacman.installed_versions())
     except CommandError as error:
-        _error(str(error))
+        term.show_error(str(error))
         return False
     if not branch or gpu.BRANCHES[branch].wayland or not gpu.no_x11_session():
         return False
@@ -1312,21 +1294,21 @@ def _hide_unused_nvidia_vulkan(devices: list[gpu.PciDevice]) -> None:
     try:
         gpu_fallback.hide_unused_nvidia_vulkan(devices)
     except OSError as error:
-        _error(str(error))
+        term.show_error(str(error))
 
 
 def _load_nvidia_back() -> None:
     """After _fall_back left the card without a driver: no block stays, which
     would refuse this modprobe and leave the later boots without one too."""
-    _error(_("nouveau did not take the NVIDIA GPU."))
+    term.show_error(_("nouveau did not take the NVIDIA GPU."))
     if (Path("/") / gpu_fallback.PERSIST_MODPROBE).exists():
         _owe_initramfs_rebuild()
     try:
         _lift_persisted_fallback(Path("/"))
     except OSError as error:
-        _error(str(error))
-    _run(["modprobe", "-r", "nouveau"])
-    _run(["modprobe", "nvidia_drm"])
+        term.show_error(str(error))
+    term.run_shown(["modprobe", "-r", "nouveau"])
+    term.run_shown(["modprobe", "nvidia_drm"])
     _settle()
 
 
@@ -1335,10 +1317,10 @@ def _persist_nouveau(reason: str) -> bool:
     try:
         written = gpu_fallback.persist(Path("/"), reason)
     except OSError as error:
-        _error(str(error))
+        term.show_error(str(error))
         return False
     for relative in written:
-        _print(term.info(_("Wrote {}").format(f"/{relative}")))
+        term.show(term.info(_("Wrote {}").format(f"/{relative}")))
     return True
 
 
@@ -1360,7 +1342,7 @@ def _restart_without_nvidia(reason: str, devices: list[gpu.PciDevice]) -> None:
 def _safe_video(cause: str) -> int:
     """Start the login screen again with Mesa drawing in software, once per boot."""
     if gpu_fallback.SAFE_VIDEO.exists():
-        _error(
+        term.show_error(
             _(
                 "The login screen did not come up in software rendering either; "
                 "not restarting it again."
@@ -1369,51 +1351,51 @@ def _safe_video(cause: str) -> int:
         # Remembered before it was known to work: the next boots try the
         # hardware driver again instead of software that fails too.
         gpu_fallback.forget_safe_video(Path("/"))
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     sddm = None
     if DISPLAY_MANAGER.resolve().name == "sddm.service":
         sddm = gpu_fallback.sddm_greeter_config()
         if sddm is None:
-            _error(
+            term.show_error(
                 _(
                     "A file SDDM reads after the software settings sets GreeterEnvironment; "
                     "SDDM's login screen keeps the hardware driver."
                 )
             )
-            return EXIT_FAILED
+            return term.EXIT_FAILED
     gpu_fallback.enable_safe_video(cause, sddm=sddm)
     # The next boots with these same kernel, Mesa and NVIDIA versions start in
     # software straight away; an update of any of them tries the driver again.
     # Not from live media, whose state the installed system could inherit.
     if not LIVE_MARKER.exists():
-        _run([str(SAFE_VIDEO_VERSIONS), "remember"])
-    _print(term.step(_("Restarting the login screen with software rendering")))
+        term.run_shown([str(SAFE_VIDEO_VERSIONS), "remember"])
+    term.show(term.step(_("Restarting the login screen with software rendering")))
     _restart_display_manager()
-    return EXIT_OK
+    return term.EXIT_OK
 
 
 def _nouveau_fallback(cause: str) -> int:
     persisted_before = gpu_fallback.persisted_reason(Path("/"))
     reason = f"{cause} with the NVIDIA driver"
     if not _fall_back(reason):
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     devices = gpu.scan_pci()
     if not gpu_fallback.nvidia_in_use(devices):
         if gpu_fallback.nouveau_drives(devices) or gpu_fallback.has_screen(devices):
             _restart_without_nvidia(reason, devices)
-            return EXIT_OK
+            return term.EXIT_OK
         _load_nvidia_back()
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if LIVE_MARKER.exists():
-        _error(
+        term.show_error(
             _(
                 "The NVIDIA modules could not be unloaded; restart and choose "
                 "the boot entry without proprietary drivers."
             )
         )
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if not _persist_nouveau(reason):
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     failure = _("Rebuilding the initramfs failed; not restarting into the same state.")
     if persisted_before:
         failure = _(
@@ -1424,13 +1406,13 @@ def _nouveau_fallback(cause: str) -> int:
         # This boot already ran under the fallback and NVIDIA still came up.
         # Unless an owed rebuild explains it, restarting again would loop.
         if not gpu.INITRAMFS_REBUILD_OWED.exists():
-            _error(failure)
-            return EXIT_FAILED
+            term.show_error(failure)
+            return term.EXIT_FAILED
     if not rebuild_initramfs(True, failure=failure):
-        return EXIT_FAILED
-    _print(term.step(_("Restarting once to start with nouveau")))
-    _run(["systemctl", "reboot"])
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show(term.step(_("Restarting once to start with nouveau")))
+    term.run_shown(["systemctl", "reboot"])
+    return term.EXIT_OK
 
 
 def requested_mode(cmdline: list[str]) -> str | None:
@@ -1457,7 +1439,7 @@ def _boot() -> int:
     # on a card nobody drives. Every login waits for this unit, so pacman is
     # asked only about an NVIDIA card left without a driver.
     integrated = gpu_mode.read_mode() == "integrated"
-    status, unread = EXIT_OK, None
+    status, unread = term.EXIT_OK, None
     if not integrated and gpu_fallback.undriven_nvidia(devices):
         try:
             branch = gpu.installed_branch(pacman.installed_versions())
@@ -1479,8 +1461,8 @@ def _boot() -> int:
     if unread:
         # Whether the NVIDIA driver should have the card stays unknown: the
         # failed unit says so instead of passing for a computer without it.
-        _error(str(unread))
-        return EXIT_FAILED
+        term.show_error(str(unread))
+        return term.EXIT_FAILED
     return status
 
 
@@ -1517,14 +1499,14 @@ def _enable_modeset() -> int:
     sources = gpu_fallback.modeset_off_sources(cmdline_args())
     for source in sources:
         if source.path is None:
-            _error(
+            term.show_error(
                 _(
                     "The kernel command line turns NVIDIA mode setting off ({}): "
                     "remove it in the boot loader's settings."
                 ).format(source.text)
             )
         elif not gpu_fallback.editable(source):
-            _error(
+            term.show_error(
                 _(
                     "{path} turns NVIDIA mode setting off on line {line}; it belongs "
                     "to a package, so it is left as it is."
@@ -1532,8 +1514,8 @@ def _enable_modeset() -> int:
             )
     editable = [s for s in sources if gpu_fallback.editable(s)]
     if not editable and not gpu.INITRAMFS_REBUILD_OWED.exists():
-        _error(_("No administrator setting turns NVIDIA mode setting off."))
-        return EXIT_FAILED
+        term.show_error(_("No administrator setting turns NVIDIA mode setting off."))
+        return term.EXIT_FAILED
     if editable:
         # Not edited without the mark: no line would be left to find after a
         # run stopped halfway.
@@ -1542,10 +1524,10 @@ def _enable_modeset() -> int:
     try:
         copies = gpu_fallback.turn_modeset_on(editable)
     except (OSError, ValueError) as error:
-        _error(str(error))
-        return EXIT_FAILED
+        term.show_error(str(error))
+        return term.EXIT_FAILED
     for source in editable:
-        _print(
+        term.show(
             term.info(
                 _("Commented out line {line} of {path}").format(
                     line=source.line, path=source.path
@@ -1553,13 +1535,13 @@ def _enable_modeset() -> int:
             )
         )
     for copy in copies:
-        _print(term.info(_("Kept the previous file as {}").format(copy)))
+        term.show(term.info(_("Kept the previous file as {}").format(copy)))
     if not rebuild_initramfs(bool(editable)):
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if len(editable) < len(sources):
-        return EXIT_FAILED
-    _done(_("NVIDIA mode setting turns on at the next boot."))
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show_done(_("NVIDIA mode setting turns on at the next boot."))
+    return term.EXIT_OK
 
 
 def _check() -> int:
@@ -1569,8 +1551,8 @@ def _check() -> int:
     try:
         return _check_modules()
     except CommandError as error:
-        _note(str(error))
-        return EXIT_OK
+        term.show_note(str(error))
+        return term.EXIT_OK
 
 
 def _check_modules() -> int:
@@ -1578,7 +1560,7 @@ def _check_modules() -> int:
     branch = gpu.installed_branch(installed)
     cards = gpu.nvidia_gpus(gpu.scan_pci())
     if not branch or not cards:
-        return EXIT_OK
+        return term.EXIT_OK
     chips = gpu.load_supported_gpus()
     supported = [d for d in cards if _supports(branch, d, chips)] or cards
     try:
@@ -1591,11 +1573,13 @@ def _check_modules() -> int:
             nvidia_branch=branch,
         )
     except ValueError as error:
-        _note(_("The installed NVIDIA driver cannot be set up: {}").format(error))
-        return EXIT_OK
+        term.show_note(
+            _("The installed NVIDIA driver cannot be set up: {}").format(error)
+        )
+        return term.EXIT_OK
     missing = kernel_packages_missing(plan, installed)
     if missing:
-        _note(
+        term.show_note(
             _(
                 "A kernel has no NVIDIA driver module yet; it would start "
                 "without the NVIDIA driver."
@@ -1603,14 +1587,14 @@ def _check_modules() -> int:
         )
         # gpu install plans for every card, and takes what the repositories have.
         if supported == cards and not set(missing) & set(plan.unavailable):
-            _print(
+            term.show(
                 "  "
                 + _("Install it with: {}").format(
                     term.style("big-drivers gpu install", "cyan")
                 )
             )
-        _print("  " + term.dim("(" + " ".join(missing) + ")"))
-    return EXIT_OK
+        term.show("  " + term.dim("(" + " ".join(missing) + ")"))
+    return term.EXIT_OK
 
 
 def N_(text: str) -> str:
@@ -1698,16 +1682,16 @@ def _detect_info() -> dict:
 
 
 def _show_detect(info: dict) -> None:
-    _print(term.heading(_("Graphics")))
-    _print(
+    term.show(term.heading(_("Graphics")))
+    term.show(
         term.table(_gpu_rows(info["gpus"]))
         or "  " + term.dim(_("no display controller"))
     )
-    _print("")
-    _print(term.label(_("Hybrid"), _yes_no(info["hybrid"])))
-    _print(term.label(_("Kernels"), ", ".join(info["kernels"]) or _("none")))
+    term.show("")
+    term.show(term.label(_("Hybrid"), _yes_no(info["hybrid"])))
+    term.show(term.label(_("Kernels"), ", ".join(info["kernels"]) or _("none")))
     if info["virtualization"]:
-        _print(term.label(_("Virtual machine"), info["virtualization"]))
+        term.show(term.label(_("Virtual machine"), info["virtualization"]))
 
 
 def _status_info(installed: Collection[str]) -> dict:
@@ -1724,17 +1708,17 @@ def _status_info(installed: Collection[str]) -> dict:
 
 
 def _show_status(info: dict) -> None:
-    _print(term.heading(_("GPU status")))
+    term.show(term.heading(_("GPU status")))
     mode = info["mode"]
     if mode in _MODE_TEXT:
         shown = term.style(mode, "bold", "cyan") + term.dim(" - " + _(_MODE_TEXT[mode]))
     else:
         shown = term.dim(_("not set"))
-    _print(term.label(_("Mode"), shown))
-    _print(term.label(_("Hybrid"), _yes_no(info["hybrid"])))
-    _print(term.label(_("NVIDIA GPU"), _yes_no(info["nvidia"])))
+    term.show(term.label(_("Mode"), shown))
+    term.show(term.label(_("Hybrid"), _yes_no(info["hybrid"])))
+    term.show(term.label(_("NVIDIA GPU"), _yes_no(info["nvidia"])))
     branch = info["nvidia_driver"]
-    _print(
+    term.show(
         term.label(
             _("NVIDIA driver"),
             term.style(branch, "bold", "green")
@@ -1745,7 +1729,9 @@ def _show_status(info: dict) -> None:
     # A record outlives its fallback: the NVIDIA driver may drive the card again.
     for reason in (info["nvidia_fallback"], info["nvidia_fallback_persisted"]):
         if reason and not info["nvidia_in_use"]:
-            _note(_("Using nouveau instead of the NVIDIA driver: {}").format(reason))
+            term.show_note(
+                _("Using nouveau instead of the NVIDIA driver: {}").format(reason)
+            )
             break
 
 
@@ -1754,17 +1740,17 @@ def run(args: argparse.Namespace) -> int:
     if action == "detect":
         info = _detect_info()
         if getattr(args, "json", False):
-            _print(json.dumps(info, indent=2))
+            term.show(json.dumps(info, indent=2))
         else:
             _show_detect(info)
-        return EXIT_OK
+        return term.EXIT_OK
     if action == "status":
         info = _status_info(pacman.installed_versions())
         if args.json:
-            _print(json.dumps(info))
+            term.show(json.dumps(info))
         else:
             _show_status(info)
-        return EXIT_OK
+        return term.EXIT_OK
 
     if action == "check":
         return _check()
@@ -1772,33 +1758,33 @@ def run(args: argparse.Namespace) -> int:
         # One line each, for the login notice: the answer, title, explanation.
         problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=cmdline_args())
         if problem:
-            _print("\n".join((problem, *problem_text(problem))))
-        return EXIT_OK
+            term.show("\n".join((problem, *problem_text(problem))))
+        return term.EXIT_OK
     if action in ("display-check", "display-failed") and not is_root():
-        _error(_("This needs administrator rights."))
-        return EXIT_NOT_ROOT
+        term.show_error(_("This needs administrator rights."))
+        return term.EXIT_NOT_ROOT
     if action == "display-check":
         return _display_check()
     if action == "enable-modeset":
         if not is_root():
-            _error(_("This needs administrator rights."))
-            return EXIT_NOT_ROOT
+            term.show_error(_("This needs administrator rights."))
+            return term.EXIT_NOT_ROOT
         return _enable_modeset()
     if action == "display-failed":
         return _display_failed()
 
     refusal = _refuse_redirection(args)
     if refusal:
-        _error(refusal)
-        return EXIT_USAGE
+        term.show_error(refusal)
+        return term.EXIT_USAGE
     if action == "plan":
         installed = pacman.installed_versions(_pacman_root(args))
         kernels = gpu.installed_kernels(_target_root(args))
         try:
             plan = _build_plan(args, installed, kernels)
         except ValueError as error:
-            _error(str(error))
-            return EXIT_USAGE
+            term.show_error(str(error))
+            return term.EXIT_USAGE
         if args.json:
             replace, blocked = packages_to_replace(
                 plan, installed, kernels, _pacman_root(args)
@@ -1810,10 +1796,10 @@ def run(args: argparse.Namespace) -> int:
                 "blocked": sorted(blocked),
                 "missing": essential_missing(plan),
             }
-            _print(json.dumps(info, indent=2))
+            term.show(json.dumps(info, indent=2))
         else:
             _describe_plan(plan)
-        return EXIT_OK
+        return term.EXIT_OK
     if action == "install" and not _uses_pacman(args):
         return _install_with_pamac(args)
     if action == "remove":
@@ -1821,25 +1807,25 @@ def run(args: argparse.Namespace) -> int:
 
     if not is_root():
         if action == "boot":
-            _error(_("This needs administrator rights."))
-            return EXIT_NOT_ROOT
-        return kernel_cli.elevate(getattr(args, "argv", None) or ["gpu", action])
+            term.show_error(_("This needs administrator rights."))
+            return term.EXIT_NOT_ROOT
+        return privileged.elevate(getattr(args, "argv", None) or ["gpu", action])
     if action == "install":
         return _install(args)
     if action == "configure":
         if args.no_load and os.environ.get(SETUP_FOLLOWS):
-            return EXIT_OK
+            return term.EXIT_OK
         if args.no_load and gpu.in_chroot() and not HOST_LIVE_MARKER.exists():
             # The package hook in an image build: the build host's cards are
             # not the ones the target system will run on. A chroot opened from
             # live media (the installer's mhwd job) runs on the target machine.
-            _print(
+            term.show(
                 term.info(_("Inside a chroot: the graphics settings stay as they are."))
             )
-            return EXIT_OK
+            return term.EXIT_OK
         return _configure(load=not args.no_load)
     if action == "mode":
         return _apply_mode(args.mode, _target_root(args), LIVE_MARKER.exists())
     if action == "boot":
         return _boot()
-    return EXIT_USAGE
+    return term.EXIT_USAGE

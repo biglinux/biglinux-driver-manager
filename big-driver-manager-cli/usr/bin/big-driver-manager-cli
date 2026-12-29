@@ -20,7 +20,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "share/big-driver-manager-cli")
 )
 
-from core import gpu_cli, kernel_cli, mesa_cli, pacman, term
+from core import gpu_cli, kernel_cli, mesa_cli, pacman, pamac, privileged, term
 from core.constants import APP_NAME, APP_VERSION
 from core.i18n import _, use_for_argparse
 from core.kernel_manager import KernelManager
@@ -30,10 +30,7 @@ from core.privileged import (
     cli_to_pamac,
     is_root,
 )
-from core.subprocess_env import CommandError
-
-EXIT_USAGE = 2
-
+from core.subprocess_env import CommandError, subprocess_env
 
 PROG_NAMES = ("big-drivers", "big-driver-manager-cli")
 
@@ -155,7 +152,7 @@ def _command(args: argparse.Namespace) -> tuple[bool, list[str]]:
     # Pamac never runs as root: refuse_root raises here, before the running
     # kernel is looked up.
     if not gpu_cli.LIVE_MARKER.exists():
-        kernel_cli.refuse_root()
+        privileged.refuse_root()
     # Live media, as root: nobody there to answer Pamac's questions.
     return False, command
 
@@ -182,15 +179,15 @@ def main(argv: list[str] | None = None) -> int:
     args.argv = argv
     if args.verb is None:
         parser.print_help()
-        return 0
+        return term.EXIT_OK
     try:
         return _run(args)
     except PrivilegedRequestError as error:
-        print(term.fail(str(error)), file=sys.stderr)
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     except CommandError as error:
-        print(term.fail(str(error)), file=sys.stderr)
-        return 1
+        term.show_error(str(error))
+        return term.EXIT_FAILED
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -207,33 +204,27 @@ def _run(args: argparse.Namespace) -> int:
             packages = pacman.removal_with_dependencies(packages)
         in_use = KernelManager().running_kernel_in(packages)
         if in_use:
-            print(term.fail(in_use.refusal), file=sys.stderr)
-            return 1
+            term.show_error(in_use.refusal)
+            return term.EXIT_FAILED
     if to_pamac:
         # Pamac as the caller: it shows the transaction, asks and authenticates.
-        if kernel_cli.run_pamac(command) != 0:
-            return 1
+        if pamac.run(command) != 0:
+            return term.EXIT_FAILED
         if args.verb == "remove":
             # With --unneeded Pamac leaves a package others need and exits 0.
             installed = pacman.installed_versions()
             kept = [name for name in args.packages if name in installed]
             if kept:
-                print(
-                    term.fail(
-                        _("Still installed, other packages need it: {}").format(
-                            " ".join(kept)
-                        )
-                    ),
-                    file=sys.stderr,
+                term.show_error(
+                    _("Still installed, other packages need it: {}").format(
+                        " ".join(kept)
+                    )
                 )
-                return 1
-        return 0
+                return term.EXIT_FAILED
+        return term.EXIT_OK
     # pacman's output in plain English, for logs and the interface.
-    env = {key: value for key, value in os.environ.items() if not key.startswith("LC_")}
-    env.update(LANG="C", LC_ALL="C")
     sys.stdout.flush()
-    os.execve(command[0], command, env)
-    return 1  # not reached
+    os.execve(command[0], command, subprocess_env())
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu, gpu_cli, gpu_mode
+from core import gpu, gpu_cli, gpu_mode, pamac, privileged, term
 from core.gpu import NvidiaChip, PciDevice, build_plan, choose_nvidia
 from package_fakes import installed_list, repository_list
 
@@ -161,7 +161,7 @@ class TestInstallSafety(unittest.TestCase):
             unavailable=["linux-big-nvidia-open"],
         )
         code, commands, _, fall_back = self._install(plan, [])
-        self.assertEqual((code, commands), (gpu_cli.EXIT_FAILED, []))
+        self.assertEqual((code, commands), (term.EXIT_FAILED, []))
         fall_back.assert_called_once()
 
     def test_a_failing_service_does_not_skip_the_driver_check(self):
@@ -208,7 +208,7 @@ class TestInstallSafety(unittest.TestCase):
     def test_applying_integrated_unloads_nvidia_now(self):
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
-            patch.object(gpu_cli, "_run", return_value=True) as run,
+            patch.object(term, "run_shown", return_value=True) as run,
             patch.object(gpu_cli.gpu_mode, "apply_mode") as apply_mode,
         ):
             apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
@@ -228,7 +228,7 @@ class TestInstallSafety(unittest.TestCase):
     def test_integrated_for_another_root_unloads_nothing(self):
         with (
             patch.object(gpu_cli.gpu, "scan_pci", return_value=[INTEL, ADA]),
-            patch.object(gpu_cli, "_run", return_value=True) as run,
+            patch.object(term, "run_shown", return_value=True) as run,
             patch.object(gpu_cli.gpu_mode, "apply_mode") as apply_mode,
         ):
             apply_mode.return_value = gpu_mode.ModeChange(mode="integrated")
@@ -407,7 +407,7 @@ class TestPrivilegedEntry(unittest.TestCase):
         vars(args).update(fields)
         with (
             patch.object(gpu_cli, "is_root", return_value=root_user),
-            patch.object(gpu_cli.kernel_cli, "elevate", return_value=77) as elevate,
+            patch.object(privileged, "elevate", return_value=77) as elevate,
             patch.multiple(
                 gpu_cli, **{name: unittest.mock.DEFAULT for name in self.ACTIONS}
             ) as actions,
@@ -438,7 +438,7 @@ class TestPrivilegedEntry(unittest.TestCase):
                         code, called, elevated = self._run(
                             True, gpu_action=action, **extra, **target
                         )
-                        self.assertEqual(code, gpu_cli.EXIT_USAGE)
+                        self.assertEqual(code, term.EXIT_USAGE)
                         self.assertEqual(called, [])
                         self.assertFalse(elevated)
 
@@ -446,7 +446,7 @@ class TestPrivilegedEntry(unittest.TestCase):
         for action in ("boot", "display-check", "display-failed"):
             with self.subTest(action=action):
                 code, called, elevated = self._run(False, gpu_action=action)
-                self.assertEqual(code, gpu_cli.EXIT_NOT_ROOT)
+                self.assertEqual(code, term.EXIT_NOT_ROOT)
                 self.assertEqual(called, [])
                 self.assertFalse(elevated)
 
@@ -473,7 +473,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli, "_enable_services"),
             patch.object(gpu_cli, "_verify_nvidia") as verify,
             patch.object(
-                gpu_cli, "_run", side_effect=lambda c: commands.append(c) or True
+                term, "run_shown", side_effect=lambda c: commands.append(c) or True
             ),
         ):
             self.assertEqual(gpu_cli._configure(load=False), 0)
@@ -493,12 +493,12 @@ class TestPamacSteps(unittest.TestCase):
                     return_value=installed_list({"nvidia-utils"}),
                 ),
                 patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-                patch.object(gpu_cli, "_run", return_value=True) as run,
-                patch.object(gpu_cli.kernel_cli, "run_pamac") as pamac,
+                patch.object(term, "run_shown", return_value=True) as run,
+                patch.object(pamac, "run") as pamac_run,
                 patch.object(gpu_cli, "_configure", return_value=0),
             ):
                 self.assertEqual(gpu_cli._remove(), 0)
-        pamac.assert_not_called()
+        pamac_run.assert_not_called()
         self.assertEqual(run.call_args.args[0][:3], ["pacman", "-Rn", "--noconfirm"])
 
     def test_free_install_loads_no_nvidia_module(self):
@@ -513,8 +513,8 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
-            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+            patch.object(pamac, "run", return_value=0),
+            patch.object(privileged, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=True, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
@@ -528,12 +528,12 @@ class TestPamacSteps(unittest.TestCase):
                 return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
-            patch.object(gpu_cli.kernel_cli, "run_pamac") as pamac,
-            patch.object(gpu_cli.kernel_cli, "elevate") as elevate,
+            patch.object(pamac, "run") as pamac_run,
+            patch.object(privileged, "elevate") as elevate,
         ):
             args = argparse.Namespace(free=True, nvidia_branch=None)
-            self.assertEqual(gpu_cli._install_with_pamac(args), gpu_cli.EXIT_USAGE)
-        pamac.assert_not_called()
+            self.assertEqual(gpu_cli._install_with_pamac(args), term.EXIT_USAGE)
+        pamac_run.assert_not_called()
         elevate.assert_not_called()
 
     def test_configure_without_branch_loads_no_nvidia(self):
@@ -575,7 +575,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli, "_clear_persisted_fallback", return_value=False),
             patch.object(gpu_cli, "_enable_services"),
         ):
-            self.assertEqual(gpu_cli._configure(load=False), gpu_cli.EXIT_FAILED)
+            self.assertEqual(gpu_cli._configure(load=False), term.EXIT_FAILED)
 
     def test_configure_reports_failed_rebuild(self):
         # The old initramfs still blacklists or loads what was cleared.
@@ -595,7 +595,7 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli, "_clean_up_nvidia", return_value=False),
             patch.object(gpu_cli, "_enable_services"),
         ):
-            self.assertEqual(gpu_cli._configure(load=False), gpu_cli.EXIT_FAILED)
+            self.assertEqual(gpu_cli._configure(load=False), term.EXIT_FAILED)
 
     def test_configure_without_the_card_changes_nothing(self):
         with (
@@ -614,7 +614,13 @@ class TestPamacSteps(unittest.TestCase):
 
     def test_hook_leaves_our_own_switch_alone(self):
         # The pacman transactions of a switch carry the variable to the hook.
-        self.assertEqual(gpu_cli._env()[gpu_cli.SETUP_FOLLOWS], "1")
+        with (
+            patch.object(term, "show"),
+            patch.object(term.subprocess, "run") as transaction,
+        ):
+            gpu_cli._run_pacman(["pacman", "-Rn", "nvidia-utils"])
+        environment = transaction.call_args.kwargs["env"]
+        self.assertEqual(environment[gpu_cli.SETUP_FOLLOWS], "1")
         args = argparse.Namespace(
             gpu_action="configure", no_load=True, root=None, pmconfig=None
         )
@@ -679,9 +685,9 @@ class TestPamacSteps(unittest.TestCase):
             core = Path(gpu_cli.__file__).resolve().parent.parent
             code = (
                 "import sys; sys.path.insert(0, sys.argv[1]);"
-                "from core import kernel_cli; kernel_cli.PAMAC = sys.argv[2];"
-                "kernel_cli.is_root = lambda: False;"
-                "sys.exit(kernel_cli.run_pamac([]))"
+                "from core import pamac; pamac.PAMAC = sys.argv[2];"
+                "pamac.refuse_root = lambda: None;"
+                "sys.exit(pamac.run([]))"
             )
             child = subprocess.Popen(
                 [sys.executable, "-c", code, str(core), str(stub)],
@@ -722,8 +728,8 @@ class TestPamacSteps(unittest.TestCase):
                     gpu_cli, "_module_exists", side_effect=present.__contains__
                 ),
                 patch.object(
-                    gpu_cli,
-                    "_run",
+                    term,
+                    "run_shown",
                     side_effect=lambda c, out=commands: out.append(c) or True,
                 ),
             ):
@@ -765,8 +771,8 @@ class TestPamacSteps(unittest.TestCase):
                     gpu_cli, "_module_exists", side_effect=present.__contains__
                 ),
                 patch.object(
-                    gpu_cli,
-                    "_run",
+                    term,
+                    "run_shown",
                     side_effect=lambda c, out=commands: out.append(c) or True,
                 ),
             ):
@@ -790,8 +796,8 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
             patch.object(gpu_cli, "cmdline_args", return_value=["driver=free"]),
-            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
-            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+            patch.object(pamac, "run", return_value=0),
+            patch.object(privileged, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=False, from_cmdline=True, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
@@ -809,8 +815,8 @@ class TestPamacSteps(unittest.TestCase):
             patch.object(gpu_cli.gpu, "installed_kernels", return_value=[]),
             patch.object(gpu_cli, "_build_plan", return_value=plan),
             patch.object(gpu_cli, "_describe_plan"),
-            patch.object(gpu_cli.kernel_cli, "run_pamac", return_value=0),
-            patch.object(gpu_cli.kernel_cli, "elevate", return_value=0) as elevate,
+            patch.object(pamac, "run", return_value=0),
+            patch.object(privileged, "elevate", return_value=0) as elevate,
         ):
             args = argparse.Namespace(free=False, nvidia_branch=None)
             self.assertEqual(gpu_cli._install_with_pamac(args), 0)
@@ -836,8 +842,8 @@ class TestPamacSteps(unittest.TestCase):
                     "clear_mode",
                     return_value=gpu_mode.ModeChange("none"),
                 ),
-                patch.object(gpu_cli, "_run", return_value=False),
-                patch.object(gpu_cli, "_error") as error,
+                patch.object(term, "run_shown", return_value=False),
+                patch.object(term, "show_error") as error,
             ):
                 self.assertFalse(gpu_cli._clear_persisted_fallback(Path("/")))
                 self.assertFalse(gpu_cli._clean_up_nvidia(Path("/"), {"mesa"}))
@@ -854,7 +860,7 @@ class TestPamacSteps(unittest.TestCase):
                 patch.object(gpu_cli.gpu_fallback, "clear_persisted", return_value=[]),
                 patch.object(gpu_cli, "LIVE_MARKER", root / "none"),
                 patch.object(gpu_cli.gpu, "INITRAMFS_REBUILD_OWED", owed),
-                patch.object(gpu_cli, "_run", return_value=True) as run,
+                patch.object(term, "run_shown", return_value=True) as run,
             ):
                 self.assertTrue(gpu_cli._clear_persisted_fallback(Path("/")))
                 run.assert_called_once_with(["mkinitcpio", "-P"])
@@ -947,7 +953,7 @@ class TestStatusFallback(unittest.TestCase):
             "nvidia_driver": "580xx",
         }
         for in_use, shown in ((True, False), (False, True)):
-            with patch.object(gpu_cli, "_note") as note:
+            with patch.object(term, "show_note") as note:
                 gpu_cli._show_status({**info, "nvidia_in_use": in_use})
             warned = any(
                 "no login screen appeared" in str(c) for c in note.call_args_list

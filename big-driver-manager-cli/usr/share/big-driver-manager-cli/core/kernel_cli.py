@@ -16,29 +16,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import platform
-import signal
-import subprocess
 import sys
 
-from core import gpu, pacman, term
+from core import gpu, pacman, pamac, privileged, term
 from core.i18n import _
 from core.kernel_manager import KernelInfo, KernelManager
 from core.privileged import (
-    CLI_BIN,
-    PAMAC,
-    PKEXEC,
     PrivilegedRequestError,
-    is_root,
     validate_packages,
 )
-from core.subprocess_env import CommandError
-
-EXIT_OK = 0
-EXIT_FAILED = 1
-EXIT_USAGE = 2
-EXIT_NOT_ROOT = 77
 
 
 def add_parser(verbs: argparse._SubParsersAction) -> None:
@@ -104,9 +91,9 @@ def from_mhwd_kernel(argv: list[str]) -> list[str]:
         return ["kernel", "list", "--installed", *rest]
     if first in ("-i", "--install"):
         if "rmc" in rest:
-            print(
+            term.show(
                 term.warn(_("'rmc' is ignored: the running kernel is never removed.")),
-                file=sys.stderr,
+                sys.stderr,
             )
         return ["kernel", "install", *(a for a in rest if a != "rmc")]
     if first in ("-r", "--remove"):
@@ -117,96 +104,9 @@ def from_mhwd_kernel(argv: list[str]) -> list[str]:
 # --------------------------------------------------------------------------
 
 
-def print_error(text: str) -> None:
-    print(term.fail(text), file=sys.stderr, flush=True)
-
-
-def elevate(argv: list[str]) -> int:
-    """Run the same request as root through pkexec: polkit asks for the
-    password in the terminal. Without a terminal there is nobody to ask."""
-    if not sys.stdin.isatty():
-        print_error(_("This needs administrator rights: run it with sudo or pkexec."))
-        return EXIT_NOT_ROOT
-    color = "always" if term.enabled() else "never"
-    print(term.step(_("Administrator rights are needed; asking for the password...")))
-    sys.stdout.flush()
-    try:
-        os.execvp(PKEXEC, [PKEXEC, CLI_BIN, f"--color={color}", *argv])
-    except OSError as error:
-        print_error(str(error))
-    return EXIT_NOT_ROOT
-
-
-def confirm(question: str, default: bool, args: argparse.Namespace) -> bool:
-    if args.yes:
-        return True
-    if not sys.stdin.isatty():
-        print_error(_("There is no terminal to confirm in: add --yes."))
-        return False
-    choices = _("[Y/n]") if default else _("[y/N]")
-    prompt = f"{term.style('?', 'bold', 'magenta')} {term.bold(question)} {choices} "
-    try:
-        answer = input(prompt).strip().lower()
-    except (EOFError, KeyboardInterrupt):
-        print()
-        return False
-    if not answer:
-        return default
-    # Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-    # letter is compared. English "y" is always accepted too.
-    return answer[0] in {"y", _("y")[:1].lower()}
-
-
-def refuse_root() -> None:
-    """Pamac never runs as root: root came through sudo or a kept polkit
-    authorization, and Pamac would take its answers from whoever started the
-    request."""
-    if is_root():
-        raise PrivilegedRequestError(
-            _(
-                "Pamac runs as your own user: run this without sudo or pkexec, and "
-                "Pamac asks for the password itself."
-            )
-        )
-
-
-def run_pamac(arguments: list[str]) -> int:
-    """pamac as the calling user, in the terminal: it shows the transaction
-    and asks its own questions there."""
-    refuse_root()
-    cmd = [PAMAC, *arguments]
-    print(term.dim("$ " + " ".join(cmd)), flush=True)
-    # Ctrl+C reaches Pamac too, which cancels or finishes and says so: this
-    # side waits for it rather than killing it. A Python handler, unlike
-    # SIG_IGN, is reset to the default in Pamac across exec.
-    previous = signal.signal(signal.SIGINT, lambda *_: None)
-    try:
-        with subprocess.Popen(cmd) as process:
-            return process.wait()
-    except OSError as error:
-        print_error(str(error))
-        return EXIT_FAILED
-    finally:
-        signal.signal(signal.SIGINT, previous)
-
-
 # --------------------------------------------------------------------------
 # list / obsolete
 # --------------------------------------------------------------------------
-
-
-def pamac_failed(before: dict[str, str], unchanged: str) -> None:
-    """Pamac also fails when a package's own script or a hook does, with the
-    packages already changed: only an untouched system says *unchanged*."""
-    try:
-        changed = pacman.installed_versions() != before
-    except CommandError as error:
-        print_error(str(error))
-        changed = False
-    if changed:
-        print_error(_("Pamac installed or removed packages, but a later step failed."))
-    else:
-        print_error(unchanged)
 
 
 def kernel_tags(kernel: KernelInfo, running: str) -> list[str]:
@@ -317,7 +217,7 @@ def collect_kernels(
 
 def _print_repository_errors(manager: KernelManager) -> None:
     for error in manager.repository_errors:
-        print_error(f"{_('Repository')}: {error}")
+        term.show_error(f"{_('Repository')}: {error}")
 
 
 def _list(args: argparse.Namespace) -> int:
@@ -326,7 +226,7 @@ def _list(args: argparse.Namespace) -> int:
     _print_repository_errors(manager)
 
     if args.json:
-        print(
+        term.show(
             json.dumps(
                 {
                     "running": platform.release(),
@@ -336,38 +236,38 @@ def _list(args: argparse.Namespace) -> int:
                 indent=2,
             )
         )
-        return EXIT_OK
+        return term.EXIT_OK
 
     title = _("Installed kernels") if args.installed else _("Kernels")
-    print(term.heading(title))
+    term.show(term.heading(title))
     if kernels:
-        print(term.table(kernel_rows(kernels, running)))
+        term.show(term.table(kernel_rows(kernels, running)))
     else:
-        print("  " + term.dim(_("No kernels found.")))
-    print()
-    print(
+        term.show("  " + term.dim(_("No kernels found.")))
+    term.show()
+    term.show(
         term.label(_("Running"), f"{term.bold(running or '?')} ({platform.release()})")
     )
     if not args.installed:
         legend = f"{term.bullet_on()} {_('installed')}   {term.bullet_off()} {_('available')}"
-        print(term.label(_("Legend"), legend))
+        term.show(term.label(_("Legend"), legend))
     if obsolete:
-        print()
+        term.show()
         names = ", ".join(term.bold(k["name"]) for k in obsolete)
-        print(term.warn(_("No longer in the repositories: {}").format(names)))
-        print("  " + term.dim(_("They receive no updates; remove them with:")))
+        term.show(term.warn(_("No longer in the repositories: {}").format(names)))
+        term.show("  " + term.dim(_("They receive no updates; remove them with:")))
         for kernel in obsolete:
-            print(
+            term.show(
                 "    "
                 + term.style(f"big-drivers kernel remove {kernel['name']}", "cyan")
             )
     if not args.installed:
-        print()
-        print(
+        term.show()
+        term.show(
             term.dim(_("Install one with: "))
             + term.style("big-drivers kernel install " + _("KERNEL"), "cyan")
         )
-    return EXIT_OK
+    return term.EXIT_OK
 
 
 def _obsolete(args: argparse.Namespace) -> int:
@@ -376,26 +276,26 @@ def _obsolete(args: argparse.Namespace) -> int:
     if any(k.get("source") == "unknown" for k in kernels):
         # "None is obsolete" would be a guess.
         _print_repository_errors(manager)
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if args.json:
-        print(json.dumps(_json_kernels(obsolete, running), indent=2))
-        return EXIT_OK
+        term.show(json.dumps(_json_kernels(obsolete, running), indent=2))
+        return term.EXIT_OK
     if not obsolete:
-        print(
+        term.show(
             term.ok(
                 _("No obsolete kernels: every installed kernel is in the repositories.")
             )
         )
-        return EXIT_OK
-    print(term.heading(_("Kernels that left the repositories")))
-    print(term.table(kernel_rows(obsolete, running)[1:]))
-    print()
-    print("  " + term.dim(_("They receive no updates; remove them with:")))
+        return term.EXIT_OK
+    term.show(term.heading(_("Kernels that left the repositories")))
+    term.show(term.table(kernel_rows(obsolete, running)[1:]))
+    term.show()
+    term.show("  " + term.dim(_("They receive no updates; remove them with:")))
     for kernel in obsolete:
-        print(
+        term.show(
             "    " + term.style(f"big-drivers kernel remove {kernel['name']}", "cyan")
         )
-    return EXIT_OK
+    return term.EXIT_OK
 
 
 # --------------------------------------------------------------------------
@@ -412,22 +312,22 @@ def package_role(package: str, kernel: str) -> str:
 
 
 def _summary(title: str, kernel: KernelInfo, packages: list[str], running: str) -> None:
-    print(term.heading(title))
-    print(term.label(_("Kernel"), term.style(kernel["name"], "bold", "cyan")))
+    term.show(term.heading(title))
+    term.show(term.label(_("Kernel"), term.style(kernel["name"], "bold", "cyan")))
     if kernel.get("version"):
-        print(term.label(_("Version"), kernel["version"]))
+        term.show(term.label(_("Version"), kernel["version"]))
     if kernel.get("repository"):
-        print(term.label(_("Repository"), kernel["repository"]))
+        term.show(term.label(_("Repository"), kernel["repository"]))
     if running:
-        print(term.label(_("Running"), running))
-    print()
-    print("  " + term.bold(_("Packages:")))
+        term.show(term.label(_("Running"), running))
+    term.show()
+    term.show("  " + term.bold(_("Packages:")))
     rows = [
         [term.bullet_on(), term.bold(p), term.dim(package_role(p, kernel["name"]))]
         for p in packages
     ]
-    print(term.table(rows, indent=4))
-    print()
+    term.show(term.table(rows, indent=4))
+    term.show()
 
 
 def _install(args: argparse.Namespace) -> int:
@@ -435,12 +335,11 @@ def _install(args: argparse.Namespace) -> int:
     try:
         validate_packages([name])
     except PrivilegedRequestError as error:
-        print_error(str(error))
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     manager = KernelManager()
-    print(
+    term.show(
         term.step(_("Looking for {} in the repositories...").format(term.bold(name))),
-        flush=True,
     )
     available = {
         k["name"]: k for k in manager.get_available_kernels() if k.get("repository")
@@ -451,63 +350,63 @@ def _install(args: argparse.Namespace) -> int:
         kernel = {"name": name}
     if kernel is None and manager.repository_errors:
         _print_repository_errors(manager)
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     if kernel is None:
-        print_error(
+        term.show_error(
             _("{} is not a kernel in the configured repositories.").format(name)
         )
-        print(
+        term.show(
             "  "
             + term.dim(_("See the kernels you can install with: "))
             + term.style("big-drivers kernel list", "cyan")
         )
-        return EXIT_FAILED
+        return term.EXIT_FAILED
 
     plan = manager.plan_kernel_install(name)
     if not plan.allowed:
-        print_error(_("{} cannot be installed now.").format(name))
+        term.show_error(_("{} cannot be installed now.").format(name))
         for line in plan.blocked_reason.splitlines():
-            print("  " + line)
-        return EXIT_FAILED
+            term.show("  " + line)
+        return term.EXIT_FAILED
 
     installed = pacman.installed_versions()
     packages = [p for p in dict.fromkeys(plan.packages) if p not in installed]
     if not packages and plan.warning:
-        print(term.warn(plan.warning))
-        return EXIT_OK
+        term.show(term.warn(plan.warning))
+        return term.EXIT_OK
     if not packages:
-        print(
+        term.show(
             term.ok(
                 _("{} is already installed, with all its modules.").format(
                     term.bold(name)
                 )
             )
         )
-        return EXIT_OK
+        return term.EXIT_OK
 
     running = manager.get_running_kernel_package()
     _summary(_("Install a kernel"), kernel, packages, running)
     if plan.warning:
-        print(term.warn(plan.warning))
-        print()
-    refuse_root()
-    if not confirm(_("Install these packages?"), True, args):
-        print(term.info(_("Nothing was changed.")))
-        return EXIT_FAILED
+        term.show(term.warn(plan.warning))
+        term.show()
+    privileged.refuse_root()
+    if not term.confirm(_("Install these packages?"), True, args):
+        term.show(term.info(_("Nothing was changed.")))
+        return term.EXIT_FAILED
 
-    code = run_pamac(["install", *packages])
-    print()
+    code = pamac.run(["install", *packages])
+    term.show()
     if code != 0:
-        pamac_failed(
+        pamac.report_failure(
             installed,
             _("Installing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             ),
         )
-        return EXIT_FAILED
-    print(term.ok(_("{} installed.").format(term.style(name, "bold", "green"))))
-    print("  " + _("Restart to use it; the other kernels stay in the boot menu."))
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show(term.ok(_("{} installed.").format(term.style(name, "bold", "green"))))
+    term.show("  " + _("Restart to use it; the other kernels stay in the boot menu."))
+    return term.EXIT_OK
 
 
 def _remove(args: argparse.Namespace) -> int:
@@ -515,58 +414,58 @@ def _remove(args: argparse.Namespace) -> int:
     try:
         validate_packages([name])
     except PrivilegedRequestError as error:
-        print_error(str(error))
-        return EXIT_USAGE
+        term.show_error(str(error))
+        return term.EXIT_USAGE
     manager = KernelManager()
     installed = {k["name"]: k for k in manager.get_installed_kernels()}
     kernel = installed.get(name)
     if kernel is None:
-        print_error(_("{} is not installed.").format(name))
-        return EXIT_FAILED
+        term.show_error(_("{} is not installed.").format(name))
+        return term.EXIT_FAILED
     if kernel.get("source") == "manual":
-        print_error(
+        term.show_error(
             _("{} was installed without a package; remove its files by hand.").format(
                 name
             )
         )
-        return EXIT_FAILED
+        return term.EXIT_FAILED
     running = manager.get_running_kernel_package()
     packages = list(dict.fromkeys([name, *manager.installed_modules(name)]))
     # By the package that owns the running image as well as by name: the
     # running kernel is never removed, as mhwd-kernel does.
     in_use = manager.running_kernel_in(packages)
     if in_use:
-        print_error(in_use.refusal)
-        return EXIT_FAILED
+        term.show_error(in_use.refusal)
+        return term.EXIT_FAILED
     others = [
         k
         for k in installed.values()
         if k["name"] != name and k.get("source") != "manual"
     ]
     if not others:
-        print_error(_("{} is the only installed kernel.").format(name))
-        return EXIT_FAILED
+        term.show_error(_("{} is the only installed kernel.").format(name))
+        return term.EXIT_FAILED
 
     _summary(_("Remove a kernel"), kernel, packages, running)
-    refuse_root()
-    if not confirm(_("Remove these packages?"), False, args):
-        print(term.info(_("Nothing was changed.")))
-        return EXIT_FAILED
+    privileged.refuse_root()
+    if not term.confirm(_("Remove these packages?"), False, args):
+        term.show(term.info(_("Nothing was changed.")))
+        return term.EXIT_FAILED
 
     # A kernel installed as a dependency of a module would go as an orphan.
     before = pacman.installed_versions()
-    code = run_pamac(["remove", "--no-orphans", *packages])
-    print()
+    code = pamac.run(["remove", "--no-orphans", *packages])
+    term.show()
     if code != 0:
-        pamac_failed(
+        pamac.report_failure(
             before,
             _("Removing {name} failed (Pamac exit code {code}).").format(
                 name=name, code=code
             ),
         )
-        return EXIT_FAILED
-    print(term.ok(_("{} removed.").format(term.bold(name))))
-    return EXIT_OK
+        return term.EXIT_FAILED
+    term.show(term.ok(_("{} removed.").format(term.bold(name))))
+    return term.EXIT_OK
 
 
 def run(args: argparse.Namespace) -> int:
@@ -581,4 +480,4 @@ def run(args: argparse.Namespace) -> int:
         return _install(args)
     if action == "remove":
         return _remove(args)
-    return EXIT_USAGE
+    return term.EXIT_USAGE
