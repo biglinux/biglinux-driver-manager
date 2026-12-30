@@ -10,6 +10,13 @@ Target = nvidia-utils
 Target = nvidia-580xx-utils
 Target = nvidia-470xx-utils
 
+# mhwd set this one up and never undoes it when pacman removes it (Manjaro
+# replaces it with nvidia-eol): its blacklist would keep nouveau from loading.
+[Trigger]
+Type = Package
+Operation = Remove
+Target = nvidia-390xx-utils
+
 [Action]
 Description = Matching the NVIDIA driver settings to its packages...
 When = PostTransaction
