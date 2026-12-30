@@ -196,4 +196,7 @@ class BasePage(PackageOperations, Gtk.Box):
                 return
             GLib.idle_add(finish, on_plan, result)
 
-        threading.Thread(target=work, daemon=True).start()
+        try:
+            threading.Thread(target=work, daemon=True).start()
+        except RuntimeError as error:  # the system has no thread to give
+            finish(on_error, error)
