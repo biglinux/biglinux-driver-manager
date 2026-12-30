@@ -227,12 +227,12 @@ def branch_packages(
     if branch.open_dkms:
         names.add(branch.open_dkms)
     modules = [branch.module] + ([branch.open_module] if branch.open_module else [])
+    names |= {f"{kernel}-{module}" for kernel in kernels for module in modules}
     # The kernel metapackages' module metapackages depend on the module: they
     # go with it.
-    owners = list(kernels) + list(kernel_packages.KERNEL_METAPACKAGES)
     names |= {
-        kernel_packages.module_package(owner, module)
-        for owner in owners
+        kernel_packages.module_metapackage(meta, module)
+        for meta in kernel_packages.KERNEL_METAPACKAGES
         for module in modules
     }
     return sorted(names.intersection(installed))
