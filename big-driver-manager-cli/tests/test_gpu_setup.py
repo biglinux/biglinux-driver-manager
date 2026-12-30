@@ -746,6 +746,7 @@ class TestBoot(unittest.TestCase):
                 ) as asked,
                 patch.object(gpu_mode, "read_mode", return_value=mode),
                 patch.object(gpu_mode, "is_complete", return_value=complete),
+                patch.object(gpu_fallback, "verify_nvidia"),
                 patch.object(gpu_fallback, "hide_unused_nvidia_vulkan"),
                 patch.object(gpu_setup, "apply_mode", return_value=0) as apply_mode,
             ):

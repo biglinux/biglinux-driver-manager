@@ -192,6 +192,8 @@ class TestGraphicsHooks(unittest.TestCase):
     def test_driver_changes_set_up_the_files(self):
         hook = (HOOKS / "big-driver-manager-nvidia.hook").read_text()
         for line in (
+            "Type = Package",
+            "Operation = Install",
             "When = PostTransaction",
             "Exec = /usr/bin/big-driver-manager-cli gpu configure --no-load",
         ):
@@ -204,10 +206,13 @@ class TestGraphicsHooks(unittest.TestCase):
 
     def test_guest_tools_enable_their_services(self):
         hook = (HOOKS / "big-driver-manager-guest-tools.hook").read_text()
-        self.assertIn("When = PostTransaction", hook)
-        self.assertIn(
-            "Exec = /usr/bin/big-driver-manager-cli gpu configure --guest-tools", hook
-        )
+        for line in (
+            "Type = Package",
+            "Operation = Install",
+            "When = PostTransaction",
+            "Exec = /usr/bin/big-driver-manager-cli gpu configure --guest-tools",
+        ):
+            self.assertIn(line, hook)
         # An upgrade must not enable what an administrator disabled.
         self.assertNotIn("Operation = Upgrade", hook)
         # The X driver is the one guest package without a service.

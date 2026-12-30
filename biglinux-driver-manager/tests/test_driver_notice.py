@@ -174,12 +174,19 @@ class TestScript(unittest.TestCase):
 
     def test_nothing_to_tell_loads_no_toolkit(self):
         """It runs at each login and for each listed device plugged in."""
-        program = Path(self.module.__file__)
-        script = (
-            "import runpy, sys\n"
-            f"sys.path.insert(0, {str(program.parent)!r})\n"
-            f"runpy.run_path({str(program)!r})\n"
-            "sys.exit('gi' in sys.modules)"
+        script = """
+import runpy, sys
+from pathlib import Path
+program = Path(sys.argv.pop())
+sys.path.insert(0, str(program.parent))
+import core_path
+from core import devices, pacman
+devices.scan_devices, devices.missing_firmware = list, set
+pacman.installed_versions = dict
+runpy.run_path(str(program), run_name="__main__")
+sys.exit("gi" in sys.modules)
+"""
+        result = subprocess.run(
+            ["python", "-B", "-c", script, self.module.__file__], check=False
         )
-        result = subprocess.run(["python", "-B", "-c", script], check=False)
         self.assertEqual(result.returncode, 0)
