@@ -150,45 +150,20 @@ class TestInstallWithPacman(unittest.TestCase):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
         )
-        for root, expected in ((None, True), (Path("/mnt"), False)):
-            args = argparse.Namespace(root=root, pmconfig=None, no_load=False)
-            with (
-                patch.object(gpu_install, "plan_from_options", return_value=plan),
-                patch.object(target_root, "refusal", return_value=None),
-                patch.object(
-                    pacman,
-                    "installed_versions",
-                    return_value=installed_list({"mesa"}),
-                ),
-                patch.object(kernel_packages, "installed_kernels", return_value=[]),
-                patch.object(system_files, "write_files", return_value=[]),
-                patch.object(subprocess, "run") as run,
-            ):
-                run.return_value.returncode = 0
-                self.assertEqual(gpu_install.install_with_pacman(args), 0)
-            commands = [c.args[0] for c in run.call_args_list]
-            with self.subTest(root=root):
-                self.assertEqual(["modprobe", "nvidia_drm"] in commands, expected)
+        for running in (True, False):
+            code, commands, _, _ = self._install(plan, [0, 0, 0], running)
+            with self.subTest(running=running):
+                self.assertEqual(code, 0)
+                self.assertEqual(["modprobe", "nvidia_drm"] in commands, running)
 
     def test_unloaded_driver_still_succeeds(self):
         plan = gpu_plan.GpuPlan(
             install=["nvidia-utils"], load=[["modprobe", "nvidia_drm"]]
         )
-        args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
-        with (
-            patch.object(gpu_install, "plan_from_options", return_value=plan),
-            patch.object(
-                pacman,
-                "installed_versions",
-                return_value=installed_list({"mesa"}),
-            ),
-            patch.object(kernel_packages, "installed_kernels", return_value=[]),
-            patch.object(system_files, "write_files", return_value=[]),
-            patch.object(running_system, "in_chroot", return_value=True),
-            patch.object(subprocess, "run") as run,
-        ):
-            run.side_effect = [type("R", (), {"returncode": c})() for c in (0, 0, 1)]
-            self.assertEqual(gpu_install.install_with_pacman(args), 0)
+        # download, install, modprobe (fails)
+        code, commands, _, _ = self._install(plan, [0, 0, 1])
+        self.assertEqual(code, 0)
+        self.assertEqual(commands[-1], ["modprobe", "nvidia_drm"])
 
     def test_failed_pacman_stops_before_files(self):
         plan = gpu_plan.GpuPlan(
@@ -212,7 +187,7 @@ class TestInstallWithPacman(unittest.TestCase):
                 )
             self.assertFalse((Path(t) / gpu_plan.NVIDIA_MODULES_LOAD).exists())
 
-    def _install(self, plan, results, running=True):
+    def _install(self, plan, results, running=True, integrated=False):
         args = argparse.Namespace(
             root=None if running else Path("/mnt"), pmconfig=None, no_load=False
         )
@@ -229,7 +204,7 @@ class TestInstallWithPacman(unittest.TestCase):
             ),
             patch.object(system_files, "write_files", return_value=[]),
             patch.object(gpu_fallback, "let_nvidia_try_again"),
-            patch.object(gpu_setup, "_integrated_mode", return_value=False),
+            patch.object(gpu_setup, "_integrated_mode", return_value=integrated),
             patch.object(gpu_fallback, "verify_nvidia") as verify,
             patch.object(gpu_install, "_fall_back_if_driverless") as fall_back,
             patch.object(gpu_setup, "_module_exists", return_value=True),
@@ -269,27 +244,10 @@ class TestInstallWithPacman(unittest.TestCase):
             install=["nvidia-utils"],
             load=[["modprobe", "nvidia_drm"]],
         )
-        with patch.object(gpu_setup, "_integrated_mode", return_value=True):
-            args = argparse.Namespace(root=None, pmconfig=None, no_load=False)
-            with (
-                patch.object(gpu_install, "plan_from_options", return_value=plan),
-                patch.object(
-                    pacman,
-                    "installed_versions",
-                    return_value=installed_list({"mesa"}),
-                ),
-                patch.object(kernel_packages, "installed_kernels", return_value=[]),
-                patch.object(system_files, "write_files", return_value=[]),
-                patch.object(gpu_fallback, "let_nvidia_try_again"),
-                patch.object(gpu_fallback, "verify_nvidia") as verify,
-                patch.object(subprocess, "run") as run,
-            ):
-                run.return_value.returncode = 0
-                gpu_install.install_with_pacman(args)
+        code, commands, verify, _ = self._install(plan, [0, 0], integrated=True)
+        self.assertEqual(code, 0)
         verify.assert_not_called()
-        self.assertNotIn(
-            ["modprobe", "nvidia_drm"], [c.args[0] for c in run.call_args_list]
-        )
+        self.assertNotIn(["modprobe", "nvidia_drm"], commands)
 
     def test_failed_live_install_falls_back(self):
         plan = gpu_plan.GpuPlan(

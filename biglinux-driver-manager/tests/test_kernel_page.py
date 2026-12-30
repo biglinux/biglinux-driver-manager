@@ -17,6 +17,7 @@ from screen import (
     shown,
     texts,
     until,
+    until_idle,
 )
 from ui import kernel_page
 from ui.kernel_types import kernel_kinds, version_order
@@ -313,7 +314,7 @@ class TestPlanning(KernelTest):
         progress = self.win.progress_dialog
         progress.show_progress("Removing linux61")
         self.planned.set()
-        until(lambda: self.plans)
+        until_idle()
         self.assertIs(self.dialog(), progress)
         progress.show_success("linux61 was removed.")
         self.answer("Close")

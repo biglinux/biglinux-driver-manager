@@ -134,8 +134,8 @@ There pacman runs as root, without questions, since nobody can answer Pamac:
 refused unless root alone can change the path, with no symbolic link in it.
 `--pmconfig` takes only `/opt/mhwd/pacman-mhwd.conf`.
 
-In a chroot that is not opened from live media, such as an image build, `gpu configure`
-changes nothing: the cards it would see are the build machine's.
+In a chroot that is not opened from live media, such as an image build, the hooks that
+run `gpu configure` change nothing: the cards they would see are the build machine's.
 
 ## Beside mhwd
 
