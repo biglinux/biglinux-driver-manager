@@ -131,7 +131,7 @@ def _kernel_module_packages(
         else:
             missing.append(kernel)
     for meta in kernel_packages.KERNEL_METAPACKAGES:
-        name = kernel_packages.module_package(meta, module)
+        name = kernel_packages.module_metapackage(meta, module)
         if name in packages:
             continue
         if meta in metas and name in repo:
