@@ -101,6 +101,7 @@ def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac_
     out, err = io.StringIO(), io.StringIO()
     with (
         patch.object(kernel_cli, "Kernels", return_value=manager),
+        patch.object(kernel_cli.lts_kernels, "refresh"),
         _planned(manager),
         patch.object(
             kernel_cli.pacman,
@@ -108,6 +109,7 @@ def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac_
             return_value=installed_list(installed),
         ),
         patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
+        patch.object(privileged, "is_root", return_value=False),
         patch.object(privileged, "elevate", return_value=0) as elevate,
         patch.object(kernel_cli.sys.stdin, "isatty", return_value=stdin_tty),
         redirect_stdout(out),
