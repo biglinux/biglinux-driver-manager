@@ -15,7 +15,7 @@ from core.driver_matching import Suggestion
 from gi.repository import Adw, Gio
 from screen import buttons, load_script, make_database, make_item, press, settle, texts
 from ui import driver_notice, launch
-from ui.state_file import add_ignored, read_ignored
+from ui.state_file import add_ignored, read_names
 
 ADAPTER = Suggestion(
     "0BDA:C811",
@@ -84,11 +84,11 @@ class TestWindow(unittest.TestCase):
 
     def test_checkbox_silences_the_devices(self):
         press(buttons(self.open(ADAPTER, FIRMWARE), "Close")[0])
-        self.assertEqual(read_ignored(self.ignored), [])
+        self.assertEqual(read_names(self.ignored), [])
         window = self.open(ADAPTER, FIRMWARE)
         window._ignore.set_active(True)
         press(buttons(window, "Close")[0])
-        self.assertEqual(read_ignored(self.ignored), ["0BDA:C811", "fw:b43-firmware"])
+        self.assertEqual(read_names(self.ignored), ["0BDA:C811", "fw:b43-firmware"])
 
 
 class TestScript(unittest.TestCase):
@@ -156,13 +156,21 @@ class TestScript(unittest.TestCase):
         self.assertFalse(self.shown_file.exists())
         self.assertEqual(self.offered(), ["brscan"])
 
-    def test_login_check_runs_once_an_hour(self):
-        self.assertTrue(self.offered("0bda:c811"))
+    def test_login_check_repeats_nothing_for_an_hour(self):
+        self.assertEqual(self.offered("04f9:0216"), ["brprint", "brscan"])
+        # The printer's notice silences only the printer.
+        self.assertEqual(self.offered(), ["rtl8821cu", "b43-firmware"])
         self.assertEqual(self.offered(), [])
         self.assertTrue(self.offered("0bda:c811"))
         long_ago = self.shown_file.stat().st_mtime - 3601
         os.utime(self.shown_file, (long_ago, long_ago))
-        self.assertTrue(self.offered())
+        self.assertEqual(len(self.offered()), 4)
+
+    def test_notice_shown_where_nothing_is_saved(self):
+        self.shown_file.parent.mkdir(mode=0o500)
+        with patch("sys.stderr") as journal:
+            self.assertTrue(self.offered())
+        self.assertIn("not saved", str(journal.write.call_args_list))
 
     def test_nothing_to_tell_loads_no_toolkit(self):
         """It runs at each login and for each listed device plugged in."""
