@@ -2,7 +2,11 @@
 or in the root of another system, and the person's settings and cache."""
 
 import os
+import threading
 from pathlib import Path
+
+# The staging file is named for the process: its threads take turns.
+_STAGING = threading.Lock()
 
 
 def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
@@ -19,8 +23,6 @@ def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
         except FileExistsError:
             continue  # another writer made it meanwhile, with its own mode
         os.chmod(directory, mode | 0o700 | (mode & 0o444) >> 2)
-    staged = target.with_name(f".{target.name}.{os.getpid()}")
-    staged.unlink(missing_ok=True)
     # A writer killed between write and replace left its staging file.
     prefix = f".{target.name}."
     for leftover in target.parent.iterdir():
@@ -37,17 +39,20 @@ def write_atomically(target: Path, content: str, mode: int = 0o644) -> None:
             continue  # another writer cleared it first
         if owned:
             leftover.unlink(missing_ok=True)
-    try:
-        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
-        # A person's file may not be UTF-8: read with surrogateescape, its bytes
-        # return as they were.
-        with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as staging:
-            os.fchmod(staging.fileno(), mode)  # whatever the umask
-            staging.write(content)
-        os.replace(staged, target)  # noqa: TID251 - the owner of the replaces
-    except OSError:
+    staged = target.with_name(f"{prefix}{os.getpid()}")
+    with _STAGING:
         staged.unlink(missing_ok=True)
-        raise
+        try:
+            fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+            # A person's file may not be UTF-8: read with surrogateescape, its
+            # bytes return as they were.
+            with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as file:
+                os.fchmod(file.fileno(), mode)  # whatever the umask
+                file.write(content)
+            os.replace(staged, target)  # noqa: TID251 - the owner of the replaces
+        except OSError:
+            staged.unlink(missing_ok=True)
+            raise
 
 
 def in_root(root: Path, relative: str, follow: bool = False) -> Path:
