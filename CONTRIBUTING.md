@@ -37,8 +37,10 @@ BDM_CLI_BIN="$PWD/big-driver-manager-cli/usr/bin/big-driver-manager-cli" \
     biglinux-driver-manager/usr/bin/big-driver-manager
 ```
 
-What runs as root is always the installed `/usr/bin/big-driver-manager-cli`. To test a
-change to it, build the package and install it in a virtual machine.
+With `BDM_CLI_BIN` set, what the window asks root to do also runs the command of the
+checkout. Without it, and always for the hooks and the boot services, that is the
+installed `/usr/bin/big-driver-manager-cli`: to test a change to those, build the package
+and install it in a virtual machine.
 
 The window appears in English until a catalog is compiled:
 
