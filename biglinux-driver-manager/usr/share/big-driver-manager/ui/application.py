@@ -27,17 +27,24 @@ from ui.window import MainWindow
 _logger = get_logger("Application")
 
 
+# Of the first window.
+_SETTINGS = {"window_width": 1280, "window_height": 720, "window_maximized": False}
+
+
 def _read_settings() -> dict:
+    """What the last window left, the first one's when the file holds anything
+    else."""
     try:
-        settings = json.loads(Path(SETTINGS_FILE).read_text(encoding="utf-8"))
+        text = Path(SETTINGS_FILE).read_text(encoding="utf-8")
+        settings = _SETTINGS | json.loads(text)
+        for name, first in _SETTINGS.items():
+            if type(settings[name]) is not type(first):
+                raise ValueError(f"{name} is {settings[name]!r}")
     except FileNotFoundError:
-        return {}
-    except (OSError, ValueError) as error:
+        return _SETTINGS
+    except (OSError, ValueError, TypeError) as error:
         _logger.error("Settings not read: %s", error)
-        return {}
-    if not isinstance(settings, dict):
-        _logger.error("Settings not read: %s holds no object", SETTINGS_FILE)
-        return {}
+        return _SETTINGS
     return settings
 
 
@@ -83,10 +90,8 @@ class Application(Adw.Application):
         if window is None:
             settings = _read_settings()
             window = MainWindow(application=self)
-            window.set_default_size(
-                settings.get("window_width", 1280), settings.get("window_height", 720)
-            )
-            if settings.get("window_maximized", False):
+            window.set_default_size(settings["window_width"], settings["window_height"])
+            if settings["window_maximized"]:
                 window.maximize()
             window.connect("close-request", self._on_window_close)
         window.present()

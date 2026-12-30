@@ -29,7 +29,7 @@ from ui.dialogs import present_message
 from ui.i18n import _
 from ui.launch import open_driver_manager, run_window
 from ui.progress_dialog import ProgressDialog
-from ui.state_file import add_ignored, read_ignored
+from ui.state_file import add_ignored, read_names
 from ui.widgets import SUGGESTED, clear_box, heading, note, padded_box, theme_icon
 
 # The problems not shown at login again; the home page still shows them.
@@ -327,7 +327,7 @@ def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1] not in video_diagnosis.PROBLEM_TEXT:
         sys.exit(f"Usage: {sys.argv[0]} PROBLEM")
     problem = sys.argv[1]
-    if problem in read_ignored(IGNORED_FILE):
+    if problem in read_names(IGNORED_FILE):
         return
     run_window(lambda app: VideoProblemWindow(app, problem))
 
