@@ -40,6 +40,14 @@ class TestOperation(unittest.TestCase):
         self.assertEqual(results[0][:2], (True, ""))
         self.assertIsNot(results[0][2], threading.current_thread())
 
+    def test_no_thread_ends_it_as_failed(self):
+        followed, work = Followed(), Mock()
+        no_thread = RuntimeError("can't start new thread")
+        with patch.object(threading.Thread, "start", side_effect=no_thread):
+            followed.operation.start(work)
+        self.assertEqual(followed.ended, [(False, "can't start new thread")])
+        work.assert_not_called()
+
     def test_an_error_ends_it_as_failed(self):
         for error, reason in (
             (OSError("disk error"), "OSError: disk error"),

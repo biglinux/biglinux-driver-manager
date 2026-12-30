@@ -240,6 +240,17 @@ class TestFocus(WindowTest):
             with self.subTest(moved=moved):
                 self.assertIs(self.win.get_focus(), wifi if moved else button)
 
+    def test_plan_without_a_thread_frees_the_button(self):
+        self.open("kernel", kernels=[make_kernel("linux612"), self.OFFERED])
+        button, page, errors = self.button("Install"), self.win._kernel, []
+        no_thread = RuntimeError("can't start new thread")
+        with patch.object(threading.Thread, "start", side_effect=no_thread):
+            page.plan_in_background(button, self.fail, self.fail, errors.append)
+        self.assertEqual(errors, [no_thread])
+        self.assertFalse(page.planning())
+        self.assertTrue(button.get_sensitive())
+        self.assertEqual(button.get_label(), "Install")
+
 
 class TestInstallRequest(WindowTest):
     """``--install PACKAGE``, sent by a notification."""
