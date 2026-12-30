@@ -7,7 +7,7 @@ import platform
 import subprocess
 from pathlib import Path
 
-from core import gpu_fallback, nvidia_modeset, pacman, safe_video
+from core import gpu_fallback, nvidia_branches, nvidia_modeset, pacman, safe_video
 from core.i18n import N_, _
 from core.kernel_packages import MODULES_DIR
 from core.pci import PciDevice, nvidia_gpus
@@ -92,10 +92,18 @@ def _screen_without_modeset(devices: list[PciDevice], cmdline: list[str]) -> boo
     return bool(value) and nvidia_modeset.is_false(value)
 
 
+def _driver_offered(devices: list[PciDevice]) -> bool:
+    """A branch this program installs drives the NVIDIA cards; True without
+    NVIDIA's table to tell."""
+    chips = nvidia_branches.load_supported_gpus()
+    return not chips or bool(nvidia_branches.choose_nvidia(devices, chips).branch)
+
+
 def video_problem(devices: list[PciDevice], cmdline: list[str]) -> str | None:
     """What is wrong with the video this boot, most specific first, or None:
 
-    nvidia-module-missing    no NVIDIA module for the running kernel
+    nvidia-module-missing    no NVIDIA module for the running kernel, on a card
+                             this program has a driver for
     nvidia-version-mismatch  the module and the userspace of other versions
     nvidia-firmware-missing  given up this boot, its GPU firmware files gone
     nvidia-failed            the NVIDIA driver given up this boot otherwise
@@ -114,7 +122,7 @@ def video_problem(devices: list[PciDevice], cmdline: list[str]) -> str | None:
     except (OSError, subprocess.TimeoutExpired):
         module = userspace = None  # modinfo could not tell: nothing to name
 
-    if nvidia_card and userspace:
+    if nvidia_card and userspace and (module or _driver_offered(devices)):
         if module is None:
             return "nvidia-module-missing"
         if module != userspace:

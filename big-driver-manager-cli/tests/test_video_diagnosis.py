@@ -8,9 +8,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from core import gpu_fallback, nvidia_modeset, safe_video, video_diagnosis
+from core import (
+    gpu_fallback,
+    nvidia_branches,
+    nvidia_modeset,
+    safe_video,
+    video_diagnosis,
+)
 from core.pci import PciDevice
-from gpu_fakes import VGA
+from gpu_fakes import CHIPS, FERMI, PASCAL, VGA
 
 
 class TestVideoProblem(unittest.TestCase):
@@ -40,6 +46,9 @@ class TestVideoProblem(unittest.TestCase):
         # devices, (module, userspace), fallback, safe video, firmware gone -> problem
         cases = (
             (nvidia, (None, "620.70.06"), True, False, False, "nvidia-module-missing"),
+            # The 390 driver's cards: only the newer ones have another branch.
+            ([FERMI], (None, "390.157"), True, False, False, None),
+            ([PASCAL], (None, "390.157"), True, False, False, "nvidia-module-missing"),
             (nvidia, mismatch, True, False, False, "nvidia-version-mismatch"),
             (nvidia, same, True, False, True, "nvidia-firmware-missing"),
             (nvidia, same, True, False, False, "nvidia-failed"),
@@ -62,6 +71,9 @@ class TestVideoProblem(unittest.TestCase):
                 # A modinfo that cannot tell names no problem with the module.
                 patch.object(
                     video_diagnosis, "nvidia_versions", side_effect=[versions]
+                ),
+                patch.object(
+                    nvidia_branches, "load_supported_gpus", return_value=CHIPS
                 ),
                 patch.object(
                     video_diagnosis, "nvidia_firmware_missing", return_value=firmware

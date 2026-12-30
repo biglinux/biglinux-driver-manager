@@ -273,6 +273,22 @@ def clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     return initramfs.rebuild(change.needs_initramfs or in_initramfs or bool(mhwd), root)
 
 
+def _replace_390xx(installed: Collection[str]) -> int:
+    """Give the card to nouveau when the running kernel has no 390xx module.
+    The 390xx userspace blacklists nouveau, so nothing else loads it."""
+    if _module_exists("nvidia"):
+        # Bumblebee leaves the card without a driver until a program needs it.
+        return term.EXIT_OK
+    root, status = Path("/"), term.EXIT_OK
+    try:
+        if mhwd_leftovers.clear_nvidia(root, installed):
+            initramfs.owe_rebuild()
+    except OSError as error:
+        status = _cut_short(error, root)
+    gpu_fallback.verify_nvidia("390xx")
+    return status
+
+
 def boot() -> int:
     """Before the display manager and user managers: keep hybrid machines
     in their mode."""
@@ -281,12 +297,13 @@ def boot() -> int:
     mode = gpu_mode.read_mode()
     undriven = mode != "integrated" and gpu_fallback.undriven_nvidia(devices)
     lacks_files = mode is not None and not gpu_mode.is_complete(mode)
-    status, branch, unread = term.EXIT_OK, None, None
+    status, installed, branch, unread = term.EXIT_OK, {}, None, None
     # Every login waits for this unit, so pacman is asked only when the driver
     # matters: an NVIDIA card without one, or a mode to finish.
     if undriven or lacks_files:
         try:
-            branch = nvidia_branches.installed_branch(pacman.installed_versions())
+            installed = pacman.installed_versions()
+            branch = nvidia_branches.installed_branch(installed)
         except CommandError as error:
             unread = error
     if undriven and branch:
@@ -295,15 +312,18 @@ def boot() -> int:
         # nobody drives.
         gpu_fallback.verify_nvidia(branch)
         devices = pci.scan_pci()
+    elif undriven and mhwd_leftovers.UTILS_390XX in installed:
+        status = _replace_390xx(installed)
+        devices = pci.scan_pci()
     if pci.is_hybrid(devices):
         requested = gpu_mode.requested_mode(running_system.cmdline_args())
         if requested and live:
-            status = apply_mode(requested, Path("/"), live)
+            status = apply_mode(requested, Path("/"), live) or status
         elif mode is None or (lacks_files and not unread):
             # The other modes need the driver. The unit's time limit would stop
             # mkinitcpio halfway.
             kept = mode if mode and branch else "hybrid"
-            status = apply_mode(kept, Path("/"), live, rebuild=False)
+            status = apply_mode(kept, Path("/"), live, rebuild=False) or status
         # The mode may have unloaded the NVIDIA driver.
         devices = pci.scan_pci()
     gpu_fallback.hide_unused_nvidia_vulkan(devices)

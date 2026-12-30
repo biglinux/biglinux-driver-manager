@@ -553,6 +553,9 @@ class TestCleanUp(unittest.TestCase):
                 "# módulos\r\n \nnvidia\nnvidia-drm\n",
             ),
             ("etc/X11/mhwd.d/nvidia.conf", 'Section "Device"\n'),
+            # The hybrid profiles' own, with bumblebee.
+            ("etc/modprobe.d/mhwd-nvidia.conf", "blacklist nouveau\n"),
+            ("etc/modprobe.d/mhwd-bbswitch.conf", "options bbswitch load_state=0\n"),
         ):
             (root / relative).parent.mkdir(parents=True, exist_ok=True)
             (root / relative).write_bytes(text.encode("latin-1"))
@@ -566,7 +569,13 @@ class TestCleanUp(unittest.TestCase):
         for installed, cleared in (
             ({"mesa"}, True),
             # mhwd's 390xx, which this program does not manage, still in use.
-            ({"mesa", "nvidia-390xx-utils"}, False),
+            ({"nvidia-470xx-utils"}, False),
+            ({"nvidia-390xx-utils", "linux612-nvidia-390xx"}, False),
+            ({"nvidia-390xx-utils", "nvidia-390xx-dkms"}, False),
+            # Its module left with a kernel update, which keeps the userspace.
+            ({"nvidia-390xx-utils", "linux-big"}, True),
+            ({"nvidia-390xx-utils", "mhwd-nvidia-390xx"}, True),
+            ({"nvidia-390xx-utils", "opencl-nvidia-390xx"}, True),
         ):
             with TemporaryDirectory() as t:
                 root = Path(t)
@@ -587,11 +596,13 @@ class TestCleanUp(unittest.TestCase):
                     for relative in (
                         "etc/X11/mhwd.d/nvidia.conf",
                         "etc/X11/xorg.conf.d/90-mhwd.conf",
+                        "etc/modprobe.d/mhwd-nvidia.conf",
+                        "etc/modprobe.d/mhwd-bbswitch.conf",
                         "var/lib/mhwd/local/pci/video-nvidia-470xx",
                     )
                 ]
                 with self.subTest(installed=sorted(installed)):
-                    self.assertEqual(gone, [cleared] * 3)
+                    self.assertEqual(gone, [cleared] * 5)
                     self.assertEqual("nouveau" not in modprobe, cleared)
                     self.assertEqual(b"nvidia" not in modules, cleared)
                     # What mhwd did not write, and its other profile, stay.
@@ -716,6 +727,47 @@ class TestBoot(unittest.TestCase):
                 gpu_setup.boot()
             with self.subTest(mode=mode):
                 self.assertEqual(verify.call_count, expected)
+
+    def test_boot_gives_390xx_card_to_nouveau(self):
+        """The 390xx userspace blacklists nouveau by itself, so a card whose
+        module left with a kernel update has no driver until nouveau is
+        loaded by name."""
+        card = [PciDevice("0000:01:00.0", "10de", "1082", VGA, driver=None)]
+        utils = {"nvidia-390xx-utils"}
+        for installed, module, cleared, given, status in (
+            (utils, False, ["etc/X11/mhwd.d/nvidia.conf"], 1, 0),
+            ({*utils, "linux612-nvidia-390xx"}, False, [], 1, 0),
+            (utils, False, OSError("full"), 1, term.EXIT_FAILED),
+            # Bumblebee keeps the card without a driver until it is needed.
+            ({*utils, "linux612-nvidia-390xx"}, True, [], 0, 0),
+            ({"mesa"}, False, [], 0, 0),
+        ):
+            with (
+                self.subTest(installed=installed, module=module, cleared=cleared),
+                TemporaryDirectory() as t,
+                patch.object(running_system, "LIVE_MARKER", Path("/nonexistent")),
+                patch.object(running_system, "cmdline_args", return_value=[]),
+                patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
+                patch.object(pci, "scan_pci", return_value=card),
+                patch.object(
+                    pacman, "installed_versions", return_value=installed_list(installed)
+                ),
+                patch.object(gpu_mode, "read_mode", return_value=None),
+                patch.object(gpu_setup, "_module_exists", return_value=module),
+                patch.object(
+                    mhwd_leftovers, "clear_nvidia", side_effect=[cleared]
+                ) as clear,
+                patch.object(gpu_fallback, "settle"),
+                patch.object(gpu_fallback, "hide_unused_nvidia_vulkan"),
+                patch.object(gpu_fallback, "fall_back") as fall_back,
+                patch.object(term, "show_error"),
+            ):
+                self.assertEqual(gpu_setup.boot(), status)
+                self.assertEqual(fall_back.call_count, given)
+                self.assertEqual(
+                    [set(c.args[1]) for c in clear.call_args_list], [installed] * given
+                )
+                self.assertEqual((Path(t) / "owed").exists(), bool(cleared))
 
     def test_boot_writes_the_vulkan_setting(self):
         nouveau = PciDevice("0000:01:00.0", "10de", "28a0", VGA, driver="nouveau")

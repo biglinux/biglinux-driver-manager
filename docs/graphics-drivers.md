@@ -97,6 +97,9 @@ its driver did not take. It then unloads the NVIDIA modules and loads nouveau fo
 boot. `module_blacklist=nouveau` on the kernel command line prevents that;
 `modprobe.blacklist=nouveau` does not.
 
+mhwd's 390 driver, for the GeForce 400 and 500, takes the same path on a kernel without
+its module. When no installed kernel has that module, what mhwd wrote for it is removed.
+
 **After it**, `big-driver-manager-display-check.service` waits up to two minutes for a
 login screen or a session, on any graphics card. It also acts when the display manager
 itself fails in the first ten minutes.
