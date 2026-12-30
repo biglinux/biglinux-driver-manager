@@ -13,7 +13,7 @@ from core.nvidia_modeset import ModesetSource
 from gi.repository import Adw, Gio, Gtk
 from screen import buttons, load_script, press, texts, until
 from ui import video_problem
-from ui.state_file import read_ignored
+from ui.state_file import read_names
 
 MODESET_OFF = "nvidia-modeset-off"
 DRIVER = VideoDriver(name="nvidia-580xx", version="580.1", branch="580xx")
@@ -195,7 +195,7 @@ class TestWindow(ProblemWindowTest):
         self.open(MODESET_OFF)
         self.win._ignore.set_active(True)
         press(buttons(self.win, "Not now")[0])
-        self.assertEqual(read_ignored(self.ignored), [MODESET_OFF])
+        self.assertEqual(read_names(self.ignored), [MODESET_OFF])
         self.assertEqual(self.started(MODESET_OFF), 0)
         self.assertEqual(self.started("nvidia-failed"), 1)
 
