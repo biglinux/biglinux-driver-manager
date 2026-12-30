@@ -52,11 +52,10 @@ BIG_METAPACKAGES = ("linux-big", "linux-big-lts")
 KERNEL_METAPACKAGES = (*BIG_METAPACKAGES, "linux-meta", "linux-lts-meta")
 
 
-def module_package(kernel: str, module: str) -> str:
-    """The package of *module* for a kernel or metapackage: linux73-nvidia, and
-    linux-nvidia-meta for linux-meta."""
-    stem = kernel.removesuffix("-meta")
-    return f"{stem}-{module}{kernel[len(stem) :]}"
+def module_metapackage(metapackage: str, module: str) -> str:
+    """linux-big-nvidia for linux-big, linux-nvidia-meta for linux-meta."""
+    stem = metapackage.removesuffix("-meta")
+    return f"{stem}-{module}{metapackage[len(stem) :]}"
 
 
 def kernel_metapackages_in_step(
