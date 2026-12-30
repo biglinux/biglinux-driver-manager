@@ -14,18 +14,18 @@ from pathlib import Path
 import core_path  # noqa: F401  (must precede the ui and core imports)
 from core import devices, driver_database, driver_matching, pacman
 from core.constants import CONFIG_DIR
-from ui.state_file import read_ignored
+from ui.state_file import read_names, write_names
 
 IGNORED_FILE = f"{CONFIG_DIR}/ignored_devices.json"
-# When a check after the login last showed something.
+# The keys of the last notices, at the time of the newest.
 SHOWN_FILE = Path(CONFIG_DIR, "login_check_shown")
-_SECONDS_BETWEEN_CHECKS = 3600
+_SECONDS_BETWEEN_NOTICES = 3600
 
 
 def missing_drivers(plugged_in: str | None) -> list[driver_matching.Suggestion]:
     """What the person was not asked to leave out, for the device *plugged_in*
     or for the whole computer."""
-    ignored = {key.upper() for key in read_ignored(IGNORED_FILE)}
+    ignored = {key.upper() for key in read_names(IGNORED_FILE)}
     found = driver_matching.suggestions(
         driver_database.load(),
         devices.scan_devices(),
@@ -40,28 +40,28 @@ def missing_drivers(plugged_in: str | None) -> list[driver_matching.Suggestion]:
     ]
 
 
-def _shown_recently() -> bool:
+def _shown_recently() -> set[str]:
     try:
-        return time.time() - SHOWN_FILE.stat().st_mtime < _SECONDS_BETWEEN_CHECKS
+        age = time.time() - SHOWN_FILE.stat().st_mtime
     except FileNotFoundError:
-        return False
+        return set()
+    return set(read_names(SHOWN_FILE)) if age < _SECONDS_BETWEEN_NOTICES else set()
 
 
 def main() -> None:
     plugged_in = sys.argv[1] if len(sys.argv) > 1 else None
-    if plugged_in is None and _shown_recently():
-        return
+    shown = _shown_recently()
     found = missing_drivers(plugged_in)
+    if plugged_in is None:
+        # Another login, or a device told about on plugging it in.
+        found = [suggestion for suggestion in found if suggestion.key not in shown]
     if not found:
         return
     # Most runs end above: GTK is loaded only to show something.
     from ui.driver_notice import DriverNotice
     from ui.launch import run_window
 
-    # A device told about on plugging it in is not told about again by the
-    # check that follows the login.
-    SHOWN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    SHOWN_FILE.touch()
+    write_names(SHOWN_FILE, shown.union(suggestion.key for suggestion in found))
     run_window(lambda app: DriverNotice(app, found, IGNORED_FILE))
 
 
