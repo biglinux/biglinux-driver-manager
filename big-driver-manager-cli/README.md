@@ -33,8 +33,8 @@ big-driver-manager-cli remove -- PACKAGE...
 | Exit code | Meaning |
 |---|---|
 | `0` | Done |
-| `1` | Declined in Pamac, or failed |
-| `2` | Invalid or refused request |
+| `1` | Not done: declined, failed, or stopped by a check, as for the running kernel |
+| `2` | Invalid request, or one that does not run as root |
 | `77` | Root is needed, and there is no terminal to ask for the password |
 | `126`, `127` | The password window was closed, or did not authorize |
 
