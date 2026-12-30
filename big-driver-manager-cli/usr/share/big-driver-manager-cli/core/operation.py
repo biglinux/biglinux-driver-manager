@@ -37,8 +37,12 @@ class Operation:
         return False
 
     def start(self, work: Callable[[Operation], bool]) -> None:
-        """Run *work*, which returns whether it succeeded, in the background."""
-        threading.Thread(target=self.run, args=(work,), daemon=True).start()
+        """Run *work*, which returns whether it succeeded, in the background.
+        Without a thread for it, ``done`` hears of the failure here."""
+        try:
+            threading.Thread(target=self.run, args=(work,), daemon=True).start()
+        except RuntimeError as error:  # the system has no thread to give
+            self._done(self.fail(str(error)), self.failure)
 
     def run(self, work: Callable[[Operation], bool]) -> None:
         """Run *work* here. An error ends it as failed, or whoever waits for
