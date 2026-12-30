@@ -158,6 +158,7 @@ class TestRunningKernelNeverRemoved(unittest.TestCase):
 
     def test_owner_asked_for_running_image(self):
         km = Kernels(package_lists())
+        km._modules_dir = Path("/usr/lib/modules")
         km.get_running_kernel = lambda: "7.2.15-2-big"
         with patch("core.pacman.file_owner", return_value="linux-big72") as owner:
             self.assertEqual(km.running_kernel_owner(), "linux-big72")
@@ -693,7 +694,8 @@ class TestBigKernel(unittest.TestCase):
 
 class TestRepositoriesRead(unittest.TestCase):
     def _kernels(self):
-        kernels = Kernels()
+        # Not the shared lists: each repository read a test describes is read.
+        kernels = Kernels(pacman.PackageLists())
         kernels.lts_series = ["66", "612"]
         return kernels
 
