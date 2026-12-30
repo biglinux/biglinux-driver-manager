@@ -1,13 +1,15 @@
-"""Safety net: no test may run a privileged or system-changing command.
+"""Safety net: no test may run a privileged or system-changing command, or ask
+the network.
 
 The program drives pacman and Pamac, some of it as root. A test whose mocks
-miss would run the real command on the developer's machine, so two layers
+miss would run the real command on the developer's machine, so three layers
 refuse it:
-- Python: subprocess and os calls of a dangerous program raise
-  ``BlockedCommandError``.
+- Python: subprocess and os calls of a dangerous program, and ``urlopen``,
+  raise ``BlockedCommandError``.
+- System files: changing one raises it too.
 - Child processes (shell scripts under test): stub commands come first on PATH.
 
-Neither lets a query through to the machine's package database: a result that
+None lets a query through to the machine's package database: a result that
 depends on it is no result. Blocked attempts are also written to
 ``$BDM_BLOCKED_LOG``, for a test whose code swallows the error.
 """
@@ -20,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -53,6 +56,7 @@ _BLOCKED = frozenset(
         "systemctl",
         "systemd-run",
         "mkinitcpio",
+        "modprobe",
         "grub-mkconfig",
         "update-grub",
         "reboot",
@@ -63,7 +67,7 @@ _BLOCKED = frozenset(
 
 
 class BlockedCommandError(RuntimeError):
-    """Raised when a test tries to run a dangerous command for real."""
+    """Raised when a test tries for real what only a mock may answer."""
 
 
 def _check(cmd) -> None:
@@ -100,7 +104,23 @@ def _refuse(argv) -> None:
     if log:
         with open(log, "a", encoding="utf-8") as fh:
             fh.write(line + "\n")
-    raise BlockedCommandError(f"test tried to run a system command: {line}")
+    raise BlockedCommandError(f"a test tried this for real: {line}")
+
+
+_SYSTEM_DIRECTORIES = ("/boot/", "/etc/", "/run/big-driver-manager/", "/var/lib/")
+_FILE_CHANGES = frozenset(
+    {"os.chmod", "os.mkdir", "os.remove", "os.rename", "os.rmdir"}
+)
+_WRITING = os.O_WRONLY | os.O_RDWR | os.O_CREAT
+
+
+def _refuse_system_changes(event: str, args: tuple) -> None:
+    changes = event in _FILE_CHANGES or (event == "open" and args[2] & _WRITING)
+    if changes and str(args[0]).startswith(_SYSTEM_DIRECTORIES):
+        _refuse([event, str(args[0])])
+
+
+sys.addaudithook(_refuse_system_changes)
 
 
 _STUB = """#!/bin/sh
@@ -133,16 +153,28 @@ def _fresh_process_state():
 @pytest.fixture(autouse=True)
 def _ordinary_boot(monkeypatch):
     """A boot of an installed system with nothing wrong, whatever this
-    computer's is, and its /run left alone."""
-    from core import gpu_fallback, running_system
+    computer's is, and what the program keeps for its boots left alone."""
+    from core import (
+        gpu_fallback,
+        initramfs,
+        kernel_packages,
+        nvidia_modeset,
+        pamac_window,
+        running_system,
+    )
 
-    state = Path(_HOME, "run")
+    monkeypatch.setattr(pamac_window, "_PACMAN_LOCAL_DB", _HOME)
+    state = Path(_HOME, "state")
     for owner, name in (
         (running_system, "LIVE_MARKER"),
         (running_system, "HOST_LIVE_MARKER"),
         (gpu_fallback, "MARKER"),
         (gpu_fallback, "NVIDIA_VULKAN_ENV"),
         (gpu_fallback, "NVIDIA_ICD"),
+        (gpu_fallback, "PCI_DEVICES"),
+        (initramfs, "REBUILD_OWED"),
+        (kernel_packages, "MODULES_DIR"),
+        (nvidia_modeset, "PARAMETER"),
     ):
         monkeypatch.setattr(owner, name, state / name)
     yield
@@ -161,6 +193,7 @@ def _block_system_commands():
     originals = {
         "Popen_init": subprocess.Popen.__init__,
         "system": os.system,
+        "urlopen": urllib.request.urlopen,
     }
 
     def guarded_popen_init(self, args, *a, **kw):
@@ -171,14 +204,19 @@ def _block_system_commands():
         _check(command)
         return originals["system"](command)
 
+    def refused_urlopen(url, *_args, **_options):
+        _refuse(["urlopen", str(url)])
+
     # subprocess.run/call/check_output all go through Popen.__init__
     subprocess.Popen.__init__ = guarded_popen_init
     os.system = guarded_system
+    urllib.request.urlopen = refused_urlopen
     try:
         yield
     finally:
         subprocess.Popen.__init__ = originals["Popen_init"]
         os.system = originals["system"]
+        urllib.request.urlopen = originals["urlopen"]
         os.environ["PATH"] = old_path
         # Kept only when it holds blocked attempts to audit.
         blocked = stub_dir / "blocked.log"

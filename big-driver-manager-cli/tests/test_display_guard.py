@@ -152,8 +152,12 @@ class TestDisplayFailed(unittest.TestCase):
                     "scan_pci",
                     side_effect=lambda: after if fb.called else scans,
                 ),
-                patch.object(gpu_fallback, "NVIDIA_VULKAN_ENV", vulkan),
-                patch.object(gpu_fallback, "NVIDIA_ICD", Path(t)),
+                patch.multiple(
+                    gpu_fallback,
+                    clear_persisted=lambda _root: [],
+                    NVIDIA_VULKAN_ENV=vulkan,
+                    NVIDIA_ICD=Path(t),
+                ),
                 patch.object(term, "run_shown", side_effect=run),
             ):
                 code = display_guard.display_failed()

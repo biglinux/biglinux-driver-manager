@@ -348,8 +348,10 @@ class TestBranchSwitching(unittest.TestCase):
             patch.object(
                 kernel_packages, "installed_kernels", return_value=self.KERNELS
             ),
+            patch.object(gpu_fallback, "let_nvidia_try_again", return_value=True),
             patch.object(gpu_fallback, "verify_nvidia", return_value=True),
             patch.object(gpu_fallback, "fall_back", return_value=True),
+            patch.object(gpu_setup, "_integrated_mode", return_value=False),
             patch.object(running_system, "in_chroot", return_value=True),
             patch.object(subprocess, "run") as run,
         ):

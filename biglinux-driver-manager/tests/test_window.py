@@ -87,6 +87,7 @@ class TestDetectionShown(WindowTest):
     def test_network_printers_are_added_later(self):
         brother = make_item("brother-hl1210w", PeripheralEntry)
         searching = threading.Event()
+        self.addCleanup(searching.set)
 
         def search() -> list[NetworkPrinter]:
             searching.wait()
@@ -145,6 +146,7 @@ class TestDetectionFailure(WindowTest):
     def test_refresh_during_detection_runs_after(self):
         self.open()
         running = threading.Event()
+        self.addCleanup(running.set)
         detected = self._detect
 
         def detect():
@@ -227,6 +229,7 @@ class TestFocus(WindowTest):
         for moved in (False, True):
             button = self.button("Install")
             planned = threading.Event()
+            self.addCleanup(planned.set)
             button.grab_focus()
             page, done = self.win._kernel, []
             page.plan_in_background(button, planned.wait, done.append, done.append)
@@ -293,6 +296,7 @@ class TestInstallRequest(WindowTest):
     def test_request_waits_for_open_plan(self):
         self.open("kernel", database=self.DATABASE)
         planned, page = threading.Event(), self.win._kernel
+        self.addCleanup(planned.set)
         page.plan_in_background(
             Gtk.Button(),
             planned.wait,
