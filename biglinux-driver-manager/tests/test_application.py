@@ -99,10 +99,15 @@ class TestApplication(unittest.TestCase):
 
     def test_damaged_file_gives_the_defaults(self):
         self.settings.parent.mkdir()
-        for damaged in ("{invalid json", '["window_width"]', ""):
+        for damaged in (
+            "{invalid json",
+            '["window_width"]',
+            "",
+            '{"window_width": null}',
+        ):
             self.settings.write_text(damaged, encoding="utf-8")
             with self.subTest(damaged), self.assertLogs(APP_NAME, "ERROR") as log:
-                self.assertEqual(application._read_settings(), {})
+                self.assertEqual(application._read_settings(), application._SETTINGS)
                 self.assertIn("not read", log.output[0])
 
     def test_unwritable_directory_only_skips_saving(self):
