@@ -1,6 +1,7 @@
 """core.system_files: files replaced whole, inside the target."""
 
 import os
+import threading
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -70,6 +71,27 @@ class TestWrite(unittest.TestCase):
             self.assertFalse(dead.exists())
             self.assertTrue(alive.exists())
             self.assertTrue(other.exists())
+
+    def test_threads_replace_one_file_whole(self):
+        """Guards: concurrency: two detections can save kernel.org's list."""
+        with TemporaryDirectory() as t:
+            target = Path(t) / "x.json"
+            second = threading.Thread(
+                target=system_files.write_atomically, args=(target, "second")
+            )
+            set_mode = os.fchmod
+
+            def start_second(fd, mode):
+                set_mode(fd, mode)
+                if second.ident is None:
+                    second.start()
+                    second.join(0.1)
+
+            with unittest.mock.patch.object(system_files.os, "fchmod", start_second):
+                system_files.write_atomically(target, "first")
+                second.join()
+            self.assertEqual(target.read_text(), "second")
+            self.assertEqual(os.listdir(t), ["x.json"])
 
     def test_staging_of_another_account_stays(self):
         """Guards: security: root clears only what root left behind."""
