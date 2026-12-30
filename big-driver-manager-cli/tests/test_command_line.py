@@ -120,6 +120,7 @@ class TestPackageVerbs(unittest.TestCase):
             with (
                 self.subTest(argv=argv),
                 patch("subprocess.run", return_value=refused),
+                patch.object(kernel_cli.lts_kernels, "refresh"),
                 patch.object(pamac, "run") as pamac_run,
                 redirect_stderr(errors),
             ):
