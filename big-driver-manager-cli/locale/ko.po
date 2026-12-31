@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Korean\n"
@@ -478,15 +478,6 @@ msgstr ""
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIA 독점 드라이버가 설치되어 있지 않습니다"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"다음 패키지에는 NVIDIA 드라이버가 필요합니다: {packages}. 먼저 제거하거나 --"
-"nvidia-branch {branch}로 NVIDIA {branch}을(를) 유지하세요."
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -514,20 +505,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "알 수 없는 GPU 모드: {mode}({modes} 중 하나를 사용하세요)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {}은(는) Wayland를 지원하지 않고 시스템에 설치된 X11 세션도 없어 "
-"nouveau를 유지합니다"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {}은(는) Wayland를 지원하지 않습니다: X11 세션을 사용하세요"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1157,11 +1134,6 @@ msgstr "설치된 패키지를 읽을 수 없습니다: {}"
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "패키지 저장소를 읽을 수 없습니다: {}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "pacman이 제거로 무엇이 깨지는지 확인하지 못했습니다: {}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."

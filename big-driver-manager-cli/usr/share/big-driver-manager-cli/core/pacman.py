@@ -150,27 +150,6 @@ def package_files(package: str) -> list[str]:
     return result.stdout.splitlines()
 
 
-def removal_breaks(packages: list[str], root: Path | None = None) -> set[str]:
-    """Installed packages whose dependencies removing *packages* would break,
-    as pacman's own dry run decides, other providers counted."""
-    result = _query("-Rp", "--print-format", "%n", "--", *packages, root=root)
-    if result.returncode == 0:
-        return set()
-    # ":: removing nvidia-utils breaks dependency 'nvidia-utils' required by x"
-    broken = {
-        line.rsplit(" required by ", 1)[1].strip()
-        for line in result.stdout.splitlines()
-        if " breaks dependency " in line and " required by " in line
-    }
-    if not broken:
-        raise CommandError(
-            _("pacman could not check what the removal breaks: {}").format(
-                _reason(result)
-            )
-        )
-    return broken
-
-
 def removal_with_dependencies(packages: list[str]) -> list[str]:
     """*packages* and the dependencies only they need. A target others need
     drops out and the rest goes, as with Pamac's --unneeded."""

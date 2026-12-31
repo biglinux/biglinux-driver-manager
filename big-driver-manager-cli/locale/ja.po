@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Japanese\n"
@@ -484,15 +484,6 @@ msgstr ""
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "NVIDIA プロプライエタリドライバーはインストールされていません"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"次のパッケージは NVIDIA ドライバーを必要とします: {packages}。先に削除する"
-"か、--nvidia-branch {branch} で NVIDIA {branch} を維持してください。"
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -520,21 +511,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "不明な GPU モード: {mode} ({modes} のいずれかを使用してください)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} は Wayland に対応しておらず、X11 セッションもインストールされていな"
-"いため nouveau を維持します"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr ""
-"NVIDIA {} は Wayland に対応していません: X11 セッションを使用してください"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1176,11 +1152,6 @@ msgstr "インストール済みのパッケージを読み取れませんでし
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "パッケージのリポジトリを読み込めませんでした: {}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "pacman は削除によって何が壊れるかを確認できませんでした: {}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."

@@ -21,15 +21,12 @@ from pathlib import Path
 from core import (
     gpu_fallback,
     initramfs,
-    nvidia_branches,
-    pacman,
     pci,
     running_system,
     safe_video,
     term,
 )
 from core.i18n import _
-from core.subprocess_env import CommandError
 
 GRAPHICAL_TYPES = frozenset({"x11", "wayland", "mir"})
 
@@ -254,44 +251,12 @@ def _display_failed_locked(cause: str) -> int:
     if sessions is None or visible_session(sessions, _drm_holders().__contains__):
         return term.EXIT_OK
     if DISPLAY_MANAGER.resolve().name in SAFE_VIDEO_DISPLAY_MANAGERS:
-        if _nouveau_first(cause):
-            return term.EXIT_OK
         return _safe_video(cause)
     # LightDM does not read the software settings: the NVIDIA driver alone is
     # blamed there, and nouveau takes over once per boot.
     if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(pci.scan_pci()):
         return term.EXIT_OK
     return _nouveau_fallback(cause)
-
-
-def _nouveau_first(cause: str) -> bool:
-    """An NVIDIA driver without Wayland support (470xx) where no X11 session
-    is installed starts no login screen, in software or not: nouveau gets the
-    card first, once per boot. True once it drives it and the login screen
-    starts again; otherwise the NVIDIA driver is loaded back and the caller
-    goes on as for any other driver."""
-    if gpu_fallback.recorded() or not gpu_fallback.nvidia_in_use(pci.scan_pci()):
-        return False
-    try:
-        branch = nvidia_branches.installed_branch(pacman.installed_versions())
-    except CommandError as error:
-        term.show_error(str(error))
-        return False
-    if (
-        not branch
-        or nvidia_branches.BRANCHES[branch].wayland
-        or not running_system.no_x11_session()
-    ):
-        return False
-    reason = f"{cause} with the NVIDIA driver"
-    if not gpu_fallback.fall_back(reason):
-        return False
-    devices = pci.scan_pci()
-    if not gpu_fallback.nouveau_drives(devices):
-        _load_nvidia_back()
-        return False
-    _restart_without_nvidia(reason, devices)
-    return True
 
 
 def _load_nvidia_back() -> None:

@@ -29,7 +29,7 @@ from core import (
 from core.pci import PciDevice
 from core.subprocess_env import CommandError
 from gpu_fakes import ADA, VGA
-from package_fakes import installed_list, repository_list
+from package_fakes import installed_list
 
 
 class TestOptions(unittest.TestCase):
@@ -62,44 +62,6 @@ class TestOptions(unittest.TestCase):
                 self.subTest(root=root, reason=reason, cards=len(devices)),
             ):
                 self.assertEqual(gpu_install._nonfree(args), expected)
-
-    def test_plan_reads_the_target_sessions(self):
-        kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
-        chips = {
-            "1004": nvidia_branches.NvidiaChip("1004", "GTX 780", "470.xx", frozenset())
-        }
-        for x11, expected in ((False, None), (True, "470xx")):
-            with TemporaryDirectory() as t:
-                root = Path(t)
-                sessions = ["wayland-sessions/plasma.desktop"]
-                if x11:
-                    sessions.append("xsessions/plasmax11.desktop")
-                for relative in sessions:
-                    path = root / "usr/share" / relative
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text("[Desktop Entry]\n")
-                args = argparse.Namespace(
-                    root=root,
-                    pmconfig=None,
-                    free=False,
-                    nvidia_branch=None,
-                    no_load=False,
-                )
-                with (
-                    patch.object(pci, "scan_pci", return_value=[kepler]),
-                    patch.object(
-                        pacman, "repositories", return_value=repository_list()
-                    ),
-                    patch.object(
-                        running_system, "detect_virtualization", return_value=None
-                    ),
-                    patch.object(
-                        nvidia_branches, "load_supported_gpus", return_value=chips
-                    ),
-                ):
-                    plan = gpu_install.plan_from_options(args, set(), ["linux-big"])
-            with self.subTest(x11=x11):
-                self.assertEqual(plan.nvidia.branch, expected)
 
 
 class TestInstallWithPacman(unittest.TestCase):
@@ -440,6 +402,16 @@ class TestRemove(unittest.TestCase):
         )
         # The package hook clears the files: no second password.
         configure.assert_not_called()
+
+    def test_remove_takes_a_dropped_branch(self):
+        driver = ["linux612-nvidia-470xx", "nvidia-470xx-utils", "opencl-nvidia-470xx"]
+        code, pamac_run, _configure = self._remove(
+            {*driver, "nvidia-prime", "mhwd-nvidia-470xx", "mesa"}
+        )
+        self.assertEqual(code, 0)
+        pamac_run.assert_called_once_with(
+            ["remove", "--no-orphans", *driver, "nvidia-prime"]
+        )
 
     def test_failed_removal_keeps_system_files(self):
         code, _pamac, configure = self._remove({"nvidia-utils"}, pamac_code=1)

@@ -43,7 +43,6 @@ class TestQueries(unittest.TestCase):
             pacman.installed_versions,
             pacman.repositories,
             lambda: pacman.package_files("mesa"),
-            lambda: pacman.removal_breaks(["mesa"]),
             lambda: pacman.repository_files(["mesa"]),
         )
         for query in queries:
@@ -116,27 +115,6 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(run.call_args.args[0], ["pacman", "-Qqo", str(image)])
         with answered(1, "", "error: No package owns /boot/vmlinuz\n"):
             self.assertEqual(pacman.file_owner(Path("/boot/vmlinuz")), "")
-
-    def test_removal_breaks_reads_the_dry_run(self):
-        broken = (
-            ":: removing nvidia-470xx-utils breaks dependency "
-            "'nvidia-470xx-utils' required by opencl-nvidia-470xx\n"
-            ":: removing nvidia-470xx-utils breaks dependency "
-            "'nvidia-utils>=470' required by cuda\n"
-        )
-        packages = ["nvidia-470xx-utils"]
-        with answered(1, broken, "error: failed to prepare transaction\n") as run:
-            self.assertEqual(
-                pacman.removal_breaks(packages, Path("/mnt")),
-                {"opencl-nvidia-470xx", "cuda"},
-            )
-        self.assertEqual(
-            run.call_args.args[0],
-            ["pacman", "--root", "/mnt", "-Rp", "--print-format", "%n", "--"]
-            + packages,
-        )
-        with answered(0, "nvidia-470xx-utils\n"):
-            self.assertEqual(pacman.removal_breaks(packages), set())
 
     def test_removal_takes_its_own_dependencies(self):
         with answered(0, "brlaser\ncups-filters\n"):

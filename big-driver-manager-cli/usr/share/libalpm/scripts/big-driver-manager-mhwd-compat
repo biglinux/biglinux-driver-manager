@@ -37,7 +37,7 @@ current=$(cat "/usr/lib/modules/$(uname -r)/pkgbase" 2>/dev/null) || current="li
     /usr/bin/mhwd-kernel
 
 cd "$gpudb" || exit 0
-for profile in hybrid-{amd,intel}-nvidia{-470xx,-580xx,}-prime/MHWDCONFIG; do
+for profile in hybrid-{amd,intel}-nvidia{-580xx,}-prime/MHWDCONFIG; do
     if [[ -f $profile ]] && ! grep -q switcheroo-control "$profile"; then
         sed -i 's|^DEPENDS="|DEPENDS="switcheroo-control |' "$profile"
     fi

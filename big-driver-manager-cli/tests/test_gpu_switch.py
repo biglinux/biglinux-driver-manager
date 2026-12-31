@@ -8,7 +8,6 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import ClassVar
 from unittest.mock import patch
 
 from core import (
@@ -26,39 +25,15 @@ from core import (
     pci,
     privileged,
     running_system,
-    system_files,
     term,
 )
 from core.pci import PciDevice
-from core.subprocess_env import CommandError
 from gpu_fakes import VGA
 from package_fakes import installed_list
 
 
 class TestBranchSwitching(unittest.TestCase):
     KERNELS = ("linux-big", "linux-xanmod")
-    INSTALLED_470XX = frozenset(
-        {
-            "nvidia-470xx-utils",
-            "linux-big-nvidia-470xx",
-            "linux-xanmod-nvidia-470xx",
-            "nvidia-prime",
-            "mesa",
-        }
-    )
-    REMOVED_470XX = (
-        "linux-big-nvidia-470xx",
-        "linux-xanmod-nvidia-470xx",
-        "nvidia-470xx-utils",
-        "nvidia-prime",
-    )
-    # Who needs what, for pacman's dry run: the branch's OpenCL packages and
-    # nvidia-prime; CUDA, no part of the branch, only where a test adds it.
-    REQUIRED_BY: ClassVar[dict[str, set[str]]] = {
-        "nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime"},
-        "opencl-nvidia-470xx": {"lib32-opencl-nvidia-470xx"},
-    }
-    DEPENDENTS_470XX = ("opencl-nvidia-470xx", "lib32-opencl-nvidia-470xx")
 
     def _plan(self, branch="580xx", install=None):
         choice = nvidia_branches.NvidiaChoice(branch=branch)
@@ -87,16 +62,13 @@ class TestBranchSwitching(unittest.TestCase):
         }
         self.assertEqual(
             gpu_plan.packages_to_replace(self._plan(), installed, self.KERNELS),
-            (
-                [
-                    "lib32-nvidia-utils",
-                    "linux-big-nvidia-open",
-                    "linux-xanmod-nvidia-open",
-                    "nvidia-settings",
-                    "nvidia-utils",
-                ],
-                set(),
-            ),
+            [
+                "lib32-nvidia-utils",
+                "linux-big-nvidia-open",
+                "linux-xanmod-nvidia-open",
+                "nvidia-settings",
+                "nvidia-utils",
+            ],
         )
 
     def test_other_module_flavor_is_replaced(self):
@@ -107,130 +79,21 @@ class TestBranchSwitching(unittest.TestCase):
         installed = {"nvidia-utils", "linux-big-nvidia", "linux-xanmod-nvidia"}
         self.assertEqual(
             gpu_plan.packages_to_replace(plan, installed, self.KERNELS),
-            (["linux-big-nvidia", "linux-xanmod-nvidia"], set()),
+            ["linux-big-nvidia", "linux-xanmod-nvidia"],
         )
 
     def test_right_or_free_driver_is_kept(self):
         plan = self._plan()
         self.assertEqual(
             gpu_plan.packages_to_replace(plan, set(plan.install), self.KERNELS),
-            ([], set()),
+            [],
         )
         self.assertEqual(
             gpu_plan.packages_to_replace(
                 gpu_plan.GpuPlan(), {"nvidia-utils"}, self.KERNELS
             ),
-            ([], set()),
+            [],
         )
-
-    def _nouveau_plan(self, install=()):
-        """A 470xx-only GPU on a desktop without an X11 session."""
-
-        choice = nvidia_branches.NvidiaChoice(
-            branch=None, compatible=["470xx"], declined="470xx"
-        )
-        return gpu_plan.GpuPlan(
-            nvidia=choice, kernels=self.KERNELS, install=list(install)
-        )
-
-    def _removal_breaks(self, extra=None):
-        """pacman -Rp: what removing ``packages`` leaves without a dependency."""
-        required_by = {**self.REQUIRED_BY, **(extra or {})}
-
-        def removal_breaks(packages, root=None):
-            needing = set().union(*(required_by.get(p, set()) for p in packages))
-            return needing - set(packages)
-
-        return patch.object(pacman, "removal_breaks", side_effect=removal_breaks)
-
-    def test_nouveau_plan_replaces_driver_and_dependents(self):
-        with self._removal_breaks() as removal_breaks:
-            replaced, blocked = gpu_plan.packages_to_replace(
-                self._nouveau_plan(),
-                set(self.INSTALLED_470XX),
-                self.KERNELS,
-                Path("/mnt"),
-            )
-        self.assertEqual(replaced, [*self.REMOVED_470XX, *self.DEPENDENTS_470XX])
-        self.assertEqual(blocked, set())
-        # The target's own packages, not the running system's.
-        self.assertEqual(
-            {c.args[1] for c in removal_breaks.call_args_list}, {Path("/mnt")}
-        )
-
-    def test_nouveau_plan_removes_driver_and_files(self):
-        with TemporaryDirectory() as t:
-            # The installer's target, from live media.
-            root = Path(t)
-            live = root / "livefs-pkgs.txt"
-            live.touch()
-            system_files.write_files({gpu_plan.NVIDIA_MODULES_LOAD: "nvidia\n"}, root)
-            with (
-                patch.object(running_system, "LIVE_MARKER", live),
-                self._removal_breaks(),
-            ):
-                code, commands = self._install(
-                    self._nouveau_plan(), set(self.INSTALLED_470XX), [0], root=root
-                )
-            self.assertFalse((root / gpu_plan.NVIDIA_MODULES_LOAD).exists())
-        self.assertEqual(code, 0)
-        # No -s: a kernel installed as a dependency of its module package
-        # would go with it.
-        self.assertEqual(
-            commands,
-            [
-                [
-                    "pacman",
-                    "-Rn",
-                    "--noconfirm",
-                    "--root",
-                    t,
-                    *self.REMOVED_470XX,
-                    *self.DEPENDENTS_470XX,
-                ]
-            ],
-        )
-
-    def test_nouveau_plan_removes_through_pamac(self):
-        for install in ([], ["switcheroo-control"]):
-            with (
-                self.subTest(install=install),
-                self._removal_breaks() as removal_breaks,
-            ):
-                code, pamac_run, configure = self._install_with_pamac(
-                    self._nouveau_plan(install), set(self.INSTALLED_470XX)
-                )
-                self.assertEqual(code, 0)
-                # One dry run per round: the driver, OpenCL, its 32-bit
-                # package; none repeated for the answer.
-                self.assertEqual(removal_breaks.call_count, 3)
-                # Pamac's own setting would remove unused dependencies too.
-                request = [
-                    "remove",
-                    "--no-orphans",
-                    *self.REMOVED_470XX,
-                    *self.DEPENDENTS_470XX,
-                ]
-                if install:
-                    request += ["--install", *install]
-                pamac_run.assert_called_once_with(request)
-                configure.assert_called_once()
-
-    def test_nouveau_plan_stops_at_other_dependents(self):
-        """CUDA needs the driver: pacman would refuse, Pamac remove it too."""
-        cuda = {"nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime", "cuda"}}
-        with self._removal_breaks(cuda), patch.object(term, "show_error") as error:
-            code, commands = self._install(
-                self._nouveau_plan(), set(self.INSTALLED_470XX), []
-            )
-            pamac_code, pamac_run, configure = self._install_with_pamac(
-                self._nouveau_plan(), set(self.INSTALLED_470XX)
-            )
-        self.assertEqual((code, commands), (term.EXIT_FAILED, []))
-        self.assertEqual(pamac_code, term.EXIT_FAILED)
-        pamac_run.assert_not_called()
-        configure.assert_not_called()
-        self.assertIn("cuda", error.call_args.args[0])
 
     def test_live_nouveau_takes_card_with_modesetting(self):
         """A live boot with nouveau.modeset=0 (the proprietary entry) left
@@ -238,6 +101,7 @@ class TestBranchSwitching(unittest.TestCase):
         with modesetting, before the display manager starts."""
         unbound = [PciDevice("0000:01:00.0", "10de", "1004", VGA)]
         bound = [PciDevice("0000:01:00.0", "10de", "1004", VGA, driver="nouveau")]
+        plan = gpu_plan.GpuPlan(nvidia=nvidia_branches.NvidiaChoice(branch=None))
         for after, expected in ((bound, 0), (unbound, term.EXIT_FAILED)):
             commands = []
             args = argparse.Namespace(
@@ -246,9 +110,7 @@ class TestBranchSwitching(unittest.TestCase):
             with (
                 TemporaryDirectory() as t,
                 patch.object(running_system, "LIVE_MARKER", Path(t)),
-                patch.object(
-                    gpu_install, "plan_from_options", return_value=self._nouveau_plan()
-                ),
+                patch.object(gpu_install, "plan_from_options", return_value=plan),
                 patch.object(
                     pacman,
                     "installed_versions",
@@ -261,7 +123,7 @@ class TestBranchSwitching(unittest.TestCase):
                 ),
                 patch.object(gpu_setup, "_integrated_mode", return_value=False),
                 patch.object(gpu_fallback, "clear_persisted", return_value=[]),
-                patch.object(gpu_fallback, "record"),
+                patch.object(gpu_fallback, "record") as record,
                 patch.object(gpu_fallback, "settle"),
                 patch.object(term, "show"),
                 patch.object(term, "show_error"),
@@ -277,6 +139,27 @@ class TestBranchSwitching(unittest.TestCase):
             with self.subTest(bound=after is bound):
                 self.assertEqual(code, expected)
                 self.assertEqual(commands[-1], ["modprobe", "nouveau", "modeset=1"])
+                # No driver failed: the installer keeps its nonfree default.
+                record.assert_not_called()
+
+    def test_live_nouveau_kept_out_on_purpose(self):
+        plan = gpu_plan.GpuPlan(nvidia=nvidia_branches.NvidiaChoice(branch=None))
+        for argument in ("nomodeset", "module_blacklist=nouveau"):
+            with self.subTest(argument):
+                with (
+                    patch.object(
+                        running_system, "cmdline_args", return_value=[argument]
+                    ),
+                    patch.object(gpu_setup, "_integrated_mode", return_value=False),
+                    patch.object(
+                        gpu_fallback, "let_nvidia_try_again", return_value=True
+                    ),
+                    patch.object(gpu_fallback, "hide_unused_nvidia_vulkan"),
+                    patch.object(pci, "scan_pci", return_value=[]),
+                    patch.object(term, "run_shown") as run,
+                ):
+                    self.assertTrue(gpu_setup.set_up(plan, Path("/")))
+                run.assert_not_called()
 
     def test_no_load_changes_only_the_disk(self):
         """Inside a chroot of another system (biglinux-grub-restore), / is
@@ -301,22 +184,20 @@ class TestBranchSwitching(unittest.TestCase):
         pamac_run.assert_not_called()  # no Pamac daemon in a chroot, and as root
         with_pacman.assert_called_once_with(args)
 
-        commands = []
+        commands, plan = [], self._plan()
+        plan.load = [["modprobe", "nvidia_drm"]]
         with (
             TemporaryDirectory() as t,
             patch.object(running_system, "LIVE_MARKER", Path(t) / "livefs-pkgs.txt"),
-            patch.object(
-                gpu_install, "plan_from_options", return_value=self._nouveau_plan()
-            ),
+            patch.object(gpu_install, "plan_from_options", return_value=plan),
             patch.object(
                 pacman,
                 "installed_versions",
-                return_value=installed_list(self.INSTALLED_470XX),
+                return_value=installed_list({"nvidia-utils"}),
             ),
             patch.object(
                 kernel_packages, "installed_kernels", return_value=self.KERNELS
             ),
-            patch.object(gpu_setup, "clean_up_nvidia", return_value=True) as clean_up,
             patch.object(gpu_fallback, "clear_persisted", return_value=[]),
             patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
             patch.object(term, "show"),
@@ -327,12 +208,13 @@ class TestBranchSwitching(unittest.TestCase):
                     commands.append(c) or True
                 ),
             ),
-            self._removal_breaks(),
         ):
             code = gpu_install.install_with_pacman(args)
         self.assertEqual(code, 0)
-        self.assertEqual([c[:2] for c in commands], [["pacman", "-Rn"]])
-        clean_up.assert_called_once()
+        self.assertEqual(
+            [c[:2] for c in commands],
+            [["pacman", "-Sw"], ["pacman", "-Rdd"], ["pacman", "-S"]],
+        )
 
     def _install(self, plan, installed, results, root=None):
         args = argparse.Namespace(
@@ -476,47 +358,3 @@ class TestBranchSwitching(unittest.TestCase):
         self.assertEqual(info["replace"], ["nvidia-utils"])
         self.assertEqual(info["missing"], [])
         self.assertEqual(info["services"], ["switcheroo-control.service"])
-
-    def test_plan_names_what_stops_the_switch(self):
-        """What install would refuse shows in the plan: another package that
-        needs the driver."""
-        cuda = {"nvidia-470xx-utils": {"opencl-nvidia-470xx", "nvidia-prime", "cuda"}}
-        out = io.StringIO()
-        with self._removal_breaks(cuda):
-            with redirect_stdout(out):
-                self.assertEqual(self._plan_the_switch(), 0)
-            code, pamac_run, _configure = self._install_with_pamac(
-                self._nouveau_plan(), set(self.INSTALLED_470XX)
-            )
-        self.assertEqual(json.loads(out.getvalue())["blocked"], ["cuda"])
-        self.assertEqual(code, term.EXIT_FAILED)
-        pamac_run.assert_not_called()
-
-    def test_unchecked_removal_stops_the_switch(self):
-        unread = CommandError("unread")
-        with patch.object(pacman, "removal_breaks", side_effect=unread):
-            with self.assertRaises(CommandError):
-                self._plan_the_switch()
-            with self.assertRaises(CommandError):
-                self._install_with_pamac(
-                    self._nouveau_plan(), set(self.INSTALLED_470XX)
-                )
-
-    def _plan_the_switch(self):
-        args = argparse.Namespace(
-            gpu_action="plan", json=True, root=None, pmconfig=None, no_load=False
-        )
-        with (
-            patch.object(
-                gpu_install, "plan_from_options", return_value=self._nouveau_plan()
-            ),
-            patch.object(
-                pacman,
-                "installed_versions",
-                return_value=installed_list(self.INSTALLED_470XX),
-            ),
-            patch.object(
-                kernel_packages, "installed_kernels", return_value=self.KERNELS
-            ),
-        ):
-            return gpu_cli.run(args)

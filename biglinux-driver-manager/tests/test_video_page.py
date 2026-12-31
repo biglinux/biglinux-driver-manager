@@ -158,20 +158,21 @@ class TestMesaSwitch(VideoTest):
         self.assertEqual(self.asked, [])
 
 
-def nvidia_drivers(installed: str | None = None) -> list[VideoDriver]:
+def nvidia_drivers(
+    installed: str | None = None, compatible: tuple[str, ...] = ("current", "580xx")
+) -> list[VideoDriver]:
     return [
         VideoDriver(
             name=name,
             branch=branch,
-            compatible=branch != "470xx",
-            recommended=branch == "current",
+            compatible=branch in compatible,
+            recommended=branch == compatible[0],
             installed=name == installed,
             packages=(f"nvidia-{branch}-utils".replace("-current", ""),),
         )
         for name, branch in (
             ("video-nvidia", "current"),
             ("video-nvidia-580xx", "580xx"),
-            ("video-nvidia-470xx", "470xx"),
         )
     ]
 
@@ -188,19 +189,27 @@ class TestNvidiaDrivers(VideoTest):
         ]
 
     def test_branches_offer_their_actions(self):
-        # The one that does not drive this card says so.
-        legacy = ("Install", "Not compatible with your graphics card", False)
-        for installed, offers in (
+        both = ("current", "580xx")
+        for installed, compatible, offers in (
             (
                 None,
+                both,
                 [
                     ("Install", "Install NVIDIA driver", True),
                     ("Install", "Install NVIDIA 580xx driver", True),
-                    legacy,
+                ],
+            ),
+            (
+                None,
+                ("580xx",),
+                [
+                    ("Install", "Install NVIDIA 580xx driver", True),
+                    ("Install", "Not compatible with your graphics card", False),
                 ],
             ),
             (
                 "video-nvidia",
+                both,
                 [
                     ("Remove", "Remove NVIDIA driver", True),
                     (
@@ -208,14 +217,13 @@ class TestNvidiaDrivers(VideoTest):
                         "Switch from NVIDIA driver to NVIDIA 580xx driver",
                         True,
                     ),
-                    legacy,
                 ],
             ),
         ):
-            with self.subTest(installed=installed):
+            with self.subTest(installed=installed, compatible=compatible):
                 self.open_with(
                     cards=[NVIDIA],
-                    video_drivers=nvidia_drivers(installed),
+                    video_drivers=nvidia_drivers(installed, compatible),
                     show_all=True,
                 )
                 self.assertEqual(self.offers(), offers)
@@ -230,11 +238,11 @@ class TestNvidiaDrivers(VideoTest):
         )
         self.assertEqual(
             [label for label, _tooltip, _sensitive in self.offers()],
-            ["Install", "Unavailable", "Install"],
+            ["Install", "Unavailable"],
         )
         self.assertEqual(
             [sensitive for _label, _tooltip, sensitive in self.offers()],
-            [True, False, False],
+            [True, False],
         )
 
     def test_recommended_branch_shown_first(self):

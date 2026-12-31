@@ -267,6 +267,15 @@ class TestConfigure(unittest.TestCase):
         clean_up.assert_called_once_with(Path("/"), installed_list({"mesa"}))
         services.assert_called_once()
 
+    def test_configure_keeps_a_dropped_branch_in_use(self):
+        for module, cleaned in (("linux612-nvidia-470xx", 0), ("mesa", 1)):
+            with self.subTest(module=module):
+                _code, _build, set_up, clean_up, _services = self._configure(
+                    {"nvidia-470xx-utils", module}
+                )
+                set_up.assert_not_called()
+                self.assertEqual(clean_up.call_count, cleaned)
+
     def test_hook_configure_loads_no_module(self):
         plan = gpu_plan.GpuPlan(
             nvidia=nvidia_branches.NvidiaChoice(branch="current"),
@@ -568,12 +577,16 @@ class TestCleanUp(unittest.TestCase):
         its blacklist of nouveau and drm would leave no driver at all."""
         for installed, cleared in (
             ({"mesa"}, True),
-            # mhwd's 390xx, which this program does not manage, still in use.
-            ({"nvidia-470xx-utils"}, False),
+            # A driver of another origin, whatever its branch.
+            ({"nvidia-575xx-utils"}, False),
+            # A branch Manjaro dropped, still in use.
+            ({"nvidia-470xx-utils", "linux612-nvidia-470xx"}, False),
+            ({"nvidia-470xx-utils", "nvidia-470xx-dkms"}, False),
             ({"nvidia-390xx-utils", "linux612-nvidia-390xx"}, False),
             ({"nvidia-390xx-utils", "nvidia-390xx-dkms"}, False),
             # Its module left with a kernel update, which keeps the userspace.
             ({"nvidia-390xx-utils", "linux-big"}, True),
+            ({"nvidia-470xx-utils", "linux-big"}, True),
             ({"nvidia-390xx-utils", "mhwd-nvidia-390xx"}, True),
             ({"nvidia-390xx-utils", "opencl-nvidia-390xx"}, True),
         ):
@@ -728,18 +741,20 @@ class TestBoot(unittest.TestCase):
             with self.subTest(mode=mode):
                 self.assertEqual(verify.call_count, expected)
 
-    def test_boot_gives_390xx_card_to_nouveau(self):
-        """The 390xx userspace blacklists nouveau by itself, so a card whose
-        module left with a kernel update has no driver until nouveau is
-        loaded by name."""
+    def test_boot_gives_dropped_card_to_nouveau(self):
+        """A dropped branch's userspace blacklists nouveau by itself, so a
+        card its module does not take has no driver until nouveau is loaded
+        by name."""
         card = [PciDevice("0000:01:00.0", "10de", "1082", VGA, driver=None)]
         utils = {"nvidia-390xx-utils"}
         for installed, module, cleared, given, status in (
             (utils, False, ["etc/X11/mhwd.d/nvidia.conf"], 1, 0),
             ({*utils, "linux612-nvidia-390xx"}, False, [], 1, 0),
+            ({"nvidia-470xx-utils"}, False, ["etc/X11/mhwd.d/nvidia.conf"], 1, 0),
             (utils, False, OSError("full"), 1, term.EXIT_FAILED),
+            ({"nvidia-470xx-utils", "linux612-nvidia-470xx"}, True, [], 1, 0),
             # Bumblebee keeps the card without a driver until it is needed.
-            ({*utils, "linux612-nvidia-390xx"}, True, [], 0, 0),
+            ({*utils, "linux612-nvidia-390xx", "bumblebee"}, True, [], 0, 0),
             ({"mesa"}, False, [], 0, 0),
         ):
             with (
@@ -788,6 +803,7 @@ class TestBoot(unittest.TestCase):
             ("integrated", True, {"nvidia-utils"}, []),
             ("integrated", False, {"nvidia-utils"}, ["integrated"]),
             ("nvidia", False, {"nvidia-utils"}, ["nvidia"]),
+            ("nvidia", False, {"nvidia-470xx-utils", "nvidia-470xx-dkms"}, ["nvidia"]),
             ("nvidia", False, {"mesa"}, ["hybrid"]),
         ):
             with (
@@ -857,9 +873,7 @@ class TestBoot(unittest.TestCase):
 class TestKernelCheck(unittest.TestCase):
     def test_check_names_what_kernel_lacks(self):
         plan = gpu_plan.GpuPlan(
-            nvidia=nvidia_branches.NvidiaChoice(
-                "current", open_module=True, open_capable=True
-            ),
+            nvidia=nvidia_branches.NvidiaChoice("current", open_module=True),
             kernels=["linux-big", "linux-xanmod"],
             wanted=[
                 "nvidia-utils",
@@ -955,15 +969,11 @@ class TestKernelCheck(unittest.TestCase):
         """The hook warns about the installed driver's modules, not about a
         newer branch the card also takes, and never fails."""
         pascal = PciDevice("0000:01:00.0", "10de", "1c03", VGA)
-        kepler = PciDevice("0000:01:00.0", "10de", "1004", VGA)
         broadcom = PciDevice("0000:03:00.0", "14e4", "43b1", 0x028000)
         chips = {
             "28a0": nvidia_branches.NvidiaChip("28a0", "RTX 4060", None, frozenset()),
             "1c03": nvidia_branches.NvidiaChip(
                 "1c03", "GTX 1060", "580.xx", frozenset()
-            ),
-            "1004": nvidia_branches.NvidiaChip(
-                "1004", "GTX 780", "470.xx", frozenset()
             ),
         }
         # gpu install brings what the repositories have, and plans for every card.
@@ -979,9 +989,10 @@ class TestKernelCheck(unittest.TestCase):
             ("no card", current, [INTEL, broadcom], None),
             ("another card", current, [pascal], "GPU"),
             ("pair", current, [ADA, pascal], "linux-big-nvidia"),
-            ("no module anywhere", {"nvidia-470xx-utils"}, [kepler], "470xx-dkms"),
+            ("no module anywhere", legacy, [pascal], "580xx-dkms"),
             ("pair with modules", current | modules, [ADA, pascal], None),
         ):
+            kernel = "linux-big" if "anywhere" not in name else "linux-custom"
             with (
                 self.subTest(name),
                 patch.object(
@@ -991,7 +1002,7 @@ class TestKernelCheck(unittest.TestCase):
                 ),
                 patch.object(pci, "scan_pci", return_value=devices),
                 patch.object(
-                    kernel_packages, "installed_kernels", return_value=["linux-big"]
+                    kernel_packages, "installed_kernels", return_value=[kernel]
                 ),
                 patch.object(
                     pacman, "repositories", return_value=repository_list(repo)

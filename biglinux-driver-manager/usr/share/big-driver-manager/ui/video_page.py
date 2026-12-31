@@ -43,7 +43,6 @@ from ui.widgets import (
 
 _DRIVER_NOTES = {
     "video-nvidia": _("Latest NVIDIA driver: best performance and newest features"),
-    "video-nvidia-470xx": _("No Wayland support, no longer maintained"),
     "video-virtualmachine": _(
         "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
     ),

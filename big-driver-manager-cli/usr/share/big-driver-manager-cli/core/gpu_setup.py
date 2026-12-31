@@ -68,8 +68,8 @@ def set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
         _load_modules(commands)
         if branch:
             gpu_fallback.verify_nvidia(branch.name)
-        elif plan.declined:
-            rebuilt = _hand_to_nouveau(plan.declined) and rebuilt
+        elif plan.nvidia and not plan.branch:
+            rebuilt = _hand_to_nouveau() and rebuilt
     _enable_services(plan.services, root)
     # The package hook too, which loads nothing: the next login reads it. A
     # chroot's sessions are not this system's.
@@ -78,18 +78,21 @@ def set_up(plan: gpu_plan.GpuPlan, root: Path, load: bool = True) -> bool:
     return rebuilt
 
 
-def _hand_to_nouveau(branch: str) -> bool:
-    """The plan keeps nouveau on live media, the one running system gpu
-    install drives with pacman: nouveau takes the NVIDIA cards now, with
-    modesetting, before the display manager starts (the proprietary boot
-    entry's nouveau.modeset=0 kept it off for the NVIDIA driver). False when
-    it did not."""
+def _hand_to_nouveau() -> bool:
+    """No NVIDIA branch drives the card, on live media, the one running system
+    gpu install drives with pacman: nouveau takes it now, with modesetting,
+    before the display manager starts (the proprietary boot entry's
+    nouveau.modeset=0 kept it off for the NVIDIA driver). False when it did
+    not."""
+    cmdline = running_system.cmdline_args()
+    if "nomodeset" in cmdline or running_system.module_refused("nouveau", cmdline):
+        return True  # kept out on purpose
     gpu_fallback.settle()
     if gpu_fallback.nouveau_drives(pci.scan_pci()):
         return True
-    gpu_fallback.fall_back(
-        f"NVIDIA {branch} has no Wayland support and no X11 session is installed"
-    )
+    for cmd in gpu_fallback.fallback_commands(cmdline):
+        term.run_shown(cmd)
+    gpu_fallback.settle()
     if gpu_fallback.nouveau_drives(pci.scan_pci()):
         return True
     term.show_error(_("nouveau did not take the NVIDIA GPU."))
@@ -146,7 +149,7 @@ def _cut_short(error: OSError, root: Path) -> int:
 def _require_nvidia_driver(root: Path) -> None:
     """Without it nouveau drives the card, and a mode that steers NVIDIA's
     modules changes nothing."""
-    if not nvidia_branches.installed_branch(pacman.installed_versions(root)):
+    if not nvidia_branches.installed_driver(pacman.installed_versions(root)):
         raise gpu_mode.GpuModeError(_("The NVIDIA proprietary driver is not installed"))
 
 
@@ -217,7 +220,6 @@ def _configure(load: bool) -> int:
             chips=nvidia_branches.load_supported_gpus(),
             installed=installed,
             nvidia_branch=branch,
-            wayland_only=running_system.no_x11_session(),
         )
     except ValueError as error:
         term.show_error(
@@ -227,7 +229,13 @@ def _configure(load: bool) -> int:
     if branch:
         ready = set_up(plan, Path("/"), load)
     else:
-        ready = waits_for_card or clean_up_nvidia(Path("/"), installed)
+        # A dropped branch that still has its module keeps its settings until
+        # the package that replaces it arrives.
+        ready = (
+            waits_for_card
+            or nvidia_branches.dropped_branch_in_use(installed)
+            or clean_up_nvidia(Path("/"), installed)
+        )
         if load:
             # The plan recommends an NVIDIA branch nobody installed: its module
             # stays out, the rest (Broadcom's wl) loads.
@@ -273,10 +281,10 @@ def clean_up_nvidia(root: Path, installed: Collection[str]) -> bool:
     return initramfs.rebuild(change.needs_initramfs or in_initramfs or bool(mhwd), root)
 
 
-def _replace_390xx(installed: Collection[str]) -> int:
-    """Give the card to nouveau when the running kernel has no 390xx module.
-    The 390xx userspace blacklists nouveau, so nothing else loads it."""
-    if _module_exists("nvidia"):
+def _replace_dropped(branch: str, installed: Collection[str]) -> int:
+    """Give the card to nouveau when the dropped NVIDIA *branch* did not take
+    it. Its userspace blacklists nouveau, so nothing else loads it."""
+    if "bumblebee" in installed and _module_exists("nvidia"):
         # Bumblebee leaves the card without a driver until a program needs it.
         return term.EXIT_OK
     root, status = Path("/"), term.EXIT_OK
@@ -285,7 +293,7 @@ def _replace_390xx(installed: Collection[str]) -> int:
             initramfs.owe_rebuild()
     except OSError as error:
         status = _cut_short(error, root)
-    gpu_fallback.verify_nvidia("390xx")
+    gpu_fallback.verify_nvidia(branch)
     return status
 
 
@@ -312,8 +320,8 @@ def boot() -> int:
         # nobody drives.
         gpu_fallback.verify_nvidia(branch)
         devices = pci.scan_pci()
-    elif undriven and mhwd_leftovers.UTILS_390XX in installed:
-        status = _replace_390xx(installed)
+    elif undriven and (dropped := nvidia_branches.dropped_branch(installed)):
+        status = _replace_dropped(dropped, installed)
         devices = pci.scan_pci()
     if pci.is_hybrid(devices):
         requested = gpu_mode.requested_mode(running_system.cmdline_args())
@@ -322,7 +330,8 @@ def boot() -> int:
         elif mode is None or (lacks_files and not unread):
             # The other modes need the driver. The unit's time limit would stop
             # mkinitcpio halfway.
-            kept = mode if mode and branch else "hybrid"
+            driver = nvidia_branches.installed_driver(installed)
+            kept = mode if mode and driver else "hybrid"
             status = apply_mode(kept, Path("/"), live, rebuild=False) or status
         # The mode may have unloaded the NVIDIA driver.
         devices = pci.scan_pci()

@@ -61,7 +61,7 @@ class TestRecommended(unittest.TestCase):
                 self.assertEqual(found & every, expected)
 
     def test_opencl_matches_the_installed_branch(self):
-        for branch in ("", "-580xx", "-470xx"):
+        for branch in ("", "-580xx"):
             found = recommended([NVIDIA], ("mesa", f"nvidia{branch}-utils"))
             with self.subTest(branch=branch):
                 self.assertEqual(

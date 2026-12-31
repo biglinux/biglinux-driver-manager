@@ -1,6 +1,5 @@
 """core.display_guard: the login screen that never comes up."""
 
-import contextlib
 import os
 import unittest
 from pathlib import Path
@@ -11,7 +10,6 @@ from core import (
     display_guard,
     gpu_fallback,
     initramfs,
-    pacman,
     pci,
     running_system,
     safe_video,
@@ -19,7 +17,6 @@ from core import (
 )
 from core.pci import PciDevice
 from gpu_fakes import INTEL, ON_NOUVEAU, ON_NVIDIA, VGA
-from package_fakes import installed_list
 
 SDDM_SETTINGS = "[General]\nGreeterEnvironment=LIBGL_ALWAYS_SOFTWARE=1\n"
 
@@ -80,30 +77,13 @@ class TestDisplayFailed(unittest.TestCase):
         sessions=(),
         sddm_settings=SDDM_SETTINGS,
         live=False,
-        installed=frozenset({"nvidia-utils"}),
-        no_x11_session=True,
-        fell_back=None,
-        after=None,
-        recorded=None,
-        rebuilt=True,
     ):
-        """``fell_back``: what the nouveau fallback returns, None when it must
-        not run; ``after``: the cards it leaves."""
         calls = []
         with TemporaryDirectory() as t:
             (Path(t) / display_manager).touch()
             if live:
                 (Path(t) / "livefs-pkgs.txt").touch()
             (Path(t) / "display-manager.service").symlink_to(display_manager)
-            vulkan = Path(t) / "nvidia-vulkan.env"
-            self.vulkan_hidden = None
-
-            def run(cmd):
-                calls.append(cmd)
-                if cmd[:2] == ["systemctl", "restart"]:
-                    self.vulkan_hidden = vulkan.exists()
-                return rebuilt or cmd[0] != "mkinitcpio"
-
             safe = Path(t) / "safe-video.env"
             if software:
                 safe.write_text("earlier\n")
@@ -130,44 +110,19 @@ class TestDisplayFailed(unittest.TestCase):
                 ),
                 patch.object(display_guard, "LOCK", Path(t) / "lock"),
                 patch.object(display_guard, "_uptime", return_value=uptime),
-                patch.object(
-                    pacman,
-                    "installed_versions",
-                    return_value=installed_list(installed),
-                ),
-                patch.object(
-                    running_system, "no_x11_session", return_value=no_x11_session
-                ),
-                # A test may patch the record itself, around this call.
-                patch.object(gpu_fallback, "recorded", return_value=recorded)
-                if recorded
-                else contextlib.nullcontext(),
-                patch.object(gpu_fallback, "persist", return_value=[]) as persist,
-                patch.object(initramfs, "REBUILD_OWED", Path(t) / "owed"),
-                patch.object(gpu_fallback, "settle"),
                 patch.object(term, "show_error"),
-                patch.object(gpu_fallback, "fall_back", return_value=fell_back) as fb,
+                patch.object(gpu_fallback, "fall_back") as fall_back,
+                patch.object(pci, "scan_pci", return_value=scans),
                 patch.object(
-                    pci,
-                    "scan_pci",
-                    side_effect=lambda: after if fb.called else scans,
+                    term, "run_shown", side_effect=lambda c: calls.append(c) or True
                 ),
-                patch.multiple(
-                    gpu_fallback,
-                    clear_persisted=lambda _root: [],
-                    NVIDIA_VULKAN_ENV=vulkan,
-                    NVIDIA_ICD=Path(t),
-                ),
-                patch.object(term, "run_shown", side_effect=run),
             ):
                 code = display_guard.display_failed()
-                self.owed = initramfs.REBUILD_OWED.exists()
-            self.persisted = persist.called
             self.safe_video = safe.read_text() if safe.exists() else None
             sddm = safe.with_name("sddm.conf")
             self.sddm = sddm.read_text() if sddm.exists() else None
-        if fell_back is None:
-            fb.assert_not_called()  # the driver is never unloaded for a black screen
+        # The driver is never unloaded for a black screen.
+        fall_back.assert_not_called()
         return code, calls
 
     def test_software_first_for_every_gpu(self):
@@ -233,52 +188,6 @@ class TestDisplayFailed(unittest.TestCase):
                 self.assertEqual((code, calls), (0, []))
                 self.assertIsNone(self.safe_video)
                 self.assertEqual(nouveau.called, blamed)
-
-    def test_470xx_on_wayland_tries_nouveau_first(self):
-        """No login screen starts on 470xx without an X11 session, in software
-        or not: nouveau first; anything short of nouveau driving the card goes
-        on exactly as for any other driver."""
-        nvidia_470xx = frozenset({"nvidia-470xx-utils", "linux-big-nvidia-470xx"})
-        restart = [
-            ["systemctl", "reset-failed", "display-manager.service"],
-            ["systemctl", "restart", "--no-block", "display-manager.service"],
-        ]
-        software = [[str(display_guard.SAFE_VIDEO_VERSIONS), "remember"], *restart]
-        reload_nvidia = [["modprobe", "-r", "nouveau"], ["modprobe", "nvidia_drm"]]
-        for name, kwargs, expected in (
-            (
-                "nouveau binds",
-                {"fell_back": True, "after": ON_NOUVEAU},
-                [*restart, ["mkinitcpio", "-P"]],
-            ),
-            (
-                "nouveau does not bind",
-                {"fell_back": True, "after": UNBOUND},
-                [*reload_nvidia, *software],
-            ),
-            ("nouveau forbidden", {"fell_back": False}, software),
-            ("tried this boot", {"recorded": "earlier"}, software),
-            ("an X11 session", {"no_x11_session": False}, software),
-            ("nouveau already", {"scans": ON_NOUVEAU}, software),
-        ):
-            with self.subTest(name):
-                kwargs.setdefault("installed", nvidia_470xx)
-                code, calls = self._run(**kwargs)
-                self.assertEqual((code, calls), (0, expected))
-                bound = kwargs.get("after") is ON_NOUVEAU
-                self.assertEqual(self.safe_video is None, bound)
-                self.assertEqual(self.persisted, bound)
-                # The restarted login screen reads it as it starts.
-                self.assertEqual(self.vulkan_hidden, bound)
-
-    def test_nouveau_first_owes_failed_initramfs(self):
-        code, _calls = self._run(
-            installed=frozenset({"nvidia-470xx-utils"}),
-            fell_back=True,
-            after=ON_NOUVEAU,
-            rebuilt=False,
-        )
-        self.assertEqual((code, self.owed), (0, True))
 
     def test_sddm_late_settings_refused(self):
         code, calls = self._run(display_manager="sddm.service", sddm_settings=None)

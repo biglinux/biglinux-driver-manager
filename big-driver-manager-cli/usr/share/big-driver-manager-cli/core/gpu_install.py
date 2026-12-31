@@ -81,23 +81,8 @@ def plan_from_options(
         chips=nvidia_branches.load_supported_gpus(),
         installed=installed,
         nvidia_branch=args.nvidia_branch,
-        wayland_only=running_system.no_x11_session(target_root.target_root(args)),
         kernel_metas=kernel_packages.kernel_metapackages_in_step(installed, offered),
     )
-
-
-def _removal_refused(blocked: set[str], branch: str | None) -> bool:
-    """Packages outside the NVIDIA driver need it (CUDA): pacman refuses to
-    break them and Pamac would remove them too, so the switch to nouveau
-    stops and names them."""
-    if blocked:
-        term.show_error(
-            _(
-                "These packages need the NVIDIA driver: {packages}. Remove them "
-                "first, or keep NVIDIA {branch} with --nvidia-branch {branch}."
-            ).format(packages=" ".join(sorted(blocked)), branch=branch)
-        )
-    return bool(blocked)
 
 
 def _driver_incomplete(plan: gpu_plan.GpuPlan) -> bool:
@@ -195,12 +180,8 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
             _fall_back_if_driverless("the NVIDIA driver could not be downloaded")
         return term.EXIT_FAILED
 
-    replaced, blocked = gpu_plan.packages_to_replace(
-        plan, installed, kernels, pacman_root
-    )
-    if _removal_refused(blocked, plan.declined):
-        return term.EXIT_FAILED
-    if replaced and not _take_out(replaced, nvidia, args):
+    replaced = gpu_plan.packages_to_replace(plan, installed, kernels)
+    if replaced and not _take_out(replaced, args):
         return term.EXIT_FAILED
 
     if plan.install and not _run_pacman(
@@ -215,11 +196,6 @@ def _install_and_set_up(args: argparse.Namespace, running: bool) -> int:
         return term.EXIT_FAILED
 
     try:
-        # SETUP_FOLLOWS kept the package hook from clearing the removed
-        # driver's files.
-        left = installed.keys() - set(replaced)
-        if replaced and not nvidia and not gpu_setup.clean_up_nvidia(root, left):
-            return term.EXIT_FAILED
         if not gpu_setup.set_up(plan, root, load=running):
             return term.EXIT_FAILED
     except OSError as error:
@@ -240,14 +216,11 @@ def _download(packages: list[str], args: argparse.Namespace) -> bool:
     return False
 
 
-def _take_out(packages: list[str], switching: bool, args: argparse.Namespace) -> bool:
-    """Remove the installed NVIDIA driver, for another branch when *switching*."""
+def _take_out(packages: list[str], args: argparse.Namespace) -> bool:
+    """Remove the installed NVIDIA branch, for another one."""
     term.show(term.step(_("Replacing: {}").format(" ".join(packages))))
-    # -dd: the new branch provides nvidia-utils again right after. Without
-    # one (nouveau) nothing may break, and no dependency goes after it:
-    # a kernel installed as one is the target's only kernel.
-    mode = "-Rdd" if switching else "-Rn"
-    if _run_pacman(_pacman_remove(packages, mode, args)):
+    # -dd: the new branch provides nvidia-utils again right after.
+    if _run_pacman(_pacman_remove(packages, "-Rdd", args)):
         return True
     term.show_error(_("Removing the installed NVIDIA driver failed."))
     return False
@@ -295,7 +268,7 @@ def install_with_pamac(args: argparse.Namespace) -> int:
     transaction as the calling user; then the system files as root."""
     installed = pacman.installed_versions()
     kernels = kernel_packages.installed_kernels()
-    if not _nonfree(args) and nvidia_branches.installed_branch(installed):
+    if not _nonfree(args) and nvidia_branches.installed_driver(installed):
         # Open source drivers only cannot hold while the proprietary one stays:
         # its module loads at the next boot.
         term.show_error(
@@ -313,21 +286,11 @@ def install_with_pamac(args: argparse.Namespace) -> int:
     gpu_report.describe_plan(plan)
     if _driver_incomplete(plan):
         return term.EXIT_FAILED
-    replaced, blocked = gpu_plan.packages_to_replace(plan, installed, kernels)
-    if _removal_refused(blocked, plan.declined):
-        return term.EXIT_FAILED
-    request = []
-    if plan.declined and replaced:
-        # nouveau instead of the driver: no dependency left unused goes with
-        # it, whatever Pamac's settings say (a kernel installed as one).
-        request = ["remove", "--no-orphans", *replaced]
-        if plan.install:
-            request += ["--install", *plan.install]
-    elif plan.install:
+    replaced = gpu_plan.packages_to_replace(plan, installed, kernels)
+    if plan.install:
         request = ["install", *plan.install]
         if replaced:
             request += ["--remove", *replaced]
-    if request:
         code = pamac.run(request)
         if code != 0:
             pamac.report_failure(

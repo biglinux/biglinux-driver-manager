@@ -15,17 +15,15 @@ screen stays black: for people who help others and for contributors.
 | Which module package | The `pkgbase` file of each installed kernel: `linux618` takes `linux618-nvidia-open` |
 | Which guest tools | `systemd-detect-virt`: VirtualBox, VMware, QEMU and KVM |
 
-NVIDIA has three branches here:
+NVIDIA has two branches here:
 
 | Branch | Packages | Cards |
 |---|---|---|
 | `current` | `nvidia-utils` | Every card without a legacy branch in NVIDIA's list, and cards newer than the list |
 | `580xx` | `nvidia-580xx-utils` | Legacy branch 580 |
-| `470xx` | `nvidia-470xx-utils` | Legacy branch 470. X11 sessions only |
 
-- An older card keeps nouveau, the open source driver.
-- A card of the 470 branch keeps nouveau too on a system with a Wayland session and no
-  X11 one. `--nvidia-branch 470xx` installs the driver anyway.
+- An older card, up to the GeForce 700 of the 470 branch, keeps nouveau, the open source
+  driver. Manjaro's `nvidia-eol` takes the place of the 390 and 470 drivers.
 - With several NVIDIA cards, the newest branch that drives all of them is taken.
 - The open kernel module is used when every card supports it.
 - A kernel without a module package in the repositories gets the DKMS driver and its
@@ -45,9 +43,7 @@ runs `gpu configure`, which also loads the driver.
 The install stops before anything changes when:
 
 - the repositories lack the driver or the module of an installed kernel;
-- `--free` is asked for while the NVIDIA driver is installed: `gpu remove` comes first;
-- the switch to nouveau would break a package that needs the driver, such as CUDA. The
-  message names it.
+- `--free` is asked for while the NVIDIA driver is installed: `gpu remove` comes first.
 
 `gpu remove` takes every package of the installed branch and `nvidia-prime`. It leaves
 the dependencies nothing else uses, because a kernel can be one of them.
@@ -97,8 +93,8 @@ its driver did not take. It then unloads the NVIDIA modules and loads nouveau fo
 boot. `module_blacklist=nouveau` on the kernel command line prevents that;
 `modprobe.blacklist=nouveau` does not.
 
-mhwd's 390 driver, for the GeForce 400 and 500, takes the same path on a kernel without
-its module. When no installed kernel has that module, what mhwd wrote for it is removed.
+A 390 or 470 driver still installed takes the same path. When no installed kernel has its
+module, what mhwd wrote for the driver is removed.
 
 **After it**, `big-driver-manager-display-check.service` waits up to two minutes for a
 login screen or a session, on any graphics card. It also acts when the display manager
@@ -109,9 +105,6 @@ itself fails in the first ten minutes.
 | Plasma Login, SDDM, GDM, greetd | The login screen starts again drawn in software, and so does the session. The driver stays installed. A notice in the session offers the repair |
 | LightDM, with the NVIDIA driver | nouveau takes the card, for the next boots too. When the NVIDIA modules cannot be unloaded, the computer restarts once |
 | Others | Nothing: the system does not tell their login screen from a black one |
-
-The 470 driver has no Wayland support. On a system without an X11 session, nouveau is
-tried before software drawing.
 
 Each result lasts until something could change it:
 

@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Ukrainian\n"
@@ -488,15 +488,6 @@ msgstr ""
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Пропрієтарний драйвер NVIDIA не встановлено"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Цим пакункам потрібен драйвер NVIDIA: {packages}. Спочатку вилучіть їх або "
-"залиште NVIDIA {branch} за допомогою --nvidia-branch {branch}."
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -523,20 +514,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "невідомий режим GPU: {mode} (використовуйте {modes})"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} не підтримує Wayland, а сеанс X11 не встановлено: залишається "
-"nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} не підтримує Wayland: використовуйте сеанс X11"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1174,11 +1151,6 @@ msgstr "Не вдалося прочитати встановлені пакун
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "Не вдалося прочитати репозиторії пакунків: {}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "pacman не зміг перевірити, що порушить вилучення: {}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."

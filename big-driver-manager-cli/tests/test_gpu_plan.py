@@ -86,46 +86,16 @@ class TestPlan(unittest.TestCase):
         plan = plan_for([INTEL, ADA], chips=chips)
         self.assertNotIn(gpu_plan.NVIDIA_POWER_UDEV, plan.files)
 
-    def test_kepler_notes_no_wayland(self):
-        plan = plan_for([KEPLER])
-        self.assertIn("linux618-nvidia-470xx", plan.install)
-        self.assertTrue(any("Wayland" in note for note in plan.notes))
-
-    def test_kepler_without_x11_session_keeps_nouveau(self):
-        for wayland_only, branch, expected in (
-            (False, None, "470xx"),
-            (True, None, None),
-            (True, "470xx", "470xx"),
-        ):
-            with self.subTest(wayland_only=wayland_only, branch=branch):
-                plan = plan_for(
-                    [KEPLER], wayland_only=wayland_only, nvidia_branch=branch
-                )
-                self.assertEqual(plan.nvidia.branch, expected)
-                nvidia = [p for p in plan.install if "nvidia" in p]
-                self.assertEqual(bool(nvidia), expected is not None)
-                self.assertEqual(
-                    gpu_plan.NVIDIA_MODULES_LOAD in plan.files, bool(expected)
-                )
-                self.assertEqual(plan.nvidia.declined, None if expected else "470xx")
-                if not expected:
-                    self.assertTrue(any("nouveau" in note for note in plan.notes))
-
-    def test_declined_hybrid_keeps_free_gpu_switching(self):
-        plan = plan_for([INTEL, KEPLER], wayland_only=True)
-        self.assertEqual(plan.nvidia.declined, "470xx")
-        self.assertIn("switcheroo-control", plan.install)
-        self.assertNotIn("nvidia-prime", plan.install)
-        self.assertIn("switcheroo-control.service", plan.services)
-
-    def test_wayland_only_keeps_wayland_branches(self):
-        plan = plan_for([PASCAL], wayland_only=True)
-        self.assertEqual((plan.nvidia.branch, plan.nvidia.declined), ("580xx", None))
-
-    def test_fermi_keeps_nouveau(self):
-        plan = plan_for([INTEL, FERMI])
-        self.assertNotIn("nvidia-utils", plan.install)
-        self.assertTrue(any("nouveau" in note for note in plan.notes))
+    def test_old_card_keeps_nouveau(self):
+        for card in (KEPLER, FERMI):
+            with self.subTest(card=card.device):
+                plan = plan_for([INTEL, card])
+                self.assertEqual([p for p in plan.install if "nvidia" in p], [])
+                self.assertNotIn(gpu_plan.NVIDIA_MODULES_LOAD, plan.files)
+                self.assertTrue(any("nouveau" in note for note in plan.notes))
+                # Both cards on free drivers: programs can still choose one.
+                self.assertIn("switcheroo-control", plan.install)
+                self.assertIn("switcheroo-control.service", plan.services)
 
     def test_kernel_without_module_uses_dkms(self):
         plan = plan_for([ADA], kernels=["linux-big", "linux72-comm"])
@@ -247,7 +217,7 @@ class TestPlan(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils"}
         self.assertNotIn(
             "lib32-nvidia-utils",
-            gpu_plan.packages_to_replace(plan, installed, ["linux-big"])[0],
+            gpu_plan.packages_to_replace(plan, installed, ["linux-big"]),
         )
 
     def test_replacement_keeps_what_the_plan_wants(self):
@@ -260,7 +230,22 @@ class TestPlan(unittest.TestCase):
         installed = {"nvidia-utils", "lib32-nvidia-utils", "linux-big-nvidia"}
         self.assertEqual(
             gpu_plan.packages_to_replace(plan, installed, ["linux-big"]),
-            (["linux-big-nvidia"], set()),
+            ["linux-big-nvidia"],
+        )
+
+    def test_dropped_branch_gives_way(self):
+        """A newer card in a computer that still has the 470xx driver."""
+        dropped = [
+            "lib32-nvidia-470xx-utils",
+            "linux618-nvidia-470xx",
+            "nvidia-470xx-utils",
+            "opencl-nvidia-470xx",
+        ]
+        installed = {*dropped, "nvidia-prime", "mhwd-nvidia-470xx"}
+        plan = plan_for([INTEL, ADA], repo=repo("opencl-nvidia"), installed=installed)
+        self.assertIn("opencl-nvidia", plan.install)
+        self.assertEqual(
+            gpu_plan.packages_to_replace(plan, installed, KERNELS), dropped
         )
 
     def test_opencl_follows_the_branch(self):
@@ -279,7 +264,7 @@ class TestPlan(unittest.TestCase):
                 PASCAL,
                 {current, f"lib32-{current}"},
                 [legacy, f"lib32-{legacy}"],
-                [current, f"lib32-{current}"],
+                [f"lib32-{current}", current],
             ),
             (ADA, {legacy}, [current], [legacy]),
             (ADA, {current}, [current], []),
@@ -292,7 +277,7 @@ class TestPlan(unittest.TestCase):
                 self.assertEqual([p for p in plan.install if "opencl" in p], install)
                 self.assertEqual(
                     gpu_plan.packages_to_replace(plan, installed, KERNELS),
-                    (remove, set()),
+                    remove,
                 )
 
     def test_essential_missing(self):

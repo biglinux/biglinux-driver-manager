@@ -9,6 +9,7 @@ whether it supports runtime power management.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,16 +46,15 @@ class DriverBranch:
     utils: tuple[str, ...]
     lib32: tuple[str, ...]
     module: str
-    open_module: str | None
+    open_module: str
     dkms: str
-    open_dkms: str | None
+    open_dkms: str
     opencl: str  # works only with the module of its own version
-    wayland: bool
 
     def flavor(self, open_module: bool) -> tuple[str, str]:
         """The kernel module's package suffix and its DKMS package: of the open
-        module when asked and the branch has one, else of the proprietary."""
-        if open_module and self.open_module and self.open_dkms:
+        module when asked, else of the proprietary."""
+        if open_module:
             return self.open_module, self.open_dkms
         return self.module, self.dkms
 
@@ -70,7 +70,6 @@ BRANCHES: dict[str, DriverBranch] = {
         "nvidia-dkms",
         "nvidia-open-dkms",
         "opencl-nvidia",
-        True,
     ),
     "580xx": DriverBranch(
         "580xx",
@@ -81,22 +80,13 @@ BRANCHES: dict[str, DriverBranch] = {
         "nvidia-580xx-dkms",
         "nvidia-580xx-open-dkms",
         "opencl-nvidia-580xx",
-        True,
-    ),
-    "470xx": DriverBranch(
-        "470xx",
-        ("nvidia-470xx-utils", "nvidia-470xx-settings"),
-        ("lib32-nvidia-470xx-utils",),
-        "nvidia-470xx",
-        None,
-        "nvidia-470xx-dkms",
-        None,
-        "opencl-nvidia-470xx",
-        # 470 has no GBM: GNOME and Plasma fall back to their X11 session.
-        False,
     ),
 }
 _BRANCH_ORDER = list(BRANCHES)
+
+# The branches Manjaro replaced with nvidia-eol, for the GeForce 400 to 700, by
+# their userspace. This program removes them and never installs them.
+DROPPED_BRANCHES = {"nvidia-390xx-utils": "390xx", "nvidia-470xx-utils": "470xx"}
 
 
 def load_supported_gpus(path: Path = SUPPORTED_GPUS_JSON) -> dict[str, NvidiaChip]:
@@ -123,22 +113,17 @@ def load_supported_gpus(path: Path = SUPPORTED_GPUS_JSON) -> dict[str, NvidiaChi
 @dataclass
 class NvidiaChoice:
     branch: str | None  # key of BRANCHES; None when no chip has a usable driver
-    open_module: bool = False
+    open_module: bool = False  # every chip runs it
     runtime_pm: bool = False
     chips: list[str] = field(default_factory=list)
     unsupported: list[str] = field(default_factory=list)
-    # Every chip runs the open module (when the branch has one).
-    open_capable: bool = False
     # Branches that drive every chip, newest first.
     compatible: list[str] = field(default_factory=list)
-    # The branch that drives every chip but no session of the desktop: nouveau
-    # takes the card, and an installed copy of the branch is removed.
-    declined: str | None = None
 
 
 # Besides its own branch, a chip of the current driver still runs on 580xx,
 # the last branch with Maxwell, Pascal and Volta.
-_ALSO_COMPATIBLE = {"current": ("580xx",), "580xx": (), "470xx": ()}
+_ALSO_COMPATIBLE = {"current": ("580xx",), "580xx": ()}
 
 
 def _chip_branch(chip: NvidiaChip | None) -> tuple[str | None, bool, bool]:
@@ -152,8 +137,6 @@ def _chip_branch(chip: NvidiaChip | None) -> tuple[str | None, bool, bool]:
     major = chip.legacy_branch.split(".")[0]
     if major == "580":
         return "580xx", "kernelopen" in chip.features, runtime_pm
-    if major == "470":
-        return "470xx", False, runtime_pm
     return None, False, False
 
 
@@ -185,18 +168,11 @@ def choose_nvidia(
         pm_flags.append(runtime_pm)
     if branches:
         # The branches that drive every chip; the newest of them is chosen.
-        # Chips no single branch drives (an Ada next to a Kepler) get none.
         per_chip = [{b, *_ALSO_COMPATIBLE[b]} for b in branches]
         common = set.intersection(*per_chip)
         choice.compatible = [b for b in _BRANCH_ORDER if b in common]
-        if not choice.compatible:
-            choice.unsupported += choice.chips
-            choice.chips = []
-            return choice
         choice.branch = choice.compatible[0]
-        choice.open_capable = all(open_flags)
-        has_open = BRANCHES[choice.branch].open_module is not None
-        choice.open_module = has_open and choice.open_capable
+        choice.open_module = all(open_flags)
         choice.runtime_pm = all(pm_flags)
     return choice
 
@@ -212,9 +188,6 @@ def force_branch(choice: NvidiaChoice, branch: str) -> None:
             )
         )
     choice.branch = branch
-    choice.open_module = (
-        BRANCHES[branch].open_module is not None and choice.open_capable
-    )
 
 
 def branch_packages(
@@ -223,10 +196,8 @@ def branch_packages(
     """Installed packages of ``branch``: userspace, DKMS and the module package
     of each kernel. Kernels by pkgbase, not by a "linux" prefix, which would
     take linux-firmware-nvidia for a module."""
-    names = set(branch.utils) | set(branch.lib32) | {branch.dkms}
-    if branch.open_dkms:
-        names.add(branch.open_dkms)
-    modules = [branch.module] + ([branch.open_module] if branch.open_module else [])
+    names = {*branch.utils, *branch.lib32, branch.dkms, branch.open_dkms}
+    modules = (branch.module, branch.open_module)
     names |= {f"{kernel}-{module}" for kernel in kernels for module in modules}
     # The kernel metapackages' module metapackages depend on the module: they
     # go with it.
@@ -246,13 +217,45 @@ def installed_branch(installed: Collection[str]) -> str | None:
     return None
 
 
+def dropped_branch(installed: Collection[str]) -> str | None:
+    """The dropped NVIDIA branch whose userspace is installed, if any."""
+    for utils, branch in DROPPED_BRANCHES.items():
+        if utils in installed:
+            return branch
+    return None
+
+
+def dropped_branch_in_use(installed: Collection[str]) -> bool:
+    """A kernel update may drop the module of such a branch and leave its
+    userspace, which drives nothing alone."""
+    branch = dropped_branch(installed)
+    if not branch:
+        return False
+    module = re.compile(f"linux.*-nvidia-{branch}|nvidia-{branch}-dkms")
+    return any(module.fullmatch(name) for name in installed)
+
+
+def installed_driver(installed: Collection[str]) -> str | None:
+    """The NVIDIA branch this system runs, a dropped one in use included."""
+    if dropped_branch_in_use(installed):
+        return dropped_branch(installed)
+    return installed_branch(installed)
+
+
 def installed_nvidia_packages(
     installed: Collection[str], kernels: list[str]
 ) -> list[str]:
-    """Every installed package of any NVIDIA branch."""
+    """Every installed package of any NVIDIA branch, a dropped one included."""
     names: set[str] = set()
     for branch in BRANCHES.values():
         names.update(branch_packages(branch, installed, kernels))
+    if dropped := dropped_branch(installed):
+        # mhwd-nvidia-470xx is mhwd's list of cards, which mhwd depends on.
+        names.update(
+            name
+            for name in installed
+            if f"nvidia-{dropped}" in name and not name.startswith("mhwd-")
+        )
     return sorted(names)
 
 

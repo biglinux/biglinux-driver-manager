@@ -38,13 +38,12 @@ class TestChoice(unittest.TestCase):
         choice = choose_nvidia([PASCAL], CHIPS)
         self.assertEqual((choice.branch, choice.open_module), ("580xx", False))
 
-    def test_470_legacy(self):
-        self.assertEqual(choose_nvidia([KEPLER], CHIPS).branch, "470xx")
-
-    def test_390_and_older_have_no_driver(self):
-        choice = choose_nvidia([FERMI], CHIPS)
-        self.assertIsNone(choice.branch)
-        self.assertEqual(len(choice.unsupported), 1)
+    def test_470_and_older_have_no_driver(self):
+        for card in (KEPLER, FERMI):
+            with self.subTest(card=card.device):
+                choice = choose_nvidia([card], CHIPS)
+                self.assertIsNone(choice.branch)
+                self.assertEqual(len(choice.unsupported), 1)
 
     def test_unknown_chip_gets_current_open(self):
         choice = choose_nvidia([UNKNOWN], CHIPS)
@@ -65,10 +64,10 @@ class TestChoice(unittest.TestCase):
         self.assertIsNone(choice.branch)
         self.assertIn("supported-gpus.json missing", choice.unsupported[0])
 
-    def test_chips_without_shared_branch_get_none(self):
+    def test_old_card_keeps_the_driver_of_the_other(self):
         choice = choose_nvidia([ADA, KEPLER], CHIPS)
-        self.assertIsNone(choice.branch)
-        self.assertEqual(len(choice.unsupported), 2)
+        self.assertEqual(choice.branch, "current")
+        self.assertEqual(choice.unsupported, ["GTX 780 [10de:1004]"])
 
     def test_mixed_generations_use_shared_branch(self):
         choice = choose_nvidia([ADA, PASCAL], CHIPS)
@@ -79,7 +78,6 @@ class TestBranches(unittest.TestCase):
     def test_compatible_branches(self):
         self.assertEqual(choose_nvidia([ADA], CHIPS).compatible, ["current", "580xx"])
         self.assertEqual(choose_nvidia([PASCAL], CHIPS).compatible, ["580xx"])
-        self.assertEqual(choose_nvidia([KEPLER], CHIPS).compatible, ["470xx"])
         self.assertEqual(choose_nvidia([PASCAL, ADA], CHIPS).compatible, ["580xx"])
 
     def test_forced_580xx_keeps_open_module(self):
@@ -158,13 +156,13 @@ class TestChipTable(unittest.TestCase):
     )
     def test_real_nvidia_table(self):
         chips = nvidia_branches.load_supported_gpus()
-        # GTX 1060 6GB (Pascal) -> 580.xx; GTX 780 (Kepler) -> 470.xx;
-        # GTX 560 Ti (Fermi) -> none; RTX 4090 (Ada) -> current open
+        # GTX 1060 6GB (Pascal) -> 580.xx; GTX 780 (Kepler) and GTX 560 Ti
+        # (Fermi) -> none; RTX 4090 (Ada) -> current open
         self.assertEqual(
             choose_nvidia([PciDevice("x", "10de", "1c03", VGA)], chips).branch, "580xx"
         )
-        self.assertEqual(
-            choose_nvidia([PciDevice("x", "10de", "1004", VGA)], chips).branch, "470xx"
+        self.assertIsNone(
+            choose_nvidia([PciDevice("x", "10de", "1004", VGA)], chips).branch
         )
         self.assertIsNone(
             choose_nvidia([PciDevice("x", "10de", "1082", VGA)], chips).branch

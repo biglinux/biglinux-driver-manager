@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Danish\n"
@@ -483,15 +483,6 @@ msgstr ""
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "Den proprietære NVIDIA-driver er ikke installeret"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Disse pakker kræver NVIDIA-driveren: {packages}. Fjern dem først, eller "
-"behold NVIDIA {branch} med --nvidia-branch {branch}."
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -518,20 +509,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "ukendt GPU-tilstand: {mode} (brug {modes})"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} understøtter ikke Wayland, og der er ingen X11-session "
-"installeret: beholder nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} understøtter ikke Wayland: brug en X11-session"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1165,11 +1142,6 @@ msgstr "De installerede pakker kunne ikke læses: {}"
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "Pakkearkiverne kunne ikke læses: {}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "pacman kunne ikke kontrollere, hvad fjernelsen ødelægger: {}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."

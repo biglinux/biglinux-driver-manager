@@ -46,13 +46,9 @@ def repo(*extra):
         "nvidia-580xx-utils",
         "nvidia-580xx-settings",
         "lib32-nvidia-580xx-utils",
-        "nvidia-470xx-utils",
-        "nvidia-470xx-settings",
-        "lib32-nvidia-470xx-utils",
         "nvidia-dkms",
         "nvidia-open-dkms",
         "nvidia-580xx-dkms",
-        "nvidia-470xx-dkms",
         "nvidia-prime",
         "switcheroo-control",
         "broadcom-wl-dkms",
@@ -70,7 +66,6 @@ def repo(*extra):
             "nvidia-open",
             "nvidia-580xx",
             "nvidia-580xx-open",
-            "nvidia-470xx",
             "broadcom-wl",
         ):
             names.add(f"{kernel}-{module}")

@@ -140,13 +140,6 @@ expect "current branch removed"
 pacman -Q nvidia-prime >/dev/null && pacman -T nvidia-utils >/dev/null
 expect "nvidia-prime kept, its dependency satisfied"
 
-echo "== a branch the card does not support"
-"${cli[@]}" gpu install --nvidia-branch 470xx "${offline[@]}" &>"$log"
-(($? == 2))
-expect "470xx refused for Ada"
-pacman -Q nvidia-580xx-utils >/dev/null
-expect "nothing touched"
-
 echo "== modes"
 mkdir -p /etc/lightdm
 "${cli[@]}" gpu mode nvidia &>"$log"

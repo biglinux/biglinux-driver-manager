@@ -123,7 +123,7 @@ def status_info(installed: Collection[str]) -> dict:
         "nvidia_in_use": gpu_fallback.nvidia_in_use(devices),
         "hybrid": pci.is_hybrid(devices),
         "nvidia": bool(pci.nvidia_gpus(devices)),
-        "nvidia_driver": nvidia_branches.installed_branch(installed),
+        "nvidia_driver": nvidia_branches.installed_driver(installed),
     }
 
 

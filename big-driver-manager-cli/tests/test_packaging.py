@@ -203,8 +203,13 @@ class TestGraphicsHooks(unittest.TestCase):
         self.assertIn("Operation = Remove", hook)
         for branch in BRANCHES.values():
             self.assertIn(f"Target = {branch.utils[0]}\n", hook)
-        # mhwd's 390xx leaves nouveau blacklisted when pacman replaces it.
-        self.assertIn("Operation = Remove\nTarget = nvidia-390xx-utils\n", hook)
+        # mhwd's settings leave nouveau blacklisted when nvidia-eol replaces these.
+        self.assertIn(
+            "Operation = Remove\n"
+            "Target = nvidia-390xx-utils\n"
+            "Target = nvidia-470xx-utils\n",
+            hook,
+        )
 
     def test_guest_tools_enable_their_services(self):
         hook = (HOOKS / "big-driver-manager-guest-tools.hook").read_text()

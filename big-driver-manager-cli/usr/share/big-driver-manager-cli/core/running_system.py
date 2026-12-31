@@ -73,20 +73,3 @@ def detect_virtualization() -> str | None:
         return None
     answer = result.stdout.strip()
     return answer if result.returncode == 0 and answer and answer != "none" else None
-
-
-def no_x11_session(root: Path = Path("/")) -> bool:
-    """The installed desktops offer Wayland sessions only (Plasma 6.8 and
-    GNOME 50 dropped their X11 ones): a driver without Wayland support leaves
-    no session to start."""
-
-    def sessions(kind: str) -> bool:
-        # The display managers' default data directories; a dangling link
-        # starts nothing.
-        return any(
-            entry.is_file()
-            for share in ("usr/local/share", "usr/share")
-            for entry in (root / share / kind).glob("*.desktop")
-        )
-
-    return sessions("wayland-sessions") and not sessions("xsessions")

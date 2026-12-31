@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Hungarian\n"
@@ -492,16 +492,6 @@ msgstr ""
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "A zárt NVIDIA illesztőprogram nincs telepítve"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Ezeknek a csomagoknak szükségük van az NVIDIA illesztőprogramra: {packages}. "
-"Először távolítsa el őket, vagy tartsa meg az NVIDIA {branch} "
-"illesztőprogramot a --nvidia-branch {branch} kapcsolóval."
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -529,20 +519,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "ismeretlen GPU-mód: {mode} (használható: {modes})"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"Az NVIDIA {} nem támogatja a Waylandet, és nincs telepítve X11 munkamenet: a "
-"nouveau marad"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "Az NVIDIA {} nem támogatja a Waylandet: használjon X11 munkamenetet"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1187,11 +1163,6 @@ msgstr "A telepített csomagokat nem sikerült beolvasni: {}"
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "A csomagtárolókat nem sikerült beolvasni: {}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "A pacman nem tudta ellenőrizni, mit tör el az eltávolítás: {}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."

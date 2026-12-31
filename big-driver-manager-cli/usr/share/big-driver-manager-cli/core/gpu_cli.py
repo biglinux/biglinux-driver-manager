@@ -144,8 +144,7 @@ def _show(as_json: bool, info: dict, show: Callable[[dict], None], **layout) -> 
 
 
 def _show_plan(args: argparse.Namespace) -> int:
-    pacman_root = target_root.pacman_root(args)
-    installed = pacman.installed_versions(pacman_root)
+    installed = pacman.installed_versions(target_root.pacman_root(args))
     kernels = kernel_packages.installed_kernels(target_root.target_root(args))
     try:
         plan = gpu_install.plan_from_options(args, installed, kernels)
@@ -155,14 +154,9 @@ def _show_plan(args: argparse.Namespace) -> int:
     if not args.json:
         gpu_report.describe_plan(plan)
         return term.EXIT_OK
-    replace, blocked = gpu_plan.packages_to_replace(
-        plan, installed, kernels, pacman_root
-    )
     info = {
         **plan.to_dict(),
-        "replace": replace,
-        # What else removing them breaks.
-        "blocked": sorted(blocked),
+        "replace": gpu_plan.packages_to_replace(plan, installed, kernels),
         "missing": gpu_plan.essential_missing(plan),
     }
     term.show(json.dumps(info, indent=2))

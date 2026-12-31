@@ -44,7 +44,7 @@ class TestList(unittest.TestCase):
         drivers = by_name(list_video_drivers([INTEL, ADA], CHIPS, set(), None))
         self.assertEqual(
             sorted(drivers),
-            ["video-nvidia", "video-nvidia-470xx", "video-nvidia-580xx"],
+            ["video-nvidia", "video-nvidia-580xx"],
         )
         self.assertTrue(all(d.is_nvidia for d in drivers.values()))
 
@@ -52,7 +52,6 @@ class TestList(unittest.TestCase):
         ada = by_name(list_video_drivers([INTEL, ADA], CHIPS, set(), None))
         self.assertTrue(ada["video-nvidia"].recommended)
         self.assertTrue(ada["video-nvidia-580xx"].compatible)
-        self.assertFalse(ada["video-nvidia-470xx"].compatible)
         pascal = by_name(list_video_drivers([PASCAL], CHIPS, set(), None))
         self.assertTrue(pascal["video-nvidia-580xx"].recommended)
         self.assertFalse(pascal["video-nvidia"].compatible)
@@ -225,7 +224,7 @@ class TestActions(unittest.TestCase):
 
     def test_failed_configure_says_how_to_finish(self):
         operation = Mock()
-        plan = {"install": [], "replace": ["nvidia-470xx-utils"], "missing": []}
+        plan = {"install": [], "replace": ["nvidia-580xx-utils"], "missing": []}
         with (
             patch.object(gpu_drivers, "_plan", return_value=plan),
             patch.object(pamac_window, "apply", return_value=True),

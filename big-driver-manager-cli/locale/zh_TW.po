@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
 "Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
 "issues\n"
-"POT-Creation-Date: 2026-12-29 18:30-0300\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
 "PO-Revision-Date: 2026-12-29 18:00-0300\n"
 "Last-Translator: BigLinux Team\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -462,15 +462,6 @@ msgstr "已安裝 NVIDIA 專有驅動程式：請先用 'big-drivers gpu remove'
 msgid "The NVIDIA proprietary driver is not installed"
 msgstr "未安裝 NVIDIA 專有驅動程式"
 
-#: usr/share/big-driver-manager-cli/core/gpu_install.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"這些套件需要 NVIDIA 驅動程式：{packages}。請先移除它們，或使用 --nvidia-"
-"branch {branch} 保留 NVIDIA {branch}。"
-
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
@@ -496,18 +487,6 @@ msgstr ""
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "未知的 GPU 模式：{mode}（請使用 {modes}）"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr "NVIDIA {} 不支援 Wayland，且系統未安裝 X11 工作階段：保留 nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_plan.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} 不支援 Wayland：請使用 X11 工作階段"
 
 #: usr/share/big-driver-manager-cli/core/gpu_plan.py
 msgid "no NVIDIA GPU in this machine"
@@ -1125,11 +1104,6 @@ msgstr "無法讀取已安裝的套件：{}"
 #, python-brace-format
 msgid "The package repositories could not be read: {}"
 msgstr "無法讀取套件的軟體庫：{}"
-
-#: usr/share/big-driver-manager-cli/core/pacman.py
-#, python-brace-format
-msgid "pacman could not check what the removal breaks: {}"
-msgstr "pacman 無法檢查移除會破壞什麼：{}"
 
 #: usr/share/big-driver-manager-cli/core/pamac.py
 msgid "Pamac installed or removed packages, but a later step failed."
