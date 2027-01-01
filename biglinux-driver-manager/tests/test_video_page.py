@@ -57,12 +57,16 @@ class TestCards(VideoTest):
                 )
 
     def test_proprietary_driver_explains_mesa(self):
-        for installed, noted in (
-            ({"nvidia-580xx-utils": "580.126.18-1"}, True),
-            ({"mesa": "26.1-1"}, False),
+        # The package can be installed while no card uses the driver.
+        installed = {"nvidia-580xx-utils": "580.126.18-1"}
+        for cards, noted in (
+            ([NVIDIA], True),
+            ([AMD, NVIDIA], True),
+            ([UNDRIVEN], False),
+            ([AMD], False),
         ):
-            with self.subTest(installed):
-                self.open_with(cards=[NVIDIA], installed=installed)
+            with self.subTest(cards=[card.name for card in cards]):
+                self.open_with(cards=cards, installed=installed)
                 self.assertEqual(
                     "You are using the NVIDIA proprietary driver"
                     in "\n".join(texts(self.page())),
