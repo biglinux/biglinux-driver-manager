@@ -1,27 +1,30 @@
 """This boot's video problem and its repair, the same in the login dialog and
 on the home page.
 
-big-driver-manager-cli names the problem (gpu_fallback.video_problem) and
-its words (gpu_cli.problem_text). An NVIDIA problem is repaired by installing
-the driver recommended for the card, as a fresh install would choose it:
-packages missing for the running kernel, of another version or of another
-branch are replaced in one Pamac transaction.
+core.video_diagnosis names the problem and its words. An NVIDIA problem is
+repaired by installing the driver recommended for the card, as a fresh install
+would choose it: packages missing for the running kernel, of another version or
+of another branch are replaced in one Pamac transaction.
 """
 
-from __future__ import annotations
-
-import re
-import subprocess
-import threading
 from collections.abc import Callable
 from functools import partial
 
-from core import gpu, gpu_cli, gpu_fallback
-from core.gpu_drivers import GpuDriverManager, VideoDriver
-from gi.repository import GLib
-from utils.i18n import _
+from core import (
+    gpu_drivers,
+    nvidia_modeset,
+    pci,
+    privileged,
+    root_command,
+    running_system,
+    video_diagnosis,
+)
+from core.gpu_drivers import VideoDriver
+from core.graphics_cards import graphics_cards
+from core.operation import Operation
 
-from ui.base_page import PackageOperationMixin, present_message
+from ui.base_page import PackageOperations
+from ui.i18n import _
 
 REPAIRABLE = frozenset(
     {
@@ -38,49 +41,31 @@ MODESET_OFF = "nvidia-modeset-off"
 def detect() -> tuple[str, str, str] | None:
     """The problem, its title and its explanation, None when the video is
     fine. Reads sysfs and runs modinfo: call it off the main loop."""
-    problem = gpu_fallback.video_problem(gpu.scan_pci(), cmdline=gpu_cli.cmdline_args())
-    return (problem, *gpu_cli.problem_text(problem)) if problem else None
+    problem = video_diagnosis.video_problem(
+        pci.scan_pci(), running_system.cmdline_args()
+    )
+    return (problem, *video_diagnosis.problem_text(problem)) if problem else None
 
 
-def repair_driver(manager: GpuDriverManager) -> VideoDriver | None:
+def recommended_driver() -> VideoDriver | None:
     """The NVIDIA driver recommended for this card, None when no branch
     drives it. Reads the package list: call it off the main loop."""
     return next(
-        (d for d in manager.get_video_drivers() if d.is_nvidia and d.recommended),
+        (d for d in gpu_drivers.get_video_drivers() if d.is_nvidia and d.recommended),
         None,
     )
 
 
 def card_name() -> str:
-    """The NVIDIA card's marketing name, "" when lspci cannot tell. Runs
-    lspci: call it off the main loop."""
-    cards = [
-        d for d in gpu.display_devices(gpu.scan_pci()) if d.vendor == gpu.VENDOR_NVIDIA
-    ]
-    name = gpu_cli.device_name(cards[0].slot) if cards else ""
-    # lspci writes the chip, then the product: "TU116 [GeForce GTX 1660 Ti]".
-    product = re.search(r"\[(.+)\]$", name)
-    return product.group(1) if product else name
+    """The NVIDIA card's name, "" without one. Runs lspci: call it off the
+    main loop."""
+    return next((c.name for c in graphics_cards() if c.vendor == "nvidia"), "")
 
 
-def modeset_sources() -> list[gpu_fallback.ModesetSource]:
+def modeset_sources() -> list[nvidia_modeset.ModesetSource]:
     """The settings that turn NVIDIA mode setting off, which the repair
     comments out. Reads modprobe.d: call it off the main loop."""
-    return gpu_fallback.modeset_off_sources(gpu_cli.cmdline_args())
-
-
-def _repaired() -> bool:
-    """The module the next boot loads and the installed userspace are one
-    version, with its GPU firmware in place."""
-    try:
-        module, userspace = gpu_fallback.nvidia_versions()
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-    return (
-        module is not None
-        and module == userspace
-        and not gpu_fallback.nvidia_firmware_missing()
-    )
+    return nvidia_modeset.off_sources(running_system.cmdline_args())
 
 
 def success_text(problem: str) -> str:
@@ -91,93 +76,54 @@ def success_text(problem: str) -> str:
     return _("NVIDIA driver repaired. Restart the computer to use it.")
 
 
-def _verified(
-    check: Callable[[], bool],
-    failure: str,
-    on_done: Callable[[bool, str | None], None],
-) -> Callable[[bool, str | None], None]:
-    """*on_done* once *check* confirms the repair, run off the main loop: it
-    reads pacman's database and runs modinfo."""
+def _turn_modeset_on(operation: Operation) -> bool:
+    command = privileged.cli_command(["gpu", "enable-modeset"])
+    if not root_command.run(operation, command):
+        return False
+    if modeset_sources():
+        return operation.fail(_("A setting still turns NVIDIA mode setting off."))
+    return True
 
-    def done(ok: bool, hint: str | None) -> None:
-        if not ok:
-            on_done(ok, hint)
-            return
 
-        def run() -> None:
-            try:
-                hint = None if check() else failure
-            except Exception as error:  # noqa: BLE001 - shown as the repair's result
-                hint = str(error)
-            GLib.idle_add(on_done, hint is None, hint)
-
-        threading.Thread(target=run, daemon=True).start()
-
-    return done
+def _install_again(operation: Operation, driver: VideoDriver | None) -> bool:
+    driver = driver or recommended_driver()
+    if driver is None:
+        return operation.fail(_("No NVIDIA driver supports this graphics card."))
+    if not gpu_drivers.repair_driver(operation, driver):
+        return False
+    try:
+        module, userspace = video_diagnosis.nvidia_versions()
+        repaired = module is not None and module == userspace
+    except FileNotFoundError:
+        # The transaction replaced the running kernel: only the restart tells.
+        repaired = True
+    if not repaired or video_diagnosis.nvidia_firmware_missing():
+        return operation.fail(
+            _(
+                "The driver packages were installed, but the NVIDIA module and "
+                "its libraries are still different versions, or its GPU "
+                "firmware is still missing."
+            )
+        )
+    return True
 
 
 def start_repair(
-    host: PackageOperationMixin,
+    page: PackageOperations,
     problem: str,
-    on_done: Callable[[bool, str | None], None],
+    on_done: Callable[[bool, str], None],
     driver: VideoDriver | None = None,
 ) -> None:
-    """Repair *problem* through *host*'s progress dialog: mode setting turned on, or *driver* (else the
-    recommended one) installed again. *on_done(success, hint)* runs on the
-    main loop; success only once the problem is gone from disk. A failure
-    before the progress dialog opens is shown in a message of its own."""
-    manager = GpuDriverManager()
+    """Repair *problem* through *page*'s progress dialog: mode setting turned
+    on, or *driver*, else the recommended one, installed again. It succeeds only
+    once the problem is gone from disk."""
     if problem == MODESET_OFF:
-        host.start_package_operation(
-            manager,
-            _("Turning NVIDIA mode setting on"),
-            partial(
-                manager.run_cli_command,
-                ["gpu", "enable-modeset"],
-                operation_name=_("Turning NVIDIA mode setting on"),
-            ),
-            _verified(
-                lambda: not modeset_sources(),
-                _("A setting still turns NVIDIA mode setting off."),
-                on_done,
-            ),
+        page.start_operation(
+            _("Turning NVIDIA mode setting on"), _turn_modeset_on, on_done
         )
-        return
-
-    def refused(hint: str) -> None:
-        present_message(host.get_root(), _("Repairing the driver failed."), hint)
-        on_done(False, None)
-
-    def start(found: VideoDriver | None) -> bool:
-        if found is None:
-            refused(_("No NVIDIA driver supports this video card."))
-            return False
-        host.start_package_operation(
-            manager,
-            _("Repairing the {}").format(found.display_name),
-            partial(manager.repair_driver, found),
-            _verified(
-                _repaired,
-                _(
-                    "The driver packages were installed, but the NVIDIA module and "
-                    "its libraries are still different versions, or its GPU "
-                    "firmware is still missing."
-                ),
-                on_done,
-            ),
+    else:
+        page.start_operation(
+            _("Repairing the NVIDIA driver"),
+            partial(_install_again, driver=driver),
+            on_done,
         )
-        return False
-
-    def choose() -> None:
-        try:
-            found = repair_driver(manager)
-        except Exception as error:  # noqa: BLE001 - reported to the person, who is waiting
-            GLib.idle_add(refused, str(error))
-            return
-        GLib.idle_add(start, found)
-
-    if driver is not None:
-        start(driver)
-        return
-    # The package list and the driver database are read off the main loop.
-    threading.Thread(target=choose, daemon=True).start()

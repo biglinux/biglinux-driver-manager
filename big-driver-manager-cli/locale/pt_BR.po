@@ -1,17 +1,14 @@
-# Portuguese translations for big-driver-manager-cli package
-# Traduções em português brasileiro para o pacote big-driver-manager-cli.
-# Copyright (C) 2026 THE big-driver-manager-cli'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the big-driver-manager-cli package.
-# Automatically generated, 2026.
-#
+# Portuguese (Brazil) translations for big-driver-manager-cli.
+# This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-23 23:50-0300\n"
-"PO-Revision-Date: 2026-10-20 00:31-0300\n"
-"Last-Translator: AI-assisted translation\n"
-"Language-Team: none\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Portuguese (Brazil)\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,14 +19,6 @@ msgstr ""
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: erro: %(message)s\n"
-
-#: locale/extra_msgids.py
-msgid "Authentication is required to set up graphics drivers"
-msgstr "É necessária autenticação para configurar os drivers de vídeo"
-
-#: locale/extra_msgids.py
-msgid "Set up graphics drivers and hardware configurations"
-msgstr "Configurar drivers de vídeo e configurações de hardware"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -132,10 +121,6 @@ msgid "graphics cards and their drivers"
 msgstr "placas de vídeo e seus drivers"
 
 #: usr/bin/big-driver-manager-cli
-msgid "install or remove an mhwd configuration"
-msgstr "instala ou remove uma configuração do mhwd"
-
-#: usr/bin/big-driver-manager-cli
 msgid "install packages from the repositories"
 msgstr "instala pacotes dos repositórios"
 
@@ -150,10 +135,6 @@ msgstr "reinstala pacotes que já estão instalados"
 #: usr/bin/big-driver-manager-cli
 msgid "remove packages"
 msgstr "remove pacotes"
-
-#: usr/bin/big-driver-manager-cli
-msgid "replace a conflicting configuration"
-msgstr "substitui uma configuração conflitante"
 
 #: usr/bin/big-driver-manager-cli
 msgid "show the version and exit"
@@ -171,45 +152,7 @@ msgstr "os drivers de que esta máquina precisa"
 msgid "which GPU draws the screen"
 msgstr "qual GPU desenha a tela"
 
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
-msgstr "NVIDIA {branch} não suporta esta GPU (compatíveis: {compatible})"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} não suporta Wayland e não há sessão X11 instalada: mantendo o "
-"nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} não suporta Wayland: use uma sessão X11"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-msgid "no NVIDIA GPU in this machine"
-msgstr "nenhuma GPU NVIDIA neste computador"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "no {module} package for {kernels}: building it with {dkms}"
-msgstr "nenhum pacote {module} para {kernels}: compilando com {dkms}"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "nenhum"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "{}: no supported NVIDIA driver, keeping nouveau"
-msgstr "{}: nenhum driver NVIDIA suportado, mantendo o nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
 "A file SDDM reads after the software settings sets GreeterEnvironment; "
 "SDDM's login screen keeps the hardware driver."
@@ -218,23 +161,69 @@ msgstr ""
 "GreeterEnvironment; a tela de login do SDDM continua com o driver de "
 "hardware."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
-"Um kernel ainda não tem o módulo do driver NVIDIA; ele iniciaria sem o "
-"driver NVIDIA."
+"Falha ao reconstruir o initramfs; o sistema não será reiniciado no mesmo "
+"estado."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
-"without acceleration, at the resolution the computer starts with. Repairing "
-"undoes that setting."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Uma configuração desliga o mode setting do driver NVIDIA, então a tela é "
-"desenhada sem aceleração, na resolução com que o computador inicia. O reparo "
-"desfaz essa configuração."
+"Falha ao reconstruir o initramfs; a próxima inicialização pode carregar o "
+"NVIDIA novamente."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting once to start with nouveau"
+msgstr "Reiniciando uma vez para iniciar com o nouveau"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Reiniciando a tela de login com renderização por software"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA driver still loads after it was blocked; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the driver from a text "
+"console."
+msgstr ""
+"O driver NVIDIA ainda é carregado depois de bloqueado; o sistema não será "
+"reiniciado de novo. Reconstrua o initramfs (mkinitcpio -P) ou remova o "
+"driver a partir de um console de texto."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"Não foi possível descarregar os módulos NVIDIA; reinicie e escolha a entrada "
+"de inicialização sem drivers proprietários."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"O gerenciador de exibição falhou muito depois da inicialização, não enquanto "
+"o driver iniciava"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"A tela de login também não apareceu com renderização por software; ela não "
+"será reiniciada de novo."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Gravado: {}"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "O nouveau não assumiu a GPU NVIDIA."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -243,61 +232,8 @@ msgid "ACTION"
 msgstr "AÇÃO"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Commented out line {line} of {path}"
-msgstr "Linha {line} de {path} comentada"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Não foi possível recolocar: {}. Instale-os de novo com pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Downloading the drivers failed."
-msgstr "Falha ao baixar os drivers."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
-"leaves behind. Repair the driver to install them again."
-msgstr ""
-"Faltam arquivos do firmware da GPU do driver NVIDIA, o que acontece depois "
-"de uma atualização com defeito. Repare o driver para instalá-los de novo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "Modo da GPU: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "GPU status"
-msgstr "Status da GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics"
-msgstr "Gráficos"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics drivers ready."
-msgstr "Drivers de vídeo prontos."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Hybrid"
-msgstr "Híbrido"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Inside a chroot: the graphics settings stay as they are."
 msgstr "Dentro de um chroot: as configurações de vídeo ficam como estão."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Install"
-msgstr "Instalar"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Instale-o com: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -312,311 +248,14 @@ msgstr ""
 "pacman os instala."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "A instalação dos drivers falhou (código de saída do Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Installing the drivers failed."
-msgstr "Falha ao instalar os drivers."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "JSON output"
 msgstr "saída em JSON"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Kept the previous file as {}"
-msgstr "O arquivo anterior foi guardado como {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Kernels"
-msgstr "Kernels"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Mode"
-msgstr "Modo"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA GPU"
-msgstr "GPU NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA desenha a tela (sessões Xorg)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver"
-msgstr "driver NVIDIA"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver did not start"
-msgstr "O driver NVIDIA não iniciou"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Pacotes do driver NVIDIA ausentes nos repositórios: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver without display control"
-msgstr "Driver NVIDIA sem controle da tela"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA mode setting turns on at the next boot."
-msgstr "O mode setting da NVIDIA liga no próximo boot."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
-msgstr ""
-"O NVIDIA ainda é carregado, embora a alternativa o bloqueie; o sistema não "
-"será reiniciado de novo. Reconstrua o initramfs (mkinitcpio -P) ou remova o "
-"driver NVIDIA a partir de um console de texto."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA turned off"
-msgstr "NVIDIA desligada"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA GPU in this computer: nothing to set up."
-msgstr "Nenhuma GPU NVIDIA neste computador: nada a configurar."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"Nenhum driver proprietário NVIDIA instalado: as configurações dele foram "
-"removidas."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No administrator setting turns NVIDIA mode setting off."
-msgstr ""
-"Nenhuma configuração do administrador desliga o mode setting da NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No video driver"
-msgstr "Nenhum driver de vídeo"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Nenhum driver de vídeo foi carregado: a tela usa o vídeo básico do "
-"computador, com resolução fixa e sem aceleração. Use o Gerenciador de "
-"drivers para instalar um."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Not in the repositories"
-msgstr "Não está nos repositórios"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Reading the offline repository failed."
-msgstr "Falha ao ler o repositório offline."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed."
-msgstr "Falha ao reconstruir o initramfs."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr ""
-"Falha ao reconstruir o initramfs; o sistema não será reiniciado no mesmo "
-"estado."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Falha ao reconstruir o initramfs; a próxima inicialização pode carregar o "
-"NVIDIA novamente."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Removido: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Removido: {} (alternativa com nouveau)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "A remoção do driver NVIDIA falhou (código de saída do Pamac {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the NVIDIA driver failed."
-msgstr "Falha ao remover o driver NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Falha ao remover o driver NVIDIA instalado."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Substituindo: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting once to start with nouveau"
-msgstr "Reiniciando uma vez para iniciar com o nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting the login screen with software rendering"
-msgstr "Reiniciando a tela de login com renderização por software"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Restaurando o driver NVIDIA anterior a partir do cache de pacotes"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver did not start on this boot. Repairing installs the driver "
-"this card needs again; a restart shows whether it starts."
-msgstr ""
-"O driver NVIDIA não iniciou neste boot. O reparo instala de novo o driver "
-"que esta placa precisa; ao reiniciar, dá para ver se ele inicia."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver failed in this live session: installing the open source "
-"drivers"
-msgstr ""
-"O driver NVIDIA falhou nesta sessão live: instalando os drivers de código "
-"aberto"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver module and its libraries are different versions, which an "
-"interrupted update leaves behind. Repair the driver to install matching ones."
-msgstr ""
-"O módulo do driver NVIDIA e as bibliotecas dele estão em versões diferentes, "
-"o que acontece depois de uma atualização interrompida. Repare o driver para "
-"instalar versões correspondentes."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"Não foi possível descarregar os módulos NVIDIA; reinicie e escolha a entrada "
-"de boot sem drivers proprietários."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-"
-"drivers gpu remove'."
-msgstr ""
-"O driver proprietário NVIDIA está instalado: remova-o primeiro com 'big-"
-"drivers gpu remove'."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "O driver proprietário NVIDIA não está instalado"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr ""
-"O gerenciador de exibição falhou muito depois da inicialização, não enquanto "
-"o driver iniciava"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The initramfs is not rebuilt here"
-msgstr "O initramfs não é reconstruído aqui"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
-"(mkinitcpio -P)."
-msgstr ""
-"O initramfs de {} ainda contém as configurações removidas: reconstrua-o lá "
-"(mkinitcpio -P)."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Não é possível configurar o driver NVIDIA instalado: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "Não foi possível ler os pacotes instalados; nada foi alterado."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
-"boot loader's settings."
-msgstr ""
-"A linha de comando do kernel desliga o mode setting da NVIDIA ({}): remova "
-"isso nas configurações do carregador de boot."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
-msgstr ""
-"A tela de login também não apareceu com renderização por software; ela não "
-"será reiniciada de novo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
-"without its driver. Repair the driver to install it."
-msgstr ""
-"O kernel em uso não tem o módulo do driver NVIDIA, então a placa NVIDIA "
-"funciona sem o driver dela. Repare o driver para instalá-lo."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
-msgstr ""
-"O driver de vídeo não iniciou, então a tela é desenhada sem aceleração e "
-"pode ficar lenta. Use o Gerenciador de drivers para corrigir."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Estes pacotes precisam do driver NVIDIA: {packages}. Remova-os primeiro ou "
-"mantenha o NVIDIA {branch} com --nvidia-branch {branch}."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "Isto requer privilégios de administrador."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "Usando o nouveau em vez do driver NVIDIA: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Video in safe mode"
-msgstr "Vídeo em modo de segurança"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Virtual machine"
-msgstr "Máquina virtual"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Gravado: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "boot display"
-msgstr "tela de inicialização"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -627,7 +266,7 @@ msgstr ""
 "descarregado (dentro de um chroot de outro sistema)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "choose which GPU drives a hybrid machine"
+msgid "choose which GPU a hybrid machine uses"
 msgstr "escolhe qual GPU controla uma máquina híbrida"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -656,60 +295,22 @@ msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree da linha de comando do kernel (mídia live)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "graphics drivers (replaces mhwd)"
-msgstr "drivers de vídeo (substitui o mhwd)"
+msgid "graphics drivers and GPU modes"
+msgstr "drivers de vídeo e modos de GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "install the drivers this machine needs"
 msgstr "instala os drivers de que esta máquina precisa"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgid ""
+"instead of the recommended NVIDIA driver (must be able to drive the GPU)"
 msgstr "em vez do driver NVIDIA recomendado (deve suportar a GPU)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "name what is wrong with the video this boot (login notice)"
-msgstr "diz o que há de errado com o vídeo neste boot (aviso no login)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no"
-msgstr "não"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no display controller"
-msgstr "nenhum controlador de vídeo"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no driver"
-msgstr "sem driver"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not installed"
-msgstr "não instalado"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not set"
-msgstr "não definido"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nothing"
-msgstr "nada"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nouveau did not take the NVIDIA GPU."
-msgstr "O nouveau não assumiu a GPU NVIDIA."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
-"the next boot"
 msgstr ""
-"o nouveau está controlando a GPU NVIDIA nesta sessão: o driver NVIDIA assume "
-"no próximo boot"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "open kernel module"
-msgstr "módulo de kernel aberto"
+"diz o que há de errado com o vídeo nesta inicialização (aviso no login)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open source drivers only"
@@ -719,15 +320,6 @@ msgstr "apenas drivers de código aberto"
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr ""
 "configuração do pacman, por exemplo o repositório offline da mídia live"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "pacman could not check what removing the NVIDIA driver breaks."
-msgstr ""
-"O pacman não conseguiu verificar o que a remoção do driver NVIDIA quebra."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "proprietary kernel module"
-msgstr "módulo de kernel proprietário"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "recorded GPU mode and hardware"
@@ -758,37 +350,61 @@ msgid "target system (installer)"
 msgstr "sistema de destino (instalador)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "a GPU integrada desenha a tela, NVIDIA sob demanda (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
 msgstr "avisa sobre kernels sem o módulo NVIDIA (hook do pacman)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "yes"
-msgstr "sim"
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA driver"
+msgstr "Driver NVIDIA"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Pacotes do driver NVIDIA ausentes nos repositórios: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "Driver NVIDIA {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"A configuração do driver de vídeo falhou: execute 'big-drivers gpu "
+"configure' como administrador para concluir."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Setting up the graphics driver…"
+msgstr "Configurando o driver gráfico…"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Os repositórios não listaram os pacotes do driver."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 #, python-brace-format
 msgid ""
-"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
-"package, so it is left as it is."
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
 msgstr ""
-"{path} desliga o mode setting da NVIDIA na linha {line}; o arquivo pertence "
-"a um pacote, então fica como está."
+"Os repositórios têm versões mais novas de {}: atualize o sistema primeiro e "
+"depois repare o driver."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Virtual machine guest tools"
+msgstr "Ferramentas de convidado para máquina virtual"
+
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Não foi possível ativar {}"
+msgid "Removed {}"
+msgstr "Removido: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "{} falhou; ele será carregado na próxima inicialização"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -797,15 +413,85 @@ msgstr ""
 "{}, e module_blacklist= na linha de comando do kernel proíbe o nouveau: "
 "nenhum driver para a GPU NVIDIA nesta inicialização"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: voltando para o nouveau, o driver NVIDIA de código aberto"
 
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Não foi possível recolocar: {}. Instale-os de novo com pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Downloading the drivers failed."
+msgstr "Falha ao baixar os drivers."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "Graphics drivers ready."
+msgstr "Drivers de vídeo prontos."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "A instalação dos drivers falhou (código de saída do Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Installing the drivers failed."
+msgstr "Falha ao instalar os drivers."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Reading the offline repository failed."
+msgstr "Falha ao ler o repositório offline."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "A remoção do driver NVIDIA falhou (código de saída do Pamac {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "Falha ao remover o driver NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Falha ao remover o driver NVIDIA instalado."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Substituindo: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Restaurando o driver NVIDIA anterior a partir do cache de pacotes"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"O driver NVIDIA falhou nesta sessão live: instalando os drivers de código "
+"aberto"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"O driver proprietário NVIDIA está instalado: remova-o primeiro com 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "O driver proprietário NVIDIA não está instalado"
+
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in /etc/lightdm/"
+"instead of this mode's script: move that line into a file in /etc/lightdm/"
 "lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf define display-setup-script, que o LightDM executa "
@@ -825,21 +511,185 @@ msgstr ""
 "integrada continua desenhando a tela"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "o initramfs precisa ser reconstruído (mkinitcpio -P)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "modo da GPU desconhecido: {mode} (use {modes})"
 
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "nenhuma GPU NVIDIA neste computador"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "nenhum pacote {module} para {kernels}: compilando com {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: nenhum driver NVIDIA suportado, mantendo o nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "GPU status"
+msgstr "Status da GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Graphics"
+msgstr "Gráficos"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Hybrid"
+msgstr "Híbrido"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Instalar"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Kernels"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Mode"
+msgstr "Modo"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA GPU"
+msgstr "GPU NVIDIA"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA desenha a tela (sessões Xorg)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA desligada"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Not in the repositories"
+msgstr "Não está nos repositórios"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "Usando o nouveau em vez do driver NVIDIA: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Virtual machine"
+msgstr "Máquina virtual"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no"
+msgstr "não"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no display controller"
+msgstr "nenhum controlador de vídeo"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no driver"
+msgstr "sem driver"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+msgid "none"
+msgstr "nenhum"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not installed"
+msgstr "não instalado"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not set"
+msgstr "não definido"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "nothing"
+msgstr "nada"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "open kernel module"
+msgstr "módulo de kernel aberto"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "primary GPU"
+msgstr "GPU principal"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "proprietary kernel module"
+msgstr "módulo de kernel proprietário"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "a GPU integrada desenha a tela, NVIDIA sob demanda (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "yes"
+msgstr "sim"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Um kernel ainda não tem o módulo do driver NVIDIA; ele iniciaria sem o "
+"driver NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "Modo da GPU: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Instale-o com: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Nenhuma GPU NVIDIA neste computador: nada a configurar."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Não é possível configurar o driver NVIDIA instalado: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"o nouveau está controlando a GPU NVIDIA nesta sessão: o driver NVIDIA assume "
+"na próxima inicialização"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Não foi possível ativar {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} failed; the driver loads on the next boot"
+msgstr "{} falhou; o driver será carregado na próxima inicialização"
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Falha ao reconstruir o initramfs."
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+#, python-brace-format
+msgid ""
+"The initramfs of {} still holds the old settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"O initramfs de {} ainda contém as configurações antigas: reconstrua-o lá "
+"(mkinitcpio -P)."
+
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
 msgstr "'rmc' é ignorado: o kernel em execução nunca é removido."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "São necessários privilégios de administrador; solicitando a senha..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install a kernel"
@@ -851,9 +701,9 @@ msgid ""
 "After this program's question, pamac install shows the transaction and asks "
 "its own."
 msgstr ""
-"Instala um kernel com seus cabeçalhos e os módulos que o kernel em uso usa. "
-"Depois da pergunta deste programa, o pamac install mostra a transação e faz "
-"as suas."
+"Instala um kernel com seus cabeçalhos e os módulos que o kernel em execução "
+"usa. Depois da pergunta deste programa, o pamac install mostra a transação e "
+"faz as suas."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid ""
@@ -898,11 +748,11 @@ msgstr "Legenda"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Procurando {} nos repositórios..."
+msgid "Looking for {} in the repositories…"
+msgstr "Procurando {} nos repositórios…"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 msgid "No kernels found."
 msgstr "Nenhum kernel encontrado."
 
@@ -926,14 +776,6 @@ msgid "Packages:"
 msgstr "Pacotes:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid ""
-"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
-"for the password itself."
-msgstr ""
-"O Pamac é executado como o seu próprio usuário: execute isto sem sudo nem "
-"pkexec, e o próprio Pamac pede a senha."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
 msgstr "Remover um kernel"
 
@@ -942,8 +784,8 @@ msgid ""
 "Remove a kernel and its modules, never the running one. After this program's "
 "question, pamac remove shows the transaction and asks its own."
 msgstr ""
-"Remove um kernel e seus módulos, nunca o que está em uso. Depois da pergunta "
-"deste programa, o pamac remove mostra a transação e faz as suas."
+"Remove um kernel e seus módulos, nunca o que está em execução. Depois da "
+"pergunta deste programa, o pamac remove mostra a transação e faz as suas."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove these packages?"
@@ -972,28 +814,12 @@ msgid "See the kernels you can install with: "
 msgstr "Veja os kernels que você pode instalar com: "
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Não há terminal para confirmar: adicione --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "They receive no updates; remove them with:"
 msgstr "Eles não recebem atualizações; remova-os com:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Isto requer privilégios de administrador: execute com sudo ou pkexec."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Version"
 msgstr "Versão"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[Y/n]"
-msgstr "[S/n]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[y/N]"
-msgstr "[s/N]"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "available"
@@ -1064,12 +890,6 @@ msgstr "remove um kernel e seus módulos, pelo Pamac"
 msgid "running"
 msgstr "em execução"
 
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "y"
-msgstr "s"
-
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} cannot be installed now."
@@ -1087,8 +907,17 @@ msgstr "{} já está instalado, com todos os seus módulos."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "{} não é um kernel nos repositórios configurados."
+msgid "{} is not a kernel you can install from the repositories."
+msgstr "{} não é um kernel que possa ser instalado a partir dos repositórios."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} não é um kernel: ele só instala o mais recente. 'big-drivers kernel list' "
+"mostra os que você pode remover."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1102,6 +931,15 @@ msgstr "{} é o único kernel instalado."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
+msgid ""
+"{} is the running kernel and receives no updates: install another one and "
+"restart the computer."
+msgstr ""
+"{} é o kernel em execução e não recebe atualizações: instale outro e "
+"reinicie o computador."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
 msgid "{} removed."
 msgstr "{} removido."
 
@@ -1110,14 +948,14 @@ msgstr "{} removido."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "{} foi instalado sem pacote; remova seus arquivos manualmente."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr ""
 "A lista de kernels está incompleta: não foi possível ler os repositórios de "
 "pacotes."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -1125,7 +963,7 @@ msgstr ""
 "Os módulos do linux-big para esta versão ainda estão sendo publicados. Tente "
 "novamente em alguns minutos."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
@@ -1134,7 +972,7 @@ msgstr ""
 "Os repositórios não têm {}. Sem esses drivers, que o seu kernel atual usa, a "
 "tela ou o Wi-Fi podem não funcionar."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -1151,16 +989,16 @@ msgstr ""
 "Sem eles, o linux-big iniciaria sem esses drivers (por exemplo, sem o driver "
 "NVIDIA), por isso ele não está sendo oferecido no momento."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid "pacman reported:"
 msgstr "O pacman informou:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} não está disponível nos repositórios configurados."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -1169,7 +1007,7 @@ msgstr ""
 "{} é o kernel em execução. Inicie o computador com outro kernel para removê-"
 "lo."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
@@ -1188,10 +1026,10 @@ msgid "Package"
 msgstr "Pacote"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Pamac shows what they replace and asks before changing anything."
+msgid "Pamac shows the packages it replaces and asks before changing anything."
 msgstr ""
-"O Pamac mostra o que eles substituem e pergunta antes de alterar qualquer "
-"coisa."
+"O Pamac mostra os pacotes que serão substituídos e pergunta antes de alterar "
+"qualquer coisa."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Restart the computer to use it."
@@ -1221,6 +1059,11 @@ msgid ""
 msgstr ""
 "Troca a pilha gráfica Mesa entre suas variantes. O Pamac instala os pacotes "
 "da variante e mostra o que eles substituem antes de qualquer alteração."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Trocado para {}."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1257,13 +1100,220 @@ msgstr "as variantes, com a que está em uso marcada"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} driver applied successfully!"
-msgstr "Driver {} aplicado com sucesso!"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} não é o Mesa em uso após a troca."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} não suporta esta GPU (compatíveis: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Linha {line} de {path} comentada"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "O arquivo anterior foi guardado como {}"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "O mode setting da NVIDIA será ligado na próxima inicialização."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr ""
+"Nenhuma configuração do administrador desliga o mode setting da NVIDIA."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"A linha de comando do kernel desliga o mode setting da NVIDIA ({}): remova "
+"isso nas configurações do carregador de inicialização."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} desliga o mode setting da NVIDIA na linha {line}; o arquivo pertence "
+"a um pacote, então fica como está."
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The installed packages could not be read: {}"
+msgstr "Não foi possível ler os pacotes instalados: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The package repositories could not be read: {}"
+msgstr "Não foi possível ler os repositórios de pacotes: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "O Pamac instalou ou removeu pacotes, mas uma etapa seguinte falhou."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "Command: {}"
+msgstr "Comando: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Continue na janela do Pamac: ela mostra o que vai mudar e pergunta antes de "
+"alterar qualquer coisa."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac did not apply the changes: they were canceled in its window or failed "
+"there."
+msgstr ""
+"O Pamac não aplicou as alterações: elas foram canceladas na janela dele ou "
+"falharam lá."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"O Pamac instalou ou removeu pacotes, mas uma etapa seguinte falhou: a janela "
+"dele informou qual. O que foi instalado pode não funcionar."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "O pamac-installer terminou com o código de saída {}."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "O pamac-installer não foi encontrado: instale o pacote pamac-gtk."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "Administrator rights are needed; asking for the password…"
+msgstr "São necessários privilégios de administrador; solicitando a senha…"
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"O Pamac é executado como o seu próprio usuário: execute isto sem sudo nem "
+"pkexec, e o próprio Pamac pede a senha."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Isto requer privilégios de administrador: execute com sudo ou pkexec."
+
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "The command failed (exit code {})."
+msgstr "O comando falhou (código de saída {})."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Não há terminal para confirmar: adicione --yes."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[Y/n]"
+msgstr "[S/n]"
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[y/N]"
+msgstr "[s/N]"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "y"
+msgstr "s"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"Uma configuração desliga o mode setting do driver NVIDIA, então a tela é "
+"desenhada sem aceleração, na resolução com que o computador inicia. O reparo "
+"desfaz essa configuração."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, as happens after a "
+"broken update. Repair the driver to install them again."
+msgstr ""
+"Faltam arquivos do firmware da GPU do driver NVIDIA, o que acontece depois "
+"de uma atualização com defeito. Repare o driver para instalá-los de novo."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver did not start"
+msgstr "O driver NVIDIA não iniciou"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver without display control"
+msgstr "Driver NVIDIA sem controle da tela"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "No graphics driver"
+msgstr "Nenhum driver de vídeo"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"No graphics driver is loaded: the screen uses the computer's basic video, "
+"with a fixed resolution and no acceleration. Use the Driver Manager to "
+"install one."
+msgstr ""
+"Nenhum driver de vídeo foi carregado: a tela usa o vídeo básico do "
+"computador, com resolução fixa e sem aceleração. Use o Gerenciador de "
+"Drivers para instalar um."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"O driver NVIDIA não iniciou nesta inicialização. O reparo instala de novo o "
+"driver de que esta placa precisa; ao reiniciar, dá para ver se ele inicia."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, as "
+"happens after an interrupted update. Repair the driver to install matching "
+"ones."
+msgstr ""
+"O módulo do driver NVIDIA e as bibliotecas dele estão em versões diferentes, "
+"o que acontece depois de uma atualização interrompida. Repare o driver para "
+"instalar versões correspondentes."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The graphics driver did not start, so the screen is drawn without "
+"acceleration and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"O driver de vídeo não iniciou, então a tela é desenhada sem aceleração e "
+"pode ficar lenta. Use o Gerenciador de Drivers para corrigir."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"O kernel em execução não tem o módulo do driver NVIDIA, então a placa NVIDIA "
+"funciona sem o driver dela. Repare o driver para instalá-lo."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "Video in safe mode"
+msgstr "Vídeo em modo de segurança"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Driver Manager"
@@ -1275,111 +1325,16 @@ msgstr "Driver NVIDIA não está em uso"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The NVIDIA driver could not take over the video card, so this session uses "
-"the open source driver, and installing the system will use it too."
+"The NVIDIA driver could not take over the graphics card, so this session "
+"uses the open source driver, and installing the system will use it too."
 msgstr ""
 "O driver NVIDIA não conseguiu assumir a placa de vídeo, então esta sessão "
 "usa o driver de código aberto, e a instalação do sistema também vai usá-lo."
 
-#, python-brace-format
-#~ msgid "Commented out line {line} of {path} (copy: {copy})"
-#~ msgstr "Linha {line} de {path} comentada (cópia: {copy})"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Configurar drivers de vídeo e configurações de hardware"
 
-#~ msgid "Safe graphics"
-#~ msgstr "Gráficos seguros"
-
-#, python-brace-format
-#~ msgid "✅ {} driver applied successfully!"
-#~ msgstr "✅ Driver {} aplicado com sucesso!"
-
-#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
-#~ msgstr ""
-#~ "volta para o nouveau após a falha do gerenciador de exibição (OnFailure)"
-
-#~ msgid "fall back to nouveau when no login screen appears (service)"
-#~ msgstr "volta para o nouveau quando nenhuma tela de login aparece (serviço)"
-
-#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
-#~ msgstr "trocar entre as variantes do Mesa (stable, tkg, amber)"
-
-#~ msgid "Authentication is required to install or remove drivers"
-#~ msgstr "É necessária autenticação para instalar ou remover drivers"
-
-#~ msgid "Install or remove drivers, kernels and Mesa"
-#~ msgstr "Instalar ou remover drivers, kernels e Mesa"
-
-#~ msgid "remove the NVIDIA proprietary driver"
-#~ msgstr "remove o driver proprietário NVIDIA"
-
-#~ msgid "NVIDIA proprietary driver removed."
-#~ msgstr "Driver proprietário NVIDIA removido."
-
-#~ msgid "install a kernel with its headers and modules"
-#~ msgstr "instala um kernel com seus cabeçalhos e módulos"
-
-#~ msgid "remove a kernel and its modules"
-#~ msgstr "remove um kernel e seus módulos"
-
-#~ msgid "do not ask for confirmation"
-#~ msgstr "não pede confirmação"
-
-#, python-brace-format
-#~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "Falha ao instalar {name} (código de saída do pacman {code})."
-
-#, python-brace-format
-#~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "Falha ao remover {name} (código de saída do pacman {code})."
-
-#~ msgid ""
-#~ "Switch the Mesa graphics stack between its variants. The old variant is "
-#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr ""
-#~ "Troca a pilha gráfica Mesa entre as suas variantes. A variante antiga é "
-#~ "substituída numa única transação: nada que dependa do Mesa é removido."
-
-#~ msgid "show what switching would do"
-#~ msgstr "mostrar o que a troca faria"
-
-#~ msgid "switch to a variant"
-#~ msgstr "trocar para uma variante"
-
-#~ msgid "Replaced"
-#~ msgstr "Substituídos"
-
-#~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "Removidos antes, recolocados se a troca falhar"
-
-#~ msgid "Downloading the packages failed. Nothing was changed."
-#~ msgstr "O download dos pacotes falhou. Nada foi alterado."
-
-#~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "A remoção dos pacotes antigos falhou. Nada foi alterado."
-
-#, python-brace-format
-#~ msgid "Installing {} failed."
-#~ msgstr "A instalação de {} falhou."
-
-#~ msgid "Putting back the packages removed for the switch"
-#~ msgstr "Recolocando os pacotes removidos para a troca"
-
-#, python-brace-format
-#~ msgid "{} is not in the configured repositories."
-#~ msgstr "{} não está nos repositórios configurados."
-
-#~ msgid "No packages available to install."
-#~ msgstr "Nenhum pacote disponível para instalar."
-
-#, python-brace-format
-#~ msgid "{package} is needed by {users}, which would stop working."
-#~ msgstr "{package} é necessário para {users}, que deixaria de funcionar."
-
-#, python-brace-format
-#~ msgid "Installing {} driver"
-#~ msgstr "Instalando o driver {}"
-
-#~ msgid "overwrite conflicting files (Mesa variant switch)"
-#~ msgstr "sobrescreve arquivos conflitantes (troca de variante do Mesa)"
-
-#~ msgid "also remove packages that depend on them"
-#~ msgstr "também remove os pacotes que dependem deles"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Authentication is required to set up graphics drivers"
+msgstr "É necessária autenticação para configurar os drivers de vídeo"

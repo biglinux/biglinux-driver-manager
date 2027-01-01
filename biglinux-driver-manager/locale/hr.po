@@ -1,13 +1,14 @@
-# Translations for biglinux-driver-manager.
+# Croatian translations for biglinux-driver-manager.
 # This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-driver-manager\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-03 00:00+0000\n"
-"PO-Revision-Date: 2026-10-03 00:00+0000\n"
-"Last-Translator: Codex (AI-assisted translation and review)\n"
-"Language-Team: Croatian <hr@li.org>\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Croatian\n"
 "Language: hr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -15,319 +16,83 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Database locked. Retrying in {} seconds..."
-msgstr "Baza podataka zaključana. Ponovni pokušaj za {} sekundi..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Hardware Management"
+msgstr "Upravljanje hardverom"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Waiting {} s before retry..."
-msgstr "Čeka se {} s prije ponovnog pokušaja..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Driver and Kernel Manager"
+msgstr "Upravitelj upravljačkih programa i jezgri"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "Retry attempt {} of {}..."
-msgstr "Pokušaj ponovnog pokušaja {} od {}..."
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "Manage hardware drivers and kernel settings"
+msgstr "Upravljajte hardverskim upravljačkim programima i postavkama jezgre"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Starting {}..."
-msgstr "Pokretanje {}..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mhwd_manager.py
-#, python-brace-format
-msgid "Command: {}"
-msgstr "Naredba: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/core/mesa_manager.py
-#, python-brace-format
-msgid "Error: {}"
-msgstr "Greška: {}"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} complete!"
-msgstr "{} dovršeno!"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} completed successfully."
-msgstr "{} uspješno dovršeno."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed."
-msgstr "{} nije uspjelo."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#, python-brace-format
-msgid "{} failed (exit code: {})"
-msgstr "{} nije uspjelo (izlazni kod: {})"
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package not available in the enabled repositories. It may come from the AUR, "
-"belong to a disabled repository (such as multilib), or the package database "
-"may be outdated.\n"
-"Suggestion: Update the whole system with 'sudo pacman -Syu' and try again."
+#. Translators: words people search for; add the ones your language uses
+#: usr/share/applications/br.com.biglinux.drivermanager.desktop
+msgid "driver;drivers;kernel;mesa;nvidia;amd;intel;gpu;hardware;firmware;mhwd;printer;scanner;wifi;bluetooth;"
 msgstr ""
-"Paket nije dostupan u omogućenim repozitorijima. Možda dolazi iz AUR-a, "
-"pripada onemogućenoj repozitoriju (kao što je multilib) ili je baza podataka "
-"paketa zastarjela.  \n"
-"Preporuka: Ažurirajte cijeli sustav s 'sudo pacman -Syu' i pokušajte ponovo."
+"upravljački "
+"program;driver;drivers;jezgra;kernel;mesa;nvidia;amd;intel;gpu;grafička "
+"kartica;hardver;hardware;firmver;firmware;mhwd;pisač;skener;wifi;bluetooth;"
 
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A conflict prevented the operation from completing.\n"
-"Suggestion: Clean the cache and update with 'sudo pacman -Scc' followed by "
-"'sudo pacman -Syyu'."
-msgstr ""
-"Sukob je spriječio dovršetak operacije.\n"
-"Preporuka: Očistite predmemoriju i ažurirajte s 'sudo pacman -Scc' zatim "
-"'sudo pacman -Syyu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Some files from this package already exist on the system.\n"
-"Suggestion: Check which package owns the file with 'pacman -Qo <file_path>' "
-"and resolve the conflict."
-msgstr ""
-"Neki su datoteke iz ovog paketa već prisutne na sustavu.\n"
-"Preporuka: Provjerite kojem paketu pripada datoteka s 'pacman -Qo "
-"<file_path>' i riješite sukob."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Required dependencies could not be resolved.\n"
-"Suggestion: Update the full system first with 'sudo pacman -Syu'."
-msgstr ""
-"Nije bilo moguće riješiti potrebne ovisnosti.\n"
-"Preporuka: Prvo ažurirajte cijeli sustav s 'sudo pacman -Syu'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Package signature could not be verified.\n"
-"Suggestion: Update your keyrings with 'sudo pacman -S archlinux-keyring "
-"manjaro-keyring'."
-msgstr ""
-"Potpis paketa nije mogao biti verificiran.\n"
-"Preporuka: Ažurirajte svoje ključne prstenove s 'sudo pacman -S archlinux-"
-"keyring manjaro-keyring'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"The package database is locked by another process.\n"
-"If no other package manager is running, remove the lock with 'sudo rm /var/"
-"lib/pacman/db.lck'."
-msgstr ""
-"Baza podataka paketa je zaključana od strane drugog procesa.\n"
-"Ako nijedan drugi upravitelj paketa ne radi, uklonite zaključavanje naredbom "
-"'sudo rm /var/lib/pacman/db.lck'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Not enough disk space to complete the operation.\n"
-"Suggestion: Free space by clearing the package cache with 'sudo pacman -Scc'."
-msgstr ""
-"Nema dovoljno slobodnog prostora na disku za dovršetak operacije.\n"
-"Prijedlog: Oslobodite prostor čišćenjem predmemorije paketa naredbom 'sudo "
-"pacman -Scc'."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"Could not download required files.\n"
-"Suggestion: Check your internet connection. If the problem persists, try "
-"updating your mirror list."
-msgstr ""
-"Nije moguće preuzeti potrebne datoteke.\n"
-"Prijedlog: Provjerite svoju internetsku vezu. Ako problem i dalje postoji, "
-"pokušajte ažurirati popis ogledala."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid ""
-"A downloaded package is corrupted.\n"
-"Suggestion: Clear the cache with 'sudo pacman -Scc' and try again."
-msgstr ""
-"Preuzeti paket je oštećen.\n"
-"Prijedlog: Očistite predmemoriju naredbom 'sudo pacman -Scc' i pokušajte "
-"ponovno."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Generating GRUB configuration..."
-msgstr "Generiranje GRUB konfiguracije..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Running post-transaction hooks..."
-msgstr "Izvršavanje post-transakcijskih skripti..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Installing packages..."
-msgstr "Instaliranje paketa..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Removing packages..."
-msgstr "Uklanjanje paketa..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking for file conflicts..."
-msgstr "Provjera sukoba datoteka..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Checking dependencies..."
-msgstr "Provjera ovisnosti..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-msgid "Synchronizing package databases..."
-msgstr "Sinkronizacija baza podataka paketa..."
-
-#: usr/share/big-driver-manager/core/base_manager.py
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Downloading packages..."
-msgstr "Preuzimanje paketa..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/base_page.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Please wait..."
-msgstr "Molimo pričekajte..."
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Installing {}"
-msgstr "Instaliranje {}"
-
-#: usr/share/big-driver-manager/core/driver_installer.py
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Removing {}"
-msgstr "Uklanjanje {}"
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid "{} is not available in the configured repositories."
-msgstr "{} nije dostupno u konfiguriranim repozitorijima."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-#, python-brace-format
-msgid ""
-"Your current kernel uses driver modules that are not available for linux-big "
-"yet:\n"
-"{}\n"
-"\n"
-"Without them linux-big would start without these drivers (for example "
-"without the NVIDIA driver), so it is not offered for now."
-msgstr ""
-"Vaš trenutni kernel koristi upravljačke module koji još nisu dostupni za "
-"linux-big:\n"
-"{}\n"
-"\n"
-"Bez njih linux-big bi se pokrenuo bez ovih upravljačkih programa (na primjer "
-"bez NVIDIA upravljačkog programa), stoga trenutno nije ponuđen."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid ""
-"The linux-big modules for this version are still being published. Try again "
-"in a few minutes."
-msgstr ""
-"Moduli za linux-big za ovu verziju se još uvijek objavljuju. Pokušajte "
-"ponovno za nekoliko minuta."
-
-#: usr/share/big-driver-manager/core/kernel_manager.py
-msgid "pacman reported:"
-msgstr "pacman je javio:"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Firmware available"
-msgstr "Firmware dostupan"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Printer driver available"
-msgstr "Drajver pisača dostupan"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Scanner driver available"
-msgstr "Dostupan upravljački program za skener"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver available"
-msgstr "Drajver dostupan"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this firmware."
-msgstr ""
-"Otvorite Upravitelj upravljačkih programa za pregled i instalaciju ovog "
-"firmvera."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager to review and install this driver."
-msgstr ""
-"Otvorite Upravitelj upravljačkih programa za pregled i instalaciju ovog "
-"upravljačkog programa."
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Driver Manager"
-msgstr "Upravitelj upravljačkih programa"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this firmware again"
-msgstr "Ne upozoravaj na ovaj firmware ponovno"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Don't alert for this device again"
-msgstr "Ne upozoravaj ponovno za ovaj uređaj"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Close"
-msgstr "Zatvoriti"
-
-#: usr/share/big-driver-manager/udev-driver-dialog.py
-msgid "Open Driver Manager"
-msgstr "Otvorite Upravitelj upravljačkih programa"
+#: usr/share/big-driver-manager/ui/application.py
+msgid "Open on a page, such as video, wifi or kernel"
+msgstr "Otvori na stranici, npr. video, wifi ili kernel"
 
 #: usr/share/big-driver-manager/ui/application.py
 msgid "Open the page of a driver package and offer to install it"
-msgstr "Otvorite stranicu paketa upravljača i ponudite instalaciju."
-
-#: usr/share/big-driver-manager/ui/base_page.py
-msgid ""
-"This package is not in the official repositories. It will be built from the "
-"AUR on your computer, which can take several minutes and is not reviewed by "
-"the distribution."
 msgstr ""
-"Ovaj paket nije u službenim repozitorijima. Bit će izgrađen iz AUR-a na "
-"vašem računalu, što može potrajati nekoliko minuta i nije pregledan od "
-"strane distribucije."
+"Otvori stranicu paketa upravljačkog programa i ponudi njegovu instalaciju"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Install"
+msgstr "Instaliraj"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Install Driver"
+msgstr "Instaliraj upravljački program"
+
+#: usr/share/big-driver-manager/ui/base_page.py
 #, python-brace-format
 msgid "Install {}?"
 msgstr "Instalirati {}?"
 
 #: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid ""
-"Your device already works with the built-in driver {}, which is the "
-"recommended option. Only install this third-party driver to work around a "
-"specific problem — it may conflict with the built-in one."
-msgstr ""
-"Vaš uređaj već radi s ugrađenim upravljačkim programom {}, koji je "
-"preporučena opcija. Instalirajte ovaj upravljački program treće strane samo "
-"kako biste zaobišli određeni problem — može doći do sukoba s ugrađenim."
+msgid "Installing {}"
+msgstr "Instaliranje: {}"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Remove"
+msgstr "Ukloni"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+msgid "Remove Driver"
+msgstr "Ukloni upravljački program"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#, python-brace-format
+msgid "Remove {}?"
+msgstr "Ukloniti {}?"
+
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Removing {}"
+msgstr "Uklanjanje: {}"
 
 #: usr/share/big-driver-manager/ui/base_page.py
 msgid ""
@@ -338,77 +103,231 @@ msgstr ""
 "računalu: ovaj će raditi samo s isključenim Secure Bootom."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading..."
-msgstr "Učitavanje..."
+msgid "The change takes effect once the computer restarts."
+msgstr "Promjena stupa na snagu nakon ponovnog pokretanja računala."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "Loading"
-msgstr "Učitavanje"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was installed."
+msgstr "Instalirano: {}."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "This is taking longer than usual…"
-msgstr "Ovo traje dulje nego obično…"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not installed."
+msgstr "Nije instalirano: {}."
 
 #: usr/share/big-driver-manager/ui/base_page.py
-msgid "OK"
-msgstr "U redu"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was not removed."
+msgstr "Nije uklonjeno: {}."
 
+#: usr/share/big-driver-manager/ui/base_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} was removed."
+msgstr "Uklonjeno: {}."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D Printers"
+msgstr "3D pisači"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"3D printer firmware enables communication between the slicer and the printer "
+"hardware."
+msgstr ""
+"Firmware za 3D pisače omogućuje komunikaciju između slicera i hardvera "
+"pisača."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "3D printer firmware."
+msgstr "Firmware 3D pisača."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Additional drivers and firmware for specialized hardware."
+msgstr "Dodatni upravljački programi i firmware za specijalizirani hardver."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio"
+msgstr "Audio"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Audio device firmware."
+msgstr "Firmware audio uređaja."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Bluetooth adapter drivers."
+msgstr "Upravljački programi za Bluetooth adaptere."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "DVB / TV"
+msgstr "DVB / TV"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Digital TV tuner firmware."
+msgstr "Firmware digitalnih TV tunera."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Digital TV tuners usually need specific firmware. Without it the device "
+"won't be recognized by the system."
+msgstr ""
+"Digitalni TV tuneri obično trebaju poseban firmware. Bez njega sustav neće "
+"prepoznati uređaj."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your Wi-Fi is already working, the built-in kernel driver is usually the "
+"best option. Install an alternative only if you have connection problems."
+msgstr ""
+"Ako vaš Wi-Fi već radi, upravljački program ugrađen u jezgru obično je "
+"najbolja opcija. Instalirajte alternativu samo ako imate problema s vezom."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"If your touchscreen doesn't respond, installing the matching firmware "
+"usually fixes it."
+msgstr ""
+"Ako vaš zaslon osjetljiv na dodir ne reagira, instalacija odgovarajućeg "
+"firmwarea obično to popravlja."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most audio devices work with ALSA built into the kernel. Extra firmware is "
+"only needed for specific USB audio interfaces."
+msgstr ""
+"Većina audio uređaja radi s ALSA-om ugrađenim u jezgru. Dodatni firmware "
+"potreban je samo za određena USB audio sučelja."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Most webcams work automatically. Extra firmware may improve image quality or "
+"enable additional features."
+msgstr ""
+"Većina web-kamera radi automatski. Dodatni firmware može poboljšati "
+"kvalitetu slike ili omogućiti dodatne značajke."
+
+#: usr/share/big-driver-manager/ui/categories.py
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
 msgid "Other"
 msgstr "Ostalo"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers..."
-msgstr "Pretraži upravljačke programe..."
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printer drivers and support packages."
+msgstr "Upravljački programi pisača i paketi podrške."
 
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Search drivers"
-msgstr "Pretraži upravljačke programe"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network"
-msgstr "Traženje pisača na mreži"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Searching for printers on the network…"
-msgstr "Traženje pisača na mreži…"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No more automatically detected compatible drivers in this category."
-msgstr ""
-"Nema više automatski otkrivenih kompatibilnih upravljačkih programa u ovoj "
-"kategoriji."
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "Show drivers without detected compatibility"
-msgstr "Prikaži upravljačke programe bez otkrivene kompatibilnosti"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No drivers needed for this category"
-msgstr "Nema potrebnih upravljačkih programa za ovu kategoriju"
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/categories.py
 msgid ""
-"No drivers in this category were automatically detected as compatible with "
-"your hardware."
+"Printer drivers let the system communicate with your model. If the printer "
+"was detected on your network or USB, installing the matching driver is "
+"recommended."
 msgstr ""
-"Nijedan upravljački program u ovoj kategoriji nije automatski prepoznat kao "
-"kompatibilan s vašim hardverom."
+"Upravljački programi pisača omogućuju sustavu komunikaciju s vašim modelom. "
+"Ako je pisač otkriven na vašoj mreži ili putem USB-a, preporučuje se "
+"instalacija odgovarajućeg upravljačkog programa."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Printers"
+msgstr "Pisači"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Scanner drivers (SANE backends) allow scanning applications to communicate "
+"with your scanner model."
+msgstr ""
+"Upravljački programi skenera (SANE backendi) omogućuju aplikacijama za "
+"skeniranje komunikaciju s vašim modelom skenera."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanner drivers and SANE backends."
+msgstr "Upravljački programi skenera i SANE backendi."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Scanners"
+msgstr "Skeneri"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
+"installing the firmware for your adapter may solve the problem."
+msgstr ""
+"Neki Bluetooth adapteri trebaju dodatni firmware da bi radili. Ako "
+"uparivanje ne uspije, instalacija firmwarea za vaš adapter može riješiti "
+"problem."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen"
+msgstr "Zaslon osjetljiv na dodir"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Touchscreen device firmware."
+msgstr "Firmware uređaja s dodirnim zaslonom."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam"
+msgstr "Web kamera"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Webcam drivers and firmware."
+msgstr "Upravljački programi i firmware za web kamere."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wired network adapter drivers."
+msgstr "Upravljački programi za žične mrežne adaptere."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid ""
+"Wired network adapters almost always work out of the box. An extra driver is "
+"only needed for very new or rare hardware."
+msgstr ""
+"Žični mrežni adapteri gotovo uvijek rade odmah. Dodatni upravljački program "
+"potreban je samo za vrlo nov ili rijedak hardver."
+
+#: usr/share/big-driver-manager/ui/categories.py
+msgid "Wireless network adapter drivers."
+msgstr "Upravljački programi za bežične mrežne adaptere."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
-msgid "Adapter {} — working (driver {})"
-msgstr "Prilagodnik {} — radi (upravljački program {})"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "unknown"
-msgstr "nepoznato"
+msgid "Adapter {}: working (driver {})"
+msgstr "Adapter {}: radi (upravljački program {})"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Cable connected"
 msgstr "Kabel povezan"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Detected"
+msgstr "Otkriveno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Install {}"
+msgstr "Instaliraj {}"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Installed"
+msgstr "Instalirano"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Interface disabled"
@@ -416,15 +335,15 @@ msgstr "Sučelje onemogućeno"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
-"No cable or link detected. Check the cable and the router/switch port — no "
+"No cable or link detected. Check the cable and the router/switch port: no "
 "extra driver is needed."
 msgstr ""
-"Nema kabela ili veze. Provjerite kabel i port usmjerivača/preklopnika — nije "
+"Nema kabela ili veze. Provjerite kabel i port usmjerivača/preklopnika: nije "
 "potreban dodatni upravljački program."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-msgid "Detection Error"
-msgstr "Pogreška otkrivanja"
+msgid "No driver in this category matches the search."
+msgstr "Nijedan upravljački program u ovoj kategoriji ne odgovara pretrazi."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid ""
@@ -434,21 +353,21 @@ msgstr ""
 "vaš hardver."
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Detected"
-msgstr "Otkriveno"
+msgid "No drivers needed for this category"
+msgstr "Nema potrebnih upravljačkih programa za ovu kategoriju"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Installed"
-msgstr "instalirano"
+msgid "No matching drivers"
+msgstr "Nema odgovarajućih upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "No other compatible drivers were detected in this category."
+msgstr ""
+"U ovoj kategoriji nisu otkriveni drugi kompatibilni upravljački programi."
 
 #: usr/share/big-driver-manager/ui/category_page.py
 msgid "Not installed"
-msgstr "Nije instaliran"
+msgstr "Nije instalirano"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #, python-brace-format
@@ -456,130 +375,372 @@ msgid "Not needed: device already works with built-in driver {}"
 msgstr "Nije potrebno: uređaj već radi s ugrađenim upravljačkim programom {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove"
-msgstr "Ukloniti"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install"
-msgstr "Instalirati"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/driver_notice.py
 #, python-brace-format
-msgid "Install {}"
-msgstr "Instaliraj {}"
+msgid "Package: {}"
+msgstr "Paket: {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
 #: usr/share/big-driver-manager/ui/installed_page.py
 #: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
 #, python-brace-format
 msgid "Remove {}"
 msgstr "Ukloni {}"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Driver"
-msgstr "Instalirajte upravljački program"
+msgid "Search drivers"
+msgstr "Pretraži upravljačke programe"
 
 #: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Searching for printers on the network…"
+msgstr "Traženje pisača na mreži…"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "Show drivers without detected compatibility"
+msgstr "Prikaži upravljačke programe bez otkrivene kompatibilnosti"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid ""
+"This package is not in the official repositories. It will be built from the "
+"AUR on your computer, which can take several minutes. The distribution does "
+"not review it."
+msgstr ""
+"Ovaj paket nije u službenim repozitorijima. Bit će izgrađen iz AUR-a na "
+"vašem računalu, što može potrajati nekoliko minuta. Distribucija ga ne "
+"provjerava."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid ""
+"Your device already works with the built-in driver {}, which is the "
+"recommended option. Only install this third-party driver to work around a "
+"specific problem: it may conflict with the built-in one."
+msgstr ""
+"Vaš uređaj već radi s ugrađenim upravljačkim programom {}, koji je "
+"preporučena opcija. Instalirajte ovaj upravljački program treće strane samo "
+"kako biste zaobišli određeni problem: može doći do sukoba s ugrađenim."
+
+#: usr/share/big-driver-manager/ui/category_page.py
+msgid "unknown"
+msgstr "nepoznat"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} detected"
+msgid_plural "{} detected"
+msgstr[0] "{} otkriven"
+msgstr[1] "{} otkrivena"
+msgstr[2] "{} otkriveno"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} driver"
+msgid_plural "{} drivers"
+msgstr[0] "{} upravljački program"
+msgstr[1] "{} upravljačka programa"
+msgstr[2] "{} upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} installed"
+msgid_plural "{} installed"
+msgstr[0] "{} instaliran"
+msgstr[1] "{} instalirana"
+msgstr[2] "{} instalirano"
+
+#: usr/share/big-driver-manager/ui/category_page.py
+#, python-brace-format
+msgid "{} is already installed."
+msgstr "{} je već instaliran."
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(print system integration)"
+msgstr "(integracija sustava ispisa)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(printer communication)"
+msgstr "(komunikacija pisača)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "(proprietary)"
+msgstr "(vlasnički)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Administration tool for"
+msgstr "Alat za upravljanje"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth driver for"
+msgstr "Bluetooth upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Bluetooth firmware for"
+msgstr "Bluetooth firmware za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS driver for"
+msgstr "CUPS upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "CUPS wrapper for"
+msgstr "CUPS omotač za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Data files required by"
+msgstr "Podatkovne datoteke potrebne za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver for"
+msgstr "Upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Driver set (printing and scanning) for"
+msgstr "Skup upravljačkih programa (ispis i skeniranje) za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware files for"
+msgstr "Datoteke firmwarea za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Firmware for"
+msgstr "Firmware za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! frontend for"
+msgstr "Image Scan! frontend za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Image Scan! plugin for"
+msgstr "Image Scan! plugin za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR and CUPS driver for"
+msgstr "LPR i CUPS upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver and CUPS wrapper for"
+msgstr "LPR upravljački program i CUPS omotač za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "LPR driver for"
+msgstr "LPR upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "PPD files for"
+msgstr "PPD datoteke za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Printing driver for"
+msgstr "Upravljački program za ispis za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SANE scanner driver for"
+msgstr "SANE upravljački program skenera za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "SCSI controllers"
+msgstr "SCSI kontrolere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner driver for"
+msgstr "Upravljački program skenera za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Scanner software for"
+msgstr "Softver skenera za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB MIDI interfaces"
+msgstr "USB MIDI sučelja"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB dual-band wireless adapters"
+msgstr "USB dvopojasne bežične adaptere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB tri-band wireless adapters"
+msgstr "USB tropojasne bežične adaptere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "USB wireless adapters"
+msgstr "USB bežične adaptere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi chips"
+msgstr "Wi-Fi čipove"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi driver for"
+msgstr "Wi-Fi upravljački program za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wi-Fi multifunction printer"
+msgstr "Wi-Fi višefunkcijski pisač"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "Wired network driver for"
+msgstr "Upravljački program žične mreže za"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color laser printer"
+msgstr "laserski pisač u boji"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "color multifunction printer"
+msgstr "višefunkcijski pisač u boji"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "controller chips"
+msgstr "čipove kontrolera"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) receivers"
+msgstr "prijemnike digitalne televizije (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV (DVB) tuners"
+msgstr "tunere digitalne televizije (DVB)"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "digital TV tuner"
+msgstr "tuner digitalne televizije"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "disables xpad and the MT7612U Wi-Fi driver"
+msgstr "onemogućuje xpad i upravljački program za Wi-Fi MT7612U"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "ink tank multifunction printer"
+msgstr "višefunkcijski pisač s tintnim spremnikom"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printer"
+msgstr "tintni pisač"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "inkjet printers"
+msgstr "tintne pisače"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label and receipt printer"
+msgstr "pisač za naljepnice i račune"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "label printer"
+msgstr "pisač naljepnica"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printer"
+msgstr "laserski pisač"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "laser printers"
+msgstr "laserske pisače"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "legacy devices only"
+msgstr "samo stariji uređaji"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "multifunction printer"
+msgstr "višefunkcijski pisač"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "network adapters"
+msgstr "mrežne adaptere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "one-touch scanning"
+msgstr "skeniranje jednim dodirom"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "printers on your network"
+msgstr "pisačima na vašoj mreži"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "scanner panel button"
+msgstr "gumb na upravljačkoj ploči skenera"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "stable tested version"
+msgstr "stabilna testirana verzija"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "touchscreen controllers"
+msgstr "kontrolere zaslona osjetljivih na dodir"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless adapters"
+msgstr "bežične adaptere"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless cards"
+msgstr "bežične kartice"
+
+#: usr/share/big-driver-manager/ui/descriptions.py
+msgid "wireless networking chips"
+msgstr "čipove za bežične mreže"
+
+#: usr/share/big-driver-manager/ui/dialogs.py
 msgid "Cancel"
 msgstr "Otkaži"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Driver"
-msgstr "Ukloni upravljački program"
+#: usr/share/big-driver-manager/ui/dialogs.py
+msgid "OK"
+msgstr "U redu"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "Remove {}?"
-msgstr "Ukloniti {}?"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Close"
+msgstr "Zatvori"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation completed successfully."
-msgstr "Operacija je uspješno dovršena."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Don't alert for this device again"
+msgid_plural "Don't alert for these devices again"
+msgstr[0] "Ne upozoravaj ponovno za ovaj uređaj"
+msgstr[1] "Ne upozoravaj ponovno za ove uređaje"
+msgstr[2] "Ne upozoravaj ponovno za ove uređaje"
 
-#: usr/share/big-driver-manager/ui/category_page.py
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Operation failed. Check logs for details."
-msgstr "Operacija nije uspjela. Provjerite zapisnike za detalje."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Driver Manager"
+msgstr "Upravitelj upravljačkih programa"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What is Kernel?"
-msgstr "Što je jezgra?"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Driver available"
+msgid_plural "Drivers available"
+msgstr[0] "Dostupan upravljački program"
+msgstr[1] "Dostupni upravljački programi"
+msgstr[2] "Dostupni upravljački programi"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"The kernel is the heart of your operating system. It controls your "
-"processor, memory, and all hardware. Most drivers already come built-in with "
-"the kernel."
-msgstr ""
-"Kernel je srce vašeg operativnog sustava. Upravlja vašim procesorom, "
-"memorijom i svim hardverom. Većina upravljačkih programa već je ugrađena u "
-"kernel."
+#: usr/share/big-driver-manager/ui/driver_notice.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Open Driver Manager"
+msgstr "Otvori Upravitelj upravljačkih programa"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "What are Drivers?"
-msgstr "Što su upravljački programi?"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid ""
-"Drivers allow each device — like your video card, Wi-Fi, or sound — to "
-"communicate with the system. If everything is already working, you probably "
-"don't need to change anything."
-msgstr ""
-"Upravljački programi omogućuju svakom uređaju — poput vaše grafičke kartice, "
-"Wi-Fi-ja ili zvuka — da komunicira sa sustavom. Ako sve već radi, vjerojatno "
-"ne trebate ništa mijenjati."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system"
-msgstr "Provjera vašeg sustava"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Checking your system…"
-msgstr "Provjera vašeg sustava…"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Detecting hardware and installed drivers."
-msgstr "Otkrivanje hardvera i instaliranih upravljačkih programa."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Recommended for your hardware"
-msgstr "Preporučeno za vaš hardver"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install recommended"
-msgstr "Instaliraj preporučeno"
+#: usr/share/big-driver-manager/ui/driver_notice.py
+msgid "Open Driver Manager to review and install this driver."
+msgid_plural "Open Driver Manager to review and install these drivers."
+msgstr[0] ""
+"Otvorite Upravitelj upravljačkih programa za pregled i instalaciju ovog "
+"upravljačkog programa."
+msgstr[1] ""
+"Otvorite Upravitelj upravljačkih programa za pregled i instalaciju ovih "
+"upravljačkih programa."
+msgstr[2] ""
+"Otvorite Upravitelj upravljačkih programa za pregled i instalaciju ovih "
+"upravljačkih programa."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} has no driver loaded. A compatible driver is available: {}"
-msgstr ""
-"Za {} nije učitan upravljački program. Dostupan je kompatibilan upravljački "
-"program: {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Go to drivers"
-msgstr "Idi na upravljačke programe"
+msgid "A device lacks its firmware, which is available: {}"
+msgstr "Uređaju nedostaje firmware, koji je dostupan: {}"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -587,74 +748,32 @@ msgid "Already installed ({})"
 msgstr "Već instalirano ({})"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Show installed packages"
-msgstr "Prikaži instalirane pakete"
+msgid ""
+"Drivers allow each device, like your graphics card, Wi-Fi, or sound, to "
+"communicate with the system. If everything is already working, you probably "
+"don't need to change anything."
+msgstr ""
+"Upravljački programi omogućuju svakom uređaju, poput vaše grafičke kartice, "
+"Wi-Fi-ja ili zvuka, da komunicira sa sustavom. Ako sve već radi, vjerojatno "
+"ne trebate ništa mijenjati."
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Hide installed packages"
-msgstr "Sakrij instalirane pakete"
+msgid "Go to drivers"
+msgstr "Idi na upravljačke programe"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "Install Recommended Packages"
-msgstr "Instaliraj preporučene pakete"
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Hardware detection failed. Check system logs for details."
+msgstr ""
+"Otkrivanje hardvera nije uspjelo. Pojedinosti potražite u zapisima sustava."
 
 #: usr/share/big-driver-manager/ui/home_page.py
 msgid "Install All"
 msgstr "Instaliraj sve"
 
 #: usr/share/big-driver-manager/ui/home_page.py
-msgid "All recommended packages installed successfully!"
-msgstr "Svi preporučeni paketi uspješno instalirani!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Package installation failed."
-msgstr "Instalacija paketa nije uspjela."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installed {}"
-msgstr "Instalirano {}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{} installed successfully!"
-msgstr "{} uspješno instaliran!"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "Installation of {} failed."
-msgstr "Instalacija {} nije uspjela."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Information"
-msgstr "Informacija"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Warning"
-msgstr "Upozorenje"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "{missing} of {total} recommended packages is not installed."
-msgid_plural "{missing} of {total} recommended packages are not installed."
-msgstr[0] "{missing} od {total} preporučenih paketa nije instaliran."
-msgstr[1] "{missing} od {total} preporučenih paketa nisu instalirana."
-msgstr[2] "{missing} od {total} preporučenih paketa nije instalirano."
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
-msgid "The recommended video package for your {vendor} hardware is installed."
-msgid_plural ""
-"All {total} recommended video packages for your {vendor} hardware are "
-"installed."
-msgstr[0] ""
-"Instaliran je {total} preporučeni video paket za vaš {vendor} hardver."
-msgstr[1] ""
-"Instalirana su sva {total} preporučena video paketa za vaš {vendor} hardver."
-msgstr[2] ""
-"Instalirano je svih {total} preporučenih video paketa za vaš {vendor} "
-"hardver."
+msgid "Install Recommended Packages"
+msgstr "Instaliraj preporučene pakete"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
@@ -666,1171 +785,61 @@ msgstr[2] "Instaliraj sve preporučene ({})"
 
 #: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid ""
-"Install <b>{}</b> package?\n"
-"\n"
-"{}"
-msgid_plural ""
-"Install <b>{}</b> packages?\n"
-"\n"
-"{}"
-msgstr[0] ""
-"Instalirati <b>{}</b> paket?\n"
-"\n"
-"{}"
-msgstr[1] ""
-"Instalirati <b>{}</b> paketa?\n"
-"\n"
-"{}"
-msgstr[2] ""
-"Instalirati <b>{}</b> paketa?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/home_page.py
-#, python-brace-format
 msgid "Installing {} package"
 msgid_plural "Installing {} packages"
 msgstr[0] "Instaliranje {} paketa"
 msgstr[1] "Instaliranje {} paketa"
 msgstr[2] "Instaliranje {} paketa"
 
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Kernels"
-msgstr "Jezgre"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video / GPU"
-msgstr "Video / GPU"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wi-Fi"
-msgstr "Wi-Fi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Ethernet"
-msgstr "Ethernet"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth"
-msgstr "Bluetooth"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "DVB / TV"
-msgstr "DVB / TV"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio"
-msgstr "Audio"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam"
-msgstr "Web kamera"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen"
-msgstr "Zaslon osjetljiv na dodir"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printers"
-msgstr "Pisači"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D Printers"
-msgstr "3D pisači"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanners"
-msgstr "Skeneri"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Installed Drivers"
-msgstr "Instalirani upravljački programi"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid ""
-"All drivers and firmware currently installed on your system, grouped by "
-"category."
-msgstr ""
-"Svi upravljački programi i firmver trenutno instalirani na vašem sustavu, "
-"grupirani po kategoriji."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "No extra drivers installed"
-msgstr "Nema instaliranih dodatnih upravljačkih programa"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Your system is using only default drivers."
-msgstr "Vaš sustav koristi samo zadane upravljačke programe."
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-msgid "Running"
-msgstr "Pokrenut"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Active"
-msgstr "Aktivan"
-
-#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} installed driver"
-msgid_plural "{} installed drivers"
-msgstr[0] "{} instalirani upravljački program"
-msgstr[1] "{} instalirana upravljačka programa"
-msgstr[2] "{} instaliranih upravljačkih programa"
+msgid "Kernel {} is obsolete: it no longer receives security updates."
+msgstr "Jezgra {} je zastarjela: više ne prima sigurnosna ažuriranja."
 
-#: usr/share/big-driver-manager/ui/installed_page.py
-#, python-brace-format
-msgid "{} category"
-msgid_plural "{} categories"
-msgstr[0] "{} kategorija"
-msgstr[1] "{} kategorije"
-msgstr[2] "{} kategorija"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Stable, long-term support"
-msgstr "Stabilno, dugoročna podrška"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Receives security updates for years. Best choice for most users — reliable "
-"and well-tested."
-msgstr ""
-"Prima sigurnosna ažuriranja godinama. Najbolji izbor za većinu korisnika — "
-"pouzdano i dobro testirano."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Low-latency, real-time"
-msgstr "Mala latencija, u stvarnom vremenu"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Designed for audio/video production and tasks needing precise timing. May be "
-"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
-"users."
-msgstr ""
-"Dizajnirano za audio/video produkciju i zadatke koji zahtijevaju precizno "
-"vrijeme. Može biti nekompatibilno s nekim upravljačkim programima (npr. "
-"NVIDIA). Preporučuje se samo naprednim korisnicima."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Gaming & performance optimized"
-msgstr "Optimizirano za igre i performanse"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Tuned for faster gaming and a more responsive desktop. Great for daily use "
-"if you want extra performance."
-msgstr ""
-"Podešeno za brže igranje i responzivniji desktop. Odlično za svakodnevnu "
-"upotrebu ako želite dodatne performanse."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Performance optimized by CachyOS"
-msgstr "Performanse optimizirane od strane CachyOS"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
-"gaming and desktop responsiveness."
-msgstr ""
-"EEVDF planer s LTO, AutoFDO i Propeller optimizacijama. Izvrsno za igre i "
-"responzivnost radne površine."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Official kernel.org kernel with Manjaro's configuration and patches, plus "
-"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
-"(Arrow Lake / Meteor Lake)."
-msgstr ""
-"Službeni kernel.org kernel s Manjaro konfiguracijom i zakrpama, uz BORE "
-"raspoređivač, Clang + ThinLTO izgradnju i ispravke za novije Intel grafičke "
-"procesore (Arrow Lake / Meteor Lake)."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Package from outside the official repositories"
-msgstr "Paket izvan službenih repozitorija"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"Installed from a package that the enabled repositories don't provide "
-"(community or self-built). It is updated by whoever provides the package, "
-"not by system updates."
-msgstr ""
-"Instalirano iz paketa koji omogućeni repozitoriji ne pružaju (zajednica ili "
-"vlastita izgradnja). Ažurira ga onaj tko pruža paket, a ne sistemska "
-"ažuriranja."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Local"
-msgstr "Lokalno"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Installed manually, outside the package manager"
-msgstr "Instalirano ručno, izvan upravitelja paketima"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"This kernel was not installed by a package, so it can't be updated or "
-"removed here. Manage it the same way it was installed."
-msgstr ""
-"Ovaj kernel nije instaliran paketom, pa se ne može ažurirati ili ukloniti "
-"ovdje. Upravljajte njime na isti način na koji je instaliran."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Manual"
-msgstr "Ručno"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Latest features & drivers"
-msgstr "Najnovije značajke i upravljački programi"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Always up to date with the newest features and hardware support."
-msgstr "Uvijek ažurno s najnovijim značajkama i podrškom za hardver."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Release candidate for testing, may be unstable"
-msgstr "Kandidat za izdanje za testiranje, može biti nestabilan"
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid ""
-"A preview of the next kernel version, published for testing. It can have "
-"bugs that the final version fixes; keep a stable kernel installed to boot "
-"into."
-msgstr ""
-"Pretpregled sljedeće verzije jezgre, objavljen za testiranje. Može imati "
-"greške koje konačna verzija ispravlja; zadržite instaliranu stabilnu jezgru "
-"s koje ćete pokrenuti sustav."
-
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
-msgid "Testing"
-msgstr "Testiranje"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Installed Kernels"
-msgstr "Instalirane jezgre"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove all obsolete kernels"
-msgstr "Ukloni sve zastarjele kernele"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel in use"
-msgstr "Kernel u upotrebi"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "In Use"
-msgstr "U upotrebi"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Obsolete Kernels — Removal Recommended"
-msgstr "Zastarjeli kerneli — preporučeno uklanjanje"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "No longer receives security updates"
-msgstr "Više ne prima sigurnosna ažuriranja"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Remove kernel {}"
-msgstr "Ukloni kernel {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Last backup"
-msgstr "Posljednja pričuvna jezgra"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "At least one backup kernel must remain installed"
-msgstr "Najmanje jedna rezervna jezgra mora ostati instalirana"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Not removable here"
-msgstr "Nije moguće ukloniti ovdje"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Installed outside the package manager. Remove its files from /boot and /usr/"
-"lib/modules the same way it was installed."
-msgstr ""
-"Instalirano izvan upravitelja paketima. Uklonite njegove datoteke iz /boot "
-"i /usr/lib/modules na isti način na koji je instalirano."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Recommended for most users. These kernels receive security updates for years "
-"and are thoroughly tested."
-msgstr ""
-"Preporučeno za većinu korisnika. Ovi kerneli primaju sigurnosna ažuriranja "
-"godinama i temeljito su testirani."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Always up to date with the latest features and hardware support. Good if you "
-"need the newest drivers."
-msgstr ""
-"Uvijek ažurirano s najnovijim značajkama i podrškom za hardver. Dobro ako "
-"trebate najnovije drivere."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Tuned for gaming and desktop responsiveness. A good option for daily use "
-"with extra performance."
-msgstr ""
-"Optimizirano za igre i responzivnost radne površine. Dobra opcija za "
-"svakodnevnu upotrebu s dodatnim performansama."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Built for audio/video production needing precise timing. May be incompatible "
-"with some drivers (e.g. NVIDIA). Only for advanced users."
-msgstr ""
-"Izgrađeno za audio/video produkciju koja zahtijeva precizno vrijeme. Može "
-"biti nekompatibilno s nekim driverima (npr. NVIDIA). Samo za napredne "
-"korisnike."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "LTS — Long Term Support (Recommended)"
-msgstr "LTS — Dugoročna podrška (Preporučeno)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Standard"
-msgstr "Standard"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Xanmod (Performance)"
-msgstr "Xanmod (Performanse)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Real-Time (Advanced)"
-msgstr "Real-Time (Napredno)"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Hide available kernels"
-msgstr "Sakrij dostupne jezgre"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Install kernel {}"
-msgstr "Instaliraj kernel {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be installed yet"
-msgstr "{} se još ne može instalirati"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "{} can't be removed"
-msgstr "{} se ne može ukloniti"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Your current kernel stays installed; you can choose between them in the boot "
-"menu (GRUB).\n"
-"\n"
-"The following packages will be installed:"
-msgstr ""
-"Vaš trenutni kernel ostaje instaliran; možete birati između njih u izborniku "
-"za pokretanje (GRUB).\n"
-"\n"
-"Sljedeći paketi bit će instalirani:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installed successfully.\n"
-"You may need to reboot to use it."
-msgstr ""
-"Kernel je uspješno instaliran.\n"
-"Možda ćete trebati ponovno pokrenuti sustav da biste ga koristili."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel installation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Instalacija kernela nije uspjela.\n"
-"Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Cannot Remove Running Kernel"
-msgstr "Nije moguće ukloniti pokrenutu jezgru"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "This kernel is currently in use. Boot into a different kernel first."
-msgstr "Ovaj kernel je trenutno u upotrebi. Prvo se pokrenite u drugi kernel."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"⚠ This is your last backup kernel. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
-msgstr ""
-"⚠ Ovo je vaš zadnji rezervni kernel. Ako trenutni kernel zakaže, nećete "
-"imati rezervnu opciju.\n"
-"\n"
-"Sljedeći paketi će biti uklonjeni:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "The following packages will be removed:"
-msgstr "Sljedeći paketi će biti uklonjeni:"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Kernel removed successfully."
-msgstr "Kernel je uspješno uklonjen."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Kernel removal failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Uklanjanje kernela nije uspjelo.\n"
-"Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove Obsolete Kernels"
-msgstr "Uklonite zastarjele kernele"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Remove All"
-msgstr "Ukloni sve"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "All obsolete kernels removed successfully."
-msgstr "Sve zastarjele jezgre uspješno su uklonjene."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "What's new in Linux {}"
-msgstr "Što je novo u Linuxu {}"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-#, python-brace-format
-msgid "Show {} available kernel"
-msgid_plural "Show {} available kernels"
-msgstr[0] "Prikaži {} dostupnu jezgru"
-msgstr[1] "Prikaži {} dostupne jezgre"
-msgstr[2] "Prikaži {} dostupnih jezgri"
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"Previews of the next kernel version, for testing. Not recommended for daily "
-"use."
-msgstr ""
-"Pretpregledi sljedeće verzije jezgre, za testiranje. Ne preporučuju se za "
-"svakodnevnu upotrebu."
-
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid "Testing (Release Candidates)"
-msgstr "Testiranje (kandidati za izdanje)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Latest NVIDIA driver — best performance and newest features"
-msgstr ""
-"Najnoviji NVIDIA upravljački program — najbolja izvedba i najnovije značajke"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 575 series — use if the latest driver causes issues"
-msgstr ""
-"NVIDIA serija 575 — koristi se ako najnoviji upravljački program uzrokuje "
-"probleme"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "NVIDIA 570 series — use if the latest driver causes issues"
-msgstr ""
-"NVIDIA serija 570 — koristi se ako najnoviji upravljački program uzrokuje "
-"probleme"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"Za Intel + NVIDIA prijenosna računala — prebacuje se između GPU-a radi "
-"uštede baterije"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Za Intel + NVIDIA prijenosna računala — NVIDIA serija 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Za Intel + NVIDIA prijenosna računala — NVIDIA serija 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr ""
-"Za Intel + NVIDIA prijenosna računala — NVIDIA 470 (naslijeđeno, bez "
-"Waylanda)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For Intel + NVIDIA laptops — NVIDIA 390 (very old GPUs only)"
-msgstr ""
-"Za Intel + NVIDIA prijenosna računala — NVIDIA 390 (samo vrlo stari GPU-ovi)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — switches between GPUs to save battery"
-msgstr ""
-"Za AMD + NVIDIA prijenosna računala — prebacuje se između GPU-a radi uštede "
-"baterije"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 575 series"
-msgstr "Za AMD + NVIDIA prijenosna računala — NVIDIA serija 575"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 570 series"
-msgstr "Za AMD + NVIDIA prijenosna računala — NVIDIA serija 570"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "For AMD + NVIDIA laptops — NVIDIA 470 (legacy, no Wayland)"
-msgstr "Za AMD + NVIDIA prijenosnike — NVIDIA 470 (legacy, bez Waylanda)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
-msgstr ""
-"Optimiziran prikaz za virtualne strojeve (VirtualBox, VMware, QEMU/KVM)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Gaming & 3D Graphics"
-msgstr "Igranje i 3D grafika"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
-"applications."
-msgstr ""
-"Vulkan i OpenGL biblioteke potrebne za igre, Steam, Wine/Proton i 3D "
-"aplikacije."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for AMD Radeon GPUs"
-msgstr "Vulkan za AMD Radeon GPU-e"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (AMD) — needed by Steam, Wine/Proton and older games"
-msgstr "32-bitni Vulkan (AMD) — potreban za Steam, Wine/Proton i starije igre"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Vulkan for Intel GPUs"
-msgstr "Vulkan za Intel GPU-e"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit Vulkan (Intel) — needed by Steam, Wine/Proton and older games"
-msgstr ""
-"32-bitni Vulkan (Intel) — potreban za Steam, Wine/Proton i starije igre"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Open-source Vulkan for NVIDIA (Nouveau) — no proprietary driver needed"
-msgstr ""
-"Open-source Vulkan za NVIDIA (Nouveau) — nije potreban vlasnički drajver"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "32-bit OpenGL — needed by Steam, Wine/Proton and older 32-bit games"
-msgstr ""
-"32-bitni OpenGL — potreban za Steam, Wine/Proton i starije 32-bitne igre"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Video Playback"
-msgstr "Video reprodukcija"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
-"and video calls smoother while reducing CPU and power usage."
-msgstr ""
-"Hardverski ubrzano dekodiranje videa (VAAPI/VDPAU). Čini videozapise, "
-"streaming i video pozive glađima uz smanjenu potrošnju CPU-a i energije."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for NVIDIA proprietary driver"
-msgstr "VAAPI za NVIDIA vlasnički drajver"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
-msgstr "VAAPI za Intel (Broadwell / Gen 8 i novije)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for older Intel (Haswell to Coffee Lake / Gen 4–9)"
-msgstr "VAAPI za starije Intel (Haswell do Coffee Lake / Gen 4–9)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
-msgstr "VAAPI za AMD i NVIDIA open-source (Nouveau)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"VDPAU for AMD/NVIDIA open-source — legacy API being replaced by VAAPI and "
-"Vulkan. Probably not needed."
-msgstr ""
-"VDPAU za AMD/NVIDIA open-source — legacy API koji zamjenjuju VAAPI i Vulkan. "
-"Vjerojatno nije potreban."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "GPU Compute (AI / ML)"
-msgstr "GPU računanje (AI / ML)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Your graphics card can do more than display images — it can also help with "
-"heavy processing tasks. These libraries allow programs to use the GPU for "
-"things like artificial intelligence, video editing, 3D rendering, image "
-"processing and scientific simulations. Examples: running local AI assistants "
-"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
-"Blender, applying filters in GIMP or Darktable, generating images with "
-"Stable Diffusion, and running physics simulations."
-msgstr ""
-"Vaša grafička kartica može više od prikazivanja slika — može pomoći i u "
-"zahtjevnim procesorskim zadacima. Ove biblioteke omogućuju programima "
-"korištenje GPU-a za stvari poput umjetne inteligencije, uređivanja videa, 3D "
-"renderiranja, obrade slika i znanstvenih simulacija. Primjeri: pokretanje "
-"lokalnih AI asistenata (Ollama, LocalAI), prepisivanje zvuka s Whisperom, "
-"renderiranje 3D scena u Blenderu, primjena filtera u GIMP-u ili Darktableu, "
-"generiranje slika sa Stable Diffusionom i pokretanje fizikalnih simulacija."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgctxt "software development"
-msgid "Development"
-msgstr "Razvoj"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Tools for people who write programs. Running programs that use the GPU does "
-"not need them: the NVIDIA driver already includes CUDA support."
-msgstr ""
-"Alati za one koji pišu programe. Nisu potrebni za pokretanje programa koji "
-"koriste GPU: upravljački program NVIDIA već uključuje podršku za CUDA."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
-"download)"
-msgstr ""
-"NVIDIA CUDA Toolkit: prevoditelj i biblioteke za razvoj CUDA programa "
-"(veliko preuzimanje)"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for NVIDIA — Blender, GIMP, Darktable"
-msgstr "OpenCL za NVIDIA — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for AMD — Blender, GIMP, Darktable"
-msgstr "OpenCL za AMD — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "OpenCL for Intel — Blender, GIMP, Darktable"
-msgstr "OpenCL za Intel — Blender, GIMP, Darktable"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Stable"
-msgstr "Stabilno"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Officially tested by the Mesa team. The safest and most reliable choice for "
-"everyday use, gaming, and video playback."
-msgstr ""
-"Službeno testirano od strane Mesa tima. Najsigurniji i najpouzdaniji izbor "
-"za svakodnevnu upotrebu, igre i reprodukciju videa."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Recommended"
-msgstr "Preporučeno"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Performance"
-msgstr "Izvedba"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Modified version with gaming optimizations for extra performance. Reliable "
-"for most users but may rarely cause instabilities."
-msgstr ""
-"Modificirana verzija s optimizacijama za igre za dodatne performanse. "
-"Pouzdano za većinu korisnika, ali rijetko može uzrokovati nestabilnosti."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Development"
-msgstr "Razvoj"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"Built from the very latest source code with cutting-edge features. Offers "
-"the best gaming performance but is the least tested — only for advanced "
-"users."
-msgstr ""
-"Izgrađeno od najnovijeg izvornog koda s najmodernijim značajkama. Nudi "
-"najbolje performanse u igrama, ali je najmanje testirano — samo za napredne "
-"korisnike."
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "Legacy"
-msgstr "Za stariji hardver"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid ""
-"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
-"install this if newer Mesa versions don't work with your hardware."
-msgstr ""
-"Za vrlo stare grafičke kartice koje podržavaju samo OpenGL 2.1 ili starije. "
-"Instalirajte ovo samo ako novije Mesa verzije ne rade s vašim hardverom."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Video Drivers"
-msgstr "Video upravljački programi"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"On Linux, video drivers for AMD, Intel and NVIDIA (free software Nouveau) "
-"are built into a single project called <b>Mesa</b>. Below you can choose a "
-"Mesa variant and manage extra packages for gaming, video playback, compute "
-"and AI."
-msgstr ""
-"Na Linuxu, video upravljački programi za AMD, Intel i NVIDIA (besplatni "
-"softver Nouveau) ugrađeni su u jedinstveni projekt nazvan <b>Mesa</b>. Ispod "
-"možete odabrati varijantu Mesa i upravljati dodatnim paketima za igre, "
-"reprodukciju videa, računanje i AI."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
-"official proprietary driver for the best performance in gaming, AI and "
-"professional applications."
-msgstr ""
-"Vaše računalo ima <b>NVIDIA</b> grafičku karticu. Možete instalirati "
-"službeni vlasnički upravljački program za najbolje performanse u igrama, AI "
-"i profesionalnim aplikacijama."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa Variant"
-msgstr "Varijanta Mesa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Choose which Mesa build to use. Only one variant can be active at a time."
-msgstr ""
-"Odaberite koju verziju Mesa želite koristiti. Samo jedna varijanta može biti "
-"aktivna u isto vrijeme."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
-"for minor tasks in this case. We recommend keeping the <b>Stable</b> variant "
-"— other versions will not improve performance and may cause instabilities."
-msgstr ""
-"<b>Napomena:</b> Koristite NVIDIA vlasnički upravljački program. Mesa se u "
-"ovom slučaju koristi samo za manje zadatke. Preporučujemo da zadržite "
-"<b>Stabilno</b> varijantu — druge verzije neće poboljšati performanse i mogu "
-"uzrokovati nestabilnosti."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Detected graphics cards:"
-msgstr "Otkrivene grafičke kartice:"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA proprietary driver (not Mesa)"
-msgstr "NVIDIA vlasnički upravljački program (ne Mesa)"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Mesa driver"
-msgstr "Mesa upravljački program"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch"
-msgstr "Prebaci"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch to {}"
-msgstr "Prebaci na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Change Video Driver"
-msgstr "Promijeni video upravljački program"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Apply"
-msgstr "Primijeni"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Applying {}"
-msgstr "Primjenjuje se {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Video driver changed successfully!\n"
-"\n"
-"You must reboot your system for the new driver to become active."
-msgstr ""
-"Video upravljački program je uspješno promijenjen!\n"
-"\n"
-"Morate ponovno pokrenuti sustav da bi novi upravljački program postao "
-"aktivan."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver change failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Promjena upravljačkog programa nije uspjela.\n"
-"Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} is not the Mesa in use after the switch."
-msgstr "{} nakon prebacivanja nije Mesa u upotrebi."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "NVIDIA Proprietary Driver"
-msgstr "NVIDIA vlasnički upravljački program"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Official closed-source driver with the best performance for gaming, AI, and "
-"professional workloads."
-msgstr ""
-"Službeni zatvoreni upravljački program s najboljim performansama za igre, AI "
-"i profesionalne zadatke."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Only one version can be active at a time."
-msgstr "Samo jedna verzija može biti aktivna u isto vrijeme."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "All recommended packages installed"
-msgstr "Svi preporučeni paketi su instalirani"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Some packages not installed"
-msgstr "Neki paketi nisu instalirani"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Included"
-msgstr "Uključeno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Already included in your Mesa version ({})"
-msgstr "Već uključeno u vašu Mesa verziju ({})"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Other Drivers"
-msgstr "Ostali upravljački programi"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Additional drivers for special hardware configurations like virtual machines."
-msgstr ""
-"Dodatni upravljački programi za posebne hardverske konfiguracije poput "
-"virtualnih strojeva."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Compatible"
-msgstr "Kompatibilan"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Open Source"
-msgstr "Open Source"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Proprietary"
-msgstr "Vlasnički"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "⚠ No Wayland support · No longer maintained"
-msgstr "⚠ Nema podrške za Wayland · Više se ne održava"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switch from {} to {}"
-msgstr "Prebaci s {} na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "open-source"
-msgstr "open-source"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "proprietary"
-msgstr "vlasnički"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b> ({} driver)?\n"
-"\n"
-"A system reboot may be required after installation."
-msgstr ""
-"Instalirati <b>{}</b> ({} upravljački program)?\n"
-"\n"
-"Nakon instalacije može biti potreban ponovni pokret sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch NVIDIA Driver"
-msgstr "Promjena NVIDIA upravljačkog programa"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Switch from <b>{}</b> to <b>{}</b>?\n"
-"\n"
-"Pamac replaces the current driver in the same transaction and asks before "
-"applying it.\n"
-"A system reboot will be required."
-msgstr ""
-"Prebaciti s <b>{}</b> na <b>{}</b>?\n"
-"\n"
-"Pamac zamjenjuje trenutni upravljački program u istoj transakciji i pita "
-"prije primjene.\n"
-"Bit će potrebno ponovno pokretanje sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Switching to {}"
-msgstr "Prebacivanje na {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Remove <b>{}</b>?\n"
-"\n"
-"A system reboot may be required after removal."
-msgstr ""
-"Ukloniti <b>{}</b>?\n"
-"\n"
-"Nakon uklanjanja može biti potreban ponovni pokret sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "activated"
-msgstr "aktiviran"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "installed"
-msgstr "instaliran"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "removed"
-msgstr "uklonjen"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"{} was {} successfully!\n"
-"\n"
-"A system reboot may be required."
-msgstr ""
-"{} je uspješno {}!\n"
-"\n"
-"Možda će biti potreban ponovni pokret sustava."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Driver operation failed.\n"
-"Check the terminal output for details."
-msgstr ""
-"Radnja s upravljačkim programom nije uspjela.\n"
-"Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install Package"
-msgstr "Instaliraj paket"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid ""
-"Install <b>{}</b>?\n"
-"\n"
-"{}"
-msgstr ""
-"Instalirati <b>{}</b>?\n"
-"\n"
-"{}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Unavailable"
-msgstr "Nedostupno"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid ""
-"Not available in the enabled repositories. 32-bit (lib32) packages require "
-"the multilib repository."
-msgstr ""
-"Nije dostupno u omogućenim repozitorijima. 32-bitni (lib32) paketi "
-"zahtijevaju multilib repozitorij."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Remove Package"
-msgstr "Ukloni paket"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "Remove <b>{}</b>?"
-msgstr "Ukloniti <b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#, python-brace-format
-msgid "{} was {} successfully!"
-msgstr "{} je uspješno {}!"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Package operation failed."
-msgstr "Operacija paketa nije uspjela."
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation in progress"
-msgstr "Operacija u tijeku"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Technical details"
-msgstr "Tehnički detalji"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Terminal output"
-msgstr "Izlaz terminala"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation completed successfully!"
-msgstr "Operacija uspješno završena!"
-
-#: usr/share/big-driver-manager/ui/progress_dialog.py
-msgid "Operation failed. Check terminal output for details."
-msgstr "Operacija nije uspjela. Provjerite izlaz terminala za detalje."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Mesa, NVIDIA, and GPU drivers."
-msgstr "Mesa, NVIDIA i GPU upravljački programi."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wireless network adapter drivers."
-msgstr "Upravljački programi za bežične mrežne adaptere."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Wired network adapter drivers."
-msgstr "Upravljački programi za žične mrežne adaptere."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Bluetooth adapter drivers."
-msgstr "Upravljački programi za Bluetooth adapter."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Digital TV tuner firmware."
-msgstr "Firmware digitalnog TV tunera."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Audio device firmware."
-msgstr "Firmware audio uređaja."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Webcam drivers and firmware."
-msgstr "Upravljački programi i firmver za web kamere."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Touchscreen device firmware."
-msgstr "Firmware uređaja s dodirnim zaslonom."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Printer drivers and support packages."
-msgstr "Upravljački programi pisača i paketi podrške."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "3D printer firmware."
-msgstr "Firmware 3D pisača."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Scanner drivers and SANE backends."
-msgstr "Upravljački programi skenera i SANE pozadina."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Additional drivers and firmware."
-msgstr "Dodatni upravljački programi i firmver."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Categories"
-msgstr "kategorije"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Home"
-msgstr "Početna"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Kernel"
-msgstr "Jezgra"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Video"
-msgstr "Video"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "A system reboot is recommended to apply changes."
-msgstr "Za primjenu promjena preporučuje se ponovno pokretanje sustava."
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Content"
-msgstr "Sadržaj"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing drivers detected as compatible with your computer"
-msgstr ""
-"Prikazivanje upravljačkih programa koji su otkriveni kao kompatibilni s "
-"vašim računalom"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Show all drivers"
-msgstr "Prikaži sve upravljačke programe"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Menu"
-msgstr "Izbornik"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Application menu"
-msgstr "Izbornik aplikacije"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "About"
-msgstr "O programu"
-
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Hardware detection failed. Check system logs for details."
-msgstr "Neuspjelo otkrivanje hardvera. Provjerite sistemske zapise za detalje."
-
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "Obsolete kernel: {} — no longer receives security updates"
-msgstr "Zastarjeli kernel: {} — više ne prima sigurnosna ažuriranja"
-
-#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/ui/home_page.py
 msgid "Manage"
 msgstr "Upravljaj"
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Showing all drivers, including incompatible ones"
-msgstr "Prikaz svih upravljačkih programa, uključujući i nekompatibilne"
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Package installation failed."
+msgstr "Instalacija paketa nije uspjela."
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Dismiss"
-msgstr "Sakriti"
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Recommended for your hardware"
+msgstr "Preporučeno za vaš hardver"
 
-#: usr/share/big-driver-manager/ui/window.py
-msgid "Try Again"
-msgstr "Pokušaj ponovno"
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repair driver"
+msgstr "Popravi upravljački program"
 
-#: usr/share/big-driver-manager/ui/window.py
-#, python-brace-format
-msgid "{} is not among the drivers this program offers."
-msgstr "{} nije među upravljačkim programima koje ovaj program nudi."
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Repairing the driver failed."
+msgstr "Popravak upravljačkog programa nije uspio."
 
-#: usr/share/big-driver-manager/ui/window.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "Suggested fix for a detected problem"
+msgstr "Predloženi popravak za otkriveni problem"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "The following packages will be installed:"
+msgstr "Sljedeći paketi bit će instalirani:"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid ""
+"The kernel is the heart of your operating system. It controls your "
+"processor, memory, and all hardware. Most drivers already come built-in with "
+"the kernel."
+msgstr ""
+"Jezgra je srce vašeg operativnog sustava. Upravlja vašim procesorom, "
+"memorijom i svim hardverom. Većina upravljačkih programa već je ugrađena u "
+"jezgru."
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
 msgid ""
 "The package database was last updated {} day ago. Update your system before "
@@ -1851,704 +860,590 @@ msgstr[2] ""
 "svoj sustav prije instaliranja upravljačkih programa kako biste izbjegli "
 "neuspjehe preuzimanja i nedostajuće pakete."
 
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printing driver for"
-msgstr "Upravljački program za ispis za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Printer driver for"
-msgstr "Upravljački program pisača za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for the"
-msgstr "Upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver for"
-msgstr "Upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Driver set (printing and scanning) for"
-msgstr "Skup upravljačkih programa (ispis i skeniranje) za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Complete stand-alone driver set (printing and scanning) for"
-msgstr "Potpuni samostalni skup upravljačkih programa (ispis i skeniranje) za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for the"
-msgstr "LPR i CUPS upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR and CUPS driver for"
-msgstr "LPR i CUPS upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver and CUPS wrapper for"
-msgstr "LPR upravljački program i CUPS omotač za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "LPR driver for"
-msgstr "LPR upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS wrapper for"
-msgstr "CUPS omotač za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for the"
-msgstr "CUPS upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver for"
-msgstr "CUPS upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS and LPR drivers for the"
-msgstr "CUPS i LPR upravljački programi za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS printer driver"
-msgstr "CUPS upravljački program pisača"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "CUPS driver"
-msgstr "CUPS upravljački program"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color multifunction printer"
-msgstr "višefunkcijski pisač u boji"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printer"
-msgstr "višefunkcijski pisač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "ink tank multifunction printer"
-msgstr "višefunkcijski pisač s tintnim spremnikom"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi multifunction printer"
-msgstr "Wi-Fi višefunkcijski pisač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "color laser printer"
-msgstr "laserski pisač u boji"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer driver"
-msgstr "upravljački program laserskog pisača"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printer"
-msgstr "laserski pisač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer driver"
-msgstr "upravljački program inkjet pisača"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printer"
-msgstr "inkjet pisač"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "inkjet printers"
-msgstr "inkjet pisači"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label and receipt printer"
-msgstr "pisač za naljepnice i račune"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "label printer"
-msgstr "pisač naljepnica"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "laser printers"
-msgstr "laserski pisači"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printer communication"
-msgstr "komunikacija pisača"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "print system integration"
-msgstr "integracija sustava ispisa"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "series inkjet printer"
-msgstr "serija inkjet pisača"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction inkjet"
-msgstr "višenamjenski inkjet"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(printer communication)"
-msgstr "(komunikacija pisača)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(print system integration)"
-msgstr "(integracija sustava ispisa)"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi driver for"
-msgstr "Wi-Fi upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "DKMS driver for"
-msgstr "DKMS upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wired network driver for"
-msgstr "Upravljački program za žičnu mrežu za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "disables xpad and the MT7612U Wi-Fi driver"
-msgstr "onemogućuje xpad i upravljački program za Wi-Fi MT7612U"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth driver for"
-msgstr "Bluetooth upravljački program za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Kernel driver module for"
-msgstr "modul upravljačkog programa kernela za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless driver"
-msgstr "bežični upravljački program"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless adapters"
-msgstr "bežični adapteri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB wireless adapters"
-msgstr "USB bežični adapteri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB dual-band wireless adapters"
-msgstr "USB dvopojasni bežični adapteri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB tri-band wireless adapters"
-msgstr "USB tropojasni bežični adapteri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Ethernet driver"
-msgstr "Ethernet upravljački program"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "monitor mode & frame injection support"
-msgstr "podrška za monitor način i umetanje okvira"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware for"
-msgstr "Firmware za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Bluetooth firmware for"
-msgstr "Bluetooth firmware za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Firmware files for"
-msgstr "Datoteke firmwarea za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) receivers"
-msgstr "digitalni TV (DVB) prijemnici"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV (DVB) tuners"
-msgstr "digitalni TV (DVB) tuneri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "digital TV tuner"
-msgstr "digitalni TV tuner"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless networking chips"
-msgstr "čipovi za bežične mreže"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Wi-Fi chips"
-msgstr "Wi-Fi čipovi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "wireless cards"
-msgstr "bežične kartice"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network adapters"
-msgstr "mrežni adapteri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "touchscreen controllers"
-msgstr "kontroleri zaslona osjetljivih na dodir"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB audio interfaces"
-msgstr "USB audio sučelja"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB logic analyzers"
-msgstr "USB logički analizatori"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB MIDI interfaces"
-msgstr "USB MIDI sučelja"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller cards"
-msgstr "kontrolne kartice"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "controller chips"
-msgstr "kontrolni čipovi"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SCSI controllers"
-msgstr "SCSI kontroleri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "legacy devices only"
-msgstr "samo naslijeđeni uređaji"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "stable tested version"
-msgstr "stabilna testirana verzija"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "latest release"
-msgstr "najnovije izdanje"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner software for"
-msgstr "softver za skenere za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Scanner driver for"
-msgstr "driver za skener za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "SANE scanner driver for"
-msgstr "SANE driver za skener za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner plugin for Image Scan!"
-msgstr "plugin za skener za Image Scan!"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! plugin for"
-msgstr "Image Scan! plugin za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Image Scan! frontend for"
-msgstr "Image Scan! frontend za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Data files required by"
-msgstr "Podatkovne datoteke potrebne za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanners and multifunction printers"
-msgstr "skeneri i višenamjenski pisači"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "multifunction printers"
-msgstr "višenamjenski pisači"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "flatbed and all-in-one scanners"
-msgstr "skeneri s ravnom staklenom površinom i višenamjenski skeneri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "USB and network scanners"
-msgstr "USB i mrežni skeneri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "network and USB scanners"
-msgstr "mrežni i USB skeneri"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "portable document scanner"
-msgstr "prijenosni dokumentni skener"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "one-touch scanning"
-msgstr "jednim dodirom skeniranje"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "scanner panel button"
-msgstr "gumb na upravljačkoj ploči skenera"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers, supplied by"
-msgstr "pisači, isporučeni od"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "PPD files for"
-msgstr "PPD datoteke za"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "Administration tool for managing"
-msgstr "Alat za upravljanje za upravljanje"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "printers on your network"
-msgstr "pisačima na vašoj mreži"
-
-#: usr/share/big-driver-manager/utils/desc_translate.py
-msgid "(proprietary)"
-msgstr "(vlasnički)"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your Wi-Fi is already working, the built-in kernel driver is usually the "
-"best option. Install an alternative only if you have connection problems."
-msgstr ""
-"Ako vaš Wi-Fi već radi, ugrađeni kernel driver obično je najbolja opcija. "
-"Instalirajte alternativu samo ako imate problema s vezom."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Wired network adapters almost always work out of the box. An extra driver is "
-"only needed for very new or rare hardware."
-msgstr ""
-"Žični mrežni adapteri gotovo uvijek rade odmah. Dodatni driver potreban je "
-"samo za vrlo novi ili rijetki hardver."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Some Bluetooth adapters need extra firmware to work. If pairing fails, "
-"installing the firmware for your adapter may solve the problem."
-msgstr ""
-"Neki Bluetooth adapteri trebaju dodatni firmware da bi radili. Ako "
-"uparivanje ne uspije, instalacija firmwarea za vaš adapter može riješiti "
-"problem."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Digital TV tuners usually need specific firmware. Without it the device "
-"won't be recognized by the system."
-msgstr ""
-"Digitalni TV tuneri obično trebaju specifični firmware. Bez njega uređaj "
-"neće biti prepoznat od strane sustava."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most audio devices work with ALSA built into the kernel. Extra firmware is "
-"only needed for specific USB audio interfaces."
-msgstr ""
-"Većina audio uređaja radi s ALSA-om ugrađenim u kernel. Dodatni firmware "
-"potreban je samo za specifične USB audio sučelja."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Most webcams work automatically. Extra firmware may improve image quality or "
-"enable additional features."
-msgstr ""
-"Većina web-kamera radi automatski. Dodatni firmware može poboljšati "
-"kvalitetu slike ili omogućiti dodatne značajke."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"If your touchscreen doesn't respond, installing the matching firmware "
-"usually fixes it."
-msgstr ""
-"Ako vaš zaslon osjetljiv na dodir ne reagira, instalacija odgovarajućeg "
-"firmwarea obično to popravlja."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Printer drivers let the system communicate with your model. If the printer "
-"was detected on your network or USB, installing the matching driver is "
-"recommended."
-msgstr ""
-"Printer driveri omogućuju sustavu komunikaciju s vašim modelom. Ako je pisač "
-"detektiran na vašoj mreži ili USB-u, preporučuje se instalacija "
-"odgovarajućeg drivera."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"3D printer firmware enables communication between the slicer and the printer "
-"hardware."
-msgstr ""
-"Firmware za 3D pisače omogućuje komunikaciju između slicera i hardvera "
-"pisača."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid ""
-"Scanner drivers (SANE backends) allow scanning applications to communicate "
-"with your scanner model."
-msgstr ""
-"Scanner driveri (SANE backendi) omogućuju aplikacijama za skeniranje "
-"komunikaciju s vašim modelom skenera."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Additional drivers and firmware for specialized hardware."
-msgstr "Dodatni upravljački programi i firmver za specijalizirani hardver."
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Package"
-msgstr "Paketa"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected and installed"
-msgstr "Otkriveno i instalirano"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Status"
-msgstr "Status"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Detected — not yet installed"
-msgstr "Otkriveno — još nije instalirano"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Available in repository"
-msgstr "Dostupno u repozitoriju"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Built from the AUR"
-msgstr "Gradi se iz AUR-a"
-
-#: usr/share/big-driver-manager/utils/tooltip_helper.py
-msgid "Device"
-msgstr "Uređaj"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver"
-msgstr "Vlasnički NVIDIA upravljački program"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "NVIDIA proprietary driver, X11 only"
-msgstr "Vlasnički NVIDIA upravljački program, samo X11"
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
-msgid "Virtual machine guest tools"
-msgstr "Alati gosta virtualnog stroja"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Switch to <b>{}</b>?"
-msgstr "Prebaciti na <b>{}</b>?"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Install: {}"
-msgstr "Za instalaciju: {}"
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "A system reboot will be required for the change to take effect."
-msgstr "Za primjenu promjene potrebno je ponovno pokrenuti sustav."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "{} cannot be applied now:"
-msgstr "{} se sada ne može primijeniti:"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "New"
-msgstr "Novo"
-
-#: usr/share/big-driver-manager/ui/application.py
-msgid "Open on a page, such as video, wifi or kernel"
-msgstr "Otvori na stranici, npr. video, wifi ili kernel"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No matching drivers"
-msgstr "Nema odgovarajućih upravljačkih programa"
-
-#: usr/share/big-driver-manager/ui/category_page.py
-msgid "No driver in this category matches the search."
-msgstr "Nijedan upravljački program u ovoj kategoriji ne odgovara pretrazi."
-
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "The recommended packages were installed."
+msgstr "Preporučeni paketi su instalirani."
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} is already installed."
-msgstr "{} je već instaliran."
+msgid "The recommended video package for your {vendor} hardware is installed."
+msgid_plural ""
+"All {total} recommended video packages for your {vendor} hardware are "
+"installed."
+msgstr[0] ""
+"Instaliran je {total} preporučeni grafički paket za vaš {vendor} hardver."
+msgstr[1] ""
+"Instalirana su sva {total} preporučena grafička paketa za vaš {vendor} "
+"hardver."
+msgstr[2] ""
+"Instalirano je svih {total} preporučenih grafičkih paketa za vaš {vendor} "
+"hardver."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Try Again"
+msgstr "Pokušaj ponovno"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What are drivers?"
+msgstr "Što su upravljački programi?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
+msgid "What is the kernel?"
+msgstr "Što je jezgra?"
+
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} driver"
-msgid_plural "{} drivers"
-msgstr[0] "{} upravljački program"
-msgstr[1] "{} upravljačka programa"
-msgstr[2] "{} upravljačkih programa"
+msgid "{missing} of {total} recommended packages is not installed."
+msgid_plural "{missing} of {total} recommended packages are not installed."
+msgstr[0] "{missing} od {total} preporučenih paketa nije instaliran."
+msgstr[1] "{missing} od {total} preporučenih paketa nisu instalirana."
+msgstr[2] "{missing} od {total} preporučenih paketa nije instalirano."
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} detected"
-msgid_plural "{} detected"
-msgstr[0] "{} otkriven"
-msgstr[1] "{} otkrivena"
-msgstr[2] "{} otkriveno"
+msgid "{} has no driver loaded. A compatible driver is available: {}"
+msgstr ""
+"Za {} nije učitan upravljački program. Dostupan je kompatibilan upravljački "
+"program: {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/home_page.py
 #, python-brace-format
-msgid "{} installed"
-msgid_plural "{} installed"
-msgstr[0] "{} instaliran"
-msgstr[1] "{} instalirana"
-msgstr[2] "{} instalirano"
+msgid "{} may need its driver, which is available: {}"
+msgstr "{} možda treba svoj upravljački program, koji je dostupan: {}"
 
-#: usr/share/big-driver-manager/ui/category_page.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Installed Drivers"
+msgstr "Instalirani upravljački programi"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Kernels"
+msgstr "Jezgre"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Open Source"
+msgstr "Otvoreni kod"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Proprietary"
+msgstr "Vlasnički"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Running"
+msgstr "Pokrenuta"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
+msgid "Video / GPU"
+msgstr "Grafika / GPU"
+
+#: usr/share/big-driver-manager/ui/installed_page.py
 #, python-brace-format
-msgid "{} Mb/s"
-msgstr "{} Mb/s"
+msgid "{} category"
+msgid_plural "{} categories"
+msgstr[0] "{} kategorija"
+msgstr[1] "{} kategorije"
+msgstr[2] "{} kategorija"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/installed_page.py
+#, python-brace-format
+msgid "{} installed driver"
+msgid_plural "{} installed drivers"
+msgstr[0] "{} instalirani upravljački program"
+msgstr[1] "{} instalirana upravljačka programa"
+msgstr[2] "{} instaliranih upravljačkih programa"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Always up to date with the newest features and hardware support."
+msgstr "Uvijek ažurno s najnovijim značajkama i podrškom za hardver."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "At least one backup kernel must remain installed"
+msgstr "Najmanje jedna rezervna jezgra mora ostati instalirana"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "In Use"
+msgstr "U upotrebi"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "Install kernel {}"
+msgstr "Instaliraj jezgru {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Installed Kernels"
+msgstr "Instalirane jezgre"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 msgid ""
-"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
-"administrator to finish."
+"Installed outside the package manager. Remove its files from /boot and /usr/"
+"lib/modules the same way it was installed."
 msgstr ""
-"Postavljanje grafičkog upravljačkog programa nije uspjelo: za dovršetak "
-"pokrenite 'big-drivers gpu configure' kao administrator."
+"Instalirano izvan upravitelja paketima. Uklonite njegove datoteke iz /boot "
+"i /usr/lib/modules na isti način na koji je instalirano."
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Graphics driver setup"
-msgstr "Postavljanje grafičkog upravljačkog programa"
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Kernel in use"
+msgstr "Jezgra u upotrebi"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "pamac-installer was not found: install the pamac-gtk package."
-msgstr "pamac-installer nije pronađen: instalirajte paket pamac-gtk."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Last backup"
+msgstr "Posljednja pričuvna jezgra"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Continue in the Pamac window: it shows what will change and asks before "
-"changing anything."
-msgstr ""
-"Nastavite u prozoru Pamaca: prikazuje što će se promijeniti i pita prije "
-"bilo kakve promjene."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Latest features & drivers"
+msgstr "Najnovije značajke i upravljački programi"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac did not apply the changes: they were cancelled in its window or failed "
-"there."
-msgstr ""
-"Pamac nije primijenio promjene: otkazane su u njegovom prozoru ili tamo nisu "
-"uspjele."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "No longer receives security updates"
+msgstr "Više ne prima sigurnosna ažuriranja"
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"Pamac installed or removed packages, but a later step failed: its window "
-"told which. What was installed may not work."
-msgstr ""
-"Pamac je instalirao ili uklonio pakete, ali kasniji korak nije uspio: njegov "
-"prozor pokazao je koji. Ono što je instalirano možda neće raditi."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Not removable here"
+msgstr "Nije moguće ukloniti ovdje"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Pamac installed or removed packages, but a later step failed."
-msgstr "Pamac je instalirao ili uklonio pakete, ali kasniji korak nije uspio."
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Obsolete Kernels: Removal Recommended"
+msgstr "Zastarjele jezgre: preporučuje se uklanjanje"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove All"
+msgstr "Ukloni sve"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove Obsolete Kernels"
+msgstr "Ukloni zastarjele jezgre"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "Remove all obsolete kernels"
+msgstr "Ukloni sve zastarjele jezgre"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "pamac-installer finished with exit code {}."
-msgstr "pamac-installer je završio s izlaznim kodom {}."
+msgid "Remove kernel {}"
+msgstr "Ukloni jezgru {}"
 
-#: big-driver-manager-cli:
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "Still working..."
-msgstr "Još u tijeku..."
-
-#: big-driver-manager-cli: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
+msgid "Show {} available kernel"
+msgid_plural "Show {} available kernels"
+msgstr[0] "Prikaži {} dostupnu jezgru"
+msgstr[1] "Prikaži {} dostupne jezgre"
+msgstr[2] "Prikaži {} dostupnih jezgri"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The following packages will be removed:"
+msgstr "Sljedeći paketi će biti uklonjeni:"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"The kernel list is incomplete: the package repositories could not be read."
+msgstr "Popis jezgri nije potpun: repozitoriji paketa nisu se mogli pročitati."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were not removed."
+msgstr "Zastarjele jezgre nisu uklonjene."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid "The obsolete kernels were removed."
+msgstr "Zastarjele jezgre su uklonjene."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"This is your last backup kernel. If the running kernel fails, you will have "
+"no fallback."
+msgid_plural ""
+"These are your last backup kernels. If the running kernel fails, you will "
+"have no fallback."
+msgstr[0] ""
+"Ovo je vaša zadnja rezervna jezgra. Ako trenutna jezgra zakaže, nećete imati "
+"rezervnu opciju."
+msgstr[1] ""
+"Ovo su vaše zadnje rezervne jezgre. Ako trenutna jezgra zakaže, nećete imati "
+"rezervnu opciju."
+msgstr[2] ""
+"Ovo su vaše zadnje rezervne jezgre. Ako trenutna jezgra zakaže, nećete imati "
+"rezervnu opciju."
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "What's new in Linux {}"
+msgstr "Što je novo u Linuxu {}"
+
+#: usr/share/big-driver-manager/ui/kernel_page.py
+msgid ""
+"Your current kernel stays installed; you can choose between them in the boot "
+"menu (GRUB)."
 msgstr ""
-"Paketi NVIDIA upravljačkog programa koji nedostaju u repozitorijima: {}"
+"Vaša trenutna jezgra ostaje instalirana; možete birati između njih u "
+"izborniku za pokretanje (GRUB)."
 
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Pamac shows what they replace and asks before changing anything."
-msgstr "Pamac prikazuje što oni zamjenjuju i pita prije bilo kakve promjene."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-msgid "Not compatible with your graphics card"
-msgstr "Nije kompatibilan s vašom grafičkom karticom"
-
-#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
 #, python-brace-format
-msgid "NVIDIA {} driver"
-msgstr "NVIDIA {} upravljački program"
+msgid "{} can't be installed yet"
+msgstr "{} se još ne može instalirati"
 
-#: usr/share/big-driver-manager/ui/kernel_card_builder.py
+#: usr/share/big-driver-manager/ui/kernel_page.py
+#, python-brace-format
+msgid "{} can't be removed"
+msgstr "{} se ne može ukloniti"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"A preview of the next kernel version, published for testing. It can have "
+"bugs that the final version fixes; keep a stable kernel installed to boot "
+"into."
+msgstr ""
+"Pretpregled sljedeće verzije jezgre, objavljen za testiranje. Može imati "
+"greške koje konačna verzija ispravlja; zadržite instaliranu stabilnu jezgru "
+"s koje ćete pokrenuti sustav."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Always up to date with the latest features and hardware support. Good if you "
+"need the newest drivers."
+msgstr ""
+"Uvijek ažurirano s najnovijim značajkama i podrškom za hardver. Dobro ako "
+"trebate najnovije upravljačke programe."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "BigLinux kernel (big-kernel), optimized for gaming and general use (BORE, "
 "Clang ThinLTO, Intel fixes)"
 msgstr ""
-"BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
+"BigLinux jezgra (big-kernel), optimizirana za igre i opću upotrebu (BORE, "
 "Clang ThinLTO, Intel ispravci)"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Built for audio/video production needing precise timing. May be incompatible "
+"with some drivers (e.g. NVIDIA). Only for advanced users."
+msgstr ""
+"Izgrađeno za audio/video produkciju koja zahtijeva preciznu vremensku "
+"usklađenost. Može biti nekompatibilno s nekim upravljačkim programima (npr. "
+"NVIDIA). Samo za napredne korisnike."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Designed for audio/video production and tasks needing precise timing. May be "
+"incompatible with some drivers (e.g. NVIDIA). Only recommended for advanced "
+"users."
+msgstr ""
+"Dizajnirano za audio/video produkciju i zadatke koji zahtijevaju preciznu "
+"vremensku usklađenost. Može biti nekompatibilno s nekim upravljačkim "
+"programima (npr. NVIDIA). Preporučuje se samo naprednim korisnicima."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"EEVDF scheduler with LTO, AutoFDO and Propeller optimizations. Excellent for "
+"gaming and desktop responsiveness."
+msgstr ""
+"EEVDF raspoređivač s LTO, AutoFDO i Propeller optimizacijama. Izvrsno za "
+"igre i responzivnost radne površine."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Gaming & performance optimized"
+msgstr "Optimizirano za igre i performanse"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Installed from a package that the enabled repositories don't provide "
+"(community or self-built). It is updated by whoever provides the package, "
+"not by system updates."
+msgstr ""
+"Instalirano iz paketa koji omogućeni repozitoriji ne pružaju (zajednica ili "
+"vlastita izgradnja). Ažurira ga onaj tko pruža paket, a ne sistemska "
+"ažuriranja."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Installed manually, outside the package manager"
+msgstr "Instalirano ručno, izvan upravitelja paketima"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "LTS: Long Term Support (Recommended)"
+msgstr "LTS: dugoročna podrška (preporučeno)"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Local"
+msgstr "Lokalno"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Low-latency, real-time"
+msgstr "Mala latencija, u stvarnom vremenu"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Manual"
+msgstr "Ručno"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Official kernel.org kernel with Manjaro's configuration and patches, plus "
+"the BORE scheduler, Clang + ThinLTO build and fixes for recent Intel GPUs "
+"(Arrow Lake / Meteor Lake)."
+msgstr ""
+"Službena kernel.org jezgra s Manjaro konfiguracijom i zakrpama, uz BORE "
+"raspoređivač, Clang + ThinLTO izgradnju i ispravke za novije Intel grafičke "
+"procesore (Arrow Lake / Meteor Lake)."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Package from outside the official repositories"
+msgstr "Paket izvan službenih repozitorija"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Performance optimized by CachyOS"
+msgstr "Performanse je optimizirao CachyOS"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Previews of the next kernel version, for testing. Not recommended for daily "
+"use."
+msgstr ""
+"Pretpregledi sljedeće verzije jezgre, za testiranje. Ne preporučuju se za "
+"svakodnevnu upotrebu."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Real-Time (Advanced)"
+msgstr "Stvarno vrijeme (napredno)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Receives security updates for years. Best choice for most users: reliable "
+"and well-tested."
+msgstr ""
+"Prima sigurnosna ažuriranja godinama. Najbolji izbor za većinu korisnika: "
+"pouzdano i dobro testirano."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid ""
+"Recommended for most users. These kernels receive security updates for years "
+"and are thoroughly tested."
+msgstr ""
+"Preporučeno za većinu korisnika. Ove jezgre primaju sigurnosna ažuriranja "
+"godinama i temeljito su testirane."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Release candidate for testing, may be unstable"
+msgstr "Kandidat za izdanje za testiranje, može biti nestabilan"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Stable, long-term support"
+msgstr "Stabilno, dugoročna podrška"
+
+#. Translators: a group of kernels
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Standard"
+msgstr "Standardno"
+
+#. Translators: a kind of kernel
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing"
+msgstr "Testno"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "Testing (Release Candidates)"
+msgstr "Testno (kandidati za izdanje)"
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
 "The BigLinux kernel (big-kernel), optimized for gaming and general use "
 "(BORE, Clang ThinLTO, Intel fixes). It is installed alongside your current "
 "kernel."
 msgstr ""
-"BigLinux kernel (big-kernel), optimiziran za igre i opću upotrebu (BORE, "
-"Clang ThinLTO, Intel ispravci). Instalira se uz vaš trenutni kernel."
+"BigLinux jezgra (big-kernel), optimizirana za igre i opću upotrebu (BORE, "
+"Clang ThinLTO, Intel ispravci). Instalira se uz vašu trenutnu jezgru."
 
-#: usr/share/big-driver-manager/ui/mesa_data.py
-msgid "BigLinux"
-msgstr "BigLinux"
-
-#: usr/share/big-driver-manager/ui/mesa_data.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"The latest official Mesa release, built by BigLinux with its own LLVM. New "
-"drivers sooner than the regular release, without extra patches."
+"This kernel was not installed by a package, so it can't be updated or "
+"removed here. Manage it the same way it was installed."
 msgstr ""
-"Najnovije službeno izdanje Mese, koje je BigLinux izgradio s vlastitim LLVM-"
-"om. Novi upravljački programi ranije nego u redovnom izdanju, bez dodatnih "
-"zakrpa."
+"Ova jezgra nije instalirana paketom, pa se ovdje ne može ažurirati ni "
+"ukloniti. Upravljajte njome na isti način na koji je instalirana."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
-"and “Yes”, type the password {} and choose “Reboot”."
+"Tuned for faster gaming and a more responsive desktop. Great for daily use "
+"if you want extra performance."
 msgstr ""
-"Ponovno pokrenite računalo. Na plavom zaslonu pritisnite bilo koju tipku, "
-"odaberite “Enroll MOK”, “Continue” i “Yes”, upišite lozinku {} i odaberite "
-"“Reboot”."
+"Podešeno za brže igranje i responzivniju radnu površinu. Odlično za "
+"svakodnevnu upotrebu ako želite dodatne performanse."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enabling Secure Boot"
-msgstr "Uključivanje Secure Boota"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Disabling Secure Boot"
-msgstr "Isključivanje Secure Boota"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/kernel_types.py
 msgid ""
-"Could not change the Secure Boot setup. Check the terminal output for "
-"details."
+"Tuned for gaming and desktop responsiveness. A good option for daily use "
+"with extra performance."
 msgstr ""
-"Nije moguće promijeniti postavke Secure Boota. Provjerite izlaz terminala za "
-"detalje."
+"Optimizirano za igre i responzivnost radne površine. Dobra opcija za "
+"svakodnevnu upotrebu s dodatnim performansama."
+
+#: usr/share/big-driver-manager/ui/kernel_types.py
+msgid "XanMod (Performance)"
+msgstr "XanMod (performanse)"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Please wait…"
+msgstr "Molimo pričekajte…"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Technical details"
+msgstr "Tehnički detalji"
+
+#: usr/share/big-driver-manager/ui/progress_dialog.py
+msgid "Terminal output"
+msgstr "Izlaz terminala"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable"
-msgstr "Uključi"
+msgid "Could not change the Secure Boot setup."
+msgstr "Nije moguće promijeniti postavke Secure Boota."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable"
 msgstr "Isključi"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Enable Secure Boot?"
-msgstr "Uključiti Secure Boot?"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Disable Secure Boot?"
 msgstr "Isključiti Secure Boot?"
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Disabling Secure Boot"
+msgstr "Isključivanje Secure Boota"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable"
+msgstr "Uključi"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enable Secure Boot?"
+msgstr "Uključiti Secure Boot?"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Enabling Secure Boot"
+msgstr "Uključivanje Secure Boota"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
+"this computer would not start. Install linux-big, then open this page again."
+msgstr ""
+"Nijedna instalirana jezgra nije potpisana BigLinux ključem: s uključenim "
+"Secure Bootom ovo se računalo ne bi pokrenulo. Instalirajte linux-big, a "
+"zatim ponovno otvorite ovu stranicu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "One step is left, done only once:"
+msgstr "Preostao je jedan korak, koji se obavlja samo jednom:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Only then turn on Secure Boot in the firmware settings."
+msgstr "Tek tada uključite Secure Boot u postavkama firmwarea."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+#, python-brace-format
+msgid ""
+"Restart. On the blue screen, press a key, choose “Enroll MOK”, “Continue” "
+"and “Yes”, type the password {} and choose “Reboot”."
+msgstr ""
+"Ponovno pokrenite računalo. Na plavom zaslonu pritisnite bilo koju tipku, "
+"odaberite „Enroll MOK”, „Continue” i „Yes”, upišite lozinku {} i odaberite "
+"„Reboot”."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot"
+msgstr "Secure Boot"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
+msgstr ""
+"Secure Boot je uključen s BigLinux ključem. Učitavaju se samo potpisani "
+"moduli jezgre."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+msgstr ""
+"Secure Boot je postavljen. Ponovno pokrenite računalo i potvrdite ključ na "
+"plavom zaslonu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid "Secure Boot setup removed."
 msgstr "Postavke Secure Boota uklonjene."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot was not set up completely: with it on, this computer would not "
+"start. Set it up again."
+msgstr ""
+"Secure Boot nije u potpunosti postavljen: kad bi bio uključen, ovo se "
+"računalo ne bi pokrenulo. Postavite ga ponovno."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
+"yet:"
+msgstr ""
+"Secure Boot s BigLinux ključem je instaliran. Ako ključ još nije potvrđen:"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid "Set up again"
+msgstr "Postavi ponovno"
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"Start with Secure Boot using the BigLinux key: the computer then only starts "
+"boot loaders and kernels with a trusted signature."
+msgstr ""
+"Pokretanje sa Secure Bootom pomoću BigLinux ključa: računalo tada pokreće "
+"samo programe za pokretanje i jezgre s pouzdanim potpisom."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
+"settings (UEFI) to finish."
+msgstr ""
+"BigLinux ključ je registriran. Za kraj uključite Secure Boot u postavkama "
+"firmwarea računala (UEFI)."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The BigLinux key is not enrolled: the blue screen was skipped, or its "
+"request was lost. Request the key again, then restart and confirm it."
+msgstr ""
+"BigLinux ključ nije registriran: plavi zaslon je preskočen ili je zahtjev "
+"izgubljen. Zatražite ga ponovno, zatim ponovno pokrenite računalo i "
+"potvrdite ga."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"The firmware does not have enough free space to add the BigLinux key. Old "
+"crash reports it keeps usually fill it."
+msgstr ""
+"Firmware nema dovoljno slobodnog prostora za dodavanje BigLinux ključa. "
+"Obično ga popunjavaju stara izvješća o rušenju koja čuva."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"This computer's firmware does not accept boot loaders signed by Microsoft "
+"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
+"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
+"page again."
+msgstr ""
+"Firmware ovog računala ne prihvaća programe za pokretanje koje je Microsoft "
+"potpisao za druge sustave, a koji su potrebni za Secure Boot s BigLinux "
+"ključem. Uključite „Allow Microsoft 3rd Party UEFI CA” u postavkama "
+"firmwarea, a zatim ponovno otvorite ovu stranicu."
+
+#: usr/share/big-driver-manager/ui/secureboot_card.py
+msgid ""
+"This installs the boot loaders signed with the BigLinux key. Your boot menu "
+"stays as it is."
+msgstr ""
+"Ovo instalira programe za pokretanje potpisane BigLinux ključem. Vaš "
+"izbornik pokretanja ostaje nepromijenjen."
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
@@ -2564,60 +1459,6 @@ msgstr ""
 
 #: usr/share/big-driver-manager/ui/secureboot_card.py
 msgid ""
-"This installs the boot loaders signed with the BigLinux key. Your boot menu "
-"stays as it is."
-msgstr ""
-"Ovo instalira programe za pokretanje potpisane BigLinux ključem. Vaš "
-"izbornik pokretanja ostaje nepromijenjen."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Start with Secure Boot using the BigLinux key: the computer then only starts "
-"boot loaders and kernels with a trusted signature."
-msgstr ""
-"Pokretanje sa Secure Bootom pomoću BigLinux ključa: računalo tada pokreće "
-"samo programe za pokretanje i jezgre s pouzdanim potpisom."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"This computer's firmware does not accept boot loaders signed by Microsoft "
-"for other systems, which Secure Boot with the BigLinux key needs. Turn on "
-"“Allow Microsoft 3rd Party UEFI CA” in the firmware settings, then open this "
-"page again."
-msgstr ""
-"Firmware ovog računala ne prihvaća programe za pokretanje koje je Microsoft "
-"potpisao za druge sustave, a koji su potrebni za Secure Boot s BigLinux "
-"ključem. Uključite “Allow Microsoft 3rd Party UEFI CA” u postavkama "
-"firmwarea, a zatim ponovno otvorite ovu stranicu."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"The firmware does not have enough free space to add the BigLinux key. Old "
-"crash reports it keeps usually fill it."
-msgstr ""
-"Firmware nema dovoljno slobodnog prostora za dodavanje BigLinux ključa. "
-"Obično ga popunjavaju stara izvješća o rušenju koja čuva."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Secure Boot is on with the BigLinux key. Only signed kernel modules load."
-msgstr ""
-"Secure Boot je uključen s BigLinux ključem. Učitavaju se samo potpisani "
-"moduli jezgre."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
-"Secure Boot with the BigLinux key is installed. If its key is not confirmed "
-"yet:"
-msgstr ""
-"Secure Boot s BigLinux ključem je instaliran. Ako ključ još nije potvrđen:"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot"
-msgstr "Secure Boot"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid ""
 "With Secure Boot on, the system only loads signed kernel modules: the "
 "BigLinux ones are signed, modules built locally with DKMS are not. "
 "Hibernation is not available either."
@@ -2626,178 +1467,415 @@ msgstr ""
 "BigLinux moduli su potpisani, a moduli lokalno izgrađeni pomoću DKMS-a nisu. "
 "Hibernacija također nije dostupna."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit OpenGL: needed by Steam, Wine/Proton and older 32-bit games"
+msgstr ""
+"32-bitni OpenGL: potreban za Steam, Wine/Proton i starije 32-bitne igre"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (AMD): needed by Steam, Wine/Proton and older games"
+msgstr "32-bitni Vulkan (AMD): potreban za Steam, Wine/Proton i starije igre"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "32-bit Vulkan (Intel): needed by Steam, Wine/Proton and older games"
+msgstr "32-bitni Vulkan (Intel): potreban za Steam, Wine/Proton i starije igre"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "BigLinux"
+msgstr "BigLinux"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"No installed kernel is signed with the BigLinux key: with Secure Boot on, "
-"this computer would not start. Install linux-big, then open this page again."
+"Built from Mesa's latest source code: the newest features, and the least "
+"tested. Only for advanced users."
 msgstr ""
-"Nijedna instalirana jezgra nije potpisana BigLinux ključem: s uključenim "
-"Secure Bootom ovo se računalo ne bi pokrenulo. Instalirajte linux-big, a "
-"zatim ponovno otvorite ovu stranicu."
+"Izgrađeno iz najnovijeg izvornog koda Mese: najnovije značajke, ali najmanje "
+"testirane. Samo za napredne korisnike."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Development"
+msgstr "Razvojna verzija"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgctxt "software development"
+msgid "Development"
+msgstr "Razvoj"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"Secure Boot was not set up completely: with it on, this computer would not "
-"start. Set it up again."
+"For very old graphics cards that only support OpenGL 2.1 or earlier. Only "
+"install this if newer Mesa versions don't work with your hardware."
 msgstr ""
-"Secure Boot nije u potpunosti postavljen: kad bi bio uključen, ovo se "
-"računalo ne bi pokrenulo. Postavite ga ponovno."
+"Za vrlo stare grafičke kartice koje podržavaju samo OpenGL 2.1 ili starije. "
+"Instalirajte ovo samo ako novije Mesa verzije ne rade s vašim hardverom."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "GPU Compute (AI / ML)"
+msgstr "GPU računanje (AI / ML)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Gaming & 3D Graphics"
+msgstr "Igranje i 3D grafika"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is not enrolled: the blue screen was skipped, or its "
-"request was lost. Request it again, then restart and confirm it."
+"Hardware-accelerated video decoding (VAAPI/VDPAU). Makes videos, streaming "
+"and video calls smoother while reducing CPU and power usage."
 msgstr ""
-"BigLinux ključ nije registriran: plavi zaslon je preskočen ili je zahtjev "
-"izgubljen. Zatražite ga ponovno, zatim ponovno pokrenite računalo i "
-"potvrdite ga."
+"Hardverski ubrzano dekodiranje videa (VAAPI/VDPAU). Čini videozapise, "
+"streaming i video pozive glađima uz smanjenu potrošnju CPU-a i energije."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "One step is left, done only once:"
-msgstr "Preostao je jedan korak, koji se obavlja samo jednom:"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Legacy"
+msgstr "Za stariji hardver"
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Only then turn on Secure Boot in the firmware settings."
-msgstr "Tek tada uključite Secure Boot u postavkama firmwarea."
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
+#: usr/share/big-driver-manager/ui/video_packages.py
 msgid ""
-"The BigLinux key is enrolled. Turn on Secure Boot in the computer's firmware "
-"settings (UEFI) to finish."
+"Modified version with gaming optimizations for extra performance. Reliable "
+"for most users but may rarely cause instabilities."
 msgstr ""
-"BigLinux ključ je registriran. Za kraj uključite Secure Boot u postavkama "
-"firmwarea računala (UEFI)."
+"Modificirana verzija s optimizacijama za igre za dodatne performanse. "
+"Pouzdano za većinu korisnika, ali rijetko može uzrokovati nestabilnosti."
 
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Set up again"
-msgstr "Postavi ponovno"
-
-#: usr/share/big-driver-manager/ui/secureboot_card.py
-msgid "Secure Boot is set up. Restart and confirm the key on the blue screen."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"NVIDIA CUDA Toolkit: compiler and libraries to develop CUDA programs (large "
+"download)"
 msgstr ""
-"Secure Boot je postavljen. Ponovno pokrenite računalo i potvrdite ključ na "
-"plavom zaslonu."
+"NVIDIA CUDA Toolkit: prevoditelj i biblioteke za razvoj CUDA programa "
+"(veliko preuzimanje)"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Not now"
-msgstr "Ne sada"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repair driver"
-msgstr "Popravi upravljački program"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "NVIDIA driver repaired. Restart the computer to use it."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Officially tested by the Mesa team. The safest and most reliable choice for "
+"everyday use, gaming, and video playback."
 msgstr ""
-"NVIDIA upravljački program je popravljen. Ponovno pokrenite računalo da "
-"biste ga koristili."
+"Službeno testirao Mesa tim. Najsigurniji i najpouzdaniji izbor za "
+"svakodnevnu upotrebu, igre i reprodukciju videa."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Repairing the driver failed."
-msgstr "Popravak upravljačkog programa nije uspio."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Open-source Vulkan for NVIDIA (Nouveau): no proprietary driver needed"
+msgstr ""
+"Open-source Vulkan za NVIDIA (Nouveau): nije potreban vlasnički upravljački "
+"program"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "NVIDIA driver repaired"
-msgstr "NVIDIA upravljački program je popravljen"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for AMD: Blender, GIMP, Darktable"
+msgstr "OpenCL za AMD: Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart the computer to use it."
-msgstr "Ponovno pokrenite računalo da biste ga koristili."
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for Intel: Blender, GIMP, Darktable"
+msgstr "OpenCL za Intel: Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Restart now"
-msgstr "Ponovno pokreni sada"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "OpenCL for NVIDIA: Blender, GIMP, Darktable"
+msgstr "OpenCL za NVIDIA: Blender, GIMP, Darktable"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Later"
-msgstr "Kasnije"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Performance"
+msgstr "Performanse"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Could not restart"
-msgstr "Ponovno pokretanje nije uspjelo"
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Stable"
+msgstr "Stabilno"
 
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"The latest official Mesa release, built by BigLinux with its own LLVM. New "
+"drivers sooner than the regular release, without extra patches."
+msgstr ""
+"Najnovije službeno izdanje Mese, koje je BigLinux izgradio s vlastitim LLVM-"
+"om. Novi upravljački programi ranije nego u redovnom izdanju, bez dodatnih "
+"zakrpa."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Tools for people who write programs. Running programs that use the GPU does "
+"not need them: the NVIDIA driver already includes CUDA support."
+msgstr ""
+"Alati za one koji pišu programe. Nisu potrebni za pokretanje programa koji "
+"koriste GPU: NVIDIA upravljački program već uključuje podršku za CUDA."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for AMD and NVIDIA open-source (Nouveau)"
+msgstr "VAAPI za AMD i NVIDIA open-source (Nouveau)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for Intel (Broadwell / Gen 8 and newer)"
+msgstr "VAAPI za Intel (Broadwell / Gen 8 i novije)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for NVIDIA proprietary driver"
+msgstr "VAAPI za vlasnički NVIDIA upravljački program"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "VAAPI for older Intel (up to Haswell / Gen 7)"
+msgstr "VAAPI za starije Intel GPU-e (do Haswella / Gen 7)"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Video Playback"
+msgstr "Video reprodukcija"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Vulkan and OpenGL libraries essential for games, Steam, Wine/Proton and 3D "
+"applications."
+msgstr ""
+"Vulkan i OpenGL biblioteke potrebne za igre, Steam, Wine/Proton i 3D "
+"aplikacije."
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for AMD Radeon GPUs"
+msgstr "Vulkan za AMD Radeon GPU-e"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid "Vulkan for Intel GPUs"
+msgstr "Vulkan za Intel GPU-e"
+
+#: usr/share/big-driver-manager/ui/video_packages.py
+msgid ""
+"Your graphics card can do more than display images: it can also help with "
+"heavy processing tasks. These libraries allow programs to use the GPU for "
+"things like artificial intelligence, video editing, 3D rendering, image "
+"processing and scientific simulations. Examples: running local AI assistants "
+"(Ollama, LocalAI), transcribing audio with Whisper, rendering 3D scenes in "
+"Blender, applying filters in GIMP or Darktable, generating images with "
+"Stable Diffusion, and running physics simulations."
+msgstr ""
+"Vaša grafička kartica može više od prikazivanja slika: može pomoći i u "
+"zahtjevnim procesorskim zadacima. Ove biblioteke omogućuju programima "
+"korištenje GPU-a za stvari poput umjetne inteligencije, uređivanja videa, 3D "
+"renderiranja, obrade slika i znanstvenih simulacija. Primjeri: pokretanje "
+"lokalnih AI asistenata (Ollama, LocalAI), prepisivanje zvuka s Whisperom, "
+"renderiranje 3D scena u Blenderu, primjena filtera u GIMP-u ili Darktableu, "
+"generiranje slika sa Stable Diffusionom i pokretanje fizikalnih simulacija."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"<b>Note:</b> You are using the NVIDIA proprietary driver. Mesa is only used "
+"for minor tasks in this case. We recommend keeping the <b>Stable</b> "
+"variant: the others will not improve performance and can make the system "
+"unstable."
+msgstr ""
+"<b>Napomena:</b> Koristite NVIDIA vlasnički upravljački program. Mesa se u "
+"ovom slučaju koristi samo za manje zadatke. Preporučujemo da zadržite "
+"varijantu <b>Stabilno</b>: druge verzije neće poboljšati performanse i mogu "
+"uzrokovati nestabilnosti."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Active"
+msgstr "Aktivno"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Additional drivers for special hardware configurations like virtual machines."
+msgstr ""
+"Dodatni upravljački programi za posebne hardverske konfiguracije poput "
+"virtualnih strojeva."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "All recommended packages installed"
+msgstr "Svi preporučeni paketi su instalirani"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Already included in your Mesa version ({})"
+msgstr "Već uključeno u vašu Mesa verziju ({})"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Change Graphics Driver"
+msgstr "Promijeni grafički upravljački program"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Choose the Mesa variant to use. Only one can be active at a time."
+msgstr ""
+"Odaberite koju verziju Mesa želite koristiti. Samo jedna varijanta može biti "
+"aktivna u isto vrijeme."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Compatible"
+msgstr "Kompatibilan"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Detected graphics cards:"
+msgstr "Otkrivene grafičke kartice:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Graphics Drivers"
+msgstr "Grafički upravljački programi"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Included"
+msgstr "Sadržano"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Latest NVIDIA driver: best performance and newest features"
+msgstr ""
+"Najnoviji NVIDIA upravljački program: najbolje performanse i najnovije "
+"značajke"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa Variant"
+msgstr "Varijanta Mesa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Mesa driver"
+msgstr "Mesa upravljački program"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA Proprietary Driver"
+msgstr "NVIDIA vlasnički upravljački program"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "NVIDIA proprietary driver (not Mesa)"
+msgstr "NVIDIA vlasnički upravljački program (ne Mesa)"
+
+#: usr/share/big-driver-manager/ui/video_page.py
 #: usr/share/big-driver-manager/ui/video_problem.py
-msgid ""
-"The driver packages were installed, but the NVIDIA module and its libraries "
-"are still different versions, or its GPU firmware is still missing."
-msgstr ""
-"Paketi upravljačkog programa su instalirani, ali NVIDIA modul i njegove "
-"biblioteke i dalje su različitih verzija ili i dalje nedostaje GPU firmver."
-
-#: usr/share/big-driver-manager/ui/mesa_page.py
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "No NVIDIA driver supports this video card."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "No NVIDIA driver supports this graphics card."
 msgstr "Nijedan NVIDIA upravljački program ne podržava ovu grafičku karticu."
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "Repairing the {}"
-msgstr "Popravljanje: {}"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "No driver in use"
+msgstr "Nijedan upravljački program nije u upotrebi"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "What the repair does"
-msgstr "Što popravak radi"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not available in the enabled repositories."
+msgstr "Nije dostupno u omogućenim repozitorijima."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Checking the recommended driver…"
-msgstr "Provjera preporučenog upravljačkog programa…"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Not available in the enabled repositories. 32-bit (lib32) packages require "
+"the multilib repository."
+msgstr ""
+"Nije dostupno u omogućenim repozitorijima. 32-bitni (lib32) paketi "
+"zahtijevaju multilib repozitorij."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Asks for the administrator password"
-msgstr "Traži administratorsku lozinku"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Not compatible with your graphics card"
+msgstr "Nije kompatibilan s vašom grafičkom karticom"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Pamac lists the packages before it changes the system."
-msgstr "Pamac prikazuje pakete prije nego što promijeni sustav."
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Official closed-source driver with the best performance for gaming, AI, and "
+"professional workloads."
+msgstr ""
+"Službeni zatvoreni upravljački program s najboljim performansama za igre, AI "
+"i profesionalne zadatke."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Ends with a restart"
-msgstr "Završava ponovnim pokretanjem"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"On Linux, graphics drivers for AMD, Intel and NVIDIA (free software Nouveau) "
+"are built into a single project called <b>Mesa</b>. Below you can choose a "
+"Mesa variant and manage extra packages for gaming, video playback, compute "
+"and AI."
+msgstr ""
+"Na Linuxu su grafički upravljački programi za AMD, Intel i NVIDIA (slobodni "
+"softver Nouveau) ugrađeni u jedinstveni projekt nazvan <b>Mesa</b>. Ispod "
+"možete odabrati varijantu Mesa i upravljati dodatnim paketima za igre, "
+"reprodukciju videa, računanje i AI."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The driver starts working once the computer restarts."
-msgstr "Upravljački program počinje raditi nakon ponovnog pokretanja računala."
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Only one version can be active at a time."
+msgstr "Samo jedna verzija može biti aktivna u isto vrijeme."
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Installs the {}"
-msgstr "Instalira {}"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Optimized display for virtual machines (VirtualBox, VMware, QEMU/KVM)"
+msgstr ""
+"Optimiziran prikaz za virtualne strojeve (VirtualBox, VMware, QEMU/KVM)"
 
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Recommended for {}"
-msgstr "Preporučeno za {}"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Other Drivers"
+msgstr "Ostali upravljački programi"
 
-#: usr/share/big-driver-manager/ui/home_page.py
-msgid "Suggested fix for a detected problem"
-msgstr "Predloženi popravak za otkriveni problem"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Pamac replaces the current driver in the same transaction and asks before "
+"applying it."
+msgstr ""
+"Pamac zamjenjuje trenutni upravljački program u istoj transakciji i pita "
+"prije primjene."
 
-#: usr/share/big-driver-manager/ui/video_problem.py
-msgid "Turning NVIDIA mode setting on"
-msgstr "Uključivanje NVIDIA mode settinga"
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Pamac shows the packages it replaces and asks before changing anything."
+msgstr ""
+"Pamac prikazuje pakete koji se zamjenjuju i pita prije bilo kakve promjene."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Some packages not installed"
+msgstr "Neki paketi nisu instalirani"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch"
+msgstr "Prebaci"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Switch NVIDIA Driver"
+msgstr "Promjena NVIDIA upravljačkog programa"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}"
+msgstr "Zamijeni {} za {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch from {} to {}?"
+msgstr "Zamijeniti {} za {}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}"
+msgstr "Prebaci na {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switch to {}?"
+msgstr "Prebaciti na {}?"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Prebačeno na {}."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "Switching to {}"
+msgstr "Prebacivanje na {}"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "The switch to {} failed."
+msgstr "Prebacivanje na {} nije uspjelo."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid "Unavailable"
+msgstr "Nedostupno"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+msgid ""
+"Your computer has an <b>NVIDIA</b> graphics card. You can install the "
+"official proprietary driver for the best performance in gaming, AI and "
+"professional applications."
+msgstr ""
+"Vaše računalo ima <b>NVIDIA</b> grafičku karticu. Možete instalirati "
+"službeni vlasnički upravljački program za najbolje performanse u igrama, AI "
+"i profesionalnim aplikacijama."
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} cannot be applied now:"
+msgstr "{} se sada ne može primijeniti:"
+
+#: usr/share/big-driver-manager/ui/video_page.py
+#, python-brace-format
+msgid "{} is not the Mesa in use after the switch."
+msgstr "{} nakon prebacivanja nije Mesa u upotrebi."
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "A setting still turns NVIDIA mode setting off."
 msgstr "Jedna postavka i dalje isključuje NVIDIA mode setting."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Comments out line {line} of {path}"
-msgstr "Zakomentira redak {line} u {path}"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Remove {} from the boot options"
-msgstr "Uklonite {} iz opcija pokretanja"
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "The boot loader's settings hold it, which the repair cannot change."
-msgstr ""
-"Nalazi se u postavkama programa za pokretanje, koje popravak ne može "
-"promijeniti."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "A package owns that file, so the repair leaves it."
-msgstr "Tu datoteku posjeduje paket, pa je popravak ne mijenja."
-
-#: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "{path} turns it off on line {line}"
-msgstr "{path} ga isključuje u retku {line}"
 
 #: usr/share/big-driver-manager/ui/video_problem.py
 msgid "NVIDIA driver installed again. Restart the computer to try it."
@@ -2805,44 +1883,253 @@ msgstr ""
 "NVIDIA upravljački program ponovno je instaliran. Ponovno pokrenite računalo "
 "da biste ga isprobali."
 
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid "The repositories did not list the driver's packages."
-msgstr "Repozitoriji nisu naveli pakete upravljačkog programa."
-
-#: usr/share/big-driver-manager-cli/core/base_manager.py
-msgid ""
-"The repositories have newer versions of {}: update the system first, then "
-"repair the driver."
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "NVIDIA driver repaired. Restart the computer to use it."
 msgstr ""
-"Repozitoriji imaju novije verzije {}: najprije ažurirajte sustav, a zatim "
-"popravite upravljački program."
+"NVIDIA upravljački program je popravljen. Ponovno pokrenite računalo da "
+"biste ga koristili."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Repairing the NVIDIA driver"
+msgstr "Popravljanje NVIDIA upravljačkog programa"
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid ""
+"The driver packages were installed, but the NVIDIA module and its libraries "
+"are still different versions, or its GPU firmware is still missing."
+msgstr ""
+"Paketi upravljačkog programa su instalirani, ali NVIDIA modul i njegove "
+"biblioteke i dalje su različitih verzija ili i dalje nedostaje GPU firmware."
+
+#: usr/share/big-driver-manager/ui/video_problem.py
+msgid "Turning NVIDIA mode setting on"
+msgstr "Uključivanje NVIDIA mode settinga"
+
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Information"
+msgstr "Informacija"
+
+#: usr/share/big-driver-manager/ui/widgets.py
+msgid "Warning"
+msgstr "Upozorenje"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "A system reboot is recommended to apply changes."
+msgstr "Za primjenu promjena preporučuje se ponovno pokretanje sustava."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "About"
+msgstr "O programu"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Application menu"
+msgstr "Izbornik aplikacije"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Categories"
+msgstr "Kategorije"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Checking your system…"
+msgstr "Provjera vašeg sustava…"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Content"
+msgstr "Sadržaj"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detecting hardware and installed drivers."
+msgstr "Otkrivanje hardvera i instaliranih upravljačkih programa."
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Detection Error"
+msgstr "Pogreška otkrivanja"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Dismiss"
+msgstr "Sakrij"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Home"
+msgstr "Početna"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgctxt "page name"
+msgid "Installed"
+msgstr "Instalirano"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Kernel"
+msgstr "Jezgra"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Menu"
+msgstr "Izbornik"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Show all drivers"
+msgstr "Prikaži sve upravljačke programe"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing all drivers, including incompatible ones"
+msgstr "Prikaz svih upravljačkih programa, uključujući i nekompatibilne"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Showing drivers detected as compatible with your computer"
+msgstr ""
+"Prikazivanje upravljačkih programa koji su otkriveni kao kompatibilni s "
+"vašim računalom"
+
+#: usr/share/big-driver-manager/ui/window.py
+msgid "Video"
+msgstr "Grafika"
+
+#: usr/share/big-driver-manager/ui/window.py
+#, python-brace-format
+msgid "{} is not among the drivers this program offers."
+msgstr "{} nije među upravljačkim programima koje ovaj program nudi."
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
-msgid "Don't show this at login again"
-msgstr "Ne prikazuj ovo ponovno pri prijavi"
+msgid "A package owns that file, so the repair leaves it."
+msgstr "Ta datoteka pripada paketu, pa je popravak ne mijenja."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Asks for the administrator password"
+msgstr "Traži administratorsku lozinku"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Checking the recommended driver…"
+msgstr "Provjera preporučenog upravljačkog programa…"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Comments out line {line} of {path}"
+msgstr "Zakomentira redak {line} u {path}"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "Could not check the recommended driver"
 msgstr "Nije moguće provjeriti preporučeni upravljački program"
 
 #: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Could not restart"
+msgstr "Ponovno pokretanje nije uspjelo"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Don't show this at login again"
+msgstr "Ne prikazuj ovo ponovno pri prijavi"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Ends with a restart"
+msgstr "Završava ponovnim pokretanjem"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Installs the {}"
+msgstr "Instalira {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Later"
+msgstr "Kasnije"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "NVIDIA driver repaired"
+msgstr "NVIDIA upravljački program je popravljen"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Not now"
+msgstr "Ne sada"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Pamac lists the packages before it changes the system."
+msgstr "Pamac prikazuje pakete prije nego što promijeni sustav."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Recommended for {}"
+msgstr "Preporučeno za {}"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "Remove {} from the boot options"
+msgstr "Uklonite {} iz opcija pokretanja"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart now"
+msgstr "Ponovno pokreni sada"
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "Restart the computer to use it."
+msgstr "Ponovno pokrenite računalo da biste ga koristili."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid ""
+"The boot loader's settings turn it off, and the repair cannot change them."
+msgstr ""
+"Nalazi se u postavkama programa za pokretanje, koje popravak ne može "
+"promijeniti."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "The driver starts working once the computer restarts."
+msgstr "Upravljački program počinje raditi nakon ponovnog pokretanja računala."
+
+#: usr/share/big-driver-manager/video-problem-dialog.py
 msgid "The initramfs is rebuilt so the next boot reads the change."
 msgstr ""
 "Initramfs se ponovno izrađuje kako bi sljedeće pokretanje učitalo promjenu."
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
-msgid ""
-"The kernel list is incomplete: the package repositories could not be read."
-msgstr "Popis jezgri nije potpun: repozitoriji paketa nisu se mogli pročitati."
+#: usr/share/big-driver-manager/video-problem-dialog.py
+msgid "What the repair does"
+msgstr "Što popravak radi"
 
-#: usr/share/big-driver-manager/ui/kernel_page.py
+#: usr/share/big-driver-manager/video-problem-dialog.py
+#, python-brace-format
+msgid "{path} turns it off on line {line}"
+msgstr "{path} ga isključuje u retku {line}"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Install drivers, kernels and Mesa versions"
+msgstr "Instalirajte upravljačke programe, jezgre i verzije Mese"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
 msgid ""
-"⚠ These are your last backup kernels. If the running kernel fails, you will "
-"have no fallback.\n"
-"\n"
-"The following packages will be removed:"
+"Finds the hardware in the computer and offers the driver packages it needs: "
+"graphics cards, Wi-Fi, Bluetooth, printers, scanners, TV tuners and more."
 msgstr ""
-"⚠ Ovo su vaši zadnji rezervni kerneli. Ako trenutni kernel zakaže, nećete "
-"imati rezervnu opciju.\n"
-"\n"
-"Sljedeći paketi će biti uklonjeni:"
+"Pronalazi hardver u računalu i nudi pakete upravljačkih programa koji su mu "
+"potrebni: grafičke kartice, Wi-Fi, Bluetooth, pisači, skeneri, TV tuneri i "
+"drugo."
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "What it does:"
+msgstr "Što program radi:"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Installs the NVIDIA driver the card supports"
+msgstr "Instalira NVIDIA upravljački program koji kartica podržava"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Installs a kernel together with the driver modules the computer needs, and "
+"removes old kernels"
+msgstr ""
+"Instalira jezgru zajedno s modulima upravljačkih programa koje računalo "
+"treba i uklanja stare jezgre"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Changes the Mesa version used by AMD, Intel and open source NVIDIA graphics"
+msgstr ""
+"Mijenja verziju Mese koju koriste grafičke kartice AMD, Intel i NVIDIA s "
+"upravljačkim programom otvorenog koda"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid ""
+"Shows a login screen drawn in software when a graphics driver fails to start"
+msgstr ""
+"Prikazuje zaslon za prijavu sa softverskim iscrtavanjem kada se grafički "
+"upravljački program ne pokrene"
+
+#: usr/share/metainfo/br.com.biglinux.drivermanager.metainfo.xml
+msgid "Pamac shows every package change and asks before applying it."
+msgstr ""
+"Pamac prikazuje svaku promjenu paketa i pita prije nego što je primijeni."

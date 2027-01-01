@@ -1,231 +1,133 @@
-"""
-Big Driver Manager - Application Class
-
-This module defines the main application class for the Big Driver Manager.
-"""
+"""The application: its command line, its actions and what it remembers of the
+window."""
 
 import json
-import os
-from typing import ClassVar
+from pathlib import Path
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from core.constants import (
+    APP_AUTHOR,
     APP_ID,
     APP_NAME,
-    CONFIG_DIR,
+    APP_VERSION,
+    APP_WEBSITE,
     SETTINGS_FILE,
 )
 from core.logging_config import get_logger, init_app_logging
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
-from utils import _
-from utils.state_file import replace_file
-from utils.style_manager import StyleManager
-from utils.ui_constants import (
-    WINDOW_DEFAULT_HEIGHT,
-    WINDOW_DEFAULT_WIDTH,
-    WINDOW_MIN_HEIGHT,
-    WINDOW_MIN_WIDTH,
-)
+from core.system_files import write_atomically
+from gi.repository import Adw, Gio, GLib, Gtk
 
-from ui.window import KernelManagerWindow
+from ui.i18n import _
+from ui.styles import load_styles
+from ui.window import MainWindow
+
+_logger = get_logger("Application")
 
 
-class SettingsManager:
-    """Settings manager for the Big Driver Manager application."""
-
-    _INT_SETTINGS: ClassVar = {
-        "window_width": (WINDOW_MIN_WIDTH, 7680),
-        "window_height": (WINDOW_MIN_HEIGHT, 4320),
-    }
-    _BOOL_SETTINGS: ClassVar = {"window_maximized"}
-
-    def __init__(self):
-        """Initialize the settings manager."""
-        self.settings_file = SETTINGS_FILE
-        self._logger = get_logger("SettingsManager")
-        os.makedirs(CONFIG_DIR, exist_ok=True)
-        self._settings = self._load_settings()
-
-    def _sanitize_settings(self, data: object) -> dict:
-        """Return validated known settings while preserving unknown keys."""
-        if not isinstance(data, dict):
-            self._logger.warning(
-                "Ignoring invalid settings payload of type %s", type(data)
-            )
-            return {}
-
-        sanitized = {
-            key: value
-            for key, value in data.items()
-            if key not in self._INT_SETTINGS and key not in self._BOOL_SETTINGS
-        }
-        for key, (minimum, maximum) in self._INT_SETTINGS.items():
-            if key not in data:
-                continue
-            value = data[key]
-            if type(value) is not int:
-                self._logger.warning("Ignoring non-integer setting %s=%r", key, value)
-                continue
-            if not minimum <= value <= maximum:
-                self._logger.warning(
-                    "Ignoring out-of-range setting %s=%r (expected %d-%d)",
-                    key,
-                    value,
-                    minimum,
-                    maximum,
-                )
-                continue
-            sanitized[key] = value
-
-        for key in self._BOOL_SETTINGS:
-            if key not in data:
-                continue
-            value = data[key]
-            if isinstance(value, bool):
-                sanitized[key] = value
-            else:
-                self._logger.warning("Ignoring non-boolean setting %s=%r", key, value)
-
-        return sanitized
-
-    def _load_settings(self) -> dict:
-        """Load settings from file."""
-        if os.path.exists(self.settings_file):
-            try:
-                with open(self.settings_file, "r", encoding="utf-8") as f:
-                    return self._sanitize_settings(json.load(f))
-            except (OSError, ValueError, TypeError) as e:
-                self._logger.error("Error loading settings: %s", e)
-        return {}
-
-    def _save_settings(self) -> bool:
-        """Replace the settings file; False when it could not be written."""
-        sanitized = self._sanitize_settings(self._settings)
-        self._settings = sanitized
-        try:
-            replace_file(
-                self.settings_file, json.dumps(sanitized, indent=2, ensure_ascii=False)
-            )
-            return True
-        except (OSError, ValueError, TypeError) as e:
-            self._logger.error("Error saving settings: %s", e)
-            return False
-
-    def get(self, key: str, default=None):
-        """Get a setting value."""
-        return self._settings.get(key, default)
-
-    def update(self, **values) -> bool:
-        """Store *values* and save them in one write."""
-        self._settings.update(values)
-        return self._save_settings()
+# Of the first window.
+_SETTINGS = {"window_width": 1280, "window_height": 720, "window_maximized": False}
 
 
-class KernelManagerApplication(Adw.Application):
-    """Main application class for Big Driver Manager."""
+def _read_settings() -> dict:
+    """What the last window left, the first one's when the file holds anything
+    else."""
+    try:
+        text = Path(SETTINGS_FILE).read_text(encoding="utf-8")
+        settings = _SETTINGS | json.loads(text)
+        for name, first in _SETTINGS.items():
+            if type(settings[name]) is not type(first):
+                raise ValueError(f"{name} is {settings[name]!r}")
+    except FileNotFoundError:
+        return _SETTINGS
+    except (OSError, ValueError, TypeError) as error:
+        _logger.error("Settings not read: %s", error)
+        return _SETTINGS
+    return settings
 
-    def __init__(self):
-        """Initialize the application."""
+
+class Application(Adw.Application):
+    def __init__(self) -> None:
         super().__init__(
             application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE
         )
-        self.connect("activate", self.on_activate)
+        init_app_logging()
+        for name, text, value in (
+            (
+                "install",
+                _("Open the page of a driver package and offer to install it"),
+                "PACKAGE",
+            ),
+            ("page", _("Open on a page, such as video, wifi or kernel"), "PAGE"),
+        ):
+            self.add_main_option(
+                name, 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING, text, value
+            )
+        self.connect("startup", self._on_startup)
+        self.connect("activate", self._on_activate)
         self.connect("command-line", self._on_command_line)
-        self.add_main_option(
-            "install",
-            0,
-            GLib.OptionFlags.NONE,
-            GLib.OptionArg.STRING,
-            _("Open the page of a driver package and offer to install it"),
-            "PACKAGE",
-        )
-        self.add_main_option(
-            "page",
-            0,
-            GLib.OptionFlags.NONE,
-            GLib.OptionArg.STRING,
-            _("Open on a page, such as video, wifi or kernel"),
-            "PAGE",
-        )
 
-        # Initialize logging
-        self._logger = init_app_logging()
-        self._logger.info(f"Starting {APP_NAME}")
+    def _on_startup(self, _app: Adw.Application) -> None:
+        load_styles()
+        for name, run, key in (
+            ("quit", self._close_window, "<Control>q"),
+            ("about", self._show_about, "F1"),
+        ):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", lambda _action, _none, run=run: run())
+            self.add_action(action)
+            self.set_accels_for_action(f"app.{name}", [key])
 
-        # Initialize settings manager
-        self.settings_manager = SettingsManager()
+    def _close_window(self) -> None:
+        """An operation in progress refuses it, and the window's size is kept."""
+        self.get_active_window().close()
 
-        # Load custom CSS via singleton StyleManager
-        style_mgr = StyleManager.get_default()
-        if not style_mgr.load_styles():
-            self._logger.warning("Failed to load application CSS")
+    def _on_activate(self, _app: Adw.Application) -> None:
+        # A second launch reuses the running instance: only raise its window.
+        window = self.get_active_window()
+        if window is None:
+            settings = _read_settings()
+            window = MainWindow(application=self)
+            window.set_default_size(settings["window_width"], settings["window_height"])
+            if settings["window_maximized"]:
+                window.maximize()
+            window.connect("close-request", self._on_window_close)
+        window.present()
 
-        # Register custom icon search path
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        icons_path = os.path.join(base_dir, "assets", "icons")
-        display = Gdk.Display.get_default()
-        if display:
-            icon_theme = Gtk.IconTheme.get_for_display(display)
-            icon_theme.add_search_path(icons_path)
-
-    def on_activate(self, app) -> None:
-        """
-        Callback for the application activation.
-
-        Args:
-            app: The application instance.
-        """
-        self._logger.info("Application activated")
-
-        # A second launch reuses the running instance: just raise the window
-        existing = self.get_active_window()
-        if existing is not None:
-            existing.present()
-            return
-
-        # Register keyboard shortcuts
-        self.set_accels_for_action("app.quit", ["<Control>q"])
-        self.set_accels_for_action("app.about", ["F1"])
-
-        # Quit action
-        quit_action = Gio.SimpleAction.new("quit", None)
-        quit_action.connect("activate", lambda *_: self.quit())
-        self.add_action(quit_action)
-
-        # Restore window size from settings
-        sm = self.settings_manager
-        width = sm.get("window_width", WINDOW_DEFAULT_WIDTH)
-        height = sm.get("window_height", WINDOW_DEFAULT_HEIGHT)
-
-        win = KernelManagerWindow(application=app)
-        win.set_default_size(width, height)
-        if sm.get("window_maximized", False):
-            win.maximize()
-
-        win.connect("close-request", self._on_window_close)
-        win.present()
-
-    def _on_command_line(self, _app, command_line: Gio.ApplicationCommandLine) -> int:
-        """Handle a launch (first or remote) with its options."""
+    def _on_command_line(
+        self, _app: Adw.Application, command_line: Gio.ApplicationCommandLine
+    ) -> int:
+        """A launch, the first or a later one, with its options."""
         self.activate()
         options = command_line.get_options_dict().end().unpack()
-        package = options.get("install")
-        page = options.get("page")
         window = self.get_active_window()
-        if page and window is not None and hasattr(window, "open_page"):
+        if page := options.get("page"):
             window.open_page(page)
-        if package and window is not None and hasattr(window, "request_install"):
+        if package := options.get("install"):
             window.request_install(package)
         return 0
 
-    def _on_window_close(self, window) -> bool:
-        """Persist window geometry before closing."""
-        values = {"window_maximized": window.is_maximized()}
-        if not values["window_maximized"]:
-            values["window_width"] = window.get_width()
-            values["window_height"] = window.get_height()
-        self.settings_manager.update(**values)
-        return False  # allow close to proceed
+    def _on_window_close(self, window: MainWindow) -> bool:
+        """Keep the window's size, the one from before when it is maximized."""
+        settings = _read_settings() | {"window_maximized": window.is_maximized()}
+        if not window.is_maximized():
+            settings["window_width"] = window.get_width()
+            settings["window_height"] = window.get_height()
+        try:
+            write_atomically(Path(SETTINGS_FILE), json.dumps(settings, indent=2), 0o600)
+        except OSError as error:
+            _logger.error("Settings not saved: %s", error)
+        return False
+
+    def _show_about(self) -> None:
+        Adw.AboutDialog(
+            application_name=APP_NAME,
+            application_icon="big-driver-manager",
+            version=APP_VERSION,
+            developer_name=APP_AUTHOR,
+            website=APP_WEBSITE,
+            issue_url=f"{APP_WEBSITE}/issues",
+            license_type=Gtk.License.GPL_3_0,
+        ).present(self.get_active_window())

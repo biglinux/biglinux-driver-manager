@@ -1,0 +1,543 @@
+"""core.kernel_cli: big-drivers kernel."""
+
+import argparse
+import io
+import json
+import unittest
+from contextlib import nullcontext, redirect_stderr, redirect_stdout
+from unittest.mock import patch
+
+from core import kernel_cli, pamac, privileged
+from core.kernel_install_plan import KernelInstallPlan
+from core.kernels import Kernels, RunningKernel
+from package_fakes import installed_list, package_lists
+
+
+class FakeKernels:
+    """Kernels with a fixed machine: linux-big running, linux618
+    installed, linux66 obsolete, linux612 available."""
+
+    def __init__(self, plan=None, certain=True):
+        self.plan = plan
+        self.certain = certain
+        self.installed = [
+            {"name": "linux-big", "version": "7.2.11-1"},
+            {"name": "linux618", "version": "6.18.55-1"},
+            {"name": "linux66", "version": "6.6.100-1"},
+            {"name": "6.9.0-custom", "version": "6.9.0-custom", "source": "manual"},
+        ]
+        self.repository_errors = []
+        self.kernels = [
+            {
+                "name": "6.9.0-custom",
+                "version": "6.9.0-custom",
+                "installed": True,
+                "source": "manual",
+            },
+            {
+                "name": "linux-big",
+                "version": "7.2.11-2",
+                "repository": "community",
+                "installed": True,
+                "installed_version": "7.2.11-1",
+            },
+            {
+                "name": "linux612",
+                "version": "6.12.112-1",
+                "repository": "core",
+                "installed": False,
+            },
+            {
+                "name": "linux618",
+                "version": "6.18.55-1",
+                "repository": "core",
+                "installed": True,
+                "installed_version": "6.18.55-1",
+            },
+            {
+                "name": "linux66",
+                "version": "6.6.100-1",
+                "installed": True,
+                "obsolete": True,
+            },
+        ]
+
+    def get_running_kernel_package(self):
+        return "linux-big"
+
+    def running_kernel_in(self, packages):
+        running = self.get_running_kernel_package()
+        return RunningKernel(running, self.certain) if running in packages else None
+
+    def get_installed_kernels(self):
+        return [dict(k) for k in self.installed]
+
+    def get_kernels(self):
+        return [dict(k) for k in self.kernels]
+
+    def installed_modules(self, name):
+        return [f"{name}-headers", f"{name}-nvidia"]
+
+
+def _args(**values):
+    defaults = {"yes": False, "json": False, "installed": False}
+    return argparse.Namespace(**{**defaults, **values})
+
+
+def _planned(manager):
+    """FakeKernels brings its own plan; real Kernels are planned for real."""
+    if not isinstance(manager, FakeKernels):
+        return nullcontext()
+
+    def plan(_kernels, name):
+        return manager.plan or KernelInstallPlan(
+            name, [name, f"{name}-headers", f"{name}-nvidia"]
+        )
+
+    return patch.object(kernel_cli, "plan_kernel_install", side_effect=plan)
+
+
+def _run(function, args, manager, installed=frozenset(), stdin_tty=False, pamac_code=0):
+    out, err = io.StringIO(), io.StringIO()
+    with (
+        patch.object(kernel_cli, "Kernels", return_value=manager),
+        patch.object(kernel_cli.lts_kernels, "refresh"),
+        _planned(manager),
+        patch.object(
+            kernel_cli.pacman,
+            "installed_versions",
+            return_value=installed_list(installed),
+        ),
+        patch.object(pamac, "run", return_value=pamac_code) as pamac_run,
+        patch.object(privileged, "is_root", return_value=False),
+        patch.object(privileged, "elevate", return_value=0) as elevate,
+        patch.object(kernel_cli.sys.stdin, "isatty", return_value=stdin_tty),
+        redirect_stdout(out),
+        redirect_stderr(err),
+    ):
+        code = function(args)
+    return code, out.getvalue(), err.getvalue(), pamac_run, elevate
+
+
+class TestList(unittest.TestCase):
+    def test_lists_repository_installed_and_obsolete_kernels(self):
+        code, out, _err, _p, _e = _run(kernel_cli._list, _args(), FakeKernels())
+        self.assertEqual(code, 0)
+        for name in ("linux-big", "linux612", "linux618", "linux66", "6.9.0-custom"):
+            self.assertIn(name, out)
+        self.assertIn("big-drivers kernel remove linux66", out)
+        self.assertNotIn("\033[", out)  # not a terminal: no color
+
+    def test_installed_version_and_the_newer_one(self):
+        _code, out, _err, _p, _e = _run(kernel_cli._list, _args(), FakeKernels())
+        self.assertIn("7.2.11-1 → 7.2.11-2", out)
+
+    def test_retired_running_kernel_asks_for_another(self):
+        kernels = FakeKernels()
+        kernels.get_running_kernel_package = lambda: "linux66"
+        for function in (kernel_cli._list, kernel_cli._obsolete):
+            with self.subTest(function=function.__name__):
+                code, out, _err, _p, _e = _run(function, _args(), kernels)
+                self.assertEqual(code, 0)
+                self.assertIn("linux66 is the running kernel", out)
+                self.assertNotIn("kernel remove linux66", out)
+
+    def test_json_for_other_programs(self):
+        code, out, _err, _p, _e = _run(
+            kernel_cli._list, _args(json=True, installed=True), FakeKernels()
+        )
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["running_package"], "linux-big")
+        by_name = {k["name"]: k for k in data["kernels"]}
+        self.assertTrue(by_name["linux-big"]["running"])
+        self.assertEqual(by_name["linux-big"]["version"], "7.2.11-1")
+        self.assertEqual(by_name["linux-big"]["repository_version"], "7.2.11-2")
+        self.assertTrue(by_name["linux66"]["obsolete"])
+        self.assertEqual(
+            list(by_name), ["6.9.0-custom", "linux-big", "linux618", "linux66"]
+        )
+
+
+class TestObsolete(unittest.TestCase):
+    def test_kernels_that_left_the_repositories(self):
+        code, out, _err, _p, _e = _run(kernel_cli._obsolete, _args(), FakeKernels())
+        self.assertEqual(code, 0)
+        self.assertIn("big-drivers kernel remove linux66", out)
+        self.assertNotIn("kernel remove linux618", out)
+
+    def test_unread_repositories_are_an_error(self):
+        manager = FakeKernels()
+        manager.kernels = [
+            {
+                "name": "linux66",
+                "version": "6.6.100-1",
+                "installed": True,
+                "source": "unknown",
+            }
+        ]
+        manager.repository_errors = ["error: core.db is damaged"]
+        for json_output in (False, True):
+            code, out, err, _p, _e = _run(
+                kernel_cli._obsolete, _args(json=json_output), manager
+            )
+            with self.subTest(json=json_output):
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("core.db is damaged", err)
+
+
+class TestInstall(unittest.TestCase):
+    def test_installs_kernel_headers_and_modules(self):
+        code, out, _err, pamac_run, _e = _run(
+            kernel_cli._install, _args(name="linux612", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 0)
+        pamac_run.assert_called_once_with(
+            ["install", "linux612", "linux612-headers", "linux612-nvidia"]
+        )
+        self.assertIn("linux612-nvidia", out)
+
+    def test_only_what_is_missing(self):
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._install,
+            _args(name="linux618", yes=True),
+            FakeKernels(),
+            installed={"linux618", "linux618-headers", "linux618-nvidia"},
+        )
+        self.assertEqual(code, 0)
+        pamac_run.assert_not_called()
+
+    def test_warning_comes_before_the_question(self):
+        packages = ["linux618", "linux618-headers"]
+        plan = KernelInstallPlan("linux618", packages, warning="no linux618-nvidia")
+        for yes, answer in ((True, None), (False, "n")):
+            asked = []
+
+            def ask(prompt, asked=asked, answer=answer):
+                asked.append(kernel_cli.sys.stdout.getvalue())
+                return answer
+
+            with self.subTest(yes=yes), patch("builtins.input", ask):
+                _code, out, _err, _p, _e = _run(
+                    kernel_cli._install,
+                    _args(name="linux618", yes=yes),
+                    FakeKernels(plan),
+                    stdin_tty=True,
+                )
+                self.assertIn("no linux618-nvidia", out)
+                self.assertTrue(all("no linux618-nvidia" in text for text in asked))
+                self.assertEqual(len(asked), 0 if yes else 1)
+        _code, out, _err, _p, _e = _run(
+            kernel_cli._install,
+            _args(name="linux618"),
+            FakeKernels(plan),
+            installed=packages,
+        )
+        self.assertIn("no linux618-nvidia", out)
+        self.assertNotIn("all its modules", out)
+
+    def test_blocked_plan_is_refused(self):
+        plan = KernelInstallPlan("linux-big", ["linux-big"], "modules still publishing")
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._install, _args(name="linux-big", yes=True), FakeKernels(plan)
+        )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_big_kernel_missing_wifi_refused(self):
+        offered = {"linux-big73", "linux-big73-headers"}
+        manager = Kernels(package_lists(offered=offered))
+        running_modules = ["linux618-headers", "linux618-broadcom-wl"]
+        with (
+            patch.object(
+                manager, "get_running_kernel_package", return_value="linux618"
+            ),
+            patch.object(manager, "installed_modules", return_value=running_modules),
+            patch.object(
+                manager,
+                "get_kernels",
+                return_value=[{"name": "linux-big73", "repository": "community"}],
+            ),
+        ):
+            code, out, _err, pamac_run, _e = _run(
+                kernel_cli._install, _args(name="linux-big73", yes=True), manager
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("linux-big73-broadcom-wl", out)
+        pamac_run.assert_not_called()
+
+    def _install_metapackage(self, name, repository, resolve_error=None):
+        """kernel install NAME on a machine running linux618, with only the
+        numbered kernels in the kernel list."""
+        manager = Kernels(package_lists(offered=repository))
+        available = [{"name": "linux-big73", "repository": "community"}]
+        modules = ["linux618-headers", "linux618-nvidia-open", "linux618-zfs"]
+        with (
+            patch.object(
+                manager, "get_running_kernel_package", return_value="linux618"
+            ),
+            patch.object(manager, "installed_modules", return_value=modules),
+            patch.object(
+                kernel_cli.pacman, "install_error", return_value=resolve_error
+            ),
+            patch.object(manager, "get_kernels", return_value=available),
+        ):
+            return _run(kernel_cli._install, _args(name=name, yes=True), manager)
+
+    def test_kernel_metapackages_bring_their_modules(self):
+        for name in ("linux-big", "linux-big-lts"):
+            packages = [name, f"{name}-headers", f"{name}-nvidia-open"]
+            code, _out, _err, pamac_run, _e = self._install_metapackage(
+                name, {*packages}
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 0)
+                pamac_run.assert_called_once_with(["install", *packages])
+
+    def test_metapackages_follow_big_kernel_rules(self):
+        for name in ("linux-big", "linux-big-lts"):
+            complete = {name, f"{name}-headers", f"{name}-nvidia-open"}
+            for reason, repository, resolve_error in (
+                (f"{name} is not available", set(), None),
+                (
+                    f"{name}-headers is not available",
+                    complete - {f"{name}-headers"},
+                    None,
+                ),
+                (
+                    f"{name}-nvidia-open",
+                    complete - {f"{name}-nvidia-open"},
+                    None,
+                ),
+                ("error: unresolved", complete, "error: unresolved"),
+            ):
+                code, out, _err, pamac_run, _e = self._install_metapackage(
+                    name, repository, resolve_error
+                )
+                with self.subTest(name=name, reason=reason):
+                    self.assertEqual(code, 1)
+                    self.assertIn(reason, out)
+                    pamac_run.assert_not_called()
+
+    def test_unknown_kernel(self):
+        code, _out, err, pamac_run, _e = _run(
+            kernel_cli._install, _args(name="linux99", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("linux99", err)
+        pamac_run.assert_not_called()
+
+    def test_unread_repositories_are_named(self):
+        manager = FakeKernels()
+        manager.repository_errors = ["database file for 'core' does not exist"]
+        for function, args, expected in (
+            (kernel_cli._install, _args(name="linux99", yes=True), 1),
+            (kernel_cli._list, _args(), 0),
+        ):
+            with self.subTest(function=function.__name__):
+                code, _out, err, _pamac, _e = _run(function, args, manager)
+                self.assertEqual(code, expected)
+                self.assertIn("'core' does not exist", err)
+                self.assertNotIn("linux99", err)
+
+    def test_late_failure_tells_kernel_changed(self):
+        old = {"linux-big", "linux612", "linux618"}
+        for function, name, after in (
+            (kernel_cli._install, "linux612", old | {"linux612-headers"}),
+            (kernel_cli._remove, "linux618", old - {"linux618"}),
+        ):
+            for now, said in ((after, "later step failed"), (old, "exit code 1")):
+                manager = FakeKernels()
+                err = io.StringIO()
+                with (
+                    self.subTest(function=function.__name__, said=said),
+                    patch.object(kernel_cli, "Kernels", return_value=manager),
+                    _planned(manager),
+                    patch.object(
+                        kernel_cli.pacman,
+                        "installed_versions",
+                        side_effect=[installed_list(old), installed_list(now)],
+                    ),
+                    patch.object(pamac, "run", return_value=1),
+                    patch.object(privileged, "refuse_root"),
+                    redirect_stdout(io.StringIO()),
+                    redirect_stderr(err),
+                ):
+                    self.assertEqual(function(_args(name=name, yes=True)), 1)
+                    self.assertIn(said, err.getvalue())
+
+    def test_kernels_outside_repositories_refused(self):
+        manager = FakeKernels()
+        manager.kernels.append(
+            {
+                "name": "linux-mine",
+                "version": "7.0.0-1",
+                "installed": True,
+                "source": "local",
+            }
+        )
+        for name in ("6.9.0-custom", "linux-mine"):
+            code, _out, _err, pamac_run, _e = _run(
+                kernel_cli._install, _args(name=name, yes=True), manager
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 1)
+                pamac_run.assert_not_called()
+
+    def test_without_terminal_or_yes_nothing_happens(self):
+        code, _out, err, pamac_run, _e = _run(
+            kernel_cli._install, _args(name="linux612"), FakeKernels()
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("--yes", err)
+        pamac_run.assert_not_called()
+
+    def test_pamac_runs_as_the_calling_user(self):
+        code, _out, _err, pamac_run, elevate = _run(
+            kernel_cli._install, _args(name="linux612", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 0)
+        pamac_run.assert_called_once()
+        elevate.assert_not_called()
+
+    def test_pamac_failure_is_reported(self):
+        code, _out, err, _pamac, _e = _run(
+            kernel_cli._install,
+            _args(name="linux612", yes=True),
+            FakeKernels(),
+            pamac_code=1,
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("exit code 1", err)
+
+    def test_answer_no_cancels(self):
+        with patch("builtins.input", return_value="n"):
+            code, _out, _err, pamac_run, _e = _run(
+                kernel_cli._install,
+                _args(name="linux612"),
+                FakeKernels(),
+                stdin_tty=True,
+            )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_ctrl_c_at_the_question_cancels(self):
+        with patch("builtins.input", side_effect=KeyboardInterrupt):
+            try:
+                code, _out, _err, pamac_run, _e = _run(
+                    kernel_cli._install,
+                    _args(name="linux612"),
+                    FakeKernels(),
+                    stdin_tty=True,
+                )
+            except KeyboardInterrupt:
+                self.fail("Ctrl+C at the question ended in a traceback")
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_enter_accepts_the_default_yes(self):
+        with patch("builtins.input", return_value=""):
+            code, _out, _err, pamac_run, _e = _run(
+                kernel_cli._install,
+                _args(name="linux612"),
+                FakeKernels(),
+                stdin_tty=True,
+            )
+        self.assertEqual(code, 0)
+        pamac_run.assert_called_once()
+
+
+class TestRemove(unittest.TestCase):
+    def test_removes_kernel_and_modules(self):
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._remove, _args(name="linux618", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 0)
+        pamac_run.assert_called_once_with(
+            [
+                "remove",
+                "--no-orphans",
+                "linux618",
+                "linux618-headers",
+                "linux618-nvidia",
+            ]
+        )
+
+    def test_never_the_running_kernel(self):
+        for certain in (True, False):
+            code, _out, err, pamac_run, _e = _run(
+                kernel_cli._remove,
+                _args(name="linux-big", yes=True),
+                FakeKernels(certain=certain),
+            )
+            with self.subTest(certain=certain):
+                self.assertEqual(code, 1)
+                self.assertIn(RunningKernel("linux-big", certain).refusal, err)
+                pamac_run.assert_not_called()
+
+    def test_kernel_metapackage_is_no_kernel(self):
+        manager = FakeKernels()
+        manager.installed = [k for k in manager.installed if k["name"] != "linux-big"]
+        for name in ("linux-big", "linux-big-lts", "linux-meta"):
+            code, _out, err, pamac_run, _e = _run(
+                kernel_cli._remove, _args(name=name, yes=True), manager
+            )
+            with self.subTest(name=name):
+                self.assertEqual(code, 1)
+                self.assertIn(f"{name} is not a kernel", err)
+                pamac_run.assert_not_called()
+
+    def test_never_the_only_kernel(self):
+        manager = FakeKernels()
+        manager.installed = [
+            {"name": "linux618", "version": "6.18.55-1", "installed": True},
+            {"name": "linux-big", "version": "7.2.11-1", "installed": True},
+        ]
+        manager.get_running_kernel_package = lambda: "6.9.0-custom"
+        manager.installed.pop(1)
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._remove, _args(name="linux618", yes=True), manager
+        )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_hand_built_kernel_is_no_spare(self):
+        manager = FakeKernels()
+        manager.installed = [
+            {"name": "linux618", "version": "6.18.55-1", "installed": True},
+            {"name": "6.9.0-custom", "installed": True, "source": "manual"},
+        ]
+        manager.get_running_kernel_package = lambda: "6.9.0-custom"
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._remove, _args(name="linux618", yes=True), manager
+        )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_pamac_failure_is_reported(self):
+        code, _out, err, _pamac, _e = _run(
+            kernel_cli._remove,
+            _args(name="linux618", yes=True),
+            FakeKernels(),
+            pamac_code=1,
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("exit code 1", err)
+
+    def test_manual_kernel_is_refused(self):
+        code, _out, _err, pamac_run, _e = _run(
+            kernel_cli._remove, _args(name="6.9.0-custom", yes=True), FakeKernels()
+        )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()
+
+    def test_default_answer_is_no(self):
+        with patch("builtins.input", return_value=""):
+            code, _out, _err, pamac_run, _e = _run(
+                kernel_cli._remove,
+                _args(name="linux618"),
+                FakeKernels(),
+                stdin_tty=True,
+            )
+        self.assertEqual(code, 1)
+        pamac_run.assert_not_called()

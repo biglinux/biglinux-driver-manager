@@ -1,0 +1,14 @@
+# The guest tools of a virtual machine work at once and at every boot, services
+# their packages leave off included.
+[Trigger]
+Type = Package
+Operation = Install
+Target = open-vm-tools
+Target = qemu-guest-agent
+Target = spice-vdagent
+Target = virtualbox-guest-utils
+
+[Action]
+Description = Enabling the services of the virtual machine's guest tools...
+When = PostTransaction
+Exec = /usr/bin/big-driver-manager-cli gpu configure --guest-tools

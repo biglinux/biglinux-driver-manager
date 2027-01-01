@@ -1,34 +1,24 @@
-# Estonian translations for big-driver-manager-cli package.
-# Copyright (C) 2026 THE big-driver-manager-cli'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the big-driver-manager-cli package.
-# Automatically generated, 2026.
-#
+# Estonian translations for big-driver-manager-cli.
+# This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-23 23:50-0300\n"
-"PO-Revision-Date: 2026-10-20 00:31-0300\n"
-"Last-Translator: AI-assisted translation\n"
-"Language-Team: none\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Estonian\n"
 "Language: et\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
 #: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: viga: %(message)s\n"
-
-#: locale/extra_msgids.py
-msgid "Authentication is required to set up graphics drivers"
-msgstr "Graafikadraiverite häälestamiseks on vaja autentimist"
-
-#: locale/extra_msgids.py
-msgid "Set up graphics drivers and hardware configurations"
-msgstr "Graafikadraiverite ja riistvara seadistuste häälestamine"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -133,10 +123,6 @@ msgid "graphics cards and their drivers"
 msgstr "graafikakaardid ja nende draiverid"
 
 #: usr/bin/big-driver-manager-cli
-msgid "install or remove an mhwd configuration"
-msgstr "paigalda või eemalda mhwd seadistus"
-
-#: usr/bin/big-driver-manager-cli
 msgid "install packages from the repositories"
 msgstr "paigalda paketid hoidlatest"
 
@@ -153,10 +139,6 @@ msgid "remove packages"
 msgstr "eemalda paketid"
 
 #: usr/bin/big-driver-manager-cli
-msgid "replace a conflicting configuration"
-msgstr "asenda konfliktne seadistus"
-
-#: usr/bin/big-driver-manager-cli
 msgid "show the version and exit"
 msgstr "näita versiooni ja välju"
 
@@ -170,48 +152,9 @@ msgstr "selle masina jaoks vajalikud draiverid"
 
 #: usr/bin/big-driver-manager-cli
 msgid "which GPU draws the screen"
-msgstr "milline GPU joonistab ekraani"
+msgstr "milline GPU juhib ekraani"
 
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
-msgstr "NVIDIA {branch} ei toeta seda GPU-d (ühilduvad: {compatible})"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} ei toeta Waylandi ja ühtegi X11 seanssi pole paigaldatud: jääb "
-"nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} ei toeta Waylandi: kasuta X11 seanssi"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-msgid "no NVIDIA GPU in this machine"
-msgstr "selles arvutis pole NVIDIA GPU-d"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "no {module} package for {kernels}: building it with {dkms}"
-msgstr ""
-"kernelitele {kernels} pole paketti {module}: see ehitatakse paketiga {dkms}"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "puudub"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "{}: no supported NVIDIA driver, keeping nouveau"
-msgstr "{}: toetatud NVIDIA draiverit pole, jääb nouveau"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
 "A file SDDM reads after the software settings sets GreeterEnvironment; "
 "SDDM's login screen keeps the hardware driver."
@@ -219,23 +162,67 @@ msgstr ""
 "Fail, mille SDDM loeb pärast tarkvaraseadeid, määrab GreeterEnvironment'i; "
 "SDDM-i sisselogimisekraan jääb riistvaradraiverile."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
 msgstr ""
-"Ühel kernelil pole veel NVIDIA draiveri moodulit; see käivituks ilma NVIDIA "
-"draiverita."
+"Initramfs'i uuesti ehitamine nurjus; samasse olekusse ei taaskäivitata."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
-"without acceleration, at the resolution the computer starts with. Repairing "
-"undoes that setting."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Üks seade lülitab NVIDIA draiveri modesettingu välja, seega joonistatakse "
-"ekraan ilma kiirenduseta, eraldusvõimega, millega arvuti käivitub. "
-"Parandamine tühistab selle seade."
+"Initramfs'i uuesti ehitamine nurjus; järgmisel alglaadimisel võib NVIDIA "
+"taas laaditud olla."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting once to start with nouveau"
+msgstr "Ühekordne taaskäivitus nouveau'ga käivitamiseks"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Sisselogimisekraani taaskäivitamine tarkvaralise renderdusega"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA driver still loads after it was blocked; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the driver from a text "
+"console."
+msgstr ""
+"NVIDIA draiver laaditakse endiselt, kuigi see on blokeeritud; uuesti ei "
+"taaskäivitata. Ehita initramfs uuesti (mkinitcpio -P) või eemalda draiver "
+"tekstikonsoolist."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"NVIDIA mooduleid ei saanud maha laadida; taaskäivita ja vali suletud "
+"draiveriteta alglaadimiskirje."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"Kuvahaldur nurjus kaua pärast alglaadimist, mitte draiveri käivitumise ajal"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Sisselogimisekraan ei ilmunud ka tarkvaralise renderdusega; seda ei "
+"käivitata uuesti."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Kirjutatud: {}"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau ei võtnud NVIDIA GPU-d üle."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -244,61 +231,8 @@ msgid "ACTION"
 msgstr "TOIMING"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Commented out line {line} of {path}"
-msgstr "Faili {path} rida {line} välja kommenteeritud"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Ei saanud taastada: {}. Paigalda need uuesti käsuga pacman -S."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Downloading the drivers failed."
-msgstr "Draiverite allalaadimine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
-"leaves behind. Repair the driver to install them again."
-msgstr ""
-"NVIDIA draiveri GPU püsivara faile on puudu, mille jätab maha katkine "
-"uuendus. Paranda draiver, et need uuesti paigaldada."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "GPU režiim: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "GPU status"
-msgstr "GPU olek"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics"
-msgstr "Graafika"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics drivers ready."
-msgstr "Graafikadraiverid on valmis."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Hybrid"
-msgstr "Hübriid"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Inside a chroot: the graphics settings stay as they are."
 msgstr "chroot'i sees: graafikaseaded jäävad muutmata."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Install"
-msgstr "Paigalda"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Paigalda see käsuga: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -313,306 +247,14 @@ msgstr ""
 "pmconfig paigaldab need pacman."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "Draiverite paigaldamine nurjus (Pamaci väljumiskood {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Installing the drivers failed."
-msgstr "Draiverite paigaldamine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "JSON output"
 msgstr "JSON väljund"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Kept the previous file as {}"
-msgstr "Eelmine fail säilitati nimega {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Kernels"
-msgstr "Kernelid"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Mode"
-msgstr "Režiim"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA GPU"
-msgstr "NVIDIA GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "NVIDIA joonistab ekraani (Xorgi seansid)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver"
-msgstr "NVIDIA draiver"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver did not start"
-msgstr "NVIDIA draiver ei käivitunud"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Hoidlatest puuduvad NVIDIA draiveri paketid: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver without display control"
-msgstr "NVIDIA draiver ilma ekraani juhtimiseta"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA mode setting turns on at the next boot."
-msgstr "NVIDIA modesetting lülitub sisse järgmisel alglaadimisel."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
-msgstr ""
-"NVIDIA laaditakse endiselt, kuigi varulahendus seda blokeerib; uuesti ei "
-"taaskäivitata. Ehita initramfs uuesti (mkinitcpio -P) või eemalda NVIDIA "
-"draiver tekstikonsoolist."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA turned off"
-msgstr "NVIDIA välja lülitatud"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA GPU in this computer: nothing to set up."
-msgstr "Selles arvutis pole NVIDIA GPU-d: pole midagi seadistada."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr ""
-"NVIDIA suletud draiver pole paigaldatud: selle seadistused on eemaldatud."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No administrator setting turns NVIDIA mode setting off."
-msgstr "Ükski administraatori seade ei lülita NVIDIA modesettingut välja."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No video driver"
-msgstr "Videodraiver puudub"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Ühtegi videodraiverit pole laaditud: ekraan kasutab arvuti põhivideot "
-"fikseeritud eraldusvõime ja kiirenduseta. Paigalda draiver draiverihalduriga."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Not in the repositories"
-msgstr "Pole hoidlates"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Reading the offline repository failed."
-msgstr "Võrguühenduseta hoidla lugemine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed."
-msgstr "Initramfs'i uuesti ehitamine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr ""
-"Initramfs'i uuesti ehitamine nurjus; samasse olekusse ei taaskäivitata."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"Initramfs'i uuesti ehitamine nurjus; järgmisel alglaadimisel võib NVIDIA "
-"taas laaditud olla."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Eemaldatud: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Eemaldatud: {} (nouveau varulahendus)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "NVIDIA draiveri eemaldamine nurjus (Pamaci väljumiskood {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the NVIDIA driver failed."
-msgstr "NVIDIA draiveri eemaldamine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Paigaldatud NVIDIA draiveri eemaldamine nurjus."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Asendamine: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting once to start with nouveau"
-msgstr "Ühekordne taaskäivitus nouveau'ga käivitamiseks"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting the login screen with software rendering"
-msgstr "Sisselogimisekraani taaskäivitamine tarkvaralise renderdusega"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Eelmise NVIDIA draiveri taastamine pakettide vahemälust"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver did not start on this boot. Repairing installs the driver "
-"this card needs again; a restart shows whether it starts."
-msgstr ""
-"NVIDIA draiver ei käivitunud sellel alglaadimisel. Parandamine paigaldab "
-"uuesti draiveri, mida see kaart vajab; taaskäivitus näitab, kas see käivitub."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver failed in this live session: installing the open source "
-"drivers"
-msgstr ""
-"NVIDIA draiver nurjus selles live-seansis: paigaldatakse avatud lähtekoodiga "
-"draiverid"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver module and its libraries are different versions, which an "
-"interrupted update leaves behind. Repair the driver to install matching ones."
-msgstr ""
-"NVIDIA draiveri moodul ja selle teegid on erinevate versioonidega, mille "
-"jätab maha katkestatud uuendus. Paranda draiver, et paigaldada sobivad "
-"versioonid."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"NVIDIA mooduleid ei saanud maha laadida; taaskäivita ja vali suletud "
-"draiveriteta alglaadimiskirje."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-"
-"drivers gpu remove'."
-msgstr ""
-"NVIDIA suletud draiver on paigaldatud: eemalda see esmalt käsuga 'big-"
-"drivers gpu remove'."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "NVIDIA suletud draiver pole paigaldatud"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr ""
-"Kuvahaldur nurjus kaua pärast alglaadimist, mitte draiveri käivitumise ajal"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The initramfs is not rebuilt here"
-msgstr "Initramfs'i siin uuesti ei ehitata"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
-"(mkinitcpio -P)."
-msgstr ""
-"Süsteemi {} initramfs sisaldab endiselt eemaldatud sätteid: ehita see seal "
-"uuesti (mkinitcpio -P)."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Paigaldatud NVIDIA draiverit ei saa seadistada: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "Paigaldatud pakette ei õnnestunud lugeda; midagi ei muudetud."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
-"boot loader's settings."
-msgstr ""
-"Kerneli käsurida lülitab NVIDIA modesettingu välja ({}): eemalda see "
-"alglaaduri seadetest."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
-msgstr ""
-"Sisselogimisekraan ei ilmunud ka tarkvaralise renderdusega; seda ei "
-"käivitata uuesti."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
-"without its driver. Repair the driver to install it."
-msgstr ""
-"Töötaval kernelil pole NVIDIA draiveri moodulit, seega töötab NVIDIA kaart "
-"ilma oma draiverita. Paranda draiver, et moodul paigaldada."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
-msgstr ""
-"Videodraiver ei käivitunud, seega joonistatakse ekraan ilma kiirenduseta ja "
-"see võib olla aeglane. Paranda see draiverihalduriga."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Need paketid vajavad NVIDIA draiverit: {packages}. Eemalda need esmalt või "
-"jäta NVIDIA {branch} alles võtmega --nvidia-branch {branch}."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "Selleks on vaja administraatori õigusi."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "NVIDIA draiveri asemel kasutatakse nouveau draiverit: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Video in safe mode"
-msgstr "Video turvarežiimis"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Virtual machine"
-msgstr "Virtuaalmasin"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Kirjutatud: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "boot display"
-msgstr "alglaadimise ekraan"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -623,8 +265,8 @@ msgstr ""
 "eemaldata (teise süsteemi chrooti sees)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "choose which GPU drives a hybrid machine"
-msgstr "vali, milline GPU juhib hübriidmasinat"
+msgid "choose which GPU a hybrid machine uses"
+msgstr "vali, millist GPU-d hübriidmasin kasutab"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "comment out the settings that turn NVIDIA mode setting off (repair)"
@@ -652,61 +294,22 @@ msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "driver=free|nonfree kerneli käsurealt (live-meedium)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "graphics drivers (replaces mhwd)"
-msgstr "graafikadraiverid (asendab mhwd)"
+msgid "graphics drivers and GPU modes"
+msgstr "graafikadraiverid ja GPU režiimid"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "install the drivers this machine needs"
 msgstr "paigalda selle masina jaoks vajalikud draiverid"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
-msgstr "soovitatud NVIDIA draiveri asemel (peab GPU-d juhtima)"
+msgid ""
+"instead of the recommended NVIDIA driver (must be able to drive the GPU)"
+msgstr "soovitatud NVIDIA draiveri asemel (peab suutma GPU-d juhtida)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "name what is wrong with the video this boot (login notice)"
 msgstr ""
 "nimeta, mis on sellel alglaadimisel graafikaga valesti (teade sisselogimisel)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no"
-msgstr "ei"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no display controller"
-msgstr "ekraanikontroller puudub"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no driver"
-msgstr "draiver puudub"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not installed"
-msgstr "pole paigaldatud"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not set"
-msgstr "määramata"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nothing"
-msgstr "mitte midagi"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nouveau did not take the NVIDIA GPU."
-msgstr "nouveau ei võtnud NVIDIA GPU-d üle."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
-"the next boot"
-msgstr ""
-"nouveau juhib selles seansis NVIDIA GPU-d: NVIDIA draiver võtab selle üle "
-"järgmisel alglaadimisel"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "open kernel module"
-msgstr "avatud kernelimoodul"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open source drivers only"
@@ -715,14 +318,6 @@ msgstr "ainult avatud lähtekoodiga draiverid"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "pacmani seadistus, nt live-meediumi võrguühenduseta hoidla"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "pacman could not check what removing the NVIDIA driver breaks."
-msgstr "pacman ei saanud kontrollida, mida NVIDIA draiveri eemaldamine rikub."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "proprietary kernel module"
-msgstr "suletud kernelimoodul"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "recorded GPU mode and hardware"
@@ -753,37 +348,61 @@ msgid "target system (installer)"
 msgstr "sihtsüsteem (paigaldaja)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "integreeritud GPU joonistab ekraani, NVIDIA nõudmisel (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
 msgstr "hoiata kernelitest, millel puudub NVIDIA moodul (pacmani konks)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "yes"
-msgstr "jah"
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA draiver"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Hoidlatest puuduvad NVIDIA draiveri paketid: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} draiver"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"Graafikadraiveri seadistamine nurjus: lõpetamiseks käivita administraatorina "
+"'big-drivers gpu configure'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Setting up the graphics driver…"
+msgstr "Graafikadraiveri seadistamine…"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Hoidlad ei loetlenud draiveri pakette."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 #, python-brace-format
 msgid ""
-"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
-"package, so it is left as it is."
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
 msgstr ""
-"{path} lülitab NVIDIA modesettingu välja real {line}; fail kuulub paketile, "
-"seega jäetakse see nii, nagu on."
+"Hoidlates on {} uuemad versioonid: uuenda kõigepealt süsteem, seejärel "
+"paranda draiver."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Virtual machine guest tools"
+msgstr "Virtuaalmasina külalistööriistad"
+
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Ei saanud lubada: {}"
+msgid "Removed {}"
+msgstr "Eemaldatud: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "Nurjus: {}; see laaditakse järgmisel alglaadimisel"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -792,15 +411,85 @@ msgstr ""
 "{}, ja kerneli käsureal olev module_blacklist= keelab nouveau: sellel "
 "alglaadimisel pole NVIDIA GPU jaoks draiverit"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: lülitumine nouveau peale, NVIDIA avatud lähtekoodiga draiverile"
 
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Ei saanud taastada: {}. Paigalda need uuesti käsuga pacman -S."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Downloading the drivers failed."
+msgstr "Draiverite allalaadimine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "Graphics drivers ready."
+msgstr "Graafikadraiverid on valmis."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Draiverite paigaldamine nurjus (Pamaci väljumiskood {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Installing the drivers failed."
+msgstr "Draiverite paigaldamine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Reading the offline repository failed."
+msgstr "Võrguühenduseta hoidla lugemine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "NVIDIA draiveri eemaldamine nurjus (Pamaci väljumiskood {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "NVIDIA draiveri eemaldamine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Paigaldatud NVIDIA draiveri eemaldamine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Asendamine: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Eelmise NVIDIA draiveri taastamine pakettide vahemälust"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"NVIDIA draiver nurjus selles live-seansis: paigaldatakse avatud lähtekoodiga "
+"draiverid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"NVIDIA suletud draiver on paigaldatud: eemalda see esmalt käsuga 'big-"
+"drivers gpu remove'."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "NVIDIA suletud draiver pole paigaldatud"
+
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in /etc/lightdm/"
+"instead of this mode's script: move that line into a file in /etc/lightdm/"
 "lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf määrab valiku display-setup-script, mille LightDM "
@@ -820,21 +509,186 @@ msgstr ""
 "ekraani juhtima integreeritud GPU"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs tuleb uuesti ehitada (mkinitcpio -P)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "tundmatu GPU režiim: {mode} (kasuta {modes})"
 
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "selles arvutis pole NVIDIA GPU-d"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr ""
+"kernelitele {kernels} pole paketti {module}: see ehitatakse paketiga {dkms}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: toetatud NVIDIA draiverit pole, jääb nouveau"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "GPU status"
+msgstr "GPU olek"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Graphics"
+msgstr "Graafika"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Hybrid"
+msgstr "Hübriid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Paigalda"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Kernelid"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Mode"
+msgstr "Režiim"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "NVIDIA juhib ekraani (Xorgi seansid)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA välja lülitatud"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Not in the repositories"
+msgstr "Pole hoidlates"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "NVIDIA draiveri asemel kasutatakse nouveau draiverit: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Virtual machine"
+msgstr "Virtuaalmasin"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no"
+msgstr "ei"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no display controller"
+msgstr "ekraanikontroller puudub"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no driver"
+msgstr "draiver puudub"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+msgid "none"
+msgstr "puudub"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not installed"
+msgstr "pole paigaldatud"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not set"
+msgstr "määramata"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "nothing"
+msgstr "mitte midagi"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "open kernel module"
+msgstr "avatud kernelimoodul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "primary GPU"
+msgstr "peamine GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "proprietary kernel module"
+msgstr "suletud kernelimoodul"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "integreeritud GPU juhib ekraani, NVIDIA nõudmisel (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "yes"
+msgstr "jah"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Ühel kernelil pole veel NVIDIA draiveri moodulit; see käivituks ilma NVIDIA "
+"draiverita."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "GPU režiim: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Paigalda see käsuga: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Selles arvutis pole NVIDIA GPU-d: pole midagi seadistada."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Paigaldatud NVIDIA draiverit ei saa seadistada: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau juhib selles seansis NVIDIA GPU-d: NVIDIA draiver võtab selle üle "
+"järgmisel alglaadimisel"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Ei saanud lubada: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} failed; the driver loads on the next boot"
+msgstr "Nurjus: {}; draiver laaditakse järgmisel alglaadimisel"
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+msgid "Rebuilding the initramfs failed."
+msgstr "Initramfs'i uuesti ehitamine nurjus."
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+#, python-brace-format
+msgid ""
+"The initramfs of {} still holds the old settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"Süsteemi {} initramfs sisaldab endiselt vanu seadeid: ehita see seal uuesti "
+"(mkinitcpio -P)."
+
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
 msgstr "'rmc' eiratakse: töötavat kernelit ei eemaldata kunagi."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Vaja on administraatori õigusi; küsitakse parooli..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install a kernel"
@@ -881,7 +735,7 @@ msgstr "KERNEL"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernel"
-msgstr "Tuum"
+msgstr "Kernel"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Kernels that left the repositories"
@@ -893,11 +747,11 @@ msgstr "Legend"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Otsimine hoidlatest: {}..."
+msgid "Looking for {} in the repositories…"
+msgstr "Otsimine hoidlatest: {}…"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 msgid "No kernels found."
 msgstr "Kerneleid ei leitud."
 
@@ -918,14 +772,6 @@ msgstr "Midagi ei muudetud."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Paketid:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid ""
-"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
-"for the password itself."
-msgstr ""
-"Pamac töötab teie enda kasutajana: käivitage see ilma sudo või pkexec'ita ja "
-"Pamac küsib parooli ise."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -966,28 +812,12 @@ msgid "See the kernels you can install with: "
 msgstr "Paigaldatavaid kerneleid näed käsuga: "
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Kinnitamiseks pole terminali: lisa --yes."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "They receive no updates; remove them with:"
 msgstr "Need ei saa uuendusi; eemalda need käsuga:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Selleks on vaja administraatori õigusi: käivita sudo või pkexec abil."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Version"
 msgstr "Versioon"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[Y/n]"
-msgstr "[J/e]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[y/N]"
-msgstr "[j/E]"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "available"
@@ -1048,7 +878,7 @@ msgstr "ainult paigaldatud kernelid"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "real-time"
-msgstr "reaalajas"
+msgstr "reaalajaline"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "remove a kernel and its modules, through Pamac"
@@ -1057,12 +887,6 @@ msgstr "eemalda kernel ja selle moodulid Pamaci kaudu"
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "running"
 msgstr "töötab"
-
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "y"
-msgstr "j"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1081,8 +905,17 @@ msgstr "Juba paigaldatud koos kõigi moodulitega: {}."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "Pole seadistatud hoidlates olev kernel: {}."
+msgid "{} is not a kernel you can install from the repositories."
+msgstr "{} ei ole kernel, mida saab hoidlatest paigaldada."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} ei ole kernel: see ainult paigaldab uusima. 'big-drivers kernel list' "
+"näitab kerneleid, mida saad eemaldada."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1096,6 +929,15 @@ msgstr "Ainus paigaldatud kernel on {}."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
+msgid ""
+"{} is the running kernel and receives no updates: install another one and "
+"restart the computer."
+msgstr ""
+"{} on praegu töötav kernel ega saa värskendusi: paigalda mõni teine ja "
+"taaskäivita arvuti."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
 msgid "{} removed."
 msgstr "Eemaldatud: {}."
 
@@ -1104,12 +946,12 @@ msgstr "Eemaldatud: {}."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "Paigaldatud ilma paketita: {}; eemalda selle failid käsitsi."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr "Kernelite loend on puudulik: paketihoidlaid ei õnnestunud lugeda."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -1117,7 +959,7 @@ msgstr ""
 "Selle versiooni linux-big moodulid on alles avaldamisel. Proovi mõne minuti "
 "pärast uuesti."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
@@ -1126,7 +968,7 @@ msgstr ""
 "Hoidlatest puudub: {}. Ilma nende draiveriteta, mida sinu praegune kernel "
 "kasutab, ei pruugi ekraan või Wi-Fi töötada."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -1136,23 +978,23 @@ msgid ""
 "Without them linux-big would start without these drivers (for example "
 "without the NVIDIA driver), so it is not offered for now."
 msgstr ""
-"Sinu praegune tuum kasutab draivermooduleid, mis pole veel linux-bigi jaoks "
-"saadaval:\n"
+"Sinu praegune kernel kasutab draiverimooduleid, mis pole veel linux-bigi "
+"jaoks saadaval:\n"
 "{}\n"
 "\n"
 "Ilma nendeta käivituks linux-big ilma nende draiveriteta (näiteks ilma "
 "NVIDIA draiverita), seetõttu ei pakuta seda praegu."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid "pacman reported:"
 msgstr "pacman teatas:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} ei ole saadaval seadistatud hoidlates."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -1160,7 +1002,7 @@ msgid ""
 msgstr ""
 "Töötav kernel on {}. Selle eemaldamiseks käivita arvuti teise kerneliga."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
@@ -1179,9 +1021,9 @@ msgid "Package"
 msgstr "Pakett"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Pamac shows what they replace and asks before changing anything."
+msgid "Pamac shows the packages it replaces and asks before changing anything."
 msgstr ""
-"Pamac näitab, mida need asendavad, ja küsib enne muudatuste tegemist "
+"Pamac näitab asendatavaid pakette ja küsib enne muudatuste tegemist "
 "kinnitust."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
@@ -1212,6 +1054,11 @@ msgid ""
 msgstr ""
 "Vahetab Mesa graafikapinu variantide vahel. Pamac paigaldab variandi paketid "
 "ja näitab enne muudatuste tegemist, mida need asendavad."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "Ümber lülitatud: {}."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1248,13 +1095,219 @@ msgstr "variandid, kasutusel olev märgitud"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} driver applied successfully!"
-msgstr "Draiver {} rakendati edukalt!"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
 msgstr "{} ei ole pärast vahetust kasutusel olev Mesa."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} ei toeta seda GPU-d (ühilduvad: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "Faili {path} rida {line} välja kommenteeritud"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Eelmine fail säilitati nimega {}"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA modesetting lülitub sisse järgmisel alglaadimisel."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Ükski administraatori seade ei lülita NVIDIA modesettingut välja."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Kerneli käsurida lülitab NVIDIA modesettingu välja ({}): eemalda see "
+"alglaaduri seadetest."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path} lülitab NVIDIA modesettingu välja real {line}; fail kuulub paketile, "
+"seega jäetakse see nii, nagu on."
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The installed packages could not be read: {}"
+msgstr "Paigaldatud pakette ei õnnestunud lugeda: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The package repositories could not be read: {}"
+msgstr "Paketihoidlaid ei õnnestunud lugeda: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr "Pamac paigaldas või eemaldas pakette, kuid hilisem samm nurjus."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "Command: {}"
+msgstr "Käsk: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Jätka Pamaci aknas: see näitab, mis muutub, ja küsib enne muudatuste "
+"tegemist kinnitust."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac did not apply the changes: they were canceled in its window or failed "
+"there."
+msgstr ""
+"Pamac ei rakendanud muudatusi: need tühistati Pamaci aknas või need nurjusid "
+"seal."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac paigaldas või eemaldas pakette, kuid hilisem samm nurjus: milline, "
+"seda näitas Pamaci aken. Paigaldatu ei pruugi töötada."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "pamac-installer lõpetas väljumiskoodiga {}."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "pamac-installerit ei leitud: paigalda pakett pamac-gtk."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "Administrator rights are needed; asking for the password…"
+msgstr "Vaja on administraatori õigusi; küsitakse parooli…"
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac töötab sinu enda kasutajana: käivita see ilma sudo või pkexec'ita ja "
+"Pamac küsib parooli ise."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Selleks on vaja administraatori õigusi: käivita sudo või pkexec abil."
+
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "The command failed (exit code {})."
+msgstr "Käsk nurjus (väljumiskood {})."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Kinnitamiseks pole terminali: lisa --yes."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[Y/n]"
+msgstr "[J/e]"
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[y/N]"
+msgstr "[j/E]"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "y"
+msgstr "j"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"Üks seade lülitab NVIDIA draiveri modesettingu välja, seega kuvatakse pilt "
+"ilma kiirenduseta, eraldusvõimega, millega arvuti käivitub. Parandamine "
+"tühistab selle seade."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, as happens after a "
+"broken update. Repair the driver to install them again."
+msgstr ""
+"NVIDIA draiveri GPU püsivara faile on puudu, nagu juhtub pärast vigast "
+"uuendust. Paranda draiver, et need uuesti paigaldada."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA draiver ei käivitunud"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver without display control"
+msgstr "NVIDIA draiver ilma ekraani juhtimiseta"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "No graphics driver"
+msgstr "Graafikadraiver puudub"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"No graphics driver is loaded: the screen uses the computer's basic video, "
+"with a fixed resolution and no acceleration. Use the Driver Manager to "
+"install one."
+msgstr ""
+"Ühtegi graafikadraiverit pole laaditud: ekraan kasutab arvuti lihtsat "
+"graafikat fikseeritud eraldusvõimega ja kiirenduseta. Paigalda draiver "
+"Draiverihalduriga."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA draiver ei käivitunud sellel alglaadimisel. Parandamine paigaldab "
+"uuesti draiveri, mida see kaart vajab; taaskäivitus näitab, kas see käivitub."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, as "
+"happens after an interrupted update. Repair the driver to install matching "
+"ones."
+msgstr ""
+"NVIDIA draiveri moodul ja selle teegid on erinevate versioonidega, nagu "
+"juhtub pärast katkestatud uuendust. Paranda draiver, et paigaldada sobivad "
+"versioonid."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The graphics driver did not start, so the screen is drawn without "
+"acceleration and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Graafikadraiver ei käivitunud, seega kuvatakse pilt ilma kiirenduseta ja see "
+"võib olla aeglane. Paranda see Draiverihalduriga."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Töötaval kernelil pole NVIDIA draiveri moodulit, seega töötab NVIDIA kaart "
+"ilma oma draiverita. Paranda draiver, et moodul paigaldada."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "Video in safe mode"
+msgstr "Graafika turvarežiimis"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Driver Manager"
@@ -1266,116 +1319,16 @@ msgstr "NVIDIA draiver pole kasutusel"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The NVIDIA driver could not take over the video card, so this session uses "
-"the open source driver, and installing the system will use it too."
+"The NVIDIA driver could not take over the graphics card, so this session "
+"uses the open source driver, and installing the system will use it too."
 msgstr ""
 "NVIDIA draiver ei suutnud graafikakaarti üle võtta, seega kasutab see seanss "
 "avatud lähtekoodiga draiverit ja süsteemi paigaldamine kasutab samuti seda."
 
-#~ msgid "Open the Driver Manager"
-#~ msgstr "Ava draiverihaldur"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Graafikadraiverite ja riistvara seadistuste häälestamine"
 
-#~ msgid "Safe graphics"
-#~ msgstr "Turvaline graafika"
-
-#, python-brace-format
-#~ msgid "✅ {} driver applied successfully!"
-#~ msgstr "✅ Draiver {} rakendati edukalt!"
-
-#~ msgid ""
-#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
-#~ "asks for the password itself."
-#~ msgstr ""
-#~ "install ja remove käivitatakse teie enda kasutajana, ilma sudo või "
-#~ "pkexec'ita: Pamac küsib parooli ise."
-
-#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
-#~ msgstr "lülitu nouveau peale pärast kuvahalduri tõrget (OnFailure)"
-
-#~ msgid "fall back to nouveau when no login screen appears (service)"
-#~ msgstr "lülitu nouveau peale, kui sisselogimisekraani ei ilmu (teenus)"
-
-#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
-#~ msgstr "vaheta Mesa variantide vahel (stable, tkg, amber)"
-
-#~ msgid "Authentication is required to install or remove drivers"
-#~ msgstr "Draiverite paigaldamiseks või eemaldamiseks on vajalik autentimine"
-
-#~ msgid "Install or remove drivers, kernels and Mesa"
-#~ msgstr "Draiverite, kernelite ja Mesa paigaldamine või eemaldamine"
-
-#~ msgid "remove the NVIDIA proprietary driver"
-#~ msgstr "eemalda NVIDIA suletud draiver"
-
-#~ msgid "NVIDIA proprietary driver removed."
-#~ msgstr "NVIDIA suletud draiver on eemaldatud."
-
-#~ msgid "install a kernel with its headers and modules"
-#~ msgstr "paigalda kernel koos päiste ja moodulitega"
-
-#~ msgid "remove a kernel and its modules"
-#~ msgstr "eemalda kernel ja selle moodulid"
-
-#~ msgid "do not ask for confirmation"
-#~ msgstr "ära küsi kinnitust"
-
-#, python-brace-format
-#~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "Paigaldamine nurjus: {name} (pacmani väljumiskood {code})."
-
-#, python-brace-format
-#~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "Eemaldamine nurjus: {name} (pacmani väljumiskood {code})."
-
-#~ msgid ""
-#~ "Switch the Mesa graphics stack between its variants. The old variant is "
-#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr ""
-#~ "Vahetab Mesa graafikapinu variantide vahel. Vana variant asendatakse ühes "
-#~ "tehingus: midagi, mis sõltub Mesast, ei eemaldata."
-
-#~ msgid "show what switching would do"
-#~ msgstr "näita, mida vahetamine teeks"
-
-#~ msgid "switch to a variant"
-#~ msgstr "vaheta variandile"
-
-#~ msgid "Replaced"
-#~ msgstr "Asendatud"
-
-#~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "Eemaldatud enne, taastatakse kui vahetus ebaõnnestub"
-
-#~ msgid "Downloading the packages failed. Nothing was changed."
-#~ msgstr "Pakettide allalaadimine ebaõnnestus. Midagi ei muudetud."
-
-#~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "Vanade pakettide eemaldamine ebaõnnestus. Midagi ei muudetud."
-
-#, python-brace-format
-#~ msgid "Installing {} failed."
-#~ msgstr "{} paigaldamine ebaõnnestus."
-
-#~ msgid "Putting back the packages removed for the switch"
-#~ msgstr "Vahetuse jaoks eemaldatud pakettide taastamine"
-
-#, python-brace-format
-#~ msgid "{} is not in the configured repositories."
-#~ msgstr "{} ei ole seadistatud hoidlates."
-
-#~ msgid "No packages available to install."
-#~ msgstr "Paigaldatavaid pakette pole."
-
-#, python-brace-format
-#~ msgid "{package} is needed by {users}, which would stop working."
-#~ msgstr "{package} on vajalik paketile {users}, mis lakkaks töötamast."
-
-#, python-brace-format
-#~ msgid "Installing {} driver"
-#~ msgstr "Draiveri {} paigaldamine"
-
-#~ msgid "overwrite conflicting files (Mesa variant switch)"
-#~ msgstr "kirjuta konfliktsed failid üle (Mesa variandi vahetus)"
-
-#~ msgid "also remove packages that depend on them"
-#~ msgstr "eemalda ka paketid, mis neist sõltuvad"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Graafikadraiverite häälestamiseks on vaja autentimist"

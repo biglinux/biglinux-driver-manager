@@ -1,34 +1,24 @@
-# Turkish translations for big-driver-manager-cli package.
-# Copyright (C) 2026 THE big-driver-manager-cli'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the big-driver-manager-cli package.
-# Automatically generated, 2026.
-#
+# Turkish translations for big-driver-manager-cli.
+# This file is distributed under the same license as the package.
 msgid ""
 msgstr ""
 "Project-Id-Version: big-driver-manager-cli\n"
-"Report-Msgid-Bugs-To: https://github.com/biglinux/big-driver-manager-cli\n"
-"POT-Creation-Date: 2026-12-23 23:50-0300\n"
-"PO-Revision-Date: 2026-10-20 00:31-0300\n"
-"Last-Translator: AI-assisted translation\n"
-"Language-Team: none\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/biglinux-driver-manager/"
+"issues\n"
+"POT-Creation-Date: 2026-12-31 19:59-0300\n"
+"PO-Revision-Date: 2026-12-29 18:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Turkish\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
 #: locale/extra_msgids.py
 #, python-format
 msgid "%(prog)s: error: %(message)s\n"
 msgstr "%(prog)s: hata: %(message)s\n"
-
-#: locale/extra_msgids.py
-msgid "Authentication is required to set up graphics drivers"
-msgstr "Grafik sürücülerini ayarlamak için kimlik doğrulaması gerekiyor"
-
-#: locale/extra_msgids.py
-msgid "Set up graphics drivers and hardware configurations"
-msgstr "Grafik sürücülerini ve donanım yapılandırmalarını ayarla"
 
 #: locale/extra_msgids.py
 #, python-format
@@ -132,10 +122,6 @@ msgid "graphics cards and their drivers"
 msgstr "ekran kartları ve sürücüleri"
 
 #: usr/bin/big-driver-manager-cli
-msgid "install or remove an mhwd configuration"
-msgstr "bir mhwd yapılandırması yükle veya kaldır"
-
-#: usr/bin/big-driver-manager-cli
 msgid "install packages from the repositories"
 msgstr "paketleri depolardan yükle"
 
@@ -150,10 +136,6 @@ msgstr "zaten yüklü paketleri yeniden yükle"
 #: usr/bin/big-driver-manager-cli
 msgid "remove packages"
 msgstr "paketleri kaldır"
-
-#: usr/bin/big-driver-manager-cli
-msgid "replace a conflicting configuration"
-msgstr "çakışan bir yapılandırmayı değiştir"
 
 #: usr/bin/big-driver-manager-cli
 msgid "show the version and exit"
@@ -171,70 +153,74 @@ msgstr "bu makinenin ihtiyaç duyduğu sürücüler"
 msgid "which GPU draws the screen"
 msgstr "ekranı hangi GPU çiziyor"
 
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
-msgstr "NVIDIA {branch} bu GPU'yu desteklemiyor (uyumlu: {compatible})"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid ""
-"NVIDIA {} has no Wayland support and no X11 session is installed: keeping "
-"nouveau"
-msgstr ""
-"NVIDIA {} Wayland'i desteklemiyor ve kurulu bir X11 oturumu yok: nouveau "
-"korunuyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "NVIDIA {} has no Wayland support: use an X11 session"
-msgstr "NVIDIA {} Wayland'i desteklemiyor: X11 oturumu kullanın"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-msgid "no NVIDIA GPU in this machine"
-msgstr "bu bilgisayarda NVIDIA GPU yok"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "no {module} package for {kernels}: building it with {dkms}"
-msgstr "{kernels} için {module} paketi yok: {dkms} ile derleniyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "none"
-msgstr "hiçbiri"
-
-#: usr/share/big-driver-manager-cli/core/gpu.py
-#, python-brace-format
-msgid "{}: no supported NVIDIA driver, keeping nouveau"
-msgstr "{}: desteklenen NVIDIA sürücüsü yok, nouveau korunuyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/display_guard.py
 msgid ""
 "A file SDDM reads after the software settings sets GreeterEnvironment; "
 "SDDM's login screen keeps the hardware driver."
 msgstr ""
-"SDDM'nin yazılım ayarlarından sonra okuduğu bir dosya GreeterEnvironment "
-"değerini ayarlıyor; SDDM giriş ekranı donanım sürücüsünü kullanmaya devam "
-"ediyor."
+"SDDM'nin yazılımsal işleme ayarlarından sonra okuduğu bir dosya "
+"GreeterEnvironment değerini ayarlıyor; SDDM oturum açma ekranı donanım "
+"sürücüsünü kullanmaya devam ediyor."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
-"driver."
-msgstr ""
-"Bir çekirdeğin henüz NVIDIA sürücü modülü yok; NVIDIA sürücüsü olmadan "
-"başlayacaktır."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; not restarting into the same state."
+msgstr "initramfs yeniden oluşturulamadı; aynı duruma yeniden başlatılmıyor."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
-"without acceleration, at the resolution the computer starts with. Repairing "
-"undoes that setting."
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
 msgstr ""
-"Bir ayar NVIDIA sürücüsünün mode setting özelliğini kapatıyor, bu yüzden "
-"ekran hızlandırma olmadan, bilgisayarın başladığı çözünürlükte çiziliyor. "
-"Onarım bu ayarı geri alır."
+"initramfs yeniden oluşturulamadı; bir sonraki açılışta NVIDIA yeniden "
+"yüklenebilir."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting once to start with nouveau"
+msgstr "nouveau ile başlamak için bir kez yeniden başlatılıyor"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid "Restarting the login screen with software rendering"
+msgstr "Oturum açma ekranı yazılımsal işlemeyle yeniden başlatılıyor"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA driver still loads after it was blocked; not restarting again. "
+"Rebuild the initramfs (mkinitcpio -P) or remove the driver from a text "
+"console."
+msgstr ""
+"NVIDIA sürücüsü engellendiği hâlde yüklenmeye devam ediyor; tekrar yeniden "
+"başlatılmıyor. initramfs dosyasını yeniden oluşturun (mkinitcpio -P) veya "
+"sürücüyü bir metin konsolundan kaldırın."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
+"without proprietary drivers."
+msgstr ""
+"NVIDIA modülleri bellekten kaldırılamadı; yeniden başlatın ve tescilli "
+"sürücü içermeyen açılış girdisini seçin."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The display manager failed long after boot, not while the driver started"
+msgstr ""
+"Ekran yöneticisi sürücü başlarken değil, açılıştan çok sonra başarısız oldu"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+msgid ""
+"The login screen did not come up in software rendering either; not "
+"restarting it again."
+msgstr ""
+"Oturum açma ekranı yazılımsal işlemeyle de açılmadı; yeniden başlatılmayacak."
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Wrote {}"
+msgstr "Yazıldı: {}"
+
+#: usr/share/big-driver-manager-cli/core/display_guard.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "nouveau did not take the NVIDIA GPU."
+msgstr "nouveau NVIDIA GPU'yu devralmadı."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
@@ -243,61 +229,8 @@ msgid "ACTION"
 msgstr "EYLEM"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Commented out line {line} of {path}"
-msgstr "{path} dosyasının {line}. satırı yorum satırı yapıldı"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Could not put back: {}. Install them again with pacman -S."
-msgstr "Geri konamadı: {}. pacman -S ile yeniden kurun."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Downloading the drivers failed."
-msgstr "Sürücüler indirilemedi."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"Files of the NVIDIA driver's GPU firmware are missing, which a broken update "
-"leaves behind. Repair the driver to install them again."
-msgstr ""
-"NVIDIA sürücüsünün GPU firmware dosyaları eksik; bu, bozuk bir güncellemeden "
-"geriye kalır. Dosyaları yeniden yüklemek için sürücüyü onarın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "GPU mode: {}"
-msgstr "GPU modu: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "GPU status"
-msgstr "GPU durumu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics"
-msgstr "Grafik"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Graphics drivers ready."
-msgstr "Grafik sürücüleri hazır."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Hybrid"
-msgstr "Hibrit"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "Inside a chroot: the graphics settings stay as they are."
 msgstr "chroot içinde: grafik ayarları olduğu gibi kalır."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Install"
-msgstr "Yükle"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Install it with: {}"
-msgstr "Şununla yükleyin: {}"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -312,304 +245,14 @@ msgstr ""
 "sürücüleri pacman yükler."
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Installing the drivers failed (Pamac exit code {})."
-msgstr "Sürücüler yüklenemedi (Pamac çıkış kodu {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Installing the drivers failed."
-msgstr "Sürücüler yüklenemedi."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "JSON output"
 msgstr "JSON çıktısı"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Kept the previous file as {}"
-msgstr "Önceki dosya {} olarak saklandı"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Kernels"
-msgstr "Çekirdekler"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Mode"
-msgstr "Mod"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA GPU"
-msgstr "NVIDIA GPU"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA draws the screen (Xorg sessions)"
-msgstr "ekranı NVIDIA çiziyor (Xorg oturumları)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver"
-msgstr "NVIDIA sürücüsü"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver did not start"
-msgstr "NVIDIA sürücüsü başlamadı"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "NVIDIA driver packages missing from the repositories: {}"
-msgstr "Depolarda bulunmayan NVIDIA sürücü paketleri: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA driver without display control"
-msgstr "Ekran denetimi olmayan NVIDIA sürücüsü"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA mode setting turns on at the next boot."
-msgstr "NVIDIA mode setting özelliği bir sonraki açılışta açılır."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"NVIDIA still loads although the fallback blocks it; not restarting again. "
-"Rebuild the initramfs (mkinitcpio -P) or remove the NVIDIA driver from a "
-"text console."
-msgstr ""
-"Yedek mekanizma engellemesine rağmen NVIDIA hâlâ yükleniyor; tekrar yeniden "
-"başlatılmıyor. initramfs dosyasını yeniden oluşturun (mkinitcpio -P) veya "
-"NVIDIA sürücüsünü bir metin konsolundan kaldırın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "NVIDIA turned off"
-msgstr "NVIDIA kapalı"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA GPU in this computer: nothing to set up."
-msgstr "Bu bilgisayarda NVIDIA GPU yok: yapılandırılacak bir şey yok."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No NVIDIA proprietary driver installed: its settings are removed."
-msgstr "Yüklü NVIDIA tescilli sürücüsü yok: ayarları kaldırıldı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No administrator setting turns NVIDIA mode setting off."
-msgstr "Hiçbir yönetici ayarı NVIDIA mode setting özelliğini kapatmıyor."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "No video driver"
-msgstr "Ekran kartı sürücüsü yok"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"No video driver is loaded: the screen uses the computer's basic video, with "
-"a fixed resolution and no acceleration. Use the Driver Manager to install "
-"one."
-msgstr ""
-"Yüklü bir ekran kartı sürücüsü yok: ekran, bilgisayarın temel görüntüsünü "
-"sabit çözünürlükte ve hızlandırmasız kullanıyor. Bir sürücü kurmak için "
-"Sürücü Yöneticisi'ni kullanın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Not in the repositories"
-msgstr "Depolarda yok"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Reading the offline repository failed."
-msgstr "Çevrimdışı depo okunamadı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed."
-msgstr "initramfs yeniden oluşturulamadı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; not restarting into the same state."
-msgstr "initramfs yeniden oluşturulamadı; aynı duruma yeniden başlatılmıyor."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Rebuilding the initramfs failed; the next boot may load NVIDIA again."
-msgstr ""
-"initramfs yeniden oluşturulamadı; bir sonraki açılışta NVIDIA yeniden "
-"yüklenebilir."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {}"
-msgstr "Kaldırıldı: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removed {} (nouveau fallback)"
-msgstr "Kaldırıldı: {} (nouveau yedeği)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
-msgstr "NVIDIA sürücüsü kaldırılamadı (Pamac çıkış kodu {})."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the NVIDIA driver failed."
-msgstr "NVIDIA sürücüsü kaldırılamadı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Removing the installed NVIDIA driver failed."
-msgstr "Yüklü NVIDIA sürücüsü kaldırılamadı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Replacing: {}"
-msgstr "Değiştiriliyor: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting once to start with nouveau"
-msgstr "nouveau ile başlamak için bir kez yeniden başlatılıyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restarting the login screen with software rendering"
-msgstr "Oturum açma ekranı yazılımsal işlemeyle yeniden başlatılıyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Restoring the previous NVIDIA driver from the package cache"
-msgstr "Önceki NVIDIA sürücüsü paket önbelleğinden geri yükleniyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver did not start on this boot. Repairing installs the driver "
-"this card needs again; a restart shows whether it starts."
-msgstr ""
-"NVIDIA sürücüsü bu açılışta başlamadı. Onarım, bu kartın ihtiyaç duyduğu "
-"sürücüyü yeniden yükler; yeniden başlatınca başlayıp başlamadığı görülür."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver failed in this live session: installing the open source "
-"drivers"
-msgstr ""
-"NVIDIA sürücüsü bu canlı oturumda başarısız oldu: açık kaynak sürücüler "
-"yükleniyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA driver module and its libraries are different versions, which an "
-"interrupted update leaves behind. Repair the driver to install matching ones."
-msgstr ""
-"NVIDIA sürücü modülü ile kütüphaneleri farklı sürümlerde; bu, yarıda kalan "
-"bir güncellemeden geriye kalır. Eşleşen sürümleri yüklemek için sürücüyü "
-"onarın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA modules could not be unloaded; restart and choose the boot entry "
-"without proprietary drivers."
-msgstr ""
-"NVIDIA modülleri kaldırılamadı; yeniden başlatın ve tescilli sürücüler "
-"olmadan açılış girdisini seçin."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The NVIDIA proprietary driver is installed: remove it first with 'big-"
-"drivers gpu remove'."
-msgstr ""
-"NVIDIA tescilli sürücüsü yüklü: önce 'big-drivers gpu remove' ile kaldırın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The NVIDIA proprietary driver is not installed"
-msgstr "NVIDIA tescilli sürücüsü yüklü değil"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The display manager failed long after boot, not while the driver started"
-msgstr ""
-"Ekran yöneticisi sürücü başlarken değil, açılıştan çok sonra başarısız oldu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The initramfs is not rebuilt here"
-msgstr "initramfs burada yeniden oluşturulmuyor"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The initramfs of {} still holds the removed settings: rebuild it there "
-"(mkinitcpio -P)."
-msgstr ""
-"{} sisteminin initramfs dosyası kaldırılan ayarları hâlâ içeriyor: onu orada "
-"yeniden oluşturun (mkinitcpio -P)."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "The installed NVIDIA driver cannot be set up: {}"
-msgstr "Yüklü NVIDIA sürücüsü yapılandırılamıyor: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "The installed packages could not be read; nothing was changed."
-msgstr "Yüklü paketler okunamadı; hiçbir şey değiştirilmedi."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
-"boot loader's settings."
-msgstr ""
-"Çekirdek komut satırı NVIDIA mode setting özelliğini kapatıyor ({}): bunu "
-"önyükleyici ayarlarından kaldırın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The login screen did not come up in software rendering either; not "
-"restarting it again."
-msgstr ""
-"Oturum açma ekranı yazılımsal işlemeyle de açılmadı; yeniden başlatılmayacak."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
-"without its driver. Repair the driver to install it."
-msgstr ""
-"Çalışan çekirdekte NVIDIA sürücü modülü yok, bu yüzden NVIDIA kartı sürücüsü "
-"olmadan çalışıyor. Yüklemek için sürücüyü onarın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"The video driver did not start, so the screen is drawn without acceleration "
-"and may be slow. Use the Driver Manager to fix it."
-msgstr ""
-"Ekran kartı sürücüsü başlamadı, bu yüzden ekran hızlandırma olmadan "
-"çiziliyor ve yavaş olabilir. Düzeltmek için Sürücü Yöneticisi'ni kullanın."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid ""
-"These packages need the NVIDIA driver: {packages}. Remove them first, or "
-"keep NVIDIA {branch} with --nvidia-branch {branch}."
-msgstr ""
-"Bu paketler NVIDIA sürücüsüne ihtiyaç duyuyor: {packages}. Önce onları "
-"kaldırın veya --nvidia-branch {branch} ile NVIDIA {branch} sürücüsünü "
-"koruyun."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "This needs administrator rights."
 msgstr "Bu işlem yönetici hakları gerektirir."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Using nouveau instead of the NVIDIA driver: {}"
-msgstr "NVIDIA sürücüsü yerine nouveau kullanılıyor: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Video in safe mode"
-msgstr "Görüntü güvenli kipte"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "Virtual machine"
-msgstr "Sanal makine"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "Wrote {}"
-msgstr "Yazıldı: {}"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "boot display"
-msgstr "açılış ekranı"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
@@ -620,7 +263,7 @@ msgstr ""
 "veya kaldırılmaz (başka bir sistemin chroot ortamında)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "choose which GPU drives a hybrid machine"
+msgid "choose which GPU a hybrid machine uses"
 msgstr "hibrit bir makinede hangi GPU'nun kullanılacağını seç"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
@@ -633,74 +276,36 @@ msgid ""
 "draw the login screen in software, or with nouveau, after the display "
 "manager failed (OnFailure)"
 msgstr ""
-"ekran yöneticisi başarısız olduktan sonra giriş ekranını yazılımla veya "
-"nouveau ile çiz (OnFailure)"
+"ekran yöneticisi başarısız olduktan sonra oturum açma ekranını yazılımla "
+"veya nouveau ile çiz (OnFailure)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid ""
 "draw the login screen in software, or with nouveau, when none appears "
 "(service)"
-msgstr "giriş ekranı görünmezse onu yazılımla veya nouveau ile çiz (servis)"
+msgstr ""
+"oturum açma ekranı görünmezse onu yazılımla veya nouveau ile çiz (servis)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "driver=free|nonfree from the kernel command line (live media)"
 msgstr "çekirdek komut satırından driver=free|nonfree (canlı ortam)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "graphics drivers (replaces mhwd)"
-msgstr "grafik sürücüleri (mhwd yerine)"
+msgid "graphics drivers and GPU modes"
+msgstr "grafik sürücüleri ve GPU modları"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "install the drivers this machine needs"
 msgstr "bu makinenin ihtiyaç duyduğu sürücüleri yükle"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "instead of the recommended NVIDIA driver (must drive the GPU)"
+msgid ""
+"instead of the recommended NVIDIA driver (must be able to drive the GPU)"
 msgstr "önerilen NVIDIA sürücüsü yerine (GPU'yu desteklemelidir)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "name what is wrong with the video this boot (login notice)"
 msgstr "bu açılışta görüntüyle ilgili sorunu belirt (oturum açma bildirimi)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no"
-msgstr "hayır"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no display controller"
-msgstr "ekran denetleyicisi yok"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "no driver"
-msgstr "sürücü yok"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not installed"
-msgstr "yüklü değil"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "not set"
-msgstr "ayarlanmadı"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nothing"
-msgstr "hiçbir şey"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "nouveau did not take the NVIDIA GPU."
-msgstr "nouveau NVIDIA GPU'yu devralmadı."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid ""
-"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
-"the next boot"
-msgstr ""
-"nouveau bu oturumda NVIDIA GPU'yu yönetiyor: NVIDIA sürücüsü bir sonraki "
-"açılışta onu devralır"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "open kernel module"
-msgstr "açık çekirdek modülü"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "open source drivers only"
@@ -709,14 +314,6 @@ msgstr "yalnızca açık kaynak sürücüler"
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "pacman configuration, e.g. the live medium's offline repository"
 msgstr "pacman yapılandırması, ör. canlı ortamın çevrimdışı deposu"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "pacman could not check what removing the NVIDIA driver breaks."
-msgstr "pacman, NVIDIA sürücüsünü kaldırmanın neyi bozacağını denetleyemedi."
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "proprietary kernel module"
-msgstr "tescilli çekirdek modülü"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "recorded GPU mode and hardware"
@@ -747,37 +344,61 @@ msgid "target system (installer)"
 msgstr "hedef sistem (yükleyici)"
 
 #: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
-msgstr "ekranı tümleşik GPU çiziyor, NVIDIA isteğe bağlı (prime-run)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
 msgid "warn about kernels without their NVIDIA module (pacman hook)"
 msgstr "NVIDIA modülü olmayan çekirdekler hakkında uyar (pacman kancası)"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-msgid "yes"
-msgstr "evet"
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA driver"
+msgstr "NVIDIA sürücüsü"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "NVIDIA driver packages missing from the repositories: {}"
+msgstr "Depolarda bulunmayan NVIDIA sürücü paketleri: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+#, python-brace-format
+msgid "NVIDIA {} driver"
+msgstr "NVIDIA {} sürücüsü"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid ""
+"Setting up the graphics driver failed: run 'big-drivers gpu configure' as "
+"administrator to finish."
+msgstr ""
+"Grafik sürücüsü yapılandırılamadı: tamamlamak için 'big-drivers gpu "
+"configure' komutunu yönetici olarak çalıştırın."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Setting up the graphics driver…"
+msgstr "Grafik sürücüsü yapılandırılıyor…"
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "The repositories did not list the driver's packages."
+msgstr "Depolar sürücünün paketlerini listelemedi."
+
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
 #, python-brace-format
 msgid ""
-"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
-"package, so it is left as it is."
+"The repositories have newer versions of {}: update the system first, then "
+"repair the driver."
 msgstr ""
-"{path}, {line}. satırda NVIDIA mode setting özelliğini kapatıyor; dosya bir "
-"pakete ait olduğu için olduğu gibi bırakılıyor."
+"Depolarda {} için daha yeni sürümler var: önce sistemi güncelleyin, ardından "
+"sürücüyü onarın."
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_drivers.py
+msgid "Virtual machine guest tools"
+msgstr "Sanal makine konuk araçları"
+
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
 #, python-brace-format
-msgid "{} could not be enabled"
-msgstr "Etkinleştirilemedi: {}"
+msgid "Removed {}"
+msgstr "Kaldırıldı: {}"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
-#, python-brace-format
-msgid "{} failed; it loads on the next boot"
-msgstr "Başarısız: {}; bir sonraki açılışta yüklenecek"
-
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid ""
 "{}, and module_blacklist= on the kernel command line forbids nouveau: no "
@@ -786,15 +407,84 @@ msgstr ""
 "{}; ayrıca çekirdek komut satırındaki module_blacklist= nouveau sürücüsünü "
 "engelliyor: bu açılışta NVIDIA GPU için sürücü yok"
 
-#: usr/share/big-driver-manager-cli/core/gpu_cli.py
+#: usr/share/big-driver-manager-cli/core/gpu_fallback.py
 #, python-brace-format
 msgid "{}: falling back to nouveau, the open source NVIDIA driver"
 msgstr "{}: açık kaynak NVIDIA sürücüsü nouveau kullanılıyor"
 
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Could not put back: {}. Install them again with pacman -S."
+msgstr "Geri konamadı: {}. pacman -S ile yeniden yükleyin."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Downloading the drivers failed."
+msgstr "Sürücüler indirilemedi."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "Graphics drivers ready."
+msgstr "Grafik sürücüleri hazır."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Installing the drivers failed (Pamac exit code {})."
+msgstr "Sürücüler yüklenemedi (Pamac çıkış kodu {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Installing the drivers failed."
+msgstr "Sürücüler yüklenemedi."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Reading the offline repository failed."
+msgstr "Çevrimdışı depo okunamadı."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Removing the NVIDIA driver failed (Pamac exit code {})."
+msgstr "NVIDIA sürücüsü kaldırılamadı (Pamac çıkış kodu {})."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the NVIDIA driver failed."
+msgstr "NVIDIA sürücüsü kaldırılamadı."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Removing the installed NVIDIA driver failed."
+msgstr "Yüklü NVIDIA sürücüsü kaldırılamadı."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#, python-brace-format
+msgid "Replacing: {}"
+msgstr "Değiştiriliyor: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid "Restoring the previous NVIDIA driver from the package cache"
+msgstr "Önceki NVIDIA sürücüsü paket önbelleğinden geri yükleniyor"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA driver failed in this live session: installing the open source "
+"drivers"
+msgstr ""
+"NVIDIA sürücüsü bu canlı oturumda başarısız oldu: açık kaynak sürücüler "
+"yükleniyor"
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+msgid ""
+"The NVIDIA proprietary driver is installed: remove it first with 'big-"
+"drivers gpu remove'."
+msgstr ""
+"NVIDIA tescilli sürücüsü yüklü: önce 'big-drivers gpu remove' ile kaldırın."
+
+#: usr/share/big-driver-manager-cli/core/gpu_install.py
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "The NVIDIA proprietary driver is not installed"
+msgstr "NVIDIA tescilli sürücüsü yüklü değil"
+
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
 msgid ""
 "/etc/lightdm/lightdm.conf sets display-setup-script, which LightDM runs "
-"instead of this mode's: move that line into a file in /etc/lightdm/"
+"instead of this mode's script: move that line into a file in /etc/lightdm/"
 "lightdm.conf.d, where this mode runs it after its own"
 msgstr ""
 "/etc/lightdm/lightdm.conf, LightDM'in bu modun betiği yerine çalıştırdığı "
@@ -815,21 +505,185 @@ msgstr ""
 "oturumlarında ekranı tümleşik GPU çizmeye devam eder"
 
 #: usr/share/big-driver-manager-cli/core/gpu_mode.py
-msgid "the initramfs must be rebuilt (mkinitcpio -P)"
-msgstr "initramfs yeniden oluşturulmalı (mkinitcpio -P)"
-
-#: usr/share/big-driver-manager-cli/core/gpu_mode.py
 #, python-brace-format
 msgid "unknown GPU mode: {mode} (use {modes})"
 msgstr "bilinmeyen GPU modu: {mode} (şunlardan birini kullanın: {modes})"
 
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+msgid "no NVIDIA GPU in this machine"
+msgstr "bu bilgisayarda NVIDIA GPU yok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "no {module} package for {kernels}: building it with {dkms}"
+msgstr "{kernels} için {module} paketi yok: {dkms} ile derleniyor"
+
+#: usr/share/big-driver-manager-cli/core/gpu_plan.py
+#, python-brace-format
+msgid "{}: no supported NVIDIA driver, keeping nouveau"
+msgstr "{}: desteklenen NVIDIA sürücüsü yok, nouveau korunuyor"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "GPU status"
+msgstr "GPU durumu"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Graphics"
+msgstr "Grafik"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Hybrid"
+msgstr "Hibrit"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+msgid "Install"
+msgstr "Yükle"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+msgid "Kernels"
+msgstr "Çekirdekler"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Mode"
+msgstr "Mod"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA GPU"
+msgstr "NVIDIA GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA draws the screen (Xorg sessions)"
+msgstr "ekranı NVIDIA çiziyor (Xorg oturumları)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "NVIDIA turned off"
+msgstr "NVIDIA kapalı"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Not in the repositories"
+msgstr "Depolarda yok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#, python-brace-format
+msgid "Using nouveau instead of the NVIDIA driver: {}"
+msgstr "NVIDIA sürücüsü yerine nouveau kullanılıyor: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "Virtual machine"
+msgstr "Sanal makine"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no"
+msgstr "hayır"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no display controller"
+msgstr "ekran denetleyicisi yok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "no driver"
+msgstr "sürücü yok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+msgid "none"
+msgstr "yok"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not installed"
+msgstr "yüklü değil"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "not set"
+msgstr "ayarlanmadı"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "nothing"
+msgstr "hiçbir şey"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "open kernel module"
+msgstr "açık çekirdek modülü"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "primary GPU"
+msgstr "birincil GPU"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "proprietary kernel module"
+msgstr "tescilli çekirdek modülü"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "the integrated GPU draws the screen, NVIDIA on demand (prime-run)"
+msgstr "ekranı tümleşik GPU çiziyor, NVIDIA isteğe bağlı (prime-run)"
+
+#: usr/share/big-driver-manager-cli/core/gpu_report.py
+msgid "yes"
+msgstr "evet"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"A kernel has no NVIDIA driver module yet; it would start without the NVIDIA "
+"driver."
+msgstr ""
+"Bir çekirdeğin henüz NVIDIA sürücü modülü yok; NVIDIA sürücüsü olmadan "
+"başlayacaktır."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "GPU mode: {}"
+msgstr "GPU modu: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "Install it with: {}"
+msgstr "Şununla yükleyin: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid "No NVIDIA GPU in this computer: nothing to set up."
+msgstr "Bu bilgisayarda NVIDIA GPU yok: yapılandırılacak bir şey yok."
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "The installed NVIDIA driver cannot be set up: {}"
+msgstr "Yüklü NVIDIA sürücüsü yapılandırılamıyor: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+msgid ""
+"nouveau drives the NVIDIA GPU in this session: the NVIDIA driver takes it at "
+"the next boot"
+msgstr ""
+"nouveau bu oturumda NVIDIA GPU'yu yönetiyor: NVIDIA sürücüsü bir sonraki "
+"açılışta onu devralır"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} could not be enabled"
+msgstr "Etkinleştirilemedi: {}"
+
+#: usr/share/big-driver-manager-cli/core/gpu_setup.py
+#, python-brace-format
+msgid "{} failed; the driver loads on the next boot"
+msgstr "Başarısız: {}; sürücü bir sonraki açılışta yüklenecek"
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+msgid "Rebuilding the initramfs failed."
+msgstr "initramfs yeniden oluşturulamadı."
+
+#: usr/share/big-driver-manager-cli/core/initramfs.py
+#, python-brace-format
+msgid ""
+"The initramfs of {} still holds the old settings: rebuild it there "
+"(mkinitcpio -P)."
+msgstr ""
+"{} sisteminin initramfs dosyası eski ayarları hâlâ içeriyor: onu orada "
+"yeniden oluşturun (mkinitcpio -P)."
+
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "'rmc' is ignored: the running kernel is never removed."
 msgstr "'rmc' yok sayıldı: çalışan çekirdek asla kaldırılmaz."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "Administrator rights are needed; asking for the password..."
-msgstr "Yönetici hakları gerekiyor; parola isteniyor..."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Install a kernel"
@@ -888,11 +742,11 @@ msgstr "Gösterge"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "Looking for {} in the repositories..."
-msgstr "Depolarda aranıyor: {}..."
+msgid "Looking for {} in the repositories…"
+msgstr "Depolarda aranıyor: {}…"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 msgid "No kernels found."
 msgstr "Çekirdek bulunamadı."
 
@@ -913,14 +767,6 @@ msgstr "Hiçbir şey değiştirilmedi."
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Packages:"
 msgstr "Paketler:"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid ""
-"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
-"for the password itself."
-msgstr ""
-"Pamac kendi kullanıcınızla çalışır: bunu sudo veya pkexec olmadan "
-"çalıştırın, Pamac parolayı kendisi sorar."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Remove a kernel"
@@ -962,28 +808,12 @@ msgid "See the kernels you can install with: "
 msgstr "Yükleyebileceğiniz çekirdekleri görmek için: "
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "There is no terminal to confirm in: add --yes."
-msgstr "Onay için terminal yok: --yes ekleyin."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "They receive no updates; remove them with:"
 msgstr "Güncelleme almazlar; şununla kaldırın:"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "This needs administrator rights: run it with sudo or pkexec."
-msgstr "Bu işlem yönetici hakları gerektirir: sudo veya pkexec ile çalıştırın."
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "Version"
 msgstr "Sürüm"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[Y/n]"
-msgstr "[E/h]"
-
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "[y/N]"
-msgstr "[e/H]"
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 msgid "available"
@@ -1056,12 +886,6 @@ msgstr "bir çekirdeği ve modüllerini Pamac aracılığıyla kaldır"
 msgid "running"
 msgstr "çalışıyor"
 
-#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
-#. letter is compared. English "y" is always accepted too.
-#: usr/share/big-driver-manager-cli/core/kernel_cli.py
-msgid "y"
-msgstr "e"
-
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
 msgid "{} cannot be installed now."
@@ -1079,8 +903,17 @@ msgstr "Tüm modülleriyle birlikte zaten yüklü: {}."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
-msgid "{} is not a kernel in the configured repositories."
-msgstr "Yapılandırılmış depolarda böyle bir çekirdek yok: {}."
+msgid "{} is not a kernel you can install from the repositories."
+msgstr "{}, depolardan yüklenebilecek bir çekirdek değil."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
+msgid ""
+"{} is not a kernel: it only brings in the newest one. 'big-drivers kernel "
+"list' shows those you can remove."
+msgstr ""
+"{} bir çekirdek değil: yalnızca en yenisini yükler. 'big-drivers kernel "
+"list' kaldırabileceğiniz çekirdekleri gösterir."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
@@ -1094,6 +927,15 @@ msgstr "{} yüklü tek çekirdek."
 
 #: usr/share/big-driver-manager-cli/core/kernel_cli.py
 #, python-brace-format
+msgid ""
+"{} is the running kernel and receives no updates: install another one and "
+"restart the computer."
+msgstr ""
+"{} çalışan çekirdektir ve güncelleme almıyor: başka bir çekirdek yükleyip "
+"bilgisayarı yeniden başlatın."
+
+#: usr/share/big-driver-manager-cli/core/kernel_cli.py
+#, python-brace-format
 msgid "{} removed."
 msgstr "Kaldırıldı: {}."
 
@@ -1102,12 +944,12 @@ msgstr "Kaldırıldı: {}."
 msgid "{} was installed without a package; remove its files by hand."
 msgstr "Paketsiz yüklenmiş: {}; dosyalarını elle kaldırın."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The kernel list is incomplete: the package repositories could not be read."
 msgstr "Çekirdek listesi eksik: paket depoları okunamadı."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid ""
 "The linux-big modules for this version are still being published. Try again "
 "in a few minutes."
@@ -1115,16 +957,16 @@ msgstr ""
 "Bu sürüm için linux-big modülleri hâlâ yayınlanıyor. Birkaç dakika sonra "
 "tekrar deneyin."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "The repositories do not have {}. Without these drivers, which your current "
 "kernel uses, the screen or Wi-Fi may not work."
 msgstr ""
-"Depolarda yok: {}. Geçerli çekirdeğinizin kullandığı bu sürücüler olmadan "
+"Depolarda yok: {}. Mevcut çekirdeğinizin kullandığı bu sürücüler olmadan "
 "ekran veya Wi-Fi çalışmayabilir."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid ""
 "Your current kernel uses driver modules that are not available for linux-big "
@@ -1141,16 +983,16 @@ msgstr ""
 "Bunlar olmadan linux-big bu sürücüler olmadan başlar (örneğin NVIDIA "
 "sürücüsü olmadan), bu yüzden şimdilik sunulmuyor."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 msgid "pacman reported:"
 msgstr "pacman şunu bildirdi:"
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernel_install_plan.py
 #, python-brace-format
 msgid "{} is not available in the configured repositories."
 msgstr "{} yapılandırılmış depolarda mevcut değil."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} is the running kernel. Start the computer with another kernel to remove "
@@ -1159,7 +1001,7 @@ msgstr ""
 "{} çalışan çekirdek. Kaldırmak için bilgisayarı başka bir çekirdekle "
 "başlatın."
 
-#: usr/share/big-driver-manager-cli/core/kernel_manager.py
+#: usr/share/big-driver-manager-cli/core/kernels.py
 #, python-brace-format
 msgid ""
 "{} may be the running kernel, which was updated. Restart the computer before "
@@ -1178,10 +1020,10 @@ msgid "Package"
 msgstr "Paket"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
-msgid "Pamac shows what they replace and asks before changing anything."
+msgid "Pamac shows the packages it replaces and asks before changing anything."
 msgstr ""
-"Pamac bunların neyin yerini alacağını gösterir ve herhangi bir değişiklikten "
-"önce onay ister."
+"Pamac değiştirilecek paketleri gösterir ve herhangi bir değişiklikten önce "
+"onay ister."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Restart the computer to use it."
@@ -1193,7 +1035,7 @@ msgstr "Çeşitleri görmek için: "
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 msgid "Skipped (no 32-bit Mesa installed)"
-msgstr "Atlandı (32 bit Mesa kurulu değil)"
+msgstr "Atlandı (32 bit Mesa yüklü değil)"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1212,6 +1054,11 @@ msgstr ""
 "Mesa grafik yığınını çeşitleri arasında değiştirir. Pamac çeşidin "
 "paketlerini yükler ve herhangi bir değişiklikten önce bunların neyin yerini "
 "alacağını gösterir."
+
+#: usr/share/big-driver-manager-cli/core/mesa_cli.py
+#, python-brace-format
+msgid "Switched to {}."
+msgstr "{} seçeneğine geçildi."
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
@@ -1248,13 +1095,221 @@ msgstr "çeşitler, kullanımda olan işaretli"
 
 #: usr/share/big-driver-manager-cli/core/mesa_cli.py
 #, python-brace-format
-msgid "{} driver applied successfully!"
-msgstr "{} sürücüsü başarıyla uygulandı!"
-
-#: usr/share/big-driver-manager-cli/core/mesa_cli.py
-#, python-brace-format
 msgid "{} is not the Mesa in use after the switch."
-msgstr "{} geçişten sonra kullanılan Mesa değil."
+msgstr "Geçişten sonra kullanılan Mesa {} değil."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_branches.py
+#, python-brace-format
+msgid "NVIDIA {branch} does not drive this GPU (compatible: {compatible})"
+msgstr "NVIDIA {branch} bu GPU'yu desteklemiyor (uyumlu: {compatible})"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Commented out line {line} of {path}"
+msgstr "{path} dosyasının {line}. satırı yorum satırı yapıldı"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid "Kept the previous file as {}"
+msgstr "Önceki dosya {} olarak saklandı"
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "NVIDIA mode setting turns on at the next boot."
+msgstr "NVIDIA mode setting özelliği bir sonraki açılışta açılır."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+msgid "No administrator setting turns NVIDIA mode setting off."
+msgstr "Hiçbir yönetici ayarı NVIDIA mode setting özelliğini kapatmıyor."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"The kernel command line turns NVIDIA mode setting off ({}): remove it in the "
+"boot loader's settings."
+msgstr ""
+"Çekirdek komut satırı NVIDIA mode setting özelliğini kapatıyor ({}): bunu "
+"önyükleyici ayarlarından kaldırın."
+
+#: usr/share/big-driver-manager-cli/core/nvidia_modeset.py
+#, python-brace-format
+msgid ""
+"{path} turns NVIDIA mode setting off on line {line}; it belongs to a "
+"package, so it is left as it is."
+msgstr ""
+"{path}, {line}. satırda NVIDIA mode setting özelliğini kapatıyor; dosya bir "
+"pakete ait olduğu için olduğu gibi bırakılıyor."
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The installed packages could not be read: {}"
+msgstr "Yüklü paketler okunamadı: {}"
+
+#: usr/share/big-driver-manager-cli/core/pacman.py
+#, python-brace-format
+msgid "The package repositories could not be read: {}"
+msgstr "Paket depoları okunamadı: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac.py
+msgid "Pamac installed or removed packages, but a later step failed."
+msgstr ""
+"Pamac bazı paketleri yükledi veya kaldırdı, ancak sonraki bir adım başarısız "
+"oldu."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "Command: {}"
+msgstr "Komut: {}"
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Continue in the Pamac window: it shows what will change and asks before "
+"changing anything."
+msgstr ""
+"Pamac penceresinde devam edin: neyin değişeceğini gösterir ve herhangi bir "
+"değişiklikten önce onay ister."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac did not apply the changes: they were canceled in its window or failed "
+"there."
+msgstr ""
+"Pamac değişiklikleri uygulamadı: değişiklikler Pamac penceresinde iptal "
+"edildi ya da orada başarısız oldu."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid ""
+"Pamac installed or removed packages, but a later step failed: its window "
+"told which. What was installed may not work."
+msgstr ""
+"Pamac bazı paketleri yükledi veya kaldırdı, ancak sonraki bir adım başarısız "
+"oldu: hangisi olduğunu Pamac penceresi gösterdi. Yüklenenler çalışmayabilir."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+#, python-brace-format
+msgid "pamac-installer finished with exit code {}."
+msgstr "pamac-installer {} çıkış koduyla sona erdi."
+
+#: usr/share/big-driver-manager-cli/core/pamac_window.py
+msgid "pamac-installer was not found: install the pamac-gtk package."
+msgstr "pamac-installer bulunamadı: pamac-gtk paketini yükleyin."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "Administrator rights are needed; asking for the password…"
+msgstr "Yönetici hakları gerekiyor; parola isteniyor…"
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid ""
+"Pamac runs as your own user: run this without sudo or pkexec, and Pamac asks "
+"for the password itself."
+msgstr ""
+"Pamac kendi kullanıcınızla çalışır: bunu sudo veya pkexec olmadan "
+"çalıştırın, Pamac parolayı kendisi sorar."
+
+#: usr/share/big-driver-manager-cli/core/privileged.py
+msgid "This needs administrator rights: run it with sudo or pkexec."
+msgstr "Bu işlem yönetici hakları gerektirir: sudo veya pkexec ile çalıştırın."
+
+#: usr/share/big-driver-manager-cli/core/root_command.py
+#, python-brace-format
+msgid "The command failed (exit code {})."
+msgstr "Komut başarısız oldu (çıkış kodu {})."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "There is no terminal to confirm in: add --yes."
+msgstr "Onay için terminal yok: --yes ekleyin."
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[Y/n]"
+msgstr "[E/h]"
+
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "[y/N]"
+msgstr "[e/H]"
+
+#. Translators: the answer meaning "yes" at a [Y/n] prompt; only its first
+#. letter is compared. English "y" is always accepted too.
+#: usr/share/big-driver-manager-cli/core/term.py
+msgid "y"
+msgstr "e"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"A setting turns the NVIDIA driver's mode setting off, so the screen is drawn "
+"without acceleration, at the resolution the computer starts with. Repairing "
+"undoes that setting."
+msgstr ""
+"Bir ayar NVIDIA sürücüsünün mode setting özelliğini kapatıyor, bu yüzden "
+"ekran hızlandırma olmadan, bilgisayarın başladığı çözünürlükte çiziliyor. "
+"Onarım bu ayarı geri alır."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"Files of the NVIDIA driver's GPU firmware are missing, as happens after a "
+"broken update. Repair the driver to install them again."
+msgstr ""
+"NVIDIA sürücüsünün GPU firmware dosyaları eksik; bu, bozuk bir güncellemeden "
+"geriye kalır. Dosyaları yeniden yüklemek için sürücüyü onarın."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver did not start"
+msgstr "NVIDIA sürücüsü başlamadı"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "NVIDIA driver without display control"
+msgstr "Ekran denetimi olmayan NVIDIA sürücüsü"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "No graphics driver"
+msgstr "Grafik sürücüsü yok"
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"No graphics driver is loaded: the screen uses the computer's basic video, "
+"with a fixed resolution and no acceleration. Use the Driver Manager to "
+"install one."
+msgstr ""
+"Yüklü bir grafik sürücüsü yok: ekran, bilgisayarın temel görüntüsünü sabit "
+"çözünürlükte ve hızlandırmasız kullanıyor. Bir sürücü yüklemek için Sürücü "
+"Yöneticisi'ni kullanın."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver did not start on this boot. Repairing installs the driver "
+"this card needs again; a restart shows whether it starts."
+msgstr ""
+"NVIDIA sürücüsü bu açılışta başlamadı. Onarım, bu kartın ihtiyaç duyduğu "
+"sürücüyü yeniden yükler; yeniden başlatınca başlayıp başlamadığı görülür."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The NVIDIA driver module and its libraries are different versions, as "
+"happens after an interrupted update. Repair the driver to install matching "
+"ones."
+msgstr ""
+"NVIDIA sürücü modülü ile kütüphaneleri farklı sürümlerde; bu, yarıda kalan "
+"bir güncellemeden geriye kalır. Eşleşen sürümleri yüklemek için sürücüyü "
+"onarın."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The graphics driver did not start, so the screen is drawn without "
+"acceleration and may be slow. Use the Driver Manager to fix it."
+msgstr ""
+"Grafik sürücüsü başlamadı, bu yüzden ekran hızlandırma olmadan çiziliyor ve "
+"yavaş olabilir. Düzeltmek için Sürücü Yöneticisi'ni kullanın."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid ""
+"The running kernel has no NVIDIA driver module, so the NVIDIA card works "
+"without its driver. Repair the driver to install it."
+msgstr ""
+"Çalışan çekirdekte NVIDIA sürücü modülü yok, bu yüzden NVIDIA kartı sürücüsü "
+"olmadan çalışıyor. Yüklemek için sürücüyü onarın."
+
+#: usr/share/big-driver-manager-cli/core/video_diagnosis.py
+msgid "Video in safe mode"
+msgstr "Görüntü güvenli modda"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid "Driver Manager"
@@ -1266,118 +1321,16 @@ msgstr "NVIDIA sürücüsü kullanılmıyor"
 
 #: usr/share/big-driver-manager-cli/video-notice
 msgid ""
-"The NVIDIA driver could not take over the video card, so this session uses "
-"the open source driver, and installing the system will use it too."
+"The NVIDIA driver could not take over the graphics card, so this session "
+"uses the open source driver, and installing the system will use it too."
 msgstr ""
 "NVIDIA sürücüsü ekran kartının denetimini alamadı, bu yüzden bu oturum açık "
 "kaynak sürücüyü kullanıyor ve sistem kurulumu da onu kullanacak."
 
-#~ msgid "Open the Driver Manager"
-#~ msgstr "Sürücü Yöneticisi'ni aç"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Set up graphics drivers and hardware configurations"
+msgstr "Grafik sürücülerini ve donanım yapılandırmalarını ayarla"
 
-#~ msgid "Safe graphics"
-#~ msgstr "Güvenli grafik"
-
-#, python-brace-format
-#~ msgid "✅ {} driver applied successfully!"
-#~ msgstr "✅ {} sürücüsü başarıyla uygulandı!"
-
-#~ msgid ""
-#~ "install and remove run as your own user, without sudo or pkexec: Pamac "
-#~ "asks for the password itself."
-#~ msgstr ""
-#~ "install ve remove, sudo veya pkexec olmadan kendi kullanıcınızla çalışır: "
-#~ "Pamac parolayı kendisi sorar."
-
-#~ msgid "fall back to nouveau after the display manager failed (OnFailure)"
-#~ msgstr ""
-#~ "ekran yöneticisi başarısız olduktan sonra nouveau sürücüsüne geri dön "
-#~ "(OnFailure)"
-
-#~ msgid "fall back to nouveau when no login screen appears (service)"
-#~ msgstr "giriş ekranı görünmezse nouveau sürücüsüne geri dön (servis)"
-
-#~ msgid "switch between the Mesa variants (stable, tkg, amber)"
-#~ msgstr "Mesa çeşitleri arasında geçiş yap (stable, tkg, amber)"
-
-#~ msgid "Authentication is required to install or remove drivers"
-#~ msgstr "Sürücü yüklemek veya kaldırmak için kimlik doğrulaması gerekiyor"
-
-#~ msgid "Install or remove drivers, kernels and Mesa"
-#~ msgstr "Sürücü, çekirdek ve Mesa yükle veya kaldır"
-
-#~ msgid "remove the NVIDIA proprietary driver"
-#~ msgstr "NVIDIA tescilli sürücüsünü kaldır"
-
-#~ msgid "NVIDIA proprietary driver removed."
-#~ msgstr "NVIDIA tescilli sürücüsü kaldırıldı."
-
-#~ msgid "install a kernel with its headers and modules"
-#~ msgstr "bir çekirdeği başlık dosyaları ve modülleriyle birlikte yükle"
-
-#~ msgid "remove a kernel and its modules"
-#~ msgstr "bir çekirdeği ve modüllerini kaldır"
-
-#~ msgid "do not ask for confirmation"
-#~ msgstr "onay isteme"
-
-#, python-brace-format
-#~ msgid "Installing {name} failed (pacman exit code {code})."
-#~ msgstr "Yükleme başarısız: {name} (pacman çıkış kodu {code})."
-
-#, python-brace-format
-#~ msgid "Removing {name} failed (pacman exit code {code})."
-#~ msgstr "Kaldırma başarısız: {name} (pacman çıkış kodu {code})."
-
-#~ msgid ""
-#~ "Switch the Mesa graphics stack between its variants. The old variant is "
-#~ "replaced in a single transaction: nothing that depends on Mesa is removed."
-#~ msgstr ""
-#~ "Mesa grafik yığınını çeşitleri arasında değiştirir. Eski çeşit tek bir "
-#~ "işlemde değiştirilir: Mesa'ya bağlı hiçbir şey kaldırılmaz."
-
-#~ msgid "show what switching would do"
-#~ msgstr "geçişin ne yapacağını göster"
-
-#~ msgid "switch to a variant"
-#~ msgstr "bir çeşide geç"
-
-#~ msgid "Replaced"
-#~ msgstr "Değiştirilenler"
-
-#~ msgid "Removed first, put back if the switch fails"
-#~ msgstr "Önce kaldırılır, geçiş başarısız olursa geri konur"
-
-#~ msgid "Downloading the packages failed. Nothing was changed."
-#~ msgstr "Paketlerin indirilmesi başarısız oldu. Hiçbir şey değişmedi."
-
-#~ msgid "Removing the old packages failed. Nothing was changed."
-#~ msgstr "Eski paketlerin kaldırılması başarısız oldu. Hiçbir şey değişmedi."
-
-#, python-brace-format
-#~ msgid "Installing {} failed."
-#~ msgstr "{} kurulumu başarısız oldu."
-
-#~ msgid "Putting back the packages removed for the switch"
-#~ msgstr "Geçiş için kaldırılan paketler geri konuyor"
-
-#, python-brace-format
-#~ msgid "{} is not in the configured repositories."
-#~ msgstr "{} yapılandırılmış depolarda yok."
-
-#~ msgid "No packages available to install."
-#~ msgstr "Kurulacak paket yok."
-
-#, python-brace-format
-#~ msgid "{package} is needed by {users}, which would stop working."
-#~ msgstr "{package}, {users} için gerekli; o çalışmayı bırakır."
-
-#, python-brace-format
-#~ msgid "Installing {} driver"
-#~ msgstr "{} sürücüsü kuruluyor"
-
-#~ msgid "overwrite conflicting files (Mesa variant switch)"
-#~ msgstr "çakışan dosyaların üzerine yaz (Mesa varyantı değişimi)"
-
-#~ msgid "also remove packages that depend on them"
-#~ msgstr "bunlara bağımlı paketleri de kaldır"
+#: usr/share/polkit-1/actions/br.com.biglinux.drivermanager.cli.policy
+msgid "Authentication is required to set up graphics drivers"
+msgstr "Grafik sürücülerini ayarlamak için kimlik doğrulaması gerekiyor"
