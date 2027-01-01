@@ -159,7 +159,7 @@ class VideoPage(BasePage):
             _("Choose the Mesa variant to use. Only one can be active at a time."),
             "edge-blue",
         )
-        if setup.nvidia_branch:
+        if any(found.driver == "nvidia" for found in self._cards):
             content.append(
                 _markup_note(
                     _(
